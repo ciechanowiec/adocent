@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>eu.ciechanowiec</groupId>
+        <artifactId>airness-parent</artifactId>
+        <version>1.0.4</version>
+        <relativePath/>
+    </parent>
+
+    <artifactId>adocent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>adocent</name>
+    <description>Utilitarian documentation toolkit for AsciiDoc</description>
+    <url>https://github.com/ciechanowiec/adocent</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <developers>
+        <developer>
+            <name>Herman Ciechanowiec</name>
+            <email>herman@ciechanowiec.eu</email>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/ciechanowiec/adocent.git</connection>
+        <developerConnection>scm:git:git@github.com:ciechanowiec/adocent.git</developerConnection>
+        <url>https://github.com/ciechanowiec/adocent</url>
+    </scm>
+
+    <properties>
+        <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
+        <!-- These directories contain the documentation prototype's vendored tooling. -->
+        <airness.typography.excludes>.vale/,.docs/</airness.typography.excludes>
+    </properties>
+
+    <build>
+        <!-- The specification and installer name the artifact target/adocent.jar. -->
+        <finalName>${project.artifactId}</finalName>
+    </build>
+</project>

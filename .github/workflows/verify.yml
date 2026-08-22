@@ -1,0 +1,34 @@
+name: 'Verify'
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: 'Extended verification'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 'Checkout complete history'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          # Airness checks commit policy, typography, linearity, and secrets over the complete history.
+          fetch-depth: 0
+
+      - name: 'Set up JDK from .java-version'
+        uses: actions/setup-java@d7793b545071e8d581d3bf084a51c3213318a07 # v4
+        with:
+          distribution: 'temurin'
+          java-version-file: '.java-version'
+          cache: 'maven'
+
+      - name: 'Run Extended verification'
+        # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
+        run: mvn --batch-mode --no-transfer-progress clean package -Pextended

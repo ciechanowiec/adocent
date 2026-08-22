@@ -1,0 +1,1725 @@
+[.text-justify]
+= _adocent_ - Utilitarian Documentation Toolkit
+:reproducible:
+:doctype: article
+:author: Herman Ciechanowiec
+:email: herman@ciechanowiec.eu
+:chapter-signifier:
+:sectnums:
+:sectnumlevels: 5
+:sectanchors:
+:toc: left
+:toclevels: 5
+:icons: font
+:linkcss:
+:sourcedir: {docdir}
+:stylesdir: https://www.ciechanowiec.eu/linux_mantra/
+:stylesheet: adoc-css-style.css
+:!table-caption:
+:!figure-caption:
+:!example-caption:
+ifndef::env-github[:not-env-github:]
+
+ifdef::backend-html5+not-env-github[]
+++++
+<link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
+<!-- Inlined so the IntelliJ AsciiDoc preview honors the table-layout rules: the preview webview blocks external CSS even in
+     UNSAFE mode, so the remote stylesheet above is dropped in the IDE preview. Mirrors rules already in
+     adoc-css-style.css for the published HTML - enforces [cols="..."] column widths and wraps long content. -->
+<style>
+    table.tableblock {
+        table-layout: fixed;
+    }
+
+    table.tableblock td,
+    table.tableblock th {
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+</style>
+++++
+endif::[]
+
+[WARNING]
+====
+This specification is a draft. xref:#adocent[_adocent_] hasn't been released, and every contract described here can change before the first release.
+====
+
+[cols=">.^1h,<.^1"]
+|===
+| Document last modified: | {docdatetime}
+| Document generated: | {localdatetime}
+|===
+
+. [[adocent]]_adocent_ is a utilitarian documentation toolkit for AsciiDoc. _adocent_ supplies and enforces documentation standards.
+. This specification is for developers who implement xref:#adocent[_adocent_] and end users who use _adocent_.
+
+[[distribution-and-execution]]
+== Distribution and Execution
+
+. The [[host,host]]_host_ is the operating-system environment in which a user invokes the xref:#adocent[_adocent_] launcher.
+. The [[adocent-jar,adocent JAR]]_adocent_ JAR is the self-contained executable published as `adocent.jar`.
+. The [[runtime-image,runtime image]]_runtime image_ is the container image that supplies the tools the xref:#adocent-jar[_adocent_ JAR] calls.
+
+[[installation]]
+=== Installation
+
+. The _installer_ is the Portable Operating System Interface (POSIX) `install.sh` stored at the root of the xref:#adocent[_adocent_] link:https://github.com/ciechanowiec/adocent[source repository^].
+. The installer supports Linux, macOS, and Windows Subsystem for Linux.
+. The installer and every run of the xref:#adocent-jar[_adocent_ JAR] on the xref:#host[host] require Java feature version `25` on `PATH`.
+. Install xref:#adocent[_adocent_] for the current xref:#host[host] account with the following command:
++
+[source,bash]
+----
+curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/ciechanowiec/adocent/main/install.sh | sh
+----
+. When run from the xref:#adocent[_adocent_] link:https://github.com/ciechanowiec/adocent[source repository^], the installer uses `target/adocent.jar` or builds `target/adocent.jar` with Maven. Otherwise, the installer downloads `adocent.jar` from the latest GitHub Release.
+. The installer atomically writes the xref:#adocent-jar[_adocent_ JAR] and an executable launcher to `$HOME/.local/bin/`, without elevated permission or shell-profile changes. The launcher forwards all arguments and streams to `java -jar "$HOME/.local/bin/adocent.jar"`. If `$HOME/.local/bin` isn't on `PATH`, the installer writes the required `export` command.
+. A Java-version, download, build, staging, or replacement failure restores the prior xref:#adocent-jar[_adocent_ JAR] and launcher.
+
+=== _adocent_ JAR Contract
+
+. The xref:#installation[installer] exposes the xref:#adocent-jar[_adocent_ JAR] through the per-user launcher, for example:
++
+[source,bash]
+----
+adocent init
+----
+. The xref:#adocent-jar[_adocent_ JAR] embeds the xref:#initialization-resource[initialization resources] and the immutable reference to the xref:#runtime-image[runtime image].
+. The xref:#runtime-image[runtime image] contains `/opt/adocent/adocent.jar` from the same xref:#adocent[_adocent_] release as the xref:#adocent-jar[_adocent_ JAR]. The JAR inside the image doesn't embed the runtime image reference.
+. The tools the xref:#adocent-jar[_adocent_ JAR] calls execute only inside the container.
+
+=== Runtime Image Contents
+
+. The xref:#runtime-image[runtime image] contains the following components:
++
+[cols="<2,<4",options="header"]
+|===
+|Purpose |Component
+|Java execution |Java 25 runtime
+|xref:#custom-rule[Custom rule] compilation |Java 25 Development Kit (JDK)
+|AsciiDoc conversion |AsciidoctorJ with the AsciidoctorJ PDF backend
+|xref:#converting[DOCX conversion] |Pandoc
+|Optical character recognition |Tesseract with English and Polish data
+|PDF text extraction |`pdftotext`
+|Grammar and spelling |LanguageTool engine and models
+|PDF rendering |PDF fonts
+|===
+. The immutable reference to the xref:#runtime-image[runtime image], `ghcr.io/ciechanowiec/adocent@sha256:<digest>`, is compiled into the xref:#adocent-jar[_adocent_ JAR]. The digest identifies the Open Container Initiative (OCI) image index produced for the _adocent_ JAR's release. The _adocent_ JAR starts the image by that digest, never by a tag. The xref:#configuration-file[configuration file] and environment variables can't override the compiled runtime image reference.
+
+[[container-start]]
+=== Container Start
+
+. A [[container-command,a container command]]_container command_ is a xref:#commands[public command] that xref:#adocent[_adocent_] runs inside the xref:#runtime-image[runtime image] rather than on the xref:#host[host].
+. For a xref:#container-command[container command], the xref:#adocent-jar[_adocent_ JAR] finds the xref:#project-repository-root[project repository root] on the xref:#host[host] and calls Docker directly, without a command shell. The Docker invocation does the following:
++
+.. mounts the xref:#project-repository[project repository] read-write at `/workspace`,
+.. uses `/workspace` as the container working directory,
+.. connects the container's standard input, standard output, and standard error directly to the corresponding xref:#host[host] streams,
+.. returns the container exit code.
+. Inside the container, the xref:#runtime-image[runtime image] starts `/opt/adocent/adocent.jar`, which executes the requested xref:#container-command[container command].
+. The person who runs a xref:#container-command[container command] needs the `docker` command and access to a running Docker daemon. On macOS and Windows, Docker Desktop has to be running.
+. When the `docker` command is missing, the daemon isn't running, or the account lacks permission to access the Docker socket, the run returns the xref:#exit-codes[failure exit code `2`].
+. On Linux, the container runs under the numeric user and group IDs that own the xref:#project-repository-root[project repository root], so every file the container writes has the same owner as the project repository root. The container gets no extra Linux capability, no network, no Docker socket, no credentials, and no mount of the home directory. Before starting the container, xref:#adocent[_adocent_] applies xref:#project-path-safety[project path safety] to every input and mounted path.
+
+[[resources]]
+== Resources
+
+. The [[project-repository,project repository]]_project repository_ is the directory tree that xref:#adocent[_adocent_] uses for a set of xref:#document[documents] and the configuration that governs the document set.
+. A xref:#project-repository[project repository] must be managed by Git.
+. The [[project-repository-root,project repository root]]_project repository root_ is the top directory of the xref:#project-repository[project repository].
+. [[project-path-safety,project path safety]]_Project path safety_ requires every path that xref:#adocent[_adocent_] reads or writes to stay inside the xref:#project-repository[project repository] and contain no symbolic link.
+. A failed path verification stops the xref:#commands[public command] and returns `2`. This verification prevents a symbolic link from redirecting access across the boundary of the xref:#project-repository[project repository].
+
+[[project-files]]
+=== Project Files
+
+. A [[controlled-file,a controlled file]]_controlled file_ is a file marked `controlled` in the layout below, whose content xref:#adocent[_adocent_] fixes.
+. Every xref:#initialization[`init` run] overwrites a xref:#controlled-file[controlled file] in one atomic step with the current xref:#initialization-resource[initialization resource], so a hand edit to a controlled file doesn't survive the next run.
+. An [[initialized-file,an initialized file]]_initialized file_ is a file marked `initialized` in the layout, which xref:#initialization[`init`] writes only when the target path doesn't exist, so the xref:#project-repository[project repository] keeps later edits.
+. The xref:#configuration-file[configuration file] and `.adocent/vocabulary.txt` are xref:#initialized-file[initialized files].
+. A [[foreign-file,a foreign file]]_foreign file_ is any other file under `.adocent/`.
+. The xref:#project-repository[project repository] owns every xref:#foreign-file[foreign file], and xref:#initialization[`init`] neither writes nor deletes a foreign file.
+. The xref:#project-repository[project repository] layout is:
++
+[source,text]
+----
+.                                              <1>
+├── README-guideline-writing.adoc  controlled  <2>
+└── .adocent/                                  <3>
+    ├── adocent.schema.json        controlled  <4>
+    ├── adocent.yaml               initialized <5>
+    ├── rules/                                 <6>
+    │   ├── .gitkeep               controlled  <7>
+    │   └── <custom rules>         foreign     <8>
+    ├── vocabulary.txt             initialized <9>
+    └── resources/                             <10>
+        ├── visuals/                           <11>
+        │   ├── .gitkeep           controlled  <12>
+        │   └── <files>            foreign     <13>
+        ├── sources/                           <14>
+        │   ├── .gitkeep           controlled  <15>
+        │   └── <files>            foreign     <16>
+        └── conversion/                        <17>
+            ├── .gitkeep           controlled  <18>
+            └── <files>            foreign     <19>
+----
+<1> xref:#project-repository-root[project repository root]
+<2> xref:#controlled-file[controlled file] containing the Writing Guideline
+<3> directory containing the files that configure or extend xref:#adocent[_adocent_]
+<4> xref:#controlled-file[controlled] xref:#configuration-schema[configuration schema]
+<5> initialized xref:#configuration-file[configuration file]
+<6> directory containing xref:#custom-rule[custom rules]
+<7> xref:#controlled-file[controlled file] retaining the rules directory in Git
+<8> xref:#foreign-file[foreign] xref:#custom-rule[custom rules]
+<9> initialized project xref:#vocabulary[vocabulary] file
+<10> directory containing resources used by xref:#document[documents]
+<11> directory containing visuals used by xref:#document[documents]
+<12> xref:#controlled-file[controlled file] retaining the visuals directory in Git
+<13> xref:#foreign-file[foreign] visuals
+<14> directory containing archived sources
+<15> xref:#controlled-file[controlled file] retaining the sources directory in Git
+<16> xref:#foreign-file[foreign] archived sources
+<17> directory containing xref:#converting[conversion] resources
+<18> xref:#controlled-file[controlled file] retaining the conversion directory in Git
+<19> xref:#foreign-file[foreign] PDF theme, fonts, and DOCX reference document named by xref:#converting[`convert`]
+
+. A file's path relative to the xref:#project-repository-root[project repository root] determines whether the file is xref:#controlled-file[controlled], xref:#initialized-file[initialized], or xref:#foreign-file[foreign]. Every controlled `.gitkeep` is empty.
+. xref:#document[Documents] use `.adocent/resources/visuals/` for visuals and `.adocent/resources/sources/` for archived sources. These paths aren't configurable.
+. Before linting a xref:#document[document], xref:#adocent[_adocent_] compares every xref:#controlled-file[controlled file] byte-for-byte with the corresponding xref:#initialization-resource[initialization resource].
+. A missing or changed xref:#controlled-file[controlled file] stops the run. The run returns `2` and writes an operational diagnostic that names the controlled file and tells the author to run xref:#initialization[`adocent init`].
+
+[[jar-resources]]
+=== JAR Resources
+
+. An [[initialization-resource,an initialization resource]]_initialization resource_ is a file under `initialization/` inside the xref:#adocent-jar[_adocent_ JAR] that xref:#initialization[`init`] copies into the xref:#project-repository[project repository].
+. An [[embedded-resource,an embedded resource]]_embedded resource_ is a file under `embedded/` inside the xref:#adocent-jar[_adocent_ JAR] that a xref:#rule[rule] or xref:#converting[conversion] reads.
+
+==== Initialization Resources
+
+The following xref:#initialization-resource[initialization resources] supply the xref:#controlled-file[controlled] and xref:#initialized-file[initialized] files:
+
+[source,text]
+----
+initialization/
+├── README-guideline-writing.adoc
+└── .adocent/
+    ├── adocent.schema.json
+    ├── adocent.yaml
+    ├── vocabulary.txt
+    ├── rules/
+    │   └── .gitkeep
+    └── resources/
+        ├── visuals/
+        │   └── .gitkeep
+        ├── sources/
+        │   └── .gitkeep
+        └── conversion/
+            └── .gitkeep
+----
+
+==== Embedded Resources
+
+The xref:#adocent-jar[_adocent_ JAR] contains the following xref:#embedded-resource[embedded resources]:
+
+[source,text]
+----
+embedded/                                  <1>
+├── vocabulary/                            <2>
+│   ├── neutral/                           <3>
+│   │   ├── base.txt                       <4>
+│   │   ├── aem.txt                        <5>
+│   │   ├── products.txt                   <6>
+│   │   └── sports.txt                     <7>
+│   ├── en/                                <8>
+│   │   └── <vocabulary files>             <9>
+│   └── pl/                                <10>
+│       └── <vocabulary files>             <11>
+└── conversion/                            <12>
+    ├── basic.yml                          <13>
+    ├── NotoEmoji-Regular.ttf              <14>
+    └── reference.docx                     <15>
+----
+<1> root directory for xref:#embedded-resource[embedded resources]
+<2> directory containing vocabulary files
+<3> directory containing terms accepted in both supported languages
+<4> general language-neutral terms
+<5> Adobe Experience Manager terms
+<6> product names
+<7> sports terms
+<8> directory containing English vocabulary files
+<9> terms accepted only in English xref:#document[documents]
+<10> directory containing Polish vocabulary files
+<11> terms accepted only in Polish xref:#document[documents]
+<12> directory containing xref:#converting[conversion] resources
+<13> default PDF theme
+<14> emoji font
+<15> default DOCX reference document
+
+[[commands]]
+== Commands
+
+[[command-execution]]
+=== Command Execution
+
+. xref:#adocent[_adocent_] exposes the following xref:#commands[public commands]:
++
+[cols="<2,<2",options="header"]
+|===
+|Command |Execution location
+|xref:#initialization[`init`] |xref:#host[Host]
+|xref:#linting[`lint`] |Container
+|xref:#converting[`convert`] |Container
+|xref:#effective-registry-queries[`rules`] |Container
+|xref:#rule-authoring[`rule`] |xref:#host[Host]
+|xref:#version-reporting[`version`] |xref:#host[Host]
+|===
+. Every xref:#container-command[container command] executes as the section xref:#container-start[] defines. Every xref:#commands[public command] accepts `--help` without starting Docker.
+
+[[initialization]]
+=== Initialization
+
+. `adocent init` finds the xref:#project-repository-root[project repository root] and synchronizes the xref:#project-files[project files] with the file states defined there. `adocent init` downloads nothing and asks no questions. Run outside a xref:#project-repository[project repository], `adocent init` returns `2`.
+. When the xref:#configuration-file[configuration file] is missing, `init` writes the four built-in xref:#required-document-fragment[required document fragments] and an empty top-level `rules` mapping. `init` omits the optional `defaultLanguage`, `languages`, and `convert` keys.
+. `init` applies xref:#project-path-safety[project path safety] to `.adocent`, every required subdirectory, and every target file. `init` stops when a path required to be a directory has another file type.
+. At an existing target path, `init` accepts a regular file and refuses a directory or special file. A refusal leaves every existing file unchanged.
+. `init` prepares every write before applying the first write. When write preparation fails, `init` restores the xref:#controlled-file[controlled files], deletes the xref:#initialized-file[initialized files] created by the failed run, and returns `2`.
+. When the run succeeds, `init` returns `0` and writes the counts of replaced xref:#controlled-file[controlled files] and created or retained xref:#initialized-file[initialized files].
+
+[[linting]]
+=== Linting
+
+. A [[document,document]]_document_ is the complete AsciiDoc unit that `lint` or xref:#converting[`convert`] processes from one `.adoc` input path, including content incorporated through `include::`.
+. `adocent lint <path>` accepts exactly one input path that names a xref:#document[document].
+. A missing path, an additional path, a directory, or a path whose filename doesn't end in `.adoc` stops the run.
+. xref:#adocent[_adocent_] runs the xref:#effective-registry[effective registry] over the xref:#document[document].
+. Before linting, xref:#adocent[_adocent_] verifies that the input belongs to a xref:#project-repository[project repository] and applies xref:#project-path-safety[project path safety] to the input.
+. `lint` accepts no specific option. The xref:#effective-configuration[effective configuration] alone determines the enabled rules and the settings used by each enabled rule.
+. A [[finding,finding]]_finding_ is one xref:#rule[rule's] complaint about one place in the AsciiDoc source.
+. Every xref:#finding[finding] carries the xref:#rule-severity[rule severity] of the rule that raised the finding.
+. When a xref:#finding[finding] refers to a source line from an xref:#included-file[included file], the finding reports the included file's path, line, and column.
+. An [[included-file,included file]]_included file_ is an AsciiDoc file whose content a xref:#document[document] incorporates through an `include::`.
+. `lint` expands every `include::` and checks each xref:#included-file[included file] as part of the xref:#document[document].
+
+[[converting]]
+=== Converting
+
+. `adocent convert <path> --to <format>...` uses the xref:#linting[input-path contract] of `lint`.
+. xref:#adocent[_adocent_] applies xref:#project-path-safety[project path safety] to every xref:#included-file[included file] and image. `convert` rejects a remote `include::` or image URL.
+. An [[output-format,output format]]_output format_ is one of the three values accepted by the required, repeatable `--to` option: `html`, `pdf`, or `docx`.
+. Naming the same xref:#output-format[output format] twice changes nothing.
+. `convert` writes each output file beside the input file of the xref:#document[document]. The output filename replaces only the final `.adoc` suffix of the input filename, so `README.pl.adoc` becomes `README.pl.pdf`.
+. Each xref:#output-format[output format] that finishes replaces its output file in one atomic step. When one output format fails, the existing output file for that format remains unchanged. Output files written by formats that already finished remain in place.
+. `convert` applies no xref:#rule[rule] of the xref:#effective-registry[effective registry].
+
+[[effective-registry-queries]]
+=== Effective Registry
+
+`adocent rules` accepts no specific option and writes the complete xref:#effective-registry[effective registry].
+
+[[rule-authoring]]
+=== Rule Authoring
+
+. `adocent rule api` writes the xref:#adocent-jar[_adocent_ JAR's] xref:#custom-rule-api[custom rule API] as Java declarations and one complete example.
+. `adocent rule create <RuleName>` creates `.adocent/rules/<RuleName>.java`. The name must be PascalCase, and the xref:#rule-identity[rule ID] becomes `Project.<RuleName>`. The generated file conforms to the xref:#custom-rule-api[custom rule API], compiles without edits, and contains placeholder behavior for an author or an AI agent to replace.
+. `adocent rule create` requires an initialized xref:#project-repository[project repository] and refuses to overwrite an existing path. The generated file is a xref:#foreign-file[foreign file].
+. `adocent rule api` doesn't require a xref:#project-repository[project repository].
+. The rule-authoring workflow has four steps:
++
+.. run `adocent rule api`,
+.. run `adocent rule create <RuleName>`,
+.. edit the generated file,
+.. run xref:#linting[`adocent lint README.adoc`].
+
+[[version-reporting]]
+=== Version Reporting
+
+`adocent version` writes the xref:#adocent-jar[_adocent_ JAR] version and the matching xref:#runtime-image[runtime image] reference.
+
+[[exit-codes]]
+=== Exit Codes
+
+Every xref:#commands[public command] uses one scheme:
+
+[cols="^1,<4",options="header"]
+|===
+|Code |Meaning
+|`0` |The xref:#commands[public command] completed.
+|`1` |xref:#linting[`lint`] completed and found at least one xref:#rule-severity[error].
+|`2` |The run didn't finish.
+|===
+
+== Configuration File
+
+. The [[configuration-file,configuration file]]_configuration file_ is `.adocent/adocent.yaml`.
+. The xref:#configuration-file[configuration file] provides project-specific settings. The configuration file is the only place where a xref:#project-repository[project repository] changes how xref:#adocent[_adocent_] behaves, and _adocent_ reads settings from no other file.
+
+[[configuration-resolution-and-validation]]
+=== Configuration Resolution and Validation
+
+. [[configuration-resolution,configuration resolution]]_Configuration resolution_ is the process of deciding which configuration values apply to one xref:#document[document]. The [[effective-configuration,effective configuration]]_effective configuration_ is the complete set of values selected by that process and used by xref:#adocent[_adocent_] for the document.
+. The xref:#effective-configuration[effective configuration] contains three kinds of value: every xref:#required-document-fragment[required document fragment], whether each xref:#rule[rule] is on or off, and every xref:#rule-settings[rule setting].
+. [[configuration-validation,configuration validation]]_Configuration validation_ is the process of checking that the xref:#configuration-file[configuration file], when present, can be applied safely and unambiguously.
+. The [[configuration-schema,configuration schema]]_configuration schema_ is the xref:#controlled-file[controlled file] `.adocent/adocent.schema.json`. The configuration schema defines the xref:#configuration-file-structure[configuration file structure].
+. The following diagram shows how the xref:#configuration-file[configuration file], xref:#configuration-validation[configuration validation], and xref:#configuration-resolution[configuration resolution] produce the xref:#effective-configuration[effective configuration]:
++
+....
+configuration file
+        |
+        v
+configuration validation -- failure --> exit 2
+        |
+      success
+        |
+        v
+configuration resolution
+        |
+        v
+effective configuration
+....
+
+[[configuration-validation-actions]]
+==== Configuration Validation Actions
+
+. xref:#configuration-validation[Configuration validation] performs every action in the following exhaustive list.
++
+.. *Parse the YAML*
++
+The xref:#configuration-file[configuration file] must be readable as valid link:https://yaml.org/spec/1.2.2/#103-core-schema[YAML 1.2 under the Core Schema^]. The configuration file must contain one YAML document and use neither aliases nor custom tags.
+.. *Check the schema*
++
+The parsed configuration must conform to the xref:#configuration-schema[configuration schema].
+.. *Check the required document fragments*
++
+_adocent_ validates every configured xref:#required-document-fragment[required document fragment] under the requirements of the section xref:#required-document-fragments[].
+.. *Check configured rules*
++
+_adocent_ validates every configured xref:#rule[rule] entry against the xref:#effective-registry[effective registry] and the requirements of the sections xref:#language-overrides[] and xref:#rule-settings[].
+.. *Check configured paths*
++
+_adocent_ applies xref:#project-path-safety[project path safety] to every xref:#configuration-file-structure[configured path] under `convert`.
+. xref:#configuration-validation[Configuration validation] checks only the xref:#configuration-file[configuration file]. xref:#adocent[_adocent_] validates conversion resources during xref:#converting[conversion].
+
+[[configuration-resolution-sequence]]
+==== Configuration Resolution Sequence
+
+. After xref:#configuration-validation[configuration validation], xref:#configuration-resolution[configuration resolution] begins by determining the xref:#document-language[document language].
+. To build the xref:#effective-configuration[effective configuration], xref:#adocent[_adocent_] checks up to three places in the following order for every xref:#required-document-fragment[required document fragment], every xref:#rule[rule's] on-or-off state, and every xref:#rule-settings[rule setting]:
++
+.. the entry under `languages.en` or `languages.pl` that matches the xref:#document-language[document language], when that entry exists,
+.. settings under the top-level `document` and `rules` entries in the xref:#configuration-file[configuration file], when the file exists,
+.. the built-in defaults from the xref:#adocent-jar[_adocent_ JAR].
+. The following diagram shows how xref:#configuration-resolution[configuration resolution] selects a xref:#required-document-fragment[required document fragment], a xref:#rule[rule's] on-or-off state, or a xref:#rule-settings[rule setting]:
++
+....
+value to resolve
+        |
+        v
+matching language entry defines the configuration value? -- yes --> use matching-language value
+        |
+        no
+        v
+top-level document or rules entry defines the configuration value? -- yes --> use top-level value
+        |
+        no
+        v
+use built-in value
+....
+. xref:#configuration-resolution[Configuration resolution] selects each xref:#required-document-fragment[required document fragment] as a complete value from a single place and never joins the fragment with text from another place.
+
+[[configuration-file-structure]]
+=== Configuration File Structure
+
+The following example shows the complete configuration file structure.
+
+[source,yaml]
+....
+defaultLanguage: en <1>
+
+document: <2>
+  header: |- <3>
+    :reproducible:
+    :doctype: article
+    :author: Herman Ciechanowiec
+    :email: herman@ciechanowiec.eu
+    :chapter-signifier:
+    :sectnums:
+    :sectnumlevels: 5
+    :sectanchors:
+    :toc: left
+    :toclevels: 5
+    :icons: font
+    :linkcss:
+    :sourcedir: {docdir}
+    :stylesdir: https://www.ciechanowiec.eu/linux_mantra/
+    :stylesheet: adoc-css-style.css
+    :!table-caption:
+    :!figure-caption:
+    :!example-caption:
+  htmlPreamble: |- <4>
+    ifdef::backend-html5[]
+    ++++
+    <link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
+    <style>
+        table.tableblock {
+            table-layout: fixed;
+        }
+
+        table.tableblock td,
+        table.tableblock th {
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+    </style>
+    ++++
+    endif::[]
+  about: |- <5>
+    == About the Document
+
+    This document is written in https://asciidoc.org[AsciiDoc^] and follows the controlled link:README-guideline-writing.adoc[writing guideline].
+
+    [source,bash,subs="attributes+"]
+    ----
+    adocent lint {docname}{docfilesuffix}
+    adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
+    ----
+  htmlFooter: |- <6>
+    ifdef::backend-html5[]
+    ++++
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
+    <script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+    ++++
+    endif::[]
+
+languages: <7>
+  en: <8>
+    rules: <9>
+      LanguageTool.EN_A_VS_AN: off <10>
+  pl: <11>
+    document: <12>
+      about: |- <13>
+        == O dokumencie
+
+        Tekst źródłowy tego dokumentu jest napisany w języku znaczników https://asciidoc.org[AsciiDoc^]. Plik `README-guideline-writing.adoc` oraz opisana poniżej konfiguracja konwersji i lintowania znajdują się w repozytorium zawierającym tekst źródłowy; plik wynikowy nie zawiera żadnego z tych elementów.
+    rules: <14>
+      Structure.HeadingPunctuation: on <15>
+      Readability.SentenceLength: <16>
+        maxWords: 30 <17>
+
+rules: <18>
+  Structure.HeadingPunctuation: off <19>
+  Readability.SentenceLength: <20>
+    maxWords: 35 <21>
+  LanguageTool.category.STYLE: off <22>
+
+convert: <23>
+  pdf: <24>
+    theme: .adocent/resources/conversion/theme.yml <25>
+    fontsDirectory: .adocent/resources/conversion/fonts <26>
+  docx: <27>
+    referenceDocument: .adocent/resources/conversion/reference.docx <28>
+....
+
+<1> `defaultLanguage` sets the xref:#document-language[document language] for a filename that doesn't end in `.pl.adoc`. See xref:#language-overrides[].
+
+<2> The top-level `document` entry holds xref:#required-document-fragment[required document fragments] shared by English and Polish xref:#document[documents]. See xref:#required-document-fragments[].
+
+<3> `document.header` gives the required declarations at the start of a xref:#document[document]. See xref:#required-document-fragments[].
+
+<4> `document.htmlPreamble` gives the required HTML preamble after the attribute list of a xref:#document[document]. See xref:#required-document-fragments[].
+
+<5> `document.about` gives the required final level-one section of a xref:#document[document]. See xref:#required-document-fragments[].
+
+<6> `document.htmlFooter` gives the required HTML footer at the end of a xref:#document[document]. See xref:#required-document-fragments[].
+
+<7> `languages` holds values that apply to one xref:#document-language[document language]. See xref:#language-overrides[].
+
+<8> `languages.en` holds values for an English xref:#document[document]. See xref:#language-overrides[].
+
+<9> `languages.en.rules` holds xref:#rule[rule] states and settings for an English xref:#document[document]. See xref:#rule-settings[].
+
+<10> `LanguageTool.EN_A_VS_AN` turns off one xref:#languagetool-group[LanguageTool rule] for English. See xref:#rule-settings[].
+
+<11> `languages.pl` holds values for a Polish xref:#document[document]. See xref:#language-overrides[].
+
+<12> `languages.pl.document` holds Polish xref:#required-document-fragment[required document fragments]. See xref:#language-overrides[].
+
+<13> `languages.pl.document.about` replaces the shared `document.about` xref:#required-document-fragment[required document fragment] for Polish. See xref:#required-document-fragments[].
+
+<14> `languages.pl.rules` holds xref:#rule[rule] states and settings for a Polish xref:#document[document]. See xref:#rule-settings[].
+
+<15> `Structure.HeadingPunctuation` turns on the xref:#structure-group[heading-punctuation rule] for Polish. See xref:#rule-settings[].
+
+<16> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] for Polish and holds the rule settings. See xref:#rule-settings[].
+
+<17> `maxWords` sets the Polish sentence-length xref:#numeric-settings[numeric setting] to `30`.
+
+<18> The top-level `rules` entry holds xref:#rule[rule] states and settings shared by English and Polish xref:#document[documents]. See xref:#rule-settings[].
+
+<19> `Structure.HeadingPunctuation` turns off the xref:#structure-group[heading-punctuation rule] in the shared configuration. See xref:#rule-settings[].
+
+<20> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] in the shared setup and holds the rule settings. See xref:#rule-settings[].
+
+<21> `maxWords` sets the shared sentence-length xref:#numeric-settings[numeric setting] to `35`.
+
+<22> `LanguageTool.category.STYLE` turns off the xref:#languagetool-group[LanguageTool `STYLE` category] in the shared configuration. See xref:#rule-settings[].
+
+<23> `convert` groups the optional values used by xref:#converting[conversion].
+
+<24> `convert.pdf` holds the PDF settings used by xref:#converting[conversion].
+
+<25> `convert.pdf.theme` names a PDF theme file to use instead of `embedded/conversion/basic.yml`. See xref:#project-files[project files].
+
+<26> `convert.pdf.fontsDirectory` adds the first directory searched for fonts named by the PDF theme. See xref:#project-files[project files].
+
+<27> `convert.docx` holds the DOCX settings used by xref:#converting[conversion].
+
+<28> `convert.docx.referenceDocument` names a DOCX reference document to use instead of `embedded/conversion/reference.docx`. See xref:#project-files[project files].
+
+[[required-document-fragments]]
+==== Required Document Fragments
+
+. A [[required-document-fragment,required document fragment]]_required document fragment_ is exact AsciiDoc source text that must appear at a fixed position in every xref:#document[document].
+. xref:#adocent[_adocent_] never inserts or repairs a xref:#required-document-fragment[required document fragment].
+. *Placement*
++
+Each configuration key places its xref:#required-document-fragment[required document fragment] at the position shown below in the xref:#document[document]:
++
+[cols="<2,<4",options="header"]
+|===
+|Configuration key |Required position
+|`document.header` |First declarations after the xref:#document[document] title, in the configured order
+|`document.htmlPreamble` |First body block after the attribute list
+|`document.about` |Final level-one section, directly before the HTML footer
+|`document.htmlFooter` |Last block in the file
+|===
++
+The lines of the `document.header` xref:#required-document-fragment[required document fragment] stay together, but a xref:#document[document] may declare more attributes after the required lines. Blank lines and ordinary comments don't interrupt the required document fragment. The `document.about` required document fragment begins with one level-one heading and contains no other heading at that level.
+. *Worked example*
++
+The following illustrative configuration uses short xref:#required-document-fragment[required document fragments] to show the placement of the fragments in the xref:#document[document]:
++
+[source,yaml]
+....
+document:
+  header: |-
+    :doctype: article
+    :toc: left
+  htmlPreamble: |-
+    ifdef::backend-html5[]
+    ++++
+    <meta name="document-kind" content="runbook">
+    ++++
+    endif::[]
+  about: |-
+    == About the Document
+
+    This runbook is maintained by the Payments team.
+  htmlFooter: |-
+    ifdef::backend-html5[]
+    ++++
+    <script src="runbook-footer.js"></script>
+    ++++
+    endif::[]
+....
++
+A matching xref:#document[document] places the four xref:#required-document-fragment[required document fragments] around the document's own attributes and content. The `:revnumber:` declaration is valid because the declaration follows the complete `document.header` required document fragment:
++
+[source,asciidoc]
+----
+= Payment Incident Runbook
+:doctype: article
+:toc: left
+:revnumber: 2.4
+
+ifdef::backend-html5[]
+++++
+<meta name="document-kind" content="runbook">
+++++
+endif::[]
+
+== Recovery Procedure
+
+Restore payment processing from the most recent verified checkpoint.
+
+== About the Document
+
+This runbook is maintained by the Payments team.
+
+ifdef::backend-html5[]
+++++
+<script src="runbook-footer.js"></script>
+++++
+endif::[]
+----
+. *Exact matching*
++
+Each `document` value is a nonempty YAML literal block scalar written with `|-`. xref:#adocent[_adocent_] normalizes the value's line endings to line feeds and ignores one line feed at the end. Every other character remains significant, and _adocent_ performs no attribute substitution. Each `document.htmlPreamble` or `document.htmlFooter` xref:#required-document-fragment[required document fragment] contains one `ifdef::backend-html5[]` conditional around one block delimited by `pass:[++++]`. Before comparing the `document.about` required document fragment, _adocent_ removes any valid xref:#suppression-directive[suppression directive] from the xref:#document[document source].
+
+[[language-overrides]]
+==== Language-Specific Configuration
+
+. The [[document-language,document language]]_document language_ is `pl` when the input filename of a xref:#document[document] ends in `.pl.adoc` and the value of `defaultLanguage` for every other document.
+. The built-in value of `defaultLanguage` is `en`.
+. The top-level `document` and `rules` entries provide settings shared by English and Polish xref:#document[documents]. Values under `languages.en` apply only to a document whose xref:#document-language[document language] is `en`. Values under `languages.pl` apply only when that document language is `pl`.
+. An xref:#included-file[included file] inherits the xref:#document-language[document language] and xref:#effective-configuration[effective configuration] of the xref:#document[document] that includes the file.
+. *Worked example*
++
+The following configuration gives English and Polish versions of a runbook different About sections and readability limits:
++
+[source,yaml]
+....
+defaultLanguage: en
+
+document:
+  about: |-
+    == About the Document
+
+    The Payments team maintains this runbook.
+
+rules:
+  Structure.HeadingPunctuation: off
+  Readability.SentenceLength:
+    maxWords: 35
+
+languages:
+  pl:
+    document:
+      about: |-
+        == O dokumencie
+
+        Ten podręcznik jest utrzymywany przez zespół Payments.
+    rules:
+      Structure.HeadingPunctuation: on
+      Readability.SentenceLength:
+        maxWords: 30
+....
++
+The two filenames produce the following effective values:
++
+[cols="<2,^1,<3,^2,^2",options="header"]
+|===
+|xref:#document[Document] |xref:#document-language[Language] |Effective `document.about` |Heading punctuation |Sentence limit
+|`payments.adoc` |`en` |Top-level `document.about` xref:#required-document-fragment[required document fragment] |off |35 words
+|`payments.pl.adoc` |`pl` |`languages.pl.document.about` xref:#required-document-fragment[required document fragment] |on |30 words
+|===
+. *Fallback*
++
+Under the xref:#configuration-resolution-sequence[configuration resolution sequence], the xref:#required-document-fragment[required document fragments] omitted from the example use the built-in fragment values because neither the matching language entry nor the top-level `document` and `rules` entries define the omitted fragments.
+. *Language-specific constraints*
++
+xref:#configuration-validation[Configuration validation] applies the following constraints to language-specific entries. The `languages` mapping accepts only `en` and `pl`. A rule under `languages.en.rules` must apply to English or to both languages. A rule under `languages.pl.rules` must apply to Polish or to both languages. A xref:#languagetool-group[LanguageTool category] under a language must contain at least one rule for that language. An entry that can never affect a xref:#document[document] stops the run.
+
+[[rule-settings]]
+==== Rule Settings
+
+. A xref:#rule[rule] entry under `rules` has three forms:
++
+.. `<RuleID>: on` enables the xref:#rule[rule] and supplies no setting value.
+.. `<RuleID>: off` disables the xref:#rule[rule].
+.. `<RuleID>:` followed by an indented settings mapping enables the xref:#rule[rule] and assigns the values in that mapping.
+. When an entry supplies no value for a setting, the omitted setting follows the xref:#configuration-resolution-sequence[configuration resolution sequence] independently of whether the entry enables or disables the named xref:#rule[rule].
+. If `languages.pl.rules` in the example used `Readability.SentenceLength: on` instead of a settings mapping, the xref:#rule[rule] would remain enabled and `maxWords` would be `35`. Without the top-level value, `maxWords` would be `45`.
+. Only the xref:#rule[rules] listed under xref:#numeric-settings[] accept a settings mapping, and each listed rule currently declares exactly one setting. A rule's mapping must assign the declared setting, so an empty mapping is invalid.
+. A xref:#rule[rule] that declares no setting takes only `on` or `off`, and so does every xref:#custom-rule[custom rule], because a xref:#rule-descriptor[rule descriptor] declares no setting. A xref:#languagetool-group[LanguageTool category] also takes only `on` or `off`.
+. A key under `rules` is either a xref:#rule-identity[rule ID] or `LanguageTool.category.<NAME>`. The eleven xref:#rule-identity[built-in groups] have no such switch of their own, so a built-in rule is turned on and off one rule at a time.
+. An entry that names one xref:#rule[rule] takes precedence over a xref:#languagetool-group[LanguageTool category] entry that covers that rule.
+. [[unknown-rule-id-configuration,unknown rule IDs in the configuration file]]An unknown xref:#rule-identity[rule ID] stops the run regardless of the unknown rule ID's location in the xref:#configuration-file[configuration file]. xref:#adocent[_adocent_] checks a LanguageTool xref:#rule-identity[rule ID] against the LanguageTool version embedded in the xref:#adocent-jar[_adocent_ JAR].
+. [[numeric-settings,numeric settings]]Every numeric setting is a positive integer.
+. A xref:#rule[rule] rejects a setting name that the rule doesn't declare, so a misspelled setting name stops the run instead of passing unnoticed.
+. The default xref:#numeric-settings[numeric settings] are the following:
++
+[cols="<4,^1",options="header"]
+|===
+|Setting |Default
+|`Structure.SectionNesting.max` |`5`
+|`Structure.SectionBodyLength.maxWords` |`600`
+|`Structure.HeadingLength.maxWords` |`8`
+|`Readability.SentenceLength.maxWords` |`45`
+|`Readability.ParagraphSentences.max` |`8`
+|`Readability.ParagraphLength.maxMeanWords` |`40`
+|`Readability.OpenerRuns.max` |`4`
+|`Readability.NominalizationDensity.max` |`7`
+|`Readability.ConcreteVocabulary.maxMeanAbstractness` |`70`
+|`Readability.Index.max` |`45` for English and `65` for Polish
+|===
+
+[[rules]]
+== Rules
+
+. A [[rule,rule]]_rule_ is one named check that xref:#adocent[_adocent_] can run against a xref:#document[document].
+. The [[effective-registry,effective registry]]_effective registry_ is the set of xref:#rule[rules] available to one xref:#linting[lint run].
+. The xref:#effective-registry[effective registry] contains the eleven built-in groups, the xref:#languagetool-group[`LanguageTool` group], and the xref:#custom-rules[`Project` group] that xref:#adocent[_adocent_] compiles from the xref:#project-repository[project repository].
+
+[[rule-identity]]
+=== Rule Identity
+
+. A rule ID is a pair of PascalCase names, `Group.RuleName`.
+. No two xref:#rule[rules] share one rule ID.
+. Every mention of a xref:#rule[rule] uses the rule ID: in the xref:#configuration-file[configuration file], in a xref:#suppression-directive[suppression directive], and in xref:#command-output[command output].
+. A group is a collection of xref:#rule[rules] that check one property of a text or apply to one language.
++
+[cols="<2,<2,<4",options="header"]
+|===
+|Group |Basis |What the group checks
+|xref:#structure-group[`Structure`] |Property |xref:#document[Document] skeleton
+|xref:#markup-group[`Markup`] |Property |AsciiDoc syntax that carries the prose
+|xref:#prose-group[`Prose`] |Property |Prose style
+|xref:#terminology-group[`Terminology`] |Property |Words chosen for concepts
+|xref:#convention-group[`Convention`] |Property |Typographic form
+|xref:#readability-group[`Readability`] |Property |Measured caps
+|xref:#diagram-group[`Diagram`] |Property |ASCII diagrams
+|xref:#citation-group[`Citation`] |Property |Markup that attaches a claim to a source
+|xref:#source-group[`Source`] |Property |Source identity
+|xref:#english-group[`English`] |Language |English usage
+|xref:#polish-group[`Polish`] |Language |Polish usage
+|===
+. The eleven groups above are closed, so a xref:#project-repository[project repository] can't add a xref:#rule[rule] to any of them. The `LanguageTool` group and the `Project` group are open, as the sections xref:#languagetool-group[] and xref:#custom-rules[] describe.
+
+[[rule-severity-and-suppressions]]
+=== Rule Severity and Suppressions
+
+. A [[rule-severity,rule severity]]_rule severity_ is `error` or `warning`.
+. An `error` xref:#rule-severity[rule severity] identifies a mechanically established defect and makes xref:#linting[`lint`] return `1`.
+. A `warning` xref:#rule-severity[rule severity] identifies a condition worth reporting that doesn't mechanically establish a defect.
+. Warning xref:#finding[findings] cover evidence that needs a reader, unfinished Git state, and recommended improvements.
+. A warning xref:#finding[finding] appears in the output without changing a `0` exit code.
+. Every xref:#rule[built-in rule] has xref:#rule-severity[rule severity] `error` except the following rules:
++
+[cols="<3,^1,<5",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |xref:#rule-severity[Rule severity] |Reason
+|`Convention.DecimalPlaces` |warning |The displayed precision is a recommendation rather than proof that the underlying value is wrong
+|`Citation.Overreach` |warning |Word overlap points a reader at possible unsupported scope but doesn't test entailment
+|`Source.GitPinnedDraft` |warning |An unfinished xref:#document[document] may legitimately precede the commit that pins the document's archived sources
+|`Source.QuoteUnverifiable` |warning |A reader has to inspect a source whose text couldn't be extracted
+|`Source.QuoteOcr` |warning |An optical character recognition miss isn't proof that an image lacks the quoted wording
+|===
+. Every xref:#languagetool-group[LanguageTool rule] and xref:#custom-rule[custom rule] has xref:#rule-severity[rule severity] `error`. Rule severity is part of a rule's contract and isn't configurable. When an author accepts a xref:#finding[finding] on purpose, a xref:#suppression[suppression] at the applicable line records the decision, regardless of the rule severity.
+
+[[rule-language]]
+=== Rule Language
+
+Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` for both. A rule that doesn't apply to the xref:#document-language[document language] doesn't run.
+
+[[rule-coverage-and-findings]]
+=== Rule Coverage and Findings
+
+. xref:#adocent[_adocent_] parses the AsciiDoc source before any xref:#rule[rule] runs, so a rule reads the parts of the xref:#document[document] rather than raw lines.
+. xref:#rule[Rules] use the following input scopes:
++
+.. _Body prose._ A _body-prose rule_ reads the running text of the xref:#document[document]. Running text comprises:
++
+... paragraphs,
+... text written directly in a list item,
+... admonitions written inline,
+... block titles,
+... text in table cells.
+.. _Headings._ A xref:#rule[heading rule] reads headings.
+.. _Whole document._ A xref:#rule[rule] that measures the xref:#document[document] as a whole, such as a rule with a xref:#numeric-settings[numeric setting], reads each piece of text once.
+.. _Structure._ A xref:#rule[structure rule] may read markup that body-prose rules leave out.
+.. _Diagrams._ A xref:#diagram-group[diagram rule] reads literal blocks. An AsciiDoc example printed inside a listing or literal block counts as text on display, not as markup that the xref:#document[document] uses.
+. _Author-written wording._ A xref:#rule[rule] that judges the author's own wording ignores:
++
+.. comments,
+.. attributes,
+.. URLs and macros,
+.. anything shown in monospaced type,
+.. listing and literal blocks,
+.. bibliography entries,
+.. citation locators,
+.. the quoted wording inside a citation.
+. _Included files and parser findings._ xref:#adocent[_adocent_] applies xref:#project-path-safety[project path safety] to every xref:#included-file[included file] before Asciidoctor parses the included file. The xref:#document[document] preserves the original AsciiDoc source location of every line. A missing included file and each Asciidoctor warning produce one xref:#finding[finding].
+. _Finding count._ For one defect at one AsciiDoc source location, a xref:#rule[built-in rule] reports no more than one xref:#finding[finding]. Two different rules that object to the same source location each report a finding, because xref:#adocent[_adocent_] never merges findings across rules.
+
+[[structure-group]]
+=== Structure
+
+. Structure rules check relationships among the elements of a xref:#document[document].
++
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Structure.SectionNesting` |any |Heading nested more than five levels deep
+|`Structure.LoneSubsection` |any |Section holding exactly one subsection
+|`Structure.NumberedParagraphs` |any |Plain paragraph in a section body that holds two or more paragraphs
+|`Structure.NumberingDepth` |any |List marker below the six-level ladder of four dots and two asterisks
+|`Structure.LoneListItem` |any |List level holding exactly one item
+|`Structure.OrphanContinuation` |any |Continuation marker with no list item open above the marker
+|`Structure.GluedListItem` |any |List marker on the line directly below a prose line
+|`Structure.ContinuationContent` |any |Nested list item that the renderer swallows into the continuation paragraph above the nested item
+|`Structure.SectionBodyLength` |any |Section body above its configured word cap
+|`Structure.HeadingLength` |any |Heading above its configured word cap
+|`Structure.HeadingPunctuation` |any |Heading ending in a period
+|`Structure.DeclarativeHeading` |any |Heading ending in a question mark
+|`Structure.DuplicateHeading` |any |Heading with the same content and level as an earlier heading
+|`Structure.DocumentHeader` |any |Placement and content of the `document.header` xref:#required-document-fragment[required document fragment]
+|`Structure.HTMLPreamble` |any |Placement and content of the `document.htmlPreamble` xref:#required-document-fragment[required document fragment]
+|`Structure.AboutSection` |any |Placement and content of the `document.about` xref:#required-document-fragment[required document fragment]
+|`Structure.HTMLFooter` |any |Placement and content of the `document.htmlFooter` xref:#required-document-fragment[required document fragment]
+|===
+. `Structure.DuplicateHeading` compares trimmed heading content after attribute expansion, inline-markup removal, and whitespace collapsing. Case remains significant. Every match after the first receives a xref:#finding[finding].
+. The xref:#required-document-fragment[required document fragment] rules report each xref:#finding[finding] at the following source location:
++
+[cols="<3,<3",options="header"]
+|===
+|Defect |xref:#finding[Finding location]
+|Changed `document.header` xref:#required-document-fragment[required document fragment] |First differing declaration
+|Missing `document.header` xref:#required-document-fragment[required document fragment] |xref:#document[Document] title
+|Changed `document.htmlPreamble`, `document.about`, or `document.htmlFooter` xref:#required-document-fragment[required document fragment] |First differing line
+|Missing `document.htmlPreamble` xref:#required-document-fragment[required document fragment] |First body block
+|Missing `document.about` or `document.htmlFooter` xref:#required-document-fragment[required document fragment] |End of the xref:#document[document]
+|Repeated or misplaced `document.htmlPreamble` or `document.htmlFooter` xref:#required-document-fragment[required document fragment] |First AsciiDoc source line of that required document fragment
+|Repeated or non-final `document.about` xref:#required-document-fragment[required document fragment] |Section heading
+|===
+
+[[markup-group]]
+=== Markup
+
+Markup rules check the AsciiDoc syntax that carries the prose. Markup rules cover xref:#anchors-and-references[anchors and references], xref:#footnote-markup[footnotes], xref:#inline-formatting[inline formatting], xref:#links-and-images[links and images], and xref:#blocks-and-characters[whole blocks].
+
+[[anchors-and-references]]
+==== Anchors and References
+
+Anchor and reference rules keep every cross-reference pointed at an explicit anchor that resolves:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Markup.ExplicitAnchors` |any |Reference to an anchor the renderer generated from a heading
+|`Markup.AnchorFormat` |any |Anchor ID outside lowercase kebab-case
+|`Markup.AnchorInCodeSpan` |any |Anchor or footnote macro written inside a monospaced span
+|`Markup.XrefTargets` |any |Cross-reference to an anchor the xref:#document[document] doesn't declare
+|`Markup.InternalReferences` |any |Bare angle-bracket reference where the `xref` macro is due
+|`Markup.SelfReference` |any |Cross-reference to the heading of the section containing the reference
+|`Markup.AnchorReferenceText` |any |Empty-bracket `xref` to an anchor that declares no reference text
+|===
+
+[[footnote-markup]]
+==== Footnotes
+
+Footnote rules check the shape of a footnote and the place where the footnote attaches to the prose:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Markup.FootnotePunctuation` |any |Footnote text ending without a period
+|`Markup.FootnoteBoundary` |any |Footnote macro placed directly after a monospaced span
+|`Markup.FootnoteBareBracket` |any |Closing bracket left unescaped inside a footnote body
+|`Markup.AutolinkBoundary` |any |A monospaced URL joined to following macro text, allowing the automatic link to consume that macro
+|===
+
+[[inline-formatting]]
+==== Inline Formatting
+
+Inline-formatting rules hold each inline mark to one role, so that bold, italics, and monospaced spans stay distinguishable:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Markup.InlineFormatting` |any |Bold outside a heading and outside a paragraph header
+|`Markup.CodeInItalics` |any |Italics wrapping a monospaced span
+|`Markup.AsteriskInCode` |any |Asterisk inside a monospaced span
+|`Markup.PlusDelimiterInCode` |any |A monospaced span containing three or more plus signs without `\pass:[]`
+|`Markup.ParagraphHeaderCase` |any |Paragraph header outside sentence case or ending in a period
+|`Markup.SplitCodeDlist` |any |Double colon inside a monospaced span that splits the line into a description list
+|===
+
+[[links-and-images]]
+==== Links and Images
+
+Link and image rules check the text that represents a link or image when the target isn't available:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Markup.LinkText` |any |Bare URL, or link text that names no claim
+|`Markup.ExternalLinkTarget` |any |Outbound link without the caret that opens a new tab
+|`Markup.AltText` |any |Image without alt text
+|===
+
+[[blocks-and-characters]]
+==== Blocks and Characters
+
+Block and character rules check verbatim blocks, the line breaks inside a paragraph, and the characters banned from the AsciiDoc source:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Markup.VerbatimFlushLeft` |any |Verbatim block whose shallowest line is indented
+|`Markup.LanguageTaggedListing` |any |Listing block carrying no language tag
+|`Markup.OneSentencePerLine` |any |Paragraph broken into one AsciiDoc source line per sentence
+|`Markup.NoDashes` |any |Em dash or en dash
+|`Markup.NoCurlyQuotes` |any |Typographic quotation mark
+|`Markup.NoUnicodeEllipsis` |any |Single-character ellipsis
+|`Markup.RenderDiagnostics` |any |Asciidoctor warning or error, including a missing included file or malformed markup
+|`Markup.UnrenderedFootnote` |any |Footnote macro showing up as text in the rendered xref:#document[document]
+|===
+
+[[prose-group]]
+=== Prose
+
+Prose rules check sentences and cover xref:#anti-fluff[fluff], xref:#precision[imprecision], xref:#voice-and-person[voice and person], and the xref:#prose-mechanics[mechanics of punctuation and sentence openings].
+
+[[anti-fluff]]
+==== Anti-Fluff
+
+Anti-fluff rules remove wording that fills space without carrying content:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Prose.Marketing` |en |Sales vocabulary in place of a concrete property
+|`Prose.Weasel` |en |Qualifier that weakens a claim without narrowing the claim
+|`Prose.Patronizing` |en |Label that tells the reader a task is undemanding
+|`Prose.Hedging` |en |Phrase that softens a claim instead of stating the claim's bound
+|`Prose.FillerPhrases` |en |Phrase that announces structure and carries no content
+|`Prose.Preamble` |en |Service-style opening before the first content sentence
+|`Prose.RedundantQualifiers` |en |Qualifier or pleonasm the shorter form already means
+|`Prose.TooWordy` |en |Phrase with a shorter equivalent of the same meaning
+|`Prose.Cliches` |en |Worn phrase carrying no information of its own
+|`Prose.Jargon` |en |Office idiom in place of a plain statement
+|`Prose.Apologizing` |en |Apology standing in for a stated gap
+|===
+
+[[precision]]
+==== Precision
+
+Precision rules catch a word whose sense the sentence can't support:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Prose.Uncomparables` |en |Degree modifier on an absolute adjective
+|`Prose.Hyperbole` |en |Repeated terminal punctuation used for emphasis
+|`Prose.Malapropisms` |en |Phrase whose words don't carry the intended sense
+|`Prose.Oxymorons` |en |Pairing whose two halves contradict
+|`Prose.Skunked` |en |Term whose disputed sense makes the sentence ambiguous
+|`Prose.Nonwords` |en |Form that isn't standard English
+|`Prose.Needless` |en |Longer variant where a shorter standard form exists
+|`Prose.Archaisms` |en |Word no practitioner would say aloud today
+|`Prose.Formal` |en |Legalism in place of the practitioner's word
+|`Prose.Slang` |en |Internet abbreviation in place of the phrase
+|===
+
+[[voice-and-person]]
+==== Voice and Person
+
+Voice and person rules check grammatical person and the terms used for people:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Prose.FirstPerson` |en |First-person singular pronoun
+|`Prose.FirstPersonPlural` |en |First-person plural pronoun outside an introduction
+|`Prose.GenderedPronoun` |en |Compound pronoun standing in for a gender-neutral one
+|`Prose.GenderedTerms` |en |Occupation or role term carrying a gender the role doesn't have
+|`Prose.OffensiveTerms` |en |Term that demeans a group
+|`Prose.Cursing` |en |Profanity
+|`Prose.Exclamation` |en |Exclamation point in body text
+|===
+
+[[prose-mechanics]]
+==== Prose Mechanics
+
+Prose-mechanics rules cover punctuation inside a sentence and the way a sentence opens:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Prose.Semicolons` |any |Semicolon joining two independent clauses
+|`Prose.ColonCase` |any |Capitalized common word directly after a colon
+|`Prose.OxfordComma` |en |Flat series of three or more items missing the final comma
+|`Prose.SentenceOpener` |en |Sentence opening with a conjunction that adds nothing
+|`Prose.ParagraphBut` |en |Paragraph or list item opening with an adversative conjunction
+|`Prose.Repetition` |any |Word repeated immediately
+|`Prose.Annotations` |any |Editing marker such as `TODO` or `FIXME` left in the text
+|`Prose.LyHyphens` |en |Hyphen after an adverb ending in `ly`
+|===
+
+[[terminology-group]]
+=== Terminology
+
+Terminology rules check the words a xref:#document[document] chooses for its concepts:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Terminology.Abbreviations` |en |Shortened word in prose where the full word belongs
+|`Terminology.Acronyms` |en |Acronym used before the xref:#document[document] expands the acronym
+|`Terminology.WordList` |en |Term outside the spelling the word list fixes
+|`Terminology.Diacritical` |en |Borrowed word stripped of its diacritics
+|`Terminology.DenizenLabels` |en |Wrong demonym for a place
+|`Terminology.AnimalLabels` |en |Descriptive phrase where a single adjective exists
+|`Terminology.GroupTerms` |en |Wrong collective noun for a group
+|`Terminology.RASSyndrome` |en |Word that repeats the final word of the preceding acronym
+|===
+
+[[convention-group]]
+=== Convention
+
+Convention rules check the typographic form of dates, times, quantities, and quotations:
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Convention.DateFormat` |any |Date outside the year, month, and day form of the international standard
+|`Convention.Clock` |en |Time of day outside the form the xref:#document[document] fixes
+|`Convention.DateCase` |en |Meridiem marker outside its standard case
+|`Convention.DateSpacing` |en |Meridiem marker with no preceding space
+|`Convention.DateRedundancy` |en |Meridiem marker followed by the part of day already named by the marker
+|`Convention.DateMidnight` |en |Ambiguous clock reading for midnight or noon
+|`Convention.Units` |any |Number and unit with no non-breaking space between them
+|`Convention.Currency` |en |Currency symbol and currency name in one amount
+|`Convention.Ranges` |en |Range introduced by a word the dash already carries
+|`Convention.OptionalPlurals` |en |Parenthesized plural ending
+|`Convention.AcronymPeriods` |any |Period between the letters of an acronym
+|`Convention.QuotePunctuation` |en |Comma or period outside the quotation mark
+|`Convention.SentenceSpacing` |any |Missing or doubled space between sentences
+|`Convention.DecimalPlaces` |any |Statistic rounded to fewer places than its claim needs
+|===
+
+[[readability-group]]
+=== Readability
+
+. Each readability rule compares a xref:#document[document] measurement with a xref:#numeric-settings[numeric setting]:
++
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Readability.SentenceLength` |any |Sentence above its configured word cap
+|`Readability.ParagraphSentences` |any |Paragraph above its configured sentence cap
+|`Readability.ParagraphLength` |any |Mean paragraph above its configured word cap
+|`Readability.OpenerRuns` |any |Run of sentences opening with the same word above its configured cap
+|`Readability.NominalizationDensity` |en |Sentence holding more abstract nouns built from verbs than its configured cap
+|`Readability.ConcreteVocabulary` |en |Sentence whose mean word abstractness is above its configured cap
+|`Readability.Index` |any |Readability index above its configured cap
+|===
+. `Readability.ConcreteVocabulary` scores each word against the concreteness list bundled in the xref:#adocent-jar[_adocent_ JAR], and skips a sentence that holds fewer than five scored words. `Readability.Index` adds the average number of words per sentence to the percentage of words longer than six letters.
+
+[[diagram-group]]
+=== Diagram
+
+Diagram rules inspect literal blocks. Listing blocks are exempt.
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Diagram.Tabs` |any |Tab character, which shifts the diagram by an amount the renderer chooses
+|`Diagram.TrailingSpace` |any |Trailing whitespace on a diagram line
+|`Diagram.Charset` |any |Box-drawing characters mixed with plus, hyphen, and pipe in one diagram
+|`Diagram.BoxAlignment` |any |Box wall misaligned with the box wall directly above
+|`Diagram.CornerSupport` |any |Corner with no wall directly above or below the corner
+|`Diagram.JunctionSupport` |any |Junction with only one attached connector segment
+|`Diagram.LifelineAlignment` |any |Vertical lifeline character outside the fixed columns of the containing sequence diagram
+|===
+
+[[citation-group]]
+=== Citation
+
+Citation rules check the syntax that the xref:README-guideline-writing.adoc#citation-footnotes[citation footnotes] and the xref:README-guideline-writing.adoc#closed-source-list[closed source list] of `README-guideline-writing.adoc` define.
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Citation.FootnoteFormat` |any |Citation footnote outside the reference, locator, and quote form
+|`Citation.QuoteDelimiters` |any |Quote outside the paired quotation mark and plus sign delimiters
+|`Citation.InferencePrefix` |any |Inferred claim citing premises without the inference prefix
+|`Citation.BibliographyFormat` |any |Bibliography entry outside the anchor, label, and field form
+|`Citation.ClosedSourceList` |any |Citation resolving to no bibliography entry, or bibliography entry that no citation references
+|`Citation.Overreach` |any |Possible overreach where a claim asserts a count, universal, aggregate, or superlative that none of the claim's cited quotes contains
+|`Citation.UnrenderedQuote` |any |Plus sign of a citation quote showing up in the rendered text
+|===
+
+[[source-group]]
+=== Source
+
+Source rules read the bibliography of a xref:#document[document] and the archived sources under `.adocent/resources/sources/`. The field, type, class, and status conventions come from the xref:README-guideline-writing.adoc#source-identity[source identity] of `README-guideline-writing.adoc`.
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Source.FieldSchema` |any |Field value outside the shape required by the field key
+|`Source.TypeSchema` |any |Bibliography entry missing a field required by the entry type, or naming a type outside the source-type catalog
+|`Source.ClassSchema` |any |Bibliography entry mixing the fields of two source classes
+|`Source.StatusRequired` |any |Bibliography entry of a type that requires a status, with no status stated
+|`Source.FileExists` |any |Path of an archived source resolving to no file in `.adocent/resources/sources/`
+|`Source.QuoteFound` |any |Quote absent from text successfully extracted from an archived source other than an image
+|`Source.QuoteUnverifiable` |any |Quote whose archived source has no mechanically extractable text
+|`Source.QuoteOcr` |any |Quote absent from the text recognized in an archived image
+|`Source.GitPinned` |any |Archived source not tracked by Git or carrying uncommitted bytes when the xref:#document[document's input file] is tracked and clean
+|`Source.GitPinnedDraft` |any |Archived source not tracked by Git or carrying uncommitted bytes while Git doesn't track the xref:#document[document's input file] or that file has uncommitted bytes
+|`Source.DraftPinned` |any |Claim about a settled fact resting on a bibliography entry marked as a draft
+|===
+
+. xref:#adocent[_adocent_] verifies a quoted archived source according to its filename suffix:
++
+[cols="<2,<5",options="header"]
+|===
+|Suffix |Text used by the quote check
+|`.pdf` |Unicode Transformation Format (UTF) 8-bit text produced by `pdftotext`. A PDF with no text layer isn't passed through optical character recognition
+|`.docx` |Paragraph text from the xref:#document[document], footnote text, and endnote text
+|`.pptx` |Paragraph text from slides and presenter notes
+|`.xlsx` |Shared and inline string cells from every worksheet. Numeric cell values are omitted
+|`.odt`, `.ods`, and `.odp` |Text from `content.xml`
+|`.html`, `.htm`, and `.xhtml` |Visible text with content from `script` or `style` elements excluded
+|`.eml` |Subject, sender, recipients, date, plain-text bodies, and visible text from HTML bodies
+|`.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.bmp`, `.gif`, `.webp` |Text produced with the English and Polish language data of Tesseract
+|Any other suffix |The file decoded as Unicode Transformation Format (UTF) 8-bit text
+|===
+. The quote check collapses every run of whitespace in the citation quote and the extracted text to one space, then performs a case-sensitive substring search. The extraction outcome selects the `Source` rule that reports a missing or unverifiable quote. `Source.QuoteUnverifiable` and `Source.QuoteOcr` tell the author to verify the source by eye.
+. `Source.GitPinned` and `Source.GitPinnedDraft` share one check. The two xref:#rule[rules] let a draft report unfinished pinning without allowing a committed xref:#document[document] to pass with source bytes that Git doesn't pin.
+
+[[english-group]]
+=== English
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`English.AmericanSpelling` |en |British spelling of a word the xref:#document[document] spells the American way
+|`English.ConsistentSpelling` |en |Two accepted spellings of one word in one xref:#document[document]
+|`English.Contractions` |en |Expanded form where the contraction is the spoken one
+|`English.HeadingTitleCase` |en |Heading outside title case
+|`English.InterrogativeHeadings` |en |Heading opening with an interrogative word
+|===
+
+[[polish-group]]
+=== Polish
+
+[cols="<2,^1,<4",options="header"]
+|===
+|xref:#rule-identity[Rule ID] |Language |What the rule checks
+|`Polish.HeadingSentenceCase` |pl |Heading outside sentence case
+|`Polish.InterrogativeHeadings` |pl |Heading opening with an interrogative word
+|`Polish.BadWords` |pl |Filler phrase that carries no content
+|`Polish.Substitutions` |pl |Common misspelling of a fixed phrase
+|`Polish.Repetition` |pl |Word repeated immediately
+|===
+
+[[languagetool-group]]
+=== LanguageTool
+
+. xref:#adocent[_adocent_] embeds the open source LanguageTool rules and exposes them as `LanguageTool.<upstream-id>`. _adocent_ excludes the premium and server-only rules. xref:#effective-registry-queries[`adocent rules`] includes every embedded LanguageTool rule.
+. Every LanguageTool rule that applies to the xref:#document-language[document language] is on, including a rule that LanguageTool itself leaves off by default. The categories are the following:
++
+.. `TYPOS`,
+.. `GRAMMAR`,
+.. `CASING`,
+.. `PUNCTUATION`,
+.. `TYPOGRAPHY`,
+.. `CONFUSED_WORDS`,
+.. `COLLOCATIONS`,
+.. `STYLE`,
+.. `REDUNDANCY`,
+.. `SEMANTICS`,
+.. `MISC`.
+. An English xref:#document[document] uses `en-US`, and a Polish document uses `pl-PL`. xref:#adocent[_adocent_] reports a xref:#finding[LanguageTool finding] and a built-in finding that overlap as two findings.
+. LanguageTool's `MORFOLOGIK_RULE_EN_US` and `MORFOLOGIK_RULE_PL_PL` are the LanguageTool spelling rules.
+
+== Suppression
+
+. This section defines how an author records an accepted xref:#finding[finding] in the AsciiDoc xref:#document[document] where the finding occurs.
+. A [[suppression,a suppression]]_suppression_ is a local instruction to omit xref:#finding[findings] from named xref:#rule[rules] at covered lines.
+. A [[suppression-directive,a suppression directive]]_suppression directive_ is a full-line AsciiDoc comment that creates a xref:#suppression[suppression].
+
+[[suppression-directive-syntax]]
+=== Suppression Directive Syntax
+
+. Three forms exist, and each names one or more xref:#rule-identity[rule IDs] separated by commas:
++
+[source,asciidoc]
+----
+// adocent-disable-next-line Prose.Marketing
+The blazing-fast database delivers world-class performance.
+
+// adocent-disable Prose.Weasel, Prose.Patronizing
+Deliberately bad prose, spanning as many paragraphs as the example needs.
+// adocent-enable Prose.Weasel, Prose.Patronizing
+----
+. A xref:#suppression-directive[suppression directive] line may be indented. After the indentation comes `//`, one space, the suppression directive name, one space, and the xref:#rule-identity[rule IDs] separated by commas. A line of this shape inside a listing or literal block is ordinary text and suppresses nothing.
+
+[[suppression-coverage]]
+=== Suppression Coverage
+
+. `adocent-disable-next-line` covers the next AsciiDoc source line. `adocent-disable` starts covering at the line after the directive, and `adocent-enable` stops covering at the line before the directive. A range covers only lines in the file that contains the xref:#suppression-directive[suppression directives]. An `include::` doesn't extend the range into an xref:#included-file[included file].
+. A xref:#suppression[suppression] takes effect when a xref:#finding[finding] source span overlaps a covered line. A range written in an xref:#included-file[included file] therefore doesn't silence a finding raised elsewhere in the xref:#document[document].
+
+[[suppression-validation]]
+=== Suppression Validation
+
+. xref:#adocent[_adocent_] tracks the open ranges of each xref:#rule[rule] separately. The run stops when a xref:#suppression-directive[suppression directive] turns off a rule whose range is already open, enables a rule with no open range, or leaves a range open at the end of the file.
+. The run also stops when a xref:#suppression-directive[suppression directive] names an unknown xref:#rule-identity[rule ID], names no xref:#rule[rule] at all, or creates a leftover xref:#suppression[suppression] that no xref:#finding[finding] needs. A rule that the xref:#configuration-file[configuration file] already turned off can raise no finding to silence.
+
+[[custom-rules]]
+== Custom Rules
+
+A [[custom-rule,a custom rule]]_custom rule_ is a Java class that the xref:#project-repository[project repository] keeps under `.adocent/rules/` and that xref:#adocent[_adocent_] compiles inside the xref:#runtime-image[runtime image] on every run.
+
+[[custom-rule-api]]
+=== The Custom Rule API
+
+. Each xref:#custom-rule[custom rule] is stored in one Unicode Transformation Format (UTF) 8-bit `.java` file that contains one public final class.
+. The class implements `eu.ciechanowiec.adocent.api.Rule` and has a public constructor that takes no arguments.
+. `.adocent/rules/` contains no subdirectory and no file that isn't a `.java` file.
+. xref:#adocent[_adocent_] compiles the files in alphabetical order and loads them together in a dedicated class loader, for example:
++
+[source,java]
+----
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.Rule;
+import eu.ciechanowiec.adocent.api.RuleDescriptor;
+import eu.ciechanowiec.adocent.api.RuleId;
+
+import java.util.List;
+import java.util.Set;
+
+public final class PartyNaming implements Rule {
+
+    @Override
+    public RuleDescriptor descriptor() {
+        return new RuleDescriptor(
+                RuleId.of("Project", "PartyNaming"),
+                Set.of(Language.ENGLISH),
+                "Use the project repository's defined name for the customer party.",
+                "One party name prevents a contract role from appearing to change.",
+                "The client approves the delivery."
+        );
+    }
+
+    @Override
+    public List<Finding> check(Document document) {
+        return document.sentences().stream()
+                .filter(sentence -> sentence.text().contains("the client"))
+                .map(sentence -> Finding.at(sentence, "Write 'the customer'."))
+                .toList();
+    }
+}
+----
+. A [[rule-descriptor,rule descriptor]]_rule descriptor_ is the `RuleDescriptor` value that a xref:#custom-rule[custom rule] returns from `descriptor()`.
+. A xref:#rule-descriptor[rule descriptor] declares:
++
+.. xref:#rule-identity[rule ID],
+.. applicable languages,
+.. summary,
+.. rationale,
+.. one failing example reported by `adocent rules`.
+. Every string of the xref:#rule-descriptor[rule descriptor] must be present and must not be blank. Every xref:#rule-identity[rule ID] takes the form `Project.<PascalCaseName>`, and no two xref:#custom-rule[custom rules] may share one. A custom rule is configured, suppressed, and included with the custom rule's descriptor details in the xref:#command-output[command output] of `adocent rules` exactly like a built-in rule.
+. `adocent rule api` writes the custom rule API of the installed xref:#adocent-jar[_adocent_ JAR] version. xref:#adocent[_adocent_] compiles a xref:#custom-rule[custom rule] with `--release 25`, and puts nothing on the classpath except the xref:#adocent-jar[_adocent_ JAR] and the Java standard library. A custom rule may therefore import only from `eu.ciechanowiec.adocent.api` and from the Java standard library.
+. For a compilation error, xref:#adocent[_adocent_] reports the path, line, column, and message produced by the Java compiler. A xref:#rule[rule] that fails to compile, or that throws from the rule's constructor, xref:#rule-descriptor[rule descriptor], or `check` method, ends the run with `2`. Compilation or loading failure ends the run even when the xref:#configuration-file[configuration file] turns the rule off, because _adocent_ compiles and loads every file under `.adocent/rules/` before selecting rules to execute.
+. A xref:#custom-rule[custom rule] runs as trusted code and can read or write every file of the xref:#project-repository[project repository] mounted in the xref:#container-start[container].
+
+[[custom-rule-document]]
+=== Document
+
+. A xref:#custom-rule[custom rule] reads an immutable, parsed xref:#document[document].
+. The xref:#custom-rule-api[custom rule API] exposes the following types for reading the xref:#document[document]:
++
+[cols="<1,<3",options="header"]
+|===
+|Type |Exposed data
+|`Document` |Language, input path, document attributes, xref:#included-file[included files], and every collection below
+|`Section` |Heading text, level, anchor, subsections, and body
+|`Paragraph` |Text, sentences, containing list item, table-cell context, and continuations
+|`Sentence` |Text, words, and source span
+|`ListItem` |Marker, depth, paragraph header, siblings, and continuations
+|`Block` |Kind, language tag, and lines, for listing and literal blocks
+|`TableCell` |Text, row, column, and whether the row is a header
+|`Anchor` |Anchor ID, reference text, and source span
+|`Reference` |Target anchor ID, link text, and whether the target resolves
+|`Footnote` |Footnote ID, body, reuse status, and cited bibliography entries
+|`BibliographyEntry` |Anchor, label, fields, source class, source type, and status
+|`SourceSpan` |Path relative to the xref:#project-repository-root[project repository root] and one-based start and end line and column
+|===
+. Every element of the xref:#document[document] carries a `SourceSpan`, so a xref:#rule[rule] can always identify the location of the resulting xref:#finding[finding]. `Finding.at` takes an element of the document, a message that isn't blank, and an optional replacement text. xref:#adocent[_adocent_] fills in the xref:#rule-identity[rule ID] from the xref:#rule-descriptor[rule descriptor] of the rule that's running.
+. xref:#adocent[_adocent_] parses the xref:#document[document] after pulling in the xref:#included-file[included files] and filling in the attributes, and before xref:#converting[conversion].
+. Every collection preserves AsciiDoc source order.
+. The xref:#custom-rule-api[custom rule API] represents any value that may be absent as an `Optional`.
+. The xref:#custom-rule-api[custom rule API] exposes no internal Asciidoctor or LanguageTool object.
+
+== Vocabulary
+
+A [[vocabulary,vocabulary]]_vocabulary_ is the set of terms that a xref:#document[document's] xref:#languagetool-group[LanguageTool spelling rule] accepts.
+
+[[vocabulary-assembly]]
+=== Vocabulary Assembly
+
+. xref:#adocent[_adocent_] combines three xref:#vocabulary[vocabulary] components into the vocabulary of one xref:#document[document]:
++
+[cols="<2,<2,<2,<3",options="header"]
+|===
+|Vocabulary component |English xref:#document[document] |Polish xref:#document[document] |Source
+|xref:#vocabulary[LanguageTool vocabulary] |LanguageTool `en-US` vocabulary |LanguageTool `pl-PL` vocabulary |Embedded LanguageTool version
+|xref:#vocabulary[Internal vocabulary] |All `.txt` files under `embedded/vocabulary/neutral/` and `embedded/vocabulary/en/` |All `.txt` files under `embedded/vocabulary/neutral/` and `embedded/vocabulary/pl/` |Directories under `embedded/vocabulary/`
+|xref:#vocabulary[Project vocabulary] |`.adocent/vocabulary.txt` |`.adocent/vocabulary.txt` |Initialized project vocabulary file
+|===
+. xref:#adocent[_adocent_] always loads every `.txt` file under `embedded/vocabulary/neutral/` and every `.txt` file under the directory for the xref:#document-language[document language]. The xref:#configuration-file[configuration file] can't select or exclude an embedded vocabulary file.
+. Membership in a xref:#vocabulary[vocabulary] affects no xref:#rule[rule] except the xref:#languagetool-group[LanguageTool spelling rule].
+. xref:#initialization[`init`] creates the project xref:#vocabulary[vocabulary] file empty.
+
+[[vocabulary-file-syntax]]
+=== Vocabulary File Syntax
+
+. xref:#vocabulary[Vocabulary] files contain one term per line:
++
+.. Leading and trailing whitespace is removed.
+.. An empty line is ignored.
+.. A line whose first non-whitespace character is `#` is a comment.
+.. Duplicate normalized entries are ignored.
+. An unreadable xref:#vocabulary[vocabulary] file or a line that doesn't match the vocabulary syntax stops the run.
+. A bracketed first letter accepts either listed case. Every other entry matches its written case, for example:
++
+[source,text]
+----
+OSGi
+[Ss]ervlet
+[Aa]llowlist
+Keycloak
+pgvector
+----
+. The brackets hold exactly two single characters, and the rest of the line is plain text. No other regular-expression syntax works in a xref:#vocabulary[vocabulary] file. The following entries are invalid:
++
+.. an invalid bracket form,
+.. whitespace inside a term,
+.. a xref:#vocabulary[vocabulary] entry containing only punctuation.
+
+[[command-output]]
+== Command Output
+
+. xref:#adocent[_adocent_] writes successful command output to standard output and operational diagnostics to standard error. xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] always write JSON and accept no option for selecting an xref:#output-format[output format]. xref:#converting[`convert`] writes no standard output unless `--help` is requested.
+. xref:#linting[`lint`] writes one array of xref:#finding[findings].
+. The array is empty when a run finds nothing.
+. Each xref:#finding[finding] is a JSON object with the following fields:
++
+[cols="<2,<2",options="header"]
+|===
+|Field |Type
+|`path` |String
+|`rule` |String
+|`message` |String
+|`line` |Positive integer
+|`column` |Positive integer
+|`severity` |`error` or `warning`
+|===
++
+[source,json]
+----
+[
+  {
+    "path": "README.adoc",
+    "line": 64,
+    "column": 5,
+    "rule": "Prose.Marketing",
+    "severity": "error",
+    "message": "'seamless' is marketing language; state the concrete property"
+  }
+]
+----
+. xref:#effective-registry-queries[`rules`] writes an array ordered by xref:#rule-identity[rule ID].
+. Each xref:#rule[rule] is a JSON object with the following fields. An unavailable field value is `null` rather than omitted.
++
+[cols="<3,<5",options="header"]
+|===
+|Field |Content
+|`id` |Complete xref:#rule-identity[rule ID]
+|`group` |Group part of the xref:#rule-identity[rule ID]
+|`name` |Name part of the xref:#rule-identity[rule ID]
+|`origin` |Source of the rule
+|`languages` |Languages declared by the rule
+|`enabled` |Object with `en` and `pl` fields containing the effective enabled state
+|`applicable` |Object with `en` and `pl` fields stating whether the rule applies
+|`defaultSettings` |Settings declared by the rule
+|`effectiveSettings` |Object with `en` and `pl` fields containing the effective settings, including when the rule is off or doesn't apply
+|`summary` |Rule summary
+|`rationale` |Reason for the rule
+|`reference` |Built-in guideline or upstream LanguageTool reference
+|`failingExample` |Example text that the rule rejects
+|`severity` |xref:#rule-severity[Rule severity]
+|===
+. A xref:#linting[lint run] executes a rule only when the rule's `enabled` and `applicable` values for the xref:#document-language[document language] are both `true`.
+. A xref:#commands[public command] that ends with `2` writes zero JSON bytes and writes an operational diagnostic to standard error.
+
+[[initial-implementation-details]]
+== Initial Implementation Details
+
+This section is temporary and applies only until the first implementation of xref:#adocent[_adocent_] is complete. Remove the section when the first implementation passes xref:#conformance[Implementation Conformance].
+
+Before implementation work begins, add the temporary requirements of this section to `AGENTS.md`. Remove the requirements from `AGENTS.md` together with this section after the first implementation passes xref:#conformance[Implementation Conformance].
+
+[[installer-reference-implementation]]
+=== Installer Reference Implementation
+
+During the first implementation, the `install.sh` design may take inspiration from the https://github.com/ciechanowiec/aroxy/blob/main/install.sh[`aroxy` installer^]. The contract in xref:#installation[] remains authoritative.
+
+[[conversion-reference-implementation]]
+=== Conversion Reference Implementation
+
+During the first implementation, xref:#adocent[_adocent_] must replicate the conversion logic of the current xref:#document-export-commands[document export commands] and supporting files:
+
+. _HTML._ Replicate the HTML export command.
+. _PDF._ Replicate the PDF export command and the logic of link:.docs/lib/common-style.rb[`.docs/lib/common-style.rb`], link:.docs/themes/basic.yml[`.docs/themes/basic.yml`], and link:.docs/themes/fonts/NotoEmoji-Regular.ttf[`.docs/themes/fonts/NotoEmoji-Regular.ttf`].
+. _DOCX._ Replicate the DOCX export command, including the sequence implemented by link:.docs/lib/export_prepare.py[`.docs/lib/export_prepare.py`], link:.docs/themes/reference.docx[`.docs/themes/reference.docx`], and link:.docs/lib/apply_docx_formatting.py[`.docs/lib/apply_docx_formatting.py`].
+
+The permanent public contract remains in the sections xref:#converting[] and xref:#configuration-file-structure[].
+
+[[previous-project-guidance]]
+=== Previous-Project Guidance
+
+The previous project provides the implementation tips below. The first xref:#adocent[_adocent_] implementation must replicate the identified behavior unless a permanent contract in this specification explicitly replaces the behavior.
+
+. The first implementation replaces the previous-project components as follows:
++
+[cols="<2,<3",options="header"]
+|===
+|Previous-project component |Required xref:#adocent[_adocent_] replacement
+|`.vale.ini` and `.vale/styles/` |The closed built-in groups listed under xref:#rules[]
+|The bundled Polish dictionary |The LanguageTool `pl-PL` xref:#vocabulary[vocabulary] used by the xref:#languagetool-group[]
+|The previous-project `Base`, `AEM`, `Products`, and `Sports` xref:#vocabulary[vocabularies] |`base.txt`, `aem.txt`, `products.txt`, and `sports.txt` under `embedded/vocabulary/neutral/`
+|The previous-project `Project` xref:#vocabulary[vocabulary] |`.adocent/vocabulary.txt`
+|The previous-project Python lint library |The xref:#structure-group[`Structure`], xref:#markup-group[`Markup`], xref:#diagram-group[`Diagram`], xref:#citation-group[`Citation`], and xref:#source-group[`Source`] groups
+|The previous-project DOCX preparation and formatting scripts |The xref:#conversion-reference-implementation[DOCX conversion reference implementation]
+|The previous-project visual-resource and archived-source directories |`.adocent/resources/`
+|The previous-project theme directory |The files under `embedded/conversion/`, configured `document.htmlPreamble` and `document.htmlFooter` xref:#required-document-fragment[required document fragments], and external HTML resources
+|The seven tools that had to be installed by hand |The digest-pinned xref:#runtime-image[runtime image] that the xref:#adocent-jar[_adocent_ JAR] names
+|Vale toggle comments in the xref:#document[documents] |The xref:#suppression-directive[suppression directives]
+|===
+. A comparison fixture for the previous and first implementations requires four preparation steps:
++
+.. run xref:#initialization[`adocent init`],
+.. copy the previous-project `Project` xref:#vocabulary[vocabulary] into `.adocent/vocabulary.txt`,
+.. move the resources under `.adocent/resources/`,
+.. update the paths in xref:#document[documents] that point at the moved resources.
+. Run the previous-project linter and xref:#adocent[_adocent_] over the same xref:#document[documents], and compare every xref:#output-format[output format].
+. The xref:#configuration-file[configuration file] and xref:#suppression[suppressions] must use current xref:#rule-identity[rule IDs], because no previous-project rule ID aliases the current xref:#rule[rule].
+. Replication tests must cover every entry of the sections xref:#vale-traceability[] and xref:#structural-traceability[]. A replication completeness test must fail when a registered rule or render-integrity check of the previous-project linter has no entry in those ledgers.
+
+[[vale-traceability]]
+=== Vale Rule Traceability
+
+The following ledger maps every previous-project Vale style to the replacement rule. A ported rule retains the applicable patterns, substitutions, exceptions, message intent, and tests, except where `README-guideline-writing.adoc` differs. `Convention.DateFormat` requires the ISO 8601 date form that `English.DateFormat` didn't.
+
+[source,text]
+----
+English.Abbreviations          -> Terminology.Abbreviations
+English.Acronyms               -> Terminology.Acronyms
+English.AmericanSpelling       -> English.AmericanSpelling
+English.AMPM                   -> Convention.Clock
+English.AnimalLabels           -> Terminology.AnimalLabels
+English.Annotations            -> Prose.Annotations
+English.Apologizing            -> Prose.Apologizing
+English.Archaisms              -> Prose.Archaisms
+English.Cliches                -> Prose.Cliches
+English.ConsistentSpelling     -> English.ConsistentSpelling
+English.Contractions           -> English.Contractions
+English.Currency               -> Convention.Currency
+English.Cursing                -> Prose.Cursing
+English.DateCase               -> Convention.DateCase
+English.DateFormat             -> Convention.DateFormat
+English.DateMidnight           -> Convention.DateMidnight
+English.DateRedundancy         -> Convention.DateRedundancy
+English.DateSpacing            -> Convention.DateSpacing
+English.DenizenLabels          -> Terminology.DenizenLabels
+English.Diacritical            -> Terminology.Diacritical
+English.Exclamation            -> Prose.Exclamation
+English.FillerPhrases          -> Prose.FillerPhrases
+English.FirstPerson            -> Prose.FirstPerson
+English.Formal                 -> Prose.Formal
+English.Gender                 -> Prose.GenderedPronoun
+English.GenderBias             -> Prose.GenderedTerms
+English.GroupTerms             -> Terminology.GroupTerms
+English.HeadingPunctuation     -> Structure.HeadingPunctuation
+English.Hedging                -> Prose.Hedging
+English.Hyperbole              -> Prose.Hyperbole
+English.Illusions              -> Prose.Repetition
+English.InterrogativeHeadings  -> English.InterrogativeHeadings
+English.Jargon                 -> Prose.Jargon
+English.LGBTOffensive          -> Prose.OffensiveTerms
+English.LGBTTerms              -> Prose.GenderedTerms
+English.LIX                    -> Readability.Index
+English.LyHyphens              -> Prose.LyHyphens
+English.Malapropisms           -> Prose.Malapropisms
+English.Marketing              -> Prose.Marketing
+English.Needless               -> Prose.Needless
+English.Nonwords               -> Prose.Nonwords
+English.OptionalPlurals        -> Convention.OptionalPlurals
+English.Oxymorons              -> Prose.Oxymorons
+English.P-Value                -> Convention.DecimalPlaces
+English.Patronizing            -> Prose.Patronizing
+English.Periods                -> Convention.AcronymPeriods
+English.Preamble               -> Prose.Preamble
+English.Quotes                 -> Convention.QuotePunctuation
+English.Ranges                 -> Convention.Ranges
+English.RASSyndrome            -> Terminology.RASSyndrome
+English.RedundantQualifiers    -> Prose.RedundantQualifiers
+English.Skunked                -> Prose.Skunked
+English.Slang                  -> Prose.Slang
+English.So                     -> Prose.SentenceOpener
+English.Spacing                -> Convention.SentenceSpacing
+English.TitleCase              -> English.HeadingTitleCase
+English.TooWordy               -> Prose.TooWordy
+English.Uncomparables          -> Prose.Uncomparables
+English.Units                  -> Convention.Units
+English.We                     -> Prose.FirstPersonPlural
+English.Weasel                 -> Prose.Weasel
+English.WordList               -> Terminology.WordList
+
+LanguageNeutral.AvgParagraphLength   -> Readability.ParagraphLength
+LanguageNeutral.HeadingLength        -> Structure.HeadingLength
+LanguageNeutral.NoCurlyQuotes        -> Markup.NoCurlyQuotes
+LanguageNeutral.NoDashes             -> Markup.NoDashes
+LanguageNeutral.NoQuestionHeadings   -> Structure.DeclarativeHeading
+LanguageNeutral.NoUnicodeEllipsis    -> Markup.NoUnicodeEllipsis
+
+Polish.BadWords                -> Polish.BadWords
+Polish.HeadingSentenceCase     -> Polish.HeadingSentenceCase
+Polish.InterrogativeHeadings   -> Polish.InterrogativeHeadings
+Polish.LIX                     -> Readability.Index
+Polish.Repetition              -> Polish.Repetition
+Polish.Spelling                -> LanguageTool.MORFOLOGIK_RULE_PL_PL
+Polish.Substitutions           -> Polish.Substitutions
+----
+
+[[structural-traceability]]
+=== Structural Rule Traceability
+
+The previous-project Python registry and render pass map as follows:
+
+[source,text]
+----
+section-nesting                    -> Structure.SectionNesting
+lone-subsection                    -> Structure.LoneSubsection
+numbering-depth                    -> Structure.NumberingDepth
+orphan-continuation                -> Structure.OrphanContinuation
+glued-list-item                    -> Structure.GluedListItem
+continuation-content               -> Structure.ContinuationContent
+single-item-list                   -> Structure.LoneListItem
+alt-text                           -> Markup.AltText
+link-text                          -> Markup.LinkText, Markup.ExternalLinkTarget
+explicit-anchors                   -> Markup.ExplicitAnchors
+anchor-format                      -> Markup.AnchorFormat
+diagram-tabs                       -> Diagram.Tabs
+diagram-trailing-space             -> Diagram.TrailingSpace
+verbatim-flush-left                -> Markup.VerbatimFlushLeft
+diagram-charset                    -> Diagram.Charset
+diagram-box-alignment              -> Diagram.BoxAlignment
+diagram-corner-support             -> Diagram.CornerSupport
+diagram-junction-support           -> Diagram.JunctionSupport
+diagram-lifeline-alignment         -> Diagram.LifelineAlignment
+one-sentence-per-line              -> Markup.OneSentencePerLine
+inline-formatting                  -> Markup.InlineFormatting
+code-in-italics                    -> Markup.CodeInItalics
+asterisk-in-code                   -> Markup.AsteriskInCode
+plus-delimiter-in-code            -> Markup.PlusDelimiterInCode
+semicolons                         -> Prose.Semicolons
+colon-case                         -> Prose.ColonCase
+oxford-comma                       -> Prose.OxfordComma
+paragraph-but                      -> Prose.ParagraphBut
+xref-targets                       -> Markup.XrefTargets
+no-section-heading-self-references -> Markup.SelfReference
+footnote-bare-bracket              -> Markup.FootnoteBareBracket
+internal-references-with-xref      -> Markup.InternalReferences
+one-paragraph-one-topic            -> Readability.ParagraphSentences
+section-body-length                -> Structure.SectionBodyLength
+sentence-opener-runs               -> Readability.OpenerRuns
+sentence-length                    -> Readability.SentenceLength
+concrete-vocabulary                -> Readability.ConcreteVocabulary
+nominalization-density             -> Readability.NominalizationDensity
+split-code-dlist                   -> Markup.SplitCodeDlist
+anchor-in-code-span                -> Markup.AnchorInCodeSpan
+footnote-boundary                  -> Markup.FootnoteBoundary
+autolink-boundary                  -> Markup.AutolinkBoundary
+footnote-punctuation               -> Markup.FootnotePunctuation
+citation-footnote-format           -> Citation.FootnoteFormat
+bibliography-format                -> Citation.BibliographyFormat,
+                                      Source.FieldSchema, Source.TypeSchema,
+                                      Source.ClassSchema, Source.StatusRequired
+closed-source-list                 -> Citation.ClosedSourceList
+source-file                        -> Source.FileExists
+source-pinned                      -> Source.GitPinned
+source-pinned-draft                -> Source.GitPinnedDraft
+source-quote                       -> Source.QuoteFound
+source-quote-unverifiable          -> Source.QuoteUnverifiable,
+                                      Source.QuoteOcr
+citation-overreach                 -> Citation.Overreach
+Asciidoctor warning pass           -> Markup.RenderDiagnostics,
+                                      Markup.UnrenderedFootnote,
+                                      Citation.UnrenderedQuote
+----
+
+[[conformance]]
+=== Implementation Conformance
+
+. Automated tests must cover every behavior and every failure this specification defines, including the following cases:
++
+.. both languages,
+.. AsciiDoc source locations,
+.. path boundaries,
+.. atomic writes,
+.. xref:#custom-rule[custom rules],
+.. every xref:#output-format[output format].
+. Each xref:#rule[built-in rule] requires a passing fixture, a failing fixture, a xref:#suppression[suppression] fixture, and an applicable-context fixture. A fixture for a warning must also prove that the xref:#finding[finding] carries the rule's declared xref:#rule-severity[rule severity] and that the run returns `0`.
+. Source-verification fixtures must cover every suffix in the extraction table, case-sensitive matching, whitespace normalization, unreadable content, a quote absent from recognized image text, and both Git states that select `Source.GitPinned` or `Source.GitPinnedDraft`.
+. A test must compare the xref:#configuration-schema[configuration schema] with the xref:#effective-registry[effective registry] of a xref:#project-repository[project repository] that holds no xref:#custom-rule[custom rule], and fail when either holds a xref:#rule-identity[rule ID] the other doesn't. A second test must validate the example of the section xref:#configuration-file-structure[] against the configuration schema. Without these two tests, the schema and this specification can gain different xref:#rule-identity[rule IDs].
+. End-to-end validation lints `README.adoc`, checks its cross-references, converts it to every xref:#output-format[output format], and verifies the xref:#effective-registry[effective registry] for both languages.
+
+== About the Document
+
+The source text of this specification is written in the https://asciidoc.org[AsciiDoc^] markup language. An exported copy contains none of the supporting project files.
+
+=== Guideline
+
+The source text should follow the link:README-guideline-writing.adoc[Writing Guideline], stored beside `README.adoc` in the xref:#project-repository[project repository].
+
+[[document-export-prerequisites]]
+=== Prerequisites
+
+To export and lint the source text, install the following tools:
+
+. https://asciidoctor.org/#installation[Asciidoctor^],
+. https://docs.asciidoctor.org/pdf-converter/latest/install/[Asciidoctor PDF^],
+. https://pandoc.org/installing.html[Pandoc^],
+. https://www.python.org/downloads/[Python 3^],
+. https://vale.sh/docs/install/[Vale^],
+. https://poppler.freedesktop.org[`pdftotext`^],
+. https://github.com/tesseract-ocr/tesseract[`tesseract`^].
+
+[[document-export-commands]]
+=== Export
+
+. To export the source text to HTML:
++
+[source,bash,subs="attributes+"]
+----
+asciidoctor --attribute allow-uri-read {docname}{docfilesuffix}
+----
+
+. Export the source text to PDF with the following command:
++
+[source,bash,subs="attributes+"]
+----
+asciidoctor-pdf --attribute allow-uri-read --require ./.docs/lib/common-style.rb {docname}{docfilesuffix}
+----
+
+. Export the source text to DOCX with the following command:
++
+[source,bash,subs="attributes+"]
+----
+prepared="$(python3 {sourcedir}/.docs/lib/export_prepare.py --docx-compat {docname}{docfilesuffix})" && asciidoctor --backend docbook --attribute allow-uri-read --out-file - "$prepared" | pandoc --from docbook --to docx --reference-doc={sourcedir}/.docs/themes/reference.docx --output {docname}.docx && python3 {sourcedir}/.docs/lib/apply_docx_formatting.py {docname}.docx && rm "$prepared"
+----
+
+=== Linting
+
+Lint the source text:
+
+[source,bash,subs="attributes+"]
+----
+python3 .docs/lib/adoc_lint.py {docname}{docfilesuffix}
+----
+
+ifdef::backend-html5+not-env-github[]
+++++
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
+<script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+++++
+endif::[]
