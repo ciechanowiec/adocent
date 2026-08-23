@@ -796,6 +796,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |`Source.QuoteOcr` |warning |An optical character recognition miss isn't proof that an image lacks the quoted wording
 |===
 . Every xref:#languagetool-group[LanguageTool rule] and xref:#custom-rule[custom rule] has xref:#rule-severity[rule severity] `error`. Rule severity is part of a rule's contract and isn't configurable. When an author accepts a xref:#finding[finding] on purpose, a xref:#suppression[suppression] at the applicable line records the decision, regardless of the rule severity.
+. Every built-in xref:#rule[rule] is on by default for each xref:#document-language[document language] to which the rule applies.
 
 [[rule-language]]
 === Rule Language
@@ -1131,6 +1132,8 @@ Citation rules check the syntax that the xref:README-guideline-writing.adoc#cita
 |`Citation.UnrenderedQuote` |any |Plus sign of a citation quote showing up in the rendered text
 |===
 
+`Citation.InferencePrefix` reports a cited claim segment that contains an inference signal absent from every quote cited by that segment, unless the citation footnote begins with `Inferred from:`. The closed inference-signal catalog consists of spelled or numeric counts, universal quantifiers, aggregate terms, and superlatives in English or Polish. The rule reports the first inference signal in the claim segment. `Citation.Overreach` may report the same segment as a warning because it identifies possible unsupported scope rather than the missing inference classification.
+
 [[source-group]]
 === Source
 
@@ -1169,6 +1172,7 @@ Source rules read the bibliography of a xref:#document[document] and the archive
 |===
 . The quote check collapses every run of whitespace in the citation quote and the extracted text to one space, then performs a case-sensitive substring search. The extraction outcome selects the `Source` rule that reports a missing or unverifiable quote. `Source.QuoteUnverifiable` and `Source.QuoteOcr` tell the author to verify the source by eye.
 . `Source.GitPinned` and `Source.GitPinnedDraft` share one check. The two xref:#rule[rules] let a draft report unfinished pinning without allowing a committed xref:#document[document] to pass with source bytes that Git doesn't pin.
+. `Source.DraftPinned` reports a claim that cites an entry whose `Status` field begins with `draft` when the claim doesn't acknowledge that standing. An English claim acknowledges it with the LanguageTool lemma `draft`. A Polish claim acknowledges it with `szkic` or a form whose LanguageTool lemma sequence is `wersja robocza`. The rule reports the source reference in the citation.
 
 [[english-group]]
 === English
