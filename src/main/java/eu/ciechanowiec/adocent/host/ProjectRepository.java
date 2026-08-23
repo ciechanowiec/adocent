@@ -38,6 +38,22 @@ public record ProjectRepository(Path root) {
         return directory.flatMap(ProjectRepository::markedAt);
     }
 
+    /**
+     * Finds the repository that owns the given path, or stops the run.
+     *
+     * @param start the path to search from, relative to the working directory when not absolute
+     * @return the repository owning the path
+     * @throws FailedRunException when no ancestor of the path carries the Git marker
+     */
+    public static ProjectRepository requiredAt(Path start) {
+        return discoveredFrom(start)
+            .orElseThrow(
+                () -> new FailedRunException(
+                    "The path %s does not belong to a Git repository".formatted(start)
+                )
+            );
+    }
+
     private static Optional<ProjectRepository> markedAt(Path directory) {
         Optional<ProjectRepository> here = marked(directory)
             ? Optional.of(new ProjectRepository(directory))
@@ -70,6 +86,24 @@ public record ProjectRepository(Path root) {
             .filter(path -> path.startsWith(this.root))
             .filter(this::freeOfSymbolicLinks)
             .map(SafePath::new);
+    }
+
+    /**
+     * Applies project path safety to a path, or stops the run.
+     *
+     * @param candidate the path to verify, resolved against the working directory when not absolute
+     * @return the verified path
+     * @throws FailedRunException when the path leaves the repository or passes through a symbolic
+     *                            link
+     */
+    public SafePath required(Path candidate) {
+        return this.verified(candidate)
+            .orElseThrow(
+                () -> new FailedRunException(
+                    ("Project path safety rejected %s, which leaves the project repository "
+                        + "or passes through a symbolic link").formatted(candidate)
+                )
+            );
     }
 
     private boolean freeOfSymbolicLinks(Path path) {

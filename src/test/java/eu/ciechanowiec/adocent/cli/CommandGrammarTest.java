@@ -22,12 +22,13 @@ class CommandGrammarTest {
     @Test
     void acceptsTheInitializationCommand(@TempDir Path workspace) {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("init");
-        assertAccepted(outcome, "init");
+        assertEquals(ExitCode.COMPLETED, outcome.code());
+        assertFalse(outcome.silentOnStandardOutput());
     }
 
     @Test
     void acceptsTheLintCommandWithOneDocumentPath(@TempDir Path workspace) {
-        CommandRun run = CommandRun.inRepositoryAt(workspace);
+        CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
         Path document = run.document(DOCUMENT);
         Outcome outcome = run.perform("lint", DOCUMENT);
         assertAccepted(outcome, "lint %s".formatted(document));

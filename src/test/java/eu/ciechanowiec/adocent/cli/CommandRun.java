@@ -21,6 +21,11 @@ record CommandRun(Path workingDirectory) {
         return new CommandRun(directory);
     }
 
+    CommandRun initialized() {
+        this.perform("init");
+        return this;
+    }
+
     Path document(String name) {
         try {
             Path document = this.workingDirectory().resolve(name);

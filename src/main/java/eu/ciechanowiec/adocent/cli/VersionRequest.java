@@ -6,6 +6,12 @@ package eu.ciechanowiec.adocent.cli;
 public record VersionRequest() implements CommandRequest {
 
     @Override
+    public ExitCode performedIn(ProjectEnvironment environment) {
+        environment.unimplemented(this);
+        return ExitCode.FAILED;
+    }
+
+    @Override
     public String description() {
         return CommandGrammar.VERSION;
     }

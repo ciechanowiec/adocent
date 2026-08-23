@@ -44,6 +44,16 @@ public final class ConsoleStreams {
         this.diagnostics.flush();
     }
 
+    /**
+     * Writes one line of command output to standard output.
+     *
+     * @param line the line to write
+     */
+    public void write(String line) {
+        this.output.println(line);
+        this.output.flush();
+    }
+
     void attachTo(CommandLine commandLine) {
         commandLine.setOut(this.output);
         commandLine.setErr(this.diagnostics);

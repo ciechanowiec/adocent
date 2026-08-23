@@ -17,18 +17,6 @@ record DocumentArgument(Path workingDirectory) {
 
     SafePath resolved(String written) {
         Path candidate = this.workingDirectory().resolve(written);
-        ProjectRepository repository = ProjectRepository.discoveredFrom(candidate)
-            .orElseThrow(
-                () -> new FailedRunException(
-                    "The path %s does not belong to a Git repository".formatted(written)
-                )
-            );
-        return repository.verified(candidate)
-            .orElseThrow(
-                () -> new FailedRunException(
-                    ("Project path safety rejected %s, which leaves the project repository "
-                        + "or passes through a symbolic link").formatted(written)
-                )
-            );
+        return ProjectRepository.requiredAt(candidate).required(candidate);
     }
 }

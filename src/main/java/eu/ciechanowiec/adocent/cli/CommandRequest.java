@@ -18,4 +18,12 @@ public sealed interface CommandRequest
      * @return the command and its resolved arguments, for an operational diagnostic
      */
     String description();
+
+    /**
+     * Performs the request against the environment the run supplies.
+     *
+     * @param environment what the command is given to work with
+     * @return the exit code the command produced
+     */
+    ExitCode performedIn(ProjectEnvironment environment);
 }

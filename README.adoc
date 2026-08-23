@@ -235,10 +235,14 @@ embedded/                                  <1>
 │   │   └── <vocabulary files>             <9>
 │   └── pl/                                <10>
 │       └── <vocabulary files>             <11>
-└── conversion/                            <12>
-    ├── basic.yml                          <13>
-    ├── NotoEmoji-Regular.ttf              <14>
-    └── reference.docx                     <15>
+├── readability/                           <12>
+│   ├── abstractness_en.tsv                <13>
+│   └── abstractness_extra_en.tsv          <14>
+└── conversion/                            <15>
+    ├── basic.yml                          <16>
+    ├── common-style.rb                    <17>
+    ├── NotoEmoji-Regular.ttf              <18>
+    └── reference.docx                     <19>
 ----
 <1> root directory for xref:#embedded-resource[embedded resources]
 <2> directory containing vocabulary files
@@ -251,10 +255,14 @@ embedded/                                  <1>
 <9> terms accepted only in English xref:#document[documents]
 <10> directory containing Polish vocabulary files
 <11> terms accepted only in Polish xref:#document[documents]
-<12> directory containing xref:#converting[conversion] resources
-<13> default PDF theme
-<14> emoji font
-<15> default DOCX reference document
+<12> directory containing the concreteness list that `Readability.ConcreteVocabulary` scores words against
+<13> word concreteness scores
+<14> curated concreteness overrides, applied after the scores above
+<15> directory containing xref:#converting[conversion] resources
+<16> default PDF theme
+<17> PDF styling extension loaded into the PDF backend
+<18> emoji font
+<19> default DOCX reference document
 
 [[commands]]
 == Commands

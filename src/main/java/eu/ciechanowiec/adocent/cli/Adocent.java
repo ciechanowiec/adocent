@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Optional;
 import picocli.CommandLine;
@@ -15,8 +17,6 @@ import picocli.CommandLine.ParseResult;
  * nothing at all to standard output.
  */
 public final class Adocent {
-
-    private static final String UNIMPLEMENTED = " is not implemented in this build";
 
     private static final String UNEXPLAINED = "The run did not finish";
 
@@ -59,7 +59,7 @@ public final class Adocent {
     public ExitCode execute(String... arguments) {
         try {
             return this.completed(arguments);
-        } catch (CommandLine.ParameterException | FailedRunException exception) {
+        } catch (CommandLine.ParameterException | FailedRunException | UncheckedIOException exception) {
             this.streams.report(Optional.ofNullable(exception.getMessage()).orElse(UNEXPLAINED));
             return ExitCode.FAILED;
         } finally {
@@ -74,16 +74,10 @@ public final class Adocent {
         ParseResult parsed = commandLine.parseArgs(arguments);
         return Optional.ofNullable(CommandLine.executeHelpRequest(parsed))
             .map(_ -> ExitCode.COMPLETED)
-            .orElseGet(() -> this.refused(parsed));
+            .orElseGet(() -> this.environment().performed(parsed));
     }
 
-    /*
-     * Every public command is refused for now. Each slice of the implementation replaces the refusal
-     * of the command it owns with that command's behavior, which is why the request is built first:
-     * the arguments are resolved, and only the acting on them is missing.
-     */
-    private ExitCode refused(ParseResult parsed) {
-        CommandRequest request = new Invocation(this.workingDirectory).of(parsed);
-        throw new FailedRunException(request.description() + UNIMPLEMENTED);
+    private ProjectEnvironment environment() {
+        return new ProjectEnvironment(this.streams, this.workingDirectory);
     }
 }

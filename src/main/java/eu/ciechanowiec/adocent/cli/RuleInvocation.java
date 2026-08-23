@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Optional;
 import picocli.CommandLine.ParseResult;
 

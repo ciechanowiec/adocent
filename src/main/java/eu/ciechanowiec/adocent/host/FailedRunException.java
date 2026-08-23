@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.cli;
+package eu.ciechanowiec.adocent.host;
 
 /**
  * The signal that a run did not finish.

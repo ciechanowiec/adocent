@@ -99,7 +99,7 @@ class AdocentTest {
 
     @Test
     void treatsAnArgumentFileReferenceAsAnOrdinaryPath(@TempDir Path workspace) {
-        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("lint", "@arguments.adoc");
+        Outcome outcome = CommandRun.inRepositoryAt(workspace).initialized().perform("lint", "@arguments.adoc");
         assertEquals(ExitCode.FAILED, outcome.code());
         assertTrue(outcome.diagnostics().contains("@arguments.adoc"));
     }

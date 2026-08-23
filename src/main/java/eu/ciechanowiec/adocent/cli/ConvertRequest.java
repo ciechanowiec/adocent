@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.util.Collection;
 import java.util.Comparator;
@@ -40,6 +41,12 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats)
     @Override
     public Set<OutputFormat> formats() {
         return Set.copyOf(this.formats);
+    }
+
+    @Override
+    public ExitCode performedIn(ProjectEnvironment environment) {
+        environment.unimplemented(this);
+        return ExitCode.FAILED;
     }
 
     @Override
