@@ -42,20 +42,33 @@
             reads is the resource this property is filtered into.
         -->
         <adocent.runtime.image>ghcr.io/ciechanowiec/adocent@sha256:0000000000000000000000000000000000000000000000000000000000000000</adocent.runtime.image>
+        <!--
+            The advisories Dependency-Check reports against the jline archive that travels inside the JRuby
+            standard library, which no version within the pinned JRuby major answers. The document excuses
+            them one at a time and states why each one cannot be reached from here.
+        -->
+        <airness.dependency-check.suppression.file>
+            ${project.basedir}/.airness/dependency-check-suppressions.xml
+        </airness.dependency-check.suppression.file>
         <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
         <!-- These directories contain the documentation prototype's vendored tooling. -->
         <airness.typography.excludes>.vale/,.docs/</airness.typography.excludes>
         <json-schema-validator.version>3.0.7</json-schema-validator.version>
         <picocli.version>4.7.7</picocli.version>
         <!--
-            The versions of the libraries the runtime image supplies to the adocent JAR rather than
-            the JAR carrying them itself. The LanguageTool version is the one this release pins, so
-            the engine the image installs is the engine the JAR was written against.
+            The parser the runtime image supplies to the adocent JAR rather than the JAR carrying it
+            itself, which is what its provided scope states. Property order follows first use, so it
+            is declared where the dependency reading it is declared.
         -->
         <asciidoctorj.version>3.0.1</asciidoctorj.version>
         <slf4j.version>2.0.17</slf4j.version>
         <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
         <jackson.version>3.2.1</jackson.version>
+        <!--
+            The remaining libraries the runtime image supplies rather than the JAR carrying them. The
+            LanguageTool version is the one this release pins, so the engine the image installs is the
+            engine the JAR was written against.
+        -->
         <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
         <languagetool.version>6.8</languagetool.version>
     </properties>
