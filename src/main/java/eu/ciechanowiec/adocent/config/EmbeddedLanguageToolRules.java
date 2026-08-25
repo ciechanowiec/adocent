@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.config;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.Language;
 
 /*
  * A stand-in until the slice that embeds the LanguageTool engine arrives. Resolving an upstream rule

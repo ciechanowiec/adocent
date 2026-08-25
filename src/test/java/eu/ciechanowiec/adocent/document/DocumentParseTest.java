@@ -4,8 +4,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.registry.Language;
-import eu.ciechanowiec.adocent.registry.Severity;
+import eu.ciechanowiec.adocent.api.Anchor;
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.api.Block;
+import eu.ciechanowiec.adocent.api.BlockKind;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Footnote;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.ListItem;
+import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.Reference;
+import eu.ciechanowiec.adocent.api.RenderDiagnostic;
+import eu.ciechanowiec.adocent.api.Section;
+import eu.ciechanowiec.adocent.api.Sentence;
+import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.api.SourceClass;
+import eu.ciechanowiec.adocent.api.TableCell;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -215,7 +229,7 @@ class DocumentParseTest {
     void namesTheInputAndSpansTheWholeOfTheExpandedSources(@TempDir Path workspace) {
         Document document = new Fixtures(workspace).book();
         assertEquals(BOOK, document.input());
-        assertEquals(Language.EN, document.language());
+        assertEquals(Language.ENGLISH, document.language());
         assertEquals(Fixtures.span("book.adoc 1:1-53:13"), document.span());
         assertEquals(EXPANDED_LINES, document.source().count());
     }
@@ -224,14 +238,14 @@ class DocumentParseTest {
     void readsAFileNamedForPolishAsPolishAndAnyOtherFileAsTheDefaultLanguage(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         assertEquals(
-            Language.PL, fixtures.parsed("translated.pl.adoc", "A line.\n", Language.EN).language()
+            Language.POLISH, fixtures.parsed("translated.pl.adoc", "A line.\n", Language.ENGLISH).language()
         );
-        assertEquals(Language.PL, fixtures.parsed("plain.adoc", "A line.\n", Language.PL).language());
+        assertEquals(Language.POLISH, fixtures.parsed("plain.adoc", "A line.\n", Language.POLISH).language());
     }
 
     @Test
     void readsTheDocumentAsOnlyTheWordingItsAuthorWroteForAReader(@TempDir Path workspace) {
-        String wording = new Fixtures(workspace).book().wording().text();
+        String wording = new AuthorWording(new Fixtures(workspace).book().source()).text();
         assertTrue(wording.contains("The first sentence of"));
         assertFalse(wording.contains("A comment line nobody reads"));
         assertFalse(wording.contains("mvn clean package"));

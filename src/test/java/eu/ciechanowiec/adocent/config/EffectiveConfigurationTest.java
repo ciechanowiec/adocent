@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
-import eu.ciechanowiec.adocent.registry.RuleId;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -46,7 +46,7 @@ class EffectiveConfigurationTest {
                 rules:
                   Readability.SentenceLength: on
             """;
-        EffectiveConfiguration polish = of(written, Language.PL);
+        EffectiveConfiguration polish = of(written, Language.POLISH);
         assertTrue(polish.enabled(SENTENCE_LENGTH));
         assertEquals(Optional.of(POLISH_WORDS), polish.setting(SENTENCE_LENGTH));
         assertEquals(Optional.of(POLISH_INDEX), polish.setting(INDEX));
@@ -54,20 +54,20 @@ class EffectiveConfigurationTest {
 
     @Test
     void takesASettingFromTheBuiltInDefaultWhenNothingConfiguresIt() {
-        EffectiveConfiguration english = of("rules: {}\n", Language.EN);
+        EffectiveConfiguration english = of("rules: {}\n", Language.ENGLISH);
         assertEquals(Optional.of(ENGLISH_WORDS), english.setting(SENTENCE_LENGTH));
         assertEquals(Optional.of(ENGLISH_INDEX), english.setting(INDEX));
     }
 
     @Test
     void givesNoSettingForARuleThatDeclaresNone() {
-        EffectiveConfiguration english = of("rules: {}\n", Language.EN);
+        EffectiveConfiguration english = of("rules: {}\n", Language.ENGLISH);
         assertEquals(Optional.empty(), english.setting(HEADING_PUNCTUATION));
     }
 
     @Test
     void enablesEveryRuleThatNothingSwitchesOff() {
-        EffectiveConfiguration english = of("rules: {}\n", Language.EN);
+        EffectiveConfiguration english = of("rules: {}\n", Language.ENGLISH);
         assertTrue(english.enabled(HEADING_PUNCTUATION));
     }
 
@@ -81,15 +81,15 @@ class EffectiveConfigurationTest {
                 rules:
                   Structure.HeadingPunctuation: on
             """;
-        assertFalse(of(written, Language.EN).enabled(HEADING_PUNCTUATION));
-        assertTrue(of(written, Language.PL).enabled(HEADING_PUNCTUATION));
+        assertFalse(of(written, Language.ENGLISH).enabled(HEADING_PUNCTUATION));
+        assertTrue(of(written, Language.POLISH).enabled(HEADING_PUNCTUATION));
     }
 
     @Test
     void treatsASettingsMappingAsSwitchingTheRuleOn() {
         String written = "rules:%n  Readability.SentenceLength:%n    maxWords: %d%n"
             .formatted(CONFIGURED_WORDS);
-        EffectiveConfiguration english = of(written, Language.EN);
+        EffectiveConfiguration english = of(written, Language.ENGLISH);
         assertTrue(english.enabled(SENTENCE_LENGTH));
         assertEquals(Optional.of(CONFIGURED_WORDS), english.setting(SENTENCE_LENGTH));
     }
@@ -110,17 +110,17 @@ class EffectiveConfigurationTest {
             """;
         assertEquals(
             Optional.of("== O dokumencie"),
-            of(written, Language.PL).fragment("about")
+            of(written, Language.POLISH).fragment("about")
         );
         assertEquals(
             Optional.of("== About the Document\n\nEnglish body."),
-            of(written, Language.EN).fragment("about")
+            of(written, Language.ENGLISH).fragment("about")
         );
     }
 
     @Test
     void takesAFragmentFromTheBuiltInConfigurationWhenNothingConfiguresIt() {
-        EffectiveConfiguration english = of("rules: {}\n", Language.EN);
+        EffectiveConfiguration english = of("rules: {}\n", Language.ENGLISH);
         assertTrue(english.fragment("header").orElseThrow().startsWith(":reproducible:"));
         assertTrue(english.fragment("about").orElseThrow().startsWith("== About the Document"));
     }

@@ -1,8 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
-import eu.ciechanowiec.adocent.registry.Language;
 import java.nio.file.Path;
 
 /**

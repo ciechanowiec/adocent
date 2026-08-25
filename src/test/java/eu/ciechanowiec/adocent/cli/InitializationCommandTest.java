@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -60,8 +61,8 @@ class InitializationCommandTest {
         run.perform(INIT);
         run.document(DOCUMENT);
         Outcome outcome = run.perform("lint", DOCUMENT);
-        assertEquals(ExitCode.FAILED, outcome.code());
-        assertTrue(outcome.diagnostics().contains("is not implemented in this build"));
+        assertEquals(ExitCode.COMPLETED, outcome.code());
+        assertFalse(outcome.silentOnStandardOutput());
     }
 
     @Test

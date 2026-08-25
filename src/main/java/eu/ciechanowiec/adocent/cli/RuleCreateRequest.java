@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.rule.RuleCreation;
+
 /**
  * Create a custom rule file carrying placeholder behavior.
  *
@@ -9,8 +11,12 @@ public record RuleCreateRequest(String ruleName) implements CommandRequest {
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        environment.unimplemented(this);
-        return ExitCode.FAILED;
+        environment.write(
+            "Created %s".formatted(
+                new RuleCreation(environment.workingDirectory(), this.ruleName()).performed()
+            )
+        );
+        return ExitCode.COMPLETED;
     }
 
     @Override

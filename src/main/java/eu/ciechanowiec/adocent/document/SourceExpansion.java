@@ -1,9 +1,13 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.DocumentElement;
+import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.RenderDiagnostic;
+import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
-import eu.ciechanowiec.adocent.registry.Severity;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -120,7 +124,7 @@ final class SourceExpansion {
             .map(SafePath::value);
     }
 
-    private Optional<Path> refused(SourceLine line, String target, String reason) {
+    private Optional<Path> refused(DocumentElement line, String target, String reason) {
         this.diagnostics.add(
             new RenderDiagnostic(
                 Severity.ERROR,

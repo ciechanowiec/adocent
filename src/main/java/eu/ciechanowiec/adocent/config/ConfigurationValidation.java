@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.config;
 
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
-import eu.ciechanowiec.adocent.registry.Language;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

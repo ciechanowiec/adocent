@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Block;
+import eu.ciechanowiec.adocent.api.BlockKind;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;

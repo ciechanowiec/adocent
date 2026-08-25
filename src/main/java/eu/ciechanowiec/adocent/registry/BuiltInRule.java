@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.registry;
 
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.Severity;
 import java.util.Optional;
 
 /**

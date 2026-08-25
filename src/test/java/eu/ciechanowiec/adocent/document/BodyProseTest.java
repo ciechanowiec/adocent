@@ -2,7 +2,9 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.ListItem;
+import eu.ciechanowiec.adocent.api.Paragraph;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -27,7 +29,7 @@ class BodyProseTest {
                 int answer = 42;
                 ----
                 """,
-            Language.EN
+            Language.ENGLISH
         ).body().paragraphs();
         assertEquals(
             List.of("A titled paragraph", "The prose the title belongs to.", "A titled listing"),
@@ -49,7 +51,7 @@ class BodyProseTest {
                 A quoted sentence.
                 ____
                 """,
-            Language.EN
+            Language.ENGLISH
         ).body().paragraphs();
         assertEquals(List.of("A quoted sentence."), paragraphs.stream().map(Paragraph::text).toList());
         assertEquals(Fixtures.span("book.adoc 5:1-5:18"), paragraphs.getFirst().span());
@@ -66,7 +68,7 @@ class BodyProseTest {
                 ** inner item
                 *** innermost item
                 """,
-            Language.EN
+            Language.ENGLISH
         ).body().listItems();
         assertEquals(List.of(1, 2, 3), items.stream().map(ListItem::depth).toList());
         assertEquals(

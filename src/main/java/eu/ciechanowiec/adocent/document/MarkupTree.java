@@ -1,5 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Anchor;
+import eu.ciechanowiec.adocent.api.Block;
+import eu.ciechanowiec.adocent.api.ListItem;
+import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.Section;
+import eu.ciechanowiec.adocent.api.TableCell;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;

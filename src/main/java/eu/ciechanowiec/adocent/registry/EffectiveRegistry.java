@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.registry;
 
+import eu.ciechanowiec.adocent.api.RuleId;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;

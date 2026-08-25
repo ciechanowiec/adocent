@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.Language;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
@@ -11,24 +11,24 @@ class DocumentLanguageTest {
     @Test
     void readsAFileNamedWithThePolishSuffixAsPolish() {
         assertEquals(
-            Language.PL, new DocumentLanguage(Path.of("docs", "README.pl.adoc"), Language.EN).chosen()
+            Language.POLISH, new DocumentLanguage(Path.of("docs", "README.pl.adoc"), Language.ENGLISH).chosen()
         );
     }
 
     @Test
     void readsAFileWithoutThatSuffixAsTheDefaultLanguage() {
         assertEquals(
-            Language.EN, new DocumentLanguage(Path.of("docs", "README.adoc"), Language.EN).chosen()
+            Language.ENGLISH, new DocumentLanguage(Path.of("docs", "README.adoc"), Language.ENGLISH).chosen()
         );
     }
 
     @Test
     void keepsAPolishDefaultForAFileWithoutTheSuffix() {
-        assertEquals(Language.PL, new DocumentLanguage(Path.of("README.adoc"), Language.PL).chosen());
+        assertEquals(Language.POLISH, new DocumentLanguage(Path.of("README.adoc"), Language.POLISH).chosen());
     }
 
     @Test
     void doesNotReadAFileMerelyContainingThatSuffixAsPolish() {
-        assertEquals(Language.EN, new DocumentLanguage(Path.of("README.pl.adoc.adoc"), Language.EN).chosen());
+        assertEquals(Language.ENGLISH, new DocumentLanguage(Path.of("README.pl.adoc.adoc"), Language.ENGLISH).chosen());
     }
 }

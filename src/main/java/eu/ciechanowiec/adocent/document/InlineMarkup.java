@@ -1,5 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Anchor;
+import eu.ciechanowiec.adocent.api.Footnote;
+import eu.ciechanowiec.adocent.api.Reference;
+import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;

@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.registry;
 
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;

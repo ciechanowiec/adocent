@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.Severity;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;

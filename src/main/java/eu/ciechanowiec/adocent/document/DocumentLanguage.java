@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.Language;
 import java.nio.file.Path;
 
 /**
@@ -24,6 +24,6 @@ public record DocumentLanguage(Path input, Language fallback) {
      * @return Polish when the filename names it, and the fallback language otherwise
      */
     public Language chosen() {
-        return String.valueOf(this.input().getFileName()).endsWith(POLISH) ? Language.PL : this.fallback();
+        return String.valueOf(this.input().getFileName()).endsWith(POLISH) ? Language.POLISH : this.fallback();
     }
 }

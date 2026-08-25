@@ -9,9 +9,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /*
- * An invocation inside the closed grammar is observed through the refusal that names the command and
- * its resolved arguments, because no command has an implementation yet. An invocation outside the
- * grammar never reaches that refusal, which is what tells the two apart.
+ * An invocation inside the closed grammar is observed by it reaching what lies behind the parser: a
+ * command that is implemented performs its work, and one that is not is refused by name and with its
+ * arguments resolved. An invocation outside the grammar reaches neither, which tells the two apart.
  */
 class CommandGrammarTest {
 
@@ -29,9 +29,8 @@ class CommandGrammarTest {
     @Test
     void acceptsTheLintCommandWithOneDocumentPath(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
-        Path document = run.document(DOCUMENT);
-        Outcome outcome = run.perform("lint", DOCUMENT);
-        assertAccepted(outcome, "lint %s".formatted(document));
+        run.document(DOCUMENT);
+        assertPerformed(run.perform("lint", DOCUMENT));
     }
 
     @Test
@@ -56,20 +55,19 @@ class CommandGrammarTest {
 
     @Test
     void acceptsTheRegistryQueryCommand(@TempDir Path workspace) {
-        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("rules");
-        assertAccepted(outcome, "rules");
+        CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
+        assertPerformed(run.perform("rules"));
     }
 
     @Test
     void acceptsTheRuleApiCommand(@TempDir Path workspace) {
-        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("rule", "api");
-        assertAccepted(outcome, "rule api");
+        assertPerformed(CommandRun.inRepositoryAt(workspace).perform("rule", "api"));
     }
 
     @Test
     void acceptsTheRuleCreationCommand(@TempDir Path workspace) {
-        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("rule", "create", "NoShouting");
-        assertAccepted(outcome, "rule create NoShouting");
+        CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
+        assertPerformed(run.perform("rule", "create", "NoShouting"));
     }
 
     @Test
@@ -137,6 +135,11 @@ class CommandGrammarTest {
     void rejectsTheVersionOptionBecauseVersionIsACommand(@TempDir Path workspace) {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("--version");
         assertRejected(outcome);
+    }
+
+    private static void assertPerformed(Outcome outcome) {
+        assertEquals(ExitCode.COMPLETED, outcome.code());
+        assertFalse(outcome.silentOnStandardOutput());
     }
 
     private static void assertAccepted(Outcome outcome, String description) {

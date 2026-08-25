@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.registry;
 
+import eu.ciechanowiec.adocent.api.Language;
+
 /**
  * The one setting a rule declares, together with the value it takes when nothing configures it.
  *
@@ -20,6 +22,6 @@ public record RuleSetting(String name, int english, int polish) {
      * @return the built-in value of the setting for that language
      */
     public int builtInFor(Language language) {
-        return language == Language.PL ? this.polish : this.english;
+        return language == Language.POLISH ? this.polish : this.english;
     }
 }

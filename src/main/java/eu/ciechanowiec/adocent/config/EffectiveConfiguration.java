@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.config;
 
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
-import eu.ciechanowiec.adocent.registry.Language;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
-import eu.ciechanowiec.adocent.registry.RuleId;
 import eu.ciechanowiec.adocent.registry.RuleSetting;
 import java.util.Optional;
 import tools.jackson.databind.JsonNode;

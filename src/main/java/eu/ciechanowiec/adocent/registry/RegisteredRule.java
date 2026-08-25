@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.registry;
 
+import eu.ciechanowiec.adocent.api.RuleId;
+
 /**
  * One rule of the effective registry, named together with where it came from.
  *

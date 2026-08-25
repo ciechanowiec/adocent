@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.DocumentSource;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;

@@ -1,6 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.ListItem;
+import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.TableCell;
 import java.util.List;
 import java.util.Optional;
 

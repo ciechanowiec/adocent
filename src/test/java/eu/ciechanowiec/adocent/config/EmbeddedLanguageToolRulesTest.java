@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.config;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.Language;
 import org.junit.jupiter.api.Test;
 
 /*
@@ -24,7 +24,7 @@ class EmbeddedLanguageToolRulesTest {
 
     @Test
     void treatsEveryCategoryAsCoveringEveryLanguage() {
-        assertTrue(new EmbeddedLanguageToolRules().covers("STYLE", Language.PL));
-        assertTrue(new EmbeddedLanguageToolRules().covers("TYPOS", Language.EN));
+        assertTrue(new EmbeddedLanguageToolRules().covers("STYLE", Language.POLISH));
+        assertTrue(new EmbeddedLanguageToolRules().covers("TYPOS", Language.ENGLISH));
     }
 }

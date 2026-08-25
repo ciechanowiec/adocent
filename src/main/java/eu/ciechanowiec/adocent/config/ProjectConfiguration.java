@@ -24,10 +24,26 @@ public record ProjectConfiguration(Path workingDirectory) {
      * @throws FailedRunException when any validation action refuses the configuration
      */
     public JsonNode validated() {
+        return this.validatedAgainst(new EffectiveRegistry(new RuleCatalog()));
+    }
+
+    /**
+     * Reads the configuration file and checks it against a registry that already holds the custom
+     * rules of the repository.
+     *
+     * <p>A configuration file may name a custom rule, and a custom rule is known only once it has
+     * been compiled and loaded. A run that has done that hands the registry in here, so that such an
+     * entry is recognized rather than refused as naming an unknown rule.
+     *
+     * @param registry the rules available to the run
+     * @return the parsed and validated configuration
+     * @throws FailedRunException when any validation action refuses the configuration
+     */
+    public JsonNode validatedAgainst(EffectiveRegistry registry) {
         ProjectRepository repository = ProjectRepository.requiredAt(this.workingDirectory());
         JsonNode parsed = new ConfigurationFile(repository).parsed();
         new ConfigurationValidation(
-            parsed, new EffectiveRegistry(new RuleCatalog()), new EmbeddedLanguageToolRules()
+            parsed, registry, new EmbeddedLanguageToolRules()
         ).validated(repository);
         return parsed;
     }

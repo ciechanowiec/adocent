@@ -1,7 +1,10 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.registry.Language;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.regex.Matcher;
@@ -108,7 +111,7 @@ record Fixtures(Path root) {
 
     Document book() {
         this.written("chapter.adoc", CHAPTER);
-        return this.parsed(BOOK_NAME, BOOK, Language.EN);
+        return this.parsed(BOOK_NAME, BOOK, Language.ENGLISH);
     }
 
     Document parsed(String name, CharSequence text, Language fallback) {

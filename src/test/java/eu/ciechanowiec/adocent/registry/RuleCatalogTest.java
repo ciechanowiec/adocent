@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.Severity;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -75,8 +78,8 @@ class RuleCatalogTest {
     void givesTheReadabilityIndexADifferentCapPerLanguage() {
         RuleSetting setting = rule("Readability.Index").setting().orElseThrow();
         assertEquals("max", setting.name());
-        assertEquals(ENGLISH_INDEX, setting.builtInFor(Language.EN));
-        assertEquals(POLISH_INDEX, setting.builtInFor(Language.PL));
+        assertEquals(ENGLISH_INDEX, setting.builtInFor(Language.ENGLISH));
+        assertEquals(POLISH_INDEX, setting.builtInFor(Language.POLISH));
     }
 
     @ParameterizedTest
@@ -96,21 +99,21 @@ class RuleCatalogTest {
     void givesEachSettingTheDefaultTheSpecificationGives(String written, String name, int value) {
         RuleSetting setting = rule(written).setting().orElseThrow();
         assertEquals(name, setting.name());
-        assertEquals(value, setting.builtInFor(Language.EN));
+        assertEquals(value, setting.builtInFor(Language.ENGLISH));
     }
 
     @Test
     void appliesALanguageRuleOnlyToThatLanguage() {
         BuiltInRule english = rule("English.Contractions");
-        assertTrue(english.appliesTo(Language.EN));
-        assertFalse(english.appliesTo(Language.PL));
+        assertTrue(english.appliesTo(Language.ENGLISH));
+        assertFalse(english.appliesTo(Language.POLISH));
     }
 
     @Test
     void appliesALanguageNeutralRuleToBothLanguages() {
         BuiltInRule neutral = rule("Structure.LoneSubsection");
-        assertTrue(neutral.appliesTo(Language.EN));
-        assertTrue(neutral.appliesTo(Language.PL));
+        assertTrue(neutral.appliesTo(Language.ENGLISH));
+        assertTrue(neutral.appliesTo(Language.POLISH));
     }
 
     @Test

@@ -2,7 +2,9 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.SourceClass;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -69,6 +71,6 @@ class BibliographyTest {
     }
 
     private static List<BibliographyEntry> read(Path workspace) {
-        return new Fixtures(workspace).parsed("book.adoc", SOURCES, Language.EN).markup().bibliography();
+        return new Fixtures(workspace).parsed("book.adoc", SOURCES, Language.ENGLISH).markup().bibliography();
     }
 }

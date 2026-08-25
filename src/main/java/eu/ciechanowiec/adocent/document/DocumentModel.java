@@ -1,6 +1,15 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.DocumentBody;
+import eu.ciechanowiec.adocent.api.DocumentReading;
+import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.MarkupIndex;
+import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.RenderDiagnostic;
+import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,7 +40,7 @@ record DocumentModel(SourceExpansion expansion, ParsedMarkup parsed, Language la
         ProseContext context = new ProseContext(
             new NodeSpan(source), new AttributeText(this.parsed().attributes()), this.language()
         );
-        MarkupIndex index = MarkupIndex.sweptFrom(source);
+        MarkupIndex index = new MarkupSweep(source).index();
         MarkupTree tree = new MarkupTree(context, this.parsed().root(), index.anchors());
         List<Paragraph> paragraphs = tree.paragraphs();
         return new Document(

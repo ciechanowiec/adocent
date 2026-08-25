@@ -1,5 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Anchor;
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.SourceClass;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;

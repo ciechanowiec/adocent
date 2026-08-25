@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.registry.Language;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.Sentence;
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.Arrays;
