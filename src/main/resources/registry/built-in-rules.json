@@ -1,0 +1,1212 @@
+[
+  {
+    "id": "Structure.SectionNesting",
+    "group": "Structure",
+    "name": "SectionNesting",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Heading nested more than five levels deep",
+    "setting": {
+      "name": "max",
+      "en": 5,
+      "pl": 5
+    }
+  },
+  {
+    "id": "Structure.LoneSubsection",
+    "group": "Structure",
+    "name": "LoneSubsection",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Section holding exactly one subsection"
+  },
+  {
+    "id": "Structure.NumberedParagraphs",
+    "group": "Structure",
+    "name": "NumberedParagraphs",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Plain paragraph in a section body that holds two or more paragraphs"
+  },
+  {
+    "id": "Structure.NumberingDepth",
+    "group": "Structure",
+    "name": "NumberingDepth",
+    "languages": "any",
+    "severity": "error",
+    "summary": "List marker below the six-level ladder of four dots and two asterisks"
+  },
+  {
+    "id": "Structure.LoneListItem",
+    "group": "Structure",
+    "name": "LoneListItem",
+    "languages": "any",
+    "severity": "error",
+    "summary": "List level holding exactly one item"
+  },
+  {
+    "id": "Structure.OrphanContinuation",
+    "group": "Structure",
+    "name": "OrphanContinuation",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Continuation marker with no list item open above the marker"
+  },
+  {
+    "id": "Structure.GluedListItem",
+    "group": "Structure",
+    "name": "GluedListItem",
+    "languages": "any",
+    "severity": "error",
+    "summary": "List marker on the line directly below a prose line"
+  },
+  {
+    "id": "Structure.ContinuationContent",
+    "group": "Structure",
+    "name": "ContinuationContent",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Nested list item that the renderer swallows into the continuation paragraph above the nested item"
+  },
+  {
+    "id": "Structure.SectionBodyLength",
+    "group": "Structure",
+    "name": "SectionBodyLength",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Section body above its configured word cap",
+    "setting": {
+      "name": "maxWords",
+      "en": 600,
+      "pl": 600
+    }
+  },
+  {
+    "id": "Structure.HeadingLength",
+    "group": "Structure",
+    "name": "HeadingLength",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Heading above its configured word cap",
+    "setting": {
+      "name": "maxWords",
+      "en": 8,
+      "pl": 8
+    }
+  },
+  {
+    "id": "Structure.HeadingPunctuation",
+    "group": "Structure",
+    "name": "HeadingPunctuation",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Heading ending in a period"
+  },
+  {
+    "id": "Structure.DeclarativeHeading",
+    "group": "Structure",
+    "name": "DeclarativeHeading",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Heading ending in a question mark"
+  },
+  {
+    "id": "Structure.DuplicateHeading",
+    "group": "Structure",
+    "name": "DuplicateHeading",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Heading with the same content and level as an earlier heading"
+  },
+  {
+    "id": "Structure.DocumentHeader",
+    "group": "Structure",
+    "name": "DocumentHeader",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Placement and content of the document.header required document fragment"
+  },
+  {
+    "id": "Structure.HTMLPreamble",
+    "group": "Structure",
+    "name": "HTMLPreamble",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Placement and content of the document.htmlPreamble required document fragment"
+  },
+  {
+    "id": "Structure.AboutSection",
+    "group": "Structure",
+    "name": "AboutSection",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Placement and content of the document.about required document fragment"
+  },
+  {
+    "id": "Structure.HTMLFooter",
+    "group": "Structure",
+    "name": "HTMLFooter",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Placement and content of the document.htmlFooter required document fragment"
+  },
+  {
+    "id": "Markup.ExplicitAnchors",
+    "group": "Markup",
+    "name": "ExplicitAnchors",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Reference to an anchor the renderer generated from a heading"
+  },
+  {
+    "id": "Markup.AnchorFormat",
+    "group": "Markup",
+    "name": "AnchorFormat",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Anchor ID outside lowercase kebab-case"
+  },
+  {
+    "id": "Markup.AnchorInCodeSpan",
+    "group": "Markup",
+    "name": "AnchorInCodeSpan",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Anchor or footnote macro written inside a monospaced span"
+  },
+  {
+    "id": "Markup.XrefTargets",
+    "group": "Markup",
+    "name": "XrefTargets",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Cross-reference to an anchor the document doesn't declare"
+  },
+  {
+    "id": "Markup.InternalReferences",
+    "group": "Markup",
+    "name": "InternalReferences",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Bare angle-bracket reference where the xref macro is due"
+  },
+  {
+    "id": "Markup.SelfReference",
+    "group": "Markup",
+    "name": "SelfReference",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Cross-reference to the heading of the section containing the reference"
+  },
+  {
+    "id": "Markup.AnchorReferenceText",
+    "group": "Markup",
+    "name": "AnchorReferenceText",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Empty-bracket xref to an anchor that declares no reference text"
+  },
+  {
+    "id": "Markup.FootnotePunctuation",
+    "group": "Markup",
+    "name": "FootnotePunctuation",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Footnote text ending without a period"
+  },
+  {
+    "id": "Markup.FootnoteBoundary",
+    "group": "Markup",
+    "name": "FootnoteBoundary",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Footnote macro placed directly after a monospaced span"
+  },
+  {
+    "id": "Markup.FootnoteBareBracket",
+    "group": "Markup",
+    "name": "FootnoteBareBracket",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Closing bracket left unescaped inside a footnote body"
+  },
+  {
+    "id": "Markup.AutolinkBoundary",
+    "group": "Markup",
+    "name": "AutolinkBoundary",
+    "languages": "any",
+    "severity": "error",
+    "summary": "A monospaced URL joined to following macro text, allowing the automatic link to consume that macro"
+  },
+  {
+    "id": "Markup.InlineFormatting",
+    "group": "Markup",
+    "name": "InlineFormatting",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Bold outside a heading and outside a paragraph header"
+  },
+  {
+    "id": "Markup.CodeInItalics",
+    "group": "Markup",
+    "name": "CodeInItalics",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Italics wrapping a monospaced span"
+  },
+  {
+    "id": "Markup.AsteriskInCode",
+    "group": "Markup",
+    "name": "AsteriskInCode",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Asterisk inside a monospaced span"
+  },
+  {
+    "id": "Markup.PlusDelimiterInCode",
+    "group": "Markup",
+    "name": "PlusDelimiterInCode",
+    "languages": "any",
+    "severity": "error",
+    "summary": "A monospaced span containing three or more plus signs without pass:[]"
+  },
+  {
+    "id": "Markup.ParagraphHeaderCase",
+    "group": "Markup",
+    "name": "ParagraphHeaderCase",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Paragraph header outside sentence case or ending in a period"
+  },
+  {
+    "id": "Markup.SplitCodeDlist",
+    "group": "Markup",
+    "name": "SplitCodeDlist",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Double colon inside a monospaced span that splits the line into a description list"
+  },
+  {
+    "id": "Markup.LinkText",
+    "group": "Markup",
+    "name": "LinkText",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Bare URL, or link text that names no claim"
+  },
+  {
+    "id": "Markup.ExternalLinkTarget",
+    "group": "Markup",
+    "name": "ExternalLinkTarget",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Outbound link without the caret that opens a new tab"
+  },
+  {
+    "id": "Markup.AltText",
+    "group": "Markup",
+    "name": "AltText",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Image without alt text"
+  },
+  {
+    "id": "Markup.VerbatimFlushLeft",
+    "group": "Markup",
+    "name": "VerbatimFlushLeft",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Verbatim block whose shallowest line is indented"
+  },
+  {
+    "id": "Markup.LanguageTaggedListing",
+    "group": "Markup",
+    "name": "LanguageTaggedListing",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Listing block carrying no language tag"
+  },
+  {
+    "id": "Markup.OneSentencePerLine",
+    "group": "Markup",
+    "name": "OneSentencePerLine",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Paragraph broken into one AsciiDoc source line per sentence"
+  },
+  {
+    "id": "Markup.NoDashes",
+    "group": "Markup",
+    "name": "NoDashes",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Em dash or en dash"
+  },
+  {
+    "id": "Markup.NoCurlyQuotes",
+    "group": "Markup",
+    "name": "NoCurlyQuotes",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Typographic quotation mark"
+  },
+  {
+    "id": "Markup.NoUnicodeEllipsis",
+    "group": "Markup",
+    "name": "NoUnicodeEllipsis",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Single-character ellipsis"
+  },
+  {
+    "id": "Markup.RenderDiagnostics",
+    "group": "Markup",
+    "name": "RenderDiagnostics",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Asciidoctor warning or error, including a missing included file or malformed markup"
+  },
+  {
+    "id": "Markup.UnrenderedFootnote",
+    "group": "Markup",
+    "name": "UnrenderedFootnote",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Footnote macro showing up as text in the rendered document"
+  },
+  {
+    "id": "Prose.Marketing",
+    "group": "Prose",
+    "name": "Marketing",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Sales vocabulary in place of a concrete property"
+  },
+  {
+    "id": "Prose.Weasel",
+    "group": "Prose",
+    "name": "Weasel",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Qualifier that weakens a claim without narrowing the claim"
+  },
+  {
+    "id": "Prose.Patronizing",
+    "group": "Prose",
+    "name": "Patronizing",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Label that tells the reader a task is undemanding"
+  },
+  {
+    "id": "Prose.Hedging",
+    "group": "Prose",
+    "name": "Hedging",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Phrase that softens a claim instead of stating the claim's bound"
+  },
+  {
+    "id": "Prose.FillerPhrases",
+    "group": "Prose",
+    "name": "FillerPhrases",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Phrase that announces structure and carries no content"
+  },
+  {
+    "id": "Prose.Preamble",
+    "group": "Prose",
+    "name": "Preamble",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Service-style opening before the first content sentence"
+  },
+  {
+    "id": "Prose.RedundantQualifiers",
+    "group": "Prose",
+    "name": "RedundantQualifiers",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Qualifier or pleonasm the shorter form already means"
+  },
+  {
+    "id": "Prose.TooWordy",
+    "group": "Prose",
+    "name": "TooWordy",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Phrase with a shorter equivalent of the same meaning"
+  },
+  {
+    "id": "Prose.Cliches",
+    "group": "Prose",
+    "name": "Cliches",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Worn phrase carrying no information of its own"
+  },
+  {
+    "id": "Prose.Jargon",
+    "group": "Prose",
+    "name": "Jargon",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Office idiom in place of a plain statement"
+  },
+  {
+    "id": "Prose.Apologizing",
+    "group": "Prose",
+    "name": "Apologizing",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Apology standing in for a stated gap"
+  },
+  {
+    "id": "Prose.Uncomparables",
+    "group": "Prose",
+    "name": "Uncomparables",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Degree modifier on an absolute adjective"
+  },
+  {
+    "id": "Prose.Hyperbole",
+    "group": "Prose",
+    "name": "Hyperbole",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Repeated terminal punctuation used for emphasis"
+  },
+  {
+    "id": "Prose.Malapropisms",
+    "group": "Prose",
+    "name": "Malapropisms",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Phrase whose words don't carry the intended sense"
+  },
+  {
+    "id": "Prose.Oxymorons",
+    "group": "Prose",
+    "name": "Oxymorons",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Pairing whose two halves contradict"
+  },
+  {
+    "id": "Prose.Skunked",
+    "group": "Prose",
+    "name": "Skunked",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Term whose disputed sense makes the sentence ambiguous"
+  },
+  {
+    "id": "Prose.Nonwords",
+    "group": "Prose",
+    "name": "Nonwords",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Form that isn't standard English"
+  },
+  {
+    "id": "Prose.Needless",
+    "group": "Prose",
+    "name": "Needless",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Longer variant where a shorter standard form exists"
+  },
+  {
+    "id": "Prose.Archaisms",
+    "group": "Prose",
+    "name": "Archaisms",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Word no practitioner would say aloud today"
+  },
+  {
+    "id": "Prose.Formal",
+    "group": "Prose",
+    "name": "Formal",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Legalism in place of the practitioner's word"
+  },
+  {
+    "id": "Prose.Slang",
+    "group": "Prose",
+    "name": "Slang",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Internet abbreviation in place of the phrase"
+  },
+  {
+    "id": "Prose.FirstPerson",
+    "group": "Prose",
+    "name": "FirstPerson",
+    "languages": "en",
+    "severity": "error",
+    "summary": "First-person singular pronoun"
+  },
+  {
+    "id": "Prose.FirstPersonPlural",
+    "group": "Prose",
+    "name": "FirstPersonPlural",
+    "languages": "en",
+    "severity": "error",
+    "summary": "First-person plural pronoun outside an introduction"
+  },
+  {
+    "id": "Prose.GenderedPronoun",
+    "group": "Prose",
+    "name": "GenderedPronoun",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Compound pronoun standing in for a gender-neutral one"
+  },
+  {
+    "id": "Prose.GenderedTerms",
+    "group": "Prose",
+    "name": "GenderedTerms",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Occupation or role term carrying a gender the role doesn't have"
+  },
+  {
+    "id": "Prose.OffensiveTerms",
+    "group": "Prose",
+    "name": "OffensiveTerms",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Term that demeans a group"
+  },
+  {
+    "id": "Prose.Cursing",
+    "group": "Prose",
+    "name": "Cursing",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Profanity"
+  },
+  {
+    "id": "Prose.Exclamation",
+    "group": "Prose",
+    "name": "Exclamation",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Exclamation point in body text"
+  },
+  {
+    "id": "Prose.Semicolons",
+    "group": "Prose",
+    "name": "Semicolons",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Semicolon joining two independent clauses"
+  },
+  {
+    "id": "Prose.ColonCase",
+    "group": "Prose",
+    "name": "ColonCase",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Capitalized common word directly after a colon"
+  },
+  {
+    "id": "Prose.OxfordComma",
+    "group": "Prose",
+    "name": "OxfordComma",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Flat series of three or more items missing the final comma"
+  },
+  {
+    "id": "Prose.SentenceOpener",
+    "group": "Prose",
+    "name": "SentenceOpener",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Sentence opening with a conjunction that adds nothing"
+  },
+  {
+    "id": "Prose.ParagraphBut",
+    "group": "Prose",
+    "name": "ParagraphBut",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Paragraph or list item opening with an adversative conjunction"
+  },
+  {
+    "id": "Prose.Repetition",
+    "group": "Prose",
+    "name": "Repetition",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Word repeated immediately"
+  },
+  {
+    "id": "Prose.Annotations",
+    "group": "Prose",
+    "name": "Annotations",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Editing marker such as TODO or FIXME left in the text"
+  },
+  {
+    "id": "Prose.LyHyphens",
+    "group": "Prose",
+    "name": "LyHyphens",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Hyphen after an adverb ending in ly"
+  },
+  {
+    "id": "Terminology.Abbreviations",
+    "group": "Terminology",
+    "name": "Abbreviations",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Shortened word in prose where the full word belongs"
+  },
+  {
+    "id": "Terminology.Acronyms",
+    "group": "Terminology",
+    "name": "Acronyms",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Acronym used before the document expands the acronym"
+  },
+  {
+    "id": "Terminology.WordList",
+    "group": "Terminology",
+    "name": "WordList",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Term outside the spelling the word list fixes"
+  },
+  {
+    "id": "Terminology.Diacritical",
+    "group": "Terminology",
+    "name": "Diacritical",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Borrowed word stripped of its diacritics"
+  },
+  {
+    "id": "Terminology.DenizenLabels",
+    "group": "Terminology",
+    "name": "DenizenLabels",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Wrong demonym for a place"
+  },
+  {
+    "id": "Terminology.AnimalLabels",
+    "group": "Terminology",
+    "name": "AnimalLabels",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Descriptive phrase where a single adjective exists"
+  },
+  {
+    "id": "Terminology.GroupTerms",
+    "group": "Terminology",
+    "name": "GroupTerms",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Wrong collective noun for a group"
+  },
+  {
+    "id": "Terminology.RASSyndrome",
+    "group": "Terminology",
+    "name": "RASSyndrome",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Word that repeats the final word of the preceding acronym"
+  },
+  {
+    "id": "Convention.DateFormat",
+    "group": "Convention",
+    "name": "DateFormat",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Date outside the year, month, and day form of the international standard"
+  },
+  {
+    "id": "Convention.Clock",
+    "group": "Convention",
+    "name": "Clock",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Time of day outside the form the document fixes"
+  },
+  {
+    "id": "Convention.DateCase",
+    "group": "Convention",
+    "name": "DateCase",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Meridiem marker outside its standard case"
+  },
+  {
+    "id": "Convention.DateSpacing",
+    "group": "Convention",
+    "name": "DateSpacing",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Meridiem marker with no preceding space"
+  },
+  {
+    "id": "Convention.DateRedundancy",
+    "group": "Convention",
+    "name": "DateRedundancy",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Meridiem marker followed by the part of day already named by the marker"
+  },
+  {
+    "id": "Convention.DateMidnight",
+    "group": "Convention",
+    "name": "DateMidnight",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Ambiguous clock reading for midnight or noon"
+  },
+  {
+    "id": "Convention.Units",
+    "group": "Convention",
+    "name": "Units",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Number and unit with no non-breaking space between them"
+  },
+  {
+    "id": "Convention.Currency",
+    "group": "Convention",
+    "name": "Currency",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Currency symbol and currency name in one amount"
+  },
+  {
+    "id": "Convention.Ranges",
+    "group": "Convention",
+    "name": "Ranges",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Range introduced by a word the dash already carries"
+  },
+  {
+    "id": "Convention.OptionalPlurals",
+    "group": "Convention",
+    "name": "OptionalPlurals",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Parenthesized plural ending"
+  },
+  {
+    "id": "Convention.AcronymPeriods",
+    "group": "Convention",
+    "name": "AcronymPeriods",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Period between the letters of an acronym"
+  },
+  {
+    "id": "Convention.QuotePunctuation",
+    "group": "Convention",
+    "name": "QuotePunctuation",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Comma or period outside the quotation mark"
+  },
+  {
+    "id": "Convention.SentenceSpacing",
+    "group": "Convention",
+    "name": "SentenceSpacing",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Missing or doubled space between sentences"
+  },
+  {
+    "id": "Convention.DecimalPlaces",
+    "group": "Convention",
+    "name": "DecimalPlaces",
+    "languages": "any",
+    "severity": "warning",
+    "summary": "Statistic rounded to fewer places than its claim needs"
+  },
+  {
+    "id": "Readability.SentenceLength",
+    "group": "Readability",
+    "name": "SentenceLength",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Sentence above its configured word cap",
+    "setting": {
+      "name": "maxWords",
+      "en": 45,
+      "pl": 45
+    }
+  },
+  {
+    "id": "Readability.ParagraphSentences",
+    "group": "Readability",
+    "name": "ParagraphSentences",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Paragraph above its configured sentence cap",
+    "setting": {
+      "name": "max",
+      "en": 8,
+      "pl": 8
+    }
+  },
+  {
+    "id": "Readability.ParagraphLength",
+    "group": "Readability",
+    "name": "ParagraphLength",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Mean paragraph above its configured word cap",
+    "setting": {
+      "name": "maxMeanWords",
+      "en": 40,
+      "pl": 40
+    }
+  },
+  {
+    "id": "Readability.OpenerRuns",
+    "group": "Readability",
+    "name": "OpenerRuns",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Run of sentences opening with the same word above its configured cap",
+    "setting": {
+      "name": "max",
+      "en": 4,
+      "pl": 4
+    }
+  },
+  {
+    "id": "Readability.NominalizationDensity",
+    "group": "Readability",
+    "name": "NominalizationDensity",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Sentence holding more abstract nouns built from verbs than its configured cap",
+    "setting": {
+      "name": "max",
+      "en": 7,
+      "pl": 7
+    }
+  },
+  {
+    "id": "Readability.ConcreteVocabulary",
+    "group": "Readability",
+    "name": "ConcreteVocabulary",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Sentence whose mean word abstractness is above its configured cap",
+    "setting": {
+      "name": "maxMeanAbstractness",
+      "en": 70,
+      "pl": 70
+    }
+  },
+  {
+    "id": "Readability.Index",
+    "group": "Readability",
+    "name": "Index",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Readability index above its configured cap",
+    "setting": {
+      "name": "max",
+      "en": 45,
+      "pl": 65
+    }
+  },
+  {
+    "id": "Diagram.Tabs",
+    "group": "Diagram",
+    "name": "Tabs",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Tab character, which shifts the diagram by an amount the renderer chooses"
+  },
+  {
+    "id": "Diagram.TrailingSpace",
+    "group": "Diagram",
+    "name": "TrailingSpace",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Trailing whitespace on a diagram line"
+  },
+  {
+    "id": "Diagram.Charset",
+    "group": "Diagram",
+    "name": "Charset",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Box-drawing characters mixed with plus, hyphen, and pipe in one diagram"
+  },
+  {
+    "id": "Diagram.BoxAlignment",
+    "group": "Diagram",
+    "name": "BoxAlignment",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Box wall misaligned with the box wall directly above"
+  },
+  {
+    "id": "Diagram.CornerSupport",
+    "group": "Diagram",
+    "name": "CornerSupport",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Corner with no wall directly above or below the corner"
+  },
+  {
+    "id": "Diagram.JunctionSupport",
+    "group": "Diagram",
+    "name": "JunctionSupport",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Junction with only one attached connector segment"
+  },
+  {
+    "id": "Diagram.LifelineAlignment",
+    "group": "Diagram",
+    "name": "LifelineAlignment",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Vertical lifeline character outside the fixed columns of the containing sequence diagram"
+  },
+  {
+    "id": "Citation.FootnoteFormat",
+    "group": "Citation",
+    "name": "FootnoteFormat",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Citation footnote outside the reference, locator, and quote form"
+  },
+  {
+    "id": "Citation.QuoteDelimiters",
+    "group": "Citation",
+    "name": "QuoteDelimiters",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Quote outside the paired quotation mark and plus sign delimiters"
+  },
+  {
+    "id": "Citation.InferencePrefix",
+    "group": "Citation",
+    "name": "InferencePrefix",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Inferred claim citing premises without the inference prefix"
+  },
+  {
+    "id": "Citation.BibliographyFormat",
+    "group": "Citation",
+    "name": "BibliographyFormat",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Bibliography entry outside the anchor, label, and field form"
+  },
+  {
+    "id": "Citation.ClosedSourceList",
+    "group": "Citation",
+    "name": "ClosedSourceList",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Citation resolving to no bibliography entry, or bibliography entry that no citation references"
+  },
+  {
+    "id": "Citation.Overreach",
+    "group": "Citation",
+    "name": "Overreach",
+    "languages": "any",
+    "severity": "warning",
+    "summary": "Possible overreach where a claim asserts a count, universal, aggregate, or superlative that none of the claim's cited quotes contains"
+  },
+  {
+    "id": "Citation.UnrenderedQuote",
+    "group": "Citation",
+    "name": "UnrenderedQuote",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Plus sign of a citation quote showing up in the rendered text"
+  },
+  {
+    "id": "Source.FieldSchema",
+    "group": "Source",
+    "name": "FieldSchema",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Field value outside the shape required by the field key"
+  },
+  {
+    "id": "Source.TypeSchema",
+    "group": "Source",
+    "name": "TypeSchema",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Bibliography entry missing a field required by the entry type, or naming a type outside the source-type catalog"
+  },
+  {
+    "id": "Source.ClassSchema",
+    "group": "Source",
+    "name": "ClassSchema",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Bibliography entry mixing the fields of two source classes"
+  },
+  {
+    "id": "Source.StatusRequired",
+    "group": "Source",
+    "name": "StatusRequired",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Bibliography entry of a type that requires a status, with no status stated"
+  },
+  {
+    "id": "Source.FileExists",
+    "group": "Source",
+    "name": "FileExists",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Path of an archived source resolving to no file in .adocent/resources/sources/"
+  },
+  {
+    "id": "Source.QuoteFound",
+    "group": "Source",
+    "name": "QuoteFound",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Quote absent from text successfully extracted from an archived source other than an image"
+  },
+  {
+    "id": "Source.QuoteUnverifiable",
+    "group": "Source",
+    "name": "QuoteUnverifiable",
+    "languages": "any",
+    "severity": "warning",
+    "summary": "Quote whose archived source has no mechanically extractable text"
+  },
+  {
+    "id": "Source.QuoteOcr",
+    "group": "Source",
+    "name": "QuoteOcr",
+    "languages": "any",
+    "severity": "warning",
+    "summary": "Quote absent from the text recognized in an archived image"
+  },
+  {
+    "id": "Source.GitPinned",
+    "group": "Source",
+    "name": "GitPinned",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Archived source not tracked by Git or carrying uncommitted bytes when the document's input file is tracked and clean"
+  },
+  {
+    "id": "Source.GitPinnedDraft",
+    "group": "Source",
+    "name": "GitPinnedDraft",
+    "languages": "any",
+    "severity": "warning",
+    "summary": "Archived source not tracked by Git or carrying uncommitted bytes while Git doesn't track the document's input file or that file has uncommitted bytes"
+  },
+  {
+    "id": "Source.DraftPinned",
+    "group": "Source",
+    "name": "DraftPinned",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Claim about a settled fact resting on a bibliography entry marked as a draft"
+  },
+  {
+    "id": "English.AmericanSpelling",
+    "group": "English",
+    "name": "AmericanSpelling",
+    "languages": "en",
+    "severity": "error",
+    "summary": "British spelling of a word the document spells the American way"
+  },
+  {
+    "id": "English.ConsistentSpelling",
+    "group": "English",
+    "name": "ConsistentSpelling",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Two accepted spellings of one word in one document"
+  },
+  {
+    "id": "English.Contractions",
+    "group": "English",
+    "name": "Contractions",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Expanded form where the contraction is the spoken one"
+  },
+  {
+    "id": "English.HeadingTitleCase",
+    "group": "English",
+    "name": "HeadingTitleCase",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Heading outside title case"
+  },
+  {
+    "id": "English.InterrogativeHeadings",
+    "group": "English",
+    "name": "InterrogativeHeadings",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Heading opening with an interrogative word"
+  },
+  {
+    "id": "Polish.HeadingSentenceCase",
+    "group": "Polish",
+    "name": "HeadingSentenceCase",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Heading outside sentence case"
+  },
+  {
+    "id": "Polish.InterrogativeHeadings",
+    "group": "Polish",
+    "name": "InterrogativeHeadings",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Heading opening with an interrogative word"
+  },
+  {
+    "id": "Polish.BadWords",
+    "group": "Polish",
+    "name": "BadWords",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Filler phrase that carries no content"
+  },
+  {
+    "id": "Polish.Substitutions",
+    "group": "Polish",
+    "name": "Substitutions",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Common misspelling of a fixed phrase"
+  },
+  {
+    "id": "Polish.Repetition",
+    "group": "Polish",
+    "name": "Repetition",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Word repeated immediately"
+  }
+]

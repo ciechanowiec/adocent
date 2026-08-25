@@ -1,0 +1,25 @@
+package eu.ciechanowiec.adocent.registry;
+
+/**
+ * The one setting a rule declares, together with the value it takes when nothing configures it.
+ *
+ * <p>Every numeric setting is a positive integer. A default can differ by language, which is why the
+ * two are held apart: the readability index, for one, allows a higher figure in Polish than in
+ * English.
+ *
+ * @param name    the setting name a configuration entry has to use
+ * @param english the built-in value for an English document
+ * @param polish  the built-in value for a Polish document
+ */
+public record RuleSetting(String name, int english, int polish) {
+
+    /**
+     * Gives the built-in value for one language.
+     *
+     * @param language the language of the document
+     * @return the built-in value of the setting for that language
+     */
+    public int builtInFor(Language language) {
+        return language == Language.PL ? this.polish : this.english;
+    }
+}

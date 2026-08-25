@@ -1,0 +1,88 @@
+package eu.ciechanowiec.adocent.config;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class DocumentFragmentsTest {
+
+    @ParameterizedTest
+    @ValueSource(strings = {"htmlPreamble", "htmlFooter"})
+    @SneakyThrows
+    void acceptsAConditionalAroundOnePassthroughBlock(String key, @TempDir Path workspace) {
+        configured(
+            workspace,
+            """
+                document:
+                  %s: |-
+                    ifdef::backend-html5[]
+                    ++++
+                    <meta name="kind" content="runbook">
+                    ++++
+                    endif::[]
+                """.formatted(key)
+        );
+        assertDoesNotThrow(() -> new ProjectConfiguration(workspace).validated());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "document:\n  htmlPreamble: |-\n    ++++\n    <meta>\n    ++++\n",
+            "document:\n  htmlPreamble: |-\n    ifdef::backend-html5[]\n    ++++\n    <meta>\n    ++++\n",
+            "document:\n  htmlPreamble: |-\n    ifdef::backend-html5[]\n    <meta>\n    endif::[]\n"
+        }
+    )
+    @SneakyThrows
+    void refusesAConditionalThatIsNotShapedAsTheSpecificationRequires(
+        CharSequence written, @TempDir Path workspace
+    ) {
+        configured(workspace, written);
+        assertThrows(
+            FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void acceptsAnAboutFragmentWithOneLevelOneHeading(@TempDir Path workspace) {
+        configured(
+            workspace, "document:\n  about: |-\n    == About\n\n    Body.\n"
+        );
+        assertDoesNotThrow(() -> new ProjectConfiguration(workspace).validated());
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesAnAboutFragmentThatDoesNotBeginWithItsHeading(@TempDir Path workspace) {
+        configured(
+            workspace, "document:\n  about: |-\n    Body first.\n\n    == About\n"
+        );
+        assertThrows(
+            FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+    }
+
+    @Test
+    void normalizesLineEndingsAndDropsOneTrailingLineFeed() {
+        assertEquals("a\nb", DocumentFragments.normalized("a\r\nb\n"));
+        assertEquals("a\nb\n", DocumentFragments.normalized("a\rb\n\n"));
+        assertEquals("a", DocumentFragments.normalized("a"));
+    }
+
+    @SneakyThrows
+    private static void configured(Path workspace, CharSequence written) {
+        Files.createDirectories(workspace.resolve(".git"));
+        Files.createDirectories(workspace.resolve(".adocent"));
+        Files.writeString(workspace.resolve(".adocent/adocent.yaml"), written);
+    }
+}

@@ -37,14 +37,67 @@
         <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
         <!-- These directories contain the documentation prototype's vendored tooling. -->
         <airness.typography.excludes>.vale/,.docs/</airness.typography.excludes>
+        <json-schema-validator.version>3.0.7</json-schema-validator.version>
         <picocli.version>4.7.7</picocli.version>
+        <slf4j.version>2.0.17</slf4j.version>
+        <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
+        <jackson.version>3.2.1</jackson.version>
     </properties>
 
     <dependencies>
         <dependency>
+            <!-- The configuration schema is a JSON Schema Draft 2020-12 document. -->
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
+            <scope>compile</scope>
+            <exclusions>
+                <exclusion>
+                    <!--
+                        Only a JSON schema and a JSON tree ever reach the validator, so its YAML input
+                        format is unused. Dropping it also drops a second YAML engine, which would
+                        otherwise sit beside the one the configuration file is actually read with.
+                    -->
+                    <groupId>tools.jackson.dataformat</groupId>
+                    <artifactId>jackson-dataformat-yaml</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <groupId>info.picocli</groupId>
             <artifactId>picocli</artifactId>
             <version>${picocli.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!--
+                The schema validator logs through SLF4J. Without a binding it writes a warning of its
+                own to standard error, which would break the rule that a run reports one diagnostic.
+            -->
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-nop</artifactId>
+            <version>${slf4j.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <!-- The configuration file is read under the YAML 1.2 Core Schema, which this parser implements. -->
+            <groupId>org.snakeyaml</groupId>
+            <artifactId>snakeyaml-engine</artifactId>
+            <version>${snakeyaml-engine.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!-- Reading the rule catalog reports a malformed resource through JacksonException. -->
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <version>${jackson.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!-- The schema validator reads a JSON tree, and the rule catalog is a JSON resource. -->
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
             <scope>compile</scope>
         </dependency>
     </dependencies>

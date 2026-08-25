@@ -17,4 +17,17 @@ public final class FailedRunException extends RuntimeException {
     public FailedRunException(String diagnostic) {
         super(diagnostic);
     }
+
+    /**
+     * Creates a failure carrying the diagnostic and the lower-level failure behind it.
+     *
+     * <p>The run still reports the diagnostic alone, so the cause changes nothing a user sees. It is
+     * kept because an exception that discards what it was raised from loses the only record of it.
+     *
+     * @param diagnostic the one-line explanation of what stopped the run
+     * @param cause      the failure that made the run stop
+     */
+    public FailedRunException(String diagnostic, Throwable cause) {
+        super(diagnostic, cause);
+    }
 }
