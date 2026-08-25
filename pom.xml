@@ -47,15 +47,15 @@
         <airness.typography.excludes>.vale/,.docs/</airness.typography.excludes>
         <json-schema-validator.version>3.0.7</json-schema-validator.version>
         <picocli.version>4.7.7</picocli.version>
-        <slf4j.version>2.0.17</slf4j.version>
-        <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
-        <jackson.version>3.2.1</jackson.version>
         <!--
             The versions of the libraries the runtime image supplies to the adocent JAR rather than
             the JAR carrying them itself. The LanguageTool version is the one this release pins, so
             the engine the image installs is the engine the JAR was written against.
         -->
         <asciidoctorj.version>3.0.1</asciidoctorj.version>
+        <slf4j.version>2.0.17</slf4j.version>
+        <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
+        <jackson.version>3.2.1</jackson.version>
         <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
         <languagetool.version>6.8</languagetool.version>
     </properties>
@@ -84,6 +84,28 @@
             <artifactId>picocli</artifactId>
             <version>${picocli.version}</version>
             <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <!--
+                The document model is the AsciidoctorJ abstract syntax tree, so the parser has to be on
+                the compile and test classpath. The runtime image supplies the library at run time, which
+                is what provided scope states and what keeps the shaded JAR free of JRuby.
+            -->
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj</artifactId>
+            <version>${asciidoctorj.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                The parsed tree the model is built from is declared here, while the parser that
+                returns it travels in the artifact above. Both carry the one version the runtime
+                image installs.
+            -->
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj-api</artifactId>
+            <version>${asciidoctorj.version}</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <!--
@@ -205,12 +227,6 @@
         <profile>
             <id>image</id>
             <dependencies>
-                <dependency>
-                    <groupId>org.asciidoctor</groupId>
-                    <artifactId>asciidoctorj</artifactId>
-                    <version>${asciidoctorj.version}</version>
-                    <scope>provided</scope>
-                </dependency>
                 <dependency>
                     <groupId>org.asciidoctor</groupId>
                     <artifactId>asciidoctorj-pdf</artifactId>

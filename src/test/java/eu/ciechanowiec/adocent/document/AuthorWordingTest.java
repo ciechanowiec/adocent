@@ -1,0 +1,183 @@
+package eu.ciechanowiec.adocent.document;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class AuthorWordingTest {
+
+    private static final String KEPT = "The author wrote this";
+
+    @Test
+    void dropsALineCommentAndTheBlockOfCommentedLines(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            """
+                // a remark nobody reads
+                ////
+                a commented paragraph
+                ////
+                %s.
+                """.formatted(KEPT)
+        );
+        assertFalse(wording.contains("remark"));
+        assertFalse(wording.contains("commented paragraph"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    @Test
+    void dropsAnAttributeEntryAndEveryReferenceToOne(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            """
+                :owner: Ministry of Silly Walks
+                :!draft:
+
+                %s about {owner}.
+                """.formatted(KEPT)
+        );
+        assertFalse(wording.contains("Ministry"));
+        assertFalse(wording.contains("owner"));
+        assertFalse(wording.contains("draft"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    @Test
+    void dropsAUrlAndTheMacrosWrittenAroundIt(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            """
+                %s at https://example.com/deep/page and image:diagram.png[a caption].
+
+                Write to mailto:nobody@example.com and see link:other.adoc[elsewhere].
+                """.formatted(KEPT)
+        );
+        assertFalse(wording.contains("example.com"));
+        assertFalse(wording.contains("diagram.png"));
+        assertFalse(wording.contains("caption"));
+        assertFalse(wording.contains("elsewhere"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    @Test
+    void dropsAMonospacedSpanAndAPassthroughSpan(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            "%s about `mvn clean package` and +literal text+ alike.%n".formatted(KEPT)
+        );
+        assertFalse(wording.contains("mvn clean package"));
+        assertFalse(wording.contains("literal text"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    @Test
+    void dropsAListingBlockAndALiteralBlock(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            """
+                [source,java]
+                ----
+                int misspelledd = 42;
+                ----
+
+                ....
+                asciiart drawinng
+                ....
+
+                %s.
+                """.formatted(KEPT)
+        );
+        assertFalse(wording.contains("misspelledd"));
+        assertFalse(wording.contains("drawinng"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    @Test
+    void dropsEveryLineOfABibliographyEntry(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            """
+                %s.
+
+                . [[web-source,Example Source]]_Beispiel Quelle_
+                [horizontal.source-fields]
+                Type:: Web page
+                URL:: https://example.com/page
+                Accessed:: 2026-08-25
+                Status:: Live
+                """.formatted(KEPT)
+        );
+        assertFalse(wording.contains("Beispiel"));
+        assertFalse(wording.contains("Web page"));
+        assertFalse(wording.contains("Accessed"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    @Test
+    void dropsACitationLocatorAndTheQuotedWordingInsideIt(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            "%s.footnote:one[<<web-source>>, p. 12: \"+ipsissima verba+\".]%n".formatted(KEPT)
+        );
+        assertFalse(wording.contains("web-source"));
+        assertFalse(wording.contains("p. 12"));
+        assertFalse(wording.contains("ipsissima verba"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    @Test
+    void dropsACrossReferenceAndAnAnchorDeclaration(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            """
+                [[intro]]
+                == Introduction
+
+                %s, see <<intro,the opening part>>.
+                """.formatted(KEPT)
+        );
+        assertFalse(wording.contains("intro"));
+        assertFalse(wording.contains("opening part"));
+        assertTrue(wording.contains("Introduction"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    @Test
+    void keepsTheWordingOfHeadingsListItemsAndTableCells(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            """
+                == A heading of its own
+
+                * a written list item
+
+                |===
+                |a written table cell
+                |===
+                """
+        );
+        assertTrue(wording.contains("A heading of its own"));
+        assertTrue(wording.contains("a written list item"));
+        assertTrue(wording.contains("a written table cell"));
+    }
+
+    @Test
+    void masksWithoutMovingAnyRemainingWordAwayFromItsColumn(@TempDir Path workspace) {
+        String written = "Read `the manual` before %s.".formatted(KEPT);
+        DocumentSource masked = new AuthorWording(
+            new Fixtures(workspace).sources(written + System.lineSeparator())
+        ).masked();
+        String read = masked.at(1).text();
+        assertEquals(written.length(), read.length());
+        assertEquals(written.indexOf(KEPT), read.indexOf(KEPT));
+        assertFalse(read.contains("manual"));
+    }
+
+    private static String wordingOf(Path workspace, CharSequence text) {
+        return new AuthorWording(new Fixtures(workspace).sources(text)).text();
+    }
+}

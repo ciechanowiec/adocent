@@ -1,0 +1,104 @@
+package eu.ciechanowiec.adocent.document;
+
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+
+/**
+ * The document read as only the wording its author wrote for a reader.
+ *
+ * <p>A rule about wording is about what a reader reads, and a document carries a great deal that no
+ * reader ever reads as wording: comments, attribute entries, URLs, macros, monospaced spans,
+ * verbatim blocks, and the bibliography entries and citation locators that state where a claim came
+ * from. Each of those is blanked out here, once, so that no rule has to work out again which of them
+ * it was meant to skip.
+ *
+ * <p>Blanking replaces every excluded character with a space rather than removing it, so the masked
+ * sources are line for line and column for column the sources they were masked from. A rule may
+ * therefore look for wording in the masked view and report what it finds at the place the view gives,
+ * and the place is the place the wording really was written at.
+ *
+ * @param source the expanded sources to read the wording of
+ */
+public record AuthorWording(DocumentSource source) {
+
+    private static final List<Pattern> WHOLE_LINE = List.of(
+        Pattern.compile("^//"),
+        Pattern.compile("^:!?[\\p{Alnum}_][^:]*:"),
+        Pattern.compile("^\\[.*]\\s*$")
+    );
+
+    private static final List<Pattern> INLINE = List.of(
+        Pattern.compile("footnote:[\\p{Alnum}_.-]*\\[(?:\\\\.|[^]\\\\])*]"),
+        Pattern.compile("\\b\\p{Alpha}[\\p{Alnum}+_-]*:[^\\s\\[]*\\[[^]]*]"),
+        Pattern.compile("\\b(?:https?|ftp)://\\S+"),
+        Pattern.compile("\\bmailto:\\S+"),
+        Pattern.compile("<<[^>]*>>"),
+        Pattern.compile("\\[\\[[^]]*]]"),
+        Pattern.compile("`+[^`]+`+"),
+        Pattern.compile("\\+\\+?\\+?[^+\\s][^+]*\\+\\+?\\+?"),
+        Pattern.compile("\\{[\\p{Alnum}_][\\p{Alnum}_-]*}")
+    );
+
+    /**
+     * Gives the sources with everything that is not author-written wording blanked out.
+     *
+     * @return the masked sources, line for line and column for column the sources they mask
+     */
+    public DocumentSource masked() {
+        Set<Integer> silent = this.silenced();
+        return new DocumentSource(
+            IntStream.rangeClosed(1, this.source().count())
+                .mapToObj(number -> line(this.source().at(number), silent.contains(number)))
+                .toList()
+        );
+    }
+
+    /**
+     * Gives the masked sources as one text, with the line breaks they were written with kept.
+     *
+     * @return the text of the masked sources
+     */
+    public String text() {
+        return this.masked().text();
+    }
+
+    private Set<Integer> silenced() {
+        Collection<Integer> silent = new LinkedHashSet<>(new VerbatimRegions(this.source()).lines());
+        silent.addAll(new Bibliography(this.source(), List.of()).lines());
+        return Set.copyOf(silent);
+    }
+
+    private static SourceLine line(SourceLine written, boolean whole) {
+        return new SourceLine(written.path(), written.number(), blankedOut(written.text(), whole));
+    }
+
+    private static String blankedOut(String text, boolean whole) {
+        if (whole || WHOLE_LINE.stream().anyMatch(pattern -> pattern.matcher(text).find())) {
+            return blank(text);
+        }
+        String hidden = text;
+        for (Pattern pattern : INLINE) {
+            hidden = blanked(hidden, pattern);
+        }
+        return hidden;
+    }
+
+    private static String blanked(String text, Pattern pattern) {
+        StringBuilder built = new StringBuilder(text);
+        pattern.matcher(text).results().forEach(match -> replace(built, match));
+        return built.toString();
+    }
+
+    private static void replace(StringBuilder built, MatchResult match) {
+        built.replace(match.start(), match.end(), blank(built.substring(match.start(), match.end())));
+    }
+
+    private static String blank(CharSequence text) {
+        return " ".repeat(text.length());
+    }
+}
