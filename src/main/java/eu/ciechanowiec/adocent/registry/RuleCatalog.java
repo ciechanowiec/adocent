@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.registry;
 
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.airness.Justification;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -56,15 +55,17 @@ public final class RuleCatalog {
         );
     }
 
-    @SuppressWarnings("TypeMayBeWeakened")
-    @Justification(
-        "TreeNode, the weaker type proposed, declares neither asString nor asInt, so the body "
-            + "reads no value through it and the weakened signature does not compile"
-    )
+    /*
+     * Each navigation off the parameter is named rather than chained. A JsonNode read only as the
+     * qualifier of a further call reads as weakenable to TreeNode, which declares get but neither
+     * asString nor asInt, so the weakened signature does not compile. Naming the hops gives the calls
+     * a declared expected type, which is what lets TypeMayBeWeakened rule the weakening out itself.
+     */
     private static RuleSetting setting(JsonNode declared) {
-        return new RuleSetting(
-            declared.get("name").asString(), declared.get("en").asInt(), declared.get("pl").asInt()
-        );
+        JsonNode name = declared.get("name");
+        JsonNode en = declared.get("en");
+        JsonNode pl = declared.get("pl");
+        return new RuleSetting(name.asString(), en.asInt(), pl.asInt());
     }
 
     /**
