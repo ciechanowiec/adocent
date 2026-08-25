@@ -50,6 +50,14 @@
         <slf4j.version>2.0.17</slf4j.version>
         <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
         <jackson.version>3.2.1</jackson.version>
+        <!--
+            The versions of the libraries the runtime image supplies to the adocent JAR rather than
+            the JAR carrying them itself. The LanguageTool version is the one this release pins, so
+            the engine the image installs is the engine the JAR was written against.
+        -->
+        <asciidoctorj.version>3.0.1</asciidoctorj.version>
+        <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
+        <languagetool.version>6.8</languagetool.version>
     </properties>
 
     <dependencies>
@@ -179,4 +187,69 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+            Resolves the Java libraries the runtime image supplies, so that building the image needs
+            no network of its own. A container on a network that intercepts TLS cannot reach Maven
+            Central, while the host running this build already can, so the host resolves the
+            libraries and the image copies what the host resolved.
+
+            The libraries are provided rather than compile dependencies. The container supplies them
+            at run time, which keeps them out of the shaded JAR and keeps that JAR small.
+
+            Run this profile on its own goal rather than through a lifecycle phase:
+
+              mvn -Pimage dependency:copy-dependencies
+        -->
+        <profile>
+            <id>image</id>
+            <dependencies>
+                <dependency>
+                    <groupId>org.asciidoctor</groupId>
+                    <artifactId>asciidoctorj</artifactId>
+                    <version>${asciidoctorj.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.asciidoctor</groupId>
+                    <artifactId>asciidoctorj-pdf</artifactId>
+                    <version>${asciidoctorj-pdf.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.languagetool</groupId>
+                    <artifactId>language-en</artifactId>
+                    <version>${languagetool.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.languagetool</groupId>
+                    <artifactId>language-pl</artifactId>
+                    <version>${languagetool.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.languagetool</groupId>
+                    <artifactId>languagetool-core</artifactId>
+                    <version>${languagetool.version}</version>
+                    <scope>provided</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/image-lib</outputDirectory>
+                            <includeScope>provided</includeScope>
+                            <excludeTransitive>false</excludeTransitive>
+                            <overWriteIfNewer>true</overWriteIfNewer>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

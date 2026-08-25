@@ -1,54 +1,31 @@
 # The adocent runtime image.
 #
 # The image carries every tool the adocent JAR calls, so a container command reaches the same
-# toolchain on every host. It is built from the repository root after `mvn clean package`, because the
-# JAR it places at /opt/adocent/adocent.jar is the one that build produced:
+# toolchain on every host. Build it from the repository root:
 #
 #   mvn clean package
+#   mvn -Pimage dependency:copy-dependencies
 #   docker build --tag ghcr.io/ciechanowiec/adocent:local .
+#
+# The Java libraries are resolved by the host rather than by a stage of this build, because a
+# container on a network that intercepts TLS cannot reach Maven Central while the host running the
+# build already can. Resolving them on the host also leaves this build with no network of its own
+# beyond the base image it starts from.
+#
+# To use the image that build produced, pin the JAR to it by its digest and nothing else:
+#
+#   IMAGE=ghcr.io/ciechanowiec/adocent@$(docker image inspect --format '{{.Id}}' \
+#       ghcr.io/ciechanowiec/adocent:local)
+#   mvn clean package -Dadocent.runtime.image="${IMAGE}"
 #
 # The Maven build never builds this image. Nothing adocent contributes to its own verification may
 # require a running Docker daemon.
-#
-# syntax=docker/dockerfile:1
 
 ARG JAVA_IMAGE=eclipse-temurin:25-jdk
-ARG MAVEN_IMAGE=maven:3.9-eclipse-temurin-25
 
-# The versions the image pins. The LanguageTool version is the one the adocent JAR declares, because
-# the JAR loads the engine from this image rather than carrying it.
-ARG ASCIIDOCTORJ_VERSION=3.0.0
-ARG ASCIIDOCTORJ_PDF_VERSION=2.3.19
-ARG LANGUAGETOOL_VERSION=6.6
-
-# Resolves the Java libraries the image supplies to the adocent JAR: AsciidoctorJ with the PDF
-# backend, and the LanguageTool engine with the English and Polish models. Resolution happens in a
-# stage of its own so that neither Maven nor its local repository reaches the finished image.
-FROM ${MAVEN_IMAGE} AS libraries
-ARG ASCIIDOCTORJ_VERSION
-ARG ASCIIDOCTORJ_PDF_VERSION
-ARG LANGUAGETOOL_VERSION
-ENV MAVEN_REPOSITORY=/root/.m2/repository
-RUN set -eux; \
-    for artifact in \
-        "org.asciidoctor:asciidoctorj:${ASCIIDOCTORJ_VERSION}" \
-        "org.asciidoctor:asciidoctorj-pdf:${ASCIIDOCTORJ_PDF_VERSION}" \
-        "org.languagetool:languagetool-core:${LANGUAGETOOL_VERSION}" \
-        "org.languagetool:language-en:${LANGUAGETOOL_VERSION}" \
-        "org.languagetool:language-pl:${LANGUAGETOOL_VERSION}"; \
-    do \
-        mvn --batch-mode --no-transfer-progress \
-            org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get \
-            -Dartifact="${artifact}"; \
-    done; \
-    mkdir -p /opt/adocent/lib; \
-    find "${MAVEN_REPOSITORY}" -type f -name '*.jar' \
-        ! -name '*-sources.jar' ! -name '*-javadoc.jar' \
-        -exec cp -n '{}' /opt/adocent/lib/ ';'
-
-# The image itself: a Java 25 runtime and Java 25 JDK for custom rule compilation, Pandoc for DOCX
-# conversion, Tesseract with English and Polish data for optical character recognition, pdftotext for
-# PDF text extraction, and the fonts the PDF backend renders with.
+# A Java 25 runtime and Java 25 JDK for custom rule compilation, Pandoc for DOCX conversion,
+# Tesseract with English and Polish data for optical character recognition, pdftotext for PDF text
+# extraction, and the fonts the PDF backend renders with.
 FROM ${JAVA_IMAGE} AS runtime
 RUN set -eux; \
     apt-get update; \
@@ -61,19 +38,38 @@ RUN set -eux; \
         fonts-dejavu \
         fonts-liberation2 \
         fonts-noto-core \
-        fonts-noto-color-emoji; \
+        fonts-noto-color-emoji \
+        zip; \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=libraries /opt/adocent/lib /opt/adocent/lib
+# AsciidoctorJ with the PDF backend, and the LanguageTool engine with the English and Polish models,
+# as the host resolved them.
+COPY target/image-lib /opt/adocent/lib
 COPY target/adocent.jar /opt/adocent/adocent.jar
 
+# The JAR inside the image carries no reference to the image. That absence is what tells this copy of
+# adocent it is already inside the container and has no container left to start, so it is stripped
+# here rather than left to whoever built the JAR that was copied in.
+RUN set -eux; \
+    zip --delete /opt/adocent/adocent.jar container/runtime-image.txt; \
+    jar --list --file /opt/adocent/adocent.jar > /tmp/entries.txt; \
+    ! grep -qx 'container/runtime-image.txt' /tmp/entries.txt; \
+    grep -qx 'eu/ciechanowiec/adocent/cli/Adocent.class' /tmp/entries.txt; \
+    rm /tmp/entries.txt
+
 # The container runs under the numeric identity owning the project repository root, which names no
-# account inside the image and so has no home directory of its own. Both variables below therefore
-# point at paths every identity may write.
+# account inside the image and so has no home directory of its own. This points the home directory at
+# a path every identity may write.
 ENV HOME=/tmp
-ENV JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=/tmp -Duser.home=/tmp"
 
 # The project repository is mounted here, and this is where a container command starts.
 WORKDIR /workspace
 
-ENTRYPOINT ["java", "-cp", "/opt/adocent/adocent.jar:/opt/adocent/lib/*", "eu.ciechanowiec.adocent.cli.Adocent"]
+# The temporary and home directories are set here rather than through JAVA_TOOL_OPTIONS, because that
+# variable makes every JVM start announce itself on standard error and a run reports only its own
+# diagnostics there.
+ENTRYPOINT ["java", \
+    "-Djava.io.tmpdir=/tmp", \
+    "-Duser.home=/tmp", \
+    "-cp", "/opt/adocent/adocent.jar:/opt/adocent/lib/*", \
+    "eu.ciechanowiec.adocent.cli.Adocent"]
