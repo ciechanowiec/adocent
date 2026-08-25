@@ -34,6 +34,14 @@
     </scm>
 
     <properties>
+        <!--
+            The immutable reference to the runtime image, compiled into the JAR the installer writes to
+            the host. The digest is a placeholder until the first release publishes the image, and the
+            release replaces it with the digest of the published OCI image index. Neither the
+            configuration file nor an environment variable can override it, because the only copy a run
+            reads is the resource this property is filtered into.
+        -->
+        <adocent.runtime.image>ghcr.io/ciechanowiec/adocent@sha256:0000000000000000000000000000000000000000000000000000000000000000</adocent.runtime.image>
         <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
         <!-- These directories contain the documentation prototype's vendored tooling. -->
         <airness.typography.excludes>.vale/,.docs/</airness.typography.excludes>
@@ -105,6 +113,27 @@
     <build>
         <!-- The specification and installer name the artifact target/adocent.jar. -->
         <finalName>${project.artifactId}</finalName>
+        <resources>
+            <!--
+                Only the runtime image reference is filtered. Every other resource is copied byte for
+                byte, because an initialization resource is compared byte for byte against the file it
+                was written to and a filtered copy of one would never match.
+            -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>container/runtime-image.txt</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>container/runtime-image.txt</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <!--

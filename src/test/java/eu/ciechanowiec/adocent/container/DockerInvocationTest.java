@@ -1,0 +1,110 @@
+package eu.ciechanowiec.adocent.container;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.host.SafePath;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/*
+ * The vector is asserted whole rather than element by element, because what the container may reach
+ * is decided as much by what the vector leaves out as by what it carries.
+ */
+class DockerInvocationTest {
+
+    private static final String DOCKER = "docker";
+
+    private static final String IMAGE = "ghcr.io/ciechanowiec/adocent@sha256:" + "0123456789abcdef".repeat(4);
+
+    private static final long ONE_MOUNT = 1;
+
+    private static final int IMAGE_AND_COMMAND = 5;
+
+    private static final HostSystem LINUX = new HostSystem("Linux");
+
+    private static final HostSystem MAC_OS = new HostSystem("Mac OS X");
+
+    @Test
+    void buildsTheWholeArgumentVectorOfAContainerCommand(@TempDir Path root) {
+        assertEquals(
+            List.of(
+                DOCKER, "run", "--rm", "--interactive",
+                "--network", "none",
+                "--cap-drop", "ALL",
+                "--volume", root + ":/workspace:rw",
+                "--workdir", "/workspace",
+                IMAGE,
+                "lint", "/workspace/README.adoc", "--format", "json"
+            ),
+            invocation(MAC_OS).argumentsFor(run(root))
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void runsTheContainerUnderTheIdentityOwningTheRepositoryRootOnLinux(@TempDir Path root) {
+        String identity = "%d:%d".formatted(
+            ((Number) Files.getAttribute(root, "unix:uid")).intValue(),
+            ((Number) Files.getAttribute(root, "unix:gid")).intValue()
+        );
+        assertEquals(
+            List.of(
+                DOCKER, "run", "--rm", "--interactive",
+                "--network", "none",
+                "--cap-drop", "ALL",
+                "--volume", root + ":/workspace:rw",
+                "--workdir", "/workspace",
+                "--user", identity,
+                IMAGE,
+                "lint", "/workspace/README.adoc", "--format", "json"
+            ),
+            invocation(LINUX).argumentsFor(run(root))
+        );
+    }
+
+    @Test
+    void mountsTheProjectRepositoryAndNothingElse(@TempDir Path root) {
+        List<String> arguments = invocation(LINUX).argumentsFor(run(root));
+        assertEquals(ONE_MOUNT, arguments.stream().filter("--volume"::equals).count());
+        String home = System.getProperty("user.home");
+        assertTrue(arguments.stream().noneMatch(argument -> argument.contains("docker.sock")));
+        assertTrue(arguments.stream().noneMatch(argument -> argument.contains(home)));
+    }
+
+    @Test
+    void grantsTheContainerNoNetworkAndNoLinuxCapability(@TempDir Path root) {
+        List<String> arguments = invocation(MAC_OS).argumentsFor(run(root));
+        assertTrue(arguments.contains("--network"));
+        assertEquals("none", arguments.get(arguments.indexOf("--network") + 1));
+        assertTrue(arguments.contains("--cap-drop"));
+        assertEquals("ALL", arguments.get(arguments.indexOf("--cap-drop") + 1));
+        assertFalse(arguments.contains("--cap-add"));
+        assertFalse(arguments.contains("--privileged"));
+    }
+
+    @Test
+    void namesTheRuntimeImageByItsDigestAndLetsTheCommandFollowIt(@TempDir Path root) {
+        List<String> arguments = invocation(MAC_OS).argumentsFor(run(root));
+        assertEquals(
+            List.of(IMAGE, "lint", "/workspace/README.adoc", "--format", "json"),
+            arguments.subList(arguments.size() - IMAGE_AND_COMMAND, arguments.size())
+        );
+    }
+
+    private static DockerInvocation invocation(HostSystem system) {
+        return new DockerInvocation(new DockerCommand(), new RuntimeImage(IMAGE), system);
+    }
+
+    private static ContainerRun run(Path root) {
+        ContainerCommand command = new ContainerCommand(
+            "lint", List.of(new SafePath(root.resolve("README.adoc"))), List.of("--format", "json")
+        );
+        return new ContainerRun(new SafePath(root), command);
+    }
+}

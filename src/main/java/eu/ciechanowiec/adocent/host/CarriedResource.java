@@ -49,4 +49,20 @@ public record CarriedResource(String path) {
     public String text() {
         return new String(this.bytes(), StandardCharsets.UTF_8);
     }
+
+    /**
+     * Gives the text the JAR carries at this path, when this copy of the JAR carries it.
+     *
+     * <p>Absence is an answer here rather than a broken build. A resource written by the build for one
+     * copy of the JAR and left out of another is how the two copies tell themselves apart, so a caller
+     * that asks this way is asking which copy it is running in.
+     *
+     * @return the text of the resource, or an empty result when the JAR carries no resource at this
+     *         path
+     */
+    public Optional<String> textIfCarried() {
+        return Optional
+            .ofNullable(CarriedResource.class.getResource(this.path()))
+            .map(_ -> this.text());
+    }
 }
