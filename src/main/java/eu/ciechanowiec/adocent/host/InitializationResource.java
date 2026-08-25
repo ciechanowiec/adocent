@@ -1,14 +1,11 @@
 package eu.ciechanowiec.adocent.host;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
-import java.util.Optional;
 
 /**
  * One file under {@code initialization/} inside the adocent JAR.
@@ -52,16 +49,6 @@ record InitializationResource(String path) {
     }
 
     private byte[] content() {
-        URL located = Optional.ofNullable(this.getClass().getResource(ROOT + this.path()))
-            .orElseThrow(
-                () -> new FailedRunException(
-                    "The adocent JAR carries no initialization resource %s".formatted(this.path())
-                )
-            );
-        try (InputStream source = located.openStream()) {
-            return source.readAllBytes();
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Reading %s failed".formatted(this.path()), exception);
-        }
+        return new CarriedResource(ROOT + this.path()).bytes();
     }
 }

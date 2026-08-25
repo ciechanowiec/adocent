@@ -1,9 +1,8 @@
 package eu.ciechanowiec.adocent.registry;
 
+import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.airness.Justification;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -38,10 +37,11 @@ public final class RuleCatalog {
     }
 
     private static List<BuiltInRule> read() {
-        try (InputStream source = RuleCatalog.class.getResourceAsStream(RESOURCE)) {
-            JsonNode entries = JsonMapper.builder().build().readTree(source);
+        String carried = new CarriedResource(RESOURCE).text();
+        try {
+            JsonNode entries = JsonMapper.builder().build().readTree(carried);
             return entries.valueStream().map(RuleCatalog::declared).toList();
-        } catch (IOException | JacksonException _) {
+        } catch (JacksonException _) {
             throw new FailedRunException("The adocent JAR carries no readable rule catalog");
         }
     }

@@ -4,14 +4,9 @@ import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
+import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
@@ -28,8 +23,6 @@ public final class ConfigurationSchema {
 
     private static final int DIAGNOSTIC_LENGTH = 160;
 
-    private static final String CARRIES_NONE = "The adocent JAR carries no configuration schema";
-
     private static final String RESOURCE = "/initialization/.adocent/adocent.schema.json";
 
     private final String text;
@@ -38,18 +31,7 @@ public final class ConfigurationSchema {
      * Reads the configuration schema the JAR carries.
      */
     public ConfigurationSchema() {
-        this.text = read();
-    }
-
-    private static String read() {
-        URL carried = Optional
-            .ofNullable(ConfigurationSchema.class.getResource(RESOURCE))
-            .orElseThrow(() -> new FailedRunException(CARRIES_NONE));
-        try (InputStream source = carried.openStream()) {
-            return new String(source.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Reading the configuration schema failed", exception);
-        }
+        this.text = new CarriedResource(RESOURCE).text();
     }
 
     /**
