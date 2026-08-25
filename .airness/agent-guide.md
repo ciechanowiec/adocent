@@ -118,6 +118,22 @@ it is published, only a fresh history satisfies the rule.
   `airness.assets.unmanaged` only when the assignment explicitly requires it and the project records the reason.
 - Fix formatter and rewrite findings with the format command. Fix compilation, analysis, dependency, test, coverage,
   history, security, and tool failures at their source; do not disable the failing check.
+- Read a resource the JAR carries by resolving `Class.getResource` through `Optional.ofNullable(...)` and
+  `orElseThrow(...)` to a `URL`, and only then opening the stream in a plain try-with-resources. A stream opened
+  before the missing-resource check, or checked inside the resource specifier, is unclosed on the throwing edge,
+  which is the `OBL_UNSATISFIED_OBLIGATION_EXCEPTION_EDGE` finding. A `URL` carries no close obligation, so
+  resolving it first puts the check where nothing is open yet.
+- Weaken a parameter when `TypeMayBeWeakened` asks, and answer the two findings it raises that no weakening can
+  satisfy by changing the declaration rather than by suppressing the rule. Give a record its defensive copy through
+  a compact constructor, which declares no parameter list at all, rather than through a canonical constructor whose
+  parameters are pinned to the component types. Name the first navigation off a parameter that the body only ever
+  reads as the qualifier of a further call, rather than chaining it. Such a parameter has no declared expected type
+  at its single use, which is the one place this inspection cannot rule a weakening out, so a Jackson `JsonNode`
+  reads as weakenable to `TreeNode` even though `TreeNode` returns `TreeNode` and declares no value reader and the
+  weakening does not compile. Naming the first hop supplies the expected type and the inspection then rules it out
+  itself. A local already carries its initializer's type, so only parameters need this. Neither repair costs any
+  coverage, and neither needs an entry in the profile: prefer both to `stopClasses`, which would exempt a type
+  everywhere and so give up the genuine weakenings the same run still reports.
 - Change an exclusion or the default test timeout only for an explicit project requirement. Never use one merely to
   obtain a pass.
 - The test order seed and the suppression ceiling are the harness's own and take no project setting. Answer a
