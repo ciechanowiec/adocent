@@ -34,7 +34,7 @@ class StructureFixtureTest {
 
     @Test
     void writesTheFourRequiredFixturesForEveryRuleOfTheGroup() {
-        Set<String> written = RuleFixture.all().stream()
+        Set<String> written = RuleFixture.all(GROUP).stream()
             .map(fixture -> "%s/%s".formatted(fixture.ruleName(), fixture.kind()))
             .collect(Collectors.toUnmodifiableSet());
         Set<String> required = declared().stream()
@@ -45,7 +45,7 @@ class StructureFixtureTest {
 
     @Test
     void writesTheExpectedFindingsBesideEveryFixture() {
-        RuleFixture.all().forEach(
+        RuleFixture.all(GROUP).forEach(
             fixture -> assertFalse(fixture.expected().isBlank(), fixture.toString())
         );
     }
@@ -54,7 +54,7 @@ class StructureFixtureTest {
     void namesNoRuleOutsideTheGroupInTheCorpus() {
         assertEquals(
             declared(),
-            RuleFixture.all().stream()
+            RuleFixture.all(GROUP).stream()
                 .map(RuleFixture::ruleName)
                 .collect(Collectors.toUnmodifiableSet())
         );
@@ -69,6 +69,6 @@ class StructureFixtureTest {
     }
 
     private static List<RuleFixture> corpus() {
-        return RuleFixture.all();
+        return RuleFixture.all(GROUP);
     }
 }

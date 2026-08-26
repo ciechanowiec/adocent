@@ -1,0 +1,7 @@
+= Title
+
+----
+pool.acquire() — one for each handler
+----
+
+The pool holds ten connections — one for each handler.

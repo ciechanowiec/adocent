@@ -1,0 +1,10 @@
+= Title
+
+Bold in a table cell is structure rather than emphasis:
+
+|===
+|*Setting* |Default
+|Pool size |Thirty
+|===
+
+The pool is *never* resized while a lease is held.

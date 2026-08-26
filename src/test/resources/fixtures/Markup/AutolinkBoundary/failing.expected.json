@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.AutolinkBoundary",
+    "message": "Monospaced address joined to the text after it lets the automatic link run past the closing delimiter and swallow the following macro as its link text",
+    "line": 3,
+    "column": 33,
+    "severity": "error"
+  }
+]

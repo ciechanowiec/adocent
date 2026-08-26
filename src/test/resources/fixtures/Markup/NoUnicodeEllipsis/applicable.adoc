@@ -1,0 +1,7 @@
+= Title
+
+----
+pool.acquire(…)
+----
+
+The leases pile up … and the handler blocks.

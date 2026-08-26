@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.VerbatimFlushLeft",
+    "message": "Verbatim block content is indented 4 column(s), where the inset belongs to the stylesheet and the shallowest line starts at column 1",
+    "line": 4,
+    "column": 1,
+    "severity": "error"
+  }
+]

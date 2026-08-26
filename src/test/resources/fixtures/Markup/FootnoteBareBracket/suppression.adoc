@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.FootnoteBareBracket
+The pool is sized by hand.footnote:[See the table [3] for the defaults.]

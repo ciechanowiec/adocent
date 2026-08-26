@@ -1,0 +1,3 @@
+= Title
+
+The pool holds ten connections — one for each handler.

@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.PlusDelimiterInCode
+The concatenation operator is `+++`.

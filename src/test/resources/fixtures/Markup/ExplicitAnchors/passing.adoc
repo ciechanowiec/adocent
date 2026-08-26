@@ -1,0 +1,6 @@
+= Title
+
+[[connection-pool]]
+== Connection pool
+
+Defaults are listed in xref:#connection-pool[the pool section].

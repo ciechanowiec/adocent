@@ -1,0 +1,13 @@
+= Title
+
+. *Cache invalidation rules*
++
+The cache removes an entry when the source record changes.
+
+. *PostgreSQL lease limits*
++
+The pool caps the leases it hands out.
+
+. *Cache Invalidation rules*
++
+The cache keeps an entry until the source record changes.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Markup.FootnotePunctuation",
+    "message": "Footnote text ends without a period, where a footnote is read as a statement of its own",
+    "line": 9,
+    "column": 27,
+    "severity": "error"
+  }
+]

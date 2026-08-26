@@ -1,0 +1,7 @@
+= Title
+
+----
+pool.acquire(“lease”)
+----
+
+The vendor calls it a “lease” rather than a loan.

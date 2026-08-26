@@ -1,0 +1,3 @@
+= Title
+
+Sizing is described in xref:#connection-pool[the pool section].

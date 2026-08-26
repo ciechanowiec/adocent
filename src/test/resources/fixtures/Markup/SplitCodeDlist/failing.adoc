@@ -1,0 +1,3 @@
+= Title
+
+Set `namespace:: value` in the configuration file.

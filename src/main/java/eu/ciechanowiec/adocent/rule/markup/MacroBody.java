@@ -1,0 +1,100 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import java.util.OptionalInt;
+
+/**
+ * The body of one inline macro, read the way Asciidoctor reads it.
+ *
+ * <p>Asciidoctor ends the body of an inline macro at the first bracket that closes nothing else: a
+ * backslash escapes the character after it, and a bracket written directly after a non-space opens a
+ * nested macro that runs to its own closing bracket. Walking the body that way is what tells a rule
+ * both where the macro really ends and where an author left a bracket that ends it early.
+ *
+ * @param text  the line the macro is written on
+ * @param start the offset into the line just past the opening bracket of the macro
+ */
+record MacroBody(String text, int start) {
+
+    private static final int ESCAPED = 2;
+
+    private static final char OPENING = '[';
+
+    private static final char CLOSING = ']';
+
+    private static final char ESCAPE = '\\';
+
+    /**
+     * Gives where the macro body ends.
+     *
+     * @return the offset of the bracket closing the body, or nothing when the body never closes
+     */
+    OptionalInt end() {
+        int index = this.start();
+        while (index < this.text().length() && this.text().charAt(index) != CLOSING) {
+            index = this.past(index);
+        }
+        return index < this.text().length() ? OptionalInt.of(index) : OptionalInt.empty();
+    }
+
+    /**
+     * Gives where the author left a bracket that ends the macro body early.
+     *
+     * <p>A macro writes its own opening bracket directly after its target, never after a space, so a
+     * space-preceded opening bracket inside a body is text the author meant literally. Asciidoctor
+     * reads it as markup and closes the body at the next unescaped closing bracket instead.
+     *
+     * @return the offset of that bracket, or nothing when the body holds none
+     */
+    OptionalInt bare() {
+        int index = this.start();
+        while (index < this.text().length() && this.text().charAt(index) != CLOSING) {
+            if (this.literal(index)) {
+                return this.truncating(index);
+            }
+            index = this.past(index);
+        }
+        return OptionalInt.empty();
+    }
+
+    private boolean literal(int index) {
+        return this.text().charAt(index) == OPENING && this.opensNothing(index);
+    }
+
+    private OptionalInt truncating(int index) {
+        int close = this.text().indexOf(CLOSING, index);
+        if (close > 0 && this.text().charAt(close - 1) != ESCAPE) {
+            return OptionalInt.of(index);
+        }
+        return OptionalInt.empty();
+    }
+
+    private boolean opensNothing(int index) {
+        return index > 0 && Character.isWhitespace(this.text().charAt(index - 1));
+    }
+
+    private int past(int index) {
+        char read = this.text().charAt(index);
+        if (read == ESCAPE) {
+            return index + ESCAPED;
+        }
+        return read == OPENING && !this.opensNothing(index) ? this.matched(index + 1) : index + 1;
+    }
+
+    private int matched(int from) {
+        int index = from;
+        int depth = 1;
+        while (index < this.text().length() && depth > 0) {
+            depth += this.step(index);
+            index += 1;
+        }
+        return index;
+    }
+
+    private int step(int index) {
+        char read = this.text().charAt(index);
+        if (read == OPENING) {
+            return 1;
+        }
+        return read == CLOSING ? -1 : 0;
+    }
+}

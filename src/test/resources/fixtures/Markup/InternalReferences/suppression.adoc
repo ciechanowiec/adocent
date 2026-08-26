@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.InternalReferences
+Defaults are listed in <<connection-pool>>.

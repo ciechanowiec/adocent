@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.InlineFormatting",
+    "message": "Bold inside body text, where a sentence that needs bold to be understood is a sentence to rewrite",
+    "line": 3,
+    "column": 13,
+    "severity": "error"
+  }
+]

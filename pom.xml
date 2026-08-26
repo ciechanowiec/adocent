@@ -51,8 +51,19 @@
             ${project.basedir}/.airness/dependency-check-suppressions.xml
         </airness.dependency-check.suppression.file>
         <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
-        <!-- These directories contain the documentation prototype's vendored tooling. -->
-        <airness.typography.excludes>.vale/,.docs/</airness.typography.excludes>
+        <!--
+            The first two directories contain the documentation prototype's vendored tooling. The
+            three that follow hold the fixtures of the markup rules that ban a typographic code
+            point: a fixture proving such a rule has to be written with the code point the rule
+            bans, which is why the scan exempts its own fixtures for the same three rules too.
+        -->
+        <airness.typography.excludes>
+            .vale/,
+            .docs/,
+            src/test/resources/fixtures/Markup/NoCurlyQuotes/,
+            src/test/resources/fixtures/Markup/NoDashes/,
+            src/test/resources/fixtures/Markup/NoUnicodeEllipsis/
+        </airness.typography.excludes>
         <!--
             The two libraries LanguageTool brings along whose versions this build raises, declared
             where the managed entries reading them are stated below.

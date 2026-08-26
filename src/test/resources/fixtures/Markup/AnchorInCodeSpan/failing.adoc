@@ -1,0 +1,5 @@
+= Title
+
+The `[[connection-pool]]` anchor names the section.
+
+The `footnote:pool[The default is thirty connections.]` macro names the footnote.

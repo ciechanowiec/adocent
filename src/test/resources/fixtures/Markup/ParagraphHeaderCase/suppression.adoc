@@ -1,0 +1,6 @@
+= Title
+
+// adocent-disable-next-line Markup.ParagraphHeaderCase
+. *Cache Invalidation Rules*
++
+The cache removes an entry when the source record changes.

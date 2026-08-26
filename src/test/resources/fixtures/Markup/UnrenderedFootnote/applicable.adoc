@@ -1,0 +1,9 @@
+= Title
+
+----
+The pool is sized by hand.footnote:shown[The default is thirty connections.]
+----
+
+++++
+The lease is released by hand.footnote:broken[The default is ten seconds.]
+++++

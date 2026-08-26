@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.AutolinkBoundary
+See `https://example.com/limits`footnote:[The vendor page.] for the cap.

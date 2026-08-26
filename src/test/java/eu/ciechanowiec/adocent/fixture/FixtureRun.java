@@ -4,22 +4,14 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
-import eu.ciechanowiec.adocent.config.RuleNames;
 import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.lint.RaisedFinding;
-import eu.ciechanowiec.adocent.lint.Suppressions;
 import eu.ciechanowiec.adocent.output.FindingsJson;
-import eu.ciechanowiec.adocent.registry.BuiltInRule;
-import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
-import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.List;
 import lombok.SneakyThrows;
 
 /**
@@ -27,9 +19,9 @@ import lombok.SneakyThrows;
  *
  * <p>Only that rule runs. A fixture is a small document written to exercise one check, so every
  * other rule would object to it for reasons the fixture is not about, and a corpus that had to
- * satisfy all seventeen rules at once could no longer isolate any of them. What does run around the
- * rule is everything that turns a finding into output: the catalog decides the severity, the
- * directives of the document are applied, and the findings are written as the command writes them.
+ * satisfy every rule at once could no longer isolate any of them. What does run around the rule is
+ * everything that turns a finding into output: the document is parsed as a run parses it, and the
+ * findings are written as the command writes them.
  *
  * @param workspace the directory the fixture is copied into and read as a project repository from
  */
@@ -55,7 +47,9 @@ record FixtureRun(Path workspace) {
         EffectiveConfiguration configuration = new EffectiveConfiguration(
             new YamlText(EMPTY).parsed(), new RuleCatalog(), document.language()
         );
-        return named(new FindingsJson(surviving(document, configuration, rule)).text(), file);
+        return named(
+            new FindingsJson(new FixtureCheck(configuration, rule).surviving(document)).text(), file
+        );
     }
 
     /*
@@ -67,26 +61,5 @@ record FixtureRun(Path workspace) {
         return written.replace(
             file.toString().replace("\\", "\\\\"), file.getFileName().toString()
         );
-    }
-
-    private static List<RaisedFinding> surviving(
-        Document document, EffectiveConfiguration configuration, RuleId rule
-    ) {
-        BuiltInRule declared = configuration.catalog().rule(rule).orElseThrow(
-            () -> new IllegalStateException("The catalog carries no %s".formatted(rule))
-        );
-        List<RaisedFinding> raised = checked(configuration, rule).findings(document).stream()
-            .map(finding -> new RaisedFinding(declared.id(), finding, declared.severity()))
-            .toList();
-        return new Suppressions(
-            document.source(), new RuleNames(new EffectiveRegistry(new RuleCatalog()))
-        ).surviving(raised).stream().sorted().toList();
-    }
-
-    private static BuiltInCheck checked(EffectiveConfiguration configuration, RuleId rule) {
-        return new StructureChecks(configuration).all().stream()
-            .filter(candidate -> candidate.id().equals(rule))
-            .findFirst()
-            .orElseThrow(() -> new IllegalStateException("No check runs %s".formatted(rule)));
     }
 }

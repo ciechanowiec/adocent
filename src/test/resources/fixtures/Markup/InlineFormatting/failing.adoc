@@ -1,0 +1,3 @@
+= Title
+
+The pool is *never* resized while a lease is held.

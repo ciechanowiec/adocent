@@ -1,0 +1,12 @@
+= Title
+
+[[connection-pool]]
+== Connection pool
+
+The example below is text on display rather than markup:
+
+----
+Sizing is described in xref:#connection-pool[the pool section].
+----
+
+Sizing is described in xref:#connection-pool[the pool section].

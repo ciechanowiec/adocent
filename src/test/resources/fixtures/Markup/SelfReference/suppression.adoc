@@ -1,0 +1,7 @@
+= Title
+
+[[connection-pool]]
+== Connection pool
+
+// adocent-disable-next-line Markup.SelfReference
+Sizing is described in xref:#connection-pool[the pool section].

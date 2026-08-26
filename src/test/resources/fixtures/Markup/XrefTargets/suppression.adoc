@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.XrefTargets
+Sizing is described in xref:#connection-pool[the pool section].

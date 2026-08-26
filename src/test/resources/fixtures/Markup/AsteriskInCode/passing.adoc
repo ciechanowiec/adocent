@@ -1,0 +1,9 @@
+= Title
+
+Run ``SELECT id FROM lease`` to list the leases.
+
+The product `a*b` is a product, `x\*y` names a literal asterisk, and `+SELECT * FROM lease+` is shown as written.
+
+A span written as `` holds no text between its delimiters.
+
+The span `+ x` opens with a plus sign that it never closes.

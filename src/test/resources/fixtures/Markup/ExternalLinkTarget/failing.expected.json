@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.ExternalLinkTarget",
+    "message": "Outbound link text ends without the caret that opens the target in a new tab, so following it costs the reader their place in the document",
+    "line": 3,
+    "column": 22,
+    "severity": "error"
+  }
+]

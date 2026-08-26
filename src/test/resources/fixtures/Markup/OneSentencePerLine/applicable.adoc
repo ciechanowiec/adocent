@@ -1,0 +1,11 @@
+= Title
+
+The example below is text on display rather than markup:
+
+----
+The pool holds ten connections.
+Each lease is returned when the handler closes.
+----
+
+The pool holds ten connections.
+Each lease is returned when the handler closes.

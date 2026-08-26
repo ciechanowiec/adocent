@@ -1,0 +1,38 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import eu.ciechanowiec.adocent.api.SourceSpan;
+
+/**
+ * One anchor as the document writes it.
+ *
+ * <p>The parsed tree keeps an anchor only as the identifier of the node it lands on, which is enough
+ * to resolve a reference and not enough to judge the anchor: the column it was written at, whether
+ * its identifier was written in the form the guideline asks for, and whether it declares the
+ * reference text that the empty-bracket form of a reference renders. All three are read here, off
+ * the line the anchor was written on.
+ *
+ * @param line     the line the anchor is written on
+ * @param column   the one-based column the anchor starts at
+ * @param declared the identifier exactly as the anchor declares it
+ * @param labelled whether the anchor declares a reference text after its identifier
+ */
+record AnchorMark(MarkupLine line, int column, String declared, boolean labelled) {
+
+    /**
+     * Gives the identifier the anchor declares.
+     *
+     * @return the declared identifier without the whitespace around it
+     */
+    String id() {
+        return this.declared().strip();
+    }
+
+    /**
+     * Gives where the anchor was written.
+     *
+     * @return the span of the column the anchor starts at
+     */
+    SourceSpan span() {
+        return this.line().at(this.column());
+    }
+}

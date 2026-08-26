@@ -1,0 +1,57 @@
+package eu.ciechanowiec.adocent.fixture;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.config.RuleNames;
+import eu.ciechanowiec.adocent.lint.RaisedFinding;
+import eu.ciechanowiec.adocent.lint.Suppressions;
+import eu.ciechanowiec.adocent.registry.BuiltInRule;
+import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
+import eu.ciechanowiec.adocent.registry.RuleCatalog;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
+import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * The one rule a fixture is about, run over the fixture document.
+ *
+ * <p>The rule is looked up among every built-in check there is, so a fixture names a rule the way a
+ * user names it and the lookup fails loudly when nothing runs it. What surrounds the rule is what
+ * turns a finding into a reported one: the catalog decides the severity, and the directives written
+ * in the document silence what they say they silence.
+ *
+ * @param configuration the effective configuration the rule reads its settings from
+ * @param rule          the rule the fixture is about
+ */
+record FixtureCheck(EffectiveConfiguration configuration, RuleId rule) {
+
+    /**
+     * Runs the rule over one document.
+     *
+     * @param document the document to check
+     * @return the findings that survive suppression, in the order a report writes them
+     */
+    List<RaisedFinding> surviving(Document document) {
+        BuiltInRule declared = this.configuration().catalog().rule(this.rule()).orElseThrow(
+            () -> new IllegalStateException("The catalog carries no %s".formatted(this.rule()))
+        );
+        List<RaisedFinding> raised = this.checked().findings(document).stream()
+            .map(finding -> new RaisedFinding(declared.id(), finding, declared.severity()))
+            .toList();
+        return new Suppressions(
+            document.source(), new RuleNames(new EffectiveRegistry(new RuleCatalog()))
+        ).surviving(raised).stream().sorted().toList();
+    }
+
+    private BuiltInCheck checked() {
+        return Stream.concat(
+            new StructureChecks(this.configuration()).all().stream(), new MarkupChecks().all().stream()
+        )
+            .filter(candidate -> candidate.id().equals(this.rule()))
+            .findFirst()
+            .orElseThrow(() -> new IllegalStateException("No check runs %s".formatted(this.rule())));
+    }
+}

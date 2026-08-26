@@ -12,20 +12,19 @@ import lombok.SneakyThrows;
 import org.jspecify.annotations.NonNull;
 
 /**
- * One fixture of the structure group, addressed by the file it is written in.
+ * One fixture of one rule group, addressed by the file it is written in.
  *
  * <p>A fixture is one document and the findings the rule it belongs to is expected to raise over it,
  * and the two are found from the same path: the directory names the rule, the file name names which
  * of the four required fixtures it is, and the expected findings stand beside it under the same
  * name. Addressing them this way is what lets the corpus be enumerated rather than listed.
  *
+ * @param group  the rule group the fixture belongs to
  * @param source the document the fixture is written in
  */
-record RuleFixture(Path source) {
+record RuleFixture(String group, Path source) {
 
-    static final Path ROOT = Path.of("src", "test", "resources", "fixtures", "Structure");
-
-    private static final String GROUP = "Structure";
+    static final Path ROOT = Path.of("src", "test", "resources", "fixtures");
 
     private static final String DOCUMENT = ".adoc";
 
@@ -38,16 +37,17 @@ record RuleFixture(Path source) {
     private static final int RULE_DIRECTORY = 2;
 
     /**
-     * Gives every fixture of the group, in a stable order.
+     * Gives every fixture of one group, in a stable order.
      *
+     * @param group the rule group to enumerate the fixtures of
      * @return the fixtures, ordered by the path they are written at
      */
     @SneakyThrows
-    static List<RuleFixture> all() {
-        try (Stream<Path> found = Files.walk(ROOT)) {
+    static List<RuleFixture> all(String group) {
+        try (Stream<Path> found = Files.walk(ROOT.resolve(group))) {
             return found.filter(path -> path.toString().endsWith(DOCUMENT))
                 .sorted(Comparator.comparing(Path::toString))
-                .map(RuleFixture::new)
+                .map(path -> new RuleFixture(group, path))
                 .toList();
         }
     }
@@ -58,7 +58,7 @@ record RuleFixture(Path source) {
      * @return the rule ID the directory of the fixture names
      */
     RuleId rule() {
-        return RuleId.of(GROUP, this.ruleName());
+        return RuleId.of(this.group(), this.ruleName());
     }
 
     /**
@@ -98,6 +98,6 @@ record RuleFixture(Path source) {
     @Override
     @NonNull
     public String toString() {
-        return "%s/%s/%s".formatted(GROUP, this.ruleName(), this.kind());
+        return "%s/%s/%s".formatted(this.group(), this.ruleName(), this.kind());
     }
 }

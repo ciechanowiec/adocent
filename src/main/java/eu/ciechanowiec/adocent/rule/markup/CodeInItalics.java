@@ -1,0 +1,68 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Rejects a monospaced span wrapped in italics.
+ *
+ * <p>Monospacing already marks a fragment as a name from the code rather than a word of the prose,
+ * and italicizing it on top of that marks it twice for one reason. The two markings also fight each
+ * other on the page: a slanted monospaced face is harder to read than the upright one, which is the
+ * face the reader was given the monospacing for.
+ */
+record CodeInItalics() implements BuiltInCheck {
+
+    private static final Pattern CONSTRAINED = Pattern.compile(
+        "(?<![\\w_])_(?!_)(?<body>[^_\\n]*`+[^`\\n]+`+[^_\\n]*)_(?![\\w_])"
+    );
+
+    private static final Pattern UNCONSTRAINED = Pattern.compile(
+        "__(?=\\S)(?<body>[^\\n]*?`+[^`\\n]+`+[^\\n]*?)__"
+    );
+
+    private static final Pattern SPAN = Pattern.compile("`+[^`\\n]+`+");
+
+    private static final String BODY = "body";
+
+    @Override
+    public RuleId id() {
+        return MarkupReading.rule("CodeInItalics");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return new MarkupReading(document).prose().stream().flatMap(CodeInItalics::on).toList();
+    }
+
+    private static Stream<Finding> on(MarkupLine line) {
+        String text = line.text();
+        return Stream.concat(
+            UNCONSTRAINED.matcher(text).results(), CONSTRAINED.matcher(text).results()
+        )
+            .flatMap(CodeInItalics::column)
+            .distinct()
+            .map(
+                column -> new Finding(
+                    line.at(column),
+                    "Monospaced span wrapped in italics, which marks one fragment twice and slants the "
+                        + "upright face the monospacing was chosen for",
+                    Optional.empty()
+                )
+            );
+    }
+
+    private static Stream<Integer> column(MatchResult italics) {
+        return SPAN.matcher(italics.group(BODY))
+            .results()
+            .limit(1)
+            .map(span -> italics.start(BODY) + span.start() + 1);
+    }
+}

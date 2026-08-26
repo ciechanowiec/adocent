@@ -1,0 +1,35 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * Every rule of the markup group.
+ *
+ * <p>The group is closed: the rules named here are the markup rules adocent has, and a run reads a
+ * document with all of them or with the subset the configuration leaves enabled. They are assembled
+ * in five batches, one for anchors and references, one for footnotes, one for inline marks, one for
+ * links and images, and one for whole blocks and banned characters, so that no one type has to name
+ * twenty-eight others. No markup rule reads a numeric setting, so none of them is given the
+ * configuration to read one from.
+ */
+public record MarkupChecks() {
+
+    /**
+     * Gives every rule of the group.
+     *
+     * @return the rules, each ready to read a document
+     */
+    public List<BuiltInCheck> all() {
+        return Stream.of(
+            new AnchorChecks().all(),
+            new FootnoteChecks().all(),
+            new InlineChecks().all(),
+            new LinkChecks().all(),
+            new BlockChecks().all()
+        )
+            .flatMap(List::stream)
+            .toList();
+    }
+}

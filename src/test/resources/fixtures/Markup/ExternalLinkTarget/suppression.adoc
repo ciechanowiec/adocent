@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.ExternalLinkTarget
+The vendor documents https://example.com/limits[the connection limit].

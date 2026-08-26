@@ -1,0 +1,9 @@
+= Title
+
+The example below is text on display rather than markup:
+
+----
+Defaults are listed in <<_connection_pool>>.
+----
+
+Defaults are listed in <<_connection_pool>>.

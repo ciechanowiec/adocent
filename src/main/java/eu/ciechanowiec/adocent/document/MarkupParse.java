@@ -11,8 +11,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Options;
@@ -20,7 +18,6 @@ import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.ContentNode;
 import org.asciidoctor.ast.Cursor;
 import org.asciidoctor.ast.StructuralNode;
-import org.asciidoctor.log.LogHandler;
 import org.asciidoctor.log.LogRecord;
 
 /**
@@ -28,17 +25,13 @@ import org.asciidoctor.log.LogRecord;
  *
  * <p>{@link Asciidoctor} reads the sources exactly once. The tree it returns is the model, and what it
  * complained about along the way is collected at the same time rather than being looked for again
- * later. Its own logger is silenced first, because a complaint belongs in the report a run writes and
- * not on the error stream beside it.
+ * later. The complaints are collected by handing the shared engine a handler for the length of the
+ * parse, because a complaint belongs in the report a run writes and not on the error stream beside it.
  *
  * @param source the expanded sources to parse
  * @param input  the document the sources were read from, relative to the project repository root
  */
 record MarkupParse(DocumentSource source, Path input) {
-
-    private static final Asciidoctor ASCIIDOCTOR = Asciidoctor.Factory.create();
-
-    private static final Logger ASCIIDOCTOR_LOG = Logger.getLogger("asciidoctor");
 
     /*
      * What a complaint of each severity is reported as. A severity the table does not name is one
@@ -58,12 +51,8 @@ record MarkupParse(DocumentSource source, Path input) {
      * @return the parsed tree, the attributes it resolved, and the complaints it raised
      */
     ParsedMarkup performed() {
-        ASCIIDOCTOR_LOG.setLevel(Level.OFF);
-        List<LogRecord> records = new ArrayList<>();
-        LogHandler collector = records::add;
-        ASCIIDOCTOR.registerLogHandler(collector);
-        StructuralNode root = ASCIIDOCTOR.load(this.source().text(), options());
-        ASCIIDOCTOR.unregisterLogHandler(collector);
+        Collection<LogRecord> records = new ArrayList<>();
+        StructuralNode root = new AsciidoctorEngine().loaded(this.source().text(), options(), records);
         return new ParsedMarkup(root, named(root), this.complaints(records));
     }
 

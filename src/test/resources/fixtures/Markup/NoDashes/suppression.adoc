@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.NoDashes
+The pool holds ten connections — one for each handler.

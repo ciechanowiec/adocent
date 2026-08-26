@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.LinkText
+The vendor documents the connection limit https://example.com/limits[here^].

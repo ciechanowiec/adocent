@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.CodeInItalics",
+    "message": "Monospaced span wrapped in italics, which marks one fragment twice and slants the upright face the monospacing was chosen for",
+    "line": 3,
+    "column": 6,
+    "severity": "error"
+  }
+]

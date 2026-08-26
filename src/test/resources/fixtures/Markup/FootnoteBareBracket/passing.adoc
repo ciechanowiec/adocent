@@ -1,0 +1,13 @@
+= Title
+
+The pool is sized by hand.footnote:[See the table for the defaults.]
+
+The pool is sized by hand.footnote:[See the table \[3\] for the defaults.]
+
+The pool is sized by hand.footnote:[See the table [3\] for the defaults.]
+
+The pool is sized by hand.footnote:[See xref:#pool[the pool section] for the defaults.]
+
+The pool is sized by hand.footnote:[The default is thirty
+
+The pool is sized by hand.footnote:[See the table [3

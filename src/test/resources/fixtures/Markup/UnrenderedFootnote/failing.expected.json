@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.UnrenderedFootnote",
+    "message": "The renderer left a footnote macro literal in the rendered prose, which an inline delimiter opened earlier in the paragraph and never closed accounts for",
+    "line": 4,
+    "column": 1,
+    "severity": "error"
+  }
+]

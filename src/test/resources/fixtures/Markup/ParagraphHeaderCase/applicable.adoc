@@ -1,0 +1,11 @@
+= Title
+
+The example below is text on display rather than markup:
+
+----
+. *Cache Invalidation Rules*
+----
+
+. *Cache Invalidation Rules*
++
+The cache removes an entry when the source record changes.

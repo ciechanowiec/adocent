@@ -1,0 +1,16 @@
+= Title
+
+[[connection-pool]]
+== Connection pool
+
+== Leases
+
+Defaults are listed in xref:#connection-pool[the pool section].
+The vendor manual states the cap <<vendor-manual>>.
+
+[[sources]]
+== Sources
+
+. [[vendor-manual,Vendor Manual]]_Vendor Manual_
+[horizontal.source-fields]
+Type:: Specification

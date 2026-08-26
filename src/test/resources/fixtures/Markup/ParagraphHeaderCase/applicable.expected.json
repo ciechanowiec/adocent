@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Markup.ParagraphHeaderCase",
+    "message": "Paragraph header written in title case, where every heading of the document is written in sentence case",
+    "line": 9,
+    "column": 4,
+    "severity": "error"
+  }
+]

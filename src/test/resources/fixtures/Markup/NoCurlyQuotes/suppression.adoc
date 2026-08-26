@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.NoCurlyQuotes
+The vendor calls it a “lease” rather than a loan.

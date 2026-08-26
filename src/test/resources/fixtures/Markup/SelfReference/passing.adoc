@@ -1,0 +1,8 @@
+= Title
+
+[[connection-pool]]
+== Connection pool
+
+== Leases
+
+Sizing is described in xref:#connection-pool[the pool section].

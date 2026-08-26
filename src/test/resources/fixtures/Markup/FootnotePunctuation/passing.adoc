@@ -1,0 +1,7 @@
+= Title
+
+The pool is sized by hand.footnote:[The default is thirty connections.]
+
+The same note applies to the lease.footnote:pool[]
+
+The report was never closed.footnote:[The default is thirty

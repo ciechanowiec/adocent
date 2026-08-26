@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.InlineFormatting
+The pool is *never* resized while a lease is held.

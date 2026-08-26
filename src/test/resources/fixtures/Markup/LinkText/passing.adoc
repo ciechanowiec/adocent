@@ -1,0 +1,3 @@
+= Title
+
+The vendor documents https://example.com/limits[the connection limit^].

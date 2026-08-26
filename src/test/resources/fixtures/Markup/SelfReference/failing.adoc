@@ -1,0 +1,6 @@
+= Title
+
+[[connection-pool]]
+== Connection pool
+
+Sizing is described in xref:#connection-pool[the pool section].

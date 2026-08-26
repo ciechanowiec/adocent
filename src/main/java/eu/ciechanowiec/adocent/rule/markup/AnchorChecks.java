@@ -1,0 +1,29 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+
+/**
+ * Every markup rule about an anchor or a reference to one.
+ *
+ * <p>The batch exists so that no one type has to name twenty-eight rules.
+ */
+record AnchorChecks() {
+
+    /**
+     * Gives every rule of the batch.
+     *
+     * @return the rules, each ready to read a document
+     */
+    List<BuiltInCheck> all() {
+        return List.of(
+            new ExplicitAnchors(),
+            new AnchorFormat(),
+            new AnchorInCodeSpan(),
+            new XrefTargets(),
+            new InternalReferences(),
+            new SelfReference(),
+            new AnchorReferenceText()
+        );
+    }
+}

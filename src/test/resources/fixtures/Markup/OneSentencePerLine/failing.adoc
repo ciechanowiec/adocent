@@ -1,0 +1,4 @@
+= Title
+
+The pool holds ten connections.
+Each lease is returned when the handler closes.

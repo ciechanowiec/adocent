@@ -1,0 +1,7 @@
+= Title
+
+// adocent-disable Markup.UnrenderedFootnote
+++++
+The pool is sized by hand.footnote:[The default is thirty connections.]
+++++
+// adocent-enable Markup.UnrenderedFootnote

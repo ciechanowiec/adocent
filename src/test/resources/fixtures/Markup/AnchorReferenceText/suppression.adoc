@@ -1,0 +1,6 @@
+= Title
+
+[[retention-schedule]]The schedule keeps records for ninety days.
+
+// adocent-disable-next-line Markup.AnchorReferenceText
+The purge job applies xref:#retention-schedule[].

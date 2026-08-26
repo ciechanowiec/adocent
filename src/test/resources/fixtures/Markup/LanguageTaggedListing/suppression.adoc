@@ -1,0 +1,7 @@
+= Title
+
+// adocent-disable Markup.LanguageTaggedListing
+----
+pool.acquire();
+----
+// adocent-enable Markup.LanguageTaggedListing

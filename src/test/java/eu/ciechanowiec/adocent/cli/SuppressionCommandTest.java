@@ -20,6 +20,12 @@ class SuppressionCommandTest {
 
     private static final String HEADING = "= Title\n\n";
 
+    /*
+     * The wording the included file carries. It states one sentence over two lines, so that the
+     * line the include stands on does not end a sentence the line above it already ended.
+     */
+    private static final String CONTINUED = "The client read the report\nthat evening.\n";
+
     private static final String TYPOS = "LanguageTool.category.TYPOS";
 
     private static final String TYPOGRAPHY = "LanguageTool.category.TYPOGRAPHY";
@@ -87,7 +93,8 @@ class SuppressionCommandTest {
     void readsNoDirectiveInsideAListingBlock(@TempDir Path workspace) {
         Outcome outcome = linted(
             workspace,
-            HEADING + "----%n// adocent-enable %s%n----%n%n%s%n".formatted(IDENTIFIER, PROSE)
+            HEADING + "[source,text]%n----%n// adocent-enable %s%n----%n%n%s%n"
+                .formatted(IDENTIFIER, PROSE)
         );
         assertEquals(ExitCode.ERROR_FINDINGS, outcome.code());
         assertEquals(1, LintCommandTest.parsed(outcome).size());
@@ -179,7 +186,7 @@ class SuppressionCommandTest {
     void stopsARangeAtTheEndOfTheFileThatOpenedIt(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
         run.rule(RULE, RuleSource.flagging(RULE, "client").text());
-        run.document("chapter.adoc", PROSE + "\n");
+        run.document("chapter.adoc", CONTINUED);
         run.document(
             DOCUMENT,
             HEADING + "// adocent-disable %s%n%s%ninclude::chapter.adoc[]%n// adocent-enable %s%n"

@@ -1,0 +1,13 @@
+= Title
+
+. *Cache Invalidation Rules*
++
+The cache removes an entry when the source record changes.
+
+. *SQL Lease Limits of the Pool*
++
+The pool caps the leases it hands out.
+
+. *Cache invalidation rules.*
++
+The cache keeps an entry until the source record changes.

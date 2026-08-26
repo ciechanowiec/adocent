@@ -1,0 +1,3 @@
+= Title
+
+The pool is sized by hand.footnote:[The default is thirty connections]

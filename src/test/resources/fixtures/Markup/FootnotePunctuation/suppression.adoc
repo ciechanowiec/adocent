@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.FootnotePunctuation
+The pool is sized by hand.footnote:[The default is thirty connections]

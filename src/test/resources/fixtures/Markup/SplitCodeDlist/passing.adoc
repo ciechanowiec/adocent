@@ -1,0 +1,3 @@
+= Title
+
+Set `namespace` to the value the configuration file names.

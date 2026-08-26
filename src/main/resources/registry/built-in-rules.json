@@ -207,7 +207,10 @@
     "name": "ExplicitAnchors",
     "languages": "any",
     "severity": "error",
-    "summary": "Reference to an anchor the renderer generated from a heading"
+    "summary": "Reference to an anchor the renderer generated from a heading",
+    "rationale": "An identifier the renderer derived from a heading changes the moment the heading is retitled, and every reference to it breaks without the build saying a word.",
+    "reference": "README-guideline-writing.adoc#explicit-anchors",
+    "failingExample": "Defaults are listed in <<_connection_pool>>."
   },
   {
     "id": "Markup.AnchorFormat",
@@ -215,7 +218,10 @@
     "name": "AnchorFormat",
     "languages": "any",
     "severity": "error",
-    "summary": "Anchor ID outside lowercase kebab-case"
+    "summary": "Anchor ID outside lowercase kebab-case",
+    "rationale": "One identifier convention lets a reference be written from memory, while an identifier that mixes cases and separators has to be looked up every time it is used.",
+    "reference": "README-guideline-writing.adoc#explicit-anchors",
+    "failingExample": "[[Connection_Pool]]"
   },
   {
     "id": "Markup.AnchorInCodeSpan",
@@ -223,7 +229,10 @@
     "name": "AnchorInCodeSpan",
     "languages": "any",
     "severity": "error",
-    "summary": "Anchor or footnote macro written inside a monospaced span"
+    "summary": "Anchor or footnote macro written inside a monospaced span",
+    "rationale": "A monospaced span renders its content as characters, so an anchor written inside one declares nothing and a footnote written inside one attaches nothing, while both look correct in the source.",
+    "reference": "README-guideline-writing.adoc#explicit-anchors",
+    "failingExample": "The `[[connection-pool]]` anchor names the section."
   },
   {
     "id": "Markup.XrefTargets",
@@ -231,7 +240,10 @@
     "name": "XrefTargets",
     "languages": "any",
     "severity": "error",
-    "summary": "Cross-reference to an anchor the document doesn't declare"
+    "summary": "Cross-reference to an anchor the document doesn't declare",
+    "rationale": "A reference to an anchor nothing declares renders as a link to nowhere, and the renderer converts the document anyway, so the defect reaches the reader instead of the author.",
+    "reference": "README-guideline-writing.adoc#internal-references-with-xref",
+    "failingExample": "Sizing is described in xref:#connection-pool[the pool section]."
   },
   {
     "id": "Markup.InternalReferences",
@@ -239,7 +251,10 @@
     "name": "InternalReferences",
     "languages": "any",
     "severity": "error",
-    "summary": "Bare angle-bracket reference where the xref macro is due"
+    "summary": "Bare angle-bracket reference where the xref macro is due",
+    "rationale": "The document writes every internal reference with one macro, so a reader and a tool alike find them all with one search rather than two.",
+    "reference": "README-guideline-writing.adoc#internal-references-with-xref",
+    "failingExample": "Defaults are listed in <<connection-pool>>."
   },
   {
     "id": "Markup.SelfReference",
@@ -247,7 +262,10 @@
     "name": "SelfReference",
     "languages": "any",
     "severity": "error",
-    "summary": "Cross-reference to the heading of the section containing the reference"
+    "summary": "Cross-reference to the heading of the section containing the reference",
+    "rationale": "The reader is already inside the section, so the link offers no navigation and falsely promises another destination.",
+    "reference": "README-guideline-writing.adoc#no-section-heading-self-references",
+    "failingExample": "[[connection-pool]]\n== Connection pool\n\nSizing is described in xref:#connection-pool[the pool section]."
   },
   {
     "id": "Markup.AnchorReferenceText",
@@ -255,7 +273,10 @@
     "name": "AnchorReferenceText",
     "languages": "any",
     "severity": "error",
-    "summary": "Empty-bracket xref to an anchor that declares no reference text"
+    "summary": "Empty-bracket xref to an anchor that declares no reference text",
+    "rationale": "The empty-bracket form takes its text from the target, so an anchor that declares none renders its raw identifier in the middle of the sentence.",
+    "reference": "README-guideline-writing.adoc#anchor-reference-text",
+    "failingExample": "[[retention-schedule]]The retention schedule keeps records for ninety days.\n\nThe purge job applies xref:#retention-schedule[]."
   },
   {
     "id": "Markup.FootnotePunctuation",
@@ -263,7 +284,10 @@
     "name": "FootnotePunctuation",
     "languages": "any",
     "severity": "error",
-    "summary": "Footnote text ending without a period"
+    "summary": "Footnote text ending without a period",
+    "rationale": "A footnote is read at the foot of the page, away from the sentence it hangs off, so it is read as a statement of its own and closes like one.",
+    "reference": "README-guideline-writing.adoc#footnote-punctuation",
+    "failingExample": "The pool is sized by hand.footnote:[The default is thirty connections]"
   },
   {
     "id": "Markup.FootnoteBoundary",
@@ -271,7 +295,10 @@
     "name": "FootnoteBoundary",
     "languages": "any",
     "severity": "error",
-    "summary": "Footnote macro placed directly after a monospaced span"
+    "summary": "Footnote macro placed directly after a monospaced span",
+    "rationale": "Without a space the renderer fails to close the monospaced span and prints both delimiters as characters, while the footnote expands and hides that anything went wrong.",
+    "reference": "README.adoc#footnote-markup",
+    "failingExample": "Every `commit`footnote:[Signed with the release key.] is signed."
   },
   {
     "id": "Markup.FootnoteBareBracket",
@@ -279,7 +306,10 @@
     "name": "FootnoteBareBracket",
     "languages": "any",
     "severity": "error",
-    "summary": "Closing bracket left unescaped inside a footnote body"
+    "summary": "Closing bracket left unescaped inside a footnote body",
+    "rationale": "The renderer ends a footnote at the first closing bracket that closes nothing else, so a literal bracket truncates the footnote and spills the rest of it onto the page.",
+    "reference": "README.adoc#footnote-markup",
+    "failingExample": "The pool is sized by hand.footnote:[See the table [3] for the defaults.]"
   },
   {
     "id": "Markup.AutolinkBoundary",
@@ -287,7 +317,10 @@
     "name": "AutolinkBoundary",
     "languages": "any",
     "severity": "error",
-    "summary": "A monospaced URL joined to following macro text, allowing the automatic link to consume that macro"
+    "summary": "A monospaced URL joined to following macro text, allowing the automatic link to consume that macro",
+    "rationale": "The renderer ends the target of an automatic link only at a space or a bracket, so a macro written against the closing delimiter is swallowed as link text and dropped from the page.",
+    "reference": "README.adoc#footnote-markup",
+    "failingExample": "See `https://example.com/limits`footnote:[The vendor page.] for the cap."
   },
   {
     "id": "Markup.InlineFormatting",
@@ -295,7 +328,10 @@
     "name": "InlineFormatting",
     "languages": "any",
     "severity": "error",
-    "summary": "Bold outside a heading and outside a paragraph header"
+    "summary": "Bold outside a heading and outside a paragraph header",
+    "rationale": "Bold in the middle of a sentence tells the reader which part of the sentence matters, and a sentence that needs telling is a sentence to rewrite.",
+    "reference": "README-guideline-writing.adoc#inline-formatting-semantics",
+    "failingExample": "The pool is *never* resized while a lease is held."
   },
   {
     "id": "Markup.CodeInItalics",
@@ -303,7 +339,10 @@
     "name": "CodeInItalics",
     "languages": "any",
     "severity": "error",
-    "summary": "Italics wrapping a monospaced span"
+    "summary": "Italics wrapping a monospaced span",
+    "rationale": "Monospacing already marks a fragment as a name from the code, so italics mark it a second time and slant the upright face the monospacing was chosen for.",
+    "reference": "README-guideline-writing.adoc#inline-formatting-semantics",
+    "failingExample": "The _`commit`_ is signed with the release key."
   },
   {
     "id": "Markup.AsteriskInCode",
@@ -311,7 +350,10 @@
     "name": "AsteriskInCode",
     "languages": "any",
     "severity": "error",
-    "summary": "Asterisk inside a monospaced span"
+    "summary": "Asterisk inside a monospaced span",
+    "rationale": "The renderer applies bold inside a monospaced span, so a lone asterisk pairs with an asterisk elsewhere in the paragraph and both vanish along with the text between them.",
+    "reference": "README-guideline-writing.adoc#inline-formatting-semantics",
+    "failingExample": "Run `SELECT * FROM lease` to list the leases."
   },
   {
     "id": "Markup.PlusDelimiterInCode",
@@ -319,7 +361,10 @@
     "name": "PlusDelimiterInCode",
     "languages": "any",
     "severity": "error",
-    "summary": "A monospaced span containing three or more plus signs without pass:[]"
+    "summary": "A monospaced span containing three or more plus signs without pass:[]",
+    "rationale": "Three plus signs open a passthrough, and the renderer sees that delimiter before it sees the span holding it, so the run is consumed and the rest of the paragraph goes with it.",
+    "reference": "README-guideline-writing.adoc#inline-formatting-semantics",
+    "failingExample": "The concatenation operator is `+++`."
   },
   {
     "id": "Markup.ParagraphHeaderCase",
@@ -327,7 +372,10 @@
     "name": "ParagraphHeaderCase",
     "languages": "any",
     "severity": "error",
-    "summary": "Paragraph header outside sentence case or ending in a period"
+    "summary": "Paragraph header outside sentence case or ending in a period",
+    "rationale": "A paragraph header is a heading in everything but notation, and every heading of the document is written in sentence case and left unpunctuated.",
+    "reference": "README-guideline-writing.adoc#paragraph-headers",
+    "failingExample": ". *Cache Invalidation Rules*"
   },
   {
     "id": "Markup.SplitCodeDlist",
@@ -335,7 +383,10 @@
     "name": "SplitCodeDlist",
     "languages": "any",
     "severity": "error",
-    "summary": "Double colon inside a monospaced span that splits the line into a description list"
+    "summary": "Double colon inside a monospaced span that splits the line into a description list",
+    "rationale": "A description list ends its term at the first pair of colons, so a monospaced span holding one is split in half and neither half keeps a pair of delimiters.",
+    "reference": "README.adoc#inline-formatting",
+    "failingExample": "Set `namespace:: value` in the configuration file."
   },
   {
     "id": "Markup.LinkText",
@@ -343,7 +394,10 @@
     "name": "LinkText",
     "languages": "any",
     "severity": "error",
-    "summary": "Bare URL, or link text that names no claim"
+    "summary": "Bare URL, or link text that names no claim",
+    "rationale": "The link text is the phrase the source substantiates, so the sentence keeps its meaning when the markup is stripped from it.",
+    "reference": "README-guideline-writing.adoc#link-text-carries-the-claim",
+    "failingExample": "The vendor documents the connection limit https://example.com/limits[here^]."
   },
   {
     "id": "Markup.ExternalLinkTarget",
@@ -351,7 +405,10 @@
     "name": "ExternalLinkTarget",
     "languages": "any",
     "severity": "error",
-    "summary": "Outbound link without the caret that opens a new tab"
+    "summary": "Outbound link without the caret that opens a new tab",
+    "rationale": "A reader following an outbound link is leaving the document, and a document that replaces itself with somewhere else costs the reader their place in it.",
+    "reference": "README-guideline-writing.adoc#link-text-carries-the-claim",
+    "failingExample": "The vendor documents https://example.com/limits[the connection limit]."
   },
   {
     "id": "Markup.AltText",
@@ -359,7 +416,10 @@
     "name": "AltText",
     "languages": "any",
     "severity": "error",
-    "summary": "Image without alt text"
+    "summary": "Image without alt text",
+    "rationale": "Alt text is what the figure says to a reader whose screen reader is speaking, whose image failed to load, and whose search index is reading the page.",
+    "reference": "README-guideline-writing.adoc#alt-text-and-captions",
+    "failingExample": "image::pool.png[]"
   },
   {
     "id": "Markup.VerbatimFlushLeft",
@@ -367,7 +427,10 @@
     "name": "VerbatimFlushLeft",
     "languages": "any",
     "severity": "error",
-    "summary": "Verbatim block whose shallowest line is indented"
+    "summary": "Verbatim block whose shallowest line is indented",
+    "rationale": "The stylesheet already insets a verbatim block, so spaces baked into every line inset it a second time and the content sits off-center inside its own frame.",
+    "reference": "README-guideline-writing.adoc#ascii-diagrams",
+    "failingExample": "----\n    pool.acquire()\n----"
   },
   {
     "id": "Markup.LanguageTaggedListing",
@@ -375,7 +438,10 @@
     "name": "LanguageTaggedListing",
     "languages": "any",
     "severity": "error",
-    "summary": "Listing block carrying no language tag"
+    "summary": "Listing block carrying no language tag",
+    "rationale": "The language tag is what turns a wall of characters into highlighted code, and it tells a later reader what they are looking at when they do not recognize it.",
+    "reference": "README-guideline-writing.adoc#code-markup",
+    "failingExample": "----\npool.acquire()\n----"
   },
   {
     "id": "Markup.OneSentencePerLine",
@@ -383,7 +449,10 @@
     "name": "OneSentencePerLine",
     "languages": "any",
     "severity": "error",
-    "summary": "Paragraph broken into one AsciiDoc source line per sentence"
+    "summary": "Paragraph broken into one AsciiDoc source line per sentence",
+    "rationale": "A paragraph written one sentence to a line stops looking like the prose it is, and the author starts editing lines instead of paragraphs.",
+    "reference": "README-guideline-writing.adoc#one-sentence-per-line",
+    "failingExample": "The pool holds ten connections.\nEach lease is returned when the handler closes."
   },
   {
     "id": "Markup.NoDashes",
@@ -391,7 +460,10 @@
     "name": "NoDashes",
     "languages": "any",
     "severity": "error",
-    "summary": "Em dash or en dash"
+    "summary": "Em dash or en dash",
+    "rationale": "Both dashes are typed as a hyphen and render as one, so the document writes the dash every author already has on their keyboard.",
+    "reference": "README.adoc#blocks-and-characters",
+    "failingExample": "The pool \u2014 sized by hand \u2014 holds ten connections."
   },
   {
     "id": "Markup.NoCurlyQuotes",
@@ -399,7 +471,10 @@
     "name": "NoCurlyQuotes",
     "languages": "any",
     "severity": "error",
-    "summary": "Typographic quotation mark"
+    "summary": "Typographic quotation mark",
+    "rationale": "A curly quotation mark is direction-sensitive, so a quotation edited later ends up opening with the mark that closes it and nothing in the source shows it.",
+    "reference": "README.adoc#blocks-and-characters",
+    "failingExample": "The vendor calls it a \u201clease\u201d rather than a loan."
   },
   {
     "id": "Markup.NoUnicodeEllipsis",
@@ -407,7 +482,10 @@
     "name": "NoUnicodeEllipsis",
     "languages": "any",
     "severity": "error",
-    "summary": "Single-character ellipsis"
+    "summary": "Single-character ellipsis",
+    "rationale": "The one-character ellipsis is indistinguishable on the page from three periods and quite distinguishable to a search, a diff and a terminal that cannot render it.",
+    "reference": "README.adoc#blocks-and-characters",
+    "failingExample": "The pool grows, the leases pile up\u2026 and the handler blocks."
   },
   {
     "id": "Markup.RenderDiagnostics",
@@ -415,7 +493,10 @@
     "name": "RenderDiagnostics",
     "languages": "any",
     "severity": "error",
-    "summary": "Asciidoctor warning or error, including a missing included file or malformed markup"
+    "summary": "Asciidoctor warning or error, including a missing included file or malformed markup",
+    "rationale": "The renderer writes its complaints to the error stream and converts the document anyway, so a missing include or an unclosed block reaches the page as noise nobody reads the build log to find.",
+    "reference": "README.adoc#blocks-and-characters",
+    "failingExample": "include::missing-fragment.adoc[]"
   },
   {
     "id": "Markup.UnrenderedFootnote",
@@ -423,7 +504,10 @@
     "name": "UnrenderedFootnote",
     "languages": "any",
     "severity": "error",
-    "summary": "Footnote macro showing up as text in the rendered document"
+    "summary": "Footnote macro showing up as text in the rendered document",
+    "rationale": "A footnote left literal on the page is the visible end of an invisible defect: an inline delimiter opened earlier and never closed swallowed the substitution pass, and the renderer reported nothing.",
+    "reference": "README.adoc#blocks-and-characters",
+    "failingExample": "The `pool is sized by hand.footnote:[The default is thirty connections.]"
   },
   {
     "id": "Prose.Marketing",

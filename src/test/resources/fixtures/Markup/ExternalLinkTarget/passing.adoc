@@ -1,0 +1,4 @@
+= Title
+
+The vendor documents https://example.com/limits[the connection limit^].
+The vendor also documents link:https://example.com/leases[the lease limit^].

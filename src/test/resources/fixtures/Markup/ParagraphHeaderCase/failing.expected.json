@@ -1,0 +1,26 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.ParagraphHeaderCase",
+    "message": "Paragraph header written in title case, where every heading of the document is written in sentence case",
+    "line": 3,
+    "column": 4,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.ParagraphHeaderCase",
+    "message": "Paragraph header written in title case, where every heading of the document is written in sentence case",
+    "line": 7,
+    "column": 4,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.ParagraphHeaderCase",
+    "message": "Paragraph header closed with a period, where every heading of the document is left unpunctuated",
+    "line": 11,
+    "column": 28,
+    "severity": "error"
+  }
+]

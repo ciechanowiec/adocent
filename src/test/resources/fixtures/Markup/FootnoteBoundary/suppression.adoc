@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.FootnoteBoundary
+Every `commit`footnote:[Signed with the release key.] is signed.

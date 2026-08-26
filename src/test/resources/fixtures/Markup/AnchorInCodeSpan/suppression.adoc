@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.AnchorInCodeSpan
+The `[[connection-pool]]` anchor names the section.

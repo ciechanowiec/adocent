@@ -1,0 +1,66 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Every cross-reference the document makes to a place inside itself.
+ *
+ * <p>A reference to another file is left out: it names a document this one cannot resolve against,
+ * and none of the rules that read this is about it. What is left is the set of references whose
+ * targets the document itself either declares or fails to declare.
+ *
+ * @param lines the lines of the document, read as a markup rule reads them
+ */
+record MarkupReferences(List<MarkupLine> lines) {
+
+    private static final Pattern MACRO = Pattern.compile("xref:#([\\p{Alnum}_-]+)");
+
+    private static final Pattern ANGLE = Pattern.compile("<<([\\p{Alnum}_-]+)");
+
+    private static final String EMPTY = "[]";
+
+    /**
+     * Copies the lines so that the references stay the references of the document they were read from.
+     */
+    MarkupReferences {
+        lines = List.copyOf(lines);
+    }
+
+    @Override
+    public List<MarkupLine> lines() {
+        return List.copyOf(this.lines);
+    }
+
+    /**
+     * Gives every reference the document makes, in the order it makes them.
+     *
+     * @return the references
+     */
+    List<ReferenceMark> all() {
+        return this.lines().stream().filter(MarkupLine::prose).flatMap(MarkupReferences::on).toList();
+    }
+
+    /**
+     * Gives every reference written on one line.
+     *
+     * @param line the line to read
+     * @return the references written on it, in the order they are written
+     */
+    static Stream<ReferenceMark> on(MarkupLine line) {
+        String masked = line.codeMasked();
+        return Stream.concat(
+            MACRO.matcher(masked)
+                .results()
+                .map(
+                    match -> new ReferenceMark(
+                        line, match.start() + 1, match.group(1), true, masked.startsWith(EMPTY, match.end())
+                    )
+                ),
+            ANGLE.matcher(masked)
+                .results()
+                .map(match -> new ReferenceMark(line, match.start() + 1, match.group(1), false, false))
+        );
+    }
+}
