@@ -29,14 +29,9 @@ import java.util.stream.Stream;
  */
 record Abstractness(String word) {
 
-    /*
-     * The two files stand under the rule resources, beside the corpora the other rule groups read,
-     * while the JAR Resources section of the specification lists them under embedded/readability/.
-     * The names are the names the specification gives, so the listing is one move away from here.
-     */
-    private static final String BASE = "/rule/readability/abstractness_en.tsv";
+    private static final String BASE = "/embedded/readability/abstractness_en.tsv";
 
-    private static final String CURATED = "/rule/readability/abstractness_extra_en.tsv";
+    private static final String CURATED = "/embedded/readability/abstractness_extra_en.tsv";
 
     private static final String FUNCTION_WORDS = "readability/function-words-en";
 
