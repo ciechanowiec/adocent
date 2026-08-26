@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.fixture;
 
 import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
+import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.lint.RaisedFinding;
 import eu.ciechanowiec.adocent.lint.Suppressions;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
@@ -15,6 +17,8 @@ import eu.ciechanowiec.adocent.rule.prose.ProseChecks;
 import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -31,6 +35,8 @@ import java.util.stream.Stream;
  * @param rule          the rule the fixture is about
  */
 record FixtureCheck(EffectiveConfiguration configuration, RuleId rule) {
+
+    private static final String EMPTY = "{}";
 
     /**
      * Runs the rule over one document.
@@ -57,15 +63,37 @@ record FixtureCheck(EffectiveConfiguration configuration, RuleId rule) {
         ).surviving(raised).stream().sorted().toList();
     }
 
+    /**
+     * Gives the group of every rule a built-in check runs.
+     *
+     * <p>A group named here is a group the corpus owes fixtures for, which is what keeps a corpus
+     * that lost the fixtures of a whole group from passing for a complete one. The group grows into
+     * this set when its first check is written rather than when its first fixture is, so the two
+     * cannot drift apart in either direction.
+     *
+     * @return the names of the groups, each named once
+     */
+    static Set<String> covered() {
+        EffectiveConfiguration neutral = new EffectiveConfiguration(
+            new YamlText(EMPTY).parsed(), new RuleCatalog(), Language.ENGLISH
+        );
+        return all(neutral)
+            .map(check -> check.id().group())
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
     private BuiltInCheck checked() {
-        return Stream.of(
-            new StructureChecks(this.configuration()).all(),
-            new MarkupChecks().all(),
-            new ProseChecks().all()
-        )
-            .flatMap(List::stream)
+        return all(this.configuration())
             .filter(candidate -> candidate.id().equals(this.rule()))
             .findFirst()
             .orElseThrow(() -> new IllegalStateException("No check runs %s".formatted(this.rule())));
+    }
+
+    private static Stream<BuiltInCheck> all(EffectiveConfiguration configuration) {
+        return Stream.of(
+            new StructureChecks(configuration).all(),
+            new MarkupChecks().all(),
+            new ProseChecks().all()
+        ).flatMap(List::stream);
     }
 }

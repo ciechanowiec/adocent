@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+import java.util.function.Predicate;
 import lombok.SneakyThrows;
 
 /**
@@ -67,7 +68,8 @@ record FixtureRun(Path workspace) {
     /*
      * The applicability fixture of a rule that declares one language is written in the other one,
      * which is the only way a fixture can show that the rule stands down where it says it does.
-     * There is no other language for a rule that declares both, so such a rule is read in English.
+     * The other three are written in a language the rule does declare, because a rule read in a
+     * language it stands down against raises nothing and would prove nothing by raising it.
      */
     private static Language spoken(Path fixture, RuleId rule) {
         BuiltInRule declared = new RuleCatalog().rule(rule).orElseThrow(
@@ -75,11 +77,20 @@ record FixtureRun(Path workspace) {
         );
         String name = fixture.getFileName().toString();
         return APPLICABLE.equals(name.substring(0, name.length() - DOCUMENT.length()))
-            ? Arrays.stream(Language.values())
-                .filter(language -> !declared.appliesTo(language))
-                .findFirst()
-                .orElse(Language.ENGLISH)
-            : Language.ENGLISH;
+            ? first(language -> !declared.appliesTo(language))
+            : first(declared::appliesTo);
+    }
+
+    /*
+     * English is the first language there is, so a rule that declares both is read in English
+     * whichever of its fixtures is read, and so is the applicability fixture of such a rule, which
+     * has no language left to stand down against and proves the input scope of the rule instead.
+     */
+    private static Language first(Predicate<Language> wanted) {
+        return Arrays.stream(Language.values())
+            .filter(wanted)
+            .findFirst()
+            .orElse(Language.ENGLISH);
     }
 
     /*

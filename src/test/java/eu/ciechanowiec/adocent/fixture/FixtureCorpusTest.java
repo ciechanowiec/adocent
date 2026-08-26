@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -21,14 +22,21 @@ import org.junit.jupiter.params.provider.MethodSource;
  * Every fixture the corpus carries, run over the rule the directory it sits in names.
  *
  * <p>The groups are enumerated from the directories the corpus is written in rather than named one
- * class at a time. A group is then covered by the four readings below from the moment its first
- * fixture is written, and what every group has to hold is asked in one place rather than restated
- * for each of them.
+ * class at a time. A group is then covered by the readings below from the moment its first fixture
+ * is written, and what every group has to hold is asked in one place rather than restated for each
+ * of them. Enumerating the directories is what lets a group that has no rules yet hold no fixtures
+ * yet, so the first reading names the groups that do have rules and demands a directory of each,
+ * which is what keeps a group from leaving the corpus by losing the directory it was read from.
  */
 class FixtureCorpusTest {
 
     private static final List<String> KINDS
         = List.of("passing", "failing", "suppression", "applicable");
+
+    @Test
+    void writesFixturesForEveryGroupThatHasRules() {
+        assertEquals(FixtureCheck.covered(), Set.copyOf(groups()));
+    }
 
     @ParameterizedTest
     @MethodSource("corpus")
