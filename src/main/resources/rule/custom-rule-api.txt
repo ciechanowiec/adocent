@@ -1,0 +1,109 @@
+public interface Rule {
+    RuleDescriptor descriptor();
+    List<Finding> check(Document document);
+}
+
+public record RuleDescriptor(RuleId id, Set<Language> languages, String summary, String rationale, String failingExample) {
+    boolean appliesTo(Language language);
+}
+
+public record RuleId(String group, String name) {
+    static Optional<RuleId> written(String written);
+    static RuleId of(String group, String name);
+    int compareTo(RuleId other);
+}
+
+public enum Language {
+    ENGLISH,
+    POLISH;
+    String label();
+}
+
+public enum Severity {
+    ERROR,
+    WARNING;
+    String label();
+}
+
+public record Finding(SourceSpan span, String message, Optional<String> replacement) {
+    static Finding at(DocumentElement element, String message);
+    static Finding at(DocumentElement element, String message, String replacement);
+}
+
+public sealed interface DocumentElement {
+    SourceSpan span();
+}
+
+public record SourceSpan(Path path, int startLine, int startColumn, int endLine, int endColumn) {
+}
+
+public record SourceLine(Path path, int number, String text) {
+    SourceSpan span();
+}
+
+public enum SourceClass {
+    ARCHIVED_FILE,
+    WEB_SOURCE,
+    REQUEST,
+    NOT_ARCHIVABLE,
+    UNCLASSIFIED
+}
+
+public record DocumentSource(List<SourceLine> lines) {
+    String text();
+    int count();
+    SourceLine at(int number);
+    SourceSpan spanIn(int number, int startColumn, int endColumn);
+}
+
+public record Document(Language language, Path input, DocumentReading reading, DocumentBody body, MarkupIndex markup, DocumentSource source, SourceSpan span) {
+    List<Sentence> sentences();
+}
+
+public record DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics) {
+}
+
+public record RenderDiagnostic(Severity severity, String message, SourceSpan where) {
+}
+
+public record DocumentBody(List<Section> sections, List<Paragraph> paragraphs, List<ListItem> listItems, List<Block> blocks, List<TableCell> cells) {
+    List<Block> diagrams();
+}
+
+public record Section(String heading, int level, Optional<Anchor> anchor, List<Section> subsections, List<Paragraph> body, SourceSpan span) {
+}
+
+public record Paragraph(String text, List<Sentence> sentences, Optional<ListItem> listItem, Optional<TableCell> cell, List<Paragraph> continuations, SourceSpan span) {
+}
+
+public record Sentence(String text, List<String> words, SourceSpan span) {
+}
+
+public record ListItem(String marker, int depth, Optional<Paragraph> header, List<ListItem> siblings, List<Paragraph> continuations, SourceSpan span) {
+}
+
+public record Block(BlockKind kind, Optional<String> languageTag, List<String> lines, SourceSpan span) {
+}
+
+public enum BlockKind {
+    LISTING,
+    LITERAL
+}
+
+public record TableCell(String text, int row, int column, boolean header, SourceSpan span) {
+}
+
+public record MarkupIndex(List<Anchor> anchors, List<Reference> references, List<Footnote> footnotes, List<BibliographyEntry> bibliography) {
+}
+
+public record Anchor(String id, Optional<String> referenceText, SourceSpan span) {
+}
+
+public record Reference(String target, Optional<String> linkText, boolean resolved, SourceSpan span) {
+}
+
+public record Footnote(String id, Optional<String> body, boolean reuse, List<String> citations, SourceSpan span) {
+}
+
+public record BibliographyEntry(Anchor anchor, String label, Map<String, String> fields, SourceClass sourceClass, Optional<String> type, Optional<String> status, SourceSpan span) {
+}
