@@ -6,8 +6,10 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.convention.ConventionChecks;
+import eu.ciechanowiec.adocent.rule.diagram.DiagramChecks;
 import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
 import eu.ciechanowiec.adocent.rule.prose.ProseChecks;
+import eu.ciechanowiec.adocent.rule.readability.ReadabilityChecks;
 import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
 import eu.ciechanowiec.adocent.rule.terminology.TerminologyChecks;
 import java.util.List;
@@ -56,7 +58,9 @@ record BuiltInRun(Document document, EffectiveConfiguration configuration) {
             new MarkupChecks().all(),
             new ProseChecks().all(),
             new TerminologyChecks().all(),
-            new ConventionChecks().all()
+            new ConventionChecks().all(),
+            new ReadabilityChecks(this.configuration()).all(),
+            new DiagramChecks().all()
         ).flatMap(List::stream);
     }
 

@@ -1,0 +1,44 @@
+package eu.ciechanowiec.adocent.rule.diagram;
+
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+
+/**
+ * Every rule of the diagram group.
+ *
+ * <p>The group is closed: the rules named here are the diagram rules adocent has, and a run reads a
+ * document with all of them or with the subset the configuration leaves enabled. No diagram rule
+ * reads a numeric setting, so none of them is given the configuration to read one from.
+ */
+public record DiagramChecks() {
+
+    private static final String GROUP = "Diagram";
+
+    /**
+     * Gives every rule of the group.
+     *
+     * @return the rules, each ready to read a document
+     */
+    public List<BuiltInCheck> all() {
+        return List.of(
+            new Tabs(),
+            new TrailingSpace(),
+            new Charset(),
+            new BoxAlignment(),
+            new CornerSupport(),
+            new JunctionSupport(),
+            new LifelineAlignment()
+        );
+    }
+
+    /**
+     * Names one rule of the diagram group.
+     *
+     * @param name the name of the rule inside the group
+     * @return the rule ID the catalog carries that rule under
+     */
+    static RuleId rule(String name) {
+        return RuleId.of(GROUP, name);
+    }
+}

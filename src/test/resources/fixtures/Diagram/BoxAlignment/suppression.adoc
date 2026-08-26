@@ -1,0 +1,9 @@
+= Title
+
+// adocent-disable Diagram.BoxAlignment
+....
++---+---+
+|       |
++---+---+
+....
+// adocent-enable Diagram.BoxAlignment

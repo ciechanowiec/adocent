@@ -1,0 +1,40 @@
+package eu.ciechanowiec.adocent.rule.readability;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
+import eu.ciechanowiec.adocent.rule.wording.WordedSpan;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Every sentence of one document, measured one by one against the cap of one rule.
+ *
+ * <p>The cap is read from the effective configuration once for the whole document, and the wording
+ * of the document is masked once as well, because both are the same for every sentence and reading
+ * either of them again for each sentence would only be slower.
+ *
+ * @param configuration the effective configuration the cap is read from
+ * @param rule          the rule the cap belongs to
+ */
+record EachSentence(EffectiveConfiguration configuration, RuleId rule) {
+
+    /**
+     * Measures every sentence of one document.
+     *
+     * @param document the document to walk
+     * @param measure  what to measure each sentence by
+     * @return the findings the measurement raised, in the order the sentences are written
+     */
+    List<Finding> measured(Document document, SentenceMeasure measure) {
+        int cap = new ConfiguredSetting(this.configuration(), this.rule()).value();
+        WordedSpan wording = WordedSpan.of(document);
+        return document.sentences()
+            .stream()
+            .map(sentence -> measure.of(sentence, wording.wording(sentence.span()), cap))
+            .flatMap(Optional::stream)
+            .toList();
+    }
+}

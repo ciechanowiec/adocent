@@ -1,0 +1,7 @@
+= Title
+
+----
+The pool grows. The queue drains. The socket closes. The buffer fills. The cache expires. The worker retries. The timer fires. The file opens. The log rotates.
+----
+
+The pool grows. The queue drains. The socket closes. The buffer fills. The cache expires. The worker retries. The timer fires. The file opens. The log rotates.

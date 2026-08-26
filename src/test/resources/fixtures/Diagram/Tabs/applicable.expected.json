@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Diagram.Tabs",
+    "message": "A tab shifts every column of the diagram after it; draw the diagram with spaces",
+    "line": 11,
+    "column": 2,
+    "severity": "error"
+  }
+]

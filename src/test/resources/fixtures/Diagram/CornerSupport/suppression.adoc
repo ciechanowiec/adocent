@@ -1,0 +1,10 @@
+= Title
+
+// adocent-disable Diagram.CornerSupport
+....
++---+
+|   |
++---+
+   +----
+....
+// adocent-enable Diagram.CornerSupport

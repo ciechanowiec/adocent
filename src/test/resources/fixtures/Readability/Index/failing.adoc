@@ -1,0 +1,3 @@
+= Title
+
+The infrastructure documentation describes the deployment configuration alongside the monitoring instrumentation. The orchestration platform coordinates containerised workloads throughout the distributed environment.

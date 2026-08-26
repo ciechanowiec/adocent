@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Readability.NominalizationDensity
+The implementation of the validation of the configuration required the completion of the migration and the resolution of the extension without any deviation.

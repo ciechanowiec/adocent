@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Readability.OpenerRuns
+The pool grows. The queue drains. The socket closes. The buffer fills. The cache expires. Every timer fires.

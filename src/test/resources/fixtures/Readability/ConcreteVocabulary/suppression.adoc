@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Readability.ConcreteVocabulary
+The abstraction of the concept in this context is an aspect of the notion of the paradigm.

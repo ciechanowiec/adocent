@@ -1,0 +1,3 @@
+= Title
+
+The dispatcher reads the request and hands the record to the worker.

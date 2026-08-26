@@ -1,0 +1,7 @@
+= Title
+
+----
+The dispatcher reads the request from the socket and writes the identifier to the log and then hands the record to the worker that opens the file and copies the rows into the table and closes the file and reports the count to the caller before the timer fires again on the hour.
+----
+
+The dispatcher reads the request from the socket and writes the identifier to the log and then hands the record to the worker that opens the file and copies the rows into the table and closes the file and reports the count to the caller before the timer fires again on the hour.

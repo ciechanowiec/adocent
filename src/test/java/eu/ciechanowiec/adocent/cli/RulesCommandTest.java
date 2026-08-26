@@ -24,6 +24,13 @@ class RulesCommandTest {
     private static final String INDEX = "Readability.Index";
 
     /*
+     * A rule the catalog carries without the rationale and the failing example, because the slice
+     * that implements it has not written them yet. The constant names another such rule whenever
+     * the prose of this one is written, and it has none left to name once every rule carries prose.
+     */
+    private static final String BARE = "Citation.FootnoteFormat";
+
+    /*
      * The sentence lengths the catalog declares for Readability.Index, which differ by language.
      */
     private static final int ENGLISH_MAX = 45;
@@ -95,7 +102,7 @@ class RulesCommandTest {
 
     @Test
     void writesABuiltInRuleWithoutTheProseTheJarDoesNotCarry(@TempDir Path workspace) {
-        JsonNode rule = named(prepared(workspace), INDEX);
+        JsonNode rule = named(prepared(workspace), BARE);
         assertEquals("builtIn", rule.get("origin").asString());
         assertTrue(rule.get("rationale").isNull());
         assertTrue(rule.get("failingExample").isNull());

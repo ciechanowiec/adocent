@@ -1,0 +1,10 @@
+= Title
+
+// adocent-disable Diagram.JunctionSupport
+....
++---+
+|   |
++---+
+    ---+
+....
+// adocent-enable Diagram.JunctionSupport

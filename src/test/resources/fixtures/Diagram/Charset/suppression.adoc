@@ -1,0 +1,9 @@
+= Title
+
+// adocent-disable Diagram.Charset
+....
+┌──────┐
+| cell |
++------+
+....
+// adocent-enable Diagram.Charset

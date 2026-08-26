@@ -1,0 +1,6 @@
+# The fixtures of Diagram.TrailingSpace prove that the rule objects to whitespace drawn at the end
+# of a line of a diagram, so the documents that carry the defect have to be written with it. The
+# root configuration the harness owns is left as it is, and only this directory is excused, for the
+# same reason the typography scan excuses the fixtures of the rules that ban a code point.
+[*.adoc]
+trim_trailing_whitespace = false

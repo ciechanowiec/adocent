@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Readability.SentenceLength",
+    "message": "Sentence runs 53 words, exceeding the cap of 45; split it so that one sentence carries one thought",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

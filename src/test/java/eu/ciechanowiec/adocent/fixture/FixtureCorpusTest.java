@@ -35,7 +35,7 @@ class FixtureCorpusTest {
 
     @Test
     void writesFixturesForEveryGroupThatHasRules() {
-        assertEquals(FixtureCheck.covered(), Set.copyOf(groups()));
+        assertEquals(BuiltInChecks.covered(), Set.copyOf(groups()));
     }
 
     @ParameterizedTest

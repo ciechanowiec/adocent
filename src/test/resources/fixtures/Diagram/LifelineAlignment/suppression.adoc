@@ -1,0 +1,12 @@
+= Title
+
+// adocent-disable Diagram.LifelineAlignment
+....
+alpha    beta
+  |        |
+  |------->|
+  |        |
+  |<-------|
+  |       |
+....
+// adocent-enable Diagram.LifelineAlignment

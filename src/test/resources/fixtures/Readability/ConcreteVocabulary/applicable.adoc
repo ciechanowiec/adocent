@@ -1,0 +1,3 @@
+= Tytul
+
+System zapisuje rekord w tabeli i zwraca odpowiedz do klienta.
