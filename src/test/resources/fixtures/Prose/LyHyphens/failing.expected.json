@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.LyHyphens",
+    "message": "'newly-created' hyphenates after an adverb ending in 'ly', which reads as one word already",
+    "line": 3,
+    "column": 5,
+    "severity": "error"
+  }
+]

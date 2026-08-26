@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.OxfordComma
+The pool holds sockets, buffers and timers.

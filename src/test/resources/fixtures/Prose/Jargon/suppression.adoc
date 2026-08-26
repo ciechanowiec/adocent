@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Jargon
+The team picks the low-hanging fruit first.

@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Patronizing
+Restarting the pool is straightforward once the probe passes.

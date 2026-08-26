@@ -515,7 +515,10 @@
     "name": "Marketing",
     "languages": "en",
     "severity": "error",
-    "summary": "Sales vocabulary in place of a concrete property"
+    "summary": "Sales vocabulary in place of a concrete property",
+    "rationale": "Sales vocabulary asserts worth without stating a measurement, so a reader can neither check the claim nor compare it with anything.",
+    "reference": "README-guideline-writing.adoc#no-marketing",
+    "failingExample": "world-class performance"
   },
   {
     "id": "Prose.Weasel",
@@ -523,7 +526,10 @@
     "name": "Weasel",
     "languages": "en",
     "severity": "error",
-    "summary": "Qualifier that weakens a claim without narrowing the claim"
+    "summary": "Qualifier that weakens a claim without narrowing the claim",
+    "rationale": "A weasel word leaves a claim as broad as it was and only makes its author sound less sure of it; a stated bound is shorter than a hedge.",
+    "reference": "README-guideline-writing.adoc#no-hedging",
+    "failingExample": "The pool is significantly faster."
   },
   {
     "id": "Prose.Patronizing",
@@ -531,7 +537,10 @@
     "name": "Patronizing",
     "languages": "en",
     "severity": "error",
-    "summary": "Label that tells the reader a task is undemanding"
+    "summary": "Label that tells the reader a task is undemanding",
+    "rationale": "Calling a task easy adds nothing when it goes well and insults the reader when it does not; the steps let the reader judge the effort.",
+    "reference": "README-guideline-writing.adoc#no-patronizing",
+    "failingExample": "Simply restart the pool."
   },
   {
     "id": "Prose.Hedging",
@@ -539,7 +548,10 @@
     "name": "Hedging",
     "languages": "en",
     "severity": "error",
-    "summary": "Phrase that softens a claim instead of stating the claim's bound"
+    "summary": "Phrase that softens a claim instead of stating the claim's bound",
+    "rationale": "A hedge asks the reader to discount a sentence by an amount the sentence never names.",
+    "reference": "README-guideline-writing.adoc#no-hedging",
+    "failingExample": "I would argue that the pool is warm."
   },
   {
     "id": "Prose.FillerPhrases",
@@ -547,7 +559,10 @@
     "name": "FillerPhrases",
     "languages": "en",
     "severity": "error",
-    "summary": "Phrase that announces structure and carries no content"
+    "summary": "Phrase that announces structure and carries no content",
+    "rationale": "A filler phrase announces that a sentence is coming rather than saying anything; deleting it leaves the sentence intact.",
+    "reference": "README-guideline-writing.adoc#no-filler-phrases",
+    "failingExample": "It is important to note that the pool is warm."
   },
   {
     "id": "Prose.Preamble",
@@ -555,7 +570,10 @@
     "name": "Preamble",
     "languages": "en",
     "severity": "error",
-    "summary": "Service-style opening before the first content sentence"
+    "summary": "Service-style opening before the first content sentence",
+    "rationale": "A document opening with its own helpfulness spends on itself the sentence a reader is most likely to read.",
+    "reference": "README-guideline-writing.adoc#no-throat-clearing",
+    "failingExample": "Happy to help with the pool settings."
   },
   {
     "id": "Prose.RedundantQualifiers",
@@ -563,7 +581,10 @@
     "name": "RedundantQualifiers",
     "languages": "en",
     "severity": "error",
-    "summary": "Qualifier or pleonasm the shorter form already means"
+    "summary": "Qualifier or pleonasm the shorter form already means",
+    "rationale": "A redundant qualifier repeats part of the word it qualifies, adding length without sense.",
+    "reference": "README-guideline-writing.adoc#no-redundant-qualifiers",
+    "failingExample": "the final outcome"
   },
   {
     "id": "Prose.TooWordy",
@@ -571,7 +592,10 @@
     "name": "TooWordy",
     "languages": "en",
     "severity": "error",
-    "summary": "Phrase with a shorter equivalent of the same meaning"
+    "summary": "Phrase with a shorter equivalent of the same meaning",
+    "rationale": "A long phrase and its short equivalent make the same claim, so the extra length is paid for nothing.",
+    "reference": "README-guideline-writing.adoc#razor-sentences",
+    "failingExample": "a number of connections"
   },
   {
     "id": "Prose.Cliches",
@@ -579,7 +603,10 @@
     "name": "Cliches",
     "languages": "en",
     "severity": "error",
-    "summary": "Worn phrase carrying no information of its own"
+    "summary": "Worn phrase carrying no information of its own",
+    "rationale": "A worn phrase is read as a unit rather than as words, so a reader takes nothing from it beyond the fact that it was written.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "back to square one"
   },
   {
     "id": "Prose.Jargon",
@@ -587,7 +614,10 @@
     "name": "Jargon",
     "languages": "en",
     "severity": "error",
-    "summary": "Office idiom in place of a plain statement"
+    "summary": "Office idiom in place of a plain statement",
+    "rationale": "An office idiom names a manoeuvre rather than a fact, so two readers can take two different things from the same sentence.",
+    "reference": "README-guideline-writing.adoc#plain-names-for-plain-things",
+    "failingExample": "Let us circle back around."
   },
   {
     "id": "Prose.Apologizing",
@@ -595,7 +625,10 @@
     "name": "Apologizing",
     "languages": "en",
     "severity": "error",
-    "summary": "Apology standing in for a stated gap"
+    "summary": "Apology standing in for a stated gap",
+    "rationale": "An apology for what a document does not cover leaves the reader with neither the coverage nor a description of the gap.",
+    "reference": "README-guideline-writing.adoc#state-gaps-dont-hedge",
+    "failingExample": "More research is needed."
   },
   {
     "id": "Prose.Uncomparables",
@@ -603,7 +636,10 @@
     "name": "Uncomparables",
     "languages": "en",
     "severity": "error",
-    "summary": "Degree modifier on an absolute adjective"
+    "summary": "Degree modifier on an absolute adjective",
+    "rationale": "An absolute adjective names a state a thing is either in or not, so a degree modifier asks the reader to imagine a scale that does not exist.",
+    "reference": "README-guideline-writing.adoc#no-false-universals",
+    "failingExample": "a very unique identifier"
   },
   {
     "id": "Prose.Hyperbole",
@@ -611,7 +647,10 @@
     "name": "Hyperbole",
     "languages": "en",
     "severity": "error",
-    "summary": "Repeated terminal punctuation used for emphasis"
+    "summary": "Repeated terminal punctuation used for emphasis",
+    "rationale": "Repeating terminal punctuation raises the volume of a sentence without changing what it says.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "The pool is empty!!"
   },
   {
     "id": "Prose.Malapropisms",
@@ -619,7 +658,10 @@
     "name": "Malapropisms",
     "languages": "en",
     "severity": "error",
-    "summary": "Phrase whose words don't carry the intended sense"
+    "summary": "Phrase whose words don't carry the intended sense",
+    "rationale": "A malapropism lands on a word that sounds like the intended one and means something else, leaving the reader to guess which reading was meant.",
+    "reference": "README-guideline-writing.adoc#concrete-vocabulary",
+    "failingExample": "a serial experience"
   },
   {
     "id": "Prose.Oxymorons",
@@ -627,7 +669,10 @@
     "name": "Oxymorons",
     "languages": "en",
     "severity": "error",
-    "summary": "Pairing whose two halves contradict"
+    "summary": "Pairing whose two halves contradict",
+    "rationale": "When the two halves of a phrase cancel, the phrase names no state and the reader has to decide which half to believe.",
+    "reference": "README-guideline-writing.adoc#concrete-vocabulary",
+    "failingExample": "an exact estimate"
   },
   {
     "id": "Prose.Skunked",
@@ -635,7 +680,10 @@
     "name": "Skunked",
     "languages": "en",
     "severity": "error",
-    "summary": "Term whose disputed sense makes the sentence ambiguous"
+    "summary": "Term whose disputed sense makes the sentence ambiguous",
+    "rationale": "A skunked term has two live senses and no way to say which is meant, so half of its readers take the opposite reading.",
+    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "failingExample": "The change decimated the queue."
   },
   {
     "id": "Prose.Nonwords",
@@ -643,7 +691,10 @@
     "name": "Nonwords",
     "languages": "en",
     "severity": "error",
-    "summary": "Form that isn't standard English"
+    "summary": "Form that isn't standard English",
+    "rationale": "A form outside the standard costs the reader a stop to work out what was meant and puts the sentence in doubt while they do.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "irregardless of the pool size"
   },
   {
     "id": "Prose.Needless",
@@ -651,7 +702,10 @@
     "name": "Needless",
     "languages": "en",
     "severity": "error",
-    "summary": "Longer variant where a shorter standard form exists"
+    "summary": "Longer variant where a shorter standard form exists",
+    "rationale": "Two spellings of one word make a reader wonder whether two things were meant.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "the abolishment of the queue"
   },
   {
     "id": "Prose.Archaisms",
@@ -659,7 +713,10 @@
     "name": "Archaisms",
     "languages": "en",
     "severity": "error",
-    "summary": "Word no practitioner would say aloud today"
+    "summary": "Word no practitioner would say aloud today",
+    "rationale": "An archaism dates the document rather than the claim, and a reader translating it has stopped reading the sentence.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "Enclosed please find the report."
   },
   {
     "id": "Prose.Formal",
@@ -667,7 +724,10 @@
     "name": "Formal",
     "languages": "en",
     "severity": "error",
-    "summary": "Legalism in place of the practitioner's word"
+    "summary": "Legalism in place of the practitioner's word",
+    "rationale": "A legalism borrows the tone of a contract without any of its precision.",
+    "reference": "README-guideline-writing.adoc#plain-names-for-plain-things",
+    "failingExample": "whilst the pool drains"
   },
   {
     "id": "Prose.Slang",
@@ -675,7 +735,10 @@
     "name": "Slang",
     "languages": "en",
     "severity": "error",
-    "summary": "Internet abbreviation in place of the phrase"
+    "summary": "Internet abbreviation in place of the phrase",
+    "rationale": "An abbreviation of this kind is read by those who know it and skipped by those who do not, splitting the audience for no gain.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "tl;dr the pool is warm"
   },
   {
     "id": "Prose.FirstPerson",
@@ -683,7 +746,10 @@
     "name": "FirstPerson",
     "languages": "en",
     "severity": "error",
-    "summary": "First-person singular pronoun"
+    "summary": "First-person singular pronoun",
+    "rationale": "Documentation describes a system, not the person who wrote about it; a reader meeting the author has to work out whose experience is reported.",
+    "reference": "README-guideline-writing.adoc#person",
+    "failingExample": "I ran the pool warm-up."
   },
   {
     "id": "Prose.FirstPersonPlural",
@@ -691,7 +757,10 @@
     "name": "FirstPersonPlural",
     "languages": "en",
     "severity": "error",
-    "summary": "First-person plural pronoun outside an introduction"
+    "summary": "First-person plural pronoun outside an introduction",
+    "rationale": "A first-person plural leaves the reader to decide who is included, and the readings carry different obligations.",
+    "reference": "README-guideline-writing.adoc#person",
+    "failingExample": "We keep the pool warm."
   },
   {
     "id": "Prose.GenderedPronoun",
@@ -699,7 +768,10 @@
     "name": "GenderedPronoun",
     "languages": "en",
     "severity": "error",
-    "summary": "Compound pronoun standing in for a gender-neutral one"
+    "summary": "Compound pronoun standing in for a gender-neutral one",
+    "rationale": "A compound pronoun asks the reader to read two words as one and still names only two possibilities.",
+    "reference": "README-guideline-writing.adoc#inclusive-language",
+    "failingExample": "he/she runs the probe"
   },
   {
     "id": "Prose.GenderedTerms",
@@ -707,7 +779,10 @@
     "name": "GenderedTerms",
     "languages": "en",
     "severity": "error",
-    "summary": "Occupation or role term carrying a gender the role doesn't have"
+    "summary": "Occupation or role term carrying a gender the role doesn't have",
+    "rationale": "A role term naming a gender says something untrue about the role and tells a reader who does not match it that the role is not theirs.",
+    "reference": "README-guideline-writing.adoc#inclusive-language",
+    "failingExample": "the fireman on duty"
   },
   {
     "id": "Prose.OffensiveTerms",
@@ -715,7 +790,10 @@
     "name": "OffensiveTerms",
     "languages": "en",
     "severity": "error",
-    "summary": "Term that demeans a group"
+    "summary": "Term that demeans a group",
+    "rationale": "A term of this kind tells part of the audience the document was not written for them, and no technical point needs it.",
+    "reference": "README-guideline-writing.adoc#inclusive-language",
+    "failingExample": "the gay agenda"
   },
   {
     "id": "Prose.Cursing",
@@ -723,7 +801,10 @@
     "name": "Cursing",
     "languages": "en",
     "severity": "error",
-    "summary": "Profanity"
+    "summary": "Profanity",
+    "rationale": "Profanity reports how the author felt rather than what the system did.",
+    "reference": "README-guideline-writing.adoc#inclusive-language",
+    "failingExample": "the turd of a workaround"
   },
   {
     "id": "Prose.Exclamation",
@@ -731,7 +812,10 @@
     "name": "Exclamation",
     "languages": "en",
     "severity": "error",
-    "summary": "Exclamation point in body text"
+    "summary": "Exclamation point in body text",
+    "rationale": "An exclamation point asks the reader to supply emphasis the sentence did not earn.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "The pool is empty!"
   },
   {
     "id": "Prose.Semicolons",
@@ -739,7 +823,10 @@
     "name": "Semicolons",
     "languages": "any",
     "severity": "error",
-    "summary": "Semicolon joining two independent clauses"
+    "summary": "Semicolon joining two independent clauses",
+    "rationale": "A semicolon hides the boundary between two statements, so a reader scanning for sentences passes over one of them.",
+    "reference": "README-guideline-writing.adoc#avoid-parentheses-and-semicolons",
+    "failingExample": "The pool grows; the queue drains."
   },
   {
     "id": "Prose.ColonCase",
@@ -747,7 +834,10 @@
     "name": "ColonCase",
     "languages": "any",
     "severity": "error",
-    "summary": "Capitalized common word directly after a colon"
+    "summary": "Capitalized common word directly after a colon",
+    "rationale": "A capital after a colon reads as a proper name, so a reader stops to look for a defined term and finds none.",
+    "reference": "README-guideline-writing.adoc#capitalization-of-defined-terms",
+    "failingExample": "one field: Value stands after the colon"
   },
   {
     "id": "Prose.OxfordComma",
@@ -755,7 +845,10 @@
     "name": "OxfordComma",
     "languages": "en",
     "severity": "error",
-    "summary": "Flat series of three or more items missing the final comma"
+    "summary": "Flat series of three or more items missing the final comma",
+    "rationale": "Without the final comma the last two items of a series can be read as one compound item.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "sockets, buffers and timers"
   },
   {
     "id": "Prose.SentenceOpener",
@@ -763,7 +856,10 @@
     "name": "SentenceOpener",
     "languages": "en",
     "severity": "error",
-    "summary": "Sentence opening with a conjunction that adds nothing"
+    "summary": "Sentence opening with a conjunction that adds nothing",
+    "rationale": "An opening conjunction promises a relation to the sentence before it and then names none.",
+    "reference": "README-guideline-writing.adoc#no-empty-transitions",
+    "failingExample": "So the pool warms first."
   },
   {
     "id": "Prose.ParagraphBut",
@@ -771,7 +867,10 @@
     "name": "ParagraphBut",
     "languages": "en",
     "severity": "error",
-    "summary": "Paragraph or list item opening with an adversative conjunction"
+    "summary": "Paragraph or list item opening with an adversative conjunction",
+    "rationale": "A paragraph opening with a contrast spends its first word on the shape of the argument rather than on the argument.",
+    "reference": "README-guideline-writing.adoc#no-empty-transitions",
+    "failingExample": "But the pool stays warm."
   },
   {
     "id": "Prose.Repetition",
@@ -779,7 +878,10 @@
     "name": "Repetition",
     "languages": "any",
     "severity": "error",
-    "summary": "Word repeated immediately"
+    "summary": "Word repeated immediately",
+    "rationale": "An immediate repetition is nearly always a slip, and a reader who meets one stops to decide whether it was deliberate.",
+    "reference": "README-guideline-writing.adoc#no-restatement",
+    "failingExample": "the the pool"
   },
   {
     "id": "Prose.Annotations",
@@ -787,7 +889,10 @@
     "name": "Annotations",
     "languages": "any",
     "severity": "error",
-    "summary": "Editing marker such as TODO or FIXME left in the text"
+    "summary": "Editing marker such as TODO or FIXME left in the text",
+    "rationale": "An editing marker tells a reader the document is unfinished without telling them what is missing.",
+    "reference": "README-guideline-writing.adoc#dont-annotate-rule-application",
+    "failingExample": "TODO measure the delay"
   },
   {
     "id": "Prose.LyHyphens",
@@ -795,7 +900,10 @@
     "name": "LyHyphens",
     "languages": "en",
     "severity": "error",
-    "summary": "Hyphen after an adverb ending in ly"
+    "summary": "Hyphen after an adverb ending in ly",
+    "rationale": "An adverb ending in ly can modify only the word after it, so the hyphen resolves an ambiguity that never arises.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "a newly-created pool"
   },
   {
     "id": "Terminology.Abbreviations",

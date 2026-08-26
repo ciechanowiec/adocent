@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.GenderedTerms
+The fireman checks the pool room every hour.

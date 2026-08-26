@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Cursing
+The commit message calls the workaround a turd.

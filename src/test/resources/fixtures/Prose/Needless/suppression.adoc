@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Needless
+The abolishment of the queue leaves one pool.

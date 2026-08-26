@@ -1,0 +1,36 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * Rejects repeated terminal punctuation used for emphasis.
+ *
+ * <p>Repeating a question mark or an exclamation point raises the volume of a sentence without
+ * changing what it says. A sentence that needs the volume is a sentence whose wording has not been
+ * settled.
+ */
+record Hyperbole() implements BuiltInCheck {
+
+    private static final String SHOUTED
+        = "[a-z]+[!?]{2,}";
+
+    private static final TokenSweep SWEEP = new TokenSweep(
+        Pattern.compile(SHOUTED),
+        "Repeated terminal punctuation used for emphasis"
+    );
+
+    @Override
+    public RuleId id() {
+        return ProseReading.rule("Hyperbole");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

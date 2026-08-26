@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.TooWordy",
+    "message": "Wordy phrase 'A number of', which a shorter equivalent states",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,3 @@
+= Tytul
+
+Irregardless rozmiaru puli sonda dziala co sekunde.

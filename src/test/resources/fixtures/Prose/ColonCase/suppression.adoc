@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.ColonCase
+The rule reads one field: Value stands after the colon.

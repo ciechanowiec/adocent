@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.OffensiveTerms
+The review flags the phrase gay agenda in the draft.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.SentenceOpener",
+    "message": "Sentence opens with 'So', which announces nothing the sentence does not say",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

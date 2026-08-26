@@ -1,0 +1,106 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.api.SourceSpan;
+import java.util.Optional;
+import java.util.regex.MatchResult;
+
+/**
+ * One source line, read as a prose rule reads it.
+ *
+ * <p>The wording is the line with everything that is not body prose blanked out, character for
+ * character as long as the line it masks. A rule may therefore match against the wording and report
+ * what it matched at the column the line was really written at.
+ *
+ * <p>A match is reported without the whitespace around it. Several of the ported patterns take a
+ * space before or after the wording they are about, because that is how they tell a word from the
+ * middle of a longer one, and the space is never the defect.
+ *
+ * <p>A rule may report a group of its match rather than the whole of it. A pattern that has to read
+ * the words around the defect to recognise it, such as the one about a series missing its final
+ * comma, would otherwise underline the whole series instead of the place the comma is due.
+ *
+ * @param written the line as the document writes it
+ * @param wording the body prose of the line, with everything else blanked out
+ */
+record ProseLine(SourceLine written, String wording) {
+
+    /*
+     * Group zero of a match is the whole of it, which is what a rule reports when it names no group.
+     */
+    private static final int WHOLE = 0;
+
+    /**
+     * Gives the wording one match covers, without the whitespace around it.
+     *
+     * @param match the match to read
+     * @return the matched wording, stripped
+     */
+    String matched(MatchResult match) {
+        return this.matched(match, WHOLE);
+    }
+
+    /**
+     * Gives the wording one group of a match covers, without the whitespace around it.
+     *
+     * @param match the match to read
+     * @param group the group of the match to read
+     * @return the matched wording, stripped
+     */
+    String matched(MatchResult match, int group) {
+        return this.wording().substring(match.start(group), match.end(group)).strip();
+    }
+
+    /**
+     * Raises a finding about one match on this line.
+     *
+     * @param match   the match the rule objects to
+     * @param message what the rule objects to
+     * @return the finding, placed at the columns the match covers
+     */
+    Finding found(MatchResult match, String message) {
+        return this.found(match, WHOLE, message);
+    }
+
+    /**
+     * Raises a finding about one group of a match on this line.
+     *
+     * @param match   the match the rule objects to
+     * @param group   the group of the match the finding is placed at
+     * @param message what the rule objects to
+     * @return the finding, placed at the columns the group covers
+     */
+    Finding found(MatchResult match, int group, String message) {
+        return new Finding(
+            this.span(match.start(group), match.end(group)), message, Optional.empty()
+        );
+    }
+
+    private SourceSpan span(int from, int until) {
+        int start = this.start(from, until);
+        return new SourceSpan(
+            this.written().path(),
+            this.written().number(),
+            start + 1,
+            this.written().number(),
+            Math.max(start + 1, this.end(from, until))
+        );
+    }
+
+    private int start(int from, int until) {
+        int scanned = from;
+        while (scanned < until && Character.isWhitespace(this.wording().charAt(scanned))) {
+            scanned += 1;
+        }
+        return scanned == until ? from : scanned;
+    }
+
+    private int end(int from, int until) {
+        int scanned = until;
+        while (scanned > from && Character.isWhitespace(this.wording().charAt(scanned - 1))) {
+            scanned -= 1;
+        }
+        return scanned;
+    }
+}

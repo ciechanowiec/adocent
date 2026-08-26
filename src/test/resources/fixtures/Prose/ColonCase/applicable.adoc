@@ -1,0 +1,7 @@
+= Title
+
+----
+label: Value
+----
+
+The rule reads one field: Value stands after the colon.

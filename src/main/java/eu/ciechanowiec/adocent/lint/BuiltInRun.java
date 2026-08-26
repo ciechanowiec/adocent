@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
+import eu.ciechanowiec.adocent.rule.prose.ProseChecks;
 import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
 import java.util.List;
 import java.util.stream.Stream;
@@ -48,10 +49,11 @@ record BuiltInRun(Document document, EffectiveConfiguration configuration) {
     }
 
     private Stream<BuiltInCheck> checks() {
-        return Stream.concat(
-            new StructureChecks(this.configuration()).all().stream(),
-            new MarkupChecks().all().stream()
-        );
+        return Stream.of(
+            new StructureChecks(this.configuration()).all(),
+            new MarkupChecks().all(),
+            new ProseChecks().all()
+        ).flatMap(List::stream);
     }
 
     /*

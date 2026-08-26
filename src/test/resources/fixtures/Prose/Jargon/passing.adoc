@@ -1,0 +1,3 @@
+= Title
+
+The team fixes the smallest defects first.

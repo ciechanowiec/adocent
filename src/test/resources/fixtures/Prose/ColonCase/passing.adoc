@@ -1,0 +1,3 @@
+= Title
+
+The rule reads one field: value stands after the colon.

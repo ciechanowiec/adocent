@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Slang
+The summary is rtfm for anyone new to the pool.

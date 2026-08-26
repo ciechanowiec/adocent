@@ -8,10 +8,12 @@ import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.output.FindingsJson;
+import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
 import lombok.SneakyThrows;
 
 /**
@@ -23,11 +25,21 @@ import lombok.SneakyThrows;
  * everything that turns a finding into output: the document is parsed as a run parses it, and the
  * findings are written as the command writes them.
  *
+ * <p>Which language a fixture is read in follows from which of the four fixtures it is. Three of
+ * them are read in a language the rule declares, and the fourth is the one that proves the rule
+ * runs only where it says it does, so a rule that declares one of the two languages has its
+ * applicability fixture read in the other. A rule that declares both has no other language to be
+ * read in, and its applicability fixture proves the input scope of the rule instead.
+ *
  * @param workspace the directory the fixture is copied into and read as a project repository from
  */
 record FixtureRun(Path workspace) {
 
     private static final String EMPTY = "{}";
+
+    private static final String APPLICABLE = "applicable";
+
+    private static final String DOCUMENT = ".adoc";
 
     /**
      * Runs one rule over one fixture document.
@@ -42,7 +54,7 @@ record FixtureRun(Path workspace) {
         Files.copy(fixture, file, StandardCopyOption.REPLACE_EXISTING);
         ProjectRepository repository = new ProjectRepository(this.workspace());
         Document document = new DocumentParse(
-            repository, repository.required(file), Language.ENGLISH
+            repository, repository.required(file), spoken(fixture, rule)
         ).model();
         EffectiveConfiguration configuration = new EffectiveConfiguration(
             new YamlText(EMPTY).parsed(), new RuleCatalog(), document.language()
@@ -50,6 +62,24 @@ record FixtureRun(Path workspace) {
         return named(
             new FindingsJson(new FixtureCheck(configuration, rule).surviving(document)).text(), file
         );
+    }
+
+    /*
+     * The applicability fixture of a rule that declares one language is written in the other one,
+     * which is the only way a fixture can show that the rule stands down where it says it does.
+     * There is no other language for a rule that declares both, so such a rule is read in English.
+     */
+    private static Language spoken(Path fixture, RuleId rule) {
+        BuiltInRule declared = new RuleCatalog().rule(rule).orElseThrow(
+            () -> new IllegalStateException("The catalog carries no %s".formatted(rule))
+        );
+        String name = fixture.getFileName().toString();
+        return APPLICABLE.equals(name.substring(0, name.length() - DOCUMENT.length()))
+            ? Arrays.stream(Language.values())
+                .filter(language -> !declared.appliesTo(language))
+                .findFirst()
+                .orElse(Language.ENGLISH)
+            : Language.ENGLISH;
     }
 
     /*

@@ -1,0 +1,32 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+
+/**
+ * Rejects an occupation or role term carrying a gender the role does not have.
+ *
+ * <p>A role term that names a gender says something about the role that is not true of it, and a
+ * reader who does not match the term has been told the role is not theirs. The neutral term
+ * describes the same work.
+ */
+record GenderedTerms() implements BuiltInCheck {
+
+    private static final SwapSweep SWEEP = SwapSweep.of(
+        "gendered-terms",
+        "'%s' carries a gender the role does not have, where '%s' does not"
+    );
+
+    @Override
+    public RuleId id() {
+        return ProseReading.rule("GenderedTerms");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

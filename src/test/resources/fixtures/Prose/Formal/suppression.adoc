@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Formal
+Whilst the pool drains, the probe reports a warning.

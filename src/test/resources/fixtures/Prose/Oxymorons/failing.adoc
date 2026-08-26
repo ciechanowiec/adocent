@@ -1,0 +1,3 @@
+= Title
+
+The report gives an exact estimate of the drain time.

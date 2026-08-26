@@ -11,8 +11,10 @@ import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
+import eu.ciechanowiec.adocent.rule.prose.ProseChecks;
 import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -21,7 +23,9 @@ import java.util.stream.Stream;
  * <p>The rule is looked up among every built-in check there is, so a fixture names a rule the way a
  * user names it and the lookup fails loudly when nothing runs it. What surrounds the rule is what
  * turns a finding into a reported one: the catalog decides the severity, and the directives written
- * in the document silence what they say they silence.
+ * in the document silence what they say they silence, and the declared languages of the rule decide
+ * whether it runs at all. Gating on the language here is what lets a fixture prove that a rule
+ * stands down against a document it does not apply to.
  *
  * @param configuration the effective configuration the rule reads its settings from
  * @param rule          the rule the fixture is about
@@ -38,6 +42,13 @@ record FixtureCheck(EffectiveConfiguration configuration, RuleId rule) {
         BuiltInRule declared = this.configuration().catalog().rule(this.rule()).orElseThrow(
             () -> new IllegalStateException("The catalog carries no %s".formatted(this.rule()))
         );
+        return Optional.of(declared)
+            .filter(applicable -> applicable.appliesTo(document.language()))
+            .map(applicable -> this.surviving(applicable, document))
+            .orElseGet(List::of);
+    }
+
+    private List<RaisedFinding> surviving(BuiltInRule declared, Document document) {
         List<RaisedFinding> raised = this.checked().findings(document).stream()
             .map(finding -> new RaisedFinding(declared.id(), finding, declared.severity()))
             .toList();
@@ -47,9 +58,12 @@ record FixtureCheck(EffectiveConfiguration configuration, RuleId rule) {
     }
 
     private BuiltInCheck checked() {
-        return Stream.concat(
-            new StructureChecks(this.configuration()).all().stream(), new MarkupChecks().all().stream()
+        return Stream.of(
+            new StructureChecks(this.configuration()).all(),
+            new MarkupChecks().all(),
+            new ProseChecks().all()
         )
+            .flatMap(List::stream)
             .filter(candidate -> candidate.id().equals(this.rule()))
             .findFirst()
             .orElseThrow(() -> new IllegalStateException("No check runs %s".formatted(this.rule())));

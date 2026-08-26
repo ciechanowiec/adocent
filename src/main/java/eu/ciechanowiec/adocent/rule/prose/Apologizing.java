@@ -1,0 +1,36 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * Rejects an apology standing in for a stated gap.
+ *
+ * <p>An apology for what a document does not cover leaves the reader with neither the coverage nor a
+ * description of what is missing. Naming the gap costs the same number of words and tells the
+ * reader what to do next.
+ */
+record Apologizing() implements BuiltInCheck {
+
+    private static final String APOLOGY
+        = "More research is needed";
+
+    private static final TokenSweep SWEEP = new TokenSweep(
+        Pattern.compile(APOLOGY, Pattern.CASE_INSENSITIVE),
+        "Apology '%s' stands in for a stated gap"
+    );
+
+    @Override
+    public RuleId id() {
+        return ProseReading.rule("Apologizing");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

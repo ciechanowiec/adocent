@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.GenderedPronoun
+The operator runs the probe, and he/she reads the result.

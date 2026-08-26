@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Cliches
+The migration is back to square one after the rollback.

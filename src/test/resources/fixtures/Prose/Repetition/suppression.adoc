@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Repetition
+The pool holds the the open connections.

@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Oxymorons
+The report gives an exact estimate of the drain time.

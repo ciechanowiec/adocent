@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.RedundantQualifiers
+The final outcome of the migration is a single pool.

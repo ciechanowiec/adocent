@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.Repetition",
+    "message": "'the the' repeats the same word twice in a row",
+    "line": 3,
+    "column": 16,
+    "severity": "error"
+  }
+]

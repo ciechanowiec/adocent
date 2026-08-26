@@ -1,0 +1,32 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+
+/**
+ * Rejects a word no practitioner would say aloud today.
+ *
+ * <p>An archaism dates the document rather than the claim, and a reader who has to translate it has
+ * stopped reading the sentence. The word a practitioner would use in conversation is the one they
+ * read fastest.
+ */
+record Archaisms() implements BuiltInCheck {
+
+    private static final TokenSweep SWEEP = new TokenSweep(
+        ProseCorpus.words("archaisms"),
+        "'%s' is archaic, and no practitioner says it aloud today"
+    );
+
+    @Override
+    public RuleId id() {
+        return ProseReading.rule("Archaisms");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

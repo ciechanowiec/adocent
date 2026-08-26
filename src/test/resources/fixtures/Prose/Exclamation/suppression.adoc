@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Exclamation
+The pool drains in one second!

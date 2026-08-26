@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.Hedging",
+    "message": "Hedge 'to a certain degree' softens the claim instead of stating its bound",
+    "line": 3,
+    "column": 19,
+    "severity": "error"
+  }
+]

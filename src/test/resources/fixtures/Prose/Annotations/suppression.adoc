@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Annotations
+The pool warms before the probe runs. TODO measure the delay.

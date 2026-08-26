@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.Marketing",
+    "message": "Sales vocabulary 'world-class' where a concrete property is due",
+    "line": 3,
+    "column": 23,
+    "severity": "error"
+  }
+]

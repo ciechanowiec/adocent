@@ -1,0 +1,3 @@
+= Tytul
+
+Podsumowanie to rtfm dla nowych w puli.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.ParagraphBut",
+    "message": "Paragraph opens with 'But', which announces a turn the sentences already make",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

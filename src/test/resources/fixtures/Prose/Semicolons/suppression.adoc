@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Semicolons
+The pool grows; the queue drains.

@@ -1,0 +1,3 @@
+= Title
+
+The pool warms before the probe runs. TODO measure the delay.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Prose.ColonCase",
+    "message": "'Value' is a common word capitalized directly after a colon",
+    "line": 7,
+    "column": 27,
+    "severity": "error"
+  }
+]

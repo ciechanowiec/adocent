@@ -1,0 +1,37 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * A corpus of wording no body prose may carry, with what a rule says about wording it found.
+ *
+ * <p>Most rules of the group are exactly this: an expression and a sentence. Keeping the walk in one
+ * place is what lets each of those rules be its corpus, its message and nothing else, and what makes
+ * every one of them report a match the same way, at the columns the wording was written at.
+ *
+ * @param pattern the expression matching the wording the rule objects to
+ * @param message what the rule says, with the wording it found filled into it
+ */
+record TokenSweep(Pattern pattern, String message) {
+
+    /**
+     * Finds every stretch of body prose the corpus objects to.
+     *
+     * @param document the document to read
+     * @return one finding for each match, at the columns the match covers
+     */
+    List<Finding> found(Document document) {
+        return new ProseReading(document).lines().stream().flatMap(this::on).toList();
+    }
+
+    private Stream<Finding> on(ProseLine line) {
+        return this.pattern()
+            .matcher(line.wording())
+            .results()
+            .map(match -> line.found(match, this.message().formatted(line.matched(match))));
+    }
+}

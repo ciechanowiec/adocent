@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.Semicolons",
+    "message": "Semicolon joining two clauses that two sentences state more plainly",
+    "line": 3,
+    "column": 15,
+    "severity": "error"
+  }
+]

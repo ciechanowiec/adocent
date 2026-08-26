@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.Preamble",
+    "message": "Service-style preamble 'Let me walk you through' stands before the first content sentence",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

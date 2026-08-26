@@ -1,0 +1,36 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * Rejects an exclamation point in body text.
+ *
+ * <p>An exclamation point asks the reader to supply an emphasis the sentence did not earn, and the
+ * sentence reads exactly the same without it. A statement worth stressing is stressed by where it
+ * stands, not by its punctuation.
+ */
+record Exclamation() implements BuiltInCheck {
+
+    private static final String SHOUT
+        = "\\w+!(?=\\s|$)";
+
+    private static final TokenSweep SWEEP = new TokenSweep(
+        Pattern.compile(SHOUT),
+        "Exclamation point in body text, where the sentence carries its own weight"
+    );
+
+    @Override
+    public RuleId id() {
+        return ProseReading.rule("Exclamation");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

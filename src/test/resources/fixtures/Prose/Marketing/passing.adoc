@@ -1,0 +1,3 @@
+= Title
+
+The database answers a point query in under two milliseconds.

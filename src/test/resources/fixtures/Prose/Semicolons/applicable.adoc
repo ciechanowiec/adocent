@@ -1,0 +1,7 @@
+= Title
+
+----
+pool.acquire(); pool.release()
+----
+
+The pool grows; the queue drains.

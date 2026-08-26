@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Weasel
+The pool is significantly faster than the previous one.

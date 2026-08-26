@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.Skunked",
+    "message": "'decimate' is disputed enough to leave the sentence ambiguous",
+    "line": 3,
+    "column": 12,
+    "severity": "error"
+  }
+]

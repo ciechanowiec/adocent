@@ -1,0 +1,3 @@
+= Tytul
+
+Restart puli jest straightforward po przejsciu sondy.

@@ -1,0 +1,3 @@
+= Title
+
+The pool is empty after the last lease is returned.

@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.Nonwords
+Irregardless of the pool size, the probe runs every second.

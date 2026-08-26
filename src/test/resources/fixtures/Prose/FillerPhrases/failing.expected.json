@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.FillerPhrases",
+    "message": "Filler phrase 'It is important to note that' announces structure and carries no content",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]
