@@ -1,0 +1,33 @@
+package eu.ciechanowiec.adocent.rule.convention;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.BannedWording;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * Objects to a lowercase meridiem marker written without the periods that form takes.
+ *
+ * <p>The marker is matched case for case, because the case of the marker is what the rule is about:
+ * an uppercase one is judged by the rule about the clock instead.
+ */
+record DateCase() implements BuiltInCheck {
+
+    private static final BannedWording SWEEP = new BannedWording(
+        Pattern.compile("\\d{1,2} ?[ap]m\\b"),
+        "'%s' writes the meridiem marker in lowercase without the periods that form takes"
+    );
+
+    @Override
+    public RuleId id() {
+        return ConventionChecks.rule("DateCase");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

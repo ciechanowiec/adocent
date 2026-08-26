@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Terminology.DenizenLabels",
+    "message": "'Michiganite' is not the demonym of the place, which is 'Michigander'",
+    "line": 3,
+    "column": 19,
+    "severity": "error"
+  }
+]

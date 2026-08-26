@@ -1,0 +1,3 @@
+= Title
+
+The endpoint returns an X.M.L. payload.

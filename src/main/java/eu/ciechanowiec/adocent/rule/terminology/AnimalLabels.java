@@ -1,0 +1,34 @@
+package eu.ciechanowiec.adocent.rule.terminology;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
+import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import java.util.List;
+
+/**
+ * Objects to a descriptive phrase where English has a single adjective.
+ *
+ * <p>The corpus is matched case for case, which is how the style this rule was ported from matched
+ * it, and every entry of it is a lowercase phrase.
+ */
+record AnimalLabels() implements BuiltInCheck {
+
+    private static final SwappedWording SWEEP = SwappedWording.of(
+        "terminology/animal-labels",
+        WordingCase.EXACT,
+        "'%s' describes what the single adjective '%s' names"
+    );
+
+    @Override
+    public RuleId id() {
+        return TerminologyChecks.rule("AnimalLabels");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

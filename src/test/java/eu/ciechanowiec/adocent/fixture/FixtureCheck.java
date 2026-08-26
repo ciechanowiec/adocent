@@ -12,9 +12,11 @@ import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.convention.ConventionChecks;
 import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
 import eu.ciechanowiec.adocent.rule.prose.ProseChecks;
 import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
+import eu.ciechanowiec.adocent.rule.terminology.TerminologyChecks;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -93,7 +95,9 @@ record FixtureCheck(EffectiveConfiguration configuration, RuleId rule) {
         return Stream.of(
             new StructureChecks(configuration).all(),
             new MarkupChecks().all(),
-            new ProseChecks().all()
+            new ProseChecks().all(),
+            new TerminologyChecks().all(),
+            new ConventionChecks().all()
         ).flatMap(List::stream);
     }
 }

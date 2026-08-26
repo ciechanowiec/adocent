@@ -1,0 +1,34 @@
+package eu.ciechanowiec.adocent.rule.terminology;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
+import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import java.util.List;
+
+/**
+ * Objects to the wrong demonym for a place.
+ *
+ * <p>The corpus is matched case for case, because a demonym is a proper noun and a lowercased one is
+ * a different defect from the one this rule is about.
+ */
+record DenizenLabels() implements BuiltInCheck {
+
+    private static final SwappedWording SWEEP = SwappedWording.of(
+        "terminology/denizen-labels",
+        WordingCase.EXACT,
+        "'%s' is not the demonym of the place, which is '%s'"
+    );
+
+    @Override
+    public RuleId id() {
+        return TerminologyChecks.rule("DenizenLabels");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

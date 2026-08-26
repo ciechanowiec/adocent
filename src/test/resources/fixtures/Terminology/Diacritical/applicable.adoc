@@ -1,0 +1,3 @@
+= Tytul
+
+Raport nazywa ten wynik utartym zwrotem.

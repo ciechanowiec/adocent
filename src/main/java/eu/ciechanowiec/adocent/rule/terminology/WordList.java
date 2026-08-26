@@ -1,0 +1,34 @@
+package eu.ciechanowiec.adocent.rule.terminology;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
+import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import java.util.List;
+
+/**
+ * Objects to a term written in a spelling other than the one the word list fixes.
+ *
+ * <p>The corpus is matched case for case, because several of its entries are about case alone: a
+ * product name written in the wrong case is a different word from the product.
+ */
+record WordList() implements BuiltInCheck {
+
+    private static final SwappedWording SWEEP = SwappedWording.of(
+        "terminology/word-list",
+        WordingCase.EXACT,
+        "'%s' is outside the spelling the word list fixes, which is '%s'"
+    );
+
+    @Override
+    public RuleId id() {
+        return TerminologyChecks.rule("WordList");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

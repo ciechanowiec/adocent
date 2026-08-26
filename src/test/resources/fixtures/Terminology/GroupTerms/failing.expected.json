@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Terminology.GroupTerms",
+    "message": "'group of crows' is not the collective noun of the group, which is 'murder of crows'",
+    "line": 3,
+    "column": 24,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,30 @@
+package eu.ciechanowiec.adocent.rule.convention;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.BannedWording;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * Objects to a meridiem marker written hard against the number in front of it.
+ */
+record DateSpacing() implements BuiltInCheck {
+
+    private static final BannedWording SWEEP = new BannedWording(
+        Pattern.compile("(?i)\\d{1,2}[ap]\\.?m\\.?"),
+        "'%s' writes the meridiem marker with no space in front of it"
+    );
+
+    @Override
+    public RuleId id() {
+        return ConventionChecks.rule("DateSpacing");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

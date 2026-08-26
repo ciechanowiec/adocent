@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Convention.DateMidnight",
+    "message": "'12 a.m.' reads as midnight to one reader and as noon to another",
+    "line": 3,
+    "column": 28,
+    "severity": "error"
+  }
+]

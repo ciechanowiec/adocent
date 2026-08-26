@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import java.util.List;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * One corpus of wording the JAR carries, read as the expression a rule matches with.
@@ -67,7 +68,12 @@ record ProseCorpus(String name) {
      * @return the expression, matched with regard to case
      */
     static Pattern cased(String name) {
-        return Pattern.compile("\\b(?:%s)\\b".formatted(new ProseCorpus(name).joined()));
+        return Pattern.compile(
+            new ProseCorpus(name).entries()
+                .stream()
+                .map("\\b(?:%s)\\b"::formatted)
+                .collect(Collectors.joining("|"))
+        );
     }
 
     /**

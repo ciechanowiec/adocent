@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Convention.Clock",
+    "message": "'5pm' writes a time of day outside the twenty-four hour form the guideline fixes",
+    "line": 3,
+    "column": 28,
+    "severity": "error"
+  }
+]

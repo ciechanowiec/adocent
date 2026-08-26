@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Convention.DecimalPlaces
+The difference held at p = 0.000 across the runs.

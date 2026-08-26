@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Convention.DateSpacing",
+    "message": "'5p.m.' writes the meridiem marker with no space in front of it",
+    "line": 3,
+    "column": 28,
+    "severity": "error"
+  }
+]

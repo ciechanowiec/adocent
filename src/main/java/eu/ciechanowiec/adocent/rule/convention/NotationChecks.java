@@ -1,0 +1,33 @@
+package eu.ciechanowiec.adocent.rule.convention;
+
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+
+/**
+ * The convention rules that read how a value or a sentence is notated.
+ *
+ * <p>They are assembled apart from the rules about dates so that no one type has to name all
+ * fourteen convention rules. What holds them together is that each of them reads the notation a
+ * document writes something in rather than the thing itself: a quantity, an amount of money, a
+ * range, a plural, an acronym, a quotation, the space after a sentence, and a decimal.
+ */
+record NotationChecks() {
+
+    /**
+     * Gives the rules of this batch.
+     *
+     * @return the rules, each ready to read a document
+     */
+    List<BuiltInCheck> all() {
+        return List.of(
+            new Units(),
+            new Currency(),
+            new Ranges(),
+            new OptionalPlurals(),
+            new AcronymPeriods(),
+            new QuotePunctuation(),
+            new SentenceSpacing(),
+            new DecimalPlaces()
+        );
+    }
+}

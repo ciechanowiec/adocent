@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Terminology.Diacritical
+The report calls the outcome a cliche.

@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Terminology.Abbreviations
+The parser reads the attr before the run starts.

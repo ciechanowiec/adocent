@@ -1,0 +1,3 @@
+= Tytul
+
+Dostawca nazywa ten wynik przyjetym.

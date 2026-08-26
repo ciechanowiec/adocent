@@ -911,7 +911,10 @@
     "name": "Abbreviations",
     "languages": "en",
     "severity": "error",
-    "summary": "Shortened word in prose where the full word belongs"
+    "summary": "Shortened word in prose where the full word belongs",
+    "rationale": "A shortened word saves the writer four characters and costs every reader who has to guess which word was shortened, so prose writes the word out.",
+    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "failingExample": "The parser reads the attr before the run starts."
   },
   {
     "id": "Terminology.Acronyms",
@@ -919,7 +922,10 @@
     "name": "Acronyms",
     "languages": "en",
     "severity": "error",
-    "summary": "Acronym used before the document expands the acronym"
+    "summary": "Acronym used before the document expands the acronym",
+    "rationale": "An acronym is only shorter than the words it stands for once the reader knows the words, so the document states them the first time and shortens them after that.",
+    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "failingExample": "The gateway rejects every XYZ request."
   },
   {
     "id": "Terminology.WordList",
@@ -927,7 +933,10 @@
     "name": "WordList",
     "languages": "en",
     "severity": "error",
-    "summary": "Term outside the spelling the word list fixes"
+    "summary": "Term outside the spelling the word list fixes",
+    "rationale": "One concept named two ways reads as two concepts, so the word list fixes one spelling for each of the terms it covers.",
+    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "failingExample": "The operator restarts the node in order to clear the queue."
   },
   {
     "id": "Terminology.Diacritical",
@@ -935,7 +944,10 @@
     "name": "Diacritical",
     "languages": "en",
     "severity": "error",
-    "summary": "Borrowed word stripped of its diacritics"
+    "summary": "Borrowed word stripped of its diacritics",
+    "rationale": "A borrowed word stripped of its diacritics is a different word or no word at all, so it keeps the marks the language it was borrowed from writes it with.",
+    "reference": "README-guideline-writing.adoc#concrete-vocabulary",
+    "failingExample": "The report calls the outcome a cliche."
   },
   {
     "id": "Terminology.DenizenLabels",
@@ -943,7 +955,10 @@
     "name": "DenizenLabels",
     "languages": "en",
     "severity": "error",
-    "summary": "Wrong demonym for a place"
+    "summary": "Wrong demonym for a place",
+    "rationale": "A place has one demonym its residents use, and any other coinage tells the reader the writer has not met them.",
+    "reference": "README-guideline-writing.adoc#concrete-vocabulary",
+    "failingExample": "The reviewer is a Michiganite."
   },
   {
     "id": "Terminology.AnimalLabels",
@@ -951,7 +966,10 @@
     "name": "AnimalLabels",
     "languages": "en",
     "severity": "error",
-    "summary": "Descriptive phrase where a single adjective exists"
+    "summary": "Descriptive phrase where a single adjective exists",
+    "rationale": "A descriptive phrase written where one adjective exists spends four words on what one word says exactly.",
+    "reference": "README-guideline-writing.adoc#concrete-vocabulary",
+    "failingExample": "The logo shows a bird-like outline."
   },
   {
     "id": "Terminology.GroupTerms",
@@ -959,7 +977,10 @@
     "name": "GroupTerms",
     "languages": "en",
     "severity": "error",
-    "summary": "Wrong collective noun for a group"
+    "summary": "Wrong collective noun for a group",
+    "rationale": "A group of animals has a collective noun, and the generic word for a group leaves the reader unsure whether the writer meant the collective noun or something looser.",
+    "reference": "README-guideline-writing.adoc#concrete-vocabulary",
+    "failingExample": "The photograph shows a group of crows."
   },
   {
     "id": "Terminology.RASSyndrome",
@@ -967,7 +988,10 @@
     "name": "RASSyndrome",
     "languages": "en",
     "severity": "error",
-    "summary": "Word that repeats the final word of the preceding acronym"
+    "summary": "Word that repeats the final word of the preceding acronym",
+    "rationale": "An acronym followed by the word its last letter already stands for states that word twice, and the reader who expands the acronym reads it twice.",
+    "reference": "README-guideline-writing.adoc#no-restatement",
+    "failingExample": "The form asks for a PIN number."
   },
   {
     "id": "Convention.DateFormat",
@@ -975,7 +999,10 @@
     "name": "DateFormat",
     "languages": "any",
     "severity": "error",
-    "summary": "Date outside the year, month, and day form of the international standard"
+    "summary": "Date outside the year, month, and day form of the international standard",
+    "rationale": "A date written as numbers alone means one day to a reader who orders them by day and another to a reader who orders them by month, so a date takes the one form the international standard fixes.",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "failingExample": "The migration completes on 19 May 2026."
   },
   {
     "id": "Convention.Clock",
@@ -983,7 +1010,10 @@
     "name": "Clock",
     "languages": "en",
     "severity": "error",
-    "summary": "Time of day outside the form the document fixes"
+    "summary": "Time of day outside the form the document fixes",
+    "rationale": "A time of day carries a meridiem marker in the form the standard writes it, so a reader does not have to decide whether the marker was omitted or the hour was.",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "failingExample": "The migration completes at 5pm."
   },
   {
     "id": "Convention.DateCase",
@@ -991,7 +1021,10 @@
     "name": "DateCase",
     "languages": "en",
     "severity": "error",
-    "summary": "Meridiem marker outside its standard case"
+    "summary": "Meridiem marker outside its standard case",
+    "rationale": "A meridiem marker written in lowercase takes the periods that form comes with, and one written without them reads as a word rather than as a marker.",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "failingExample": "The migration completes at 5pm."
   },
   {
     "id": "Convention.DateSpacing",
@@ -999,7 +1032,10 @@
     "name": "DateSpacing",
     "languages": "en",
     "severity": "error",
-    "summary": "Meridiem marker with no preceding space"
+    "summary": "Meridiem marker with no preceding space",
+    "rationale": "A meridiem marker written against the hour reads as one token, so a space separates the number from the marker.",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "failingExample": "The migration completes at 5p.m."
   },
   {
     "id": "Convention.DateRedundancy",
@@ -1007,7 +1043,10 @@
     "name": "DateRedundancy",
     "languages": "en",
     "severity": "error",
-    "summary": "Meridiem marker followed by the part of day already named by the marker"
+    "summary": "Meridiem marker followed by the part of day already named by the marker",
+    "rationale": "A meridiem marker already names the part of the day, so naming it again states the same fact twice in one clause.",
+    "reference": "README-guideline-writing.adoc#no-restatement",
+    "failingExample": "The migration completes at 5 p.m. in the evening."
   },
   {
     "id": "Convention.DateMidnight",
@@ -1015,7 +1054,10 @@
     "name": "DateMidnight",
     "languages": "en",
     "severity": "error",
-    "summary": "Ambiguous clock reading for midnight or noon"
+    "summary": "Ambiguous clock reading for midnight or noon",
+    "rationale": "Twelve with a meridiem marker reads as midnight to one reader and as noon to another, so the two are written by name.",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "failingExample": "The migration completes at 12 a.m."
   },
   {
     "id": "Convention.Units",
@@ -1023,7 +1065,10 @@
     "name": "Units",
     "languages": "any",
     "severity": "error",
-    "summary": "Number and unit with no non-breaking space between them"
+    "summary": "Number and unit with no non-breaking space between them",
+    "rationale": "A number separated from its unit by an ordinary space is a number a line break can leave alone at the end of a line, so a non-breaking space holds the two together.",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "failingExample": "The archive is 512MB after compression."
   },
   {
     "id": "Convention.Currency",
@@ -1031,7 +1076,10 @@
     "name": "Currency",
     "languages": "en",
     "severity": "error",
-    "summary": "Currency symbol and currency name in one amount"
+    "summary": "Currency symbol and currency name in one amount",
+    "rationale": "An amount written with both the symbol and the name of the currency states the currency twice, and a reader who notices only one of them cannot tell which was meant.",
+    "reference": "README-guideline-writing.adoc#no-restatement",
+    "failingExample": "The licence costs $40 dollars a year."
   },
   {
     "id": "Convention.Ranges",
@@ -1039,7 +1087,10 @@
     "name": "Ranges",
     "languages": "en",
     "severity": "error",
-    "summary": "Range introduced by a word the dash already carries"
+    "summary": "Range introduced by a word the dash already carries",
+    "rationale": "The dash between two numbers already says that they bound a range, so a word in front of them says it a second time.",
+    "reference": "README-guideline-writing.adoc#no-restatement",
+    "failingExample": "The retry waits between 10 - 20 seconds."
   },
   {
     "id": "Convention.OptionalPlurals",
@@ -1047,7 +1098,10 @@
     "name": "OptionalPlurals",
     "languages": "en",
     "severity": "error",
-    "summary": "Parenthesized plural ending"
+    "summary": "Parenthesized plural ending",
+    "rationale": "A plural ending in parentheses asks the reader to read the sentence twice and to pick the reading, so the sentence states the number it means.",
+    "reference": "README-guideline-writing.adoc#no-hedging",
+    "failingExample": "The operator restarts the node(s) by hand."
   },
   {
     "id": "Convention.AcronymPeriods",
@@ -1055,7 +1109,10 @@
     "name": "AcronymPeriods",
     "languages": "any",
     "severity": "error",
-    "summary": "Period between the letters of an acronym"
+    "summary": "Period between the letters of an acronym",
+    "rationale": "Periods between the letters of an acronym separate it into what looks like several sentences, and no reader needs them to see that the letters stand for words.",
+    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "failingExample": "The endpoint returns an X.M.L. payload."
   },
   {
     "id": "Convention.QuotePunctuation",
@@ -1063,7 +1120,10 @@
     "name": "QuotePunctuation",
     "languages": "en",
     "severity": "error",
-    "summary": "Comma or period outside the quotation mark"
+    "summary": "Comma or period outside the quotation mark",
+    "rationale": "A comma or a period written outside the quotation mark separates the quotation from the sentence it belongs to, so the mark closes behind the punctuation.",
+    "reference": "README-guideline-writing.adoc#inline-formatting-semantics",
+    "failingExample": "The vendor calls the outcome \"accepted\"."
   },
   {
     "id": "Convention.SentenceSpacing",
@@ -1071,7 +1131,10 @@
     "name": "SentenceSpacing",
     "languages": "any",
     "severity": "error",
-    "summary": "Missing or doubled space between sentences"
+    "summary": "Missing or doubled space between sentences",
+    "rationale": "Two sentences separated by anything but one space carry a difference the reader sees and cannot account for, so every sentence boundary is written the same way.",
+    "reference": "README-guideline-writing.adoc#one-sentence-per-line",
+    "failingExample": "The pool grows.  The queue drains."
   },
   {
     "id": "Convention.DecimalPlaces",
@@ -1079,7 +1142,10 @@
     "name": "DecimalPlaces",
     "languages": "any",
     "severity": "warning",
-    "summary": "Statistic rounded to fewer places than its claim needs"
+    "summary": "Statistic rounded to fewer places than its claim needs",
+    "rationale": "A statistic rounded until it reads as zero states less than the run that produced it measured, so it is written to the places the claim it supports rests on.",
+    "reference": "README-guideline-writing.adoc#no-false-universals",
+    "failingExample": "The difference held at p = 0.000 across the runs."
   },
   {
     "id": "Readability.SentenceLength",

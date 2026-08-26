@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Terminology.Acronyms
+The gateway rejects every XYZ request.

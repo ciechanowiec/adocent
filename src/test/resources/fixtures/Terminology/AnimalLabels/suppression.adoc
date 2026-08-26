@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Terminology.AnimalLabels
+The logo shows a bird-like outline.

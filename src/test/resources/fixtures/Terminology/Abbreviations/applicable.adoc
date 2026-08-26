@@ -1,0 +1,3 @@
+= Tytul
+
+Parser czyta atrybut, zanim uruchomienie sie zacznie.

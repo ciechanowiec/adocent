@@ -30,6 +30,8 @@ class SuppressionCommandTest {
 
     private static final String TYPOGRAPHY = "LanguageTool.category.TYPOGRAPHY";
 
+    private static final String SPACING = "Convention.SentenceSpacing";
+
     @Test
     void silencesTheLineAfterANextLineDirective(@TempDir Path workspace) {
         Outcome outcome = linted(
@@ -53,16 +55,17 @@ class SuppressionCommandTest {
     /*
      * AsciiDoc reads a comment as a comment only at the start of a line, so an indented directive
      * written under a paragraph is folded into that paragraph and its text reaches the prose rules
-     * as words. The two LanguageTool categories that object to those words are switched off, because
-     * what this holds is that the indented line closes the range, not what a spell checker makes of
-     * a rule ID.
+     * as words. The two LanguageTool categories that object to those words are switched off, and so
+     * is the rule that reads the period of a rule ID as a sentence boundary, because what this holds
+     * is that the indented line closes the range, not what the other rules make of a rule ID.
      */
     @Test
     void readsADirectiveWrittenWithLeadingWhitespace(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
         run.rule(RULE, RuleSource.flagging(RULE, "client").text());
         run.configured(
-            "rules:%n  %s: off%n  %s: off%n".formatted(TYPOS, TYPOGRAPHY) + CommandRun.FRAGMENT_RULES
+            "rules:%n  %s: off%n  %s: off%n  %s: off%n".formatted(TYPOS, TYPOGRAPHY, SPACING)
+                + CommandRun.FRAGMENT_RULES
         );
         run.document(
             DOCUMENT,

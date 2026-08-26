@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Convention.SentenceSpacing",
+    "message": "'s.  T' separates two sentences by something other than one space",
+    "line": 3,
+    "column": 14,
+    "severity": "error"
+  }
+]

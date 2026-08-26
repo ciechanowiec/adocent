@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Terminology.WordList",
+    "message": "'in order to' is outside the spelling the word list fixes, which is 'to'",
+    "line": 3,
+    "column": 32,
+    "severity": "error"
+  }
+]

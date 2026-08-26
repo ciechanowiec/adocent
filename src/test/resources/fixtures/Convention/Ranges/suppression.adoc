@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Convention.Ranges
+The retry waits between 10 - 20 seconds.

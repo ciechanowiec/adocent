@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Convention.SentenceSpacing
+The pool grows.  The queue drains.

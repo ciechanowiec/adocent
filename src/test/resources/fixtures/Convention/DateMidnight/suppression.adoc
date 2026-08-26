@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Convention.DateMidnight
+The migration completes at 12 a.m.

@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Convention.AcronymPeriods
+The endpoint returns an X.M.L. payload.

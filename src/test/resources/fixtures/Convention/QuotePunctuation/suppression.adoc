@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Convention.QuotePunctuation
+The vendor calls the outcome "accepted".

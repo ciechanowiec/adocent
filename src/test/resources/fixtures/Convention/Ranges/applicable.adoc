@@ -1,0 +1,3 @@
+= Tytul
+
+Ponowienie czeka od 10 do 20 sekund.

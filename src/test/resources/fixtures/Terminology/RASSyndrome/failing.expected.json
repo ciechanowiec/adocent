@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Terminology.RASSyndrome",
+    "message": "'PIN number' repeats the word the acronym in front of it already ends with",
+    "line": 3,
+    "column": 21,
+    "severity": "error"
+  }
+]

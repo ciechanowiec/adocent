@@ -5,9 +5,11 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.convention.ConventionChecks;
 import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
 import eu.ciechanowiec.adocent.rule.prose.ProseChecks;
 import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
+import eu.ciechanowiec.adocent.rule.terminology.TerminologyChecks;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -52,7 +54,9 @@ record BuiltInRun(Document document, EffectiveConfiguration configuration) {
         return Stream.of(
             new StructureChecks(this.configuration()).all(),
             new MarkupChecks().all(),
-            new ProseChecks().all()
+            new ProseChecks().all(),
+            new TerminologyChecks().all(),
+            new ConventionChecks().all()
         ).flatMap(List::stream);
     }
 

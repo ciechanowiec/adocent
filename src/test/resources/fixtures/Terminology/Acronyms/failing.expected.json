@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'XYZ' is used before the document expands it",
+    "line": 3,
+    "column": 27,
+    "severity": "error"
+  }
+]
