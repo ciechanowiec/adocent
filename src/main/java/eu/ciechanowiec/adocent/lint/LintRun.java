@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
+import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
 import java.util.List;
 
 /**
@@ -33,7 +34,10 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
     public List<RaisedFinding> findings() {
         Document document = this.parsed();
         List<RaisedFinding> raised = new RuleExecution(
-            document, this.effective(document), this.rules().custom()
+            document,
+            this.effective(document),
+            this.rules().custom(),
+            new ProjectVocabulary(this.rules().repository(), document.language()).assembled()
         ).raised();
         return new Suppressions(document.source(), new RuleNames(this.rules().registry()))
             .surviving(raised)

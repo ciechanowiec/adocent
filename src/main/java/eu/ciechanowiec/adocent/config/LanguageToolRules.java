@@ -1,13 +1,15 @@
 package eu.ciechanowiec.adocent.config;
 
 import eu.ciechanowiec.adocent.api.Language;
+import java.util.Optional;
 
 /**
  * What the configuration needs to know about the LanguageTool rules of this release.
  *
- * <p>The answers come from the LanguageTool version the JAR pins, which the slice that embeds the
- * engine supplies. Configuration validation is written against this seam so that reading a
- * configuration file never depends on starting an engine.
+ * <p>The answers come from the LanguageTool version the JAR pins, which means from a started
+ * engine. The seam is here so that the classes that read a configuration file can be exercised
+ * against a stated set of rules rather than against whatever the pinned version happens to declare,
+ * which is what keeps a test of configuration precedence a test of precedence.
  */
 public interface LanguageToolRules {
 
@@ -27,4 +29,17 @@ public interface LanguageToolRules {
      * @return whether the category can affect a document of that language
      */
     boolean covers(String category, Language language);
+
+    /**
+     * Gives the category one LanguageTool rule of one language belongs to.
+     *
+     * <p>The category is asked per language because a rule declared for both does not always sit in
+     * the same category in each, so a category entry that reached across languages would switch a
+     * rule the document's own language never put there.
+     *
+     * @param upstreamId the identifier after the {@code LanguageTool.} prefix
+     * @param language   the language of the document
+     * @return the category name, or an empty result when the language declares no such rule
+     */
+    Optional<String> categoryOf(String upstreamId, Language language);
 }

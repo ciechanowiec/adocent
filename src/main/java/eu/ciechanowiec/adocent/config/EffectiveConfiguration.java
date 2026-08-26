@@ -20,9 +20,10 @@ import tools.jackson.databind.JsonNode;
  * @param configuration the parsed configuration file
  * @param catalog       the built-in rules the JAR carries
  * @param language      the language of the document
+ * @param languageTool  what the pinned LanguageTool version declares
  */
 public record EffectiveConfiguration(
-    JsonNode configuration, RuleCatalog catalog, Language language
+    JsonNode configuration, RuleCatalog catalog, Language language, LanguageToolRules languageTool
 ) {
 
     private static final String DOCUMENT = "document";
@@ -31,6 +32,19 @@ public record EffectiveConfiguration(
 
     private static final String OFF = "off";
 
+    private static final String LANGUAGE_TOOL = "LanguageTool";
+
+    /**
+     * Asks the pinned LanguageTool version of this release.
+     *
+     * @param configuration the parsed configuration file
+     * @param catalog       the built-in rules the JAR carries
+     * @param language      the language of the document
+     */
+    public EffectiveConfiguration(JsonNode configuration, RuleCatalog catalog, Language language) {
+        this(configuration, catalog, language, new EmbeddedLanguageToolRules());
+    }
+
     /**
      * Resolves one required document fragment.
      *
@@ -38,8 +52,7 @@ public record EffectiveConfiguration(
      * @return the fragment that applies to the document
      */
     public Optional<String> fragment(String key) {
-        return this.atLanguage(DOCUMENT, key)
-            .or(() -> this.atTopLevel(DOCUMENT, key))
+        return this.entry(DOCUMENT, key)
             .map(JsonNode::asString)
             .map(DocumentFragments::normalized)
             .or(() -> new BuiltInDefaults().fragment(key));
@@ -48,14 +61,34 @@ public record EffectiveConfiguration(
     /**
      * Resolves whether one rule runs against the document.
      *
+     * <p>A LanguageTool rule can be addressed by its own ID and by the category it sits in, and the
+     * two are read in that order, so a rule named outright keeps the setting it was named with even
+     * where its category says otherwise. Each of the two is itself read for the document's language
+     * before the shared entry, which is the order every other value here follows.
+     *
      * @param identifier the rule ID
      * @return whether the rule is enabled for the document
      */
     public boolean enabled(RuleId identifier) {
-        return this.atLanguage(RULES, identifier.toString())
-            .or(() -> this.atTopLevel(RULES, identifier.toString()))
+        return this.entry(RULES, identifier.toString())
+            .or(() -> this.category(identifier))
             .map(EffectiveConfiguration::switchedOn)
             .orElse(Boolean.TRUE);
+    }
+
+    /*
+     * The seam is asked only about the group whose categories exist, so a run that checks nothing
+     * but built-in rules never starts an engine to find out that they have no category.
+     */
+    private Optional<JsonNode> category(RuleId identifier) {
+        return Optional.of(identifier)
+            .filter(named -> LANGUAGE_TOOL.equals(named.group()))
+            .flatMap(named -> this.languageTool().categoryOf(named.name(), this.language()))
+            .flatMap(named -> this.entry(RULES, "LanguageTool.category.%s".formatted(named)));
+    }
+
+    private Optional<JsonNode> entry(String section, String key) {
+        return this.atLanguage(section, key).or(() -> this.atTopLevel(section, key));
     }
 
     private static boolean switchedOn(JsonNode entry) {

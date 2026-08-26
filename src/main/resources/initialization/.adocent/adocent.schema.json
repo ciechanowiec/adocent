@@ -267,7 +267,8 @@
         },
         {
           "title": "LanguageTool rule identifier",
-          "pattern": "^LanguageTool\\.[A-Za-z0-9][A-Za-z0-9_]*$"
+          "description": "LanguageTool names its own rules, and the names it uses carry underscores, hyphens, and Latin letters outside ASCII. The pattern is therefore the upstream form rather than the PascalCase form the built-in groups use.",
+          "pattern": "^LanguageTool\\.[A-Za-z0-9_\\u00C0-\\u024F][A-Za-z0-9_\\-\\u00C0-\\u024F]*$"
         }
       ]
     },

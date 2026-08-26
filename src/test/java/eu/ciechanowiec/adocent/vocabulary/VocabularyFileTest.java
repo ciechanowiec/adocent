@@ -1,0 +1,54 @@
+package eu.ciechanowiec.adocent.vocabulary;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class VocabularyFileTest {
+
+    private static final String NAME = "vocabulary.txt";
+
+    @Test
+    void readsTheTermsTheFileWrites(@TempDir Path workspace) {
+        assertEquals(
+            List.of(new VocabularyTerm("adocent")), new VocabularyFile(written(workspace)).terms()
+        );
+    }
+
+    @Test
+    void addsNoTermWhenTheRepositoryHasNoSuchFile(@TempDir Path workspace) {
+        assertEquals(List.of(), new VocabularyFile(workspace.resolve(NAME)).terms());
+    }
+
+    @Test
+    void stopsTheRunWhenTheFileIsThereAndCannotBeRead(@TempDir Path workspace) {
+        Path unreadable = directory(workspace);
+        FailedRunException failure = assertThrows(
+            FailedRunException.class, new VocabularyFile(unreadable)::terms
+        );
+        assertEquals(
+            "The vocabulary file %s cannot be read".formatted(unreadable), failure.getMessage()
+        );
+    }
+
+    @SneakyThrows
+    private static Path written(Path workspace) {
+        return Files.writeString(workspace.resolve(NAME), "adocent\n");
+    }
+
+    /*
+     * A directory is readable and is not a text file, which is the shortest thing a file system
+     * really holds that answers the existence question one way and the reading question the other.
+     */
+    @SneakyThrows
+    private static Path directory(Path workspace) {
+        return Files.createDirectory(workspace.resolve(NAME));
+    }
+}

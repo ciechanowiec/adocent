@@ -1,0 +1,73 @@
+package eu.ciechanowiec.adocent.vocabulary;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.api.Language;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/*
+ * The vocabularies read here are the ones the JAR really carries, so what these tests hold is the
+ * migrated content rather than a sample written for the occasion.
+ */
+class VocabularyAssemblyTest {
+
+    private static final String NAME = "vocabulary.txt";
+
+    private static final String META = "?*+\\|(){}.^$[]";
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void carriesTheInternalVocabularyOfEveryLanguage(Language language) {
+        assertTrue(new VocabularyAssembly(language, Path.of(NAME)).embedded().contains("OSGi"));
+    }
+
+    @Test
+    void addsTheTermsTheProjectVocabularyWrites(@TempDir Path workspace) {
+        Vocabulary assembled = new VocabularyAssembly(
+            Language.ENGLISH, written(workspace, "Morfologik\n")
+        ).assembled();
+        assertTrue(assembled.accepts("Morfologik"));
+        assertTrue(assembled.accepts("OSGi"));
+    }
+
+    @Test
+    void addsBothCasesOfABracketedTerm(@TempDir Path workspace) {
+        Vocabulary assembled = new VocabularyAssembly(
+            Language.ENGLISH, written(workspace, "[Ss]ubcommand\n")
+        ).assembled();
+        assertTrue(assembled.accepts("Subcommand"));
+        assertTrue(assembled.accepts("subcommand"));
+    }
+
+    /*
+     * A vocabulary is compared by equality, so a term left in the regular expression syntax the
+     * files were migrated from would accept the characters it is written in and no word at all.
+     * The syntax admits such a term, which is why the carried files are held to the narrower rule
+     * here: the migration is something the build checks rather than something a reader trusts.
+     */
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void leavesNoTermInTheSyntaxTheFilesWereMigratedFrom(Language language) {
+        Set<String> carried = new VocabularyAssembly(language, Path.of(NAME)).embedded();
+        assertFalse(carried.isEmpty());
+        assertTrue(
+            carried.stream()
+                .flatMapToInt(String::chars)
+                .noneMatch(character -> META.indexOf(character) >= 0),
+            carried::toString
+        );
+    }
+
+    @SneakyThrows
+    private static Path written(Path workspace, CharSequence content) {
+        return Files.writeString(workspace.resolve(NAME), content);
+    }
+}

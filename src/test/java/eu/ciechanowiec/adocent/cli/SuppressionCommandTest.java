@@ -20,6 +20,10 @@ class SuppressionCommandTest {
 
     private static final String HEADING = "= Title\n\n";
 
+    private static final String TYPOS = "LanguageTool.category.TYPOS";
+
+    private static final String TYPOGRAPHY = "LanguageTool.category.TYPOGRAPHY";
+
     @Test
     void silencesTheLineAfterANextLineDirective(@TempDir Path workspace) {
         Outcome outcome = linted(
@@ -40,13 +44,24 @@ class SuppressionCommandTest {
         assertEquals(0, LintCommandTest.parsed(outcome).size());
     }
 
+    /*
+     * AsciiDoc reads a comment as a comment only at the start of a line, so an indented directive
+     * written under a paragraph is folded into that paragraph and its text reaches the prose rules
+     * as words. The two LanguageTool categories that object to those words are switched off, because
+     * what this holds is that the indented line closes the range, not what a spell checker makes of
+     * a rule ID.
+     */
     @Test
     void readsADirectiveWrittenWithLeadingWhitespace(@TempDir Path workspace) {
-        Outcome outcome = linted(
-            workspace,
+        CommandRun run = LintCommandTest.prepared(workspace);
+        run.rule(RULE, RuleSource.flagging(RULE, "client").text());
+        run.configured("rules:%n  %s: off%n  %s: off%n".formatted(TYPOS, TYPOGRAPHY));
+        run.document(
+            DOCUMENT,
             HEADING + "// adocent-disable %s%n%s%n    // adocent-enable %s%n"
                 .formatted(IDENTIFIER, PROSE, IDENTIFIER)
         );
+        Outcome outcome = run.perform("lint", DOCUMENT);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertEquals(0, LintCommandTest.parsed(outcome).size());
     }

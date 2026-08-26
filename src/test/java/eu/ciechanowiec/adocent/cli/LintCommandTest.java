@@ -23,6 +23,22 @@ class LintCommandTest {
 
     private static final String WORD = "client";
 
+    private static final String TRANSLATED = "README.pl.adoc";
+
+    /*
+     * A Polish document carries Polish prose, because the LanguageTool spelling rule of the document
+     * language runs alongside the custom rule under test and objects to every English word it reads.
+     * The word the custom rule flags is therefore a Polish one, so that the rule staying silent is
+     * the rule not running rather than the rule finding nothing.
+     */
+    private static final String TRANSLATED_PROSE = """
+        = Raport
+
+        Klient czyta raport.
+        """;
+
+    private static final String TRANSLATED_WORD = "Klient";
+
     @Test
     void writesAnEmptyArrayWhenNothingIsFound(@TempDir Path workspace) {
         CommandRun run = prepared(workspace);
@@ -100,9 +116,9 @@ class LintCommandTest {
     @Test
     void runsNoRuleThatDoesNotDeclareTheDocumentLanguage(@TempDir Path workspace) {
         CommandRun run = prepared(workspace);
-        run.document("README.pl.adoc", PROSE);
-        run.rule(RULE, RuleSource.englishOnly(RULE, WORD).text());
-        Outcome outcome = linted(run, "README.pl.adoc");
+        run.document(TRANSLATED, TRANSLATED_PROSE);
+        run.rule(RULE, RuleSource.englishOnly(RULE, TRANSLATED_WORD).text());
+        Outcome outcome = linted(run, TRANSLATED);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertEquals(0, parsed(outcome).size());
     }

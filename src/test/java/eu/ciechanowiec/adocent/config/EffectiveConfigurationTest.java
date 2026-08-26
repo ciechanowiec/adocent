@@ -29,6 +29,12 @@ class EffectiveConfigurationTest {
 
     private static final RuleId HEADING_PUNCTUATION = new RuleId("Structure", "HeadingPunctuation");
 
+    private static final RuleId NAMED = new RuleId("LanguageTool", "EN_A_VS_AN");
+
+    private static final RuleId UNNAMED = new RuleId("LanguageTool", "EN_QUOTES");
+
+    private static final String FILED = "TYPOS";
+
     /*
      * The configuration resolution sequence decides every value on its own. Here one rule is switched
      * on by the language entry, its setting comes from the top-level entry that the language entry
@@ -94,6 +100,36 @@ class EffectiveConfigurationTest {
         assertEquals(Optional.of(CONFIGURED_WORDS), english.setting(SENTENCE_LENGTH));
     }
 
+    /*
+     * A category entry reaches every rule filed under it, and an entry naming one rule reaches that
+     * rule alone, so the rule named outright keeps what it was named with and every other rule of
+     * the category follows the category. Both directions are held to, because a resolution that
+     * read the two the other way round would still pass one of them.
+     */
+    @Test
+    void letsARuleNamedOutrightOverrideTheCategoryItIsFiledUnder() {
+        String written = """
+            rules:
+              LanguageTool.category.TYPOS: off
+              LanguageTool.EN_A_VS_AN: on
+            """;
+        EffectiveConfiguration english = filed(written);
+        assertTrue(english.enabled(NAMED));
+        assertFalse(english.enabled(UNNAMED));
+    }
+
+    @Test
+    void letsARuleNamedOutrightBeSwitchedOffInsideACategoryThatIsOn() {
+        String written = """
+            rules:
+              LanguageTool.category.TYPOS: on
+              LanguageTool.EN_A_VS_AN: off
+            """;
+        EffectiveConfiguration english = filed(written);
+        assertFalse(english.enabled(NAMED));
+        assertTrue(english.enabled(UNNAMED));
+    }
+
     @Test
     void takesAFragmentWholeFromTheLanguageEntryRatherThanJoiningIt() {
         String written = """
@@ -128,5 +164,38 @@ class EffectiveConfigurationTest {
     private static EffectiveConfiguration of(String written, Language language) {
         JsonNode parsed = new YamlText(written).parsed();
         return new EffectiveConfiguration(parsed, new RuleCatalog(), language);
+    }
+
+    private static EffectiveConfiguration filed(String written) {
+        return new EffectiveConfiguration(
+            new YamlText(written).parsed(),
+            new RuleCatalog(),
+            Language.ENGLISH,
+            new OneCategory()
+        );
+    }
+
+    /*
+     * Every LanguageTool rule is filed under one category, so which rule the category entry reaches
+     * is settled here rather than by the LanguageTool release the build pins. A precedence test that
+     * read the real categories would fail whenever an upstream release moved a rule between
+     * categories, which is not what the test is holding.
+     */
+    private record OneCategory() implements LanguageToolRules {
+
+        @Override
+        public boolean declares(String upstreamId) {
+            return true;
+        }
+
+        @Override
+        public boolean covers(String category, Language language) {
+            return FILED.equals(category);
+        }
+
+        @Override
+        public Optional<String> categoryOf(String upstreamId, Language language) {
+            return Optional.of(FILED);
+        }
     }
 }

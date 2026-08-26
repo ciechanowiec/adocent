@@ -10,13 +10,14 @@ import java.util.stream.Stream;
 /**
  * The set of rules available to one lint run.
  *
- * <p>The registry holds the eleven closed built-in groups exactly as the JAR carries them, plus
- * whatever the two open groups contribute: the rules of the pinned LanguageTool version and the
- * custom rules of the project repository. A rule ID is unique across all three origins, so one name
- * never means two checks.
+ * <p>The registry holds the eleven closed built-in groups exactly as the JAR carries them, plus what
+ * the project repository contributes as custom rules. The third origin is answered elsewhere: a
+ * LanguageTool rule is declared by the pinned engine rather than by adocent, and holding several
+ * thousand of them here would make every configuration file start an engine to be read. A rule ID is
+ * unique across all three origins, so one name never means two checks.
  *
  * @param catalog the built-in rules the JAR carries
- * @param open    the rule IDs the two open groups contribute, each with its origin
+ * @param open    the rule IDs the project repository contributes, each with its origin
  */
 public record EffectiveRegistry(RuleCatalog catalog, List<RegisteredRule> open) {
 
@@ -24,7 +25,7 @@ public record EffectiveRegistry(RuleCatalog catalog, List<RegisteredRule> open) 
      * Creates a registry over the built-in catalog and the rules the open groups contribute.
      *
      * @param catalog the built-in rules the JAR carries
-     * @param open    the rule IDs the two open groups contribute
+     * @param open    the rule IDs the project repository contributes
      */
     public EffectiveRegistry {
         open = List.copyOf(open);

@@ -1,0 +1,12 @@
+adocent
+AsciidoctorJ
+LanguageTool
+Morfologik
+SnakeYAML
+Tesseract
+[Ss]ubcommand
+[Ss]ubcommands
+[Uu]nescaped
+[Dd]emonym
+[Dd]emonyms
+[Mm]eridiem

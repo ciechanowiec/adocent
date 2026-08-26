@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.output;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleDescriptor;
 import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.languagetool.LanguageToolEntry;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.RegisteredRule;
 import eu.ciechanowiec.adocent.registry.RuleOrigin;
@@ -39,6 +40,19 @@ record RuleShape(RegisteredRule registered, RuleFacts facts, RuleProse prose) {
                 Optional.of(descriptor.rationale()),
                 Optional.empty(),
                 Optional.of(descriptor.failingExample())
+            )
+        );
+    }
+
+    static RuleShape of(LanguageToolEntry entry) {
+        return new RuleShape(
+            new RegisteredRule(entry.rule().id(), RuleOrigin.LANGUAGE_TOOL),
+            new RuleFacts(entry.languages(), Severity.ERROR, Optional.empty()),
+            new RuleProse(
+                Optional.of(entry.rule().summary()),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty()
             )
         );
     }

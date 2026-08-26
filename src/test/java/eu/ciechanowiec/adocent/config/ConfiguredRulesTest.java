@@ -41,6 +41,19 @@ class ConfiguredRulesTest {
         );
     }
 
+    /*
+     * The identifier is written the way the schema requires one to be written, so what refuses it is
+     * the pinned LanguageTool version being asked whether it declares such a rule.
+     */
+    @Test
+    @SneakyThrows
+    void refusesALanguageToolRuleThisReleaseDoesNotDeclare(@TempDir Path workspace) {
+        configured(workspace, "rules:\n  LanguageTool.NO_SUCH_RULE_IS_DECLARED: off\n");
+        assertThrows(
+            FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+    }
+
     @Test
     @SneakyThrows
     void acceptsAPolishRuleUnderThePolishEntry(@TempDir Path workspace) {
