@@ -1,0 +1,6 @@
+= Title
+
+== Alpha
+
+// adocent-disable-next-line Structure.LoneListItem
+* The only item

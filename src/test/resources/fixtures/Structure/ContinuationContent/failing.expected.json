@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.ContinuationContent",
+    "message": "Deeper list follows a continuation paragraph without the required `+` attachment, so its marker renders as literal text",
+    "line": 9,
+    "column": 1,
+    "severity": "error"
+  }
+]

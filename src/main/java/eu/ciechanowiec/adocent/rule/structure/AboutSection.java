@@ -1,0 +1,81 @@
+package eu.ciechanowiec.adocent.rule.structure;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+/**
+ * Rejects a document that does not close with the required section about the document.
+ *
+ * <p>The section tells a reader what the document is written in and how to build it, so it is the
+ * last section of the document and there is one of it. It is found by its heading rather than by its
+ * position, so a section carrying that heading anywhere but at the end is reported where it stands,
+ * while a document carrying the heading nowhere is reported at its end, where the section was due.
+ *
+ * @param configuration the effective configuration of the run, which carries the fragment
+ */
+record AboutSection(EffectiveConfiguration configuration) implements BuiltInCheck {
+
+    private static final String KEY = "about";
+
+    private static final int LEVEL = 2;
+
+    private static final int ONE = 1;
+
+    @Override
+    public RuleId id() {
+        return StructureReading.rule("AboutSection");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        List<String> fragment = new FragmentLines(this.configuration()).of(KEY);
+        StructureReading reading = new StructureReading(document);
+        FragmentBlock block = new FragmentBlock(document.source(), fragment);
+        return fragment.isEmpty() ? List.of() : raised(reading, block);
+    }
+
+    private static List<Finding> raised(StructureReading reading, FragmentBlock block) {
+        List<Heading> sections = reading.headings().stream()
+            .filter(heading -> heading.level() == LEVEL)
+            .toList();
+        List<Heading> written = sections.stream()
+            .filter(
+                heading -> heading.line().written().text().stripTrailing()
+                    .equals(block.lines().getFirst())
+            )
+            .toList();
+        RequiredFragment required = new RequiredFragment(block, KEY);
+        return written.isEmpty()
+            ? List.of(required.missing(block.last()))
+            : reported(written, closing(sections, written), required, block);
+    }
+
+    private static Optional<Heading> closing(List<Heading> sections, List<Heading> written) {
+        return Optional.of(sections).filter(all -> !all.isEmpty())
+            .map(List::getLast)
+            .filter(written::contains);
+    }
+
+    private static List<Finding> reported(
+        Collection<Heading> written, Optional<Heading> closing, RequiredFragment required,
+        FragmentBlock block
+    ) {
+        Stream<Finding> displaced = written.stream()
+            .filter(heading -> closing.filter(heading::equals).isEmpty())
+            .map(
+                heading -> written.size() > ONE
+                    ? required.repeated(heading.line().written())
+                    : required.misplaced(heading.line().written())
+            );
+        Stream<Finding> changes = closing.stream()
+            .flatMap(heading -> required.changes(heading.index(), block.last()).stream());
+        return Stream.concat(displaced, changes).toList();
+    }
+}

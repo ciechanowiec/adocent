@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Structure.HeadingLength",
+    "message": "Heading holds 11 words, exceeding the cap of 8",
+    "line": 9,
+    "column": 4,
+    "severity": "error"
+  }
+]

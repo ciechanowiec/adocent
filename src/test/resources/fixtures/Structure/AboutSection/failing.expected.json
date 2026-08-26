@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.AboutSection",
+    "message": "The document.about required document fragment is changed: `This document is written in https://asciidoc.org[AsciiDoc^] and follows the controlled link:README-guideline-writing.adoc[writing guideline].` is required here",
+    "line": 9,
+    "column": 1,
+    "severity": "error"
+  }
+]

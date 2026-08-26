@@ -59,6 +59,7 @@ class InitializationCommandTest {
     void letsLintProceedPastThePreflightOnceInitialized(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace);
         run.perform(INIT);
+        run.withoutFragmentRules();
         run.document(DOCUMENT);
         Outcome outcome = run.perform("lint", DOCUMENT);
         assertEquals(ExitCode.COMPLETED, outcome.code());

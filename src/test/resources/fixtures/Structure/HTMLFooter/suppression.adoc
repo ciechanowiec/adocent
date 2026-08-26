@@ -1,0 +1,7 @@
+= Title
+
+== Alpha
+
+Body prose.
+// adocent-disable-next-line Structure.HTMLFooter
+A closing paragraph of prose.

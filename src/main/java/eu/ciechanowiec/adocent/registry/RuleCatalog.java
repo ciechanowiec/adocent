@@ -53,8 +53,20 @@ public final class RuleCatalog {
             entry.get("languages").asString(),
             "warning".equals(entry.get("severity").asString()) ? Severity.WARNING : Severity.ERROR,
             entry.get("summary").asString(),
-            Optional.ofNullable(entry.get("setting")).map(RuleCatalog::setting)
+            Optional.ofNullable(entry.get("setting")).map(RuleCatalog::setting),
+            guidance(entry)
         );
+    }
+
+    private static RuleGuidance guidance(JsonNode entry) {
+        JsonNode rationale = entry.path("rationale");
+        JsonNode reference = entry.path("reference");
+        JsonNode example = entry.path("failingExample");
+        return new RuleGuidance(text(rationale), text(reference), text(example));
+    }
+
+    private static Optional<String> text(JsonNode value) {
+        return value.isString() ? Optional.of(value.asString()) : Optional.empty();
     }
 
     /*

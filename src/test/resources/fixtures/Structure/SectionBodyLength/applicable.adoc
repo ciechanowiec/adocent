@@ -1,0 +1,91 @@
+= Title
+
+== Quoted Example
+
+----
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+----
+
+== Written Example
+
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.
+The section body states one fact and then states another fact about the same subject.

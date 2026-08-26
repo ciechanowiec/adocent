@@ -107,7 +107,7 @@ class LintCommandTest {
     void runsNoRuleTheConfigurationTurnedOff(@TempDir Path workspace) {
         CommandRun run = prepared(workspace);
         run.rule(RULE, RuleSource.flagging(RULE, WORD).text());
-        run.configured("rules:\n  Project.PartyNaming: off\n");
+        run.configured("rules:\n  Project.PartyNaming: off\n" + CommandRun.FRAGMENT_RULES);
         Outcome outcome = linted(run);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertEquals(0, parsed(outcome).size());
@@ -179,6 +179,7 @@ class LintCommandTest {
 
     static CommandRun prepared(Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
+        run.withoutFragmentRules();
         run.document(DOCUMENT, PROSE);
         return run;
     }

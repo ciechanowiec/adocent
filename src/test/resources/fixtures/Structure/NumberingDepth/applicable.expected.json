@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Structure.NumberingDepth",
+    "message": "Ordered list nested 5 levels, beyond the dot ladder limit of `....`",
+    "line": 11,
+    "column": 1,
+    "severity": "error"
+  }
+]

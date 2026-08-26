@@ -1,0 +1,32 @@
+= Title
+
+== Alpha
+
+The steps are:
+
+. The first step
+. The second step
+
+====
+* A list opened directly under a block delimiter
+* needs no blank line above it
+====
+
+.A block title
+* The first titled item
+* The second titled item
+
+[square]
+* The first attributed item
+* The second attributed item
+
+// A comment stands above this list
+* The first commented item
+* The second commented item
+
+== Beta
+
+* The first item
++
+An attached block of prose.
+* The second item

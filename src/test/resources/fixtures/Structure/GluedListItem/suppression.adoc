@@ -1,0 +1,9 @@
+= Title
+
+== Alpha
+
+// adocent-disable Structure.GluedListItem
+The steps are:
+. The first step
+. The second step
+// adocent-enable Structure.GluedListItem

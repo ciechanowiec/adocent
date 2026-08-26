@@ -1,0 +1,27 @@
+= Title
+
+== Alpha
+
+. The parent item
++
+The continuation paragraph.
++
+.. The nested item
+
+== Beta
+
+. The parent item
++
+The continuation paragraph.
+
+. A sibling item at the same level
+
+== Gamma
+
+. The parent item
++
+====
+An example block attached to the item.
+====
++
+.. A nested item under the block

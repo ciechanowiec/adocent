@@ -58,6 +58,7 @@ class RuleCommandTest {
     @Test
     void createsARuleFileThatCompilesWithoutEdits(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
+        run.withoutFragmentRules();
         run.document(DOCUMENT, "= Title\n\nNothing is wrong here.\n");
         created(run, RULE);
         Outcome outcome = LintCommandTest.linted(run);

@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Structure.HeadingLength
+== How the connection pool acquires, releases, and reclaims a leaked connection

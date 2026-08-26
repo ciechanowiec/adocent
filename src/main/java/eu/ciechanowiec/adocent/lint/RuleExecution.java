@@ -21,10 +21,13 @@ import java.util.stream.Stream;
  * that is off and a rule that does not apply are skipped in exactly the same way and neither can
  * reach a document it was never meant to read.
  *
- * <p>The two origins are gated alike but reached differently. A custom rule is asked one rule at a
- * time, while LanguageTool reads the document once and says which of its rules objected, so the gate
- * is applied to what it raised rather than to what it was about to run. What an author sees is the
- * same either way: a rule that is off raises nothing.
+ * <p>The three origins are gated alike but reached differently. A built-in rule and a custom rule
+ * are each asked one rule at a time, while LanguageTool reads the document once and says which of
+ * its rules objected, so the gate is applied to what it raised rather than to what it was about to
+ * run. What an author sees is the same either way: a rule that is off raises nothing.
+ *
+ * <p>The gate of a built-in rule is asked beside the rule itself, because what a built-in rule
+ * declares is an entry of the catalog rather than a descriptor the class carries.
  *
  * @param document      the parsed document to check
  * @param configuration the configuration values that apply to it
@@ -44,17 +47,23 @@ public record RuleExecution(
      * @return the findings the rules raised, in the order the rules raised them
      */
     public List<RaisedFinding> raised() {
-        return Stream.concat(this.byCustomRules().stream(), this.byLanguageTool().stream()).toList();
+        return Stream.of(this.byBuiltInRules(), this.byCustomRules(), this.byLanguageTool())
+            .flatMap(List::stream)
+            .toList();
     }
 
-    private List<RaisedFinding> raised(CustomRule rule) {
+    private List<RaisedFinding> byBuiltInRules() {
+        return new BuiltInRun(this.document(), this.configuration()).raised();
+    }
+
+    private List<RaisedFinding> raisedBy(CustomRule rule) {
         return rule.findings(this.document()).stream().map(finding -> named(rule, finding)).toList();
     }
 
     private List<RaisedFinding> byCustomRules() {
         return this.custom().rules().stream()
             .filter(this::runs)
-            .flatMap(rule -> this.raised(rule).stream())
+            .flatMap(rule -> this.raisedBy(rule).stream())
             .toList();
     }
 

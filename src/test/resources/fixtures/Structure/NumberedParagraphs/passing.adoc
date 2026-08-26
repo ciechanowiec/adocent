@@ -1,0 +1,15 @@
+= Title
+
+== Alpha
+
+. The first paragraph of the section.
+
+. The second paragraph of the section.
+
+== Beta
+
+The steps are:
+
+. The first numbered paragraph.
+
+. The second numbered paragraph.

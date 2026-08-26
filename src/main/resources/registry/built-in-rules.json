@@ -6,6 +6,9 @@
     "languages": "any",
     "severity": "error",
     "summary": "Heading nested more than five levels deep",
+    "rationale": "Material that needs a sixth level of heading is material a reader can no longer place, so it belongs in a section of its own.",
+    "reference": "README-guideline-writing.adoc#section-nesting",
+    "failingExample": "======= Overflow Behavior",
     "setting": {
       "name": "max",
       "en": 5,
@@ -18,7 +21,10 @@
     "name": "LoneSubsection",
     "languages": "any",
     "severity": "error",
-    "summary": "Section holding exactly one subsection"
+    "summary": "Section holding exactly one subsection",
+    "rationale": "A section holding one subsection either holds prose that belongs in the parent section or is missing the sibling subsection that would justify the split.",
+    "reference": "README-guideline-writing.adoc#section-nesting",
+    "failingExample": "== Configuration\n\n=== Connection Pool"
   },
   {
     "id": "Structure.NumberedParagraphs",
@@ -26,7 +32,10 @@
     "name": "NumberedParagraphs",
     "languages": "any",
     "severity": "error",
-    "summary": "Plain paragraph in a section body that holds two or more paragraphs"
+    "summary": "Plain paragraph in a section body that holds two or more paragraphs",
+    "rationale": "Numbering every paragraph of a multi-paragraph section gives a reader a way to cite a paragraph and a reviewer a way to point at one.",
+    "reference": "README-guideline-writing.adoc#number-every-paragraph",
+    "failingExample": ". The first paragraph is numbered.\n\nThe second paragraph is not."
   },
   {
     "id": "Structure.NumberingDepth",
@@ -34,7 +43,10 @@
     "name": "NumberingDepth",
     "languages": "any",
     "severity": "error",
-    "summary": "List marker below the six-level ladder of four dots and two asterisks"
+    "summary": "List marker below the six-level ladder of four dots and two asterisks",
+    "rationale": "The ladder stops at four dots and two asterisks, and a deeper marker reaches the reader as literal punctuation instead of a list item.",
+    "reference": "README-guideline-writing.adoc#numbering-depth",
+    "failingExample": "..... The fifth ordered level"
   },
   {
     "id": "Structure.LoneListItem",
@@ -42,7 +54,10 @@
     "name": "LoneListItem",
     "languages": "any",
     "severity": "error",
-    "summary": "List level holding exactly one item"
+    "summary": "List level holding exactly one item",
+    "rationale": "A list of one item promises a set and delivers a single element, which reads as prose rather than as a list.",
+    "reference": "README-guideline-writing.adoc#lists-for-enumerable-content",
+    "failingExample": "The pool has one setting:\n\n* The maximum size"
   },
   {
     "id": "Structure.OrphanContinuation",
@@ -50,7 +65,10 @@
     "name": "OrphanContinuation",
     "languages": "any",
     "severity": "error",
-    "summary": "Continuation marker with no list item open above the marker"
+    "summary": "Continuation marker with no list item open above the marker",
+    "rationale": "A continuation marker with no item above it attaches nothing and reaches the reader as a literal plus sign in the body text.",
+    "reference": "README-guideline-writing.adoc#continuation-content",
+    "failingExample": "A paragraph of prose.\n\n+\nA block meant to be attached."
   },
   {
     "id": "Structure.GluedListItem",
@@ -58,7 +76,10 @@
     "name": "GluedListItem",
     "languages": "any",
     "severity": "error",
-    "summary": "List marker on the line directly below a prose line"
+    "summary": "List marker on the line directly below a prose line",
+    "rationale": "A list marker on the line directly below prose joins that prose instead of opening a list, so a continuation under it renders as literal text.",
+    "reference": "README-guideline-writing.adoc#continuation-content",
+    "failingExample": "The steps are:\n. The first step\n. The second step"
   },
   {
     "id": "Structure.ContinuationContent",
@@ -66,7 +87,10 @@
     "name": "ContinuationContent",
     "languages": "any",
     "severity": "error",
-    "summary": "Nested list item that the renderer swallows into the continuation paragraph above the nested item"
+    "summary": "Nested list item that the renderer swallows into the continuation paragraph above the nested item",
+    "rationale": "A deeper list written after a continuation paragraph needs an attachment of its own, and without one the renderer swallows its marker into the paragraph above.",
+    "reference": "README-guideline-writing.adoc#continuation-content",
+    "failingExample": ". The parent item\n+\nThe continuation paragraph.\n\n.. The nested item"
   },
   {
     "id": "Structure.SectionBodyLength",
@@ -75,6 +99,9 @@
     "languages": "any",
     "severity": "error",
     "summary": "Section body above its configured word cap",
+    "rationale": "A section body a reader cannot hold in mind is a section that needs subsections.",
+    "reference": "README.adoc#structure-group",
+    "failingExample": "A section body running past the configured word cap with no subsection under it",
     "setting": {
       "name": "maxWords",
       "en": 600,
@@ -88,6 +115,9 @@
     "languages": "any",
     "severity": "error",
     "summary": "Heading above its configured word cap",
+    "rationale": "A heading is a navigational label, and a label that outruns a line of the table of contents stops labelling.",
+    "reference": "README.adoc#structure-group",
+    "failingExample": "== How the connection pool acquires, releases, and reclaims a leaked connection",
     "setting": {
       "name": "maxWords",
       "en": 8,
@@ -100,7 +130,10 @@
     "name": "HeadingPunctuation",
     "languages": "any",
     "severity": "error",
-    "summary": "Heading ending in a period"
+    "summary": "Heading ending in a period",
+    "rationale": "A heading names the topic of its section instead of stating a sentence about it, so it carries no terminal period.",
+    "reference": "README-guideline-writing.adoc#declarative-headings",
+    "failingExample": "== Connection Pooling."
   },
   {
     "id": "Structure.DeclarativeHeading",
@@ -108,7 +141,10 @@
     "name": "DeclarativeHeading",
     "languages": "any",
     "severity": "error",
-    "summary": "Heading ending in a question mark"
+    "summary": "Heading ending in a question mark",
+    "rationale": "A question withholds the information the heading exists to give and reads as a teaser in the table of contents.",
+    "reference": "README-guideline-writing.adoc#declarative-headings",
+    "failingExample": "== How Does Eviction Work?"
   },
   {
     "id": "Structure.DuplicateHeading",
@@ -116,7 +152,10 @@
     "name": "DuplicateHeading",
     "languages": "any",
     "severity": "error",
-    "summary": "Heading with the same content and level as an earlier heading"
+    "summary": "Heading with the same content and level as an earlier heading",
+    "rationale": "Two headings of the same level and the same content give a reader two destinations that cannot be told apart.",
+    "reference": "README.adoc#structure-group",
+    "failingExample": "== Configuration\n\n== Configuration"
   },
   {
     "id": "Structure.DocumentHeader",
@@ -124,7 +163,10 @@
     "name": "DocumentHeader",
     "languages": "any",
     "severity": "error",
-    "summary": "Placement and content of the document.header required document fragment"
+    "summary": "Placement and content of the document.header required document fragment",
+    "rationale": "The declarations under the title fix how every document of the project renders, so a document that changes or drops them renders unlike its neighbours.",
+    "reference": "README.adoc#required-document-fragments",
+    "failingExample": "= The Document\n:toc: macro"
   },
   {
     "id": "Structure.HTMLPreamble",
@@ -132,7 +174,10 @@
     "name": "HTMLPreamble",
     "languages": "any",
     "severity": "error",
-    "summary": "Placement and content of the document.htmlPreamble required document fragment"
+    "summary": "Placement and content of the document.htmlPreamble required document fragment",
+    "rationale": "The preamble carries the stylesheet of the rendered document, so a document that moves it or drops it renders unstyled.",
+    "reference": "README.adoc#required-document-fragments",
+    "failingExample": "= The Document\n\n== Introduction"
   },
   {
     "id": "Structure.AboutSection",
@@ -140,7 +185,10 @@
     "name": "AboutSection",
     "languages": "any",
     "severity": "error",
-    "summary": "Placement and content of the document.about required document fragment"
+    "summary": "Placement and content of the document.about required document fragment",
+    "rationale": "The section states what the document is written in and how to build it, and a reader looks for it at the end of the document.",
+    "reference": "README.adoc#required-document-fragments",
+    "failingExample": "== About the Document\n\n== Introduction"
   },
   {
     "id": "Structure.HTMLFooter",
@@ -148,7 +196,10 @@
     "name": "HTMLFooter",
     "languages": "any",
     "severity": "error",
-    "summary": "Placement and content of the document.htmlFooter required document fragment"
+    "summary": "Placement and content of the document.htmlFooter required document fragment",
+    "rationale": "The footer carries the script that builds the table of contents, and the script runs over the document it stands at the end of.",
+    "reference": "README.adoc#required-document-fragments",
+    "failingExample": "== About the Document\n\nThe document ends here."
   },
   {
     "id": "Markup.ExplicitAnchors",

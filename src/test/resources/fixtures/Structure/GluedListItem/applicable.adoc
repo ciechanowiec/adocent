@@ -1,0 +1,15 @@
+= Title
+
+== Quoted Example
+
+----
+The steps are:
+. The first step
+. The second step
+----
+
+== Written Example
+
+The steps are:
+. The first step
+. The second step

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Structure.HTMLFooter",
+    "message": "The document.htmlFooter required document fragment is missing",
+    "line": 14,
+    "column": 1,
+    "severity": "error"
+  }
+]

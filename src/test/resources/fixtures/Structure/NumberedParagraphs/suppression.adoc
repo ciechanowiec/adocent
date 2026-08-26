@@ -1,0 +1,8 @@
+= Title
+
+== Alpha
+
+. The first paragraph of the section.
+
+// adocent-disable-next-line Structure.NumberedParagraphs
+The second paragraph is plain.

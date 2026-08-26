@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
@@ -52,12 +53,34 @@ public record AuthorWording(DocumentSource source) {
      * @return the masked sources, line for line and column for column the sources they mask
      */
     public DocumentSource masked() {
-        Set<Integer> silent = this.silenced();
+        Set<Integer> silent = this.excluded();
         return new DocumentSource(
             IntStream.rangeClosed(1, this.source().count())
                 .mapToObj(number -> line(this.source().at(number), silent.contains(number)))
                 .toList()
         );
+    }
+
+    /**
+     * Gives the one-based numbers of the lines that carry no author-written wording at all.
+     *
+     * <p>These are the lines masking blanks out whole rather than in part: a verbatim block and its
+     * delimiters, a comment, an attribute entry, a block attribute list, and a bibliography entry. A
+     * structure rule reads markup a wording rule leaves out, so it reads the lines themselves rather
+     * than the masked text, and asks here which of them the document does not write as wording.
+     *
+     * @return the numbers of the lines that hold no author-written wording
+     */
+    public Set<Integer> excluded() {
+        Set<Integer> silent = this.silenced();
+        return IntStream.rangeClosed(1, this.source().count())
+            .filter(number -> silent.contains(number) || whole(this.source().at(number).text()))
+            .boxed()
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static boolean whole(CharSequence text) {
+        return WHOLE_LINE.stream().anyMatch(pattern -> pattern.matcher(text).find());
     }
 
     /**
@@ -80,7 +103,7 @@ public record AuthorWording(DocumentSource source) {
     }
 
     private static String blankedOut(String text, boolean whole) {
-        if (whole || WHOLE_LINE.stream().anyMatch(pattern -> pattern.matcher(text).find())) {
+        if (whole) {
             return blank(text);
         }
         String hidden = text;

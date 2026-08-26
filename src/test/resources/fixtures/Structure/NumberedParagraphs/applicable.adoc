@@ -1,0 +1,15 @@
+= Title
+
+== Quoted Example
+
+----
+. The first paragraph of the section.
+
+The second paragraph is plain.
+----
+
+== Written Example
+
+. The first paragraph of the section.
+
+The second paragraph is plain.

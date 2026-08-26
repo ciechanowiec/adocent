@@ -1,0 +1,15 @@
+= Title
+
+== Alpha
+
+Body prose.
+
+== About the Document
+
+This document is written in AsciiDoc.
+
+[source,bash,subs="attributes+"]
+----
+adocent lint {docname}{docfilesuffix}
+adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
+----

@@ -55,7 +55,9 @@ class SuppressionCommandTest {
     void readsADirectiveWrittenWithLeadingWhitespace(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
         run.rule(RULE, RuleSource.flagging(RULE, "client").text());
-        run.configured("rules:%n  %s: off%n  %s: off%n".formatted(TYPOS, TYPOGRAPHY));
+        run.configured(
+            "rules:%n  %s: off%n  %s: off%n".formatted(TYPOS, TYPOGRAPHY) + CommandRun.FRAGMENT_RULES
+        );
         run.document(
             DOCUMENT,
             HEADING + "// adocent-disable %s%n%s%n    // adocent-enable %s%n"

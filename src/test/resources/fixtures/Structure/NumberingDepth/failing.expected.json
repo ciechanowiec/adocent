@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.NumberingDepth",
+    "message": "Ordered list nested 5 levels, beyond the dot ladder limit of `....`",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.NumberingDepth",
+    "message": "Unordered list nested 3 levels, beyond the star ladder limit of `**`",
+    "line": 7,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,19 @@
+= Title
+
+== Alpha
+
+. The first paragraph of the section.
+
+The second paragraph is plain.
+
+== Beta
+
+The steps are:
+
+Another plain paragraph follows the lead-in.
+
+== Gamma
+
+A plain paragraph opens the section.
+
+A lead-in closes it:

@@ -17,9 +17,15 @@ import java.util.Optional;
  * @param severity  the severity every finding of the rule carries
  * @param summary   what the rule flags
  * @param setting   the setting the rule declares, absent for a rule that declares none
+ * @param guidance  the reason the rule exists, where it is written down, and what it rejects
  */
 public record BuiltInRule(
-    RuleId id, String languages, Severity severity, String summary, Optional<RuleSetting> setting
+    RuleId id,
+    String languages,
+    Severity severity,
+    String summary,
+    Optional<RuleSetting> setting,
+    RuleGuidance guidance
 ) {
 
     private static final String ANY = "any";

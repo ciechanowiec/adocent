@@ -29,6 +29,7 @@ class CommandGrammarTest {
     @Test
     void acceptsTheLintCommandWithOneDocumentPath(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
+        run.withoutFragmentRules();
         run.document(DOCUMENT);
         assertPerformed(run.perform("lint", DOCUMENT));
     }

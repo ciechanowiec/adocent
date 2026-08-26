@@ -1,0 +1,42 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.NumberedParagraphs",
+    "message": "Plain paragraph in a section body of 2 paragraphs, where a body of two or more paragraphs numbers every paragraph of it",
+    "line": 7,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.NumberedParagraphs",
+    "message": "Plain paragraph in a section body of 2 paragraphs, where a body of two or more paragraphs numbers every paragraph of it",
+    "line": 11,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.NumberedParagraphs",
+    "message": "Plain paragraph in a section body of 2 paragraphs, where a body of two or more paragraphs numbers every paragraph of it",
+    "line": 13,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.NumberedParagraphs",
+    "message": "Plain paragraph in a section body of 2 paragraphs, where a body of two or more paragraphs numbers every paragraph of it",
+    "line": 17,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.NumberedParagraphs",
+    "message": "Plain paragraph in a section body of 2 paragraphs, where a body of two or more paragraphs numbers every paragraph of it",
+    "line": 19,
+    "column": 1,
+    "severity": "error"
+  }
+]

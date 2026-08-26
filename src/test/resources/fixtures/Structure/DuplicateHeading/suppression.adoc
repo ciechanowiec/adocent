@@ -1,0 +1,6 @@
+= Title
+
+== Configuration
+
+// adocent-disable-next-line Structure.DuplicateHeading
+== Configuration

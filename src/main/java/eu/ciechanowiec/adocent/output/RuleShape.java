@@ -26,7 +26,10 @@ record RuleShape(RegisteredRule registered, RuleFacts facts, RuleProse prose) {
             new RegisteredRule(rule.id(), RuleOrigin.BUILT_IN),
             new RuleFacts(declared(rule), rule.severity(), rule.setting()),
             new RuleProse(
-                Optional.of(rule.summary()), Optional.empty(), Optional.empty(), Optional.empty()
+                Optional.of(rule.summary()),
+                rule.guidance().rationale(),
+                rule.guidance().reference(),
+                rule.guidance().failingExample()
             )
         );
     }

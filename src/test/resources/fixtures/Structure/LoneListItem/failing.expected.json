@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.LoneListItem",
+    "message": "Single-item list: the `*` list has one item where a list needs two or more, so write the item as prose",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  }
+]
