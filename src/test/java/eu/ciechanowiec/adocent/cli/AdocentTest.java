@@ -16,8 +16,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class AdocentTest {
 
-    private static final String UNIMPLEMENTED = "is not implemented in this build";
-
     private static final String DOCUMENT = "README.adoc";
 
     private static final String HELP = "--help";
@@ -30,7 +28,7 @@ class AdocentTest {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform(helpFor(command));
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertFalse(outcome.silentOnStandardOutput());
-        assertFalse(outcome.output().contains(UNIMPLEMENTED));
+        assertTrue(outcome.output().contains("Usage: adocent %s".formatted(command)));
     }
 
     @Test

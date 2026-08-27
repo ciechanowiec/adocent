@@ -1,0 +1,170 @@
+package eu.ciechanowiec.adocent.host;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class InstallerTest {
+
+    private static final String BANNER = "openjdk 25.0.1 2025-09-16";
+
+    private static final String RELEASE_JAR = "the JAR of the latest release";
+
+    private static final String BUILT_JAR = "the JAR this checkout builds";
+
+    private static final String EXPORT = "export PATH=\"$HOME/.local/bin:$PATH\"";
+
+    private static final String SAID = "what this account already said\n";
+
+    private static final List<String> PROFILES = List.of(".profile", ".bashrc", ".zshrc");
+
+    @Test
+    @SneakyThrows
+    void installsTheJarOfTheLatestReleaseFromOutsideTheSourceRepository(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertTrue(Files.isExecutable(sandbox.launcher()));
+    }
+
+    @Test
+    void asksForTheReleaseJarOfThePublishedRepositoryOverHttpsAlone(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram curl = RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        sandbox.install(sandbox.elsewhere());
+        assertEquals(
+            List.of(
+                "--proto", "=https", "--tlsv1.2", "-fsSL", "--output", sandbox.binDirectory().toString(),
+                "https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar"
+            ),
+            withoutTheStagedName(curl.recorded(), sandbox.binDirectory())
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void installsTheJarTheSourceRepositoryAlreadyBuilt(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram maven = RecordingProgram.maven(sandbox.tools(), "a JAR no build was asked for");
+        InstallerOutcome outcome = sandbox.install(sandbox.sourceRepositoryHolding(BUILT_JAR));
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertEquals(List.of(), maven.recorded());
+        assertEquals(BUILT_JAR, Files.readString(sandbox.jar()));
+    }
+
+    @Test
+    @SneakyThrows
+    void buildsTheJarWhenTheSourceRepositoryHasNotBuiltOneYet(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram maven = RecordingProgram.maven(sandbox.tools(), BUILT_JAR);
+        InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertEquals(BUILT_JAR, Files.readString(sandbox.jar()));
+        assertEquals(List.of("--batch-mode", "--no-transfer-progress", "clean", "package"), maven.recorded());
+    }
+
+    @Test
+    void writesALauncherThatForwardsEveryArgumentToTheJar(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        RecordingProgram java = RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        sandbox.install(sandbox.elsewhere());
+        sandbox.launch(List.of("lint", "README.adoc"), "");
+        assertEquals(
+            List.of(
+                "--version",
+                "-jar", sandbox.jar().toString(), "version",
+                "-jar", sandbox.jar().toString(), "lint", "README.adoc"
+            ),
+            java.recorded()
+        );
+    }
+
+    @Test
+    void writesALauncherThatForwardsEveryStreamAndTheExitCodeOfTheJar(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        sandbox.install(sandbox.elsewhere());
+        RecordingProgram.java(sandbox.tools(), BANNER, 3);
+        InstallerOutcome outcome = sandbox.launch(List.of("lint"), "what the reader typed");
+        assertEquals(3, outcome.code());
+        assertEquals("what the reader typed", outcome.output());
+        assertEquals(RecordingProgram.COMPLAINT + "\n", outcome.diagnostics());
+    }
+
+    @Test
+    void reportsHowToPutTheTargetDirectoryOnPathWhenItIsMissingFromIt(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.output().contains(sandbox.binDirectory() + " is not on PATH"), outcome.output());
+        assertTrue(outcome.output().contains(EXPORT), outcome.output());
+    }
+
+    @Test
+    void saysNothingAboutPathWhenTheTargetDirectoryIsAlreadyOnIt(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        InstallerOutcome outcome = sandbox.installWithTargetOnPath(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertFalse(outcome.output().contains(EXPORT), outcome.output());
+    }
+
+    @Test
+    void editsNoShellProfileTheAccountAlreadyHas(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        PROFILES.stream().map(sandbox.home()::resolve).forEach(InstallerTest::alreadySaidIn);
+        sandbox.install(sandbox.elsewhere());
+        assertEquals(
+            List.of(SAID, SAID, SAID),
+            PROFILES.stream().map(sandbox.home()::resolve).map(InstallerTest::contentOf).toList()
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void writesNothingInTheAccountOutsideTheTargetDirectory(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        sandbox.install(sandbox.elsewhere());
+        try (Stream<Path> written = Files.list(sandbox.home())) {
+            assertEquals(List.of(".local"), written.map(Path::getFileName).map(Path::toString).toList());
+        }
+    }
+
+    @SneakyThrows
+    private static void alreadySaidIn(Path profile) {
+        Files.writeString(profile, SAID);
+    }
+
+    @SneakyThrows
+    private static String contentOf(Path file) {
+        return Files.readString(file);
+    }
+
+    private static List<String> withoutTheStagedName(List<String> recorded, Path binDirectory) {
+        return recorded.stream()
+            .map(argument -> argument.startsWith(binDirectory.toString()) ? binDirectory.toString() : argument)
+            .toList();
+    }
+}

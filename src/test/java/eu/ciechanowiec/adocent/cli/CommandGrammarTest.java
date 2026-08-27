@@ -11,13 +11,11 @@ import picocli.CommandLine;
 import picocli.CommandLine.ParseResult;
 
 /*
- * An invocation inside the closed grammar is observed by it reaching what lies behind the parser: a
- * command that is implemented performs its work, and one that is not is refused by name and with its
- * arguments resolved. An invocation outside the grammar reaches neither, which tells the two apart.
+ * An invocation inside the closed grammar is observed by it reaching what lies behind the parser and
+ * performing the work of its command. An invocation outside the grammar reaches neither the work nor
+ * the resolution of its arguments, which tells the two apart.
  */
 class CommandGrammarTest {
-
-    private static final String UNIMPLEMENTED = "is not implemented in this build";
 
     private static final String DOCUMENT = "README.adoc";
 
@@ -75,9 +73,7 @@ class CommandGrammarTest {
 
     @Test
     void acceptsTheVersionCommand(@TempDir Path workspace) {
-        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("version");
-        assertEquals(ExitCode.FAILED, outcome.code());
-        assertEquals("version %s".formatted(UNIMPLEMENTED), outcome.diagnostics().strip());
+        assertPerformed(CommandRun.inRepositoryAt(workspace).perform("version"));
     }
 
     @Test
@@ -160,6 +156,6 @@ class CommandGrammarTest {
     private static void assertRejected(Outcome outcome) {
         assertEquals(ExitCode.FAILED, outcome.code());
         assertTrue(outcome.silentOnStandardOutput());
-        assertFalse(outcome.diagnostics().contains(UNIMPLEMENTED));
+        assertFalse(outcome.diagnostics().isBlank());
     }
 }

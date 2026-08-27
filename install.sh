@@ -1,0 +1,173 @@
+#!/bin/sh
+# The adocent installer, for Linux, macOS, and Windows Subsystem for Linux.
+#
+# Install adocent for the current account with:
+#
+#   curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/ciechanowiec/adocent/main/install.sh | sh
+#
+# Run from a checkout of the adocent source repository, this installs what that checkout builds. Run
+# from anywhere else, it installs the adocent JAR of the latest GitHub Release. Either way it needs
+# Java 25 on PATH, which is also what every later run of the installed JAR needs.
+#
+# The JAR and the launcher are put in place by rename inside the target directory, so no run ever
+# reads a half-written file, and any failure puts the prior JAR and launcher back exactly as they
+# were. The last step runs what was just installed, which is deliberately late enough that a launcher
+# that cannot run is a failure this script undoes rather than something the reader discovers later.
+#
+# Nothing outside $HOME/.local/bin is written: no elevated permission is asked for and no shell
+# profile is edited, so a directory missing from PATH is reported for the reader to act on rather than
+# repaired behind their back.
+#
+# Every statement lives in a function until the call on the last line, so a copy that arrives over a
+# pipe and stops early defines something and then does nothing.
+
+set -eu
+
+REQUIRED_JAVA='25'
+RELEASE_JAR_URL='https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar'
+
+report() {
+    printf '%s\n' "$1"
+}
+
+fail() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+# The feature version of the java on PATH. Vendors disagree on the word a version banner opens with,
+# so the first run of digits is read rather than a fixed field.
+java_feature() {
+    java --version 2>/dev/null | head -n 1 | sed -n 's/^[^0-9]*\([0-9][0-9]*\).*/\1/p'
+}
+
+# Refuses an unusable Java before anything is read or written. Every later step depends on it: a
+# source build compiles for Java 25, and the installed launcher does nothing but start a JVM.
+require_java() {
+    command -v java >/dev/null 2>&1 || fail "adocent needs Java $REQUIRED_JAVA, and no java is on PATH"
+    offered="$(java_feature)"
+    [ -n "$offered" ] || fail "adocent needs Java $REQUIRED_JAVA, and the java on PATH reports no version"
+    [ "$offered" = "$REQUIRED_JAVA" ] ||
+        fail "adocent needs Java $REQUIRED_JAVA, and the java on PATH is Java $offered"
+    report "Java $offered is on PATH"
+}
+
+require_tool() {
+    command -v "$1" >/dev/null 2>&1 || fail "adocent needs $1 to $2, and it is not on PATH"
+}
+
+# Whether this runs from a checkout of the adocent source repository. The script is read from a pipe
+# as often as from a file, so the answer comes from the directory the reader stands in rather than
+# from a path this script could claim for itself.
+in_source_repository() {
+    [ -f pom.xml ] && [ -f install.sh ] && grep -q '<artifactId>adocent</artifactId>' pom.xml
+}
+
+jar_from_source_repository() {
+    if [ ! -f target/adocent.jar ]; then
+        require_tool mvn 'build the adocent JAR from this source repository'
+        report 'Building target/adocent.jar'
+        mvn --batch-mode --no-transfer-progress clean package
+    fi
+    report 'Installing the JAR this source repository builds'
+    cp target/adocent.jar "$1"
+}
+
+jar_from_latest_release() {
+    require_tool curl 'download the adocent JAR'
+    report 'Downloading the adocent JAR of the latest GitHub Release'
+    curl --proto '=https' --tlsv1.2 -fsSL --output "$1" "$RELEASE_JAR_URL"
+}
+
+# The launcher forwards every argument and every stream to the JAR, and holds nothing else. It names
+# the JAR the way the reader's shell will expand it, so moving a home directory moves both together.
+launcher_at() {
+    cat > "$1" <<'LAUNCHER'
+#!/bin/sh
+# The adocent launcher, written by the adocent installer.
+exec java -jar "$HOME/.local/bin/adocent.jar" "$@"
+LAUNCHER
+    chmod 755 "$1"
+}
+
+# Builds both files beside where they will live, so that putting them in place is a rename on one
+# filesystem and never a copy that another process could catch halfway through.
+stage() {
+    if in_source_repository; then
+        jar_from_source_repository "$STAGED_JAR"
+    else
+        jar_from_latest_release "$STAGED_JAR"
+    fi
+    launcher_at "$STAGED_LAUNCHER"
+}
+
+# Moves the prior pair aside and the staged pair in. From the first line onward a failure has
+# something to undo, which is what REPLACED records.
+replace() {
+    REPLACED='yes'
+    [ ! -e "$JAR" ] || mv "$JAR" "$BACKUP_JAR"
+    [ ! -e "$LAUNCHER" ] || mv "$LAUNCHER" "$BACKUP_LAUNCHER"
+    mv "$STAGED_JAR" "$JAR"
+    mv "$STAGED_LAUNCHER" "$LAUNCHER"
+}
+
+# Puts the account back where it was. An account that had no adocent before is left with none, which
+# is that account's prior state just as much as a restored pair is another account's.
+restore() {
+    rm -f "$JAR" "$LAUNCHER"
+    [ ! -e "$BACKUP_JAR" ] || mv "$BACKUP_JAR" "$JAR"
+    [ ! -e "$BACKUP_LAUNCHER" ] || mv "$BACKUP_LAUNCHER" "$LAUNCHER"
+}
+
+# Runs on every exit, successful or not. Only a run that got as far as replacing anything has anything
+# to undo, so a Java-version, download, build, or staging failure leaves the prior pair untouched
+# rather than restored, and reaches the same end by not having started.
+cleanup() {
+    if [ "$REPLACED" = 'yes' ] && [ "$INSTALLED" = 'no' ]; then
+        restore
+        printf '%s\n' 'The prior adocent JAR and launcher were put back.' >&2
+    fi
+    rm -f "$STAGED_JAR" "$STAGED_LAUNCHER" "$BACKUP_JAR" "$BACKUP_LAUNCHER"
+}
+
+# Asks the launcher that was just installed for the version it reports. A launcher that cannot start
+# the JAR fails here, while the prior pair is still one rename away.
+verify() {
+    report 'Verifying the installation'
+    "$LAUNCHER" version >/dev/null || fail 'The installed adocent launcher did not run'
+}
+
+path_guidance() {
+    case ":${PATH:-}:" in
+        *":$BIN_DIR:"*)
+            ;;
+        *)
+            report "$BIN_DIR is not on PATH. Put it there with:"
+            report 'export PATH="$HOME/.local/bin:$PATH"'
+            ;;
+    esac
+}
+
+main() {
+    [ -n "${HOME:-}" ] || fail 'adocent installs for one account, and HOME names none'
+    BIN_DIR="$HOME/.local/bin"
+    JAR="$BIN_DIR/adocent.jar"
+    LAUNCHER="$BIN_DIR/adocent"
+    STAGED_JAR="$BIN_DIR/.adocent.jar.staged.$$"
+    STAGED_LAUNCHER="$BIN_DIR/.adocent.staged.$$"
+    BACKUP_JAR="$BIN_DIR/.adocent.jar.prior.$$"
+    BACKUP_LAUNCHER="$BIN_DIR/.adocent.prior.$$"
+    REPLACED='no'
+    INSTALLED='no'
+    trap cleanup EXIT
+    require_java
+    mkdir -p "$BIN_DIR"
+    stage
+    replace
+    verify
+    INSTALLED='yes'
+    report "adocent is installed at $LAUNCHER"
+    path_guidance
+}
+
+main "$@"

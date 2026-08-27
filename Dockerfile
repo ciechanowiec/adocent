@@ -12,11 +12,19 @@
 # build already can. Resolving them on the host also leaves this build with no network of its own
 # beyond the base image it starts from.
 #
-# To use the image that build produced, pin the JAR to it by its digest and nothing else:
+# The build above leaves a local image that is used by its tag. A JAR pins the image by the digest of
+# the image index that a push reports, which is the only digest a registry resolves
+# ghcr.io/ciechanowiec/adocent@sha256:<digest> against:
 #
-#   IMAGE=ghcr.io/ciechanowiec/adocent@$(docker image inspect --format '{{.Id}}' \
-#       ghcr.io/ciechanowiec/adocent:local)
+#   docker buildx build --platform linux/amd64,linux/arm64 --push \
+#       --metadata-file target/image-push.json --tag ghcr.io/ciechanowiec/adocent:<version> .
+#   IMAGE=ghcr.io/ciechanowiec/adocent@$(jq -r '."containerimage.digest"' target/image-push.json)
 #   mvn clean package -Dadocent.runtime.image="${IMAGE}"
+#
+# Asking docker image inspect --format '{{.Id}}' instead answers with the digest of an image
+# configuration, which under a multi-platform push is neither of the two configurations nor the index
+# that names them, so it resolves for nobody. A build that does not push produces no index at all,
+# which is why .github/workflows/release.yml pins the JAR and this file cannot.
 #
 # The Maven build never builds this image. Nothing adocent contributes to its own verification may
 # require a running Docker daemon.

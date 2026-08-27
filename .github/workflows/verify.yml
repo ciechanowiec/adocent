@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
 
       - name: 'Set up JDK from .java-version'
-        uses: actions/setup-java@d7793b545071e8d581d3bf084a51c3213318a07 # v4
+        uses: actions/setup-java@d7793b545071e98d581d3bf084a51c3213318a07 # v4
         with:
           distribution: 'temurin'
           java-version-file: '.java-version'
@@ -31,4 +31,4 @@ jobs:
 
       - name: 'Run Extended verification'
         # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
-        run: mvn --batch-mode --no-transfer-progress clean package -Pextended
+        run: mvn --batch-mode --no-transfer-progress clean verify -Pextended

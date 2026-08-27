@@ -1,0 +1,170 @@
+# The publication the project owner fires by hand, and the only thing that publishes adocent.
+#
+# One run pushes the runtime image for both platforms, and then builds the JAR that names exactly what
+# was pushed. The order matters and cannot be reversed: a JAR names its image by the digest of the
+# image index, and no index exists until a push reports one.
+name: 'Publish release'
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'Version already declared in pom.xml'
+        required: true
+        type: string
+      publish:
+        description: 'Publish permanently after Extended verification'
+        required: true
+        default: false
+        type: boolean
+
+# The runtime image goes to the GitHub Packages registry and the JAR to a GitHub Release. Nothing
+# else is written anywhere, and the Verify workflow keeps reading alone.
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: 'adocent-release'
+  cancel-in-progress: false
+
+env:
+  IMAGE: 'ghcr.io/ciechanowiec/adocent'
+
+jobs:
+  release:
+    name: 'Publish the runtime image and the JAR that names it'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: 'Checkout complete history'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          # Airness checks commit policy, typography, linearity, and secrets over the complete history.
+          fetch-depth: 0
+
+      - name: 'Validate release request'
+        env:
+          CONFIRM_PUBLISH: ${{ inputs.publish }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          set -eu
+          if [ "$GITHUB_REF" != 'refs/heads/main' ]; then
+            echo 'Run releases from the main branch.' >&2
+            exit 1
+          fi
+          if [ "$CONFIRM_PUBLISH" != 'true' ]; then
+            echo 'Permanent publication was not confirmed.' >&2
+            exit 1
+          fi
+          if ! [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]; then
+            echo 'The release version must be a semantic version.' >&2
+            exit 1
+          fi
+          if [[ "$RELEASE_VERSION" == *-SNAPSHOT ]]; then
+            echo 'A published release cannot use a SNAPSHOT version.' >&2
+            exit 1
+          fi
+
+      - name: 'Set up JDK from .java-version'
+        uses: actions/setup-java@d7793b545071e98d581d3bf084a51c3213318a07 # v4
+        with:
+          distribution: 'temurin'
+          java-version-file: '.java-version'
+          cache: 'maven'
+
+      - name: 'Validate the version pom.xml declares'
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          set -eu
+          declared_version="$(mvn --quiet help:evaluate -Dexpression=project.version -DforceStdout)"
+          if [ "$declared_version" != "$RELEASE_VERSION" ]; then
+            echo "pom.xml declares $declared_version, not $RELEASE_VERSION." >&2
+            exit 1
+          fi
+
+      - name: 'Run Extended verification'
+        # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
+        run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
+
+      - name: 'Build the JAR the runtime image carries'
+        run: mvn --batch-mode --no-transfer-progress clean package
+
+      - name: 'Resolve the Java libraries the runtime image carries'
+        # One resolution serves both platforms, because a Java dependency closure names no
+        # architecture, and it happens on the host because the image build has no network of its own.
+        run: mvn --batch-mode --no-transfer-progress -Pimage dependency:copy-dependencies
+
+      - name: 'Set up QEMU'
+        uses: docker/setup-qemu-action@96fe6ef7f33517b61c61be40b68a1882f3264fb8 # v4.2.0
+
+      - name: 'Set up Buildx'
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+
+      - name: 'Sign in to the GitHub Packages registry'
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: 'Publish the runtime image for both platforms'
+        id: image
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          set -eu
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            --tag "$IMAGE:$RELEASE_VERSION" \
+            --metadata-file target/image-push.json \
+            --push .
+          digest="$(jq --raw-output '."containerimage.digest"' target/image-push.json)"
+          case "$digest" in
+            sha256:*) ;;
+            *)
+              echo 'The push reported no digest for the image index.' >&2
+              exit 1
+              ;;
+          esac
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: 'Build the JAR that names the published image by its digest'
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          set -eu
+          mvn --batch-mode --no-transfer-progress clean package \
+            "-Dadocent.runtime.image=$IMAGE@$IMAGE_DIGEST"
+
+      - name: 'Create and push the release tag'
+        id: release_tag
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          set -eu
+          if git show-ref --verify --quiet "refs/tags/$RELEASE_VERSION"; then
+            tag_commit="$(git rev-list --max-count=1 "$RELEASE_VERSION")"
+            if [ "$tag_commit" != "$GITHUB_SHA" ]; then
+              echo "Tag $RELEASE_VERSION already identifies another commit." >&2
+              exit 1
+            fi
+            echo "Tag $RELEASE_VERSION already identifies this commit."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag --annotate "$RELEASE_VERSION" --message "Release $RELEASE_VERSION"
+          git push origin "refs/tags/$RELEASE_VERSION"
+
+      - name: 'Create the GitHub Release the installer downloads from'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          set -eu
+          if gh release view "$RELEASE_VERSION" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_VERSION" target/adocent.jar --clobber
+            exit 0
+          fi
+          gh release create "$RELEASE_VERSION" --verify-tag \
+            --title "adocent // $RELEASE_VERSION" --notes '' target/adocent.jar

@@ -1,0 +1,177 @@
+package eu.ciechanowiec.adocent.host;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
+import lombok.SneakyThrows;
+
+/*
+ * An account of its own for one installer run, and the real shell that run happens in.
+ *
+ * The installer is source code of this repository that checks and writes, so it is exercised as the
+ * reader exercises it: the shell of this machine reads install.sh itself, over a home directory that
+ * exists for one test and a PATH that holds nothing this test did not put there. Standing in for the
+ * host toolchain is a directory of links to the real utilities the installer calls, beside whichever
+ * recorded programs a test adds, so that what the installer finds is a genuine PATH lookup rather than
+ * an arrangement it was told about.
+ */
+record InstallerSandbox(Path root) {
+
+    private static final String SHELL = "/bin/sh";
+
+    private static final Path INSTALLER = Path.of("install.sh").toAbsolutePath();
+
+    private static final List<String> UTILITIES = List.of(
+        "cat", "chmod", "cp", "grep", "head", "mkdir", "mv", "rm", "sed"
+    );
+
+    /**
+     * Lays out an account with an empty toolchain and nothing installed in it.
+     *
+     * @param root the directory this run may write in, and nothing outside it
+     * @return the account the installer will be pointed at
+     */
+    @SneakyThrows
+    static InstallerSandbox in(Path root) {
+        InstallerSandbox sandbox = new InstallerSandbox(root);
+        Files.createDirectories(sandbox.home());
+        Files.createDirectories(sandbox.tools());
+        Files.createDirectories(sandbox.elsewhere());
+        UTILITIES.forEach(sandbox::link);
+        return sandbox;
+    }
+
+    Path home() {
+        return this.root().resolve("home");
+    }
+
+    /**
+     * The one directory on the PATH of a run, holding the host toolchain that run is given.
+     *
+     * @return the directory recorded programs are written into
+     */
+    Path tools() {
+        return this.root().resolve("tools");
+    }
+
+    /**
+     * A directory that is no checkout of the adocent source repository.
+     *
+     * @return the directory a run installing from a GitHub Release stands in
+     */
+    Path elsewhere() {
+        return this.root().resolve("elsewhere");
+    }
+
+    Path binDirectory() {
+        return this.home().resolve(".local").resolve("bin");
+    }
+
+    Path jar() {
+        return this.binDirectory().resolve("adocent.jar");
+    }
+
+    Path launcher() {
+        return this.binDirectory().resolve("adocent");
+    }
+
+    /**
+     * Lays out a checkout of the adocent source repository that has built nothing yet.
+     *
+     * @return the directory a run installing from source stands in
+     */
+    @SneakyThrows
+    Path sourceRepository() {
+        Path repository = Files.createDirectories(this.root().resolve("source"));
+        Files.writeString(repository.resolve("pom.xml"), "<project><artifactId>adocent</artifactId></project>\n");
+        Files.writeString(repository.resolve("install.sh"), "#!/bin/sh\n");
+        return repository;
+    }
+
+    /**
+     * Gives a checkout of the adocent source repository that has already built the given JAR.
+     *
+     * @param jar what the JAR this checkout has already built holds
+     * @return the directory the reader stands in
+     */
+    @SneakyThrows
+    Path sourceRepositoryHolding(String jar) {
+        Path repository = this.sourceRepository();
+        Path built = Files.createDirectories(repository.resolve("target")).resolve("adocent.jar");
+        Files.writeString(built, jar);
+        return repository;
+    }
+
+    /**
+     * Runs the installer from the given directory, with the target directory missing from PATH.
+     *
+     * @param workingDirectory the directory the reader stands in
+     * @return what that run left on its streams and in its exit code
+     */
+    InstallerOutcome install(Path workingDirectory) {
+        return this.installed(workingDirectory, this.tools().toString());
+    }
+
+    /**
+     * Runs the installer from the given directory, with the target directory already on PATH.
+     *
+     * @param workingDirectory the directory the reader stands in
+     * @return what that run left on its streams and in its exit code
+     */
+    InstallerOutcome installWithTargetOnPath(Path workingDirectory) {
+        return this.installed(workingDirectory, this.tools() + File.pathSeparator + this.binDirectory());
+    }
+
+    /**
+     * Runs the installed launcher, the way the reader runs it once it is on PATH.
+     *
+     * @param arguments what is asked of adocent
+     * @param input     what the run is given on standard input
+     * @return what that run left on its streams and in its exit code
+     */
+    @SneakyThrows
+    InstallerOutcome launch(List<String> arguments, String input) {
+        Path given = Files.writeString(Files.createTempFile(this.root(), "input", ".txt"), input);
+        ProcessBuilder builder = new ProcessBuilder(
+            Stream.concat(Stream.of(this.launcher().toString()), arguments.stream()).toList()
+        );
+        builder.directory(this.root().toFile());
+        return this.ran(builder, this.tools().toString(), given);
+    }
+
+    @SneakyThrows
+    private InstallerOutcome installed(Path workingDirectory, String path) {
+        ProcessBuilder builder = new ProcessBuilder(SHELL, INSTALLER.toString());
+        builder.directory(workingDirectory.toFile());
+        return this.ran(builder, path, Files.createTempFile(this.root(), "input", ".txt"));
+    }
+
+    @SneakyThrows
+    private InstallerOutcome ran(ProcessBuilder builder, String path, Path input) {
+        Path output = Files.createTempFile(this.root(), "output", ".txt");
+        Path diagnostics = Files.createTempFile(this.root(), "diagnostics", ".txt");
+        builder.redirectInput(input.toFile());
+        builder.redirectOutput(output.toFile());
+        builder.redirectError(diagnostics.toFile());
+        Map<String, String> environment = builder.environment();
+        environment.clear();
+        environment.put("HOME", this.home().toString());
+        environment.put("PATH", path);
+        int code = builder.start().waitFor();
+        return new InstallerOutcome(code, Files.readString(output), Files.readString(diagnostics));
+    }
+
+    @SneakyThrows
+    private void link(String utility) {
+        Path found = Stream.of(Optional.ofNullable(System.getenv("PATH")).orElse("").split(File.pathSeparator))
+            .map(entry -> Path.of(entry).resolve(utility))
+            .filter(Files::isExecutable)
+            .findFirst()
+            .orElseThrow(() -> new FailedRunException("This machine has no %s for the installer".formatted(utility)));
+        Files.createSymbolicLink(this.tools().resolve(utility), found);
+    }
+}

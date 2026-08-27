@@ -11,8 +11,6 @@ import picocli.CommandLine.ParseResult;
  */
 public final class ProjectEnvironment {
 
-    private static final String UNIMPLEMENTED = " is not implemented in this build";
-
     private final ConsoleStreams streams;
 
     private final Path workingDirectory;
@@ -44,18 +42,6 @@ public final class ProjectEnvironment {
      */
     public void write(String line) {
         this.streams.write(line);
-    }
-
-    /**
-     * Ends a run whose command has no implementation in this build.
-     *
-     * <p>The diagnostic names the request and its resolved arguments, so what reaches standard error
-     * shows that the argument vector was understood and only the acting on it is missing.
-     *
-     * @param request the request that cannot be performed yet
-     */
-    public void unimplemented(CommandRequest request) {
-        this.streams.report(request.description() + UNIMPLEMENTED);
     }
 
     ExitCode performed(ParseResult parsed) {

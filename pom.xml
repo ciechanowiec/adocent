@@ -293,15 +293,17 @@
         <finalName>${project.artifactId}</finalName>
         <resources>
             <!--
-                Only the runtime image reference is filtered. Every other resource is copied byte for
-                byte, because an initialization resource is compared byte for byte against the file it
-                was written to and a filtered copy of one would never match.
+                Only what the build itself states is filtered: the runtime image reference and the
+                version this JAR was built as. Every other resource is copied byte for byte, because an
+                initialization resource is compared byte for byte against the file it was written to and
+                a filtered copy of one would never match.
             -->
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>false</filtering>
                 <excludes>
                     <exclude>container/runtime-image.txt</exclude>
+                    <exclude>host/jar-version.txt</exclude>
                 </excludes>
             </resource>
             <resource>
@@ -309,6 +311,7 @@
                 <filtering>true</filtering>
                 <includes>
                     <include>container/runtime-image.txt</include>
+                    <include>host/jar-version.txt</include>
                 </includes>
             </resource>
         </resources>
