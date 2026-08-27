@@ -77,8 +77,15 @@ WORKDIR /workspace
 # The temporary and home directories are set here rather than through JAVA_TOOL_OPTIONS, because that
 # variable makes every JVM start announce itself on standard error and a run reports only its own
 # diagnostics there.
+#
+# The two access flags below keep that same promise for the libraries the image carries. The AsciiDoc
+# parser is reached through JRuby, which reads memory through sun.misc.Unsafe and loads a native stub
+# through JFFI. A Java 25 runtime announces both on standard error unless the access is granted, and
+# an announcement about a library is not a diagnostic of the run.
 ENTRYPOINT ["java", \
     "-Djava.io.tmpdir=/tmp", \
     "-Duser.home=/tmp", \
+    "--enable-native-access=ALL-UNNAMED", \
+    "--sun-misc-unsafe-memory-access=allow", \
     "-cp", "/opt/adocent/adocent.jar:/opt/adocent/lib/*", \
     "eu.ciechanowiec.adocent.cli.Adocent"]
