@@ -325,6 +325,16 @@
                                     implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>eu.ciechanowiec.adocent.cli.Adocent</mainClass>
                                 </transformer>
+                                <!--
+                                    Three of the travelling libraries state a notice of their own, and a
+                                    shade that keeps one of the three keeps whichever it happened to read
+                                    last. Appending them keeps all three, among them the attributions one
+                                    of those libraries makes for the code it carries in turn.
+                                -->
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                                    <resource>META-INF/NOTICE</resource>
+                                </transformer>
                             </transformers>
                             <filters>
                                 <filter>
@@ -333,7 +343,16 @@
                                         <exclude>META-INF/*.SF</exclude>
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>
+                                        <!--
+                                            A module descriptor describes the library it was compiled
+                                            for rather than the archive it ends up in, so one kept at
+                                            random describes a module the shaded JAR does not hold.
+                                            The descriptor is dropped in both of the places a library
+                                            states it, because five of the travelling libraries state
+                                            the versioned one and only the first of those would last.
+                                        -->
                                         <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/*/module-info.class</exclude>
                                     </excludes>
                                 </filter>
                             </filters>
