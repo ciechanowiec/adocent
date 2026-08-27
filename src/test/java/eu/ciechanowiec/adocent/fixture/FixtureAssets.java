@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.fixture;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -29,8 +28,6 @@ record FixtureAssets(Path workspace) {
 
     private static final String HELD = ".adocent/resources/sources/";
 
-    private static final String ENCODED = ".base64";
-
     private static final Pattern ASKED = Pattern.compile(
         "^// adocent-fixture: source (\\S+)$", Pattern.MULTILINE
     );
@@ -52,19 +49,15 @@ record FixtureAssets(Path workspace) {
     }
 
     /*
-     * A carried source is read as it stands unless it is carried encoded. Encoding one is what
-     * lets the repository hold a source whose format the line-ending gate of the build reads as
-     * text and would object to byte by byte, and the encoded form is a text file like any other.
+     * A carried source is read as it stands. Every carried source is a picture or a page-described
+     * document, and the build passes over both of those as the binaries they are, so the bytes are
+     * held here as bytes rather than as an encoding of themselves.
      */
     @SneakyThrows
     private static Optional<byte[]> carried(String name) {
         Path file = CARRIED.resolve(name);
-        if (Files.isRegularFile(file)) {
-            return Optional.of(Files.readAllBytes(file));
-        }
-        Path encoded = CARRIED.resolve(name + ENCODED);
-        return Files.isRegularFile(encoded)
-            ? Optional.of(Base64.getMimeDecoder().decode(Files.readString(encoded)))
+        return Files.isRegularFile(file)
+            ? Optional.of(Files.readAllBytes(file))
             : Optional.empty();
     }
 

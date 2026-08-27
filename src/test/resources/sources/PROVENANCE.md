@@ -13,6 +13,6 @@ The source-verification fixtures generate the archived source of every suffix th
 
 The fixtures quote the wording `w sprawie wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.`, which Tesseract reads in the page, and `umieszczone w Dzienniku Ustaw`, which the page carries but Tesseract reads with a bracket in place of the `U`. The scan hyphenates across lines, and no quote may run over a hyphen.
 
-## sample.webp.base64
+## sample.webp
 
-Generated, not obtained: 900x90 pixels, the sentence `The retention period is 90 calendar days.` rendered with Java2D and written with ImageMagick (`magick webp-src.png -define webp:lossless=true`). It is carried because ImageIO writes no WEBP, so the tests alone cannot produce this one suffix, and it is carried encoded because the line-ending check of the build reads a `.webp` file as text. `FixtureAssets` decodes it into the workspace as `sample.webp`.
+Generated, not obtained: 900x90 pixels, the sentence `The retention period is 90 calendar days.` rendered with Java2D and written with ImageMagick (`magick webp-src.png -define webp:lossless=true`). It is carried because ImageIO writes no WEBP, so the tests alone cannot produce this one suffix. `FixtureAssets` copies it into the workspace under the name the fixture asks for.
