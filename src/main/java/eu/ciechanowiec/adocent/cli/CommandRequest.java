@@ -1,5 +1,8 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.container.ContainerCommand;
+import java.util.Optional;
+
 /**
  * What the person who ran adocent asked for, stated without reference to how they wrote it.
  *
@@ -7,6 +10,10 @@ package eu.ciechanowiec.adocent.cli;
  * arguments a request carries are already resolved: a path arrived through Git repository discovery
  * and project path safety before the request existed, so a request that exists is a request adocent
  * is allowed to act on.
+ *
+ * <p>A request states in one place whether it belongs inside the runtime image. Performing it and
+ * stating it as a container command are two views of the same request, which is what lets a host run
+ * hand it over unchanged and a run inside the image perform it.
  */
 public sealed interface CommandRequest
     permits InitRequest, LintRequest, ConvertRequest, RulesRequest, RuleApiRequest, RuleCreateRequest,
@@ -26,4 +33,14 @@ public sealed interface CommandRequest
      * @return the exit code the command produced
      */
     ExitCode performedIn(ProjectEnvironment environment);
+
+    /**
+     * States this request the way the copy of adocent inside the runtime image receives it.
+     *
+     * @return the container command this request becomes, or an empty result when the command belongs
+     *         on the host
+     */
+    default Optional<ContainerCommand> containerCommand() {
+        return Optional.empty();
+    }
 }

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
@@ -24,15 +25,33 @@ public final class Adocent {
 
     private final Path workingDirectory;
 
+    private final ContainerBoundary boundary;
+
     /**
      * Creates a run that writes to the given streams and reads paths relative to the given directory.
+     *
+     * <p>The run sits at the boundary its own copy of the JAR carries, so it starts the runtime image
+     * for a container command when it runs on the host and performs that command itself when it runs
+     * inside the image.
      *
      * @param streams          the streams the run writes its output and its diagnostics to
      * @param workingDirectory the directory a relative path on the command line is resolved against
      */
     public Adocent(ConsoleStreams streams, Path workingDirectory) {
+        this(streams, workingDirectory, new ContainerBoundary());
+    }
+
+    /**
+     * Creates a run on the given side of the container boundary.
+     *
+     * @param streams          the streams the run writes its output and its diagnostics to
+     * @param workingDirectory the directory a relative path on the command line is resolved against
+     * @param boundary         the side of the container boundary the run is on
+     */
+    public Adocent(ConsoleStreams streams, Path workingDirectory, ContainerBoundary boundary) {
         this.streams = streams;
         this.workingDirectory = workingDirectory;
+        this.boundary = boundary;
     }
 
     static void main(String[] args) {
@@ -78,6 +97,6 @@ public final class Adocent {
     }
 
     private ProjectEnvironment environment() {
-        return new ProjectEnvironment(this.streams, this.workingDirectory);
+        return new ProjectEnvironment(this.streams, this.workingDirectory, this.boundary);
     }
 }

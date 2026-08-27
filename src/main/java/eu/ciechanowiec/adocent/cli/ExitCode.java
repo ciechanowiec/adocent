@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
+import java.util.Arrays;
+
 /**
  * The exit code a public command returns to the operating system.
  *
@@ -28,6 +30,24 @@ public enum ExitCode {
 
     ExitCode(int code) {
         this.code = code;
+    }
+
+    /**
+     * Reads the exit code a container returned as the exit code of the run.
+     *
+     * <p>The copy of adocent inside the container returns one of these three values, so a value that
+     * carries the returned code is the verdict the container reached and is passed on unchanged. A
+     * code no value carries did not come from adocent at all: it comes from the container runtime,
+     * and it means the run did not finish.
+     *
+     * @param code the exit code the container returned
+     * @return the value carrying that code, or {@link #FAILED} when no value carries it
+     */
+    public static ExitCode of(int code) {
+        return Arrays.stream(values())
+            .filter(candidate -> candidate.code() == code)
+            .findFirst()
+            .orElse(FAILED);
     }
 
     /**

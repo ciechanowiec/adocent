@@ -9,6 +9,8 @@ import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.cli.Adocent;
 import eu.ciechanowiec.adocent.cli.ConsoleStreams;
 import eu.ciechanowiec.adocent.cli.ExitCode;
+import eu.ciechanowiec.adocent.container.ContainerBoundary;
+import eu.ciechanowiec.adocent.container.RuntimeImageReference;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolRule;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
@@ -59,12 +61,21 @@ class WarningRuleRunTest {
 
     private static final String CATEGORY = "LanguageTool.category.";
 
+    /*
+     * The fixture is linted where linting happens, which is inside the runtime image. The copy of
+     * adocent this test runs carries no image reference, exactly as the copy the image carries does
+     * not, so the run performs the command rather than handing it to a Docker daemon.
+     */
+    private static final ContainerBoundary IN_IMAGE = new ContainerBoundary(
+        new RuntimeImageReference("/container/no-such-reference.txt")
+    );
+
     @ParameterizedTest
     @MethodSource("warned")
     void writesAWarningAndStillEndsTheRunAsCompleted(RuleFixture fixture, @TempDir Path workspace) {
         ByteArrayOutputStream produced = new ByteArrayOutputStream();
         ByteArrayOutputStream reported = new ByteArrayOutputStream();
-        ExitCode code = new Adocent(streams(produced, reported), workspace)
+        ExitCode code = new Adocent(streams(produced, reported), workspace, IN_IMAGE)
             .execute("lint", staged(fixture, workspace));
         String written = produced.toString(StandardCharsets.UTF_8);
         assertEquals(ExitCode.COMPLETED, code, written + reported.toString(StandardCharsets.UTF_8));
@@ -111,7 +122,7 @@ class WarningRuleRunTest {
     }
 
     private static void initialized(Path workspace) {
-        new Adocent(streams(new ByteArrayOutputStream(), new ByteArrayOutputStream()), workspace)
+        new Adocent(streams(new ByteArrayOutputStream(), new ByteArrayOutputStream()), workspace, IN_IMAGE)
             .execute("init");
     }
 

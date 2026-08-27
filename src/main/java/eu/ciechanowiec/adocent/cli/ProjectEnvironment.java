@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import java.nio.file.Path;
 import picocli.CommandLine.ParseResult;
 
@@ -8,6 +9,11 @@ import picocli.CommandLine.ParseResult;
  *
  * <p>A request performs itself against this rather than against the process it runs in, so a test
  * gives a command real streams and a real directory of its own without touching either.
+ *
+ * <p>This is also the one place a command crosses into the runtime image. A container command met on
+ * the host is not performed here at all: it is handed to the copy of adocent inside the image, and
+ * what that copy returns is the verdict of the run. The same command met inside the image is
+ * performed, because there is no image left to hand it to.
  */
 public final class ProjectEnvironment {
 
@@ -15,15 +21,29 @@ public final class ProjectEnvironment {
 
     private final Path workingDirectory;
 
+    private final ContainerBoundary boundary;
+
     /**
-     * Creates the environment a command performs itself against.
+     * Creates the environment a command performs itself against, at the boundary of the running copy.
      *
      * @param streams          the streams the run writes its output and its diagnostics to
      * @param workingDirectory the directory a relative path on the command line is resolved against
      */
     public ProjectEnvironment(ConsoleStreams streams, Path workingDirectory) {
+        this(streams, workingDirectory, new ContainerBoundary());
+    }
+
+    /**
+     * Creates the environment a command performs itself against, at the given boundary.
+     *
+     * @param streams          the streams the run writes its output and its diagnostics to
+     * @param workingDirectory the directory a relative path on the command line is resolved against
+     * @param boundary         the side of the container boundary the run is on
+     */
+    public ProjectEnvironment(ConsoleStreams streams, Path workingDirectory, ContainerBoundary boundary) {
         this.streams = streams;
         this.workingDirectory = workingDirectory;
+        this.boundary = boundary;
     }
 
     /**
@@ -45,6 +65,21 @@ public final class ProjectEnvironment {
     }
 
     ExitCode performed(ParseResult parsed) {
-        return new Invocation(this.workingDirectory).of(parsed).performedIn(this);
+        return this.performed(new Invocation(this.workingDirectory).of(parsed));
+    }
+
+    /*
+     * A container is started only where both sides agree on it: the run carries a reference to an
+     * image to cross into, and the request states a command that belongs inside it. Every other
+     * reading of the pair performs the request where it already is.
+     */
+    private ExitCode performed(CommandRequest request) {
+        return this.boundary.crossing()
+            .map(invocation -> new ContainerCrossing(invocation, this.streams))
+            .flatMap(
+                crossing -> request.containerCommand()
+                    .map(command -> crossing.handedOver(command, this.workingDirectory))
+            )
+            .orElseGet(() -> request.performedIn(this));
     }
 }

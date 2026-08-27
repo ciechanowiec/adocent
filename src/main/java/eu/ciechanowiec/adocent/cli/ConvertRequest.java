@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.container.ContainerCommand;
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
 import eu.ciechanowiec.adocent.host.FailedRunException;
@@ -8,8 +9,11 @@ import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Turn one document into every requested output format.
@@ -54,11 +58,29 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats)
     }
 
     @Override
+    public Optional<ContainerCommand> containerCommand() {
+        return Optional.of(
+            new ContainerCommand(CommandGrammar.CONVERT, List.of(this.document()), this.written())
+        );
+    }
+
+    @Override
     public String description() {
         String requested = this.formats().stream()
             .sorted(Comparator.comparing(OutputFormat::label))
             .map(OutputFormat::label)
             .collect(Collectors.joining(", "));
         return "%s %s to %s".formatted(CommandGrammar.CONVERT, this.document().value(), requested);
+    }
+
+    /*
+     * The formats are written back in one order rather than in the order they were read, because the
+     * request holds them as a set and naming the same format twice changes nothing.
+     */
+    private List<String> written() {
+        return this.formats().stream()
+            .sorted(Comparator.comparing(OutputFormat::label))
+            .flatMap(format -> Stream.of(CommandGrammar.FORMAT_OPTION, format.label()))
+            .toList();
     }
 }

@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.container.ContainerBoundary;
+import eu.ciechanowiec.adocent.container.RuntimeImageReference;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -8,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-record CommandRun(Path workingDirectory) {
+record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
 
     /*
      * Turns the required document fragment rules off, for a test whose document is a fragment of
@@ -31,6 +33,19 @@ record CommandRun(Path workingDirectory) {
     private static final String PLACEHOLDER = "nothing";
 
     private static final String TITLE = "= Title\n";
+
+    /*
+     * A test that performs a container command sits inside the runtime image, which is where such a
+     * command is performed. Its copy of adocent carries no image reference, exactly as the copy the
+     * image carries does not, so no test here asks for a Docker daemon.
+     */
+    private static final ContainerBoundary IN_IMAGE = new ContainerBoundary(
+        new RuntimeImageReference("/container/no-such-reference.txt")
+    );
+
+    CommandRun(Path workingDirectory) {
+        this(workingDirectory, IN_IMAGE);
+    }
 
     static CommandRun inRepositoryAt(Path directory) {
         try {
@@ -91,7 +106,8 @@ record CommandRun(Path workingDirectory) {
             new PrintStream(produced, true, StandardCharsets.UTF_8),
             new PrintStream(reported, true, StandardCharsets.UTF_8)
         );
-        ExitCode code = new Adocent(streams, this.workingDirectory()).execute(arguments);
+        ExitCode code = new Adocent(streams, this.workingDirectory(), this.boundary())
+            .execute(arguments);
         return new Outcome(
             code,
             produced.toString(StandardCharsets.UTF_8),
