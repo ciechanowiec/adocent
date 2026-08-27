@@ -3,7 +3,12 @@ package eu.ciechanowiec.adocent.fixture;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.config.YamlText;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.lint.BuiltInChecks;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.nio.file.Files;
@@ -33,9 +38,13 @@ class FixtureCorpusTest {
     private static final List<String> KINDS
         = List.of("passing", "failing", "suppression", "applicable");
 
+    private static final String EMPTY = "{}";
+
+    private static final String HERE = "";
+
     @Test
     void writesFixturesForEveryGroupThatHasRules() {
-        assertEquals(BuiltInChecks.covered(), Set.copyOf(groups()));
+        assertEquals(covered(), Set.copyOf(groups()));
     }
 
     @ParameterizedTest
@@ -77,6 +86,22 @@ class FixtureCorpusTest {
                 .map(RuleFixture::ruleName)
                 .collect(Collectors.toUnmodifiableSet())
         );
+    }
+
+    /*
+     * The group of every rule a built-in check runs. A group named here is a group the corpus owes
+     * fixtures for, which is what keeps a corpus that lost the fixtures of a whole group from
+     * passing for a complete one. The group is read from the checks the JAR assembles rather than
+     * from a list of its own, so the two cannot drift apart in either direction.
+     */
+    private static Set<String> covered() {
+        EffectiveConfiguration neutral = new EffectiveConfiguration(
+            new YamlText(EMPTY).parsed(), new RuleCatalog(), Language.ENGLISH
+        );
+        ProjectRepository here = new ProjectRepository(Path.of(HERE).toAbsolutePath().normalize());
+        return new BuiltInChecks(neutral, here).all().stream()
+            .map(check -> check.id().group())
+            .collect(Collectors.toUnmodifiableSet());
     }
 
     private static Set<String> declared(String group) {

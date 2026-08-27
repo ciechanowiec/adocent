@@ -1342,7 +1342,10 @@
     "name": "FootnoteFormat",
     "languages": "any",
     "severity": "error",
-    "summary": "Citation footnote outside the reference, locator, and quote form"
+    "summary": "Citation footnote outside the reference, locator, and quote form",
+    "rationale": "A citation footnote that departs from the reference, locator and quote form cannot be resolved against the bibliography, so the claim it carries stays unverifiable however carefully it was written.",
+    "reference": "README-guideline-writing.adoc#citation-footnotes",
+    "failingExample": "The retention period is 90 days.footnote:retention[<<storage-spec>> p. 12 \"+records are retained for 90 calendar days+\".]"
   },
   {
     "id": "Citation.QuoteDelimiters",
@@ -1350,7 +1353,10 @@
     "name": "QuoteDelimiters",
     "languages": "any",
     "severity": "error",
-    "summary": "Quote outside the paired quotation mark and plus sign delimiters"
+    "summary": "Quote outside the paired quotation mark and plus sign delimiters",
+    "rationale": "The quotation marks show the source's own wording as a quotation and the plus signs keep its bytes exact, so a quote written without both pairs is neither marked as the source's words nor searchable in the archived source byte for byte.",
+    "reference": "README-guideline-writing.adoc#citation-footnotes",
+    "failingExample": "The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: \"records are retained for 90 calendar days\".]"
   },
   {
     "id": "Citation.InferencePrefix",
@@ -1358,7 +1364,10 @@
     "name": "InferencePrefix",
     "languages": "any",
     "severity": "error",
-    "summary": "Inferred claim citing premises without the inference prefix"
+    "summary": "Inferred claim citing premises without the inference prefix",
+    "rationale": "A count, a universal, an aggregate or a superlative that no cited quote states is content the author synthesized, so the claim is an inference and says so rather than passing as a reported claim its quote cannot support.",
+    "reference": "README-guideline-writing.adoc#claim-classes",
+    "failingExample": "The specification defines eight endpoints.footnote:spec[<<storage-spec>>, p. 4: \"+the export endpoint accepts a date range+\".]"
   },
   {
     "id": "Citation.BibliographyFormat",
@@ -1366,7 +1375,10 @@
     "name": "BibliographyFormat",
     "languages": "any",
     "severity": "error",
-    "summary": "Bibliography entry outside the anchor, label, and field form"
+    "summary": "Bibliography entry outside the anchor, label, and field form",
+    "rationale": "A bibliography entry is the identity of a source, and an entry written outside the anchor, label and field form renders as a bracketed identifier whose fields no reader and no check can resolve.",
+    "reference": "README-guideline-writing.adoc#bibliography-markup",
+    "failingExample": "* [[[storage-spec]]] The specification the customer sent at some point."
   },
   {
     "id": "Citation.ClosedSourceList",
@@ -1374,7 +1386,10 @@
     "name": "ClosedSourceList",
     "languages": "any",
     "severity": "error",
-    "summary": "Citation resolving to no bibliography entry, or bibliography entry that no citation references"
+    "summary": "Citation resolving to no bibliography entry, or bibliography entry that no citation references",
+    "rationale": "The source list is closed in both directions: a citation that resolves to nothing leaves its claim unattributed, and an entry no claim rests on is a source the document does not use.",
+    "reference": "README-guideline-writing.adoc#closed-source-list",
+    "failingExample": "The retention period is 90 days.footnote:retention[<<missing-spec>>, p. 12: \"+records are retained for 90 calendar days+\".]"
   },
   {
     "id": "Citation.Overreach",
@@ -1382,7 +1397,10 @@
     "name": "Overreach",
     "languages": "any",
     "severity": "warning",
-    "summary": "Possible overreach where a claim asserts a count, universal, aggregate, or superlative that none of the claim's cited quotes contains"
+    "summary": "Possible overreach where a claim asserts a count, universal, aggregate, or superlative that none of the claim's cited quotes contains",
+    "rationale": "A quote of one item cannot support a claim about the whole set, so a claim asserting a count, a universal, an aggregate or a superlative that none of its quotes carries is the shape an overstated source takes.",
+    "reference": "README-guideline-writing.adoc#verify-citations",
+    "failingExample": "All tenants keep their records.footnote:retention[<<storage-spec>>, p. 12: \"+records are retained for 90 calendar days+\".]"
   },
   {
     "id": "Citation.UnrenderedQuote",
@@ -1390,7 +1408,10 @@
     "name": "UnrenderedQuote",
     "languages": "any",
     "severity": "error",
-    "summary": "Plus sign of a citation quote showing up in the rendered text"
+    "summary": "Plus sign of a citation quote showing up in the rendered text",
+    "rationale": "The plus signs of a quote are delimiters rather than wording, so a plus that reaches the page means the passthrough never took effect and the quoted bytes were rewritten by substitution before the reader saw them.",
+    "reference": "README-guideline-writing.adoc#citation-footnotes",
+    "failingExample": "The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: \"+ records are retained for 90 calendar days +\".]"
   },
   {
     "id": "Source.FieldSchema",
@@ -1398,7 +1419,10 @@
     "name": "FieldSchema",
     "languages": "any",
     "severity": "error",
-    "summary": "Field value outside the shape required by the field key"
+    "summary": "Field value outside the shape required by the field key",
+    "rationale": "A field value outside the shape its key requires is an identity the reader cannot act on: an unparseable date, an address that is not an address, a digest that pins nothing.",
+    "reference": "README-guideline-writing.adoc#source-identity",
+    "failingExample": "Accessed:: 20th of May 2026"
   },
   {
     "id": "Source.TypeSchema",
@@ -1406,7 +1430,10 @@
     "name": "TypeSchema",
     "languages": "any",
     "severity": "error",
-    "summary": "Bibliography entry missing a field required by the entry type, or naming a type outside the source-type catalog"
+    "summary": "Bibliography entry missing a field required by the entry type, or naming a type outside the source-type catalog",
+    "rationale": "The type catalog is closed and each type fixes the fields that are constitutional for it, so a type outside the catalog or an entry missing such a field leaves the artifact undescribed.",
+    "reference": "README-guideline-writing.adoc#source-types",
+    "failingExample": "Type:: Screenshot"
   },
   {
     "id": "Source.ClassSchema",
@@ -1414,7 +1441,10 @@
     "name": "ClassSchema",
     "languages": "any",
     "severity": "error",
-    "summary": "Bibliography entry mixing the fields of two source classes"
+    "summary": "Bibliography entry mixing the fields of two source classes",
+    "rationale": "A class states how the reader reaches the source, and an entry carrying the fields of two classes states two contradictory routes to one artifact.",
+    "reference": "README-guideline-writing.adoc#source-class",
+    "failingExample": "URL:: https://example.com/pricing\nNot archived:: paper book"
   },
   {
     "id": "Source.StatusRequired",
@@ -1422,7 +1452,10 @@
     "name": "StatusRequired",
     "languages": "any",
     "severity": "error",
-    "summary": "Bibliography entry of a type that requires a status, with no status stated"
+    "summary": "Bibliography entry of a type that requires a status, with no status stated",
+    "rationale": "Status bounds support: a draft supports claims about the draft and the final instrument supports claims about what was agreed, so an entry of a type whose standing is always contestable states that standing.",
+    "reference": "README-guideline-writing.adoc#source-status",
+    "failingExample": ". [[services-agreement,Services Agreement]]_Services Agreement_\n[horizontal.source-fields]\nType:: Contract\nParties:: Harbor Retail and Compass"
   },
   {
     "id": "Source.FileExists",
@@ -1430,7 +1463,10 @@
     "name": "FileExists",
     "languages": "any",
     "severity": "error",
-    "summary": "Path of an archived source resolving to no file in .adocent/resources/sources/"
+    "summary": "Path of an archived source resolving to no file in .adocent/resources/sources/",
+    "rationale": "An archived source is the copy the reader opens, so a path that resolves to no file leaves every claim citing that entry with nothing behind it.",
+    "reference": "README-guideline-writing.adoc#source-class",
+    "failingExample": "Archived as:: `.adocent/resources/sources/storage-spec.pdf`"
   },
   {
     "id": "Source.QuoteFound",
@@ -1438,7 +1474,10 @@
     "name": "QuoteFound",
     "languages": "any",
     "severity": "error",
-    "summary": "Quote absent from text successfully extracted from an archived source other than an image"
+    "summary": "Quote absent from text successfully extracted from an archived source other than an image",
+    "rationale": "The quote binds the claim to the source, so a quote absent from the text extracted from the archived source is support that has broken since the claim was written.",
+    "reference": "README-guideline-writing.adoc#quote-and-locator",
+    "failingExample": "The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: \"+records are kept for ninety days+\".]"
   },
   {
     "id": "Source.QuoteUnverifiable",
@@ -1446,7 +1485,10 @@
     "name": "QuoteUnverifiable",
     "languages": "any",
     "severity": "warning",
-    "summary": "Quote whose archived source has no mechanically extractable text"
+    "summary": "Quote whose archived source has no mechanically extractable text",
+    "rationale": "A source no text can be extracted from is not a source with a broken quote, so the reader is told to inspect it rather than told the claim failed.",
+    "reference": "README-guideline-writing.adoc#quote-and-locator",
+    "failingExample": "The statute was published in 1919.footnote:statute[<<statute>>, p. 1: \"+w sprawie wydawania Dziennika Ustaw+\".]"
   },
   {
     "id": "Source.QuoteOcr",
@@ -1454,7 +1496,10 @@
     "name": "QuoteOcr",
     "languages": "any",
     "severity": "warning",
-    "summary": "Quote absent from the text recognized in an archived image"
+    "summary": "Quote absent from the text recognized in an archived image",
+    "rationale": "Optical character recognition is lossy, so a quote missing from the recognized text of an image is a reading worth checking by eye rather than proof that the image lacks the wording.",
+    "reference": "README-guideline-writing.adoc#quote-and-locator",
+    "failingExample": "The statute names the journal.footnote:statute[<<scan>>, p. 1: \"+umieszczone w Dzienniku Ustaw+\".]"
   },
   {
     "id": "Source.GitPinned",
@@ -1462,7 +1507,10 @@
     "name": "GitPinned",
     "languages": "any",
     "severity": "error",
-    "summary": "Archived source not tracked by Git or carrying uncommitted bytes when the document's input file is tracked and clean"
+    "summary": "Archived source not tracked by Git or carrying uncommitted bytes when the document's input file is tracked and clean",
+    "rationale": "A committed file cannot change without a trace, so a committed document whose archived sources Git does not pin cites bytes that may already have moved.",
+    "reference": "README-guideline-writing.adoc#source-class",
+    "failingExample": "Archived as:: `.adocent/resources/sources/storage-spec.pdf`"
   },
   {
     "id": "Source.GitPinnedDraft",
@@ -1470,7 +1518,10 @@
     "name": "GitPinnedDraft",
     "languages": "any",
     "severity": "warning",
-    "summary": "Archived source not tracked by Git or carrying uncommitted bytes while Git doesn't track the document's input file or that file has uncommitted bytes"
+    "summary": "Archived source not tracked by Git or carrying uncommitted bytes while Git doesn't track the document's input file or that file has uncommitted bytes",
+    "rationale": "Pinning the archived sources is finished with the commit that publishes the document, so an unfinished document is told what is still unpinned without being stopped.",
+    "reference": "README-guideline-writing.adoc#source-class",
+    "failingExample": "Archived as:: `.adocent/resources/sources/storage-spec.pdf`"
   },
   {
     "id": "Source.DraftPinned",
@@ -1478,7 +1529,10 @@
     "name": "DraftPinned",
     "languages": "any",
     "severity": "error",
-    "summary": "Claim about a settled fact resting on a bibliography entry marked as a draft"
+    "summary": "Claim about a settled fact resting on a bibliography entry marked as a draft",
+    "rationale": "A draft proposed what the final instrument settled, so a claim about a settled fact that rests on an entry marked as a draft asserts more standing than its source has.",
+    "reference": "README-guideline-writing.adoc#source-status",
+    "failingExample": "The parties agreed to a 30-day payment term.footnote:terms[<<services-agreement>>, section 4: \"+payment falls due 30 days after invoicing+\".]"
   },
   {
     "id": "English.AmericanSpelling",

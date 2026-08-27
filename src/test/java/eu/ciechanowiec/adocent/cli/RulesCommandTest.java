@@ -28,7 +28,7 @@ class RulesCommandTest {
      * that implements it has not written them yet. The constant names another such rule whenever
      * the prose of this one is written, and it has none left to name once every rule carries prose.
      */
-    private static final String BARE = "Citation.FootnoteFormat";
+    private static final String BARE = "English.AmericanSpelling";
 
     /*
      * The sentence lengths the catalog declares for Readability.Index, which differ by language.

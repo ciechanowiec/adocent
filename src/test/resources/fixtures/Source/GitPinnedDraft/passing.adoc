@@ -1,0 +1,13 @@
+= Storage Notes
+
+// adocent-fixture: git sources
+// adocent-fixture: source sample.pdf
+
+The document is not committed yet, and the bytes its citation is pinned to are.
+
+[[sources]]
+== Sources
+
+. [[pdf-copy,The pdf copy]]_The pdf copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.pdf`

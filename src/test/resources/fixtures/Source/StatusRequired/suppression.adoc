@@ -1,0 +1,24 @@
+= Storage Notes
+
+Neither contract states the standing its claims can rest on.
+
+[[sources]]
+== Sources
+
+// adocent-disable-next-line Source.StatusRequired
+. [[vendor-contract,Vendor Contract]]_Vendor Contract_
+[horizontal.source-fields]
+Title:: Contract with the storage vendor
+Type:: Contract
+Parties:: Records platform and the storage vendor
+Archived as:: `.adocent/resources/sources/vendor-contract.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+// adocent-disable-next-line Source.StatusRequired
+. [[carrier-contract,Carrier Contract]]_Carrier Contract_
+[horizontal.source-fields]
+Title:: Contract with the tape carrier
+Type:: Contract
+Parties:: Records platform and the tape carrier
+Archived as:: `.adocent/resources/sources/carrier-contract.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

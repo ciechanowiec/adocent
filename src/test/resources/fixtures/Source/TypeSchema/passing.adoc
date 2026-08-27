@@ -1,0 +1,24 @@
+= Storage Notes
+
+Every entry states a type the catalog carries and writes the fields that type and its class ask for.
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Title:: Storage of customer records
+Type:: Specification
+System:: Records platform
+Author:: Herman Ciechanowiec
+Date:: 2026-01-15
+Version:: 3.1
+Status:: final
+Archived as:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[audit-answer,Audit Answer]]_Audit Answer_
+[horizontal.source-fields]
+Title:: Answer of the audit team about the records vault
+Request of:: 2026-02-01
+By:: Herman Ciechanowiec

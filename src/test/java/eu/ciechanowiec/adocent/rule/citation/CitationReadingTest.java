@@ -1,0 +1,45 @@
+package eu.ciechanowiec.adocent.rule.citation;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * What the scan of a line makes of a marker that is not written the way a marker is written.
+ *
+ * <p>The two readings below are the two ends of that scan. A marker whose bracket is never closed
+ * is not a footnote at all, and a marker standing in a line that goes on into another sentence
+ * covers the sentence it stands in rather than everything the line says.
+ */
+class CitationReadingTest {
+
+    private static final String UNCLOSED = """
+        = Notes
+
+        A record lasts 90 days.footnote:a[<<s>>: "x"
+        """;
+
+    private static final String FOLLOWED = """
+        = Notes
+
+        A day. A record lasts 90 days.footnote:a[<<s>>: "x"]. It ends.
+        """;
+
+    @Test
+    void readsNoFootnoteOutOfAMarkerWhoseBracketIsNeverClosed(@TempDir Path root) {
+        CitationReading reading = new CitationReading(new CitationWorkspace(root).parsed(UNCLOSED));
+        assertEquals(List.of(), reading.footnotes());
+    }
+
+    @Test
+    void readsTheClaimOfAMarkerAsTheSentenceItStandsIn(@TempDir Path root) {
+        CitationReading reading = new CitationReading(new CitationWorkspace(root).parsed(FOLLOWED));
+        assertEquals(
+            List.of("A record lasts 90 days."),
+            reading.footnotes().stream().map(CitedFootnote::claim).toList()
+        );
+    }
+}

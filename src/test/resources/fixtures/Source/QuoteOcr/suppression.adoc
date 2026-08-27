@@ -1,0 +1,23 @@
+= Storage Notes
+
+// adocent-fixture: source sample.png
+// adocent-fixture: source scanned-statute-1919.png
+
+Neither quote is in the text recognized in the picture it names.
+
+// adocent-disable-next-line Source.QuoteOcr
+The records are held for a month.footnote:retention[<<png-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+// adocent-disable-next-line Source.QuoteOcr
+The statute settles what is published.footnote:statute[<<statute-scan>>, page 1: "+umieszczone w Dzienniku Ustaw+"]
+
+[[sources]]
+== Sources
+
+. [[png-copy,The png copy]]_The png copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.png`
+
+. [[statute-scan,The statute scan]]_The statute scan_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/scanned-statute-1919.png`

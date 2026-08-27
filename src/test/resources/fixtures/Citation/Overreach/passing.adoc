@@ -1,0 +1,5 @@
+= Storage Notes
+
+All records are retained.footnote:records[<<storage-spec>>, p. 12: "+all records are retained for 90 calendar days+"]
+
+All records are retained.footnote:records[]

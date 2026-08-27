@@ -1,0 +1,23 @@
+= Storage Notes
+
+The example below is markup on display rather than a bibliography of this document:
+
+----
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Title:: Storage of customer records
+----
+
+// . [[storage-spec,Storage Specification]]_Storage Specification_
+
+The entry opens as `. [[storage-spec,Storage Specification]]_Storage Specification_` in the sources.
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Title:: Storage of customer records
+Type:: Specification
+System:: Records platform
+Status:: final

@@ -1,0 +1,26 @@
+= Storage Notes
+
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The records are destroyed after that period.footnote:destruction[<<carrier-note>>, page 1: "+Records are destroyed after the period.+"]
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Title:: Storage of customer records
+Type:: Specification
+System:: Records platform
+Status:: draft
+Archived as:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[carrier-note,Carrier Note]]_Carrier Note_
+[horizontal.source-fields]
+Title:: Note of the tape carrier
+Type:: Correspondence
+Participants:: Records platform and the tape carrier
+Status:: draft
+Archived as:: `.adocent/resources/sources/carrier-note.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

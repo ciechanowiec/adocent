@@ -1,0 +1,113 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.api.SourceClass;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * The fields one bibliography entry may carry, in the order it writes them.
+ *
+ * <p>The order is the order of the dimensions the guideline identifies a source by: the title first,
+ * then the type and the fields that type fixes, then the standing of the artifact, then the fields
+ * that state how the reader reaches it. A request carries no type, because the artifact is the
+ * request itself and its kind is what asked for it.
+ *
+ * @param entry the entry to read the schema of
+ */
+record EntrySchema(BibliographyEntry entry) {
+
+    /**
+     * The field every entry may carry, whatever it is.
+     */
+    static final SchemaField TITLE = new SchemaField("Title", FieldShape.TEXT);
+
+    /**
+     * The field the type of an entry is stated in.
+     */
+    static final SchemaField TYPE = new SchemaField("Type", FieldShape.TEXT);
+
+    /**
+     * The field the standing of an artifact is stated in.
+     */
+    static final SchemaField STATUS = new SchemaField("Status", FieldShape.STANDING);
+
+    /**
+     * Gives the one class the fields of the entry put it in.
+     *
+     * @return that class, or nothing when the fields name no class or two of them
+     */
+    Optional<SourceClasses> reachable() {
+        Set<SourceClasses> declared = SourceClasses.declaredBy(this.entry().fields().keySet());
+        return declared.size() == 1 ? declared.stream().findFirst() : Optional.empty();
+    }
+
+    /**
+     * Gives the type the entry states.
+     *
+     * @return the type, or nothing when the entry states none or states one outside the catalog
+     */
+    Optional<SourceTypes> kind() {
+        return this.entry().type().flatMap(SourceTypes::named);
+    }
+
+    /**
+     * Gives every field the entry may carry, in the order it writes them.
+     *
+     * @return the fields, or nothing when the entry states a type the catalog does not carry
+     */
+    Optional<List<SchemaField>> ordered() {
+        return this.reachable().flatMap(this::listed);
+    }
+
+    /**
+     * Gives the fields the entry always carries.
+     *
+     * @return the fields the type and the class of the entry both require
+     */
+    List<SchemaField> required() {
+        return this.reachable()
+            .map(
+                reached -> Stream.concat(
+                    reached.kind() == SourceClass.REQUEST
+                        ? Stream.empty()
+                        : this.kind().stream().flatMap(type -> type.required().stream()),
+                    reached.required().stream()
+                ).toList()
+            )
+            .orElseGet(List::of);
+    }
+
+    /**
+     * Names the fields of the entry, for a finding to tell the author what they are.
+     *
+     * @return the labels, separated by commas, in the order the entry writes them
+     */
+    String stated() {
+        return this.ordered()
+            .orElseGet(List::of)
+            .stream()
+            .map(SchemaField::key)
+            .collect(Collectors.joining(", "));
+    }
+
+    private Optional<List<SchemaField>> listed(SourceClasses reached) {
+        if (reached.kind() == SourceClass.REQUEST) {
+            return Optional.of(Stream.concat(Stream.of(TITLE), reached.required().stream()).toList());
+        }
+        return this.kind()
+            .map(
+                type -> Stream.of(
+                    Stream.of(TITLE, TYPE),
+                    type.fields().stream(),
+                    Stream.of(STATUS),
+                    reached.fields().stream()
+                )
+                    .flatMap(fields -> fields)
+                    .toList()
+            );
+    }
+}

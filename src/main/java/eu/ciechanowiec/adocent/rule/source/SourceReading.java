@@ -1,0 +1,161 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.SourceClass;
+import eu.ciechanowiec.adocent.document.EntryBlock;
+import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
+import eu.ciechanowiec.adocent.rule.citation.CitedItem;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * One document and the project around it, as every source rule reads them.
+ *
+ * <p>A source rule reads two things the other rules never touch. The fields of an entry are read as
+ * the lines they are written on rather than as the map the parsed entry keeps them in, because a
+ * rule that objects to a field places its finding at that field. The archived file an entry names is
+ * resolved against the project root, because the archive is a place in the project rather than a
+ * place in the document, and it is resolved through the repository, so that a path leaving the
+ * project or passing through a symbolic link reaches nothing.
+ *
+ * @param document   the parsed document to read the sources of
+ * @param repository the project the archived sources are kept in
+ */
+record SourceReading(Document document, ProjectRepository repository) {
+
+    /**
+     * The field an entry of the archived file class names its archived copy in.
+     */
+    static final String ARCHIVE = "Archived as";
+
+    private static final String GROUP = "Source";
+
+    private static final char MONOSPACE = '`';
+
+    /*
+     * The two angle brackets that open a reference and the two that close it, which the reference
+     * itself does not carry but the written item does.
+     */
+    private static final int MARKS = 4;
+
+    /**
+     * Names one rule of the source group.
+     *
+     * @param name the name of the rule inside the group
+     * @return the rule ID the catalog carries that rule under
+     */
+    static RuleId rule(String name) {
+        return RuleId.of(GROUP, name);
+    }
+
+    /**
+     * Gives every bibliography entry the document writes.
+     *
+     * @return the entries, in the order they are written
+     */
+    List<BibliographyEntry> entries() {
+        return this.document().markup().bibliography();
+    }
+
+    /**
+     * Gives every entry that names a file archived beside the document.
+     *
+     * @return the entries whose fields put them in the archived file class
+     */
+    List<BibliographyEntry> archived() {
+        return this.entries()
+            .stream()
+            .filter(
+                entry -> new EntrySchema(entry).reachable().map(SourceClasses::kind).stream()
+                    .anyMatch(kind -> kind == SourceClass.ARCHIVED_FILE)
+            )
+            .toList();
+    }
+
+    /**
+     * Gives the fields of an entry, each with the line it is written on and repetitions left out.
+     *
+     * @param entry the entry to read the fields of
+     * @return the fields, in the order they are written
+     */
+    List<SourceField> written(BibliographyEntry entry) {
+        Collection<String> seen = new HashSet<>();
+        return new EntryBlock(this.document().source(), entry.span().startLine())
+            .fields()
+            .stream()
+            .filter(field -> seen.add(field.key()))
+            .toList();
+    }
+
+    /**
+     * Resolves the file an entry names to a readable place in the project.
+     *
+     * @param entry the entry to resolve the archived file of
+     * @return the path, or nothing when the entry names none or names one nothing can be read at
+     */
+    Optional<Path> file(BibliographyEntry entry) {
+        return this.named(entry)
+            .map(this.repository().root()::resolve)
+            .flatMap(this.repository()::verified)
+            .map(SafePath::value)
+            .filter(Files::isRegularFile);
+    }
+
+    /**
+     * Gives the archive path an entry names, as the entry writes it.
+     *
+     * @param entry the entry to read the path of
+     * @return the path without the marks that keep it monospaced, when the entry names one
+     */
+    Optional<String> named(BibliographyEntry entry) {
+        return Optional.ofNullable(entry.fields().get(ARCHIVE)).map(SourceReading::bare);
+    }
+
+    /**
+     * Raises a finding placed at a field of an entry, or at the entry when it writes no such field.
+     *
+     * @param entry   the entry the finding is about
+     * @param key     the label of the field to place the finding at
+     * @param message what the rule objects to
+     * @return the finding
+     */
+    Finding found(BibliographyEntry entry, String key, String message) {
+        return this.written(entry)
+            .stream()
+            .filter(field -> field.key().equals(key))
+            .map(field -> Finding.at(field.line(), message))
+            .findFirst()
+            .orElseGet(() -> Finding.at(entry, message));
+    }
+
+    /**
+     * Raises a finding placed at the reference one source item of a citation footnote opens with.
+     *
+     * @param footnote the footnote the item was written in
+     * @param item     the item whose reference the finding is about
+     * @param message  what the rule objects to
+     * @return the finding, placed at the reference, or at the macro when the item writes none
+     */
+    static Finding found(CitedFootnote footnote, CitedItem item, String message) {
+        int length = item.reference().map(anchor -> MARKS + anchor.length()).orElse(1);
+        return footnote.found(message, item.offset(), length);
+    }
+
+    private static String bare(String written) {
+        String value = written.strip();
+        String opened = value.isEmpty() || value.charAt(0) != MONOSPACE ? value : value.substring(1);
+        return opened.isEmpty() || opened.charAt(opened.length() - 1) != MONOSPACE
+            ? opened
+            : opened.substring(0, opened.length() - 1);
+    }
+}

@@ -1,0 +1,98 @@
+package eu.ciechanowiec.adocent.rule.citation;
+
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * One source item of a citation footnote, as it was written.
+ *
+ * <p>An item carries one source: the reference, then after a comma the locator, then after a colon
+ * the quote. The locator stands alone where the source has no wording to quote, and the quote stands
+ * without a locator where the source has no address more specific than itself, so an item is read as
+ * the quoted form first and as the reference-and-locator form second. An item that reads as neither
+ * is malformed, and the rule about the form of a footnote is what says so.
+ *
+ * <p>The quote is kept exactly as it was written, delimiters included, because whether the paired
+ * quotation mark and plus sign are there at all is a separate rule's question.
+ *
+ * @param written the text of the item, without the separator in front of or behind it
+ * @param offset  the zero-based offset of the item in the line it was written on
+ */
+public record CitedItem(String written, int offset) {
+
+    private static final Pattern QUOTED = Pattern.compile(
+        "^<<([\\p{Alnum}_-]+)>>(?:,\\s+(.*?))?:\\s+(\\S.*)$"
+    );
+
+    private static final Pattern PLAIN = Pattern.compile("^<<([\\p{Alnum}_-]+)>>,\\s+(\\S.*)$");
+
+    private static final Pattern DELIMITED = Pattern.compile("^\"\\+(.*)\\+\"$", Pattern.DOTALL);
+
+    private static final int REFERENCE = 1;
+
+    /**
+     * Says whether the item is written in one of the two forms an item takes.
+     *
+     * @return whether the item reads as a source item at all
+     */
+    boolean formed() {
+        return this.read().isPresent();
+    }
+
+    /**
+     * Gives the anchor identifier of the bibliography entry the item cites.
+     *
+     * @return the identifier, absent when the item is malformed
+     */
+    public Optional<String> reference() {
+        return this.read().map(match -> match.group(REFERENCE));
+    }
+
+    /**
+     * Gives the quote of the item exactly as it was written, delimiters included.
+     *
+     * @return the written quote, absent when the item carries no quote
+     */
+    Optional<String> writtenQuote() {
+        return this.quoted().map(match -> match.group(3));
+    }
+
+    /**
+     * Gives the wording between the delimiters of a correctly delimited quote.
+     *
+     * @return the quoted wording, absent when the item carries no quote or the delimiters are wrong
+     */
+    public Optional<String> quote() {
+        return this.writtenQuote().flatMap(CitedItem::undelimited);
+    }
+
+    /**
+     * Gives the zero-based offset of the written quote in the line the item was written on.
+     *
+     * @return the offset, absent when the item carries no quote
+     */
+    Optional<Integer> quoteOffset() {
+        return this.quoted().map(match -> this.offset() + match.start(3));
+    }
+
+    private static Optional<String> undelimited(CharSequence quote) {
+        Matcher delimited = DELIMITED.matcher(quote);
+        return Stream.of(delimited).filter(Matcher::matches).map(match -> match.group(1)).findFirst();
+    }
+
+    private Optional<MatchResult> quoted() {
+        return matched(QUOTED, this.written());
+    }
+
+    private Optional<MatchResult> read() {
+        return this.quoted().or(() -> matched(PLAIN, this.written()));
+    }
+
+    private static Optional<MatchResult> matched(Pattern pattern, CharSequence text) {
+        Matcher written = pattern.matcher(text);
+        return Stream.of(written).filter(Matcher::matches).map(Matcher::toMatchResult).findFirst();
+    }
+}

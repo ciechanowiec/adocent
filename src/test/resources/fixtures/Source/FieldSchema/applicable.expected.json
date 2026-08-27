@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Source.FieldSchema",
+    "message": "The \"Accessed\" value \"12 March 2024\" is not an ISO date written YYYY-MM-DD",
+    "line": 26,
+    "column": 1,
+    "severity": "error"
+  }
+]

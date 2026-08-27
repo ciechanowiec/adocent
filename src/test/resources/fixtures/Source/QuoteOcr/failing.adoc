@@ -1,0 +1,70 @@
+= Storage Notes
+
+// adocent-fixture: source sample.png
+// adocent-fixture: source sample.jpg
+// adocent-fixture: source sample.jpeg
+// adocent-fixture: source sample.tif
+// adocent-fixture: source sample.tiff
+// adocent-fixture: source sample.bmp
+// adocent-fixture: source sample.gif
+// adocent-fixture: source sample.webp
+// adocent-fixture: source scanned-statute-1919.png
+
+No quote below is in the text recognized in the picture it names, though the pictures carry text.
+
+The records are held for a month.footnote:png-copy[<<png-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The records are held for a month.footnote:jpg-copy[<<jpg-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The records are held for a month.footnote:jpeg-copy[<<jpeg-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The records are held for a month.footnote:tif-copy[<<tif-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The records are held for a month.footnote:tiff-copy[<<tiff-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The records are held for a month.footnote:bmp-copy[<<bmp-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The records are held for a month.footnote:gif-copy[<<gif-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The records are held for a month.footnote:webp-copy[<<webp-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The statute settles what is published.footnote:statute[<<statute-scan>>, page 1: "+umieszczone w Dzienniku Ustaw+"]
+
+[[sources]]
+== Sources
+
+. [[png-copy,The png copy]]_The png copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.png`
+
+. [[jpg-copy,The jpg copy]]_The jpg copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.jpg`
+
+. [[jpeg-copy,The jpeg copy]]_The jpeg copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.jpeg`
+
+. [[tif-copy,The tif copy]]_The tif copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.tif`
+
+. [[tiff-copy,The tiff copy]]_The tiff copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.tiff`
+
+. [[bmp-copy,The bmp copy]]_The bmp copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.bmp`
+
+. [[gif-copy,The gif copy]]_The gif copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.gif`
+
+. [[webp-copy,The webp copy]]_The webp copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.webp`
+
+. [[statute-scan,The statute scan]]_The statute scan_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/scanned-statute-1919.png`

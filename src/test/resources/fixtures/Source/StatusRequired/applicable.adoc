@@ -1,0 +1,24 @@
+= Storage Notes
+
+The example below is markup on display rather than a bibliography of this document:
+
+----
+. [[vendor-contract,Vendor Contract]]_Vendor Contract_
+[horizontal.source-fields]
+Type:: Contract
+----
+
+// . [[vendor-contract,Vendor Contract]]_Vendor Contract_
+
+The type is stated as `Type:: Contract` under the entry of the vendor contract.
+
+[[sources]]
+== Sources
+
+. [[vendor-contract,Vendor Contract]]_Vendor Contract_
+[horizontal.source-fields]
+Title:: Contract with the storage vendor
+Type:: Contract
+Parties:: Records platform and the storage vendor
+Archived as:: `.adocent/resources/sources/vendor-contract.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

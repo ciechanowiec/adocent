@@ -1,0 +1,3 @@
+= Storage Notes
+
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p. 12: "+ The retention period is 90 calendar days. +"]

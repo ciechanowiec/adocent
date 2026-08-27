@@ -1,0 +1,20 @@
+= Storage Notes
+
+// adocent-disable-next-line Citation.FootnoteFormat
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>> p. 12 "+The retention period is 90 calendar days.+"]
+
+// adocent-disable Citation.FootnoteFormat
+The chart numbers the storage tiers.footnote:retention[<<storage-spec>>, figure 2]
+// adocent-enable Citation.FootnoteFormat
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Title:: Storage of customer records
+Type:: Specification
+System:: Records platform
+Status:: final
+Archived as:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

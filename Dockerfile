@@ -35,6 +35,7 @@ RUN set -eux; \
         tesseract-ocr-eng \
         tesseract-ocr-pol \
         poppler-utils \
+        git \
         fonts-dejavu \
         fonts-liberation2 \
         fonts-noto-core \

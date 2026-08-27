@@ -1,0 +1,11 @@
+= Storage Notes
+
+The example below is markup on display rather than a citation of this document:
+
+----
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p. 12: "+ The retention period is 90 calendar days. +"]
+----
+
+// The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p. 12: "+ The retention period is 90 calendar days. +"]
+
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p. 12: "+ The retention period is 90 calendar days. +"]

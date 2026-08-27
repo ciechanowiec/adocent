@@ -8,7 +8,7 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCheck;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolFinding;
 import eu.ciechanowiec.adocent.rule.CustomRule;
-import eu.ciechanowiec.adocent.rule.LoadedRules;
+import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.stream.Stream;
@@ -29,15 +29,19 @@ import java.util.stream.Stream;
  * <p>The gate of a built-in rule is asked beside the rule itself, because what a built-in rule
  * declares is an entry of the catalog rather than a descriptor the class carries.
  *
+ * <p>The project repository is carried whole rather than as the custom rules alone, because a rule
+ * that reads an archived source or asks Git what it holds needs the root those paths are resolved
+ * against, and the document states its own path relative to that same root.
+ *
  * @param document      the parsed document to check
  * @param configuration the configuration values that apply to it
- * @param custom        the custom rules the project repository carries
+ * @param rules         the rules and repository of the project the document belongs to
  * @param vocabulary    the spellings the document accepts beyond LanguageTool's own
  */
 public record RuleExecution(
     Document document,
     EffectiveConfiguration configuration,
-    LoadedRules custom,
+    ProjectRuleSet rules,
     Vocabulary vocabulary
 ) {
 
@@ -53,7 +57,8 @@ public record RuleExecution(
     }
 
     private List<RaisedFinding> byBuiltInRules() {
-        return new BuiltInRun(this.document(), this.configuration()).raised();
+        return new BuiltInRun(this.document(), this.configuration(), this.rules().repository())
+            .raised();
     }
 
     private List<RaisedFinding> raisedBy(CustomRule rule) {
@@ -61,7 +66,7 @@ public record RuleExecution(
     }
 
     private List<RaisedFinding> byCustomRules() {
-        return this.custom().rules().stream()
+        return this.rules().custom().rules().stream()
             .filter(this::runs)
             .flatMap(rule -> this.raisedBy(rule).stream())
             .toList();

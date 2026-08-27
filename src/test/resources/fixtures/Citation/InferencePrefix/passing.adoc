@@ -1,0 +1,5 @@
+= Storage Notes
+
+The specification defines eight endpoints.footnote:endpoints[Inferred from: <<storage-spec>>, p. 4: "+the export endpoint accepts a date range+".]
+
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p. 12: "+The retention period is 90 calendar days.+"]

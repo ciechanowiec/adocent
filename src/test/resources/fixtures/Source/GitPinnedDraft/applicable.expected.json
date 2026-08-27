@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Source.GitPinnedDraft",
+    "message": "The archived source \".adocent/resources/sources/sample.pdf\" is not tracked by Git, so the citation is pinned to no committed bytes",
+    "line": 23,
+    "column": 1,
+    "severity": "warning"
+  }
+]

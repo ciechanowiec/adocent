@@ -102,6 +102,7 @@ adocent init
 |xref:#converting[DOCX conversion] |Pandoc
 |Optical character recognition |Tesseract with English and Polish data
 |PDF text extraction |`pdftotext`
+|Git state of archived sources |Git
 |Grammar and spelling |LanguageTool engine and models
 |PDF rendering |PDF fonts
 |===

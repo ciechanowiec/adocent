@@ -1,0 +1,13 @@
+= Storage Notes
+
+// adocent-fixture: git
+// adocent-fixture: source sample.pdf
+
+Neither the document nor the archived copy it cites is committed.
+
+[[sources]]
+== Sources
+
+. [[pdf-copy,The pdf copy]]_The pdf copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.pdf`

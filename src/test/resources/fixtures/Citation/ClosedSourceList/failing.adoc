@@ -1,0 +1,15 @@
+= Storage Notes
+
+The retention period is 90 calendar days.footnote:retention[<<missing-spec>>, p. 12: "+The retention period is 90 calendar days.+"]
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Title:: Storage of customer records
+Type:: Specification
+System:: Records platform
+Status:: final
+Archived as:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

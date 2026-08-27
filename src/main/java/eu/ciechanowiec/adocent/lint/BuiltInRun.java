@@ -3,15 +3,9 @@ package eu.ciechanowiec.adocent.lint;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.convention.ConventionChecks;
-import eu.ciechanowiec.adocent.rule.diagram.DiagramChecks;
-import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
-import eu.ciechanowiec.adocent.rule.prose.ProseChecks;
-import eu.ciechanowiec.adocent.rule.readability.ReadabilityChecks;
-import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
-import eu.ciechanowiec.adocent.rule.terminology.TerminologyChecks;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -26,8 +20,13 @@ import java.util.stream.Stream;
  *
  * @param document      the parsed document to check
  * @param configuration the configuration values that apply to it
+ * @param repository    the project repository the document and its archived sources live in
  */
-record BuiltInRun(Document document, EffectiveConfiguration configuration) {
+record BuiltInRun(
+    Document document,
+    EffectiveConfiguration configuration,
+    ProjectRepository repository
+) {
 
     /**
      * Runs every built-in rule the gate lets through.
@@ -53,15 +52,7 @@ record BuiltInRun(Document document, EffectiveConfiguration configuration) {
     }
 
     private Stream<BuiltInCheck> checks() {
-        return Stream.of(
-            new StructureChecks(this.configuration()).all(),
-            new MarkupChecks().all(),
-            new ProseChecks().all(),
-            new TerminologyChecks().all(),
-            new ConventionChecks().all(),
-            new ReadabilityChecks(this.configuration()).all(),
-            new DiagramChecks().all()
-        ).flatMap(List::stream);
+        return new BuiltInChecks(this.configuration(), this.repository()).all().stream();
     }
 
     /*

@@ -36,7 +36,7 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
         List<RaisedFinding> raised = new RuleExecution(
             document,
             this.effective(document),
-            this.rules().custom(),
+            this.rules(),
             new ProjectVocabulary(this.rules().repository(), document.language()).assembled()
         ).raised();
         return new Suppressions(document.source(), new RuleNames(this.rules().registry()))

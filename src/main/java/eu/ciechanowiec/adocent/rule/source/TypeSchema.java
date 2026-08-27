@@ -1,0 +1,127 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * Rejects an entry whose fields are not the fields its type has.
+ *
+ * <p>The type catalog is closed, and each type fixes both which fields an entry of that kind always
+ * carries and the order they are written in. A type outside the catalog leaves the artifact
+ * described by a word the reader has to guess at, a missing field leaves it undescribed in the one
+ * respect its kind always states, and a field of another kind or a field out of the catalog order
+ * turns the record into prose the reader has to read rather than a record it can scan.
+ *
+ * @param repository the project the entries are read in
+ */
+record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
+
+    @Override
+    public RuleId id() {
+        return SourceReading.rule("TypeSchema");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        SourceReading reading = new SourceReading(document, this.repository());
+        return reading.entries().stream().flatMap(entry -> entry(reading, entry).stream()).toList();
+    }
+
+    /*
+     * An entry whose fields name no class or two is left to the class rule, because the fields of an
+     * entry follow from its class as much as from its type and nothing here would be reliable.
+     */
+    private static List<Finding> entry(SourceReading reading, BibliographyEntry written) {
+        EntrySchema schema = new EntrySchema(written);
+        if (schema.reachable().isEmpty()) {
+            return List.of();
+        }
+        return schema.ordered()
+            .map(ordered -> checked(reading, written, ordered))
+            .orElseGet(() -> List.of(untyped(reading, written)));
+    }
+
+    private static Finding untyped(SourceReading reading, BibliographyEntry entry) {
+        String catalog = String.join(", ", SourceTypes.names());
+        return entry.type()
+            .map(
+                stated -> reading.found(
+                    entry,
+                    EntrySchema.TYPE.key(),
+                    "The entry states the type \"%s\", which the closed type catalog does not carry: %s"
+                        .formatted(stated, catalog)
+                )
+            )
+            .orElseGet(
+                () -> Finding.at(
+                    entry,
+                    "The entry states no \"%s\", which is picked from the closed type catalog: %s"
+                        .formatted(EntrySchema.TYPE.key(), catalog)
+                )
+            );
+    }
+
+    private static List<Finding> checked(
+        SourceReading reading, BibliographyEntry entry, Collection<SchemaField> ordered
+    ) {
+        return Stream.concat(ordered(reading, entry, ordered), lacking(entry, ordered)).toList();
+    }
+
+    private static Stream<Finding> ordered(
+        SourceReading reading, BibliographyEntry entry, Collection<SchemaField> ordered
+    ) {
+        List<String> keys = ordered.stream().map(SchemaField::key).toList();
+        String stated = String.join(", ", keys);
+        Collection<Finding> found = new ArrayList<>();
+        int previous = -1;
+        for (SourceField field : reading.written(entry)) {
+            int index = keys.indexOf(field.key());
+            found.addAll(placed(field, index, previous, stated));
+            previous = Math.max(previous, index);
+        }
+        return found.stream();
+    }
+
+    private static List<Finding> placed(SourceField field, int index, int previous, String stated) {
+        if (index < 0) {
+            return List.of(
+                Finding.at(
+                    field.line(),
+                    "\"%s\" is not a field of this entry, whose fields are: %s".formatted(field.key(), stated)
+                )
+            );
+        }
+        return index < previous
+            ? List.of(
+                Finding.at(
+                    field.line(),
+                    "The field \"%s\" is written out of order, where the order is: %s"
+                        .formatted(field.key(), stated)
+                )
+            )
+            : List.of();
+    }
+
+    private static Stream<Finding> lacking(BibliographyEntry entry, Collection<SchemaField> ordered) {
+        return new EntrySchema(entry).required()
+            .stream()
+            .filter(ordered::contains)
+            .filter(field -> !entry.fields().containsKey(field.key()))
+            .map(
+                field -> Finding.at(
+                    entry,
+                    "The entry lacks the field \"%s\", which its type and its class require"
+                        .formatted(field.key())
+                )
+            );
+    }
+}

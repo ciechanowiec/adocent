@@ -1,0 +1,50 @@
+package eu.ciechanowiec.adocent.rule.citation;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+
+/**
+ * Rejects a claim that states what none of its sources states without saying so.
+ *
+ * <p>A count, a universal, an aggregate or a superlative that no cited quote carries is content the
+ * author put together rather than content a source reported. The claim may well be right, and the
+ * rule does not dispute it. What the rule asks is that the claim declare what it is, by opening its
+ * footnote with the inference prefix, so that the reader reads the citation as premises rather than
+ * as proof.
+ *
+ * <p>Only the first signal of a claim is reported. One claim that overreaches is one defect, and a
+ * sentence carrying four numbers would otherwise be reported four times for the one prefix it is
+ * missing.
+ */
+record InferencePrefix() implements BuiltInCheck {
+
+    @Override
+    public RuleId id() {
+        return CitationReading.rule("InferencePrefix");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        ClaimSignals signals = ClaimSignals.inference(document.language());
+        return new ClaimScope(new CitationReading(document), signals)
+            .unsupported()
+            .stream()
+            .map(InferencePrefix::finding)
+            .toList();
+    }
+
+    private static Finding finding(UnsupportedClaim claim) {
+        SignalMatch signal = claim.missing().getFirst();
+        CitedFootnote footnote = claim.footnote();
+        String written = footnote.claim().substring(signal.offset(), signal.offset() + signal.length());
+        return footnote.found(
+            ("The claim states \"%s\", which no quote the footnote cites states, so the claim is an "
+                + "inference and its footnote opens with \"%s\"").formatted(written, CitedFootnote.INFERENCE),
+            footnote.claimStart() + signal.offset(),
+            signal.length()
+        );
+    }
+}

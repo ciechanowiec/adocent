@@ -1,0 +1,18 @@
+= Storage Notes
+
+The web entry writes a date in prose and states nothing where it has nothing to state.
+
+[[sources]]
+== Sources
+
+// adocent-disable Source.FieldSchema
+. [[retention-page,Retention Page]]_Retention Page_
+[horizontal.source-fields]
+Title:: Retention of customer records
+Type:: Web page
+Site:: unknown
+Status:: final
+URL:: https://example.invalid/retention
+Accessed:: 12 March 2024
+Access:: unknown
+// adocent-enable Source.FieldSchema

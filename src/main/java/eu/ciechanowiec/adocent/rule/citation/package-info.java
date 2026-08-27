@@ -1,0 +1,17 @@
+/**
+ * The built-in rules that read how a claim states where it came from.
+ *
+ * <p>A citation rule is about the apparatus rather than the prose: the footnote that attaches a
+ * claim to its sources, the reference, locator and quote inside that footnote, the bibliography
+ * entry the reference resolves to, and the closure between the two. The apparatus is written in the
+ * notation the author-written wording view blanks out, so these rules read the retained source lines
+ * themselves and blank only the monospaced spans, which hold markup shown as an example rather than
+ * markup of the document.
+ *
+ * <p>Every rule of the group is one class, and the catalog resource rather than the class says what
+ * the rule is called, which languages it applies to and how severe it is. No rule class is named
+ * from outside the package: the group hands out its checks together. The reading of the apparatus is
+ * open, because the source rules verify the quotes these citations carry and would otherwise scan
+ * the same footnotes a second way.
+ */
+package eu.ciechanowiec.adocent.rule.citation;

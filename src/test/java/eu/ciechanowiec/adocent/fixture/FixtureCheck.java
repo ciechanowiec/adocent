@@ -4,6 +4,8 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.lint.BuiltInChecks;
 import eu.ciechanowiec.adocent.lint.RaisedFinding;
 import eu.ciechanowiec.adocent.lint.Suppressions;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
@@ -24,9 +26,12 @@ import java.util.Optional;
  * stands down against a document it does not apply to.
  *
  * @param configuration the effective configuration the rule reads its settings from
+ * @param repository    the project repository the rule reaches the files of the project through
  * @param rule          the rule the fixture is about
  */
-record FixtureCheck(EffectiveConfiguration configuration, RuleId rule) {
+record FixtureCheck(
+    EffectiveConfiguration configuration, ProjectRepository repository, RuleId rule
+) {
 
     /**
      * Runs the rule over one document.
@@ -54,7 +59,7 @@ record FixtureCheck(EffectiveConfiguration configuration, RuleId rule) {
     }
 
     private BuiltInCheck checked() {
-        return new BuiltInChecks(this.configuration()).all().stream()
+        return new BuiltInChecks(this.configuration(), this.repository()).all().stream()
             .filter(candidate -> candidate.id().equals(this.rule()))
             .findFirst()
             .orElseThrow(() -> new IllegalStateException("No check runs %s".formatted(this.rule())));

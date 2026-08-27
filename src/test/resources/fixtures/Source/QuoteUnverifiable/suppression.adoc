@@ -1,0 +1,15 @@
+= Storage Notes
+
+// adocent-fixture: source scanned-statute-1919.pdf
+
+The archived statute is a bilevel scan carrying no text layer at all.
+
+// adocent-disable-next-line Source.QuoteUnverifiable
+The statute settles where the acts are published.footnote:statute[<<statute-scan>>, page 1: "+w sprawie wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.+"]
+
+[[sources]]
+== Sources
+
+. [[statute-scan,The statute scan]]_The statute scan_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/scanned-statute-1919.pdf`

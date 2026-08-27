@@ -1,0 +1,8 @@
+= Storage Notes
+
+// adocent-disable-next-line Citation.InferencePrefix
+The specification defines eight endpoints.footnote:endpoints[<<storage-spec>>, p. 4: "+the export endpoint accepts a date range+"]
+
+// adocent-disable Citation.InferencePrefix
+The platform runs 12 checks before an export.footnote:checks[<<storage-spec>>, p. 5: "+the platform runs a check before export+"]
+// adocent-enable Citation.InferencePrefix

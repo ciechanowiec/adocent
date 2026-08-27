@@ -1,0 +1,107 @@
+package eu.ciechanowiec.adocent.rule.citation;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Every way one bibliography entry can depart from the written form of an entry.
+ *
+ * <p>The four fixtures of the rule show a bibliography that is not written as one, which is what an
+ * author most often writes, and leave no room for the entry-level departures. Each of those is
+ * written here in a bibliography of its own, so that the entry departs in one way and the finding
+ * raised over it is the finding about that way.
+ */
+class EntryFormTest {
+
+    private static final String OPENED = """
+        [[sources]]
+        == Sources
+
+        """;
+
+    private static final String FIELDS = """
+        [horizontal.source-fields]
+        Title:: Storage of customer records
+        """;
+
+    @Test
+    void objectsToAnAnchorThatIsNotWrittenInKebabCase(@TempDir Path root) {
+        assertEquals(
+            List.of("The bibliography anchor \"Storage_Spec\" is not written in lowercase kebab case"),
+            raised(root, ". [[Storage_Spec,Storage Specification]]_Storage Specification_\n" + FIELDS)
+        );
+    }
+
+    @Test
+    void objectsToAnEntryThatDeclaresNoReferenceLabel(@TempDir Path root) {
+        assertEquals(
+            List.of("The bibliography entry declares no reference label"),
+            raised(root, ". [[storage-spec,]]_Storage Specification_\n" + FIELDS)
+        );
+    }
+
+    @Test
+    void objectsToAReferenceLabelThatRepeatsTheAnchor(@TempDir Path root) {
+        assertEquals(
+            List.of("The reference label repeats the anchor rather than naming the source"),
+            raised(root, ". [[storage-spec,storage-spec]]_storage-spec_\n" + FIELDS)
+        );
+    }
+
+    @Test
+    void objectsToAnItemThatDoesNotRepeatTheLabelInItalics(@TempDir Path root) {
+        assertEquals(
+            List.of(
+                "The entry item carries \"Storage Specification\" rather than the italicized "
+                    + "reference label \"_Storage Specification_\""
+            ),
+            raised(root, ". [[storage-spec,Storage Specification]]Storage Specification\n" + FIELDS)
+        );
+    }
+
+    @Test
+    void objectsToFieldsThatDoNotOpenWithTheHorizontalAttribute(@TempDir Path root) {
+        assertEquals(
+            List.of(
+                "The fields of the entry do not open with \"[horizontal.source-fields]\" on the "
+                    + "line under the item"
+            ),
+            raised(
+                root,
+                """
+                    . [[storage-spec,Storage Specification]]_Storage Specification_
+                    Title:: Storage of customer records
+                    """
+            )
+        );
+    }
+
+    @Test
+    void objectsToATitleRepeatingTheLabelAndToAFieldWrittenTwice(@TempDir Path root) {
+        assertEquals(
+            List.of(
+                "The title repeats the reference label, which already gives it",
+                "The field \"Type\" is written twice in one entry"
+            ),
+            raised(
+                root,
+                """
+                    . [[storage-spec,Storage Specification]]_Storage Specification_
+                    [horizontal.source-fields]
+                    Title:: Storage Specification
+                    Type:: Specification
+                    Type:: Specification
+                    """
+            )
+        );
+    }
+
+    private static List<String> raised(Path root, String entry) {
+        return new CitationWorkspace(root)
+            .raised(CitationWorkspace.around(OPENED + entry), new BibliographyFormat());
+    }
+}

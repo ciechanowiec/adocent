@@ -1,0 +1,26 @@
+= Storage Notes
+
+The example below is markup on display rather than a bibliography of this document:
+
+----
+. [[vault-plan,Vault Plan]]_Vault Plan_
+[horizontal.source-fields]
+Type:: Blueprint
+Archived as:: `.adocent/resources/sources/vault-plan.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+----
+
+// . [[vault-plan,Vault Plan]]_Vault Plan_
+
+The type of the plan is written as `Type:: Blueprint` under its entry in the sources.
+
+[[sources]]
+== Sources
+
+. [[vault-plan,Vault Plan]]_Vault Plan_
+[horizontal.source-fields]
+Title:: Plan of the records vault
+Type:: Blueprint
+Status:: final
+Archived as:: `.adocent/resources/sources/vault-plan.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

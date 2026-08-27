@@ -1,0 +1,22 @@
+= Storage Notes
+
+// adocent-fixture: source scanned-statute-1919.pdf
+
+The example below is markup on display rather than a citation of this document:
+
+----
+The statute settles where the acts are published.footnote:statute[<<statute-scan>>, page 1: "+w sprawie wydawania Dziennika Ustaw+"]
+----
+
+// The statute settles where the acts are published.footnote:statute[<<statute-scan>>, page 1: "+w sprawie wydawania Dziennika Ustaw+"]
+
+The citation is written as `footnote:statute[<<statute-scan>>, page 1: "+w sprawie wydawania Dziennika Ustaw+"]` in the source.
+
+The statute settles where the acts are published.footnote:statute[<<statute-scan>>, page 1: "+w sprawie wydawania Dziennika Ustaw+"]
+
+[[sources]]
+== Sources
+
+. [[statute-scan,The statute scan]]_The statute scan_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/scanned-statute-1919.pdf`

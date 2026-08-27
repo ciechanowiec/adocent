@@ -32,6 +32,10 @@ import lombok.SneakyThrows;
  * applicability fixture read in the other. A rule that declares both has no other language to be
  * read in, and its applicability fixture proves the input scope of the rule instead.
  *
+ * <p>What the fixture names is staged around it before the rule runs: the archived sources it
+ * cites are copied in, and the repository the two Git rules divide on is made when the fixture
+ * asks for one. Staging it here is what lets a fixture about a file on disk be one document.
+ *
  * @param workspace the directory the fixture is copied into and read as a project repository from
  */
 record FixtureRun(Path workspace) {
@@ -49,20 +53,39 @@ record FixtureRun(Path workspace) {
      * @param rule    the rule to run over it
      * @return the findings that survive suppression, written as the lint command writes them
      */
-    @SneakyThrows
     String findings(Path fixture, RuleId rule) {
-        Path file = this.workspace().resolve(fixture.getFileName().toString());
-        Files.copy(fixture, file, StandardCopyOption.REPLACE_EXISTING);
+        Path file = this.staged(fixture);
         ProjectRepository repository = new ProjectRepository(this.workspace());
         Document document = new DocumentParse(
             repository, repository.required(file), spoken(fixture, rule)
         ).model();
+        return named(raised(document, repository, rule), file);
+    }
+
+    /*
+     * What the fixture names is put around it before anything is parsed: the document itself, the
+     * archived sources it cites, and the repository the two Git rules divide on.
+     */
+    @SneakyThrows
+    private Path staged(Path fixture) {
+        Path file = this.workspace().resolve(fixture.getFileName().toString());
+        Files.copy(fixture, file, StandardCopyOption.REPLACE_EXISTING);
+        String written = Files.readString(file);
+        new FixtureAssets(this.workspace()).staged(written);
+        new FixtureGit(this.workspace()).staged(written, file);
+        return file;
+    }
+
+    /*
+     * The configuration is the neutral one, so that a fixture rests on the defaults the catalog
+     * declares rather than on values written beside it.
+     */
+    private static String raised(Document document, ProjectRepository repository, RuleId rule) {
         EffectiveConfiguration configuration = new EffectiveConfiguration(
             new YamlText(EMPTY).parsed(), new RuleCatalog(), document.language()
         );
-        return named(
-            new FindingsJson(new FixtureCheck(configuration, rule).surviving(document)).text(), file
-        );
+        FixtureCheck check = new FixtureCheck(configuration, repository, rule);
+        return new FindingsJson(check.surviving(document)).text();
     }
 
     /*

@@ -35,10 +35,6 @@ record Bibliography(DocumentSource source, List<Anchor> anchors) {
         "^\\.\\s*\\[\\[([\\p{Alnum}_][\\p{Alnum}_:.-]*),\\s*([^]]*)]]\\s*_?(.*?)_?\\s*$"
     );
 
-    private static final Pattern FIELD = Pattern.compile("^([^:]{1,64}?)::\\s*(.*)$");
-
-    private static final Pattern ATTRIBUTE = Pattern.compile("^\\[.*]$");
-
     private static final List<Map.Entry<SourceClass, List<String>>> CLASSES = List.of(
         Map.entry(SourceClass.ARCHIVED_FILE, List.of("Archived as", "SHA-256")),
         Map.entry(SourceClass.REQUEST, List.of("Request of", "By")),
@@ -80,9 +76,15 @@ record Bibliography(DocumentSource source, List<Anchor> anchors) {
             .collect(Collectors.toUnmodifiableSet());
     }
 
+    /*
+     * An entry written inside a listing, a literal or a comment block is an example of the notation
+     * rather than a source this document rests on, so the lines of those blocks are left out.
+     */
     private List<Integer> entryLines() {
+        Set<Integer> verbatim = new VerbatimRegions(this.source()).lines();
         return IntStream.rangeClosed(1, this.source().count())
             .boxed()
+            .filter(number -> !verbatim.contains(number))
             .filter(number -> this.head(number).isPresent())
             .toList();
     }
@@ -106,32 +108,28 @@ record Bibliography(DocumentSource source, List<Anchor> anchors) {
     }
 
     private List<Integer> fieldLines(int number) {
-        return IntStream.rangeClosed(number + 1, this.source().count())
-            .boxed()
-            .takeWhile(line -> continuing(this.source().at(line).text().strip()))
-            .filter(line -> FIELD.matcher(this.source().at(line).text().strip()).matches())
+        return new EntryBlock(this.source(), number)
+            .fields()
+            .stream()
+            .map(field -> field.line().number())
             .toList();
     }
 
     private Map<String, String> fields(int number) {
-        return this.fieldLines(number).stream()
-            .map(line -> FIELD.matcher(this.source().at(line).text().strip()))
-            .filter(Matcher::matches)
+        return new EntryBlock(this.source(), number)
+            .fields()
+            .stream()
             .collect(
                 Collectors.collectingAndThen(
                     Collectors.toMap(
-                        field -> field.group(1).strip(),
-                        field -> field.group(2).strip(),
+                        SourceField::key,
+                        SourceField::value,
                         (_, repeated) -> repeated,
                         LinkedHashMap::new
                     ),
                     Collections::unmodifiableMap
                 )
             );
-    }
-
-    private static boolean continuing(CharSequence text) {
-        return text.isEmpty() || ATTRIBUTE.matcher(text).matches() || FIELD.matcher(text).matches();
     }
 
     private static SourceClass classOf(Collection<String> labels) {

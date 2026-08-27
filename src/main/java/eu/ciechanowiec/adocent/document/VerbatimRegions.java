@@ -17,7 +17,7 @@ import java.util.Set;
  *
  * @param source the expanded sources to look through
  */
-record VerbatimRegions(DocumentSource source) {
+public record VerbatimRegions(DocumentSource source) {
 
     private static final List<String> DELIMITERS = List.of("----", "....", "////", "++++");
 
@@ -26,7 +26,7 @@ record VerbatimRegions(DocumentSource source) {
      *
      * @return the numbers of the verbatim lines, the delimiters included
      */
-    Set<Integer> lines() {
+    public Set<Integer> lines() {
         Collection<Integer> found = new LinkedHashSet<>();
         String open = "";
         for (int number = 1; number <= this.source().count(); number += 1) {

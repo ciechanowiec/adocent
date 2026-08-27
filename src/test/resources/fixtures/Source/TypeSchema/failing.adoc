@@ -1,0 +1,31 @@
+= Storage Notes
+
+One entry names a type nothing carries, one names none, and one writes fields that are not its own.
+
+[[sources]]
+== Sources
+
+. [[vault-plan,Vault Plan]]_Vault Plan_
+[horizontal.source-fields]
+Title:: Plan of the records vault
+Type:: Blueprint
+Status:: final
+Archived as:: `.adocent/resources/sources/vault-plan.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[carrier-note,Carrier Note]]_Carrier Note_
+[horizontal.source-fields]
+Title:: Note of the tape carrier
+Status:: final
+Archived as:: `.adocent/resources/sources/carrier-note.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Title:: Storage of customer records
+Type:: Specification
+Status:: final
+Author:: Herman Ciechanowiec
+Publisher:: Records platform press
+Archived as:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

@@ -1,0 +1,24 @@
+= Storage Notes
+
+Two listed sources leave the reader without one route to them.
+
+[[sources]]
+== Sources
+
+// adocent-disable-next-line Source.ClassSchema
+. [[retention-page,Retention Page]]_Retention Page_
+[horizontal.source-fields]
+Title:: Retention of customer records
+Type:: Web page
+Status:: final
+URL:: https://example.invalid/retention
+Accessed:: 2026-03-12
+Not archived:: The page was never captured
+
+// adocent-disable-next-line Source.ClassSchema
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Title:: Storage of customer records
+Type:: Specification
+System:: Records platform
+Status:: final

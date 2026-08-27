@@ -1,0 +1,3 @@
+= Storage Notes
+
+All tenants keep every record.footnote:tenants[<<storage-spec>>, p. 12: "+records are retained for 90 calendar days+"]
