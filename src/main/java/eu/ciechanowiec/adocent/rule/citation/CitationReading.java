@@ -57,9 +57,13 @@ public record CitationReading(Document document) {
     /**
      * Gives every footnote macro the document writes as markup of its own.
      *
+     * <p>The reuses are among these and are not among the citations, because a reuse carries no body
+     * of its own to open with a reference. A reader that has to write a reuse back out as the footnote
+     * it repeats therefore reads this rather than the citations.
+     *
      * @return the footnotes, in the order they are written
      */
-    List<CitedFootnote> footnotes() {
+    public List<CitedFootnote> footnotes() {
         Set<Integer> skipped = new AuthorWording(this.document().source()).excluded();
         Collection<CitedFootnote> found = new ArrayList<>();
         this.document()

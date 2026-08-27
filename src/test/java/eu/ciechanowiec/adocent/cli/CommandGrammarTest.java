@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import picocli.CommandLine;
+import picocli.CommandLine.ParseResult;
 
 /*
  * An invocation inside the closed grammar is observed by it reaching what lies behind the parser: a
@@ -38,20 +40,20 @@ class CommandGrammarTest {
     void acceptsTheConvertCommandWithEveryOutputFormat(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace);
         Path document = run.document(DOCUMENT);
-        Outcome outcome = run.perform(
-            "convert", DOCUMENT, "--to", "pdf", "--to", "html", "--to", "docx"
+        assertEquals(
+            "convert %s to docx, html, pdf".formatted(document),
+            described(run, "convert", DOCUMENT, "--to", "pdf", "--to", "html", "--to", "docx")
         );
-        assertAccepted(outcome, "convert %s to docx, html, pdf".formatted(document));
     }
 
     @Test
     void collapsesARepeatedOutputFormatToOne(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace);
         Path document = run.document(DOCUMENT);
-        Outcome outcome = run.perform(
-            "convert", DOCUMENT, "--to", "pdf", "--to", "pdf"
+        assertEquals(
+            "convert %s to pdf".formatted(document),
+            described(run, "convert", DOCUMENT, "--to", "pdf", "--to", "pdf")
         );
-        assertAccepted(outcome, "convert %s to pdf".formatted(document));
     }
 
     @Test
@@ -74,7 +76,8 @@ class CommandGrammarTest {
     @Test
     void acceptsTheVersionCommand(@TempDir Path workspace) {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("version");
-        assertAccepted(outcome, "version");
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertEquals("version %s".formatted(UNIMPLEMENTED), outcome.diagnostics().strip());
     }
 
     @Test
@@ -143,12 +146,15 @@ class CommandGrammarTest {
         assertFalse(outcome.silentOnStandardOutput());
     }
 
-    private static void assertAccepted(Outcome outcome, String description) {
-        assertEquals(ExitCode.FAILED, outcome.code());
-        assertEquals(
-            "%s %s".formatted(description, UNIMPLEMENTED),
-            outcome.diagnostics().strip()
-        );
+    /*
+     * Reads what an invocation the grammar accepted resolved to, without letting it perform its work.
+     * A conversion performed here would convert for real, and what an accepted invocation says it is
+     * about is what acceptance is observed by.
+     */
+    private static String described(CommandRun run, String... arguments) {
+        ParseResult parsed = new CommandLine(new CommandGrammar().specification())
+            .parseArgs(arguments);
+        return new Invocation(run.workingDirectory()).of(parsed).description();
     }
 
     private static void assertRejected(Outcome outcome) {

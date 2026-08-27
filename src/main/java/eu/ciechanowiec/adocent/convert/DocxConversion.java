@@ -1,0 +1,34 @@
+package eu.ciechanowiec.adocent.convert;
+
+import java.nio.file.Path;
+
+/**
+ * The document an office suite opens, produced the way the previous documentation project produced
+ * it.
+ *
+ * <p>Nothing renders AsciiDoc as DOCX, so this is the one format of the three that is not a rendering
+ * but a route of three legs. The sources are flattened into what the route can carry, rendered as
+ * DocBook, written as a DOCX against a reference document, and corrected into the document the project
+ * publishes. Each leg is what the previous project ran, in the order it ran them.
+ *
+ * <p>The rendered DocBook is closed with a line break, because a document rendered through the library
+ * ends without the one the command line writes and the difference would otherwise reach the output.
+ *
+ * @param document  the document to convert, which names the directory the writer is called in
+ * @param prepared  the sources to render, already flattened for this route
+ * @param command   the Pandoc executable to call
+ * @param reference the DOCX whose styles the output is written with
+ */
+record DocxConversion(SourceDocument document, String prepared, PandocCommand command, Path reference)
+                     implements Rendering {
+
+    private static final String CLOSING = "\n";
+
+    @Override
+    public void into(Path target) {
+        String docbook = new DocbookText(this.document(), this.prepared()).rendered() + CLOSING;
+        new PandocRun(this.command(), this.document())
+            .converted(docbook, this.reference(), target);
+        new DocxFormatting(target).applied();
+    }
+}

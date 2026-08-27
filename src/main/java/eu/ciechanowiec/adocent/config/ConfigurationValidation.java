@@ -61,8 +61,7 @@ public record ConfigurationValidation(
     }
 
     private void paths(ProjectRepository repository) {
-        Optional.ofNullable(this.configuration().get("convert"))
-            .ifPresent(entry -> new ConvertPaths(entry).validated(repository));
+        new ConfiguredConversion(this.configuration()).validated(repository);
     }
 
     private List<JsonNode> documentEntries() {

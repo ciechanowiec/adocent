@@ -1,0 +1,27 @@
+package eu.ciechanowiec.adocent.convert;
+
+import java.util.List;
+
+/**
+ * Everything corrected in the numbering of a converted DOCX, in the order it is corrected.
+ *
+ * <p>The order carries meaning. The numbering of headings goes in before the numbering of ordered
+ * lists is unified, so that the shape the headings were given is already standing when the ordered
+ * shapes are gathered up and can be told apart from them.
+ */
+record NumberingCorrections() {
+
+    /**
+     * Names everything corrected in the numbering, in order.
+     *
+     * @return the corrections to apply, first to last
+     */
+    List<PartTransform> all() {
+        return List.of(
+            new CompatNamespaces(),
+            new HeadingNumbering(),
+            new UnifiedOrderedLists(),
+            new AlignedBulletLists()
+        );
+    }
+}

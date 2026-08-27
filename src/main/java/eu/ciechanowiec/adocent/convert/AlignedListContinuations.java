@@ -1,0 +1,90 @@
+package eu.ciechanowiec.adocent.convert;
+
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Every list of a converted DOCX, laid out on the columns its numbering means.
+ *
+ * <p>Two things are settled together here because both need the same reading of a document, which is
+ * where the item currently open at each level stands. Text written under an item arrives as an item
+ * of a list whose marker says nothing, and belongs at the text column of the item it continues rather
+ * than at a column of its own. Everything else that is genuinely an item has the columns of its level
+ * written onto it, because a word processor is otherwise free to read them its own way.
+ *
+ * <p>Which item is open is remembered per level and forgotten as soon as something that is neither an
+ * item nor a blank paragraph goes by, since prose ends whatever list stood above it.
+ *
+ * @param levels        where every numbering of the document lays its items out
+ * @param continuations the numberings that stand for a continuation rather than a list
+ */
+record AlignedListContinuations(NumberingLevels levels, ContinuationNumbers continuations)
+                               implements PartTransform {
+
+    private static final Pattern PARAGRAPHS = Pattern.compile("<w:p\\b[^>]*>.*?</w:p>", Pattern.DOTALL);
+
+    private static final Pattern HEADING = Pattern.compile("<w:pStyle w:val=\"Heading[1-6]\"");
+
+    @Override
+    public String applied(String xml) {
+        NavigableMap<Integer, Integer> open = new TreeMap<>();
+        Matcher paragraphs = PARAGRAPHS.matcher(xml);
+        StringBuilder built = new StringBuilder(xml.length());
+        while (paragraphs.find()) {
+            paragraphs.appendReplacement(
+                built, Matcher.quoteReplacement(this.aligned(paragraphs.group(), open))
+            );
+        }
+        paragraphs.appendTail(built);
+        return built.toString();
+    }
+
+    private String aligned(String paragraph, NavigableMap<Integer, Integer> open) {
+        Optional<ListReference> listed = ListReference.in(paragraph);
+        if (listed.isEmpty()) {
+            return cleared(paragraph, open);
+        }
+        ListReference reference = listed.get();
+        return this.continuations().carries(reference.number())
+            ? continued(paragraph, reference, open)
+            : this.pinned(paragraph, reference, open);
+    }
+
+    /*
+     * A paragraph belonging to no list, which closes every column standing open where it speaks.
+     */
+    private static String cleared(String paragraph, Map<Integer, Integer> open) {
+        if (WordRun.speaks(paragraph)) {
+            open.clear();
+        }
+        return paragraph;
+    }
+
+    /*
+     * A paragraph whose marker says nothing, standing at whatever column the list it continues is
+     * open at, and left exactly where it is where that list holds no column open.
+     */
+    private static String continued(
+        String paragraph, ListReference reference, Map<Integer, Integer> open
+    ) {
+        return Optional.ofNullable(open.get(reference.level()))
+            .map(left -> DirectListLayout.continued(paragraph, left))
+            .orElse(paragraph);
+    }
+
+    private String pinned(
+        String paragraph, ListReference reference, NavigableMap<Integer, Integer> open
+    ) {
+        String written = this.levels().at(reference.number(), reference.level())
+            .filter(_ -> !HEADING.matcher(paragraph).find())
+            .map(level -> DirectListLayout.numbered(paragraph, level.left(), level.hanging()))
+            .orElse(paragraph);
+        open.tailMap(reference.level(), true).clear();
+        open.put(reference.level(), this.levels().indentOf(written));
+        return written;
+    }
+}

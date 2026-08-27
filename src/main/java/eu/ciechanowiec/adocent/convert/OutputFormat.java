@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.cli;
+package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Arrays;

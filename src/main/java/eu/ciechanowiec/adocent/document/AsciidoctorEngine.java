@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import java.io.File;
 import java.util.Collection;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -10,15 +11,22 @@ import org.asciidoctor.log.LogHandler;
 import org.asciidoctor.log.LogRecord;
 
 /**
- * The one {@link Asciidoctor} the whole run reads and renders with.
+ * The {@link Asciidoctor} a run reads and renders with.
  *
  * <p>Starting the engine starts a Ruby runtime, which costs far more than any document it then
  * reads. One instance is therefore built once and handed out to everything that needs it, and its
  * logger is silenced there rather than at each place that asks for it, so a complaint reaches the
  * report a run writes instead of the error stream beside it. Asking for the engine costs nothing, so
  * the asking is written as an ordinary value rather than as a reach into a class.
+ *
+ * <p>A run that loads a Ruby extension asks for an engine of its own instead. An extension registers
+ * itself into the Ruby runtime that loaded it rather than into the conversion that wanted it, so an
+ * extension loaded into the shared engine would go on shaping every document read after it. Paying
+ * for a second runtime is what keeps that extension inside the one conversion that asked for it.
+ *
+ * @param engine the runtime this instance reads and renders with
  */
-record AsciidoctorEngine() {
+public record AsciidoctorEngine(Asciidoctor engine) {
 
     /*
      * The logging framework holds its loggers weakly, so a logger nothing else refers to is collected
@@ -27,7 +35,32 @@ record AsciidoctorEngine() {
      */
     private static final Logger SILENCED = Logger.getLogger("asciidoctor");
 
-    private static final Asciidoctor ENGINE = started();
+    private static final Asciidoctor SHARED = started();
+
+    /**
+     * Asks for the engine every document of a run is read with.
+     */
+    public AsciidoctorEngine() {
+        this(SHARED);
+    }
+
+    /**
+     * Starts a runtime of its own, for a conversion that loads a Ruby extension into it.
+     *
+     * @return an engine sharing nothing with the engine documents are read with
+     */
+    public static AsciidoctorEngine isolated() {
+        return new AsciidoctorEngine(started());
+    }
+
+    /**
+     * Loads a Ruby library into this engine, by the path the library was written out to.
+     *
+     * @param library the absolute path of the Ruby file to load
+     */
+    public void requiring(String library) {
+        this.engine.requireLibrary(library);
+    }
 
     /**
      * Parses sources, collecting whatever the parse complains about along the way.
@@ -42,9 +75,9 @@ record AsciidoctorEngine() {
      */
     StructuralNode loaded(String text, Options options, Collection<LogRecord> raised) {
         LogHandler collector = raised::add;
-        ENGINE.registerLogHandler(collector);
-        StructuralNode root = ENGINE.load(text, options);
-        ENGINE.unregisterLogHandler(collector);
+        this.engine.registerLogHandler(collector);
+        StructuralNode root = this.engine.load(text, options);
+        this.engine.unregisterLogHandler(collector);
         return root;
     }
 
@@ -55,8 +88,18 @@ record AsciidoctorEngine() {
      * @param options how to render them
      * @return the rendered page
      */
-    String converted(String text, Options options) {
-        return ENGINE.convert(text, options);
+    public String converted(String text, Options options) {
+        return this.engine.convert(text, options);
+    }
+
+    /**
+     * Renders one document file, to wherever the options say the rendering goes.
+     *
+     * @param document the file to render
+     * @param options  how to render it, naming what it is rendered to
+     */
+    public void rendered(File document, Options options) {
+        this.engine.convertFile(document, options);
     }
 
     private static Asciidoctor started() {

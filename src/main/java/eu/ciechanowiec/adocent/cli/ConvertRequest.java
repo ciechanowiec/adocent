@@ -1,7 +1,10 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.convert.ConversionRun;
+import eu.ciechanowiec.adocent.convert.OutputFormat;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -45,8 +48,9 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats)
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        environment.unimplemented(this);
-        return ExitCode.FAILED;
+        new ConversionRun(ProjectRuleSet.of(environment.workingDirectory()), this.document())
+            .produced(this.formats());
+        return ExitCode.COMPLETED;
     }
 
     @Override

@@ -1,0 +1,87 @@
+package eu.ciechanowiec.adocent.config;
+
+import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * The conversion resources a {@code convert} entry points at.
+ *
+ * <p>Each of the three keys names a file the project supplies in place of one the adocent archive
+ * carries. A configured path is a path adocent will read, so it meets project path safety here, while
+ * whether the file it names exists and is usable is read at conversion time rather than while the
+ * configuration file is checked.
+ *
+ * <p>Every key is optional, so a configuration file that omits one leaves the carried resource
+ * standing in its place.
+ *
+ * @param configuration the parsed configuration file
+ */
+public record ConfiguredConversion(JsonNode configuration) {
+
+    private static final String ENTRY = "convert";
+
+    private static final List<String> THEME = List.of("pdf", "theme");
+
+    private static final List<String> FONTS = List.of("pdf", "fontsDirectory");
+
+    private static final List<String> REFERENCE = List.of("docx", "referenceDocument");
+
+    /**
+     * Gives the PDF theme the project supplies.
+     *
+     * @return the configured theme path, relative to the project repository, or empty when the
+     *         configuration file names none
+     */
+    public Optional<Path> theme() {
+        return this.written(THEME);
+    }
+
+    /**
+     * Gives the font directory the project supplies.
+     *
+     * <p>The directory is searched before the one the adocent archive carries rather than in place of
+     * it, so a project naming one adds fonts rather than taking the carried fonts away.
+     *
+     * @return the configured font directory, relative to the project repository, or empty when the
+     *         configuration file names none
+     */
+    public Optional<Path> fonts() {
+        return this.written(FONTS);
+    }
+
+    /**
+     * Gives the DOCX reference document the project supplies.
+     *
+     * @return the configured reference document, relative to the project repository, or empty when
+     *         the configuration file names none
+     */
+    public Optional<Path> reference() {
+        return this.written(REFERENCE);
+    }
+
+    /**
+     * Applies project path safety to every configured path.
+     *
+     * @param repository the project repository a configured path has to stay inside
+     * @throws FailedRunException when a configured path leaves the project repository
+     */
+    void validated(ProjectRepository repository) {
+        Path root = repository.root();
+        Stream.of(THEME, FONTS, REFERENCE).forEach(
+            keys -> this.written(keys).ifPresent(written -> repository.required(root.resolve(written)))
+        );
+    }
+
+    private Optional<Path> written(Iterable<String> keys) {
+        Optional<JsonNode> value = Optional.ofNullable(this.configuration().get(ENTRY));
+        for (String key : keys) {
+            value = value.map(node -> node.get(key));
+        }
+        return value.map(JsonNode::asString).filter(text -> !text.isEmpty()).map(Path::of);
+    }
+}

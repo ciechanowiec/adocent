@@ -1,0 +1,126 @@
+package eu.ciechanowiec.adocent.convert;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.config.ConfiguredConversion;
+import eu.ciechanowiec.adocent.config.YamlText;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.host.SafePath;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Objects;
+import lombok.SneakyThrows;
+
+/**
+ * A repository one document is written into and converted in.
+ *
+ * <p>A conversion reads a document as a file of a project repository rather than as a text, so the
+ * directory carries the marker of one and every path a test hands over has passed project path
+ * safety, exactly as a path reaching a conversion from the command line has.
+ *
+ * @param root the directory the document is written into
+ */
+record ConvertWorkspace(Path root) {
+
+    private static final String NAME = "document.adoc";
+
+    private static final String NOTHING = "{}";
+
+    private static final String MARKER = ".git";
+
+    private static final String CARRIED = "/convert/";
+
+    /**
+     * Makes the directory a project repository.
+     *
+     * @param root the directory the document is written into
+     * @return the workspace the conversions are run in
+     */
+    @SneakyThrows
+    static ConvertWorkspace at(Path root) {
+        Files.createDirectories(root.resolve(MARKER));
+        return new ConvertWorkspace(root);
+    }
+
+    ProjectRepository repository() {
+        return new ProjectRepository(this.root());
+    }
+
+    /**
+     * Writes the document a conversion reads.
+     *
+     * @param text the document to write
+     * @return the path of it, as a conversion is handed one
+     */
+    SafePath written(CharSequence text) {
+        return this.written(NAME, text);
+    }
+
+    /**
+     * Writes one file of the repository.
+     *
+     * @param name the path of the file, relative to the repository
+     * @param text the content to write
+     * @return the path of it, as a conversion is handed one
+     */
+    @SneakyThrows
+    SafePath written(String name, CharSequence text) {
+        Path file = this.root().resolve(name);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, text);
+        return this.repository().required(file);
+    }
+
+    /**
+     * Copies a file kept beside the tests into the repository, under the name it is kept under.
+     *
+     * @param resource the name of the file, as it is kept beside the tests
+     * @return the path of the copy, as a conversion is handed one
+     */
+    SafePath carried(String resource) {
+        return this.repository().required(copied(resource, this.root().resolve(resource)));
+    }
+
+    /**
+     * Copies a file kept beside the tests to a place of its own, outside any repository.
+     *
+     * @param resource the name of the file, as it is kept beside the tests
+     * @param target   the path to write the copy to
+     * @return the path of the copy
+     */
+    @SneakyThrows
+    static Path copied(String resource, Path target) {
+        try (InputStream stream = ConvertWorkspace.class.getResourceAsStream(CARRIED + resource)) {
+            Files.write(target, Objects.requireNonNull(stream).readAllBytes());
+        }
+        return target;
+    }
+
+    Document parsed(SafePath document) {
+        return new DocumentParse(this.repository(), document, Language.ENGLISH).model();
+    }
+
+    /**
+     * Gives the conversion resources of a project that configured none of its own.
+     *
+     * @return the resources the adocent archive carries
+     */
+    ConversionResources resources() {
+        return this.resources(NOTHING);
+    }
+
+    /**
+     * Gives the conversion resources of a project under one configuration file.
+     *
+     * @param yaml the configuration file the run reads
+     * @return the resources the run is styled by
+     */
+    ConversionResources resources(String yaml) {
+        return new ConversionResources(
+            this.repository(), new ConfiguredConversion(new YamlText(yaml).parsed()),
+            new StagedResources()
+        );
+    }
+}

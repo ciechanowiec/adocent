@@ -1,0 +1,66 @@
+package eu.ciechanowiec.adocent.convert;
+
+import java.nio.file.Path;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.asciidoctor.Attributes;
+import org.asciidoctor.Options;
+import org.asciidoctor.SafeMode;
+
+/**
+ * The document a reader prints, rendered the way the previous documentation project rendered it.
+ *
+ * <p>Two things separate this from the page a browser reads. The theme decides what the rendering
+ * looks like, and the Ruby styling loaded into the engine decides the handful of things a theme
+ * cannot say: how a wide code block is fitted, how a table cell is aligned, what an example block
+ * marked good or bad is coloured, and how a bibliography record is drawn.
+ *
+ * <p>The font directories are given in the order they are searched. A project naming a directory has
+ * it read first, the directory the adocent archive carries follows it, and the directory the PDF
+ * backend ships closes the list, because the carried theme is written against the faces found there.
+ *
+ * @param document  the document to render
+ * @param resources the theme and the fonts the rendering reads
+ */
+record PdfConversion(SourceDocument document, ConversionResources resources) implements Rendering {
+
+    private static final String THEME = "pdf-theme";
+
+    private static final String FONTS = "pdf-fontsdir";
+
+    /*
+     * What Asciidoctor PDF expands to the font directory of the backend itself. It closes the list
+     * rather than replacing it, so a face the carried theme falls back to is still found.
+     */
+    private static final String BACKEND_FONTS = "GEM_FONTS_DIR";
+
+    @Override
+    public void into(Path target) {
+        new StyledEngine().engine().rendered(this.document().file(), this.options(target));
+    }
+
+    private Options options(Path target) {
+        return Options.builder()
+            .backend("pdf")
+            .safe(SafeMode.UNSAFE)
+            .standalone(true)
+            .baseDir(this.document().directory())
+            .toFile(target.toFile())
+            .attributes(this.attributes())
+            .build();
+    }
+
+    private Attributes attributes() {
+        return Attributes.builder()
+            .allowUriRead(true)
+            .attribute(THEME, this.resources().theme().toString())
+            .attribute(FONTS, this.fonts())
+            .build();
+    }
+
+    private String fonts() {
+        return Stream.concat(
+            this.resources().fonts().stream().map(Path::toString), Stream.of(BACKEND_FONTS)
+        ).collect(Collectors.joining(","));
+    }
+}

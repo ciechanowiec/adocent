@@ -48,7 +48,7 @@ public record CitedFootnote(
      *
      * @return whether the macro was written with an empty pair of brackets
      */
-    boolean reuse() {
+    public boolean reuse() {
         return this.body().isBlank();
     }
 

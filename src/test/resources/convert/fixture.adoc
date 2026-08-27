@@ -1,0 +1,100 @@
+= Fixture Document
+Someone Somebody <someone@example.com>
+:doctype: book
+:toc: left
+:toclevels: 3
+:sectnums:
+:sectnumlevels: 3
+:icons: font
+:source-highlighter: rouge
+:experimental:
+
+== Prose And Placeholders
+
+A paragraph of ordinary prose that runs long enough to be justified when the cells around it are.
+
+Fill this in with _[the name of the system]_ before the review.
+
+== {empty}
+
+The heading above this paragraph carries no text at all.
+
+== Lists
+
+. The first step of the outer list
+. The second step of the outer list
++
+--
+A continuation attached to the second step.
+--
+.. The first nested step
+.. The second nested step
+... The deepest step
+. *Paragraph header*
++
+The body under a paragraph header, which has to stay on the same page as the header above it.
+. The last step of the outer list
+
+* A bullet item
+* Another bullet item
+** A nested bullet item
+
+== Tables
+
+.A table of two columns
+|===
+|Left column |Right column
+
+|A cell of prose long enough to wrap inside the column it sits in
+|Another cell of prose long enough to wrap inside the column it sits in
+|===
+
+. A step introducing a table
++
+|===
+|Alpha |Beta
+
+|One
+|Two
+|===
+
+== Pictures
+
+. A step introducing a picture
++
+image::picture.png[A picture,600]
+
+image::picture.png[A picture beside the margin,600]
+
+== Source
+
+[source,java]
+----
+int alpha = 1;
+int beta = alpha + 1;
+----
+
+== Footnotes
+
+A claim resting on a source.footnote:first[<<first-source>>, p. 12]
+
+A second claim resting on the same source.footnote:first[]
+
+A claim resting on another source.footnote:second[<<second-source>>, p. 34]
+
+[[sources]]
+== Sources
+
+. [[first-source,First Source]]_First Source_, Someone Somebody, 2020
+. [[second-source,Second Source]]_Second Source_, Someone Else, 2021
+
+== Records
+
+[horizontal.source-fields]
+Title:: First Source
+Author:: Someone Somebody
+Year:: 2020
+
+== About
+
+This document is a fixture. It points at <<sources>> so one bookmark survives.

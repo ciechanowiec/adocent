@@ -82,6 +82,11 @@
         -->
         <asciidoctorj.version>3.0.1</asciidoctorj.version>
         <!--
+            The PDF backend the image supplies beside the parser above, pinned so that the styling the
+            conversion is proven against is the styling the image renders with.
+        -->
+        <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
+        <!--
             The version this release pins, so the engine the image installs is the engine the JAR was
             written against. README section 727 reads "the LanguageTool version embedded in the
             adocent JAR" as the version pinned here rather than as an archive the JAR carries.
@@ -90,8 +95,6 @@
         <slf4j.version>2.0.17</slf4j.version>
         <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
         <jackson.version>3.2.1</jackson.version>
-        <!-- The one library the runtime image supplies that nothing in this build compiles against. -->
-        <asciidoctorj-pdf.version>2.3.23</asciidoctorj-pdf.version>
     </properties>
 
     <!--
@@ -180,6 +183,17 @@
             <groupId>org.asciidoctor</groupId>
             <artifactId>asciidoctorj-api</artifactId>
             <version>${asciidoctorj.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!--
+                The PDF backend the conversion renders with. The runtime image supplies it exactly as
+                it supplies the parser above, so the scope keeps it out of the shipped archive while
+                leaving it on the compile and test classpaths, where the PDF conversion is proven.
+            -->
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj-pdf</artifactId>
+            <version>${asciidoctorj-pdf.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -379,14 +393,6 @@
         -->
         <profile>
             <id>image</id>
-            <dependencies>
-                <dependency>
-                    <groupId>org.asciidoctor</groupId>
-                    <artifactId>asciidoctorj-pdf</artifactId>
-                    <version>${asciidoctorj-pdf.version}</version>
-                    <scope>provided</scope>
-                </dependency>
-            </dependencies>
             <build>
                 <plugins>
                     <plugin>

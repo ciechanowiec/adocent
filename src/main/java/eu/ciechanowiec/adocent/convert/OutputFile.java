@@ -1,0 +1,75 @@
+package eu.ciechanowiec.adocent.convert;
+
+import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.SafePath;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+/**
+ * The file one output format writes beside the document it was produced from.
+ *
+ * <p>The name replaces only the final {@code .adoc} suffix of the input filename, which the
+ * input-path contract guarantees is there, so a document written as {@code README.pl.adoc} keeps the
+ * language marker its name carries. Content reaches the file through a scratch file next to it and a
+ * single move, so a reader of the output file sees either the whole previous conversion or the whole
+ * new one. A conversion that fails leaves no scratch file and leaves the output file untouched.
+ *
+ * @param document the document being converted
+ * @param format   the output format this file holds
+ */
+record OutputFile(SafePath document, OutputFormat format) {
+
+    private static final String SOURCE_SUFFIX = ".adoc";
+
+    private static final String SCRATCH_SUFFIX = ".part";
+
+    Path path() {
+        Path input = this.document().value();
+        String name = input.getFileName().toString();
+        String stem = name.substring(0, name.length() - SOURCE_SUFFIX.length());
+        return input.resolveSibling("%s.%s".formatted(stem, this.format().label()));
+    }
+
+    void replacedBy(Rendering rendering) {
+        Path target = this.path();
+        Path scratch = target.resolveSibling(target.getFileName() + SCRATCH_SUFFIX);
+        boolean written = false;
+        try {
+            rendering.into(scratch);
+            moved(scratch, target);
+            written = true;
+        } finally {
+            if (!written) {
+                discarded(scratch);
+            }
+        }
+    }
+
+    private static void moved(Path scratch, Path target) {
+        try {
+            Files.move(
+                scratch, target,
+                StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING
+            );
+        } catch (IOException exception) {
+            throw new FailedRunException(
+                "The output file %s cannot be replaced".formatted(target), exception
+            );
+        }
+    }
+
+    /*
+     * Takes the scratch file away from a conversion that failed. What went wrong is what the run
+     * reports, so a cleanup that cannot finish leaves the scratch file where it lies rather than
+     * raising a second failure over the one already on its way out.
+     */
+    private static void discarded(Path scratch) {
+        try {
+            Files.deleteIfExists(scratch);
+        } catch (IOException _) {
+            // The failure the run is already reporting is the one worth reading.
+        }
+    }
+}
