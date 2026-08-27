@@ -122,6 +122,19 @@ class RuleCatalogTest {
     }
 
     @Test
+    void givesEveryRuleARationaleAReferenceAndAFailingExample() {
+        assertTrue(
+            new RuleCatalog().rules().stream()
+                .map(BuiltInRule::guidance)
+                .allMatch(
+                    guidance -> guidance.rationale().isPresent()
+                        && guidance.reference().isPresent()
+                        && guidance.failingExample().isPresent()
+                )
+        );
+    }
+
+    @Test
     void findsNoRuleOutsideTheCatalog() {
         assertEquals(Optional.empty(), new RuleCatalog().rule(new RuleId("Prose", "NoSuchRule")));
     }

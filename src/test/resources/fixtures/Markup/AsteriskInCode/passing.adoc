@@ -7,3 +7,6 @@ The product `a*b` is a product, `x\*y` names a literal asterisk, and `+SELECT * 
 A span written as `` holds no text between its delimiters.
 
 The span `+ x` opens with a plus sign that it never closes.
+
+The span `*bold*` writes an asterisk at each end of its content, and `a*.b*.` writes one after
+a letter and before a period, so both of them write an even number of them.

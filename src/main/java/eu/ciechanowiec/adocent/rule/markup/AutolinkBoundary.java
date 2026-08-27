@@ -35,7 +35,7 @@ record AutolinkBoundary() implements BuiltInCheck {
             .stream()
             .map(CodeSpan::in)
             .flatMap(List::stream)
-            .filter(span -> !span.passthrough())
+            .filter(CodeSpan::interpreted)
             .filter(span -> ADDRESS.matcher(span.inner()).matches())
             .filter(span -> SWALLOWED.matcher(span.tail()).lookingAt())
             .map(AutolinkBoundary::finding)

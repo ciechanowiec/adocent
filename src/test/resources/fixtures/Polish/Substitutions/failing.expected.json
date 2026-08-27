@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Polish.Substitutions",
+    "message": "'Napewno' misspells the fixed phrase, which Polish writes as 'na pewno'",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Polish.Substitutions",
+    "message": "'conajmniej' misspells the fixed phrase, which Polish writes as 'co najmniej'",
+    "line": 3,
+    "column": 28,
+    "severity": "error"
+  }
+]

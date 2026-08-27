@@ -6,7 +6,9 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.citation.CitationChecks;
 import eu.ciechanowiec.adocent.rule.convention.ConventionChecks;
 import eu.ciechanowiec.adocent.rule.diagram.DiagramChecks;
+import eu.ciechanowiec.adocent.rule.english.EnglishChecks;
 import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
+import eu.ciechanowiec.adocent.rule.polish.PolishChecks;
 import eu.ciechanowiec.adocent.rule.prose.ProseChecks;
 import eu.ciechanowiec.adocent.rule.readability.ReadabilityChecks;
 import eu.ciechanowiec.adocent.rule.source.SourceChecks;
@@ -30,19 +32,37 @@ public record BuiltInChecks(EffectiveConfiguration configuration, ProjectReposit
     /**
      * Makes every built-in check there is.
      *
-     * @return the checks, group by group, in the order the groups were written
+     * @return the checks, group by group
      */
     public List<BuiltInCheck> all() {
+        return Stream.concat(this.aboutTheDocument().stream(), this.aboutTheWords().stream())
+            .toList();
+    }
+
+    /*
+     * The groups are named in two methods rather than in one because eleven of them in one method is
+     * more of the product than a single method may reach for. The division is the question each
+     * group asks: how the document is built, or how it is worded. Nothing reads the order they are
+     * made in, because a run sorts its findings by where in the sources they were raised.
+     */
+    private List<BuiltInCheck> aboutTheDocument() {
         return Stream.of(
             new StructureChecks(this.configuration()).all(),
             new MarkupChecks().all(),
+            new DiagramChecks().all(),
+            new CitationChecks().all(),
+            new SourceChecks(this.repository()).all()
+        ).flatMap(List::stream).toList();
+    }
+
+    private List<BuiltInCheck> aboutTheWords() {
+        return Stream.of(
             new ProseChecks().all(),
             new TerminologyChecks().all(),
             new ConventionChecks().all(),
             new ReadabilityChecks(this.configuration()).all(),
-            new DiagramChecks().all(),
-            new CitationChecks().all(),
-            new SourceChecks(this.repository()).all()
+            new EnglishChecks().all(),
+            new PolishChecks().all()
         ).flatMap(List::stream).toList();
     }
 }

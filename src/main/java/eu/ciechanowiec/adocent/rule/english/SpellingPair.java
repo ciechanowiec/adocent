@@ -1,0 +1,73 @@
+package eu.ciechanowiec.adocent.rule.english;
+
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.rule.wording.WordedLine;
+import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Two accepted spellings of one word, read as the choice a document makes between them.
+ *
+ * <p>The pair is matched as one expression rather than as two, so the occurrences of either spelling
+ * arrive in the order the document writes them and the first of them is the choice the document made.
+ * Everything after it that spells the word the other way is a departure from that choice.
+ *
+ * @param either the expression matching whichever of the two spellings a document wrote
+ */
+record SpellingPair(Pattern either) {
+
+    private static final String SEPARATOR = "=";
+
+    private static final int SIDES = 2;
+
+    /**
+     * Reads every pair one corpus holds.
+     *
+     * @param corpus the name of the corpus
+     * @return the pairs, in the order the corpus writes them
+     */
+    static List<SpellingPair> all(String corpus) {
+        return new WordingCorpus(corpus).entries().stream().map(SpellingPair::of).toList();
+    }
+
+    /**
+     * Finds every occurrence of this pair that departs from the choice the document made.
+     *
+     * @param lines   the lines of author-written wording, in the order the document writes them
+     * @param message what the rule says, with the spelling found and the spelling chosen filled in
+     * @return one finding for each departure, and none where the document wrote one spelling only
+     */
+    List<Finding> inconsistent(List<WordedLine> lines, String message) {
+        List<SpelledWord> spelled = lines.stream().flatMap(this::on).toList();
+        return spelled.stream()
+            .findFirst()
+            .map(SpelledWord::spelling)
+            .map(chosen -> departing(spelled, chosen, message))
+            .orElseGet(List::of);
+    }
+
+    private static SpellingPair of(String entry) {
+        return new SpellingPair(
+            WordingCorpus.anyOf(List.of(entry.split(SEPARATOR, SIDES)), WordingCase.ANY)
+        );
+    }
+
+    private Stream<SpelledWord> on(WordedLine line) {
+        return this.either()
+            .matcher(line.wording())
+            .results()
+            .map(match -> new SpelledWord(line, match));
+    }
+
+    private static List<Finding> departing(
+        List<SpelledWord> spelled, String chosen, String message
+    ) {
+        return spelled.stream()
+            .filter(word -> !word.spelling().equals(chosen))
+            .map(word -> word.found(message.formatted(word.written(), chosen)))
+            .toList();
+    }
+}

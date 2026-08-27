@@ -1,0 +1,3 @@
+= Tytuł
+
+Kolor etykiety jest ustalony, a kolor obramowania z niego wynika.

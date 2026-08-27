@@ -1,0 +1,5 @@
+= Polityka usuwania wpisów
+
+== Konfiguracja bufora w systemie Docker
+
+Sekcja opisuje to ustawienie.

@@ -1,0 +1,3 @@
+= Tytuł
+
+Kolor etykiety jest ustalany ręcznie przez zespół.

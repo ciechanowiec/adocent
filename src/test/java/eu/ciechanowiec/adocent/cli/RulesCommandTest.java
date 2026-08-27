@@ -24,11 +24,10 @@ class RulesCommandTest {
     private static final String INDEX = "Readability.Index";
 
     /*
-     * A rule the catalog carries without the rationale and the failing example, because the slice
-     * that implements it has not written them yet. The constant names another such rule whenever
-     * the prose of this one is written, and it has none left to name once every rule carries prose.
+     * A built-in rule that carries every piece of prose the catalog states. Every built-in rule now
+     * does, so any of them would serve, and this one is named because it was the last to be written.
      */
-    private static final String BARE = "English.AmericanSpelling";
+    private static final String STATED = "English.AmericanSpelling";
 
     /*
      * The sentence lengths the catalog declares for Readability.Index, which differ by language.
@@ -101,11 +100,12 @@ class RulesCommandTest {
     }
 
     @Test
-    void writesABuiltInRuleWithoutTheProseTheJarDoesNotCarry(@TempDir Path workspace) {
-        JsonNode rule = named(prepared(workspace), BARE);
+    void writesEveryPieceOfProseOfABuiltInRule(@TempDir Path workspace) {
+        JsonNode rule = named(prepared(workspace), STATED);
         assertEquals("builtIn", rule.get("origin").asString());
-        assertTrue(rule.get("rationale").isNull());
-        assertTrue(rule.get("failingExample").isNull());
+        assertFalse(rule.get("rationale").asString().isBlank());
+        assertFalse(rule.get("reference").asString().isBlank());
+        assertFalse(rule.get("failingExample").asString().isBlank());
     }
 
     @Test

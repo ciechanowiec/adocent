@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Polish.BadWords",
+    "message": "'Tak naprawdę' is a filler phrase, and the sentence says the same with it struck out",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Polish.BadWords",
+    "message": "'w zasadzie' is a filler phrase, and the sentence says the same with it struck out",
+    "line": 3,
+    "column": 27,
+    "severity": "error"
+  }
+]

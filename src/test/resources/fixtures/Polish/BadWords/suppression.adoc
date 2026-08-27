@@ -1,0 +1,4 @@
+= Tytuł
+
+// adocent-disable-next-line Polish.BadWords
+Tak naprawdę ten parametr w zasadzie nie ma znaczenia.

@@ -1,0 +1,35 @@
+package eu.ciechanowiec.adocent.rule.polish;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
+import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import java.util.List;
+
+/**
+ * Objects to a fixed Polish phrase written in a spelling the language does not have.
+ *
+ * <p>Every entry of the corpus is a phrase whose parts are written together where they stand apart,
+ * or apart where they stand together, or with a letter the phrase does not carry. Each of them is a
+ * misspelling with one repair rather than a rewrite, which is why the message names the repair.
+ */
+record Substitutions() implements BuiltInCheck {
+
+    private static final SwappedWording SWEEP = SwappedWording.of(
+        "polish/substitutions",
+        WordingCase.ANY_SCRIPT,
+        "'%s' misspells the fixed phrase, which Polish writes as '%s'"
+    );
+
+    @Override
+    public RuleId id() {
+        return PolishChecks.rule("Substitutions");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return SWEEP.found(document);
+    }
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'colour' is British spelling, where the document spells the word the American way",
+    "line": 3,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'recognised' is British spelling, where the document spells the word the American way",
+    "line": 3,
+    "column": 29,
+    "severity": "error"
+  }
+]

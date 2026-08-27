@@ -58,15 +58,20 @@ public final class RuleCatalog {
         );
     }
 
+    /*
+     * Every built-in rule states all three pieces, so they are read the way the summary is read and
+     * not as pieces that may be missing. The guidance carries them as optional values all the same,
+     * because a custom rule, which the project writes and the catalog does not, may omit any of them.
+     */
     private static RuleGuidance guidance(JsonNode entry) {
-        JsonNode rationale = entry.path("rationale");
-        JsonNode reference = entry.path("reference");
-        JsonNode example = entry.path("failingExample");
-        return new RuleGuidance(text(rationale), text(reference), text(example));
-    }
-
-    private static Optional<String> text(JsonNode value) {
-        return value.isString() ? Optional.of(value.asString()) : Optional.empty();
+        JsonNode rationale = entry.get("rationale");
+        JsonNode reference = entry.get("reference");
+        JsonNode example = entry.get("failingExample");
+        return new RuleGuidance(
+            Optional.of(rationale.asString()),
+            Optional.of(reference.asString()),
+            Optional.of(example.asString())
+        );
     }
 
     /*

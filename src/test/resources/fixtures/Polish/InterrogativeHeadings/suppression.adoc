@@ -1,0 +1,6 @@
+= Usuwanie wpisów
+
+// adocent-disable-next-line Polish.InterrogativeHeadings
+== Jak działa usuwanie wpisów
+
+Sekcja opisuje ten wyzwalacz.

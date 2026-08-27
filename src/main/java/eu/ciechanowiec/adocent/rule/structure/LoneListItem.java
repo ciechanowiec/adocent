@@ -95,7 +95,7 @@ record LoneListItem() implements BuiltInCheck {
      * under nor a line that an item opened above it already carries.
      */
     private static boolean standalone(List<StructureLine> lines, int at) {
-        return !new ListBoundary(lines.get(at)).reached() && !new MarkerAbove(lines).from(at);
+        return !new ListBoundary(lines.get(at)).reached() && new MarkerAbove(lines).clear(at);
     }
 
     private static Finding finding(ListLevel level) {

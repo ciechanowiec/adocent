@@ -38,7 +38,7 @@ record GluedListItem() implements BuiltInCheck {
         StructureLine previous = lines.get(at - 1);
         return !previous.excluded()
             && !new ListBoundary(previous).reached()
-            && !new MarkerAbove(lines).from(at - 1);
+            && new MarkerAbove(lines).clear(at - 1);
     }
 
     private static Finding finding(StructureLine line) {

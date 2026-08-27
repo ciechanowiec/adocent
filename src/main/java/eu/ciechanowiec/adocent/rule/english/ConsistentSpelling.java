@@ -1,0 +1,38 @@
+package eu.ciechanowiec.adocent.rule.english;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.WordedLine;
+import eu.ciechanowiec.adocent.rule.wording.Wording;
+import java.util.List;
+
+/**
+ * Objects to a document spelling one word two accepted ways.
+ *
+ * <p>Both spellings of every pair the corpus holds are correct English, so neither of them is a
+ * defect on its own and the rule reads the document as a whole rather than a line at a time. The
+ * spelling the document reaches for first is the spelling it has chosen, and every later occurrence
+ * of the other one is what the reader trips over.
+ */
+record ConsistentSpelling() implements BuiltInCheck {
+
+    private static final String CORPUS = "english/consistent-spelling";
+
+    private static final String MESSAGE
+        = "'%s' spells the word the document already spells as '%s'";
+
+    private static final List<SpellingPair> PAIRS = SpellingPair.all(CORPUS);
+
+    @Override
+    public RuleId id() {
+        return EnglishChecks.rule("ConsistentSpelling");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        List<WordedLine> lines = new Wording(document).lines();
+        return PAIRS.stream().map(pair -> pair.inconsistent(lines, MESSAGE)).flatMap(List::stream).toList();
+    }
+}

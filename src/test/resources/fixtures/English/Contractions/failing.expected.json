@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "English.Contractions",
+    "message": "'does not' writes out in full what a reader speaks as 'doesn't'",
+    "line": 3,
+    "column": 11,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "English.Contractions",
+    "message": "'is not' writes out in full what a reader speaks as 'isn't'",
+    "line": 3,
+    "column": 42,
+    "severity": "error"
+  }
+]

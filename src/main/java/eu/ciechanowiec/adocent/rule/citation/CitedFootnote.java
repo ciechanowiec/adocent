@@ -53,12 +53,15 @@ public record CitedFootnote(
     }
 
     /**
-     * Says whether the footnote cites the premises of an inference.
+     * Says whether the footnote cites sources of its own rather than the premises of an inference.
      *
-     * @return whether the body opens with the inference prefix
+     * <p>The question is asked this way round because a footnote that declares its claim an
+     * inference is left out of every reading the rules make of the citations of a document.
+     *
+     * @return whether the body opens with anything but the inference prefix
      */
-    boolean inferred() {
-        return this.body().stripLeading().startsWith(INFERENCE);
+    boolean direct() {
+        return !this.body().stripLeading().startsWith(INFERENCE);
     }
 
     /**

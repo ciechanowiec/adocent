@@ -1,0 +1,5 @@
+= Usuwanie wpisów
+
+== Jak działa usuwanie wpisów
+
+Sekcja opisuje ten wyzwalacz.

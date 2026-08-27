@@ -20,6 +20,16 @@ public enum WordingCase {
     ANY("(?i)"),
 
     /**
+     * Matches the corpus however its wording is cased, in every script rather than in ASCII alone.
+     *
+     * <p>The plain case-insensitive flag folds the case of ASCII letters only, and the word boundary
+     * it is written beside recognises an ASCII word only. A corpus written in a language whose
+     * alphabet reaches past ASCII needs both of them widened, which is what this choice does and what
+     * separates it from the one above.
+     */
+    ANY_SCRIPT("(?iU)"),
+
+    /**
      * Matches the corpus only where the wording is cased as the corpus writes it.
      */
     EXACT("");

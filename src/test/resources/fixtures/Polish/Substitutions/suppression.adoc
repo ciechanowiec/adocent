@@ -1,0 +1,4 @@
+= Tytuł
+
+// adocent-disable-next-line Polish.Substitutions
+Napewno warto to sprawdzić conajmniej dwa razy.

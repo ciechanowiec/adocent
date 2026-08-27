@@ -1,0 +1,5 @@
+= The Cache Eviction Policy
+
+== Configuring the Cache With Docker
+
+The section explains the setting.

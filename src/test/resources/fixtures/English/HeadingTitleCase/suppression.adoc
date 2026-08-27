@@ -1,0 +1,6 @@
+= The Cache Eviction Policy
+
+// adocent-disable-next-line English.HeadingTitleCase
+== Configuring the cache eviction policy
+
+The section explains the setting.

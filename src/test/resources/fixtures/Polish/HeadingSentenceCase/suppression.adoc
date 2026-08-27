@@ -1,0 +1,6 @@
+= Polityka usuwania wpisów
+
+// adocent-disable-next-line Polish.HeadingSentenceCase
+== Konfiguracja Polityki Usuwania Wpisów
+
+Sekcja opisuje to ustawienie.

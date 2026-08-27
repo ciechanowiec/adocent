@@ -1,0 +1,3 @@
+= Title
+
+The cache doesn't expire, and the value isn't refreshed.

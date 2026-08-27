@@ -1,0 +1,5 @@
+= Title
+
+The colour of the label is fixed.
+// adocent-disable-next-line English.ConsistentSpelling
+The color of the border follows it.

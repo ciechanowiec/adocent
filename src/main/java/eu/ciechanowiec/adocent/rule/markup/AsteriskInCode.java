@@ -39,7 +39,7 @@ record AsteriskInCode() implements BuiltInCheck {
             .stream()
             .map(CodeSpan::in)
             .flatMap(List::stream)
-            .filter(span -> !span.passthrough())
+            .filter(CodeSpan::interpreted)
             .filter(span -> delimiting(span.inner()) % PAIR == 1)
             .map(AsteriskInCode::finding)
             .toList();

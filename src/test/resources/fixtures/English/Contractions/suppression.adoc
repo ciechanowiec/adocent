@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line English.Contractions
+The cache does not expire, and the value is not refreshed.

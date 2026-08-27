@@ -1,0 +1,3 @@
+= Title
+
+The color of the label is fixed, and the color of the border follows it.

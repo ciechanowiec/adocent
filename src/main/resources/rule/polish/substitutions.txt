@@ -1,0 +1,11 @@
+napewno=na pewno
+conajmniej=co najmniej
+conajwyżej=co najwyżej
+wogóle=w ogóle
+po za tym=poza tym
+na codzień=na co dzień
+wziąść=wziąć
+włanczać=włączać
+ztąd=stąd
+zpowrotem=z powrotem
+na przeciwko=naprzeciwko

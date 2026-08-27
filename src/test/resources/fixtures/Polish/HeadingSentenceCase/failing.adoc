@@ -1,0 +1,5 @@
+= Polityka usuwania wpisów
+
+== Konfiguracja Polityki Usuwania Wpisów
+
+Sekcja opisuje to ustawienie.

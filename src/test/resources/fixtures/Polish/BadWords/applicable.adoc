@@ -1,0 +1,3 @@
+= Title
+
+The parameter has no bearing on the throughput of the cache.

@@ -69,15 +69,18 @@ record CodeSpan(MarkupLine line, int start, int end) {
     }
 
     /**
-     * Says whether the whole span is written as a passthrough.
+     * Says whether the content of the span is read as markup rather than passed through literally.
      *
-     * @return whether the content of the span is wrapped in plus signs, which renders it literally
+     * <p>The question is asked this way round because every rule that asks it objects to something
+     * in the content of a span, and a span wrapped in plus signs renders its content as it stands.
+     *
+     * @return whether the content of the span is not wrapped in plus signs
      */
-    boolean passthrough() {
+    boolean interpreted() {
         String inner = this.inner();
-        return inner.length() >= WRAPPED
-            && inner.charAt(0) == PASSTHROUGH
-            && inner.charAt(inner.length() - 1) == PASSTHROUGH;
+        return inner.length() < WRAPPED
+            || inner.charAt(0) != PASSTHROUGH
+            || inner.charAt(inner.length() - 1) != PASSTHROUGH;
     }
 
     /**

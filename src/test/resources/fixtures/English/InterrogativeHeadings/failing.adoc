@@ -1,0 +1,5 @@
+= Cache Eviction
+
+== How the cache evicts entries
+
+The section explains the trigger.

@@ -1,0 +1,4 @@
+= Tytuł
+
+// adocent-disable-next-line Polish.Repetition
+Ten parametr jest jest ustawiany podczas startu.

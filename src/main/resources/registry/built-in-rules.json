@@ -1540,7 +1540,10 @@
     "name": "AmericanSpelling",
     "languages": "en",
     "severity": "error",
-    "summary": "British spelling of a word the document spells the American way"
+    "summary": "British spelling of a word the document spells the American way",
+    "rationale": "A document that spells one word the British way and the next the American way reads as the work of two hands, and the reader starts watching the spelling instead of the argument.",
+    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "failingExample": "The colour of the label was recognised by the team."
   },
   {
     "id": "English.ConsistentSpelling",
@@ -1548,7 +1551,10 @@
     "name": "ConsistentSpelling",
     "languages": "en",
     "severity": "error",
-    "summary": "Two accepted spellings of one word in one document"
+    "summary": "Two accepted spellings of one word in one document",
+    "rationale": "Both spellings are correct English, so neither is a mistake on its own; what a reader notices is the document using one of them and then the other.",
+    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "failingExample": "The colour of the label matches the color of the border."
   },
   {
     "id": "English.Contractions",
@@ -1556,7 +1562,10 @@
     "name": "Contractions",
     "languages": "en",
     "severity": "error",
-    "summary": "Expanded form where the contraction is the spoken one"
+    "summary": "Expanded form where the contraction is the spoken one",
+    "rationale": "Technical prose read aloud is full of contractions, and writing them out in full lends a sentence a stiffness the author did not intend.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "The cache does not expire, and the value is not refreshed."
   },
   {
     "id": "English.HeadingTitleCase",
@@ -1564,7 +1573,10 @@
     "name": "HeadingTitleCase",
     "languages": "en",
     "severity": "error",
-    "summary": "Heading outside title case"
+    "summary": "Heading outside title case",
+    "rationale": "An English heading is a title, and a title capitalizes the words it is built from; a document that title-cases some headings and not others makes its table of contents look unfinished.",
+    "reference": "README-guideline-writing.adoc#declarative-headings",
+    "failingExample": "== Configuring the cache eviction policy"
   },
   {
     "id": "English.InterrogativeHeadings",
@@ -1572,7 +1584,10 @@
     "name": "InterrogativeHeadings",
     "languages": "en",
     "severity": "error",
-    "summary": "Heading opening with an interrogative word"
+    "summary": "Heading opening with an interrogative word",
+    "rationale": "A heading that opens with an interrogative word asks its section rather than naming it, so a reader scanning the table of contents is given a teaser where a label was due.",
+    "reference": "README-guideline-writing.adoc#declarative-headings",
+    "failingExample": "== How Does The Cache Evict Entries"
   },
   {
     "id": "Polish.HeadingSentenceCase",
@@ -1580,7 +1595,10 @@
     "name": "HeadingSentenceCase",
     "languages": "pl",
     "severity": "error",
-    "summary": "Heading outside sentence case"
+    "summary": "Heading outside sentence case",
+    "rationale": "Polish capitalizes a title the way it capitalizes a sentence, so a heading that capitalizes every word reads to a Polish reader as a string of proper names rather than as a phrase.",
+    "reference": "README-guideline-writing.adoc#declarative-headings",
+    "failingExample": "== Konfiguracja Polityki Usuwania Wpis\u00f3w"
   },
   {
     "id": "Polish.InterrogativeHeadings",
@@ -1588,7 +1606,10 @@
     "name": "InterrogativeHeadings",
     "languages": "pl",
     "severity": "error",
-    "summary": "Heading opening with an interrogative word"
+    "summary": "Heading opening with an interrogative word",
+    "rationale": "A heading that opens with an interrogative word asks its section rather than naming it, so a reader scanning the table of contents is given a teaser where a label was due.",
+    "reference": "README-guideline-writing.adoc#declarative-headings",
+    "failingExample": "== Jak dzia\u0142a usuwanie wpis\u00f3w"
   },
   {
     "id": "Polish.BadWords",
@@ -1596,7 +1617,10 @@
     "name": "BadWords",
     "languages": "pl",
     "severity": "error",
-    "summary": "Filler phrase that carries no content"
+    "summary": "Filler phrase that carries no content",
+    "rationale": "A filler phrase costs the reader a clause and repays nothing, because the sentence says exactly the same thing with the phrase struck out.",
+    "reference": "README-guideline-writing.adoc#no-filler-phrases",
+    "failingExample": "Tak naprawd\u0119 ten parametr w zasadzie nie ma znaczenia."
   },
   {
     "id": "Polish.Substitutions",
@@ -1604,7 +1628,10 @@
     "name": "Substitutions",
     "languages": "pl",
     "severity": "error",
-    "summary": "Common misspelling of a fixed phrase"
+    "summary": "Common misspelling of a fixed phrase",
+    "rationale": "Each of these is a fixed phrase written in a spelling Polish does not have, and a reader who meets one stops trusting the rest of the page.",
+    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "failingExample": "Napewno warto to sprawdzi\u0107 conajmniej dwa razy."
   },
   {
     "id": "Polish.Repetition",
@@ -1612,6 +1639,9 @@
     "name": "Repetition",
     "languages": "pl",
     "severity": "error",
-    "summary": "Word repeated immediately"
+    "summary": "Word repeated immediately",
+    "rationale": "An immediate repetition is almost always a typing slip that survived review, and either way the second copy of the word carries nothing.",
+    "reference": "README-guideline-writing.adoc#no-restatement",
+    "failingExample": "Ten parametr jest jest ustawiany podczas startu."
   }
 ]

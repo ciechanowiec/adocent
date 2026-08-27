@@ -51,7 +51,7 @@ record ClaimScope(CitationReading reading, ClaimSignals signals) {
             this.reading()
                 .citations()
                 .stream()
-                .filter(footnote -> !footnote.inferred())
+                .filter(CitedFootnote::direct)
                 .filter(footnote -> !footnote.identifier().isBlank())
                 .collect(
                     Collectors.toMap(CitedFootnote::identifier, this::carried, (first, _) -> first)
@@ -63,7 +63,7 @@ record ClaimScope(CitationReading reading, ClaimSignals signals) {
         boolean resolved = footnote.reuse()
             ? defined.containsKey(footnote.identifier())
             : footnote.citation();
-        return resolved && !footnote.inferred();
+        return resolved && footnote.direct();
     }
 
     private List<SignalMatch> missing(CitedFootnote footnote, Map<String, Set<String>> defined) {

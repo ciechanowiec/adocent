@@ -1,0 +1,3 @@
+= Tytuł
+
+Bufor nie wygasa, a wartość nie jest odświeżana.

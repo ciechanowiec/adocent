@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Polish.HeadingSentenceCase",
+    "message": "'Konfiguracja Polityki Usuwania Wpisów' is outside sentence case, where a Polish heading capitalizes its first word and its proper names alone",
+    "line": 3,
+    "column": 4,
+    "severity": "error"
+  }
+]

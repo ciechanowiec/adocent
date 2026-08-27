@@ -1,0 +1,6 @@
+= Cache Eviction
+
+// adocent-disable-next-line English.InterrogativeHeadings
+== How the cache evicts entries
+
+The section explains the trigger.

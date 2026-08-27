@@ -27,17 +27,20 @@ record MarkerAbove(List<StructureLine> lines) {
     }
 
     /**
-     * Says whether the line at one position belongs to a list item opened above it.
+     * Says whether the line at one position stands clear of any list item opened above it.
+     *
+     * <p>The question is asked this way round because every rule that asks it is looking for a line
+     * that stands on its own, and a line an item already carries is the case each of them rules out.
      *
      * @param index the zero-based position of the line to ask about
-     * @return whether a list item is open over that line
+     * @return whether no list item is open over that line
      */
-    boolean from(int index) {
+    boolean clear(int index) {
         return new LinesAbove(this.lines()).from(index).stream()
             .filter(MarkerAbove::decisive)
             .findFirst()
             .filter(MarkerAbove::opens)
-            .isPresent();
+            .isEmpty();
     }
 
     /*

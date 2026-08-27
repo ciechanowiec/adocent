@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "English.HeadingTitleCase",
+    "message": "'Configuring the cache eviction policy' is outside title case, where an English heading capitalizes every word of a title",
+    "line": 3,
+    "column": 4,
+    "severity": "error"
+  }
+]

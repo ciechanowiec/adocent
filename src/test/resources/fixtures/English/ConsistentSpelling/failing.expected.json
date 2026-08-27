@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "English.ConsistentSpelling",
+    "message": "'color' spells the word the document already spells as 'colour'",
+    "line": 3,
+    "column": 43,
+    "severity": "error"
+  }
+]

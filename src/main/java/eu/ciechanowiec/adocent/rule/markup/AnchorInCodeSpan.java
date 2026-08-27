@@ -38,7 +38,7 @@ record AnchorInCodeSpan() implements BuiltInCheck {
             .stream()
             .map(CodeSpan::in)
             .flatMap(List::stream)
-            .filter(span -> !span.passthrough())
+            .filter(CodeSpan::interpreted)
             .map(AnchorInCodeSpan::finding)
             .flatMap(Optional::stream)
             .toList();
