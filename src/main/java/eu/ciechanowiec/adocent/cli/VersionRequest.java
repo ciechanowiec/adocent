@@ -9,9 +9,9 @@ import eu.ciechanowiec.adocent.host.JarVersion;
  *
  * <p>The two values are written as they are, one to a line, so that a script reading the output of a
  * newly installed launcher reads values rather than prose. The copy of adocent the runtime image
- * carries has no image left to name, and writes its version alone. So does a copy built outside a
- * release, which carries a placeholder rather than a published digest: reporting the placeholder
- * would read as an image that exists.
+ * carries has no image left to name, and writes its version alone. So does a copy carrying a
+ * placeholder rather than the digest of a released or a locally built image: reporting the
+ * placeholder would read as an image that exists.
  *
  * @param image the runtime image reference this copy of the JAR carries
  */
@@ -27,7 +27,7 @@ public record VersionRequest(RuntimeImageReference image) implements CommandRequ
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
         environment.write(new JarVersion().reported());
-        this.image().published().map(RuntimeImage::reference).ifPresent(environment::write);
+        this.image().startable().map(RuntimeImage::reference).ifPresent(environment::write);
         return ExitCode.COMPLETED;
     }
 

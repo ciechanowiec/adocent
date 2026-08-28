@@ -9,6 +9,12 @@
 # from anywhere else, it installs the adocent JAR of the latest GitHub Release. Either way it needs
 # Java 25 on PATH, which is also what every later run of the installed JAR needs.
 #
+# A source checkout needs Docker as well. The commands worth installing adocent for run inside the
+# runtime image, and no image exists for a checkout until one is built, so this builds it and pins
+# the installed JAR to the image it built. That is what makes a checkout installable and runnable
+# before any release has published an image, and it is why Docker is refused up front here rather
+# than at the first command that needed it.
+#
 # The JAR and the launcher are put in place by rename inside the target directory, so no run ever
 # reads a half-written file, and any failure puts the prior JAR and launcher back exactly as they
 # were. That holds for an interruption too, which is why the signals a reader sends end the run
@@ -28,6 +34,7 @@ set -eu
 REQUIRED_JAVA='25'
 RELEASE_JAR_URL='https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar'
 RELEASE_DIGEST_URL='https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar.sha256'
+LOCAL_IMAGE_TAG='ghcr.io/ciechanowiec/adocent:local'
 
 report() {
     printf '%s\n' "$1"
@@ -59,6 +66,17 @@ require_tool() {
     command -v "$1" >/dev/null 2>&1 || fail "adocent needs $1 to $2, and it is not on PATH"
 }
 
+# Refuses an unreachable Docker before anything is read or written, the way an unusable Java is
+# refused. Asking the daemon rather than the executable is what answers all three of the questions a
+# build has of it: that docker is installed, that a daemon is running, and that this account may
+# reach the socket.
+require_docker() {
+    require_tool docker 'build the runtime image this source repository installs against'
+    docker info >/dev/null 2>&1 ||
+        fail 'adocent needs a running Docker daemon this account may reach, and reached none'
+    report 'A Docker daemon is reachable'
+}
+
 # Whether this runs from a checkout of the adocent source repository. The script is read from a pipe
 # as often as from a file, so the answer comes from the directory the reader stands in rather than
 # from a path this script could claim for itself.
@@ -66,12 +84,30 @@ in_source_repository() {
     [ -f pom.xml ] && [ -f install.sh ] && grep -q '<artifactId>adocent</artifactId>' pom.xml
 }
 
+# The image carries the JAR, and the JAR names the image, which is one order rather than a circle:
+# the copy the image carries has the reference stripped from it by the Dockerfile, so the JAR built
+# first and the JAR installed last differ in nothing but the one resource that names the image. That
+# is why the second build skips the tests the first already ran over the same sources, and why what
+# proves the installed pair is running it, which verify() does a few lines later.
+#
+# The image is built on every run rather than reused. What a run reuses is the layers, which Docker
+# caches, so the installed JAR always names an image built from the sources beside it and a repeat
+# install still costs seconds.
 jar_from_source_repository() {
+    require_tool mvn 'build the adocent JAR from this source repository'
     if [ ! -f target/adocent.jar ]; then
-        require_tool mvn 'build the adocent JAR from this source repository'
         report 'Building target/adocent.jar'
         mvn --batch-mode --no-transfer-progress clean package
     fi
+    report 'Resolving the Java libraries the runtime image carries'
+    mvn --batch-mode --no-transfer-progress -Pimage dependency:copy-dependencies
+    report 'Building the runtime image this source repository installs against'
+    docker build --tag "$LOCAL_IMAGE_TAG" .
+    image="$(docker image inspect --format '{{.Id}}' "$LOCAL_IMAGE_TAG")"
+    printf '%s' "$image" | grep -Eq '^sha256:[0-9a-f]{64}$' ||
+        fail "Docker reported $image for the runtime image it built, which names no image"
+    report "Pinning the JAR to the runtime image $image"
+    mvn --batch-mode --no-transfer-progress package -DskipTests "-Dadocent.runtime.image=$image"
     report 'Installing the JAR this source repository builds'
     cp target/adocent.jar "$1"
 }
@@ -122,6 +158,7 @@ LAUNCHER
 # filesystem and never a copy that another process could catch halfway through.
 stage() {
     if in_source_repository; then
+        require_docker
         jar_from_source_repository "$STAGED_JAR"
     else
         jar_from_latest_release "$STAGED_JAR"
@@ -179,9 +216,17 @@ cleanup() {
 
 # Asks the launcher that was just installed for the version it reports. A launcher that cannot start
 # the JAR fails here, while the prior pair is still one rename away.
+#
+# That report names the runtime image on a second line, and names nothing where the JAR carries no
+# image it could start. Counting the lines therefore reads the whole of what was just installed: the
+# launcher starts, the JAR answers, and the image the JAR would cross into is one it has.
 verify() {
     report 'Verifying the installation'
-    "$LAUNCHER" version >/dev/null || fail 'The installed adocent launcher did not run'
+    reported="$("$LAUNCHER" version)" || fail 'The installed adocent launcher did not run'
+    named="$(printf '%s\n' "$reported" | sed -n '2p')"
+    [ -n "$named" ] ||
+        fail 'The installed adocent JAR names no runtime image and can run no container command'
+    report "The installed adocent runs the runtime image $named"
 }
 
 path_guidance() {

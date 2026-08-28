@@ -23,6 +23,8 @@ class VersionCommandTest {
 
     private static final String UNPUBLISHED = "/container/unpublished-reference.txt";
 
+    private static final String LOCAL = "/container/local-reference.txt";
+
     private static final String PLACEHOLDER_DIGEST = "0".repeat(64);
 
     @Test
@@ -55,6 +57,18 @@ class VersionCommandTest {
     @Test
     void writesTheVersionAloneWhereTheBuildNamedNoPublishedImage(@TempDir Path workspace) {
         assertEquals(1, reported(workspace, UNPUBLISHED).size());
+    }
+
+    /*
+     * A copy the installer built names the image it built, which exists and which a reader can ask
+     * Docker about. Withholding it would leave the one report that says which image a command crosses
+     * into saying nothing on the one copy whose image nothing else records.
+     */
+    @Test
+    void writesTheImageAnInstallerBuiltBesideTheVersion(@TempDir Path workspace) {
+        List<String> written = reported(workspace, LOCAL);
+        assertEquals(2, written.size(), written.toString());
+        assertTrue(written.getLast().matches("sha256:[0-9a-f]{64}"), written.toString());
     }
 
     @Test

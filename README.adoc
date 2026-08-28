@@ -74,9 +74,10 @@ This specification is a draft. xref:#adocent[_adocent_] hasn't been released, an
 curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/ciechanowiec/adocent/main/install.sh | sh
 ----
 . When run from the xref:#adocent[_adocent_] link:https://github.com/ciechanowiec/adocent[source repository^], the installer uses `target/adocent.jar` or builds `target/adocent.jar` with Maven. Otherwise, the installer downloads `adocent.jar` from the latest GitHub Release.
+. The installer run from the xref:#adocent[_adocent_] link:https://github.com/ciechanowiec/adocent[source repository^] requires the `docker` command and a running Docker daemon. That installer builds the xref:#runtime-image[runtime image] from the `Dockerfile` stored at the root of the source repository and pins the installed xref:#adocent-jar[_adocent_ JAR] to the image it built. A xref:#container-command[container command] therefore runs against a copy of _adocent_ installed before any release published one.
 . Every GitHub Release publishes `adocent.jar.sha256`, which records the SHA-256 digest of the `adocent.jar` published beside it. The installer downloading from a GitHub Release reads that record and installs nothing when the downloaded xref:#adocent-jar[_adocent_ JAR] has another digest.
 . The installer atomically writes the xref:#adocent-jar[_adocent_ JAR] and an executable launcher to `$HOME/.local/bin/`, without elevated permission or shell-profile changes. The launcher forwards all arguments and streams to `java -jar "$HOME/.local/bin/adocent.jar"`. If `$HOME/.local/bin` isn't on `PATH`, the installer writes the required `export` command.
-. A Java-version, download, build, staging, or replacement failure restores the prior xref:#adocent-jar[_adocent_ JAR] and launcher.
+. A Java-version, Docker-availability, download, build, staging, or replacement failure restores the prior xref:#adocent-jar[_adocent_ JAR] and launcher.
 
 === _adocent_ JAR Contract
 
@@ -108,7 +109,16 @@ adocent init
 |PDF rendering |PDF fonts
 |===
 . An [[external-tool,external tool]]_external tool_ is a component of the xref:#runtime-image[runtime image] that xref:#adocent[_adocent_] calls as a separate program: Pandoc, Tesseract, `pdftotext`, and Git. _adocent_ ends a call to an xref:#external-tool[external tool] that hasn't finished within five minutes and reads it as a call that returned no answer. A xref:#linting[`lint`] run reports whatever the missing answer leaves it able to report, and a xref:#converting[`convert`] run that needed the answer returns `2`.
-. The immutable reference to the xref:#runtime-image[runtime image], `ghcr.io/ciechanowiec/adocent@sha256:<digest>`, is compiled into the xref:#adocent-jar[_adocent_ JAR]. The digest identifies the Open Container Initiative (OCI) image index produced for the _adocent_ JAR's release. The _adocent_ JAR starts the image by that digest, never by a tag. The xref:#configuration-file[configuration file] and environment variables can't override the compiled runtime image reference.
+. The immutable reference to the xref:#runtime-image[runtime image] is compiled into the xref:#adocent-jar[_adocent_ JAR] in one of the two following forms:
++
+[cols="<2,<3,<2",options="header"]
+|===
+|Built by |Reference |Resolved from
+|A GitHub Release |`ghcr.io/ciechanowiec/adocent@sha256:<digest>` |The registry
+|The xref:#installation[installer] run from the source repository |`sha256:<image ID>` |The local image store
+|===
+. The digest of the released form identifies the Open Container Initiative (OCI) image index produced for the _adocent_ JAR's release. The image ID of the local form identifies the image the xref:#installation[installer] built on the same xref:#host[host], and Docker resolves that form against the local image store alone.
+. The xref:#adocent-jar[_adocent_ JAR] starts the image by digest in either form, never by a tag. The xref:#configuration-file[configuration file] and environment variables can't override the compiled runtime image reference.
 
 [[container-start]]
 === Container Start

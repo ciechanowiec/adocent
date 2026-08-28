@@ -104,6 +104,73 @@ class InstallerRefusalTest {
         assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
     }
 
+    /*
+     * The commands adocent is installed for run inside the runtime image, and a checkout has no image
+     * until one is built, so a source install that could build none is refused where an unusable Java
+     * is refused: before the checkout is built and before the prior pair is touched. Whether the
+     * account has no docker at all or a docker no daemon answers, what it could not have installed is
+     * the same, so both are refused the same way.
+     */
+    @Test
+    @SneakyThrows
+    void refusesASourceInstallOnAnAccountWithNoDocker(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        priorInstallation(sandbox);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram maven = RecordingProgram.maven(sandbox.tools(), "a JAR no build was asked for");
+        InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
+        assertEquals(1, outcome.code());
+        assertEquals(
+            "adocent needs docker to build the runtime image this source repository installs against, "
+                + "and it is not on PATH\n",
+            outcome.diagnostics()
+        );
+        assertEquals(List.of(), maven.recorded());
+        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesASourceInstallWhenNoDockerDaemonAnswers(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        priorInstallation(sandbox);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.unreachableDaemon(sandbox.tools());
+        RecordingProgram maven = RecordingProgram.maven(sandbox.tools(), "a JAR no build was asked for");
+        InstallerOutcome outcome = sandbox.install(sandbox.sourceRepository());
+        assertEquals(1, outcome.code());
+        assertEquals(
+            "adocent needs a running Docker daemon this account may reach, and reached none\n",
+            outcome.diagnostics()
+        );
+        assertEquals(List.of(), maven.recorded());
+        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+    }
+
+    /*
+     * A JAR that starts and names no runtime image is an adocent that answers version and refuses
+     * every command worth having installed it for. The run that put it there is the run that finds
+     * out, while the prior pair is still one rename away.
+     */
+    @Test
+    @SneakyThrows
+    void putsThePriorJarAndLauncherBackWhenTheInstalledJarNamesNoRuntimeImage(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0, "");
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        priorInstallation(sandbox);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertEquals(1, outcome.code());
+        assertTrue(
+            outcome.diagnostics().contains(
+                "The installed adocent JAR names no runtime image and can run no container command"
+            ),
+            outcome.diagnostics()
+        );
+        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_LAUNCHER, Files.readString(sandbox.launcher()));
+    }
+
     @Test
     @SneakyThrows
     void leavesThePriorInstallationUntouchedWhenItRefusesBeforeReplacingAnything(@TempDir Path root) {

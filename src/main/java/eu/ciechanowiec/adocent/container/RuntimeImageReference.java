@@ -39,16 +39,16 @@ public record RuntimeImageReference(String resource) {
     /**
      * Gives the runtime image this copy of the JAR can name to a reader.
      *
-     * <p>Reporting a reference and running one are different questions. A copy built outside a
-     * release carries a placeholder, which names no image and is therefore nothing to report, while
-     * being asked to start it is a failure worth a diagnostic. This answers the first question and
-     * {@link #compiled()} the second, so that a command merely naming the image never fails over one
-     * a command starting it must refuse.
+     * <p>Reporting a reference and running one are different questions. A copy built by neither a
+     * release nor an installer carries a placeholder, which names no image and is therefore nothing
+     * to report, while being asked to start it is a failure worth a diagnostic. This answers the
+     * first question and {@link #compiled()} the second, so that a command merely naming the image
+     * never fails over one a command starting it must refuse.
      *
-     * @return the published runtime image, or an empty result when this copy names none
+     * @return the runtime image a run could start, or an empty result when this copy names none
      */
-    public Optional<RuntimeImage> published() {
-        return this.carried().filter(RuntimeImage::published).map(RuntimeImage::new);
+    public Optional<RuntimeImage> startable() {
+        return this.carried().filter(RuntimeImage::startable).map(RuntimeImage::new);
     }
 
     /**

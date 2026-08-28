@@ -12,9 +12,13 @@
 # build already can. Resolving them on the host also leaves this build with no network of its own
 # beyond the base image it starts from.
 #
-# The build above leaves a local image that is used by its tag. A JAR pins the image by the digest of
-# the image index that a push reports, which is the only digest a registry resolves
-# ghcr.io/ciechanowiec/adocent@sha256:<digest> against:
+# That is the build ./install.sh performs, and the tag is how the build is reached rather than what
+# the JAR it installs names. The installer asks docker image inspect for the image ID the tag points
+# at and pins the JAR to sha256:<image ID>, which the local image store resolves and no registry is
+# asked about. That is what makes a source checkout runnable before any release.
+#
+# A release names the image the other way, because the digest of the image index that a push reports
+# is the only digest a registry resolves ghcr.io/ciechanowiec/adocent@sha256:<digest> against:
 #
 #   docker buildx build --platform linux/amd64,linux/arm64 --push \
 #       --metadata-file target/image-push.json --tag ghcr.io/ciechanowiec/adocent:<version> .
@@ -23,8 +27,10 @@
 #
 # Asking docker image inspect --format '{{.Id}}' instead answers with the digest of an image
 # configuration, which under a multi-platform push is neither of the two configurations nor the index
-# that names them, so it resolves for nobody. A build that does not push produces no index at all,
-# which is why .github/workflows/release.yml pins the JAR and this file cannot.
+# that names them, so it resolves for nobody but the host that built it. That is the whole of what
+# the local form is for, and the whole of why a release cannot use it. A build that does not push
+# produces no index at all, which is why .github/workflows/release.yml pins the JAR and this file
+# cannot.
 #
 # The Maven build never builds this image. Nothing adocent contributes to its own verification may
 # require a running Docker daemon.

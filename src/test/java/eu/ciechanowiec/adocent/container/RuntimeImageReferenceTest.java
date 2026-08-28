@@ -24,6 +24,8 @@ class RuntimeImageReferenceTest {
 
     private static final String UNPUBLISHED = "/container/unpublished-reference.txt";
 
+    private static final String LOCAL = "/container/local-reference.txt";
+
     private static final String PREFIX = "ghcr.io/ciechanowiec/adocent@sha256:";
 
     @Test
@@ -46,8 +48,22 @@ class RuntimeImageReferenceTest {
     void refusesToStartTheImageAPlaceholderNamesWhileStillRunningOnTheHost() {
         RuntimeImageReference reference = new RuntimeImageReference(UNPUBLISHED);
         assertEquals(ExecutionMode.HOST, reference.mode());
-        assertEquals(Optional.empty(), reference.published());
+        assertEquals(Optional.empty(), reference.startable());
         assertThrows(FailedRunException.class, reference::compiled);
+    }
+
+    /*
+     * The installer run from a source repository writes the image ID of the image it built, which the
+     * JAR both names to a reader and starts. A copy installed that way is on the host side of the
+     * boundary exactly as a released copy is, and differs from one only in what resolves its
+     * reference.
+     */
+    @Test
+    void startsTheImageAnInstallerBuiltOnTheHostThatCarriesIt() {
+        RuntimeImageReference reference = new RuntimeImageReference(LOCAL);
+        assertEquals(ExecutionMode.HOST, reference.mode());
+        assertTrue(reference.compiled().map(RuntimeImage::reference).orElseThrow().startsWith("sha256:"));
+        assertEquals(reference.compiled(), reference.startable());
     }
 
     @Test

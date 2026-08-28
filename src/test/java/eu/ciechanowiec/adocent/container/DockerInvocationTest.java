@@ -22,6 +22,8 @@ class DockerInvocationTest {
 
     private static final String IMAGE = "ghcr.io/ciechanowiec/adocent@sha256:" + "0123456789abcdef".repeat(4);
 
+    private static final String LOCAL_IMAGE = "sha256:" + "0123456789abcdef".repeat(4);
+
     private static final long ONE_MOUNT = 1;
 
     private static final int IMAGE_AND_COMMAND = 5;
@@ -43,6 +45,28 @@ class DockerInvocationTest {
                 "lint", "/workspace/README.adoc", "--format", "json"
             ),
             invocation(MAC_OS).argumentsFor(run(root))
+        );
+    }
+
+    /*
+     * A JAR the installer built names the image the local store resolves, and the vector carries that
+     * name where it carries a released one. Everything the container may and may not reach is decided
+     * the same way either side of that difference.
+     */
+    @Test
+    void namesAnImageBuiltOnTheHostWhereItNamesAReleasedOne(@TempDir Path root) {
+        assertEquals(
+            List.of(
+                DOCKER, "run", "--rm", "--interactive",
+                "--network", "none",
+                "--cap-drop", "ALL",
+                "--volume", root + ":/workspace:rw",
+                "--workdir", "/workspace",
+                LOCAL_IMAGE,
+                "lint", "/workspace/README.adoc", "--format", "json"
+            ),
+            new DockerInvocation(new DockerCommand(DOCKER), new RuntimeImage(LOCAL_IMAGE), MAC_OS)
+                .argumentsFor(run(root))
         );
     }
 
