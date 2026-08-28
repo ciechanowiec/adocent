@@ -18,9 +18,15 @@ record Repetition() implements BuiltInCheck {
     private static final String TWICE
         = "\\b(\\p{Alpha}+)\\s+\\1\\b";
 
+    /*
+     * Only a repetition the author wrote unbroken is a repetition. Markup between the two words is
+     * blanked to spaces that read as the space between two words, so a line saying that a character
+     * is `#` is a comment would otherwise be read as saying "is" twice in a row.
+     */
     private static final TokenSweep SWEEP = new TokenSweep(
         Pattern.compile(TWICE),
-        "'%s' repeats the same word twice in a row"
+        "'%s' repeats the same word twice in a row",
+        ProseLine::unbroken
     );
 
     @Override

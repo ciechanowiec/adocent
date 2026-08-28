@@ -53,6 +53,24 @@ record ProseLine(SourceLine written, String wording) {
     }
 
     /**
+     * Tells whether a match covers wording the author wrote unbroken.
+     *
+     * <p>Blanking keeps the columns of what it masks, so a stretch of markup inside a match reads as
+     * a run of spaces and is indistinguishable from the spaces the author typed. A rule about words
+     * standing next to each other has to tell the two apart, because two words the author separated
+     * by markup were never standing next to each other. Comparing the match against the line as
+     * written answers it: they agree only where the mask took nothing away.
+     *
+     * @param match the match to read
+     * @return whether the mask blanked nothing inside the match
+     */
+    boolean unbroken(MatchResult match) {
+        return this.wording()
+            .substring(match.start(), match.end())
+            .contentEquals(this.written().text().substring(match.start(), match.end()));
+    }
+
+    /**
      * Raises a finding about one match on this line.
      *
      * @param match   the match the rule objects to

@@ -42,11 +42,13 @@ record ProseText(Document document) {
      * @return the lines, in the order the document writes them
      */
     List<ProseLine> lines() {
+        Map<ProseAddress, SourceLine> masked = this.masked();
         Map<ProseAddress, List<SourceSpan>> regions = this.regions();
-        return this.wording()
+        return this.document()
+            .source()
             .lines()
             .stream()
-            .map(line -> new ProseLine(line, kept(line, regions)))
+            .map(line -> new ProseLine(line, prose(masked, regions, line)))
             .filter(line -> !line.wording().isBlank())
             .toList();
     }
@@ -81,6 +83,23 @@ record ProseText(Document document) {
             span.startColumn(),
             wording.substring(Math.clamp(span.startColumn() - 1, 0, wording.length()))
         );
+    }
+
+    /*
+     * A line is carried as the author wrote it and masked down to its prose separately, rather than
+     * carried already masked. Blanking keeps the columns of what it hides, so a masked line and the
+     * line behind it agree everywhere the mask took nothing away, and a rule about words standing
+     * next to each other can only tell a space the author typed from a stretch of hidden markup by
+     * reading both.
+     */
+    private static String prose(
+        Map<ProseAddress, SourceLine> masked,
+        Map<ProseAddress, List<SourceSpan>> regions,
+        SourceLine line
+    ) {
+        return Optional.ofNullable(masked.get(address(line)))
+            .map(found -> kept(found, regions))
+            .orElse("");
     }
 
     private DocumentSource wording() {

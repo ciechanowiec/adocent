@@ -1,3 +1,5 @@
 = Title
 
 The pool holds the open connections.
+
+A line whose first character is `#` is a comment.

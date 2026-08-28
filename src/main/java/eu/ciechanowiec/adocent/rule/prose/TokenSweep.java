@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import java.util.List;
+import java.util.function.BiPredicate;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -15,8 +17,19 @@ import java.util.stream.Stream;
  *
  * @param pattern the expression matching the wording the rule objects to
  * @param message what the rule says, with the wording it found filled into it
+ * @param about   which of the matches of the expression the rule objects to
  */
-record TokenSweep(Pattern pattern, String message) {
+record TokenSweep(Pattern pattern, String message, BiPredicate<ProseLine, MatchResult> about) {
+
+    /**
+     * A corpus whose every match is a defect.
+     *
+     * @param pattern the expression matching the wording the rule objects to
+     * @param message what the rule says, with the wording it found filled into it
+     */
+    TokenSweep(Pattern pattern, String message) {
+        this(pattern, message, (_, _) -> true);
+    }
 
     /**
      * Finds every stretch of body prose the corpus objects to.
@@ -32,6 +45,7 @@ record TokenSweep(Pattern pattern, String message) {
         return this.pattern()
             .matcher(line.wording())
             .results()
+            .filter(match -> this.about().test(line, match))
             .map(match -> line.found(match, this.message().formatted(line.matched(match))));
     }
 }
