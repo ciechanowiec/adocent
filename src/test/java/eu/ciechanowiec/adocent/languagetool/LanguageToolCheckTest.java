@@ -96,6 +96,31 @@ class LanguageToolCheckTest {
         );
     }
 
+    /*
+     * These rules judge the author's own wording, and monospaced type is not wording the author wrote
+     * as prose. The sentence still reaches the engine whole, because a hole where a noun belongs is a
+     * fault of the sentence around it, so what the engine says about the markup is dropped afterwards.
+     */
+    @Test
+    void raisesNothingForAWordTheAuthorShowedInMonospacedType(@TempDir Path workspace) {
+        assertEquals(
+            List.of(),
+            new LanguageToolCheck(
+                parsed(workspace, "= Title%n%nThe `%s` report arrived.%n".formatted(MISSPELLED)), NOTHING
+            ).raised()
+        );
+    }
+
+    @Test
+    void raisesTheFindingOfTheProseAroundTheMarkupItLeftAlone(@TempDir Path workspace) {
+        assertEquals(
+            List.of(SPELLING),
+            new LanguageToolCheck(
+                parsed(workspace, "= Title%n%nThe `mvn` %s arrived.%n".formatted(MISSPELLED)), NOTHING
+            ).raised().stream().map(LanguageToolFinding::rule).toList()
+        );
+    }
+
     @SneakyThrows
     private static Document parsed(Path workspace, String prose) {
         Path input = workspace.resolve("README.adoc");

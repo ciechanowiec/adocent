@@ -4,6 +4,8 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.SpanText;
+import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
@@ -19,10 +21,19 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * the largest piece of prose whose place in the sources adocent knows, so checking one at a time is
  * what lets a finding point at the line it belongs to instead of at the top of the file.
  *
- * <p>The vocabulary is applied by dropping the spelling findings it accepts rather than by adding
- * words to the engine's own dictionary. The engine is shared by every document of a language, so a
- * vocabulary written into it would follow one document into the next. A finding dropped afterwards
- * reaches nothing but the document it was raised about, and reaches no rule but the spelling rule.
+ * <p>A sentence is given to the engine as it was written, and the author-written wording view decides
+ * afterwards which of the matches to keep. Both halves of that are needed. These rules judge the
+ * author's own wording, so the specification has them leave out comments, attributes, macros and
+ * everything shown in monospaced type, and a match landing on any of those objects to markup nobody
+ * wrote as wording. Handing the engine the masked view instead would leave the blanks where those
+ * words stood, and a grammar checker reads a hole where a noun belongs as a fault of the sentence
+ * around it, so masking the input trades findings about markup for findings about the gaps left by
+ * removing it. Reading the sentence whole and dropping what lands on markup answers both.
+ *
+ * <p>The vocabulary is applied the same way and for the same reason it always was. The engine is
+ * shared by every document of a language, so a vocabulary written into it would follow one document
+ * into the next. A finding dropped afterwards reaches nothing but the document it was raised about,
+ * and reaches no rule but the spelling rule.
  *
  * @param document   the parsed document to check
  * @param vocabulary the spellings the document's spelling rule accepts
@@ -44,16 +55,22 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     public List<LanguageToolFinding> raised() {
         JLanguageTool engine = new LanguageToolEngine().startedFor(this.document().language());
         LanguageToolCatalog catalog = new LanguageToolCatalog(this.document().language());
+        SentenceReadings readings = new SentenceReadings(
+            new SpanText(this.document().source()), WordedSpan.of(this.document())
+        );
         return this.document().sentences().stream()
-            .flatMap(sentence -> this.raised(engine, catalog, sentence).stream())
+            .flatMap(sentence -> this.raised(engine, catalog, readings, sentence).stream())
             .toList();
     }
 
     private List<LanguageToolFinding> raised(
-        JLanguageTool engine, LanguageToolCatalog catalog, Sentence sentence
+        JLanguageTool engine, LanguageToolCatalog catalog, SentenceReadings readings, Sentence sentence
     ) {
-        return matched(engine, sentence).stream()
-            .filter(match -> this.objected(sentence, match))
+        String written = readings.written(sentence);
+        String worded = readings.worded(sentence);
+        return matched(engine, sentence, written).stream()
+            .filter(match -> objecting(worded, match))
+            .filter(match -> this.objected(written, match))
             .flatMap(
                 match -> catalog.rule(match.getRule().getId())
                     .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, match)))
@@ -63,17 +80,29 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     }
 
     /*
+     * A match objects to the author's wording only where the wording view still holds something at
+     * the place it landed on. The two readings are the same length, so the offsets of the match
+     * address the same characters in both, and a stretch the view has blanked away is a stretch the
+     * author wrote as markup rather than as wording.
+     */
+    private static boolean objecting(String worded, RuleMatch match) {
+        return !worded.substring(
+            Math.min(match.getFromPos(), worded.length()), Math.min(match.getToPos(), worded.length())
+        ).isBlank();
+    }
+
+    /*
      * Only the spelling rule is asked about the vocabulary, because the specification says the
      * vocabulary affects that rule and no other. A word the vocabulary accepts is therefore still
      * capitalized, hyphenated and repeated at the document's peril.
      */
-    private boolean objected(Sentence sentence, RuleMatch match) {
+    private boolean objected(String written, RuleMatch match) {
         return !(match.getRule() instanceof SpellingCheckRule)
-            || !this.vocabulary().accepts(covered(sentence, match));
+            || !this.vocabulary().accepts(covered(written, match));
     }
 
-    private static String covered(Sentence sentence, RuleMatch match) {
-        return sentence.text().substring(match.getFromPos(), match.getToPos());
+    private static String covered(String written, RuleMatch match) {
+        return written.substring(match.getFromPos(), match.getToPos());
     }
 
     private static Finding finding(Sentence sentence, RuleMatch match) {
@@ -85,11 +114,11 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     }
 
     /*
-     * A match is placed by an offset into the wording a reader meets, and that wording is the
-     * source with its line breaks folded and its attribute references filled in. The offset is
-     * therefore a column only where neither of those happened, which is what the guard tests: one
-     * line, and an end that still falls inside the sentence. Anywhere else the whole sentence is
-     * the narrowest place the finding can honestly be put.
+     * A match is placed by an offset into the sentence as written, whose line breaks are folded to
+     * single spaces. Folding keeps every column of the line it folded, so the offset is a column
+     * wherever no fold stands before it, which is what the guard tests: one line, and an end that
+     * still falls inside the sentence. Anywhere else the whole sentence is the narrowest place the
+     * finding can honestly be put.
      */
     private static SourceSpan span(Sentence sentence, RuleMatch match) {
         SourceSpan whole = sentence.span();
@@ -102,9 +131,9 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
             : whole;
     }
 
-    private static List<RuleMatch> matched(JLanguageTool engine, Sentence sentence) {
+    private static List<RuleMatch> matched(JLanguageTool engine, Sentence sentence, String written) {
         try {
-            return engine.check(sentence.text());
+            return engine.check(written);
         } catch (IOException exception) {
             throw new FailedRunException(
                 "LanguageTool cannot read the sentence at line %d of %s".formatted(

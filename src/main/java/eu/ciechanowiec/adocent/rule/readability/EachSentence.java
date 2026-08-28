@@ -4,8 +4,8 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
-import eu.ciechanowiec.adocent.rule.wording.WordedSpan;
 import java.util.List;
 import java.util.Optional;
 
