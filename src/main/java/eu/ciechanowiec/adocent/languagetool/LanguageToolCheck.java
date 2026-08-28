@@ -42,9 +42,10 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  *
  * <p>A sentence written on the line of a list item or in a table cell is read for its wording like
  * any other, and only the rules about the shape of a sentence are held back from it. Such a sentence
- * continues the wording that introduces it rather than standing on its own, so it opens lowercase and
- * ends without a period as readily as not, and the specification has those rules leave it alone. A
- * paragraph attached below the line of a list item stands on its own, so every rule reads it.
+ * continues the wording that introduces it rather than standing on its own: it opens lowercase, it
+ * ends without a period as readily as not, and it leans on the wording above it for a subject it
+ * never states. The specification has those rules leave it alone. A paragraph attached below the line
+ * of a list item stands on its own, so every rule reads it.
  *
  * <p>The vocabulary is applied the same way and for the same reason it always was. The engine is
  * shared by every document of a language, so a vocabulary written into it would follow one document
@@ -63,12 +64,15 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     private static final String QUOTED = "\"";
 
     /*
-     * The rules of the embedded LanguageTool version that judge how a sentence opens and how it
-     * ends. They are named as LanguageTool declares them, because the LanguageTool group is the one
-     * group whose names adocent does not give.
+     * The rules of the embedded LanguageTool version that read a text for the shape of a whole
+     * sentence: how one opens, how one ends, and the subject one states. A fragment has none of the
+     * three on its own account, so a rule of this kind answers about something the fragment never
+     * set out to be. They are named as LanguageTool declares them, because the LanguageTool group
+     * is the one group whose names adocent does not give.
      */
     private static final Set<String> SENTENCE_SHAPE = Set.of(
-        "UPPERCASE_SENTENCE_START", "PUNCTUATION_PARAGRAPH_END", "PUNCTUATION_PARAGRAPH_END2"
+        "ARTICLE_MISSING", "HE_VERB_AGR", "MASS_AGREEMENT", "PUNCTUATION_PARAGRAPH_END",
+        "PUNCTUATION_PARAGRAPH_END2", "UPPERCASE_SENTENCE_START"
     );
 
     /**

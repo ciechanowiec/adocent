@@ -27,6 +27,8 @@ class LanguageToolCheckTest {
 
     private static final RuleId OPENING = RuleId.of("LanguageTool", "UPPERCASE_SENTENCE_START");
 
+    private static final RuleId SUBJECT = RuleId.of("LanguageTool", "ARTICLE_MISSING");
+
     private static final Vocabulary NOTHING = new Vocabulary(Set.of());
 
     @Test
@@ -158,6 +160,29 @@ class LanguageToolCheckTest {
                 parsed(workspace, "= Title%n%n* the %s report arrived%n".formatted(MISSPELLED)), NOTHING
             ).raised().stream().map(LanguageToolFinding::rule).toList()
         );
+    }
+
+    /*
+     * A subject is what the wording introducing a fragment gives it, so a rule asking the fragment
+     * for one of its own asks after a sentence the author never set out to write.
+     */
+    @Test
+    void raisesNothingAboutTheSubjectASentenceInATableCellStates(@TempDir Path workspace) {
+        assertEquals(
+            List.of(),
+            new LanguageToolCheck(
+                parsed(workspace, "= Title%n%n|===%n|Worn phrase carrying no information%n|===%n"),
+                NOTHING
+            ).raised()
+        );
+    }
+
+    @Test
+    void raisesTheSubjectASentenceStatesWhenItsParagraphStandsOnItsOwn(@TempDir Path workspace) {
+        List<LanguageToolFinding> raised = new LanguageToolCheck(
+            parsed(workspace, "= Title%n%nWorn phrase carrying no information.%n"), NOTHING
+        ).raised();
+        assertTrue(raised.stream().anyMatch(finding -> SUBJECT.equals(finding.rule())));
     }
 
     @Test
