@@ -35,14 +35,16 @@ record OrphanContinuation() implements BuiltInCheck {
             .toList();
     }
 
+    /*
+     * An item carries as many blocks as the author attaches to it, so the marker that attaches the
+     * second block stands above content the first attachment already added rather than above the
+     * item line itself. The walk therefore reads the whole run the marker sits in and stops only
+     * where the run stops: at a blank line or a heading, neither of which any item reaches across.
+     */
     private static boolean opened(List<StructureLine> lines, int at) {
         return new LinesAbove(lines).from(at - 1).stream()
-            .filter(previous -> !previous.token().isEmpty())
-            .filter(previous -> !CONTINUATION.equals(previous.token()))
-            .findFirst()
-            .filter(previous -> previous.heading().isEmpty())
-            .filter(previous -> new ListMarker(previous).opensList())
-            .isPresent();
+            .takeWhile(previous -> !previous.token().isEmpty() && previous.heading().isEmpty())
+            .anyMatch(previous -> new ListMarker(previous).opensList());
     }
 
     private static Finding finding(StructureLine line) {

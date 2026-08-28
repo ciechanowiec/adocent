@@ -6,18 +6,17 @@ import java.util.regex.Pattern;
  * One line judged on whether the document writes prose on it.
  *
  * <p>A structure rule that counts paragraphs or words counts what a reader reads as running text. A
- * heading, a block title, a block attribute list, a continuation marker, a table row, a callout, a
- * block macro standing alone, a preprocessor directive and a block delimiter each carry meaning
- * without carrying prose, so none of them is counted. What the author-written wording view already
- * blanks out is left out before this judgement is reached at all.
+ * heading, a block title, a block attribute list, a continuation marker, a table row, a block macro
+ * standing alone, a preprocessor directive and a block delimiter each carry meaning without carrying
+ * prose, so none of them is counted. A callout item is counted, because the document writes its
+ * wording as the text of a list item, which is running text a reader reads. What the author-written
+ * wording view already blanks out is left out before this judgement is reached at all.
  *
  * @param line the line to judge
  */
 record ProseLine(StructureLine line) {
 
     private static final Pattern ORDERED = Pattern.compile("^\\.+\\s+\\S");
-
-    private static final Pattern CALLOUT = Pattern.compile("^\\s*<\\d+>\\s+\\S");
 
     private static final String STANDALONE = "=[:|/+";
 
@@ -30,19 +29,19 @@ record ProseLine(StructureLine line) {
      */
     boolean prose() {
         String token = this.line().token();
-        return this.line().markup() && !token.isEmpty() && written(token);
+        return this.line().markup() && !token.isEmpty() && this.written(token);
     }
 
-    private static boolean written(CharSequence token) {
+    private boolean written(CharSequence token) {
         return STANDALONE.indexOf(token.charAt(0)) < 0
             && !BLOCK_MACRO.matcher(token).find()
-            && opened(token);
+            && this.opened(token);
     }
 
-    private static boolean opened(CharSequence token) {
+    private boolean opened(CharSequence token) {
         char first = token.charAt(0);
         return switch (first) {
-            case '<' -> CALLOUT.matcher(token).find();
+            case '<' -> new CalloutMarker(this.line()).opensItem();
             case '.' -> ORDERED.matcher(token).find();
             default -> true;
         };

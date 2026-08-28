@@ -45,8 +45,15 @@ record NumberedParagraphs() implements BuiltInCheck {
                 .toList();
     }
 
+    /*
+     * A callout item carries its number in the block it annotates rather than in a marker of its
+     * own, so it is already the addressable unit that numbering is asked for, and reading it as a
+     * plain paragraph would ask an author to number what the document numbers twice over.
+     */
     private static boolean numbered(List<StructureLine> paragraph) {
-        return new ListMarker(paragraph.getFirst()).written().isPresent();
+        StructureLine opening = paragraph.getFirst();
+        return new ListMarker(opening).written().isPresent()
+            || new CalloutMarker(opening).opensItem();
     }
 
     private static boolean leadIn(List<List<StructureLine>> paragraphs, int at) {
