@@ -1,7 +1,11 @@
 adocent
+AsciiDoc
+Asciidoctor
 AsciidoctorJ
 LanguageTool
 Morfologik
+PascalCase
+pl
 SnakeYAML
 Tesseract
 [Ss]ubcommand

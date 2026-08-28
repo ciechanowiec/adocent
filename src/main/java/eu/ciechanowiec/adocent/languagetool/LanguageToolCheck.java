@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.host.FailedRunException;
@@ -23,14 +24,21 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * the largest piece of prose whose place in the sources adocent knows, so checking one at a time is
  * what lets a finding point at the line it belongs to instead of at the top of the file.
  *
- * <p>A sentence is given to the engine as it was written, and the author-written wording view decides
- * afterwards which of the matches to keep. Both halves of that are needed. These rules judge the
- * author's own wording, so the specification has them leave out comments, attributes, macros and
+ * <p>A sentence is given to the engine as a reader reads it, and the author-written wording view
+ * decides afterwards which of the matches to keep. Both halves of that are needed. These rules judge
+ * the author's own wording, so the specification has them leave out comments, attributes, macros and
  * everything shown in monospaced type, and a match landing on any of those objects to markup nobody
  * wrote as wording. Handing the engine the masked view instead would leave the blanks where those
  * words stood, and a grammar checker reads a hole where a noun belongs as a fault of the sentence
  * around it, so masking the input trades findings about markup for findings about the gaps left by
- * removing it. Reading the sentence whole and dropping what lands on markup answers both.
+ * removing it. Reading the sentence nearly whole and dropping what lands on markup answers both.
+ *
+ * <p>The one thing taken out before the engine reads is the naming of a cross-reference and of a
+ * link, because a reader is shown the words in the brackets and never the address before them. A rule
+ * weighing the article in front of such a reference weighs it against the word the naming opens with
+ * unless the naming is gone, and answers about a word the document does not say. The naming is taken
+ * out rather than blanked, since a run of spaces where words stood is itself something the engine
+ * objects to, and each match is carried back onto the sentence as written before anything reads it.
  *
  * <p>A sentence written on the line of a list item or in a table cell is read for its wording like
  * any other, and only the rules about the shape of a sentence are held back from it. Such a sentence
@@ -99,7 +107,9 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     ) {
         String written = readings.written(sentence);
         String worded = readings.worded(sentence);
-        return matched(engine, sentence, written).stream()
+        ReferenceNaming naming = new ReferenceNaming(written);
+        return matched(engine, sentence, naming.shown()).stream()
+            .map(match -> located(match, naming))
             .filter(match -> objecting(worded, match))
             .filter(match -> this.objected(written, match))
             .flatMap(
@@ -108,6 +118,16 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
                     .stream()
             )
             .toList();
+    }
+
+    /*
+     * The engine reads a sentence the naming was taken out of, so a match it raises is measured from
+     * the words alone. Carrying the match back onto the sentence as written puts it where the author
+     * wrote it, which is what every reading after this one, and the finding itself, is measured in.
+     */
+    private static RuleMatch located(RuleMatch match, ReferenceNaming naming) {
+        match.setOffsetPosition(naming.at(match.getFromPos()), naming.past(match.getToPos()));
+        return match;
     }
 
     /*
@@ -175,9 +195,9 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
             : whole;
     }
 
-    private static List<RuleMatch> matched(JLanguageTool engine, Sentence sentence, String written) {
+    private static List<RuleMatch> matched(JLanguageTool engine, Sentence sentence, String shown) {
         try {
-            return engine.check(written);
+            return engine.check(shown);
         } catch (IOException exception) {
             throw new FailedRunException(
                 "LanguageTool cannot read the sentence at line %d of %s".formatted(

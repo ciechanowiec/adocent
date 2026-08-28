@@ -18,7 +18,8 @@ import java.util.stream.IntStream;
  * reader ever reads as wording: comments, attribute entries, URLs, macros, monospaced spans,
  * verbatim blocks, and the bibliography entries and citation locators that state where a claim came
  * from. Each of those is blanked out here, once, so that no rule has to work out again which of them
- * it was meant to skip.
+ * it was meant to skip. A cross-reference and a link are the one exception a reader makes: the words
+ * they show are read, and only the naming behind those words is blanked.
  *
  * <p>Blanking replaces every excluded character with a space rather than removing it, so the masked
  * sources are line for line and column for column the sources they were masked from. A rule may
@@ -106,7 +107,7 @@ public record AuthorWording(DocumentSource source) {
         if (whole) {
             return blank(text);
         }
-        String hidden = text;
+        String hidden = new ReferenceNaming(text).blanked();
         for (Pattern pattern : INLINE) {
             hidden = blanked(hidden, pattern);
         }

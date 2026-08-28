@@ -860,7 +860,7 @@ Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` fo
 +
 .. comments,
 .. attributes,
-.. URLs and macros,
+.. URLs and macros, except the wording a cross-reference or a link shows a reader,
 .. anything shown in monospaced type,
 .. listing and literal blocks,
 .. bibliography entries,

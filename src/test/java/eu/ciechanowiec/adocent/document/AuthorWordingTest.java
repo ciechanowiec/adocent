@@ -60,7 +60,8 @@ class AuthorWordingTest {
         assertFalse(wording.contains("example.com"));
         assertFalse(wording.contains("diagram.png"));
         assertFalse(wording.contains("caption"));
-        assertFalse(wording.contains("elsewhere"));
+        assertFalse(wording.contains("other.adoc"));
+        assertTrue(wording.contains("elsewhere"));
         assertTrue(wording.contains(KEPT));
     }
 
@@ -134,7 +135,7 @@ class AuthorWordingTest {
     }
 
     @Test
-    void dropsACrossReferenceAndAnAnchorDeclaration(@TempDir Path workspace) {
+    void dropsAnAnchorDeclarationAndTheNamingOfACrossReference(@TempDir Path workspace) {
         String wording = wordingOf(
             workspace,
             """
@@ -145,8 +146,23 @@ class AuthorWordingTest {
                 """.formatted(KEPT)
         );
         assertFalse(wording.contains("intro"));
-        assertFalse(wording.contains("opening part"));
+        assertTrue(wording.contains("opening part"));
         assertTrue(wording.contains("Introduction"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    @Test
+    void dropsACrossReferenceThatShowsNoWordingOfItsOwn(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            """
+                [[intro]]
+                == Introduction
+
+                %s, see <<intro>> and xref:#intro[].
+                """.formatted(KEPT)
+        );
+        assertFalse(wording.contains("intro"));
         assertTrue(wording.contains(KEPT));
     }
 
