@@ -32,7 +32,7 @@ class SpecificationConformanceTest {
     );
 
     private static final String EXAMPLE_MARKER
-        = "The following example shows the complete configuration file structure.";
+        = "The following example shows the complete configuration file structure:";
 
     private static final String BLOCK = "....";
 

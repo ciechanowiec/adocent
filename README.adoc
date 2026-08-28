@@ -462,7 +462,7 @@ use built-in value
 [[configuration-file-structure]]
 === Configuration File Structure
 
-The following example shows the complete configuration file structure.
+The following example shows the complete configuration file structure:
 
 [source,yaml]
 ....
@@ -1154,8 +1154,8 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 [[citation-group]]
 === Citation
 
-Citation rules check the syntax that the xref:README-guideline-writing.adoc#citation-footnotes[citation footnotes] and the xref:README-guideline-writing.adoc#closed-source-list[closed source list] of `README-guideline-writing.adoc` define.
-
+. Citation rules check the syntax that the xref:README-guideline-writing.adoc#citation-footnotes[citation footnotes] and the xref:README-guideline-writing.adoc#closed-source-list[closed source list] of `README-guideline-writing.adoc` define.
++
 [cols="<2,^1,<4",options="header"]
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
@@ -1168,13 +1168,13 @@ Citation rules check the syntax that the xref:README-guideline-writing.adoc#cita
 |`Citation.UnrenderedQuote` |any |Plus sign of a citation quote showing up in the rendered text
 |===
 
-`Citation.InferencePrefix` reports a cited claim segment that contains an inference signal absent from every quote cited by that segment, unless the citation footnote begins with `Inferred from:`. The closed inference-signal catalog consists of spelled or numeric counts, universal quantifiers, aggregate terms, and superlatives in English or Polish. The rule reports the first inference signal in the claim segment. `Citation.Overreach` may report the same segment as a warning because it identifies possible unsupported scope rather than the missing inference classification.
+. `Citation.InferencePrefix` reports a cited claim segment that contains an inference signal absent from every quote cited by that segment, unless the citation footnote begins with `Inferred from:`. The closed inference-signal catalog consists of spelled or numeric counts, universal quantifiers, aggregate terms, and superlatives in English or Polish. The rule reports the first inference signal in the claim segment. `Citation.Overreach` may report the same segment as a warning because it identifies possible unsupported scope rather than the missing inference classification.
 
 [[source-group]]
 === Source
 
-Source rules read the bibliography of a xref:#document[document] and the archived sources under `.adocent/resources/sources/`. The field, type, class, and status conventions come from the xref:README-guideline-writing.adoc#source-identity[source identity] of `README-guideline-writing.adoc`.
-
+. Source rules read the bibliography of a xref:#document[document] and the archived sources under `.adocent/resources/sources/`. The field, type, class, and status conventions come from the xref:README-guideline-writing.adoc#source-identity[source identity] of `README-guideline-writing.adoc`.
++
 [cols="<2,^1,<4",options="header"]
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
@@ -1525,7 +1525,7 @@ asciidoctor-pdf --attribute allow-uri-read --require ./.docs/lib/common-style.rb
 prepared="$(python3 {sourcedir}/.docs/lib/export_prepare.py --docx-compat {docname}{docfilesuffix})" && asciidoctor --backend docbook --attribute allow-uri-read --out-file - "$prepared" | pandoc --from docbook --to docx --reference-doc={sourcedir}/.docs/themes/reference.docx --output {docname}.docx && python3 {sourcedir}/.docs/lib/apply_docx_formatting.py {docname}.docx && rm "$prepared"
 ----
 
-=== Linting
+=== Lint
 
 Lint the source text:
 
