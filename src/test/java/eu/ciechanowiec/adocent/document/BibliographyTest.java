@@ -13,6 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 class BibliographyTest {
 
     private static final String SOURCES = """
+        [[sources]]
         = Sources
 
         . [[archived,Archived Source]]_Archived Source_
@@ -58,7 +59,7 @@ class BibliographyTest {
         BibliographyEntry last = read(workspace).getLast();
         assertEquals(List.of("Type"), List.copyOf(last.fields().keySet()));
         assertEquals("Bare Source", last.label());
-        assertEquals(Fixtures.span("book.adoc 17:1-17:35"), last.span());
+        assertEquals(Fixtures.span("book.adoc 18:1-18:35"), last.span());
     }
 
     @Test

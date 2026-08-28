@@ -13,3 +13,11 @@ This document is written in https://asciidoc.org[AsciiDoc^] and follows the cont
 adocent lint {docname}{docfilesuffix}
 adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
 ----
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Type:: Specification
+Status:: final

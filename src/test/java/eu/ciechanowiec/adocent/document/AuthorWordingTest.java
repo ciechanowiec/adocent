@@ -104,6 +104,9 @@ class AuthorWordingTest {
             """
                 %s.
 
+                [[sources]]
+                == Sources
+
                 . [[web-source,Example Source]]_Beispiel Quelle_
                 [horizontal.source-fields]
                 Type:: Web page

@@ -3,10 +3,9 @@ package eu.ciechanowiec.adocent.rule.citation;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.document.EntryBlock;
-import eu.ciechanowiec.adocent.document.VerbatimRegions;
+import eu.ciechanowiec.adocent.document.SourcesSection;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -17,32 +16,25 @@ import java.util.regex.Pattern;
  * heading under it, a heading that is not the last one, a line inside the section that is neither an
  * entry nor a field. None of that survives parsing.
  *
- * <p>The reading skips what the document does not write as its own markup: a verbatim block, which
- * is where the guideline shows the very markup this rule objects to, and a comment. The author
- * wording view is not used, because it blanks the bibliography itself, which is exactly what has to
- * be read here.
+ * <p>Where the bibliography is written is read once, by the section reading the whole document model
+ * rests on, so a rule and the entries it judges never disagree about which lines the bibliography
+ * reaches. What that reading skips is what the document does not write as its own markup: a verbatim
+ * block, which is where the guideline shows the very markup this rule objects to, and a comment. The
+ * author wording view is not used, because it blanks the bibliography itself, which is exactly what
+ * has to be read here.
  *
  * @param source the expanded sources to read the bibliography of
  */
 record BibliographySection(DocumentSource source) {
 
     /**
-     * The anchor that marks the bibliography section.
-     */
-    static final String ANCHOR = "[[sources]]";
-
-    /**
      * The native attribute the guideline forbids the bibliography to be marked with.
      */
     static final String ATTRIBUTE = "[bibliography]";
 
-    private static final Pattern HEADING = Pattern.compile("^(=+)\\s+(\\S.*)$");
-
     private static final Pattern TRIPLE = Pattern.compile("\\[\\[\\[[^\\[\\]]+]]]");
 
     private static final Pattern ITEM = Pattern.compile("^\\.\\s*\\[\\[.*]]");
-
-    private static final String COMMENT = "//";
 
     /**
      * Gives every line the document writes as markup of its own.
@@ -50,13 +42,7 @@ record BibliographySection(DocumentSource source) {
      * @return the lines outside a verbatim block that are not comments
      */
     List<SourceLine> written() {
-        Set<Integer> verbatim = new VerbatimRegions(this.source()).lines();
-        return this.source()
-            .lines()
-            .stream()
-            .filter(line -> !verbatim.contains(line.number()))
-            .filter(line -> !line.text().stripLeading().startsWith(COMMENT))
-            .toList();
+        return new SourcesSection(this.source()).written();
     }
 
     /**
@@ -65,7 +51,7 @@ record BibliographySection(DocumentSource source) {
      * @return that line, or nothing when the document marks no bibliography
      */
     Optional<SourceLine> anchor() {
-        return this.written().stream().filter(line -> ANCHOR.equals(line.text().strip())).findFirst();
+        return new SourcesSection(this.source()).anchor();
     }
 
     /**
@@ -74,8 +60,7 @@ record BibliographySection(DocumentSource source) {
      * @return the first non-blank line under the anchor, when that line is a heading
      */
     Optional<SourceLine> heading() {
-        return this.anchor()
-            .flatMap(anchor -> this.after(anchor.number()).stream().filter(BibliographySection::titled).findFirst());
+        return new SourcesSection(this.source()).heading();
     }
 
     /**
@@ -84,12 +69,7 @@ record BibliographySection(DocumentSource source) {
      * @return the non-blank lines the anchor is detached from its heading by
      */
     List<SourceLine> detached() {
-        return this.anchor()
-            .map(anchor -> this.after(anchor.number()))
-            .orElseGet(List::of)
-            .stream()
-            .takeWhile(line -> !titled(line))
-            .toList();
+        return new SourcesSection(this.source()).detached();
     }
 
     /**
@@ -117,7 +97,7 @@ record BibliographySection(DocumentSource source) {
             .stream()
             .filter(line -> line.number() > opened)
             .filter(line -> !ITEM.matcher(line.text().strip()).find())
-            .filter(line -> !EntryBlock.continuing(line.text().strip()))
+            .filter(line -> !EntryBlock.continuing(line))
             .filter(line -> !titled(line))
             .toList();
     }
@@ -141,18 +121,10 @@ record BibliographySection(DocumentSource source) {
      * @return the title, or nothing when the line is not a heading
      */
     static Optional<String> title(SourceLine line) {
-        return HEADING.matcher(line.text().strip()).results().map(match -> match.group(2).strip()).findFirst();
+        return SourcesSection.title(line);
     }
 
     private static boolean titled(SourceLine line) {
         return title(line).isPresent();
-    }
-
-    private List<SourceLine> after(int number) {
-        return this.written()
-            .stream()
-            .filter(line -> line.number() > number)
-            .filter(line -> !line.text().isBlank())
-            .toList();
     }
 }

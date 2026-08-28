@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.DocumentElement;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.document.SourcesSection;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.Collection;
 import java.util.List;
@@ -57,7 +58,7 @@ record BibliographyFormat() implements BuiltInCheck {
             line,
             ("The bibliography is marked with the \"%s\" anchor and its entries anchor as "
                 + "\"[[id,Reference Label]]\", rather than with the native AsciiDoc bibliography")
-                .formatted(BibliographySection.ANCHOR)
+                .formatted(SourcesSection.ANCHOR)
         );
     }
 

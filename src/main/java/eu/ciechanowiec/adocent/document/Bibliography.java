@@ -22,9 +22,11 @@ import java.util.stream.Stream;
  * The bibliography entries a document writes.
  *
  * <p>An entry is a numbered list item that declares an anchor and repeats its own reference label,
- * which is a shape nothing else in the document has, so an entry is found by that shape rather than
- * by first finding the section it is written in. The fields written under an entry follow it until a
- * line appears that is neither blank, nor a block attribute, nor a field of its own.
+ * and it is written in the bibliography section rather than anywhere the document pleases. Body
+ * prose writes that same shape whenever it opens a numbered definition with an anchor, so the
+ * section is found first and the shape is read only inside it. The fields written under an entry
+ * follow it until a line appears that is neither blank, nor a block attribute, nor a field of its
+ * own.
  *
  * @param source  the expanded sources the entries are read from
  * @param anchors the anchors declared anywhere in the document
@@ -78,13 +80,16 @@ record Bibliography(DocumentSource source, List<Anchor> anchors) {
 
     /*
      * An entry written inside a listing, a literal or a comment block is an example of the notation
-     * rather than a source this document rests on, so the lines of those blocks are left out.
+     * rather than a source this document rests on, so the lines of those blocks are left out, and so
+     * is every line the bibliography section does not reach.
      */
     private List<Integer> entryLines() {
         Set<Integer> verbatim = new VerbatimRegions(this.source()).lines();
+        SourcesSection bibliography = new SourcesSection(this.source());
         return IntStream.rangeClosed(1, this.source().count())
             .boxed()
             .filter(number -> !verbatim.contains(number))
+            .filter(bibliography::holds)
             .filter(number -> this.head(number).isPresent())
             .toList();
     }

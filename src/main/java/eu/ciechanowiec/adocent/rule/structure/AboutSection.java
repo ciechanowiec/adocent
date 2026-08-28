@@ -3,7 +3,9 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.document.SourcesSection;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.Collection;
 import java.util.List;
@@ -13,10 +15,13 @@ import java.util.stream.Stream;
 /**
  * Rejects a document that does not close with the required section about the document.
  *
- * <p>The section tells a reader what the document is written in and how to build it, so it is the
- * last section of the document and there is one of it. It is found by its heading rather than by its
- * position, so a section carrying that heading anywhere but at the end is reported where it stands,
- * while a document carrying the heading nowhere is reported at its end, where the section was due.
+ * <p>The section tells a reader what the document is written in and how to build it, so it closes
+ * the document and there is one of it. What may still follow it is the bibliography, which the
+ * writing guideline puts last of all the sections, so the section this rule looks for is the last
+ * one a document writes other than the sources it rests on. It is found by its heading rather than
+ * by its position, so a section carrying that heading anywhere but at the end is reported where it
+ * stands, while a document carrying the heading nowhere is reported at its end, where the section
+ * was due.
  *
  * @param configuration the effective configuration of the run, which carries the fragment
  */
@@ -28,6 +33,12 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
 
     private static final int ONE = 1;
 
+    /*
+     * A line number no line of a document carries, which stands for a document writing no
+     * bibliography at all and therefore leaving every section of it in the reading.
+     */
+    private static final int ABSENT = -1;
+
     @Override
     public RuleId id() {
         return StructureReading.rule("AboutSection");
@@ -38,12 +49,23 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
         List<String> fragment = new FragmentLines(this.configuration()).of(KEY);
         StructureReading reading = new StructureReading(document);
         FragmentBlock block = new FragmentBlock(document.source(), fragment);
-        return fragment.isEmpty() ? List.of() : raised(reading, block);
+        SourcesSection bibliography = new SourcesSection(document.source());
+        return fragment.isEmpty() ? List.of() : raised(reading, block, bibliography);
     }
 
-    private static List<Finding> raised(StructureReading reading, FragmentBlock block) {
+    /*
+     * The bibliography stands below this section and above the HTML footer, so the section that
+     * closes a document listing its sources is the bibliography rather than this one. Leaving the
+     * bibliography heading out of the reading is what lets both sections be last, each of what it
+     * is last of, without either rule reporting the other's section.
+     */
+    private static List<Finding> raised(
+        StructureReading reading, FragmentBlock block, SourcesSection bibliography
+    ) {
+        int sources = bibliography.heading().map(SourceLine::number).orElse(ABSENT);
         List<Heading> sections = reading.headings().stream()
             .filter(heading -> heading.level() == LEVEL)
+            .filter(heading -> heading.line().written().number() != sources)
             .toList();
         List<Heading> written = sections.stream()
             .filter(

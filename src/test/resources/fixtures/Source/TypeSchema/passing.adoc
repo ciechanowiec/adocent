@@ -22,3 +22,10 @@ SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 Title:: Answer of the audit team about the records vault
 Request of:: 2026-02-01
 By:: Herman Ciechanowiec
+
+ifdef::backend-html5[]
+++++
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
+<script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+++++
+endif::[]

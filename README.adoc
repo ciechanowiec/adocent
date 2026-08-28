@@ -626,11 +626,11 @@ Each configuration key places its xref:#required-document-fragment[required docu
 |Configuration key |Required position
 |`document.header` |First declarations after the xref:#document[document] title, in the configured order
 |`document.htmlPreamble` |First body block after the attribute list
-|`document.about` |Final level-one section, directly before the HTML footer
+|`document.about` |Final level-one section other than the bibliography
 |`document.htmlFooter` |Last block in the file
 |===
 +
-The lines of the `document.header` xref:#required-document-fragment[required document fragment] stay together, but a xref:#document[document] may declare more attributes after the required lines. Blank lines and ordinary comments don't interrupt the required document fragment. The `document.about` required document fragment begins with one level-one heading and contains no other heading at that level.
+The lines of the `document.header` xref:#required-document-fragment[required document fragment] stay together, but a xref:#document[document] may declare more attributes after the required lines. Blank lines and ordinary comments don't interrupt the required document fragment. The `document.about` required document fragment begins with one level-one heading and contains no other heading at that level. The bibliography of xref:README-guideline-writing.adoc#bibliography-markup[] stands between the `document.about` and the `document.htmlFooter` required document fragments, so a xref:#document[document] that writes one closes with its sources and then with its HTML footer.
 . *Worked example*
 +
 The following illustrative configuration uses short xref:#required-document-fragment[required document fragments] to show the placement of the fragments in the xref:#document[document]:

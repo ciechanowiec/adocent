@@ -17,6 +17,11 @@ import java.util.stream.Stream;
  * block is read as the lines it is written on rather than as a map, so that a rule can place a
  * finding at the field it objects to and can see the same key written twice.
  *
+ * <p>A preprocessor directive ends the block as well, although it is written with the two colons a
+ * field is written with. The last entry of a bibliography is followed by the HTML footer the
+ * document closes with, and reading the directive that opens that footer as a field would hang the
+ * footer off the entry as a field the source-identity catalog has never heard of.
+ *
  * @param source the expanded sources the block is written in
  * @param start  the one-based number of the item line the block hangs under
  */
@@ -34,7 +39,7 @@ public record EntryBlock(DocumentSource source, int start) {
     public List<SourceField> fields() {
         return IntStream.rangeClosed(this.start() + 1, this.source().count())
             .boxed()
-            .takeWhile(number -> continuing(this.source().at(number).text().strip()))
+            .takeWhile(number -> continuing(this.source().at(number)))
             .map(this.source()::at)
             .flatMap(line -> field(line).stream())
             .toList();
@@ -69,10 +74,21 @@ public record EntryBlock(DocumentSource source, int start) {
     /**
      * Says whether a line still belongs to the block rather than ending it.
      *
-     * @param text the stripped text of the line
-     * @return whether the line is blank, a block attribute or a field
+     * @param line the line to read
+     * @return whether the document writes the line, and writes it blank, as a block attribute or as
+     *         a field
      */
-    public static boolean continuing(CharSequence text) {
+    public static boolean continuing(SourceLine line) {
+        return new WrittenLine(line).written() && shaped(line.text().strip());
+    }
+
+    /**
+     * Says whether text carries one of the shapes a line inside a block is written in.
+     *
+     * @param text the text of the line to read, stripped of the whitespace around it
+     * @return whether the text is blank, a block attribute or a field
+     */
+    private static boolean shaped(String text) {
         return text.isEmpty() || ATTRIBUTE.matcher(text).matches() || FIELD.matcher(text).matches();
     }
 }

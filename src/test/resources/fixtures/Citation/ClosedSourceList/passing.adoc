@@ -2,6 +2,10 @@
 
 The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p. 12: "+The retention period is 90 calendar days.+"]
 
+. [[retention-period,retention period]]_Retention period_ is the span a record is kept for before it is purged.
+
+. Every record carries the period it is stored under.
+
 [[sources]]
 == Sources
 

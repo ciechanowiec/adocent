@@ -2,6 +2,10 @@
 
 The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p. 12: "+The retention period is 90 calendar days.+"]
 
+. [[retention-period,retention period]]_Retention period_ is the span a record is kept for before it is purged.
+
+. Every record carries the period it is stored under.
+
 [[sources]]
 == Sources
 
@@ -13,3 +17,10 @@ System:: Records platform
 Status:: final
 Archived as:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+ifdef::backend-html5[]
+++++
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
+<script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+++++
+endif::[]
