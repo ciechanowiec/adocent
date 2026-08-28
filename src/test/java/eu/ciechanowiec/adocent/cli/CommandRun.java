@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.container.RuntimeImageReference;
+import eu.ciechanowiec.adocent.host.JarVersion;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -29,6 +30,12 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
     private static final String RULES = ".adocent/rules";
 
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
+
+    /*
+     * A configuration file declares the adocent it is written for, so the declaration is written here
+     * rather than by every test. What a test writes is only the part that test is about.
+     */
+    private static final String DECLARED = "version: " + new JarVersion().reported() + "\n";
 
     private static final String PLACEHOLDER = "nothing";
 
@@ -78,7 +85,7 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
     }
 
     void configured(CharSequence content) {
-        this.written(this.workingDirectory().resolve(CONFIGURATION), content);
+        this.written(this.workingDirectory().resolve(CONFIGURATION), DECLARED + content);
     }
 
     /*

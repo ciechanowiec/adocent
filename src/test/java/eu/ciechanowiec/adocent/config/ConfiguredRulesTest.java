@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 import eu.ciechanowiec.adocent.registry.RegisteredRule;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
@@ -21,6 +22,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfiguredRulesTest {
+
+    /*
+     * A configuration file declares the adocent it is written for, so the declaration is written here
+     * rather than by every test. What a test writes is only the part that test is about.
+     */
+    private static final String DECLARED = "version: " + new JarVersion().reported() + "\n";
 
     @ParameterizedTest
     @ValueSource(
@@ -141,6 +148,6 @@ class ConfiguredRulesTest {
     private static void configured(Path workspace, CharSequence written) {
         Files.createDirectories(workspace.resolve(".git"));
         Files.createDirectories(workspace.resolve(".adocent"));
-        Files.writeString(workspace.resolve(".adocent/adocent.yaml"), written);
+        Files.writeString(workspace.resolve(".adocent/adocent.yaml"), DECLARED + written);
     }
 }

@@ -11,6 +11,7 @@ import eu.ciechanowiec.adocent.cli.ConsoleStreams;
 import eu.ciechanowiec.adocent.cli.ExitCode;
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.container.RuntimeImageReference;
+import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolRule;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
@@ -53,7 +54,7 @@ class WarningRuleRunTest {
 
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
 
-    private static final String OPENING = "rules:\n";
+    private static final String OPENING = "version: " + new JarVersion().reported() + "\nrules:\n";
 
     private static final String SILENCED = ": off\n";
 

@@ -5,31 +5,34 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The configuration file of one project repository.
  *
- * <p>A project repository is allowed not to have one. A missing file is read as a configuration that
- * configures nothing, which is what makes every built-in default apply on its own.
+ * <p>A project repository has to have one. The file declares which adocent it is written for, and a
+ * repository without it declares nothing, so a missing file stops the run rather than standing for a
+ * configuration that configures nothing.
  *
  * @param repository the project repository holding the file
  */
 public record ConfigurationFile(ProjectRepository repository) {
 
-    private static final String PATH = ".adocent/adocent.yaml";
+    static final String PATH = ".adocent/adocent.yaml";
 
     /**
-     * Reads and parses the file, performing the first configuration validation action.
+     * Reads and parses the file, performing the first configuration validation actions.
      *
-     * @return the parsed configuration, or an empty mapping when the file is absent
-     * @throws FailedRunException when the file cannot be read as one YAML document under the Core
-     *                            Schema
+     * @return the parsed configuration
+     * @throws FailedRunException when the project repository holds no configuration file, or when the
+     *                            file cannot be read as one YAML document under the Core Schema
      */
     public JsonNode parsed() {
         Path file = this.repository().required(this.repository().root().resolve(PATH)).value();
-        return Files.isRegularFile(file)
-            ? YamlText.at(file).parsed()
-            : JsonMapper.builder().build().createObjectNode();
+        if (!Files.isRegularFile(file)) {
+            throw new FailedRunException(
+                "The configuration file %s is missing. Run adocent init".formatted(PATH)
+            );
+        }
+        return YamlText.at(file).parsed();
     }
 }

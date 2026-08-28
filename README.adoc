@@ -291,7 +291,7 @@ embedded/                                  <1>
 === Initialization
 
 . `adocent init` finds the xref:#project-repository-root[project repository root] and synchronizes the xref:#project-files[project files] with the file states defined there. `adocent init` downloads nothing and asks no questions. Run outside a xref:#project-repository[project repository], `adocent init` returns `2`.
-. When the xref:#configuration-file[configuration file] is missing, `init` writes the four built-in xref:#required-document-fragment[required document fragments] and an empty top-level `rules` mapping. `init` omits the optional `defaultLanguage`, `languages`, and `convert` keys.
+. When the xref:#configuration-file[configuration file] is missing, `init` writes the xref:#adocent-jar[_adocent_ JAR] version under the top-level `version` key, the four built-in xref:#required-document-fragment[required document fragments], and an empty top-level `rules` mapping. `init` omits the optional `defaultLanguage`, `languages`, and `convert` keys.
 . `init` applies xref:#project-path-safety[project path safety] to `.adocent`, every required subdirectory, and every target file. `init` stops when a path required to be a directory has another file type.
 . At an existing target path, `init` accepts a regular file and refuses a directory or special file. A refusal leaves every existing file unchanged.
 . `init` prepares every write before applying the first write. When write preparation fails, `init` returns `2` with every xref:#controlled-file[controlled file] unchanged and no xref:#initialized-file[initialized file] created.
@@ -346,7 +346,9 @@ embedded/                                  <1>
 [[version-reporting]]
 === Version Reporting
 
-`adocent version` writes the xref:#adocent-jar[_adocent_ JAR] version and the matching xref:#runtime-image[runtime image] reference.
+. `adocent version` writes the xref:#adocent-jar[_adocent_ JAR] version and the matching xref:#runtime-image[runtime image] reference.
+. The version `adocent version` writes is the version the top-level `version` key of the xref:#configuration-file[configuration file] must declare.
+. xref:#initialization[`init`] never rewrites an existing xref:#configuration-file[configuration file], because the configuration file is an xref:#initialized-file[initialized file]. A configuration file declaring another version is edited by hand to the version `adocent version` writes.
 
 [[exit-codes]]
 === Exit Codes
@@ -365,13 +367,15 @@ Every xref:#commands[public command] uses one scheme:
 
 . The [[configuration-file,configuration file]]_configuration file_ is `.adocent/adocent.yaml`.
 . The xref:#configuration-file[configuration file] provides project-specific settings. The configuration file is the only place where a xref:#project-repository[project repository] changes how xref:#adocent[_adocent_] behaves, and _adocent_ reads settings from no other file.
+. Every xref:#project-repository[project repository] has a xref:#configuration-file[configuration file]. A run that performs xref:#configuration-validation[configuration validation] and finds no configuration file returns `2`.
+. The top-level `version` key of the xref:#configuration-file[configuration file] declares the xref:#adocent-jar[_adocent_ JAR] version the configuration file is written for. The key is required.
 
 [[configuration-resolution-and-validation]]
 === Configuration Resolution and Validation
 
 . [[configuration-resolution,configuration resolution]]_Configuration resolution_ is the process of deciding which configuration values apply to one xref:#document[document]. The [[effective-configuration,effective configuration]]_effective configuration_ is the complete set of values selected by that process and used by xref:#adocent[_adocent_] for the document.
 . The xref:#effective-configuration[effective configuration] contains three kinds of value: every xref:#required-document-fragment[required document fragment], whether each xref:#rule[rule] is on or off, and every xref:#rule-settings[rule setting].
-. [[configuration-validation,configuration validation]]_Configuration validation_ is the process of checking that the xref:#configuration-file[configuration file], when present, can be applied safely and unambiguously.
+. [[configuration-validation,configuration validation]]_Configuration validation_ is the process of checking that the xref:#configuration-file[configuration file] can be applied safely and unambiguously.
 . The [[configuration-schema,configuration schema]]_configuration schema_ is the xref:#controlled-file[controlled file] `.adocent/adocent.schema.json`. The configuration schema defines the xref:#configuration-file-structure[configuration file structure].
 . The following diagram shows how the xref:#configuration-file[configuration file], xref:#configuration-validation[configuration validation], and xref:#configuration-resolution[configuration resolution] produce the xref:#effective-configuration[effective configuration]:
 +
@@ -395,12 +399,18 @@ effective configuration
 
 . xref:#configuration-validation[Configuration validation] performs every action in the following exhaustive list.
 +
+.. *Read the configuration file*
++
+The xref:#configuration-file[configuration file] must exist.
 .. *Parse the YAML*
 +
 The xref:#configuration-file[configuration file] must be readable as valid link:https://yaml.org/spec/1.2.2/#103-core-schema[YAML 1.2 under the Core Schema^]. The configuration file must contain one YAML document and use neither aliases nor custom tags.
 .. *Check the schema*
 +
 The parsed configuration must conform to the xref:#configuration-schema[configuration schema].
+.. *Check the declared version*
++
+The top-level `version` value must equal the xref:#adocent-jar[_adocent_ JAR] version character for character. On a mismatch, _adocent_ writes the declared version, the JAR version, and the key to edit.
 .. *Check the required document fragments*
 +
 _adocent_ validates every configured xref:#required-document-fragment[required document fragment] under the requirements of the section xref:#required-document-fragments[].
@@ -419,7 +429,7 @@ _adocent_ applies xref:#project-path-safety[project path safety] to every xref:#
 . To build the xref:#effective-configuration[effective configuration], xref:#adocent[_adocent_] checks up to three places in the following order for every xref:#required-document-fragment[required document fragment], every xref:#rule[rule's] on-or-off state, and every xref:#rule-settings[rule setting]:
 +
 .. the entry under `languages.en` or `languages.pl` that matches the xref:#document-language[document language], when that entry exists,
-.. settings under the top-level `document` and `rules` entries in the xref:#configuration-file[configuration file], when the file exists,
+.. settings under the top-level `document` and `rules` entries in the xref:#configuration-file[configuration file],
 .. the built-in defaults from the xref:#adocent-jar[_adocent_ JAR].
 . The following diagram shows how xref:#configuration-resolution[configuration resolution] selects a xref:#required-document-fragment[required document fragment], a xref:#rule[rule's] on-or-off state, or a xref:#rule-settings[rule setting]:
 +
@@ -446,10 +456,12 @@ The following example shows the complete configuration file structure.
 
 [source,yaml]
 ....
-defaultLanguage: en <1>
+version: 0.0.1-SNAPSHOT <1>
 
-document: <2>
-  header: |- <3>
+defaultLanguage: en <2>
+
+document: <3>
+  header: |- <4>
     :reproducible:
     :doctype: article
     :author: Herman Ciechanowiec
@@ -468,7 +480,7 @@ document: <2>
     :!table-caption:
     :!figure-caption:
     :!example-caption:
-  htmlPreamble: |- <4>
+  htmlPreamble: |- <5>
     ifdef::backend-html5[]
     ++++
     <link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
@@ -485,7 +497,7 @@ document: <2>
     </style>
     ++++
     endif::[]
-  about: |- <5>
+  about: |- <6>
     == About the Document
 
     This document is written in https://asciidoc.org[AsciiDoc^] and follows the controlled link:README-guideline-writing.adoc[writing guideline].
@@ -495,7 +507,7 @@ document: <2>
     adocent lint {docname}{docfilesuffix}
     adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
     ----
-  htmlFooter: |- <6>
+  htmlFooter: |- <7>
     ifdef::backend-html5[]
     ++++
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
@@ -503,90 +515,92 @@ document: <2>
     ++++
     endif::[]
 
-languages: <7>
-  en: <8>
-    rules: <9>
-      LanguageTool.EN_A_VS_AN: off <10>
-  pl: <11>
-    document: <12>
-      about: |- <13>
+languages: <8>
+  en: <9>
+    rules: <10>
+      LanguageTool.EN_A_VS_AN: off <11>
+  pl: <12>
+    document: <13>
+      about: |- <14>
         == O dokumencie
 
         Tekst źródłowy tego dokumentu jest napisany w języku znaczników https://asciidoc.org[AsciiDoc^]. Plik `README-guideline-writing.adoc` oraz opisana poniżej konfiguracja konwersji i lintowania znajdują się w repozytorium zawierającym tekst źródłowy; plik wynikowy nie zawiera żadnego z tych elementów.
-    rules: <14>
-      Structure.HeadingPunctuation: on <15>
-      Readability.SentenceLength: <16>
-        maxWords: 30 <17>
+    rules: <15>
+      Structure.HeadingPunctuation: on <16>
+      Readability.SentenceLength: <17>
+        maxWords: 30 <18>
 
-rules: <18>
-  Structure.HeadingPunctuation: off <19>
-  Readability.SentenceLength: <20>
-    maxWords: 35 <21>
-  LanguageTool.category.STYLE: off <22>
+rules: <19>
+  Structure.HeadingPunctuation: off <20>
+  Readability.SentenceLength: <21>
+    maxWords: 35 <22>
+  LanguageTool.category.STYLE: off <23>
 
-convert: <23>
-  pdf: <24>
-    theme: .adocent/resources/conversion/theme.yml <25>
-    fontsDirectory: .adocent/resources/conversion/fonts <26>
-  docx: <27>
-    referenceDocument: .adocent/resources/conversion/reference.docx <28>
+convert: <24>
+  pdf: <25>
+    theme: .adocent/resources/conversion/theme.yml <26>
+    fontsDirectory: .adocent/resources/conversion/fonts <27>
+  docx: <28>
+    referenceDocument: .adocent/resources/conversion/reference.docx <29>
 ....
 
-<1> `defaultLanguage` sets the xref:#document-language[document language] for a filename that doesn't end in `.pl.adoc`. See xref:#language-overrides[].
+<1> `version` declares the xref:#adocent-jar[_adocent_ JAR] version this xref:#configuration-file[configuration file] is written for. A run reading a configuration file that declares another version returns `2`. See xref:#version-reporting[].
 
-<2> The top-level `document` entry holds xref:#required-document-fragment[required document fragments] shared by English and Polish xref:#document[documents]. See xref:#required-document-fragments[].
+<2> `defaultLanguage` sets the xref:#document-language[document language] for a filename that doesn't end in `.pl.adoc`. See xref:#language-overrides[].
 
-<3> `document.header` gives the required declarations at the start of a xref:#document[document]. See xref:#required-document-fragments[].
+<3> The top-level `document` entry holds xref:#required-document-fragment[required document fragments] shared by English and Polish xref:#document[documents]. See xref:#required-document-fragments[].
 
-<4> `document.htmlPreamble` gives the required HTML preamble after the attribute list of a xref:#document[document]. See xref:#required-document-fragments[].
+<4> `document.header` gives the required declarations at the start of a xref:#document[document]. See xref:#required-document-fragments[].
 
-<5> `document.about` gives the required final level-one section of a xref:#document[document]. See xref:#required-document-fragments[].
+<5> `document.htmlPreamble` gives the required HTML preamble after the attribute list of a xref:#document[document]. See xref:#required-document-fragments[].
 
-<6> `document.htmlFooter` gives the required HTML footer at the end of a xref:#document[document]. See xref:#required-document-fragments[].
+<6> `document.about` gives the required final level-one section of a xref:#document[document]. See xref:#required-document-fragments[].
 
-<7> `languages` holds values that apply to one xref:#document-language[document language]. See xref:#language-overrides[].
+<7> `document.htmlFooter` gives the required HTML footer at the end of a xref:#document[document]. See xref:#required-document-fragments[].
 
-<8> `languages.en` holds values for an English xref:#document[document]. See xref:#language-overrides[].
+<8> `languages` holds values that apply to one xref:#document-language[document language]. See xref:#language-overrides[].
 
-<9> `languages.en.rules` holds xref:#rule[rule] states and settings for an English xref:#document[document]. See xref:#rule-settings[].
+<9> `languages.en` holds values for an English xref:#document[document]. See xref:#language-overrides[].
 
-<10> `LanguageTool.EN_A_VS_AN` turns off one xref:#languagetool-group[LanguageTool rule] for English. See xref:#rule-settings[].
+<10> `languages.en.rules` holds xref:#rule[rule] states and settings for an English xref:#document[document]. See xref:#rule-settings[].
 
-<11> `languages.pl` holds values for a Polish xref:#document[document]. See xref:#language-overrides[].
+<11> `LanguageTool.EN_A_VS_AN` turns off one xref:#languagetool-group[LanguageTool rule] for English. See xref:#rule-settings[].
 
-<12> `languages.pl.document` holds Polish xref:#required-document-fragment[required document fragments]. See xref:#language-overrides[].
+<12> `languages.pl` holds values for a Polish xref:#document[document]. See xref:#language-overrides[].
 
-<13> `languages.pl.document.about` replaces the shared `document.about` xref:#required-document-fragment[required document fragment] for Polish. See xref:#required-document-fragments[].
+<13> `languages.pl.document` holds Polish xref:#required-document-fragment[required document fragments]. See xref:#language-overrides[].
 
-<14> `languages.pl.rules` holds xref:#rule[rule] states and settings for a Polish xref:#document[document]. See xref:#rule-settings[].
+<14> `languages.pl.document.about` replaces the shared `document.about` xref:#required-document-fragment[required document fragment] for Polish. See xref:#required-document-fragments[].
 
-<15> `Structure.HeadingPunctuation` turns on the xref:#structure-group[heading-punctuation rule] for Polish. See xref:#rule-settings[].
+<15> `languages.pl.rules` holds xref:#rule[rule] states and settings for a Polish xref:#document[document]. See xref:#rule-settings[].
 
-<16> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] for Polish and holds the rule settings. See xref:#rule-settings[].
+<16> `Structure.HeadingPunctuation` turns on the xref:#structure-group[heading-punctuation rule] for Polish. See xref:#rule-settings[].
 
-<17> `maxWords` sets the Polish sentence-length xref:#numeric-settings[numeric setting] to `30`.
+<17> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] for Polish and holds the rule settings. See xref:#rule-settings[].
 
-<18> The top-level `rules` entry holds xref:#rule[rule] states and settings shared by English and Polish xref:#document[documents]. See xref:#rule-settings[].
+<18> `maxWords` sets the Polish sentence-length xref:#numeric-settings[numeric setting] to `30`.
 
-<19> `Structure.HeadingPunctuation` turns off the xref:#structure-group[heading-punctuation rule] in the shared configuration. See xref:#rule-settings[].
+<19> The top-level `rules` entry holds xref:#rule[rule] states and settings shared by English and Polish xref:#document[documents]. See xref:#rule-settings[].
 
-<20> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] in the shared setup and holds the rule settings. See xref:#rule-settings[].
+<20> `Structure.HeadingPunctuation` turns off the xref:#structure-group[heading-punctuation rule] in the shared configuration. See xref:#rule-settings[].
 
-<21> `maxWords` sets the shared sentence-length xref:#numeric-settings[numeric setting] to `35`.
+<21> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] in the shared setup and holds the rule settings. See xref:#rule-settings[].
 
-<22> `LanguageTool.category.STYLE` turns off the xref:#languagetool-group[LanguageTool `STYLE` category] in the shared configuration. See xref:#rule-settings[].
+<22> `maxWords` sets the shared sentence-length xref:#numeric-settings[numeric setting] to `35`.
 
-<23> `convert` groups the optional values used by xref:#converting[conversion].
+<23> `LanguageTool.category.STYLE` turns off the xref:#languagetool-group[LanguageTool `STYLE` category] in the shared configuration. See xref:#rule-settings[].
 
-<24> `convert.pdf` holds the PDF settings used by xref:#converting[conversion].
+<24> `convert` groups the optional values used by xref:#converting[conversion].
 
-<25> `convert.pdf.theme` names a PDF theme file to use instead of `embedded/conversion/basic.yml`. See xref:#project-files[project files].
+<25> `convert.pdf` holds the PDF settings used by xref:#converting[conversion].
 
-<26> `convert.pdf.fontsDirectory` adds the first directory searched for fonts named by the PDF theme. See xref:#project-files[project files].
+<26> `convert.pdf.theme` names a PDF theme file to use instead of `embedded/conversion/basic.yml`. See xref:#project-files[project files].
 
-<27> `convert.docx` holds the DOCX settings used by xref:#converting[conversion].
+<27> `convert.pdf.fontsDirectory` adds the first directory searched for fonts named by the PDF theme. See xref:#project-files[project files].
 
-<28> `convert.docx.referenceDocument` names a DOCX reference document to use instead of `embedded/conversion/reference.docx`. See xref:#project-files[project files].
+<28> `convert.docx` holds the DOCX settings used by xref:#converting[conversion].
+
+<29> `convert.docx.referenceDocument` names a DOCX reference document to use instead of `embedded/conversion/reference.docx`. See xref:#project-files[project files].
 
 [[required-document-fragments]]
 ==== Required Document Fragments

@@ -18,7 +18,7 @@ class ConfiguredLanguageTest {
 
     @Test
     void leavesTheBuiltInLanguageStandingWhenTheFileNamesNone() {
-        assertEquals(Language.ENGLISH, configured("version: 1\n"));
+        assertEquals(Language.ENGLISH, configured("rules: {}\n"));
     }
 
     @Test

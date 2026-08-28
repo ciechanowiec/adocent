@@ -1,3 +1,5 @@
+version: ${project.version}
+
 document:
   header: |-
     :reproducible:

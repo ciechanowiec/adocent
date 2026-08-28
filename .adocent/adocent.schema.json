@@ -5,7 +5,15 @@
   "description": "The adocent configuration schema defines the valid structure of `.adocent/adocent.yaml`. At run time, adocent resolves each rule identifier against the effective registry. adocent checks whether each language-specific rule applies to that language. Each resolved path must remain inside the Git repository and contain no symbolic link. adocent reads the configuration file as YAML 1.2 under the Core Schema. Under that schema, each unquoted value `on` or `off` is a string rather than `true` or `false`.",
   "type": "object",
   "additionalProperties": false,
+  "required": [
+    "version"
+  ],
   "properties": {
+    "version": {
+      "description": "The `version` value declares the adocent version the project is configured for. adocent refuses a run whose configuration file declares a version other than the version of the running adocent. `adocent version` reports the version of the running adocent, and `adocent init` writes that version into a configuration file it creates.",
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-((0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*))*))?(\\+([0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*))?$"
+    },
     "defaultLanguage": {
       "description": "The `defaultLanguage` value selects the language of a document whose filename doesn't end in `.pl.adoc`. A filename ending in `.pl.adoc` always selects Polish. The selected language determines the applicable rules and language-specific configuration.",
       "enum": [

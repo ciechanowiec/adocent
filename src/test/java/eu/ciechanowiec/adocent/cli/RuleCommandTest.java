@@ -97,7 +97,8 @@ class RuleCommandTest {
     void refusesToCreateARuleOutsideAnInitializedRepository(@TempDir Path workspace) {
         Outcome outcome = created(CommandRun.inRepositoryAt(workspace), RULE);
         assertEquals(ExitCode.FAILED, outcome.code());
-        assertTrue(outcome.diagnostics().contains("Run adocent init"));
+        assertTrue(outcome.diagnostics().contains("controlled file"), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains("Run adocent init"), outcome.diagnostics());
     }
 
     private static Outcome api(Path workspace) {

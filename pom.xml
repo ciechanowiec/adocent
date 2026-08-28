@@ -293,10 +293,13 @@
         <finalName>${project.artifactId}</finalName>
         <resources>
             <!--
-                Only what the build itself states is filtered: the runtime image reference and the
-                version this JAR was built as. Every other resource is copied byte for byte, because an
-                initialization resource is compared byte for byte against the file it was written to and
-                a filtered copy of one would never match.
+                Only what the build itself states is filtered: the runtime image reference, the version
+                this JAR was built as, and the version the configuration file declares. Every other
+                resource is copied byte for byte, because a controlled initialization resource is
+                compared byte for byte against the file it was written to and a filtered copy of one
+                would never match. The configuration file is an initialized one, which nothing compares
+                that way. A filtered resource may hold no literal ${...} and no pair of @ characters,
+                because Maven resolves both of those as expressions.
             -->
             <resource>
                 <directory>src/main/resources</directory>
@@ -304,6 +307,7 @@
                 <excludes>
                     <exclude>container/runtime-image.txt</exclude>
                     <exclude>host/jar-version.txt</exclude>
+                    <exclude>initialization/.adocent/adocent.yaml</exclude>
                 </excludes>
             </resource>
             <resource>
@@ -312,6 +316,7 @@
                 <includes>
                     <include>container/runtime-image.txt</include>
                     <include>host/jar-version.txt</include>
+                    <include>initialization/.adocent/adocent.yaml</include>
                 </includes>
             </resource>
         </resources>

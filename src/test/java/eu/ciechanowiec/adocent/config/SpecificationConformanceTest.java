@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.config;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
@@ -48,6 +49,21 @@ class SpecificationConformanceTest {
     void acceptsTheCompleteConfigurationExampleOfTheSpecification() {
         String example = example();
         assertDoesNotThrow(() -> new ConfigurationSchema().validated(new YamlText(example).parsed()));
+    }
+
+    /*
+     * This repository lints and converts itself, so it is a project repository of the adocent it
+     * builds, and its own configuration file has to declare that adocent. A release that bumps the
+     * version and leaves the file behind fails here rather than at the first run after the release.
+     */
+    @Test
+    @SneakyThrows
+    void declaresTheVersionOfThisBuildInTheConfigurationFileOfThisRepository() {
+        String written = Files.readString(Path.of(".adocent", "adocent.yaml"));
+        assertDoesNotThrow(
+            () -> new ConfiguredVersion(new YamlText(written).parsed()).validated()
+        );
+        assertEquals("version: " + new JarVersion().reported(), written.lines().findFirst().orElseThrow());
     }
 
     @Test

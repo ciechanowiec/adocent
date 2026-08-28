@@ -1,11 +1,13 @@
 package eu.ciechanowiec.adocent.config;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.Initialization;
+import eu.ciechanowiec.adocent.host.JarVersion;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;
@@ -16,11 +18,20 @@ class ConfigurationValidationTest {
 
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
 
+    /*
+     * A configuration file declares the adocent it is written for, so the declaration is written here
+     * rather than by every test. What a test writes is only the part that test is about.
+     */
+    private static final String DECLARED = "version: " + new JarVersion().reported() + "\n";
+
     @Test
     @SneakyThrows
-    void acceptsAProjectRepositoryWithNoConfigurationFile(@TempDir Path workspace) {
+    void refusesAProjectRepositoryWithNoConfigurationFile(@TempDir Path workspace) {
         repositoryAt(workspace);
-        assertDoesNotThrow(() -> new ProjectConfiguration(workspace).validated());
+        FailedRunException failure = assertThrows(
+            FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+        assertTrue(String.valueOf(failure.getMessage()).contains("Run adocent init"));
     }
 
     @Test
@@ -146,6 +157,26 @@ class ConfigurationValidationTest {
         );
     }
 
+    /*
+     * A configuration file written for another adocent is answered by naming that, rather than by the
+     * first thing further down the file that this adocent no longer reads the way the file expects.
+     */
+    @Test
+    @SneakyThrows
+    void namesTheVersionMismatchAheadOfADefectFurtherDownTheFile(@TempDir Path workspace) {
+        repositoryAt(workspace);
+        Files.createDirectories(workspace.resolve(".adocent"));
+        Files.writeString(
+            workspace.resolve(CONFIGURATION), "version: 0.0.0\nrules:\n  Project.NoShouting: off\n"
+        );
+        FailedRunException failure = assertThrows(
+            FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+        String reported = String.valueOf(failure.getMessage());
+        assertTrue(reported.contains("0.0.0"), reported);
+        assertFalse(reported.contains("Project.NoShouting"), reported);
+    }
+
     @SneakyThrows
     private static void repositoryAt(Path workspace) {
         Files.createDirectories(workspace.resolve(".git"));
@@ -161,6 +192,6 @@ class ConfigurationValidationTest {
     private static void configured(Path workspace, CharSequence written) {
         repositoryAt(workspace);
         Files.createDirectories(workspace.resolve(".adocent"));
-        Files.writeString(workspace.resolve(CONFIGURATION), written);
+        Files.writeString(workspace.resolve(CONFIGURATION), DECLARED + written);
     }
 }

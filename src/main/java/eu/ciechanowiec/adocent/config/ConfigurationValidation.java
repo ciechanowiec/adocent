@@ -36,9 +36,14 @@ public record ConfigurationValidation(
      */
     public void validated(ProjectRepository repository) {
         new ConfigurationSchema().validated(this.configuration());
+        this.version();
         this.fragments();
         this.rules();
         this.paths(repository);
+    }
+
+    private void version() {
+        new ConfiguredVersion(this.configuration()).validated();
     }
 
     private void fragments() {

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.JarVersion;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;
@@ -14,6 +15,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class DocumentFragmentsTest {
+
+    /*
+     * A configuration file declares the adocent it is written for, so the declaration is written here
+     * rather than by every test. What a test writes is only the part that test is about.
+     */
+    private static final String DECLARED = "version: " + new JarVersion().reported() + "\n";
 
     @ParameterizedTest
     @ValueSource(strings = {"htmlPreamble", "htmlFooter"})
@@ -83,6 +90,6 @@ class DocumentFragmentsTest {
     private static void configured(Path workspace, CharSequence written) {
         Files.createDirectories(workspace.resolve(".git"));
         Files.createDirectories(workspace.resolve(".adocent"));
-        Files.writeString(workspace.resolve(".adocent/adocent.yaml"), written);
+        Files.writeString(workspace.resolve(".adocent/adocent.yaml"), DECLARED + written);
     }
 }

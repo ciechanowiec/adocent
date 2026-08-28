@@ -82,7 +82,8 @@ class InitializationResourceTest {
             workspace, new InitializationResource(".adocent/adocent.yaml"), "adocent.yaml"
         );
         String written = Files.readString(target);
-        assertTrue(written.startsWith("document:\n"));
+        assertTrue(written.startsWith("version: " + new JarVersion().reported() + "\n"));
+        assertTrue(written.contains("\ndocument:\n"));
         assertTrue(written.contains("\n  header: |-\n"));
         assertTrue(written.contains("\n  htmlPreamble: |-\n"));
         assertTrue(written.contains("\n  about: |-\n"));

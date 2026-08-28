@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.io.InputStream;
@@ -32,8 +33,15 @@ record ConvertWorkspace(Path root) {
 
     private static final String CARRIED = "/convert/";
 
+    private static final Path CONFIGURATION = Path.of(".adocent", "adocent.yaml");
+
     /**
-     * Makes the directory a project repository.
+     * Makes the directory a project repository holding a configuration file.
+     *
+     * <p>A conversion reads the configuration of the repository it runs in, and a configuration file
+     * declares the adocent it is written for, so the directory carries one declaring the running
+     * adocent. A caller that staged its own configuration first keeps it, because that file is what
+     * such a caller is reading the conversion over.
      *
      * @param root the directory the document is written into
      * @return the workspace the conversions are run in
@@ -41,6 +49,11 @@ record ConvertWorkspace(Path root) {
     @SneakyThrows
     static ConvertWorkspace at(Path root) {
         Files.createDirectories(root.resolve(MARKER));
+        Path configuration = root.resolve(CONFIGURATION);
+        Files.createDirectories(configuration.getParent());
+        if (!Files.exists(configuration)) {
+            Files.writeString(configuration, "version: " + new JarVersion().reported() + "\n");
+        }
         return new ConvertWorkspace(root);
     }
 
