@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.SpanText;
@@ -10,6 +11,7 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 import org.languagetool.JLanguageTool;
 import org.languagetool.rules.RuleMatch;
 import org.languagetool.rules.spelling.SpellingCheckRule;
@@ -30,6 +32,12 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * around it, so masking the input trades findings about markup for findings about the gaps left by
  * removing it. Reading the sentence whole and dropping what lands on markup answers both.
  *
+ * <p>A sentence written on the line of a list item or in a table cell is read for its wording like
+ * any other, and only the rules about the shape of a sentence are held back from it. Such a sentence
+ * continues the wording that introduces it rather than standing on its own, so it opens lowercase and
+ * ends without a period as readily as not, and the specification has those rules leave it alone. A
+ * paragraph attached below the line of a list item stands on its own, so every rule reads it.
+ *
  * <p>The vocabulary is applied the same way and for the same reason it always was. The engine is
  * shared by every document of a language, so a vocabulary written into it would follow one document
  * into the next. A finding dropped afterwards reaches nothing but the document it was raised about,
@@ -46,6 +54,15 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
 
     private static final String QUOTED = "\"";
 
+    /*
+     * The rules of the embedded LanguageTool version that judge how a sentence opens and how it
+     * ends. They are named as LanguageTool declares them, because the LanguageTool group is the one
+     * group whose names adocent does not give.
+     */
+    private static final Set<String> SENTENCE_SHAPE = Set.of(
+        "UPPERCASE_SENTENCE_START", "PUNCTUATION_PARAGRAPH_END", "PUNCTUATION_PARAGRAPH_END2"
+    );
+
     /**
      * Runs the rules over the document.
      *
@@ -58,8 +75,22 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
         SentenceReadings readings = new SentenceReadings(
             new SpanText(this.document().source()), WordedSpan.of(this.document())
         );
-        return this.document().sentences().stream()
+        return this.document().body().paragraphs().stream()
+            .flatMap(paragraph -> this.raised(engine, catalog, readings, paragraph).stream())
+            .toList();
+    }
+
+    /*
+     * The paragraph is what says whether a sentence stands on its own, and the sentences of one are
+     * checked together so that the answer is reached once for all of them.
+     */
+    private List<LanguageToolFinding> raised(
+        JLanguageTool engine, LanguageToolCatalog catalog, SentenceReadings readings, Paragraph paragraph
+    ) {
+        boolean standing = !fragment(paragraph);
+        return paragraph.sentences().stream()
             .flatMap(sentence -> this.raised(engine, catalog, readings, sentence).stream())
+            .filter(raised -> standing || !SENTENCE_SHAPE.contains(raised.rule().name()))
             .toList();
     }
 
@@ -85,6 +116,19 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * address the same characters in both, and a stretch the view has blanked away is a stretch the
      * author wrote as markup rather than as wording.
      */
+    /*
+     * A paragraph names the list item it is written in whether it is the wording on the item's own
+     * line or a block attached below that line, and only the first of those continues the wording
+     * that introduces it. The two are told apart by where they begin, because an item begins at the
+     * line its marker is written on and anything attached to it begins lower down.
+     */
+    private static boolean fragment(Paragraph paragraph) {
+        return paragraph.cell().isPresent()
+            || paragraph.listItem()
+                .filter(item -> item.span().startLine() == paragraph.span().startLine())
+                .isPresent();
+    }
+
     private static boolean objecting(String worded, RuleMatch match) {
         return !worded.substring(
             Math.min(match.getFromPos(), worded.length()), Math.min(match.getToPos(), worded.length())

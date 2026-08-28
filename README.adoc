@@ -866,6 +866,7 @@ Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` fo
 .. bibliography entries,
 .. citation locators,
 .. the quoted wording inside a citation.
+. _Sentence shape._ Text written directly in a list item or in a table cell continues the wording that introduces it rather than standing as a sentence of its own, so it opens in lowercase and ends without a period as readily as not. A xref:#rule[rule] that judges how a sentence opens or how it ends doesn't read such text. A paragraph attached below the line of a list item stands as a sentence of its own, so every xref:#rule[rule] reads it.
 . _Included files and parser findings._ xref:#adocent[_adocent_] applies xref:#project-path-safety[project path safety] to every xref:#included-file[included file] before Asciidoctor parses the included file. The xref:#document[document] preserves the original AsciiDoc source location of every line. A missing included file and each Asciidoctor warning produce one xref:#finding[finding].
 . _Finding count._ For one defect at one AsciiDoc source location, a xref:#rule[built-in rule] reports no more than one xref:#finding[finding]. Two different rules that object to the same source location each report a finding, because xref:#adocent[_adocent_] never merges findings across rules.
 

@@ -25,6 +25,8 @@ class LanguageToolCheckTest {
 
     private static final RuleId SPELLING = RuleId.of("LanguageTool", "MORFOLOGIK_RULE_EN_US");
 
+    private static final RuleId OPENING = RuleId.of("LanguageTool", "UPPERCASE_SENTENCE_START");
+
     private static final Vocabulary NOTHING = new Vocabulary(Set.of());
 
     @Test
@@ -119,6 +121,64 @@ class LanguageToolCheckTest {
                 parsed(workspace, "= Title%n%nThe `mvn` %s arrived.%n".formatted(MISSPELLED)), NOTHING
             ).raised().stream().map(LanguageToolFinding::rule).toList()
         );
+    }
+
+    /*
+     * Text written on the line of a list item continues the wording that introduces it, so how it
+     * opens and how it ends are the wording of the list rather than of a sentence of its own.
+     */
+    @Test
+    void raisesNothingAboutHowASentenceOnTheLineOfAListItemOpensOrEnds(@TempDir Path workspace) {
+        assertEquals(
+            List.of(),
+            new LanguageToolCheck(parsed(workspace, "= Title%n%n* the report arrived%n"), NOTHING)
+                .raised()
+        );
+    }
+
+    @Test
+    void raisesNothingAboutHowASentenceInATableCellOpensOrEnds(@TempDir Path workspace) {
+        assertEquals(
+            List.of(),
+            new LanguageToolCheck(
+                parsed(workspace, "= Title%n%n|===%n|the report arrived%n|===%n"), NOTHING
+            ).raised()
+        );
+    }
+
+    /*
+     * Only the shape of the sentence is left unjudged inside a list item. The wording itself is read
+     * there as it is read anywhere else.
+     */
+    @Test
+    void raisesTheFindingsOfEveryOtherRuleInsideAListItem(@TempDir Path workspace) {
+        assertEquals(
+            List.of(SPELLING),
+            new LanguageToolCheck(
+                parsed(workspace, "= Title%n%n* the %s report arrived%n".formatted(MISSPELLED)), NOTHING
+            ).raised().stream().map(LanguageToolFinding::rule).toList()
+        );
+    }
+
+    @Test
+    void raisesHowASentenceOpensWhenItsParagraphStandsOnItsOwn(@TempDir Path workspace) {
+        List<LanguageToolFinding> raised = new LanguageToolCheck(
+            parsed(workspace, "= Title%n%nthe report arrived.%n"), NOTHING
+        ).raised();
+        assertTrue(raised.stream().anyMatch(finding -> OPENING.equals(finding.rule())));
+    }
+
+    /*
+     * A paragraph attached below the line of a list item is a paragraph of its own rather than the
+     * wording of the item, so nothing about it is left unjudged.
+     */
+    @Test
+    void raisesHowASentenceOpensInAParagraphAttachedBelowAListItem(@TempDir Path workspace) {
+        List<LanguageToolFinding> raised = new LanguageToolCheck(
+            parsed(workspace, "= Title%n%n* one report arrived%n+%nthe second report arrived.%n"),
+            NOTHING
+        ).raised();
+        assertTrue(raised.stream().anyMatch(finding -> OPENING.equals(finding.rule())));
     }
 
     @SneakyThrows
