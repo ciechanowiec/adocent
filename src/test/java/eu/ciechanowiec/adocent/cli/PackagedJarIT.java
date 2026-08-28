@@ -77,6 +77,14 @@ class PackagedJarIT {
         assertTrue(Files.isDirectory(root.resolve(INITIALIZED)), outcome.output());
     }
 
+    @Test
+    void reportsAFailureThroughTheProcessStreams(@TempDir Path workspace) {
+        Outcome outcome = ran(workspace, "publish");
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.silentOnStandardOutput());
+        assertEquals(1, outcome.diagnosticLines());
+    }
+
     /*
      * The streams go to files rather than to pipes, because a run read through pipes one after the
      * other stops as soon as the stream not being read fills, and every command here writes to both.

@@ -179,11 +179,6 @@ class AdocentTest {
         return new Outcome(code, "", reported.toString(StandardCharsets.UTF_8));
     }
 
-    @Test
-    void reportsTheFailureCodeThroughTheProcessStreams() {
-        assertEquals(ExitCode.FAILED.code(), Adocent.exitCodeOf("publish"));
-    }
-
     private static String[] helpFor(String command) {
         return Stream.concat(Arrays.stream(command.split(" ")), Stream.of(HELP))
             .toArray(String[]::new);

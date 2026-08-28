@@ -337,6 +337,21 @@
                 -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!--
+                        The libraries supplied by the runtime image use native loading and the supported
+                        compatibility access to sun.misc.Unsafe. Java 25 reports either use unless the
+                        process grants it explicitly. The image entry point carries the same two grants,
+                        so tests exercise those libraries under the runtime contract without writing
+                        dependency warnings around their own output. Late evaluation keeps the JaCoCo
+                        agent that the inherited harness adds to argLine.
+                    -->
+                    <argLine>
+                        @{argLine}
+                        --enable-native-access=ALL-UNNAMED
+                        --sun-misc-unsafe-memory-access=allow
+                    </argLine>
+                </configuration>
                 <executions>
                     <execution>
                         <id>adocent-packaged-jar</id>

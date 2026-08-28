@@ -15,9 +15,10 @@ import lombok.SneakyThrows;
  * The installer is source code of this repository that checks and writes, so it is exercised as the
  * reader exercises it: the shell of this machine reads install.sh itself, over a home directory that
  * exists for one test and a PATH that holds nothing this test did not put there. Standing in for the
- * host toolchain is a directory of links to the real utilities the installer calls, beside whichever
- * recorded programs a test adds, so that what the installer finds is a genuine PATH lookup rather than
- * an arrangement it was told about.
+ * host toolchain is a directory of forwarders to the real utilities the installer calls, beside
+ * whichever recorded programs a test adds, so that what the installer finds is a genuine PATH lookup
+ * rather than an arrangement it was told about. Regular files keep JUnit cleanup from reporting every
+ * link to a system utility as a link whose target lies outside the temporary directory.
  */
 record InstallerSandbox(Path root) {
 
@@ -49,8 +50,8 @@ record InstallerSandbox(Path root) {
         Files.createDirectories(sandbox.home());
         Files.createDirectories(sandbox.tools());
         Files.createDirectories(sandbox.elsewhere());
-        UTILITIES.forEach(sandbox::link);
-        sandbox.linkADigester();
+        UTILITIES.forEach(sandbox::forward);
+        sandbox.forwardDigesters();
         return sandbox;
     }
 
@@ -179,22 +180,29 @@ record InstallerSandbox(Path root) {
      * when it carries neither, because a run that found none would be refused by the installer for a
      * reason no test of the installer is about.
      */
-    private void linkADigester() {
+    private void forwardDigesters() {
         List<String> carried = DIGESTERS.stream().filter(name -> found(name).isPresent()).toList();
         if (carried.isEmpty()) {
             throw new FailedRunException("This machine has no sha256sum and no shasum for the installer");
         }
-        carried.forEach(this::link);
+        carried.forEach(this::forward);
     }
 
     @SneakyThrows
-    private void link(String utility) {
-        Files.createSymbolicLink(
-            this.tools().resolve(utility),
-            found(utility).orElseThrow(
-                () -> new FailedRunException("This machine has no %s for the installer".formatted(utility))
-            )
+    private void forward(String utility) {
+        Path source = found(utility).orElseThrow(
+            () -> new FailedRunException("This machine has no %s for the installer".formatted(utility))
         );
+        Path forwarder = Files.writeString(
+            this.tools().resolve(utility), "#!/bin/sh%nexec '%s' \"$@\"%n".formatted(shellQuoted(source))
+        );
+        if (!forwarder.toFile().setExecutable(true)) {
+            throw new FailedRunException("The %s test forwarder is not executable".formatted(utility));
+        }
+    }
+
+    private static String shellQuoted(Path path) {
+        return path.toString().replace("'", "'\"'\"'");
     }
 
     private static Optional<Path> found(String utility) {
