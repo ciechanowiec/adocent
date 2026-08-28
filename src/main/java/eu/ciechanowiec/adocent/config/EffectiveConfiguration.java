@@ -66,6 +66,9 @@ public record EffectiveConfiguration(
      * where its category says otherwise. Each of the two is itself read for the document's language
      * before the shared entry, which is the order every other value here follows.
      *
+     * <p>A rule that none of those entries names falls to the state the specification ships it in,
+     * which is on for all but the few rules {@link DefaultRuleState} names.
+     *
      * @param identifier the rule ID
      * @return whether the rule is enabled for the document
      */
@@ -73,7 +76,7 @@ public record EffectiveConfiguration(
         return this.entry(RULES, identifier.toString())
             .or(() -> this.category(identifier))
             .map(EffectiveConfiguration::switchedOn)
-            .orElse(Boolean.TRUE);
+            .orElseGet(() -> new DefaultRuleState(identifier).on());
     }
 
     /*

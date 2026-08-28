@@ -1240,7 +1240,7 @@ Source rules read the bibliography of a xref:#document[document] and the archive
 === LanguageTool
 
 . xref:#adocent[_adocent_] embeds the open source LanguageTool rules and exposes them as `LanguageTool.<upstream-id>`. _adocent_ excludes the premium and server-only rules. xref:#effective-registry-queries[`adocent rules`] includes every embedded LanguageTool rule.
-. Every LanguageTool rule that applies to the xref:#document-language[document language] is on, including a rule that LanguageTool itself leaves off by default. The categories are the following:
+. Every LanguageTool rule that applies to the xref:#document-language[document language] is on, including a rule that LanguageTool itself leaves off by default, except a rule that contradicts a xref:#rule[built-in rule]. Such a rule is off until the xref:#configuration-file[configuration file] turns it on, because a rule set that both requires and forbids one way of writing leaves no xref:#document[document] able to pass. `LanguageTool.SERIAL_COMMA_OFF` is the one such rule, and it objects to the serial comma that xref:#prose-group[`Prose.OxfordComma`] requires. The categories are the following:
 +
 .. `TYPOS`,
 .. `GRAMMAR`,

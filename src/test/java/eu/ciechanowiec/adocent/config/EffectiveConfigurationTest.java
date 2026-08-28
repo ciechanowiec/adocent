@@ -35,6 +35,8 @@ class EffectiveConfigurationTest {
 
     private static final String FILED = "TYPOS";
 
+    private static final RuleId CONTRADICTING = new RuleId("LanguageTool", "SERIAL_COMMA_OFF");
+
     /*
      * The configuration resolution sequence decides every value on its own. Here one rule is switched
      * on by the language entry, its setting comes from the top-level entry that the language entry
@@ -159,6 +161,28 @@ class EffectiveConfigurationTest {
         EffectiveConfiguration english = of("rules: {}\n", Language.ENGLISH);
         assertTrue(english.fragment("header").orElseThrow().startsWith(":reproducible:"));
         assertTrue(english.fragment("about").orElseThrow().startsWith("== About the Document"));
+    }
+
+    /*
+     * LanguageTool writes the two sides of the serial-comma choice as a pair of rules, and the
+     * built-in rules take the side that requires the comma. Shipping the other side on would leave
+     * every English document objected to by one rule or the other, so it ships off while the rule
+     * beside it, which contradicts nothing, ships on.
+     */
+    @Test
+    void shipsALanguageToolRuleOffWhereABuiltInRuleContradictsIt() {
+        EffectiveConfiguration english = of("rules: {}", Language.ENGLISH);
+        assertFalse(english.enabled(CONTRADICTING));
+        assertTrue(english.enabled(UNNAMED));
+    }
+
+    @Test
+    void letsTheConfigurationFileTurnOnARuleThatABuiltInRuleContradicts() {
+        String written = """
+            rules:
+              LanguageTool.SERIAL_COMMA_OFF: on
+            """;
+        assertTrue(of(written, Language.ENGLISH).enabled(CONTRADICTING));
     }
 
     private static EffectiveConfiguration of(String written, Language language) {
