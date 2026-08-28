@@ -14,7 +14,7 @@ jobs:
   verify:
     name: 'Extended verification'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: 'Checkout complete history'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -32,3 +32,31 @@ jobs:
       - name: 'Run Extended verification'
         # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
         run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
+
+      - name: 'Resolve the Java libraries the runtime image carries'
+        run: mvn --batch-mode --no-transfer-progress -Pimage dependency:copy-dependencies
+
+      - name: 'Build the runtime image'
+        # Nothing adocent contributes to its own verification may require a running Docker daemon, so
+        # the image is built by a step of this workflow rather than by the build above. Without this
+        # step the Dockerfile is first built while a release is being cut, which is where a broken
+        # one would be found: every container command of a release is performed by this image, and
+        # the build that produces the JAR naming it says nothing about whether it exists.
+        #
+        # One platform is built and none is pushed. What is asked here is whether the Dockerfile and
+        # the libraries it copies still produce an image that starts, and a release is the only thing
+        # that publishes one.
+        run: docker build --tag adocent:verify .
+
+      - name: 'Check the image the way a container command reaches it'
+        run: |
+          set -eu
+          identity="$(docker run --rm --entrypoint id adocent:verify --user)"
+          if [ "$identity" = '0' ]; then
+            echo 'The runtime image runs as the root account.' >&2
+            exit 1
+          fi
+          # The copy of adocent the image carries is started the way a container command starts it,
+          # under the identity a container command runs under. A library the image failed to copy
+          # stops the run here rather than in front of an author.
+          docker run --rm adocent:verify version

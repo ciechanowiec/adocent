@@ -5,6 +5,9 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import picocli.CommandLine;
 import picocli.CommandLine.ParseResult;
 
@@ -12,14 +15,28 @@ import picocli.CommandLine.ParseResult;
  * The entry point of adocent.
  *
  * <p>A run reads its argument vector against the closed grammar, reports the usage of a command when
- * the help option asks for it, and otherwise turns the invocation into a request. Whatever stops the
- * run reaches this class as a {@link FailedRunException}, which is the single place the failure exit code
- * is produced, and it is why a run that does not finish writes one diagnostic to standard error and
+ * the help option asks for it, and otherwise turns the invocation into a request. What stops the run
+ * ordinarily reaches this class as a {@link FailedRunException} carrying the sentence to report, and
+ * anything else at all reaches it as the throwable it is, because the exit code the operating system
+ * sees has to mean the same thing either way. This is the single place the failure exit code is
+ * produced, and it is why a run that does not finish writes one diagnostic to standard error and
  * nothing at all to standard output.
  */
 public final class Adocent {
 
     private static final String UNEXPLAINED = "The run did not finish";
+
+    private static final String UNEXPECTED = UNEXPLAINED + ": %s";
+
+    private static final int CAUSE_DEPTH = 16;
+
+    /*
+     * The failures a run states about itself. Each one carries the sentence its diagnostic is, written
+     * where what went wrong was still known, so the sentence is reported as it stands.
+     */
+    private static final Set<Class<? extends Throwable>> STATED = Set.of(
+        CommandLine.ParameterException.class, FailedRunException.class, UncheckedIOException.class
+    );
 
     private final ConsoleStreams streams;
 
@@ -77,13 +94,35 @@ public final class Adocent {
      */
     public ExitCode execute(String... arguments) {
         try {
-            return this.completed(arguments);
-        } catch (CommandLine.ParameterException | FailedRunException | UncheckedIOException exception) {
-            this.streams.report(Optional.ofNullable(exception.getMessage()).orElse(UNEXPLAINED));
+            return CompletableFuture.supplyAsync(() -> this.completed(arguments), Runnable::run).join();
+        } catch (CompletionException exception) {
+            this.report(exception);
             return ExitCode.FAILED;
         } finally {
             this.streams.flush();
         }
+    }
+
+    /*
+     * What stopped the run, whatever it was. A run is stopped by things nothing about it declares: a
+     * class whose static initializer fails arrives as an Error, and so does a class the archive turns
+     * out not to carry. A task is what holds one of those and hands it back afterwards as the cause of
+     * the one exception it throws, which is how a run reads a throwable that nothing states rather than
+     * letting it travel out of the process and take the exit code with it. The task is run by the
+     * caller of the run, on the thread the run was asked for on, so nothing about how a command is
+     * performed changes.
+     *
+     * A failure adocent states about itself arrives here the same way and is told apart by its type,
+     * because the sentence it carries is the diagnostic and adding anything to it would say twice what
+     * it already says once.
+     */
+    private void report(CompletionException stopped) {
+        Throwable raised = Optional.ofNullable(stopped.getCause()).orElse(stopped);
+        this.streams.report(
+            STATED.stream().anyMatch(stated -> stated.isInstance(raised))
+                ? Optional.ofNullable(raised.getMessage()).orElse(UNEXPLAINED)
+                : UNEXPECTED.formatted(rootOf(raised))
+        );
     }
 
     private ExitCode completed(String... arguments) {
@@ -94,6 +133,22 @@ public final class Adocent {
         return Optional.ofNullable(CommandLine.executeHelpRequest(parsed))
             .map(_ -> ExitCode.COMPLETED)
             .orElseGet(() -> this.environment().performed(parsed));
+    }
+
+    /*
+     * The deepest cause is what the diagnostic names, because the throwable a run is stopped by is
+     * often a wrapper that says nothing about what happened: a class whose static initializer throws
+     * arrives as an ExceptionInInitializerError carrying no message at all, and the only record of
+     * the cause is underneath it. A chain is walked a fixed number of steps and settles on its own
+     * once there is nothing further down, so a chain looping back on itself cannot stop the one
+     * diagnostic from being written.
+     */
+    private static Throwable rootOf(Throwable unexpected) {
+        Throwable deepest = unexpected;
+        for (int depth = 0; depth < CAUSE_DEPTH; depth += 1) {
+            deepest = Optional.ofNullable(deepest.getCause()).orElse(deepest);
+        }
+        return deepest;
     }
 
     private ProjectEnvironment environment() {

@@ -318,6 +318,40 @@
         <plugins>
             <plugin>
                 <!--
+                    A second run of the test plugin, over the archive the package phase just wrote.
+
+                    The ordinary run puts every provided dependency on the classpath, because the
+                    container supplies those at run time and a test standing in for the container needs
+                    them. The archive carries none of them, so a host command reaching one of those
+                    classes passes the ordinary run and fails for the reader. Nothing that runs before
+                    the archive exists can tell the two classpaths apart, which is why this waits until
+                    the archive does.
+
+                    The class this runs ends in IT rather than Test, which is what keeps the ordinary
+                    run from picking it up and failing on an archive that has not been written yet.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>adocent-packaged-jar</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>**/*IT.java</include>
+                            </includes>
+                            <systemPropertyVariables>
+                                <adocent.jar>${project.build.directory}/${project.build.finalName}.jar</adocent.jar>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!--
                     The specification requires a self-contained executable JAR, so the command grammar
                     library travels inside target/adocent.jar. The version comes from the inherited
                     plugin-version table, because the preflight rejects a child-owned version.
@@ -341,7 +375,31 @@
                                 <transformer
                                     implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>eu.ciechanowiec.adocent.cli.Adocent</mainClass>
+                                    <!--
+                                        A shade writes a manifest of its own, and the one it writes says
+                                        nothing about the versioned classes it copied in. Three of the
+                                        travelling libraries carry a class compiled a second time for a
+                                        later Java than the one the ordinary copy targets, and a runtime
+                                        reads those copies only when the manifest declares the archive
+                                        multi-release. Undeclared, the later copies are inert weight the
+                                        JAR carries and a library reaches for the copy it was built to
+                                        replace.
+                                    -->
+                                    <manifestEntries>
+                                        <Multi-Release>true</Multi-Release>
+                                    </manifestEntries>
                                 </transformer>
+                                <!--
+                                    A service file names the providers a library registers, and two
+                                    libraries registering for the same service each write the file under
+                                    the same name. A shade keeps the last one it read, which drops the
+                                    providers of every other library without saying so and shows up as a
+                                    provider that is simply never found. Nothing the shaded JAR carries
+                                    collides today; the transformer is what keeps that from becoming a
+                                    property of the dependency list rather than of the build.
+                                -->
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <!--
                                     Three of the travelling libraries state a notice of their own, and a
                                     shade that keeps one of the three keeps whichever it happened to read
@@ -406,6 +464,48 @@
                             <includeScope>provided</includeScope>
                             <excludeTransitive>false</excludeTransitive>
                             <overWriteIfNewer>true</overWriteIfNewer>
+                            <!--
+                                What the image carries is what a run inside it reaches. Two kinds of
+                                library never are: the annotations a compiler reads and discards, and
+                                the telemetry LanguageTool reports to a collector that a container run
+                                with no network has none of. Every artifact named here was left out of
+                                a classpath and the run repeated, and each command answered with the
+                                same bytes as before, which is how the list was arrived at and is how
+                                it should be added to.
+
+                                An artifact the image does not carry is an artifact nobody has to read
+                                an advisory about, so the list is worth keeping rather than letting the
+                                scope decide.
+                            -->
+                            <excludeArtifactIds>
+                                airness-annotations,
+                                animal-sniffer-annotations,
+                                annotations,
+                                error_prone_annotations,
+                                j2objc-annotations,
+                                jspecify,
+                                jsr305,
+                                lombok,
+                                spotbugs-annotations,
+                                grpc-netty-shaded,
+                                HdrHistogram,
+                                LatencyUtils,
+                                lucene-backward-codecs,
+                                lucene-core,
+                                micrometer-core,
+                                micrometer-registry-prometheus,
+                                resilience4j-circuitbreaker,
+                                resilience4j-core,
+                                resilience4j-micrometer,
+                                simpleclient,
+                                simpleclient_common,
+                                simpleclient_guava,
+                                simpleclient_tracer_common,
+                                simpleclient_tracer_otel,
+                                simpleclient_tracer_otel_agent,
+                                vavr,
+                                vavr-match
+                            </excludeArtifactIds>
                         </configuration>
                     </plugin>
                 </plugins>

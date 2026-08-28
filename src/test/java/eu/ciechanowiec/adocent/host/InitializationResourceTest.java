@@ -39,16 +39,21 @@ class InitializationResourceTest {
     @SneakyThrows
     void reportsAMissingResourceRatherThanWritingNothing(@TempDir Path workspace) {
         InitializationResource absent = new InitializationResource("no/such/resource.txt");
-        Path target = workspace.resolve("target.txt");
-        assertThrows(FailedRunException.class, () -> absent.copiedTo(target));
+        ProjectRepository repository = new ProjectRepository(workspace);
+        SafePath target = repository.required(workspace.resolve("target.txt"));
+        assertThrows(FailedRunException.class, () -> absent.copiedTo(repository, target));
     }
 
     @Test
     @SneakyThrows
     void reportsAFailedWriteRatherThanLeavingAPartialFile(@TempDir Path workspace) {
         InitializationResource resource = new InitializationResource(".adocent/adocent.yaml");
+        ProjectRepository repository = new ProjectRepository(workspace);
         Path unreachable = workspace.resolve("absent").resolve("adocent.yaml");
-        assertThrows(UncheckedIOException.class, () -> resource.copiedTo(unreachable));
+        assertThrows(
+            UncheckedIOException.class,
+            () -> resource.copiedTo(repository, repository.required(unreachable))
+        );
         assertFalse(Files.exists(unreachable));
     }
 
@@ -62,8 +67,7 @@ class InitializationResourceTest {
     @SneakyThrows
     void matchesOnlyTheBytesItWrote(@TempDir Path workspace) {
         InitializationResource resource = new InitializationResource(".adocent/adocent.yaml");
-        Path target = workspace.resolve("adocent.yaml");
-        resource.copiedTo(target);
+        Path target = written(workspace, resource, "adocent.yaml");
         assertTrue(resource.matches(target));
         Files.writeString(target, "document: {}\n");
         assertFalse(resource.matches(target));
@@ -74,8 +78,9 @@ class InitializationResourceTest {
     void writesTheDefaultConfigurationWithTheFourFragmentsAndAnEmptyRulesMapping(
         @TempDir Path workspace
     ) {
-        Path target = workspace.resolve("adocent.yaml");
-        new InitializationResource(".adocent/adocent.yaml").copiedTo(target);
+        Path target = written(
+            workspace, new InitializationResource(".adocent/adocent.yaml"), "adocent.yaml"
+        );
         String written = Files.readString(target);
         assertTrue(written.startsWith("document:\n"));
         assertTrue(written.contains("\n  header: |-\n"));
@@ -91,11 +96,36 @@ class InitializationResourceTest {
     @Test
     @SneakyThrows
     void carriesTheSchemaWithOneHundredAndFortyFiveBuiltInRuleIdentifiers(@TempDir Path workspace) {
-        Path target = workspace.resolve("adocent.schema.json");
-        new InitializationResource(".adocent/adocent.schema.json").copiedTo(target);
+        Path target = written(
+            workspace, new InitializationResource(".adocent/adocent.schema.json"),
+            "adocent.schema.json"
+        );
         String written = Files.readString(target);
         long declared = written.lines().filter(InitializationResourceTest::isRuleIdentifier).count();
         assertEquals(BUILT_IN_RULES, declared);
+    }
+
+    /*
+     * The staged file is written first and moved onto the target afterwards, so a symbolic link
+     * waiting under the staged name is what a write out of the repository would travel through. The
+     * target itself is untouched and passes every check, which is why the staged path has to be
+     * verified on its own rather than trusted for being beside a verified one.
+     */
+    @Test
+    @SneakyThrows
+    void refusesToWriteThroughASymbolicLinkWaitingUnderTheStagedName(@TempDir Path workspace) {
+        Path elsewhere = Files.createDirectory(workspace.resolve("elsewhere"));
+        Path repositoryRoot = Files.createDirectory(workspace.resolve("repository"));
+        Files.createSymbolicLink(
+            repositoryRoot.resolve("adocent.yaml.adocent-tmp"), elsewhere.resolve("stolen.yaml")
+        );
+        ProjectRepository repository = new ProjectRepository(repositoryRoot);
+        SafePath target = repository.required(repositoryRoot.resolve("adocent.yaml"));
+        assertThrows(
+            FailedRunException.class,
+            () -> new InitializationResource(".adocent/adocent.yaml").copiedTo(repository, target)
+        );
+        assertFalse(Files.exists(elsewhere.resolve("stolen.yaml")));
     }
 
     private static boolean isRuleIdentifier(CharSequence line) {
@@ -103,8 +133,18 @@ class InitializationResourceTest {
     }
 
     private static boolean copyable(String relative, Path workspace) {
-        Path target = workspace.resolve(relative.replace('/', '-'));
-        new InitializationResource(relative).copiedTo(target);
-        return new InitializationResource(relative).matches(target);
+        InitializationResource resource = new InitializationResource(relative);
+        return resource.matches(written(workspace, resource, relative.replace('/', '-')));
+    }
+
+    /*
+     * Writes one resource into the workspace, which stands as the project repository the write has to
+     * stay inside, and answers with the path it was written to.
+     */
+    private static Path written(Path workspace, InitializationResource resource, String name) {
+        ProjectRepository repository = new ProjectRepository(workspace);
+        SafePath target = repository.required(workspace.resolve(name));
+        resource.copiedTo(repository, target);
+        return target.value();
     }
 }

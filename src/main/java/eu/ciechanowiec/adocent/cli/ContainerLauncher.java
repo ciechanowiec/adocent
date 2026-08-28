@@ -15,6 +15,13 @@ import java.util.Optional;
  * ran the command and its verdict is the run's verdict. An unusable Docker is the one case adocent
  * answers for the container, and it answers with the failure exit code and one diagnostic.
  *
+ * <p>A code the exit code scheme does not carry did not come from the copy of adocent inside the
+ * image. It comes from the container runtime, which is how an out-of-memory kill and a rejected
+ * container option reach the host, and it becomes the failure exit code like any other run that did
+ * not finish. What such a run would otherwise have is no diagnostic at all, because the container
+ * that was killed never wrote one, so the launcher writes the one the failure exit code is owed and
+ * names the code it read.
+ *
  * <p>The launcher sits in this package rather than beside the Docker types because producing an exit
  * code is what this package is for. Nothing here knows what a command does once it is inside.
  */
@@ -52,6 +59,13 @@ public final class ContainerLauncher {
     }
 
     private int passedThrough(ContainerRun run) {
-        return new DockerProcess(this.invocation.argumentsFor(run)).passedThrough();
+        int returned = new DockerProcess(this.invocation.argumentsFor(run)).passedThrough();
+        if (ExitCode.carrying(returned).isEmpty()) {
+            this.streams.report(
+                ("The container ended with the code %d, which adocent never returns, so the run "
+                    + "did not finish inside the runtime image").formatted(returned)
+            );
+        }
+        return returned;
     }
 }

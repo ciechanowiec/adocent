@@ -52,7 +52,6 @@ record PdfConversion(SourceDocument document, ConversionResources resources) imp
 
     private Attributes attributes() {
         return Attributes.builder()
-            .allowUriRead(true)
             .attribute(THEME, this.resources().theme().toString())
             .attribute(FONTS, this.fonts())
             .build();

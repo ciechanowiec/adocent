@@ -29,20 +29,44 @@ public record RuntimeImageReference(String resource) {
      * Gives the runtime image this copy of the JAR was built against.
      *
      * @return the runtime image, or an empty result when this copy carries no reference
+     * @throws eu.ciechanowiec.adocent.host.FailedRunException when the carried reference names no
+     *                                                         image adocent can start
      */
     public Optional<RuntimeImage> compiled() {
-        return new CarriedResource(this.resource()).textIfCarried()
-            .map(String::strip)
-            .filter(reference -> !reference.isEmpty())
-            .map(RuntimeImage::new);
+        return this.carried().map(RuntimeImage::new);
+    }
+
+    /**
+     * Gives the runtime image this copy of the JAR can name to a reader.
+     *
+     * <p>Reporting a reference and running one are different questions. A copy built outside a
+     * release carries a placeholder, which names no image and is therefore nothing to report, while
+     * being asked to start it is a failure worth a diagnostic. This answers the first question and
+     * {@link #compiled()} the second, so that a command merely naming the image never fails over one
+     * a command starting it must refuse.
+     *
+     * @return the published runtime image, or an empty result when this copy names none
+     */
+    public Optional<RuntimeImage> published() {
+        return this.carried().filter(RuntimeImage::published).map(RuntimeImage::new);
     }
 
     /**
      * Gives the side of the container boundary this copy of the JAR runs on.
      *
+     * <p>The side is read from whether the resource is carried at all, which is the one difference
+     * the build makes between the two copies. What the carried reference happens to say is a question
+     * for the run that crosses, not for the reading that decides whether to.
+     *
      * @return the execution mode the carried reference selects
      */
     public ExecutionMode mode() {
-        return this.compiled().isPresent() ? ExecutionMode.HOST : ExecutionMode.IN_CONTAINER;
+        return this.carried().isPresent() ? ExecutionMode.HOST : ExecutionMode.IN_CONTAINER;
+    }
+
+    private Optional<String> carried() {
+        return new CarriedResource(this.resource()).textIfCarried()
+            .map(String::strip)
+            .filter(reference -> !reference.isEmpty());
     }
 }

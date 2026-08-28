@@ -18,18 +18,35 @@ import java.util.Optional;
  * reflection, whose InvocationTargetException carries whatever the rule threw. That is what lets a
  * rule that fails end the run with the failure exit code and one diagnostic naming the file, instead
  * of the failure travelling out of the run as an exception adocent never states.
+ *
+ * What a rule answers with is read the same way. A rule is compiled against the published API, so the
+ * compiler settles the declared types, but nothing stops a rule from answering with null or with a
+ * collection holding something other than a finding. Reading the answer through a cast alone would
+ * turn either of those into a NullPointerException or a ClassCastException naming nothing, so the
+ * answer is checked and refused here, where the file that gave it is still known.
  */
 record ForeignCall(Rule rule, Path source) {
 
     private static final Class<?>[] NOTHING = {};
 
+    private static final String DESCRIPTOR = "descriptor";
+
+    private static final String CHECK = "check";
+
+    private static final String NOTHING_AT_ALL = "nothing";
+
     RuleDescriptor descriptor() {
-        return (RuleDescriptor) this.returned("descriptor", NOTHING);
+        return this.typed(this.returned(DESCRIPTOR, NOTHING), RuleDescriptor.class, DESCRIPTOR);
     }
 
     List<Finding> findings(Document document) {
-        Object raised = this.returned("check", new Class<?>[] {Document.class}, document);
-        return ((Collection<?>) raised).stream().map(Finding.class::cast).toList();
+        Object raised = this.returned(CHECK, new Class<?>[] {Document.class}, document);
+        if (raised instanceof Collection<?> answered) {
+            return answered.stream()
+                .map(element -> this.typed(element, Finding.class, CHECK))
+                .toList();
+        }
+        throw this.untyped(raised, CHECK, Collection.class);
     }
 
     private Object returned(String method, Class<?>[] signature, Object... arguments) {
@@ -43,6 +60,27 @@ record ForeignCall(Rule rule, Path source) {
                 )
             );
         }
+    }
+
+    private <T> T typed(Object answer, Class<T> owed, String method) {
+        return Optional.ofNullable(answer)
+            .filter(owed::isInstance)
+            .map(owed::cast)
+            .orElseThrow(() -> this.untyped(answer, method, owed));
+    }
+
+    private FailedRunException untyped(Object answer, String method, Class<?> owed) {
+        return new FailedRunException(
+            "The custom rule %s answered %s with %s, and a %s was owed".formatted(
+                this.source(), method, named(answer), owed.getSimpleName()
+            )
+        );
+    }
+
+    private static String named(Object answer) {
+        return Optional.ofNullable(answer)
+            .map(given -> given.getClass().getName())
+            .orElse(NOTHING_AT_ALL);
     }
 
     static String causeOf(ReflectiveOperationException exception) {

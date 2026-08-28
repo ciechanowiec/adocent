@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.api.RuleId;
+import java.net.URL;
+import java.util.Optional;
 import org.languagetool.rules.Rule;
 
 /**
@@ -11,11 +13,19 @@ import org.languagetool.rules.Rule;
  * rather than one of the eleven built-in groups. Both are read off the engine so that a rule an
  * author names in a configuration file is the rule the engine will run.
  *
- * @param id       the rule ID, which is the upstream identifier under the LanguageTool group
- * @param category the LanguageTool category the rule belongs to
- * @param summary  what LanguageTool says the rule checks
+ * <p>The reference is the page LanguageTool itself points at for the rule, which is what an author
+ * reading the effective registry is owed for a rule adocent neither wrote nor can explain. Most rules
+ * of the engine name no page, and a rule that names none carries none rather than carrying a made-up
+ * one.
+ *
+ * @param id        the rule ID, which is the upstream identifier under the LanguageTool group
+ * @param category  the LanguageTool category the rule belongs to
+ * @param summary   what LanguageTool says the rule checks
+ * @param reference the page LanguageTool points at for the rule, when it points at one
  */
-public record LanguageToolRule(RuleId id, String category, String summary) {
+public record LanguageToolRule(
+    RuleId id, String category, String summary, Optional<String> reference
+) {
 
     private static final String GROUP = "LanguageTool";
 
@@ -29,7 +39,8 @@ public record LanguageToolRule(RuleId id, String category, String summary) {
         return new LanguageToolRule(
             RuleId.of(GROUP, declared.getId()),
             declared.getCategory().getId().toString(),
-            declared.getDescription()
+            declared.getDescription(),
+            Optional.ofNullable(declared.getUrl()).map(URL::toString)
         );
     }
 

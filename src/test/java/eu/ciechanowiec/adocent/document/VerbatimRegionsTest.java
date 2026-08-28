@@ -1,0 +1,114 @@
+package eu.ciechanowiec.adocent.document;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.nio.file.Path;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Which lines of a document are read as carrying no wording of their own.
+ *
+ * <p>A delimiter is a run of four or more of one character, and how long the run is written carries
+ * meaning: a block is nested inside a block of its own kind by drawing the outer one longer, and only
+ * a run of exactly the opening length closes what it opened. Reading a run of exactly four alone
+ * would leave the code of every longer listing block read as the prose of the document, which is
+ * where a scanner of the sources would then report on it.
+ */
+class VerbatimRegionsTest {
+
+    @Test
+    void readsALongerRunOfOneCharacterAsADelimiter(@TempDir Path root) {
+        assertEquals(
+            Set.of(3, 4, 5),
+            regions(
+                root,
+                """
+                    Wording before the block.
+
+                    -----
+                    int answer = 42;
+                    -----
+
+                    Wording after the block.
+                    """
+            )
+        );
+    }
+
+    @Test
+    void readsABlockNestedInsideALongerBlockOfItsOwnKind(@TempDir Path root) {
+        assertEquals(
+            Set.of(1, 2, 3, 4, 5),
+            regions(
+                root,
+                """
+                    -----
+                    ----
+                    int answer = 42;
+                    ----
+                    -----
+                    Wording after the block.
+                    """
+            )
+        );
+    }
+
+    @Test
+    void readsARunShorterThanADelimiterAsWording(@TempDir Path root) {
+        assertEquals(
+            Set.of(),
+            regions(
+                root,
+                """
+                    ---
+                    Wording between two runs of three.
+                    ---
+                    """
+            )
+        );
+    }
+
+    /*
+     * A block opened at one length stays open through a run of any other length, so the run that ends
+     * it is the one written exactly as the run that began it. Ending a block on any run at all would
+     * make the longer run inside this one close the outer block and read its remaining code as wording.
+     */
+    @Test
+    void readsABlockAsClosedOnlyByTheRunThatOpenedIt(@TempDir Path root) {
+        assertEquals(
+            Set.of(1, 2, 3, 4, 5),
+            regions(
+                root,
+                """
+                    ----
+                    int answer = 42;
+                    -----
+                    int other = 43;
+                    ----
+                    Wording after the block.
+                    """
+            )
+        );
+    }
+
+    @Test
+    void readsAMixedRunOfCharactersAsWording(@TempDir Path root) {
+        assertEquals(
+            Set.of(),
+            regions(
+                root,
+                """
+                    --.-
+                    Wording between two mixed runs.
+                    --.-
+                    """
+            )
+        );
+    }
+
+    private static Set<Integer> regions(Path root, CharSequence text) {
+        return new VerbatimRegions(new Fixtures(root).sources(text)).lines();
+    }
+}

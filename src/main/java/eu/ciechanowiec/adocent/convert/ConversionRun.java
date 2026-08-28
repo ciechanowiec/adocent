@@ -61,7 +61,8 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
             new SourceDocument(this.input()), document, this.pandoc(), resources
         );
         ordered(formats).forEach(
-            format -> new OutputFile(this.input(), format).replacedBy(renderings.of(format))
+            format -> new OutputFile(this.rules().repository(), this.input(), format)
+                .replacedBy(renderings.of(format))
         );
     }
 

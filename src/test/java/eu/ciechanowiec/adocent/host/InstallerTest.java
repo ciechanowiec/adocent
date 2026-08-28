@@ -22,6 +22,8 @@ class InstallerTest {
 
     private static final String EXPORT = "export PATH=\"$HOME/.local/bin:$PATH\"";
 
+    private static final String RELEASE_URL = "https://github.com/ciechanowiec/adocent/releases/latest/download";
+
     private static final String SAID = "what this account already said\n";
 
     private static final List<String> PROFILES = List.of(".profile", ".bashrc", ".zshrc");
@@ -38,6 +40,11 @@ class InstallerTest {
         assertTrue(Files.isExecutable(sandbox.launcher()));
     }
 
+    /*
+     * Both downloads of a release install are asked for here, because both cross the network and the
+     * second is what the first is held against. A digest fetched over anything the JAR was not fetched
+     * over would let whoever answered the weaker request decide what the stronger one is measured by.
+     */
     @Test
     void asksForTheReleaseJarOfThePublishedRepositoryOverHttpsAlone(@TempDir Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
@@ -47,10 +54,22 @@ class InstallerTest {
         assertEquals(
             List.of(
                 "--proto", "=https", "--tlsv1.2", "-fsSL", "--output", sandbox.binDirectory().toString(),
-                "https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar"
+                RELEASE_URL + "/adocent.jar",
+                "--proto", "=https", "--tlsv1.2", "-fsSL", RELEASE_URL + "/adocent.jar.sha256"
             ),
             withoutTheStagedName(curl.recorded(), sandbox.binDirectory())
         );
+    }
+
+    @Test
+    @SneakyThrows
+    void installsTheJarWhoseDigestIsTheOneTheLatestReleaseRecords(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR, RecordingProgram.digestOf(RELEASE_JAR));
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.output().contains("The downloaded JAR carries the digest the release records"));
+        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
     }
 
     @Test

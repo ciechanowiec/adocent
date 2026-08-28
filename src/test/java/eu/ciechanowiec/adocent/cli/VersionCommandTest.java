@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.container.RuntimeImageReference;
@@ -18,17 +19,42 @@ class VersionCommandTest {
 
     private static final String ABSENT = "/container/no-such-reference.txt";
 
+    private static final String HOST = "/container/host-reference.txt";
+
+    private static final String UNPUBLISHED = "/container/unpublished-reference.txt";
+
+    private static final String PLACEHOLDER_DIGEST = "0".repeat(64);
+
     @Test
     void writesTheJarVersionAndThenTheRuntimeImageThatVersionNames(@TempDir Path workspace) {
+        List<String> written = reported(workspace, HOST);
+        assertEquals(2, written.size(), written.toString());
+        assertTrue(written.getFirst().matches("\\d+\\.\\d+\\.\\d+(-\\S+)?"), written.toString());
+        assertTrue(
+            written.getLast().matches("ghcr\\.io/ciechanowiec/adocent@sha256:[0-9a-f]{64}"),
+            written.toString()
+        );
+    }
+
+    /*
+     * The reference read here is the one the build really wrote into this copy of the JAR, so a
+     * release reports its published image and a source build reports none. What neither may ever do
+     * is report the placeholder, which would read as an image a reader could pull.
+     */
+    @Test
+    void neverNamesTheImageAPlaceholderStandsFor(@TempDir Path workspace) {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform(VERSION);
         List<String> written = outcome.output().lines().toList();
         assertEquals(ExitCode.COMPLETED, outcome.code());
-        assertEquals(2, written.size(), outcome.output());
         assertTrue(written.getFirst().matches("\\d+\\.\\d+\\.\\d+(-\\S+)?"), outcome.output());
-        assertTrue(
-            written.getLast().matches("ghcr\\.io/ciechanowiec/adocent@sha256:[0-9a-f]{64}"),
-            outcome.output()
+        assertFalse(
+            written.stream().anyMatch(line -> line.endsWith(PLACEHOLDER_DIGEST)), outcome.output()
         );
+    }
+
+    @Test
+    void writesTheVersionAloneWhereTheBuildNamedNoPublishedImage(@TempDir Path workspace) {
+        assertEquals(1, reported(workspace, UNPUBLISHED).size());
     }
 
     @Test
@@ -40,18 +66,27 @@ class VersionCommandTest {
 
     @Test
     void writesTheVersionAloneWhereNoRuntimeImageIsLeftToName(@TempDir Path workspace) {
+        assertEquals(1, reported(workspace, ABSENT).size());
+    }
+
+    @Test
+    void describesItselfByTheCommandItPerforms() {
+        assertEquals(VERSION, new VersionRequest().description());
+    }
+
+    private static List<String> reported(Path workspace, String resource) {
         ByteArrayOutputStream produced = new ByteArrayOutputStream();
-        ByteArrayOutputStream reported = new ByteArrayOutputStream();
+        ByteArrayOutputStream diagnosed = new ByteArrayOutputStream();
         ProjectEnvironment environment = new ProjectEnvironment(
             new ConsoleStreams(
                 new PrintStream(produced, true, StandardCharsets.UTF_8),
-                new PrintStream(reported, true, StandardCharsets.UTF_8)
+                new PrintStream(diagnosed, true, StandardCharsets.UTF_8)
             ),
             workspace
         );
-        VersionRequest request = new VersionRequest(new RuntimeImageReference(ABSENT));
-        assertEquals(ExitCode.COMPLETED, request.performedIn(environment));
-        assertEquals(1, produced.toString(StandardCharsets.UTF_8).lines().count());
-        assertEquals(VERSION, request.description());
+        assertEquals(
+            ExitCode.COMPLETED, new VersionRequest(new RuntimeImageReference(resource)).performedIn(environment)
+        );
+        return produced.toString(StandardCharsets.UTF_8).lines().toList();
     }
 }

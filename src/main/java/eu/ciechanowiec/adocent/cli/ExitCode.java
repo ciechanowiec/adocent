@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import java.util.Arrays;
+import java.util.Optional;
 
 /**
  * The exit code a public command returns to the operating system.
@@ -44,10 +45,24 @@ public enum ExitCode {
      * @return the value carrying that code, or {@link #FAILED} when no value carries it
      */
     public static ExitCode of(int code) {
+        return carrying(code).orElse(FAILED);
+    }
+
+    /**
+     * Reads which value carries a numeric code, if any does.
+     *
+     * <p>This is separate from {@link #of(int)} because passing an unrecognized code on as a failure
+     * and knowing that it was unrecognized are two different needs. A run that only clamped the code
+     * would return the failure exit code with nothing said, and the specification owes an operational
+     * diagnostic to every run that ends that way.
+     *
+     * @param code the numeric exit code
+     * @return the value carrying that code, or an empty result when no value carries it
+     */
+    public static Optional<ExitCode> carrying(int code) {
         return Arrays.stream(values())
             .filter(candidate -> candidate.code() == code)
-            .findFirst()
-            .orElse(FAILED);
+            .findFirst();
     }
 
     /**

@@ -28,6 +28,11 @@ import org.junit.jupiter.api.io.TempDir;
  * <p>What a document only shows rather than points at is not a reference: an image macro written
  * inside a code span or a listing block is text about a picture, not a picture, and a conversion
  * leaves it alone.
+ *
+ * <p>A target is held to both refusals as the renderer will read it rather than as it was typed. An
+ * author writes the host once as an attribute and the targets as references to it, which is ordinary
+ * AsciiDoc and is how a target naming a host is written in practice, so a check reading the notation
+ * would be a check on the one spelling nobody uses.
  */
 class ReferencedFilesTest {
 
@@ -115,6 +120,79 @@ class ReferencedFilesTest {
                         :imagesdir: assets
 
                         image::picture.png[A picture]
+                        """
+                )
+            )
+        );
+    }
+
+    @Test
+    void refusesADocumentIncludingAFileThroughAnAttributeNamingAHost(@TempDir Path root) {
+        assertEquals(
+            "The included file https://example.com/docs/chapter.adoc names a remote URL, "
+                + "which a conversion does not fetch",
+            refused(
+                root,
+                """
+                    = Title
+                    :site: https://example.com/docs
+
+                    include::{site}/chapter.adoc[]
+                    """
+            )
+        );
+    }
+
+    /*
+     * The image directory is what every image macro of the document is resolved against, so one naming
+     * a host turns a page of local-looking macros into a page of fetches without a single macro of the
+     * document saying so.
+     */
+    @Test
+    void refusesADocumentShowingPicturesThroughAnImageDirectoryNamingAHost(@TempDir Path root) {
+        assertEquals(
+            "The images directory https://cdn.example.com/img names a remote URL, "
+                + "which a conversion does not fetch",
+            refused(
+                root,
+                """
+                    = Title
+                    :imagesdir: https://cdn.example.com/img
+
+                    image::logo.png[A picture]
+                    """
+            )
+        );
+    }
+
+    /*
+     * A reference the document never defines is left standing by the renderer, which resolves more
+     * names than the document does and would go on to read whatever the standing text turns out to
+     * name. What adocent cannot fill in it cannot check, and what it cannot check it does not convert.
+     */
+    @Test
+    void refusesADocumentIncludingAFileThroughAnAttributeItLeavesUndefined(@TempDir Path root) {
+        assertEquals(
+            "The included file {site}/chapter.adoc stands for the attribute site, which the document "
+                + "does not define, so what the target names cannot be checked",
+            refused(root, "= Title\n\ninclude::{site}/chapter.adoc[]\n")
+        );
+    }
+
+    @Test
+    void convertsADocumentShowingAPictureNamedThroughAnAttribute(@TempDir Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        ConvertWorkspace.copied(PICTURE, pictures(root).resolve(PICTURE));
+        assertEquals(
+            List.of("document.html"),
+            produced(
+                root,
+                workspace.written(
+                    """
+                        = Title
+                        :folder: assets
+
+                        image::{folder}/picture.png[A picture]
                         """
                 )
             )

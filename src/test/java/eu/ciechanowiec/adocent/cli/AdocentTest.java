@@ -4,6 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.container.ContainerBoundary;
+import eu.ciechanowiec.adocent.container.RuntimeImageReference;
+import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -19,6 +25,8 @@ class AdocentTest {
     private static final String DOCUMENT = "README.adoc";
 
     private static final String HELP = "--help";
+
+    private static final String NO_REFERENCE = "/container/no-such-reference.txt";
 
     @ParameterizedTest
     @ValueSource(
@@ -102,6 +110,75 @@ class AdocentTest {
         assertTrue(outcome.diagnostics().contains("@arguments.adoc"));
     }
 
+    /*
+     * A run can be stopped by something no command declares: a class whose static initializer throws,
+     * a library raising an unchecked exception of its own, a custom rule answering with something that
+     * is not what it says it is. The exit code the operating system sees has to mean the same thing
+     * then as it does for a failure adocent states itself, because a caller reading it cannot tell the
+     * two apart and the specification gives 1 to a lint that found errors.
+     *
+     * What raises the failure matters less than where: past every catch a command states, on the
+     * ordinary path of a run that was going to complete. A stream that cannot be written to raises one
+     * there, in the line a command writes rather than in anything a command checks first.
+     */
+    @Test
+    void endsWithTheFailureCodeWhenSomethingNoCommandDeclaresStopsTheRun(@TempDir Path workspace) {
+        Outcome outcome = stoppedBy(workspace, new IllegalStateException("The stream failed"));
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertEquals(1, outcome.diagnosticLines());
+        assertTrue(outcome.diagnostics().startsWith("The run did not finish: "), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains("The stream failed"), outcome.diagnostics());
+    }
+
+    /*
+     * A throwable of this kind is usually a wrapper, and the wrapper is the half that says nothing: a
+     * class whose static initializer throws arrives as an ExceptionInInitializerError carrying no
+     * message at all, and what happened is recorded only underneath it. A diagnostic naming the
+     * wrapper would tell an author that the run did not finish and nothing more.
+     */
+    @Test
+    void namesWhatStoppedTheRunRatherThanTheWrapperItArrivedIn(@TempDir Path workspace) {
+        Outcome outcome = stoppedBy(
+            workspace, new IllegalStateException("The wrapper", new ArithmeticException("The cause"))
+        );
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertEquals(1, outcome.diagnosticLines());
+        assertTrue(outcome.diagnostics().contains("The cause"), outcome.diagnostics());
+        assertFalse(outcome.diagnostics().contains("The wrapper"), outcome.diagnostics());
+    }
+
+    /*
+     * A cause chain is a chain only by convention, and nothing stops a throwable from being reached
+     * again further down the chain that starts at it. Walking such a chain to its end never ends, and
+     * a run stopped by one still owes its caller an exit code and one diagnostic.
+     */
+    @Test
+    void writesOneDiagnosticWhenTheCauseChainLoopsBackOnItself(@TempDir Path workspace) {
+        Outcome outcome = stoppedBy(
+            workspace, new IllegalStateException("The failure that loops", new LoopingException())
+        );
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertEquals(1, outcome.diagnosticLines());
+        assertTrue(outcome.diagnostics().startsWith("The run did not finish: "), outcome.diagnostics());
+    }
+
+    /*
+     * A run whose standard output cannot be written to, performing a command that writes to it. What
+     * the run produced is nowhere to be read, so the outcome carries the diagnostics alone.
+     */
+    private static Outcome stoppedBy(Path workspace, IllegalStateException failure) {
+        ByteArrayOutputStream reported = new ByteArrayOutputStream();
+        ExitCode code = new Adocent(
+            new ConsoleStreams(
+                new PrintStream(new BrokenStream(failure), true, StandardCharsets.UTF_8),
+                new PrintStream(reported, true, StandardCharsets.UTF_8)
+            ),
+            workspace,
+            new ContainerBoundary(new RuntimeImageReference(NO_REFERENCE))
+        ).execute("version");
+        return new Outcome(code, "", reported.toString(StandardCharsets.UTF_8));
+    }
+
     @Test
     void reportsTheFailureCodeThroughTheProcessStreams() {
         assertEquals(ExitCode.FAILED.code(), Adocent.exitCodeOf("publish"));
@@ -110,5 +187,40 @@ class AdocentTest {
     private static String[] helpFor(String command) {
         return Stream.concat(Arrays.stream(command.split(" ")), Stream.of(HELP))
             .toArray(String[]::new);
+    }
+
+    /*
+     * Every write to this stream fails, which is what a command has no reason to expect and therefore
+     * no reason to catch.
+     */
+    private static final class BrokenStream extends OutputStream {
+
+        private final IllegalStateException failure;
+
+        private BrokenStream(IllegalStateException failure) {
+            this.failure = failure;
+        }
+
+        @Override
+        public void write(int datum) {
+            throw this.failure;
+        }
+    }
+
+    /*
+     * A failure that is its own cause, which is the shortest chain that loops back on itself. A cause
+     * chain is a chain only by convention: what a cause is, is whatever getCause answers with, and
+     * nothing about it promises that walking it ever reaches an end.
+     */
+    private static final class LoopingException extends RuntimeException {
+
+        private LoopingException() {
+            super("The failure that is its own cause");
+        }
+
+        @Override
+        public Throwable getCause() {
+            return this;
+        }
     }
 }

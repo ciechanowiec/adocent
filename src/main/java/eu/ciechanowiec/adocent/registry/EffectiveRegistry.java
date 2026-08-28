@@ -1,10 +1,14 @@
 package eu.ciechanowiec.adocent.registry;
 
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -58,8 +62,26 @@ public record EffectiveRegistry(RuleCatalog catalog, List<RegisteredRule> open) 
 
     private Collection<RegisteredRule> builtIn() {
         return this.catalog().rules().stream()
-            .map(rule -> new RegisteredRule(rule.id(), RuleOrigin.BUILT_IN))
+            .map(rule -> new RegisteredRule(rule.id(), RuleOrigin.BUILT_IN, declared(rule)))
             .toList();
+    }
+
+    private static Set<Language> declared(BuiltInRule rule) {
+        return Arrays.stream(Language.values())
+            .filter(rule::appliesTo)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Looks a rule up by its ID.
+     *
+     * @param identifier the rule ID to look for
+     * @return the registered rule, or an empty result when no rule carries that ID
+     */
+    public Optional<RegisteredRule> rule(RuleId identifier) {
+        return this.rules().stream()
+            .filter(rule -> rule.id().equals(identifier))
+            .findFirst();
     }
 
     /**
@@ -69,9 +91,6 @@ public record EffectiveRegistry(RuleCatalog catalog, List<RegisteredRule> open) 
      * @return the origin of the rule, or an empty result when no rule carries that ID
      */
     public Optional<RuleOrigin> originOf(RuleId identifier) {
-        return this.rules().stream()
-            .filter(rule -> rule.id().equals(identifier))
-            .map(RegisteredRule::origin)
-            .findFirst();
+        return this.rule(identifier).map(RegisteredRule::origin);
     }
 }

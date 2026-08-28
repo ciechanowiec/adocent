@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.lint;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,6 +15,11 @@ import java.util.Optional;
  * what the directives before it left standing. That is a reading with a memory, and this is the one
  * place in the package that keeps one: the directives go in one at a time in the order they were
  * written, and the stretches come out once the file has been read to its end.
+ *
+ * The order they were written in is kept as well as the directives themselves. A file leaving several
+ * ranges open is refused over one of them, and which one that is has to be the same on every run of
+ * the same file: a diagnostic naming a different line each time is one an author cannot work from and
+ * a test cannot state.
  */
 final class SuppressionRanges {
 
@@ -26,7 +31,7 @@ final class SuppressionRanges {
 
     SuppressionRanges(Path path) {
         this.path = path;
-        this.open = new HashMap<>();
+        this.open = new LinkedHashMap<>();
         this.covered = new ArrayList<>();
     }
 
@@ -38,7 +43,8 @@ final class SuppressionRanges {
 
     /*
      * The stretches the file ended up covering. Asking for them is what ends the file, so a range
-     * still open when they are asked for is a range the file never closed.
+     * still open when they are asked for is a range the file never closed. The one the file is
+     * refused over is the first it left open, which is the one an author fixes first anyway.
      */
     List<CoveredLines> ranges() {
         this.open.entrySet().stream().findFirst().ifPresent(this::refuseOpen);

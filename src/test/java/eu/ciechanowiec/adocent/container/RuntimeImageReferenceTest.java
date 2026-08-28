@@ -1,8 +1,10 @@
 package eu.ciechanowiec.adocent.container;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +20,10 @@ class RuntimeImageReferenceTest {
 
     private static final String BLANK = "/container/blank-reference.txt";
 
+    private static final String HOST = "/container/host-reference.txt";
+
+    private static final String UNPUBLISHED = "/container/unpublished-reference.txt";
+
     private static final String PREFIX = "ghcr.io/ciechanowiec/adocent@sha256:";
 
     @Test
@@ -26,9 +32,22 @@ class RuntimeImageReferenceTest {
     }
 
     @Test
-    void readsTheCompiledReferenceTheBuildWroteIntoTheJar() {
-        Optional<RuntimeImage> compiled = new RuntimeImageReference().compiled();
+    void readsTheCompiledReferenceTheJarCarries() {
+        Optional<RuntimeImage> compiled = new RuntimeImageReference(HOST).compiled();
         assertTrue(compiled.map(RuntimeImage::reference).orElseThrow().startsWith(PREFIX));
+    }
+
+    /*
+     * A build outside a release writes the placeholder the pom carries, so this is what every copy of
+     * adocent that was not published looks like. It still runs on the host, because the resource is
+     * there, and it still names nothing to a reader, because the resource names nothing.
+     */
+    @Test
+    void refusesToStartTheImageAPlaceholderNamesWhileStillRunningOnTheHost() {
+        RuntimeImageReference reference = new RuntimeImageReference(UNPUBLISHED);
+        assertEquals(ExecutionMode.HOST, reference.mode());
+        assertEquals(Optional.empty(), reference.published());
+        assertThrows(FailedRunException.class, reference::compiled);
     }
 
     @Test

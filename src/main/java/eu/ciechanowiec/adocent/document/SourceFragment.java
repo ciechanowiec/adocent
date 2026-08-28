@@ -49,23 +49,53 @@ public record SourceFragment(
     /**
      * Gives the span of a stretch of the fragment.
      *
+     * <p>A span names one file, so a stretch running past the end of the file it started in is cut
+     * off where that file ends. The expanded sources are contiguous but the files behind them are
+     * not: a paragraph beginning in one file and continuing into a file it includes is written in
+     * two places, and a span naming the first file with a line number from the second names a line
+     * that either does not exist or holds something else entirely. Cutting the span short reports
+     * less than the whole stretch, and that is the point, because every line it does report is a
+     * line an author can open at the place it names.
+     *
      * @param startOffset the offset into the text of the fragment the stretch starts at
      * @param endOffset   the offset just past the last character of the stretch
-     * @return the span of that stretch, stated against the files the lines were written in
+     * @return the span of that stretch, stated against the file its first line was written in
      */
     public SourceSpan spanOf(int startOffset, int endOffset) {
         int last = Math.max(startOffset, endOffset - 1);
         int startIndex = this.indexOf(startOffset);
         int endIndex = this.indexOf(last);
+        int within = this.contiguous(startIndex, endIndex);
         SourceLine startLine = this.source().at(this.firstLine() + startIndex);
-        SourceLine endLine = this.source().at(this.firstLine() + endIndex);
+        SourceLine endLine = this.source().at(this.firstLine() + within);
         return new SourceSpan(
             startLine.path(),
             startLine.number(),
             this.columnOf(startIndex, startOffset),
             endLine.number(),
-            this.columnOf(endIndex, last)
+            within == endIndex ? this.columnOf(endIndex, last) : Math.max(1, endLine.text().length())
         );
+    }
+
+    /*
+     * How far the stretch runs before it leaves the file it began in. Two lines belong to the same
+     * stretch of one file when they name that file and their numbers follow one another, and both
+     * halves are needed: expansion returns to the including file after an included one ends, so the
+     * lines around an include directive name the same file while a whole other file stands between
+     * them.
+     */
+    private int contiguous(int startIndex, int endIndex) {
+        int reached = startIndex;
+        for (int index = startIndex + 1; index <= endIndex && this.follows(index); index += 1) {
+            reached = index;
+        }
+        return reached;
+    }
+
+    private boolean follows(int index) {
+        SourceLine earlier = this.source().at(this.firstLine() + index - 1);
+        SourceLine later = this.source().at(this.firstLine() + index);
+        return later.path().equals(earlier.path()) && later.number() == earlier.number() + 1;
     }
 
     private List<String> texts() {

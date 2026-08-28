@@ -1,11 +1,15 @@
 package eu.ciechanowiec.adocent.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.Severity;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class EffectiveRegistryTest {
@@ -35,12 +39,36 @@ class EffectiveRegistryTest {
 
     @Test
     void holdsWhatTheOpenGroupsContribute() {
-        RegisteredRule custom = new RegisteredRule(new RuleId("Project", "NoShouting"), RuleOrigin.PROJECT);
+        RegisteredRule custom = new RegisteredRule(
+            new RuleId("Project", "NoShouting"), RuleOrigin.PROJECT, Set.of(Language.ENGLISH)
+        );
         EffectiveRegistry registry = new EffectiveRegistry(new RuleCatalog(), List.of(custom));
         assertEquals(BUILT_IN_RULES + 1, registry.rules().size());
         assertEquals(
             Optional.of(RuleOrigin.PROJECT), registry.originOf(new RuleId("Project", "NoShouting"))
         );
+    }
+
+    /*
+     * A built-in rule declaring one language is registered as declaring that one. The registry is what
+     * a configuration check asks about applicability, so a rule registered as applying everywhere would
+     * be a rule no entry under a language could ever be refused for.
+     */
+    @Test
+    void registersABuiltInRuleWithTheLanguagesItDeclares() {
+        RegisteredRule found = new EffectiveRegistry(new RuleCatalog())
+            .rule(new RuleId("English", "AmericanSpelling"))
+            .orElseThrow();
+        assertTrue(found.appliesTo(Language.ENGLISH));
+        assertFalse(found.appliesTo(Language.POLISH));
+    }
+
+    @Test
+    void registersARuleDeclaringNoLanguageAsApplyingToBoth() {
+        RegisteredRule found = new EffectiveRegistry(new RuleCatalog())
+            .rule(new RuleId("Structure", "SectionNesting"))
+            .orElseThrow();
+        assertEquals(Set.of(Language.ENGLISH, Language.POLISH), found.languages());
     }
 
     @Test

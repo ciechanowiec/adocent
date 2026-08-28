@@ -113,6 +113,39 @@ class SuppressionCommandTest {
         assertEquals(1, LintCommandTest.parsed(outcome).size());
     }
 
+    /*
+     * A delimiter may be drawn longer than the four characters it is shortest at, and drawing it longer
+     * is how a listing block holding a listing block is written. Reading only the shortest length would
+     * leave the whole of such a block read as markup, so a directive shown as an example of one would
+     * be obeyed as one.
+     */
+    @Test
+    void readsNoDirectiveInsideAListingBlockFencedWithALongerRun(@TempDir Path workspace) {
+        Outcome outcome = linted(
+            workspace,
+            HEADING + "[source,text]%n-----%n// adocent-enable %s%n-----%n%n%s%n"
+                .formatted(IDENTIFIER, PROSE)
+        );
+        assertEquals(ExitCode.ERROR_FINDINGS, outcome.code());
+        assertEquals(1, LintCommandTest.parsed(outcome).size());
+    }
+
+    /*
+     * The run that closes a block is the run that opened it, so a shorter run inside a longer block is
+     * a line of the block rather than the end of it. Ending the block on it would put everything after
+     * it back among the markup, directives included.
+     */
+    @Test
+    void readsNoDirectiveAfterAShorterRunInsideALongerListingBlock(@TempDir Path workspace) {
+        Outcome outcome = linted(
+            workspace,
+            HEADING + "[source,text]%n-----%n----%n// adocent-enable %s%n-----%n%n%s%n"
+                .formatted(IDENTIFIER, PROSE)
+        );
+        assertEquals(ExitCode.ERROR_FINDINGS, outcome.code());
+        assertEquals(1, LintCommandTest.parsed(outcome).size());
+    }
+
     @Test
     void stopsWhenARangeIsOpenedTwice(@TempDir Path workspace) {
         Outcome outcome = linted(

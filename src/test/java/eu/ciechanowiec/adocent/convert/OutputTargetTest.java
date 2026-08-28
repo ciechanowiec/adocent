@@ -39,7 +39,8 @@ class OutputTargetTest {
     @Test
     @SneakyThrows
     void namesTheOutputBesideTheDocumentReplacingOnlyTheFinalAdocSuffix(@TempDir Path root) {
-        SafePath document = ConvertWorkspace.at(root).written(DOCUMENT, "= Title\n");
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        SafePath document = workspace.written(DOCUMENT, "= Title\n");
         assertEquals(
             List.of(
                 root.resolve("README.pl.html"),
@@ -47,9 +48,9 @@ class OutputTargetTest {
                 root.resolve("README.pl.docx")
             ),
             List.of(
-                new OutputFile(document, OutputFormat.HTML).path(),
-                new OutputFile(document, OutputFormat.PDF).path(),
-                new OutputFile(document, OutputFormat.DOCX).path()
+                new OutputFile(workspace.repository(), document, OutputFormat.HTML).path(),
+                new OutputFile(workspace.repository(), document, OutputFormat.PDF).path(),
+                new OutputFile(workspace.repository(), document, OutputFormat.DOCX).path()
             )
         );
     }
@@ -132,10 +133,31 @@ class OutputTargetTest {
         assertFalse(Files.exists(root.resolve(SCRATCH)));
     }
 
+    /*
+     * A conversion writes the scratch file before it writes anything the author sees, so a symbolic
+     * link waiting under the scratch name is what a whole rendering would travel out of the
+     * repository through, and the move afterwards would put the link where the output belongs. The
+     * document and the output path are untouched and pass every check, which is why the scratch path
+     * is verified on its own.
+     */
+    @Test
+    @SneakyThrows
+    void refusesToConvertThroughASymbolicLinkWaitingUnderTheScratchName(@TempDir Path root) {
+        Path elsewhere = Files.createDirectory(root.resolve("elsewhere"));
+        Path repository = Files.createDirectory(root.resolve("repository"));
+        Files.createSymbolicLink(repository.resolve(SCRATCH), elsewhere.resolve("stolen.pdf"));
+        OutputFile output = pdf(repository);
+        assertThrows(
+            FailedRunException.class, () -> output.replacedBy(OutputTargetTest::written)
+        );
+        assertFalse(Files.exists(elsewhere.resolve("stolen.pdf")));
+    }
+
     @SneakyThrows
     private static OutputFile pdf(Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
         return new OutputFile(
-            ConvertWorkspace.at(root).written(DOCUMENT, "= Title\n"), OutputFormat.PDF
+            workspace.repository(), workspace.written(DOCUMENT, "= Title\n"), OutputFormat.PDF
         );
     }
 

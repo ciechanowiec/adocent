@@ -23,8 +23,8 @@ record RuleShape(RegisteredRule registered, RuleFacts facts, RuleProse prose) {
 
     static RuleShape of(BuiltInRule rule) {
         return new RuleShape(
-            new RegisteredRule(rule.id(), RuleOrigin.BUILT_IN),
-            new RuleFacts(declared(rule), rule.severity(), rule.setting()),
+            new RegisteredRule(rule.id(), RuleOrigin.BUILT_IN, declared(rule)),
+            new RuleFacts(rule.severity(), rule.setting()),
             new RuleProse(
                 Optional.of(rule.summary()),
                 rule.guidance().rationale(),
@@ -36,8 +36,8 @@ record RuleShape(RegisteredRule registered, RuleFacts facts, RuleProse prose) {
 
     static RuleShape of(RuleDescriptor descriptor) {
         return new RuleShape(
-            new RegisteredRule(descriptor.id(), RuleOrigin.PROJECT),
-            new RuleFacts(descriptor.languages(), Severity.ERROR, Optional.empty()),
+            new RegisteredRule(descriptor.id(), RuleOrigin.PROJECT, descriptor.languages()),
+            new RuleFacts(Severity.ERROR, Optional.empty()),
             new RuleProse(
                 Optional.of(descriptor.summary()),
                 Optional.of(descriptor.rationale()),
@@ -49,12 +49,12 @@ record RuleShape(RegisteredRule registered, RuleFacts facts, RuleProse prose) {
 
     static RuleShape of(LanguageToolEntry entry) {
         return new RuleShape(
-            new RegisteredRule(entry.rule().id(), RuleOrigin.LANGUAGE_TOOL),
-            new RuleFacts(entry.languages(), Severity.ERROR, Optional.empty()),
+            new RegisteredRule(entry.rule().id(), RuleOrigin.LANGUAGE_TOOL, entry.languages()),
+            new RuleFacts(Severity.ERROR, Optional.empty()),
             new RuleProse(
                 Optional.of(entry.rule().summary()),
                 Optional.empty(),
-                Optional.empty(),
+                entry.rule().reference(),
                 Optional.empty()
             )
         );

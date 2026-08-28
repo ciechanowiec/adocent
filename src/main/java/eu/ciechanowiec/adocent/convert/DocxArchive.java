@@ -58,7 +58,9 @@ record DocxArchive(Map<String, byte[]> parts) {
                 "The file %s is not a readable DOCX archive".formatted(archive), exception
             );
         } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
+            throw new UncheckedIOException(
+                "Reading the DOCX archive %s failed".formatted(archive), exception
+            );
         }
         return new DocxArchive(parts);
     }
@@ -83,7 +85,9 @@ record DocxArchive(Map<String, byte[]> parts) {
                 written(stream, part);
             }
         } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
+            throw new UncheckedIOException(
+                "Writing the DOCX archive %s failed".formatted(archive), exception
+            );
         }
     }
 

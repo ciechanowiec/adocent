@@ -26,8 +26,16 @@ record InstallerSandbox(Path root) {
     private static final Path INSTALLER = Path.of("install.sh").toAbsolutePath();
 
     private static final List<String> UTILITIES = List.of(
-        "cat", "chmod", "cp", "grep", "head", "mkdir", "mv", "rm", "sed"
+        "cat", "chmod", "cp", "cut", "grep", "head", "mkdir", "mv", "rm", "sed"
     );
+
+    /*
+     * The tools a digest is read with, of which a host carries one or both: Linux distributions carry
+     * the first and macOS carries the second. Whichever this machine has is given to the run, so the
+     * digest a run checks its download against is computed by the tool a reader's own install would
+     * compute it with rather than by something written for the test.
+     */
+    private static final List<String> DIGESTERS = List.of("sha256sum", "shasum");
 
     /**
      * Lays out an account with an empty toolchain and nothing installed in it.
@@ -42,6 +50,7 @@ record InstallerSandbox(Path root) {
         Files.createDirectories(sandbox.tools());
         Files.createDirectories(sandbox.elsewhere());
         UTILITIES.forEach(sandbox::link);
+        sandbox.linkADigester();
         return sandbox;
     }
 
@@ -165,13 +174,33 @@ record InstallerSandbox(Path root) {
         return new InstallerOutcome(code, Files.readString(output), Files.readString(diagnostics));
     }
 
+    /*
+     * Gives the run every digest tool this machine carries, and refuses to lay out an account at all
+     * when it carries neither, because a run that found none would be refused by the installer for a
+     * reason no test of the installer is about.
+     */
+    private void linkADigester() {
+        List<String> carried = DIGESTERS.stream().filter(name -> found(name).isPresent()).toList();
+        if (carried.isEmpty()) {
+            throw new FailedRunException("This machine has no sha256sum and no shasum for the installer");
+        }
+        carried.forEach(this::link);
+    }
+
     @SneakyThrows
     private void link(String utility) {
-        Path found = Stream.of(Optional.ofNullable(System.getenv("PATH")).orElse("").split(File.pathSeparator))
+        Files.createSymbolicLink(
+            this.tools().resolve(utility),
+            found(utility).orElseThrow(
+                () -> new FailedRunException("This machine has no %s for the installer".formatted(utility))
+            )
+        );
+    }
+
+    private static Optional<Path> found(String utility) {
+        return Stream.of(Optional.ofNullable(System.getenv("PATH")).orElse("").split(File.pathSeparator))
             .map(entry -> Path.of(entry).resolve(utility))
             .filter(Files::isExecutable)
-            .findFirst()
-            .orElseThrow(() -> new FailedRunException("This machine has no %s for the installer".formatted(utility)));
-        Files.createSymbolicLink(this.tools().resolve(utility), found);
+            .findFirst();
     }
 }

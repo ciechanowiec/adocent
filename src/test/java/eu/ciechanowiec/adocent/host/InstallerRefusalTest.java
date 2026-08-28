@@ -25,6 +25,8 @@ class InstallerRefusalTest {
 
     private static final String RESTORED = "The prior adocent JAR and launcher were put back.";
 
+    private static final String RECORDED = RecordingProgram.digestOf(RELEASE_JAR);
+
     @Test
     void refusesWhenNoJavaIsOnPath(@TempDir Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
@@ -64,6 +66,42 @@ class InstallerRefusalTest {
         assertEquals(1, outcome.code());
         assertEquals("adocent needs curl to download the adocent JAR, and it is not on PATH\n", outcome.diagnostics());
         assertFalse(Files.exists(sandbox.jar()));
+    }
+
+    /*
+     * A download nothing was checked about is refused rather than installed. Whichever half of the
+     * check is missing, the run stops before the prior pair is touched, because a JAR that is not the
+     * one the release published is a JAR this account has no reason to start.
+     */
+    @Test
+    @SneakyThrows
+    void refusesADownloadedJarThatIsNotTheOneTheReleaseRecords(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), "a JAR the release never published", RECORDED);
+        priorInstallation(sandbox);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertEquals(1, outcome.code());
+        assertEquals(
+            "The downloaded adocent JAR has digest %s, and the release records %s%n".formatted(
+                RecordingProgram.digestOf("a JAR the release never published"), RECORDED
+            ),
+            outcome.diagnostics()
+        );
+        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesADownloadedJarTheReleaseRecordsNoDigestFor(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR, "");
+        priorInstallation(sandbox);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertEquals(1, outcome.code());
+        assertEquals("The latest GitHub Release records no digest for the adocent JAR\n", outcome.diagnostics());
+        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
     }
 
     @Test
@@ -107,6 +145,27 @@ class InstallerRefusalTest {
                 left.map(Path::getFileName).map(Path::toString).sorted().toList()
             );
         }
+    }
+
+    /*
+     * The window this covers is the replacement itself. Undoing reads what each rename recorded of
+     * itself, and a rename that failed recorded nothing, so a first rename that fails leaves a run
+     * with nothing to undo and the prior pair exactly where it stood. Reading the two files back is
+     * the whole of the assertion: an undoing that acted on a backup it never made would have deleted
+     * them and put nothing in their place, which is the opposite of what this script promises.
+     */
+    @Test
+    @SneakyThrows
+    void leavesThePriorJarAndLauncherInPlaceWhenTheReplacementItselfFails(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        priorInstallation(sandbox);
+        RecordingProgram.refusedMove(sandbox.tools());
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertEquals(1, outcome.code());
+        assertEquals(PRIOR_JAR, Files.readString(sandbox.jar()));
+        assertEquals(PRIOR_LAUNCHER, Files.readString(sandbox.launcher()));
     }
 
     @Test

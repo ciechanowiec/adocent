@@ -9,6 +9,10 @@ import java.nio.file.Path;
  * quietly run against a guideline or a schema that adocent did not write, so the drift stops the run
  * instead of being tolerated.
  *
+ * <p>Creating a rule passes the same preflight, for the other thing it settles. A repository holding
+ * every controlled file as adocent wrote it is an initialized one, and a rule is written into the
+ * directory the layout puts it in, which an uninitialized repository does not have.
+ *
  * @param workingDirectory the directory the run starts from, used to find the project repository
  */
 public record ControlledFiles(Path workingDirectory) {

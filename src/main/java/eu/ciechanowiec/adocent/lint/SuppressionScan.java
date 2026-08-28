@@ -2,13 +2,14 @@ package eu.ciechanowiec.adocent.lint;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
-import java.util.ArrayList;
+import eu.ciechanowiec.adocent.document.VerbatimRegions;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /*
  * The reading of every suppression directive out of the expanded sources.
@@ -24,31 +25,23 @@ record SuppressionScan(DocumentSource source) {
         "^[ \\t]*// (adocent-[a-z-]+)(?:[ \\t]+(.*?))?[ \\t]*$"
     );
 
-    private static final Set<String> VERBATIM = Set.of("----", "....");
+    /*
+     * The two kinds of block a directive means nothing in: a listing block and a literal block, drawn
+     * with the characters they are drawn with. A comment block and a passthrough block are left out,
+     * because a directive is written as a comment and a comment written among comments is still one.
+     */
+    private static final Set<Character> SHOWN = Set.of('-', '.');
 
     private static final String SEPARATOR = ",";
 
     List<SuppressionDirective> directives() {
-        List<SuppressionDirective> found = new ArrayList<>();
-        String open = "";
-        for (SourceLine line : this.source().lines()) {
-            open = verbatim(open, line.text().strip());
-            if (open.isEmpty()) {
-                directive(line).ifPresent(found::add);
-            }
-        }
-        return List.copyOf(found);
-    }
-
-    /*
-     * A verbatim block is closed by the delimiter that opened it, so the delimiter in hand is what
-     * the state is, and the empty text stands for standing outside such a block altogether.
-     */
-    private static String verbatim(String open, String text) {
-        if (open.isEmpty()) {
-            return VERBATIM.contains(text) ? text : "";
-        }
-        return open.equals(text) ? "" : open;
+        Set<Integer> shown = new VerbatimRegions(this.source(), SHOWN).lines();
+        return IntStream.rangeClosed(1, this.source().count())
+            .filter(number -> !shown.contains(number))
+            .mapToObj(this.source()::at)
+            .map(SuppressionScan::directive)
+            .flatMap(Optional::stream)
+            .toList();
     }
 
     private static Optional<SuppressionDirective> directive(SourceLine line) {

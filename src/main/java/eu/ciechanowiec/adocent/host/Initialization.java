@@ -4,8 +4,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * One run of the initialization command.
@@ -14,6 +14,12 @@ import java.util.stream.Stream;
  * the atomicity of the command as a whole: a target that adocent refuses stops the run while every
  * existing file still holds the bytes it held before, so a refusal leaves nothing half applied. Each
  * individual write is atomic in turn, because a controlled file is replaced by one move.
+ *
+ * <p>What that ordering does not give is an undoing. Once the first write is applied, a failure of a
+ * later one leaves the earlier writes standing, and the run keeps no copy of what they replaced. The
+ * command is idempotent, so the way back from a half-applied run is to run it again rather than to
+ * unwind it, and buffering the prior bytes of every controlled file to unwind a failure that a later
+ * run repairs anyway would buy nothing.
  *
  * <p>A foreign file is never read, written, or deleted. Only the paths the layout names are touched.
  *
@@ -32,12 +38,13 @@ public record Initialization(Path workingDirectory) {
         ProjectRepository repository = ProjectRepository.requiredAt(this.workingDirectory());
         ProjectLayout layout = new ProjectLayout();
         List<Path> directories = verifiedDirectories(repository, layout);
-        verifiedTargets(repository, layout);
+        List<Target> controlled = verifiedTargets(repository, layout.controlledFiles());
+        List<Target> initialized = verifiedTargets(repository, layout.initializedFiles());
         created(directories);
-        int replaced = replaced(repository, layout);
-        int retained = retained(repository, layout);
+        replaced(repository, controlled);
+        retained(repository, initialized);
         return "Replaced %d controlled files, created or retained %d initialized files"
-            .formatted(replaced, retained);
+            .formatted(controlled.size(), initialized.size());
     }
 
     private static List<Path> verifiedDirectories(
@@ -59,8 +66,17 @@ public record Initialization(Path workingDirectory) {
         }
     }
 
-    private static void verifiedTargets(ProjectRepository repository, ProjectLayout layout) {
-        targets(repository, layout).forEach(Initialization::refuseIrregularFile);
+    private static List<Target> verifiedTargets(
+        ProjectRepository repository, Collection<String> relatives
+    ) {
+        return relatives.stream()
+            .map(
+                relative -> new Target(
+                    relative, repository.required(repository.root().resolve(relative))
+                )
+            )
+            .peek(target -> refuseIrregularFile(target.file().value()))
+            .toList();
     }
 
     private static void refuseIrregularFile(Path target) {
@@ -71,14 +87,6 @@ public record Initialization(Path workingDirectory) {
                     .formatted(target)
             );
         }
-    }
-
-    private static List<Path> targets(ProjectRepository repository, ProjectLayout layout) {
-        return Stream.concat(
-            layout.controlledFiles().stream(), layout.initializedFiles().stream()
-        )
-            .map(relative -> repository.required(repository.root().resolve(relative)).value())
-            .toList();
     }
 
     private static void created(Iterable<Path> directories) {
@@ -95,21 +103,26 @@ public record Initialization(Path workingDirectory) {
         }
     }
 
-    private static int replaced(ProjectRepository repository, ProjectLayout layout) {
-        layout.controlledFiles().forEach(
-            relative -> new InitializationResource(relative)
-                .copiedTo(repository.root().resolve(relative))
-        );
-        return layout.controlledFiles().size();
+    private static void replaced(ProjectRepository repository, Collection<Target> controlled) {
+        controlled.forEach(target -> written(repository, target));
     }
 
-    private static int retained(ProjectRepository repository, ProjectLayout layout) {
-        layout.initializedFiles().stream()
-            .filter(relative -> !Files.exists(repository.root().resolve(relative)))
-            .forEach(
-                relative -> new InitializationResource(relative)
-                    .copiedTo(repository.root().resolve(relative))
-            );
-        return layout.initializedFiles().size();
+    private static void retained(ProjectRepository repository, Collection<Target> initialized) {
+        initialized.stream()
+            .filter(target -> !Files.exists(target.file().value()))
+            .forEach(target -> written(repository, target));
+    }
+
+    private static void written(ProjectRepository repository, Target target) {
+        new InitializationResource(target.resource()).copiedTo(repository, target.file());
+    }
+
+    /*
+     * One file the run writes: the resource that supplies it and the verified path it goes to. The
+     * two travel together from the validation that produced the path to the write that uses it,
+     * because a path verified and then thrown away leaves the write resolving a raw path again and
+     * the verification standing for nothing.
+     */
+    private record Target(String resource, SafePath file) {
     }
 }

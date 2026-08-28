@@ -57,9 +57,19 @@ public record DockerProcess(List<String> arguments) {
             .map(DockerProcess::reported);
     }
 
+    /*
+     * A watched call is ended however the reading of it turns out. One read to its end has ended
+     * already and this does nothing to it, and one whose output could not be read is a call nothing
+     * is waiting for any more: a preflight that walked away from a running Docker would leave it
+     * running for as long as adocent does.
+     */
     private static DockerReport reported(DockerCall call) {
-        String said = call.said();
-        return new DockerReport(call.ended(), said);
+        try {
+            String said = call.said();
+            return new DockerReport(call.ended(), said);
+        } finally {
+            call.started().destroyForcibly();
+        }
     }
 
     /*

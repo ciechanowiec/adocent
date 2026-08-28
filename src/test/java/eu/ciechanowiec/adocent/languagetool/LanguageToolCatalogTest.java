@@ -21,6 +21,8 @@ class LanguageToolCatalogTest {
 
     private static final String SPELLING = "MORFOLOGIK_RULE_EN_US";
 
+    private static final String DOCUMENTED = "UPPERCASE_SENTENCE_START";
+
     @ParameterizedTest
     @EnumSource(Language.class)
     void declaresEveryRuleUnderItsOwnIdentifierOnce(Language language) {
@@ -60,6 +62,22 @@ class LanguageToolCatalogTest {
         assertEquals(RuleId.of("LanguageTool", SPELLING), found.id());
         assertEquals("TYPOS", found.category());
         assertFalse(found.summary().isEmpty());
+    }
+
+    /*
+     * A rule the engine documents carries the page the engine points at, and a rule it documents
+     * nowhere carries nothing. The page itself is upstream wording that can be rewritten at any
+     * release, so what is held here is that the pointer is carried rather than what it says.
+     */
+    @Test
+    void carriesThePageLanguageToolPointsAtForARuleItDocuments() {
+        LanguageToolRule found = new LanguageToolCatalog(Language.ENGLISH).rule(DOCUMENTED).orElseThrow();
+        assertFalse(found.reference().orElseThrow().isBlank());
+    }
+
+    @Test
+    void carriesNoPageForARuleLanguageToolDocumentsNowhere() {
+        assertTrue(new LanguageToolCatalog(Language.ENGLISH).rule(SPELLING).orElseThrow().reference().isEmpty());
     }
 
     @Test

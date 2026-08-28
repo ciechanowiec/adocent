@@ -38,6 +38,16 @@ class DocumentParseTest {
     /* How many lines the fixture holds once its one readable include is expanded into it. */
     private static final int EXPANDED_LINES = 54;
 
+    /* A paragraph whose wording begins in one file and is finished by the file that file includes. */
+    private static final String STRADDLE = """
+        = Straddle
+
+        A paragraph begins in one file
+        include::tail.adoc[]
+        """;
+
+    private static final String STRADDLE_TAIL = "and ends in the file it includes.\n";
+
     @Test
     void readsEverySectionWithItsHeadingLevelAndAnchor(@TempDir Path workspace) {
         List<Section> sections = new Fixtures(workspace).book().body().sections();
@@ -232,6 +242,24 @@ class DocumentParseTest {
         assertEquals(Language.ENGLISH, document.language());
         assertEquals(Fixtures.span("book.adoc 1:1-53:13"), document.span());
         assertEquals(EXPANDED_LINES, document.source().count());
+    }
+
+    /*
+     * A span names one file, so the one the straddling paragraph is given ends where the file it began
+     * in ends rather than carrying the line number the included file finished it on. The wording is
+     * still read whole, because what the document says and where it was written are two questions.
+     */
+    @Test
+    void endsAParagraphSpanWhereTheFileItBeginsInEnds(@TempDir Path workspace) {
+        Fixtures fixtures = new Fixtures(workspace);
+        fixtures.written("tail.adoc", STRADDLE_TAIL);
+        Document document = fixtures.parsed("straddle.adoc", STRADDLE, Language.ENGLISH);
+        Paragraph paragraph = document.body().paragraphs().getFirst();
+        assertEquals(
+            "A paragraph begins in one file and ends in the file it includes.", paragraph.text()
+        );
+        assertEquals(Fixtures.span("straddle.adoc 3:1-3:30"), paragraph.span());
+        assertEquals(Fixtures.span("straddle.adoc 1:1-3:30"), document.span());
     }
 
     @Test

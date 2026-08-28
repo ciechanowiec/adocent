@@ -1,13 +1,12 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.host.ExternalCall;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * One call of Pandoc, which is what writes the DOCX a conversion produces.
@@ -43,6 +42,8 @@ record PandocRun(PandocCommand command, SourceDocument document) {
 
     private static final String OUTPUT = "--output";
 
+    private static final int SUCCESS = 0;
+
     /**
      * Writes one DOCX out of one DocBook document.
      *
@@ -69,9 +70,7 @@ record PandocRun(PandocCommand command, SourceDocument document) {
             .directory(this.document().directory())
             .redirectErrorStream(true);
         try {
-            Process started = builder.start();
-            String said = read(started);
-            this.ended(started.waitFor(), said);
+            this.answered(new ExternalCall(builder.start()));
         } catch (IOException exception) {
             throw new FailedRunException(this.uncallable(), exception);
         } catch (InterruptedException exception) {
@@ -80,8 +79,32 @@ record PandocRun(PandocCommand command, SourceDocument document) {
         }
     }
 
-    private void ended(int code, String said) {
-        if (code != 0) {
+    /*
+     * What the call wrote is drained before the wait, because a call whose output nobody reads can
+     * fill the pipe it writes to and never reach its own end. The call is ended however that turns
+     * out, so a conversion stopping here leaves nothing of itself still running.
+     */
+    private void answered(ExternalCall call) throws IOException, InterruptedException {
+        try {
+            String said = call.said();
+            this.ended(call.ended(), said);
+        } finally {
+            call.discarded();
+        }
+    }
+
+    /*
+     * A call that had to be ended is told apart from one that refused the document, because what it
+     * wrote before it was ended says nothing about why it never finished and would read as the reason
+     * if it were reported as one.
+     */
+    private void ended(Optional<Integer> code, String said) {
+        int returned = code.orElseThrow(
+            () -> new FailedRunException(
+                "The %s command did not finish and was ended".formatted(this.command().executable())
+            )
+        );
+        if (returned != SUCCESS) {
             throw new FailedRunException(
                 "The %s command refused the document, saying: %s"
                     .formatted(this.command().executable(), said.strip())
@@ -108,31 +131,28 @@ record PandocRun(PandocCommand command, SourceDocument document) {
         );
     }
 
-    /*
-     * What the call wrote is drained before the wait, because a call whose output nobody reads can
-     * fill the pipe it writes to and never reach its own end.
-     */
-    private static String read(Process started) throws IOException {
-        try (InputStream stream = started.getInputStream()) {
-            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-        }
-    }
-
     private static Path staged(String docbook) {
         try {
             Path written = Files.createTempFile(PREFIX, SUFFIX);
             Files.writeString(written, docbook);
             return written;
         } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
+            throw new FailedRunException(
+                "The DOCX conversion cannot write the document it hands to the converter", exception
+            );
         }
     }
 
+    /*
+     * Takes the intermediate away once the call has ended. What went wrong is what the run reports,
+     * so a cleanup that cannot finish leaves the intermediate where it lies rather than raising a
+     * second failure over the one already on its way out and saying nothing of it.
+     */
     private static void discarded(Path written) {
         try {
             Files.deleteIfExists(written);
-        } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
+        } catch (IOException _) {
+            // The intermediate is written outside the project of the author and is nothing they read.
         }
     }
 }

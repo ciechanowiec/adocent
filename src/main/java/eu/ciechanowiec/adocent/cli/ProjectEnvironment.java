@@ -69,16 +69,21 @@ public final class ProjectEnvironment {
     }
 
     /*
-     * A container is started only where both sides agree on it: the run carries a reference to an
-     * image to cross into, and the request states a command that belongs inside it. Every other
-     * reading of the pair performs the request where it already is.
+     * A container is started only where both sides agree on it: the request states a command that
+     * belongs inside the image, and the run carries a reference to an image to cross into. Every
+     * other reading of the pair performs the request where it already is.
+     *
+     * The request is asked first, and the reference only after. A copy of adocent built outside a
+     * release carries a reference that names nothing, and being asked for the image it names is a
+     * failure. A host command needs no image, so a run that never crosses never asks, and the copy
+     * such a build produces goes on reporting its version and initializing a repository.
      */
     private ExitCode performed(CommandRequest request) {
-        return this.boundary.crossing()
-            .map(invocation -> new ContainerCrossing(invocation, this.streams))
+        return request.containerCommand()
             .flatMap(
-                crossing -> request.containerCommand()
-                    .map(command -> crossing.handedOver(command, this.workingDirectory))
+                command -> this.boundary.crossing()
+                    .map(invocation -> new ContainerCrossing(invocation, this.streams))
+                    .map(crossing -> crossing.handedOver(command, this.workingDirectory))
             )
             .orElseGet(() -> request.performedIn(this));
     }

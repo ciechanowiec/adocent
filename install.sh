@@ -11,8 +11,10 @@
 #
 # The JAR and the launcher are put in place by rename inside the target directory, so no run ever
 # reads a half-written file, and any failure puts the prior JAR and launcher back exactly as they
-# were. The last step runs what was just installed, which is deliberately late enough that a launcher
-# that cannot run is a failure this script undoes rather than something the reader discovers later.
+# were. That holds for an interruption too, which is why the signals a reader sends end the run
+# through the same exit the undoing hangs on. The last step runs what was just installed, which is
+# deliberately late enough that a launcher that cannot run is a failure this script undoes rather
+# than something the reader discovers later.
 #
 # Nothing outside $HOME/.local/bin is written: no elevated permission is asked for and no shell
 # profile is edited, so a directory missing from PATH is reported for the reader to act on rather than
@@ -25,6 +27,7 @@ set -eu
 
 REQUIRED_JAVA='25'
 RELEASE_JAR_URL='https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar'
+RELEASE_DIGEST_URL='https://github.com/ciechanowiec/adocent/releases/latest/download/adocent.jar.sha256'
 
 report() {
     printf '%s\n' "$1"
@@ -73,10 +76,35 @@ jar_from_source_repository() {
     cp target/adocent.jar "$1"
 }
 
+# The digest of one file. Linux distributions carry the first of these two tools and macOS carries the
+# second, and the two write the same digest of the same bytes.
+file_digest() {
+    if command -v sha256sum >/dev/null 2>&1; then
+        sha256sum "$1" | cut -d ' ' -f 1
+    else
+        shasum -a 256 "$1" | cut -d ' ' -f 1
+    fi
+}
+
+# The release that built the JAR published the digest of it beside the JAR, and this reads the two
+# back together. What a download is held against is therefore what the release recorded of itself,
+# rather than the length of the transfer or the fact that a server answered, so a JAR that arrived
+# truncated or from somewhere else is refused here instead of being installed and run. A release
+# recording no digest is refused the same way, because a download nothing states the digest of is
+# a download nothing was checked about.
 jar_from_latest_release() {
     require_tool curl 'download the adocent JAR'
+    command -v sha256sum >/dev/null 2>&1 ||
+        require_tool shasum 'check the digest of the downloaded adocent JAR'
     report 'Downloading the adocent JAR of the latest GitHub Release'
     curl --proto '=https' --tlsv1.2 -fsSL --output "$1" "$RELEASE_JAR_URL"
+    recorded="$(curl --proto '=https' --tlsv1.2 -fsSL "$RELEASE_DIGEST_URL" |
+        sed -n 's/^\([0-9a-f]\{64\}\).*/\1/p')"
+    [ -n "$recorded" ] || fail 'The latest GitHub Release records no digest for the adocent JAR'
+    downloaded="$(file_digest "$1")"
+    [ "$downloaded" = "$recorded" ] ||
+        fail "The downloaded adocent JAR has digest $downloaded, and the release records $recorded"
+    report 'The downloaded JAR carries the digest the release records'
 }
 
 # The launcher forwards every argument and every stream to the JAR, and holds nothing else. It names
@@ -101,29 +129,48 @@ stage() {
     launcher_at "$STAGED_LAUNCHER"
 }
 
-# Moves the prior pair aside and the staged pair in. From the first line onward a failure has
-# something to undo, which is what REPLACED records.
+# Moves the prior pair aside and the staged pair in. Each of the four renames records that it
+# happened, and it records it only after it happened, because undoing is reading those four records
+# back. A record set before its rename would have a failed first rename claim a backup that does not
+# exist, and undoing that claim deletes the very files this script exists to keep.
 replace() {
-    REPLACED='yes'
-    [ ! -e "$JAR" ] || mv "$JAR" "$BACKUP_JAR"
-    [ ! -e "$LAUNCHER" ] || mv "$LAUNCHER" "$BACKUP_LAUNCHER"
+    if [ -e "$JAR" ]; then
+        mv "$JAR" "$BACKUP_JAR"
+        JAR_BACKED='yes'
+    fi
+    if [ -e "$LAUNCHER" ]; then
+        mv "$LAUNCHER" "$BACKUP_LAUNCHER"
+        LAUNCHER_BACKED='yes'
+    fi
     mv "$STAGED_JAR" "$JAR"
+    JAR_PLACED='yes'
     mv "$STAGED_LAUNCHER" "$LAUNCHER"
+    LAUNCHER_PLACED='yes'
 }
 
-# Puts the account back where it was. An account that had no adocent before is left with none, which
-# is that account's prior state just as much as a restored pair is another account's.
+# Whether any rename of the replacement happened, and so whether there is anything to undo.
+replaced() {
+    [ "$JAR_BACKED" = 'yes' ] || [ "$LAUNCHER_BACKED" = 'yes' ] ||
+        [ "$JAR_PLACED" = 'yes' ] || [ "$LAUNCHER_PLACED" = 'yes' ]
+}
+
+# Puts the account back where it was. Each half is undone from what was recorded of it: what this run
+# put in place is taken away, and what this run moved aside is moved back. A file neither placed nor
+# backed is a file this run never reached, and it is left exactly as it was found. An account that had
+# no adocent before is left with none, which is that account's prior state just as much as a restored
+# pair is another account's.
 restore() {
-    rm -f "$JAR" "$LAUNCHER"
-    [ ! -e "$BACKUP_JAR" ] || mv "$BACKUP_JAR" "$JAR"
-    [ ! -e "$BACKUP_LAUNCHER" ] || mv "$BACKUP_LAUNCHER" "$LAUNCHER"
+    [ "$JAR_PLACED" = 'no' ] || rm -f "$JAR"
+    [ "$JAR_BACKED" = 'no' ] || mv "$BACKUP_JAR" "$JAR"
+    [ "$LAUNCHER_PLACED" = 'no' ] || rm -f "$LAUNCHER"
+    [ "$LAUNCHER_BACKED" = 'no' ] || mv "$BACKUP_LAUNCHER" "$LAUNCHER"
 }
 
 # Runs on every exit, successful or not. Only a run that got as far as replacing anything has anything
 # to undo, so a Java-version, download, build, or staging failure leaves the prior pair untouched
 # rather than restored, and reaches the same end by not having started.
 cleanup() {
-    if [ "$REPLACED" = 'yes' ] && [ "$INSTALLED" = 'no' ]; then
+    if [ "$INSTALLED" = 'no' ] && replaced; then
         restore
         printf '%s\n' 'The prior adocent JAR and launcher were put back.' >&2
     fi
@@ -157,9 +204,15 @@ main() {
     STAGED_LAUNCHER="$BIN_DIR/.adocent.staged.$$"
     BACKUP_JAR="$BIN_DIR/.adocent.jar.prior.$$"
     BACKUP_LAUNCHER="$BIN_DIR/.adocent.prior.$$"
-    REPLACED='no'
+    JAR_BACKED='no'
+    LAUNCHER_BACKED='no'
+    JAR_PLACED='no'
+    LAUNCHER_PLACED='no'
     INSTALLED='no'
     trap cleanup EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
     require_java
     mkdir -p "$BIN_DIR"
     stage

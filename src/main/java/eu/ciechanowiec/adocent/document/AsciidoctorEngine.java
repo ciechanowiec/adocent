@@ -65,8 +65,10 @@ public record AsciidoctorEngine(Asciidoctor engine) {
     /**
      * Parses sources, collecting whatever the parse complains about along the way.
      *
-     * <p>The handler is registered for the length of the parse and taken off again after it, because
-     * the engine is shared and a complaint belongs to the parse that raised it.
+     * <p>The handler is registered for the length of the parse and taken off again after it, however
+     * the parse turns out, because the engine is shared and a complaint belongs to the parse that
+     * raised it. A handler left on by a parse that failed would go on collecting the complaints of
+     * every later parse into the collection of the one that ended.
      *
      * @param text    the sources to parse
      * @param options how to parse them
@@ -76,9 +78,11 @@ public record AsciidoctorEngine(Asciidoctor engine) {
     StructuralNode loaded(String text, Options options, Collection<LogRecord> raised) {
         LogHandler collector = raised::add;
         this.engine.registerLogHandler(collector);
-        StructuralNode root = this.engine.load(text, options);
-        this.engine.unregisterLogHandler(collector);
-        return root;
+        try {
+            return this.engine.load(text, options);
+        } finally {
+            this.engine.unregisterLogHandler(collector);
+        }
     }
 
     /**

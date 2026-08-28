@@ -1,8 +1,11 @@
 package eu.ciechanowiec.adocent.host;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.List;
 import lombok.SneakyThrows;
 
@@ -27,6 +30,10 @@ record RecordingProgram(Path executable, Path recording) {
 
     private static final String CONTENT = "CONTENT";
 
+    private static final String DIGEST = "DIGEST";
+
+    private static final String SHA_256 = "SHA-256";
+
     private static final String JAVA = """
         #!/bin/sh
         printf '%s\\n' "$@" >> RECORDING
@@ -42,10 +49,22 @@ record RecordingProgram(Path executable, Path recording) {
     private static final String CURL = """
         #!/bin/sh
         printf '%s\\n' "$@" >> RECORDING
+        for asked in "$@"; do
+          case "$asked" in
+            *.sha256) printf '%s  adocent.jar\\n' 'DIGEST'; exit 0 ;;
+          esac
+        done
         while [ "$#" -gt 1 ]; do
           if [ "$1" = '--output' ]; then printf '%s' 'CONTENT' > "$2"; fi
           shift
         done
+        """;
+
+    private static final String REFUSED_MOVE = """
+        #!/bin/sh
+        printf '%s\\n' "$@" >> RECORDING
+        printf '%s\\n' 'mv: the move was refused' >&2
+        exit 1
         """;
 
     private static final String MAVEN = """
@@ -78,12 +97,45 @@ record RecordingProgram(Path executable, Path recording) {
     /**
      * Writes a curl that answers a download by writing the given content where it was told to.
      *
+     * <p>A release publishes the digest of its JAR beside the JAR, so the program answers the digest
+     * question with the digest of the very bytes it hands over, which is what a release that built
+     * what it published records.
+     *
      * @param directory the directory to write the program into
      * @param content   what the program writes to the path the download names
      * @return the program, together with the file it writes its arguments to
      */
     static RecordingProgram curl(Path directory, String content) {
-        return written(directory, "curl", CURL.replace(CONTENT, content));
+        return curl(directory, content, digestOf(content));
+    }
+
+    /**
+     * Writes a curl that hands over the given content while recording the given digest of it.
+     *
+     * <p>Naming the two apart is how a release that records a digest of something else, or records
+     * none at all, is put in front of the installer: an empty digest stands for a release that
+     * published no digest file worth reading.
+     *
+     * @param directory the directory to write the program into
+     * @param content   what the program writes to the path the download names
+     * @param digest    what the program answers the digest question with
+     * @return the program, together with the file it writes its arguments to
+     */
+    static RecordingProgram curl(Path directory, String content, String digest) {
+        return written(directory, "curl", CURL.replace(DIGEST, digest).replace(CONTENT, content));
+    }
+
+    /**
+     * Gives the digest of the given content, the way the release workflow records it.
+     *
+     * @param content the bytes a download hands over
+     * @return the SHA-256 of those bytes, written in lowercase hexadecimal
+     */
+    @SneakyThrows
+    static String digestOf(String content) {
+        return HexFormat.of().formatHex(
+            MessageDigest.getInstance(SHA_256).digest(content.getBytes(StandardCharsets.UTF_8))
+        );
     }
 
     /**
@@ -95,6 +147,22 @@ record RecordingProgram(Path executable, Path recording) {
      */
     static RecordingProgram maven(Path directory, String content) {
         return written(directory, "mvn", MAVEN.replace(CONTENT, content));
+    }
+
+    /**
+     * Writes an mv that records the move it was asked for and refuses to make it.
+     *
+     * <p>The directory already holds a link to the mv of this machine, because the installer is given
+     * a real toolchain rather than a described one. The link is taken away first, so that what stands
+     * in for mv is written beside the other tools instead of through the link and over the mv this
+     * machine runs on.
+     *
+     * @param directory the directory to write the program into
+     */
+    @SneakyThrows
+    static void refusedMove(Path directory) {
+        Files.deleteIfExists(directory.resolve("mv"));
+        written(directory, "mv", REFUSED_MOVE);
     }
 
     @SneakyThrows

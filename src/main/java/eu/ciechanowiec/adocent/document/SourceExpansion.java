@@ -20,7 +20,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.IntStream;
 
 /**
  * The expansion of every include directive of one document into a single run of source lines.
@@ -30,10 +29,16 @@ import java.util.stream.IntStream;
  * check refuses is never opened, and the refusal is recorded where the directive was written instead.
  * Every line the expansion emits keeps naming the file and the line number it was written at, so
  * nothing about the sources is lost by flattening them.
+ *
+ * <p>What a directive asks for is read as well as where it points. A directive selecting part of a
+ * file contributes that part and no more, because the document is what the directives incorporate
+ * rather than every file they name, and a run checking the unselected remainder would raise findings
+ * against text no reader ever meets. A selector adocent cannot honour is refused where the directive
+ * was written rather than passed over.
  */
 final class SourceExpansion {
 
-    private static final Pattern DIRECTIVE = Pattern.compile("^include::([^\\[]+)\\[[^]]*]\\s*$");
+    private static final Pattern DIRECTIVE = Pattern.compile("^include::([^\\[]+)\\[([^]]*)]\\s*$");
 
     private static final int MAX_DEPTH = 64;
 
@@ -53,7 +58,7 @@ final class SourceExpansion {
         this.diagnostics = new ArrayList<>();
         this.included = new LinkedHashSet<>();
         this.open = new ArrayDeque<>();
-        this.expand(input.value(), 0);
+        this.expand(input.value(), 0, IncludeSelection.of(""));
     }
 
     DocumentSource source() {
@@ -68,52 +73,56 @@ final class SourceExpansion {
         return List.copyOf(this.included);
     }
 
-    private void expand(Path file, int depth) {
+    private void expand(Path file, int depth, IncludeSelection selection) {
         this.open.push(file);
         Path relative = this.repository.root().relativize(file);
         List<String> texts = read(file);
-        IntStream.range(0, texts.size())
-            .forEach(index -> this.absorbed(new SourceLine(relative, index + 1, texts.get(index)), depth));
+        selection.numbers(texts)
+            .forEach(number -> this.absorbed(new SourceLine(relative, number, texts.get(number - 1)), depth));
         this.open.pop();
     }
 
     private void absorbed(SourceLine line, int depth) {
         Matcher directive = DIRECTIVE.matcher(line.text());
         if (directive.matches()) {
-            this.pull(line, directive.group(1).trim(), depth);
+            this.pull(line, directive.group(1).trim(), IncludeSelection.of(directive.group(2)), depth);
         } else {
             this.lines.add(line);
         }
     }
 
-    private void pull(SourceLine line, String target, int depth) {
-        this.resolved(line, target, depth)
+    private void pull(SourceLine line, String target, IncludeSelection selection, int depth) {
+        this.resolved(line, target, selection, depth)
             .ifPresent(
                 file -> {
                     this.included.add(this.repository.root().relativize(file));
-                    this.expand(file, depth + 1);
+                    this.expand(file, depth + 1, selection);
                 }
             );
     }
 
-    private Optional<Path> resolved(SourceLine line, String target, int depth) {
+    private Optional<Path> resolved(SourceLine line, String target, IncludeSelection selection, int depth) {
         Optional<Path> candidate = this.candidate(line, target);
-        return this.refusal(candidate, depth)
+        return this.refusal(candidate, selection, depth)
             .map(reason -> this.refused(line, target, reason))
             .orElse(candidate);
     }
 
     /*
      * What forbids following a directive, and nothing when nothing does. A target the safety check
-     * refused is never opened, so it is refused before the file it names is looked at.
+     * refused is never opened, so it is refused before the file it names is looked at. A selector
+     * adocent cannot honour forbids the directive in the same way and for the same reason: what the
+     * expansion cannot reproduce exactly, it does not reproduce approximately.
      */
-    private Optional<String> refusal(Optional<Path> candidate, int depth) {
+    private Optional<String> refusal(Optional<Path> candidate, IncludeSelection selection, int depth) {
         if (candidate.filter(Files::isRegularFile).isEmpty()) {
             return Optional.of(candidate.isEmpty() ? "leaves the project repository" : "names no readable file");
         }
-        return candidate
-            .filter(file -> depth >= MAX_DEPTH || this.open.contains(file))
-            .map(_ -> "is included by the file it includes");
+        return selection.unsupported().or(
+            () -> candidate
+                .filter(file -> depth >= MAX_DEPTH || this.open.contains(file))
+                .map(_ -> "is included by the file it includes")
+        );
     }
 
     private Optional<Path> candidate(SourceLine line, String target) {

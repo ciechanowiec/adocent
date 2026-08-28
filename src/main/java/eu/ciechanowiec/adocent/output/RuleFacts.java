@@ -1,29 +1,15 @@
 package eu.ciechanowiec.adocent.output;
 
-import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.registry.RuleSetting;
 import java.util.Optional;
-import java.util.Set;
 
 /*
  * What a rule fixes about itself, whatever a project repository configures.
  *
- * A built-in rule states its applicability as one word and a custom rule states it as a set, so both
- * are read into the set here and the output states applicability one way for every origin.
+ * Which languages the rule declares is not here: that is part of the rule as the registry registers
+ * it, and reading it from one place is what keeps the output and the configuration check answering
+ * the same question about the same rule.
  */
-record RuleFacts(Set<Language> languages, Severity severity, Optional<RuleSetting> setting) {
-
-    RuleFacts {
-        languages = Set.copyOf(languages);
-    }
-
-    @Override
-    public Set<Language> languages() {
-        return Set.copyOf(this.languages);
-    }
-
-    boolean appliesTo(Language language) {
-        return this.languages().contains(language);
-    }
+record RuleFacts(Severity severity, Optional<RuleSetting> setting) {
 }

@@ -30,7 +30,9 @@ class ContainerLauncherTest {
 
     private static final HostSystem MAC_OS = new HostSystem("Mac OS X");
 
-    private static final int CONTAINER_CODE = 7;
+    private static final int CONTAINER_CODE = 1;
+
+    private static final int KILLED = 137;
 
     private static final String ABSENT = "/nonexistent/docker-that-is-not-installed";
 
@@ -129,6 +131,22 @@ class ContainerLauncherTest {
         RecordingDocker docker = RecordingDocker.refusing(directory, STOPPED_DAEMON);
         this.launcher(docker.command()).started(run(root));
         assertEquals(List.of("version", "--format", "{{.Server.Version}}"), docker.recorded());
+    }
+
+    /*
+     * A container the runtime kills never reaches the copy of adocent it carries, so nothing inside
+     * writes a diagnostic and the code is the whole of what comes back. 137 is what an out-of-memory
+     * kill returns, and the launcher is the last place that can still say what was read.
+     */
+    @Test
+    void reportsAnExitCodeTheSchemeDoesNotCarry(@TempDir Path root, @TempDir Path directory) {
+        RecordingDocker docker = RecordingDocker.serving(directory, KILLED);
+        assertEquals(ExitCode.FAILED, ExitCode.of(this.launcher(docker.command()).started(run(root))));
+        assertEquals(
+            "The container ended with the code 137, which adocent never returns, so the run did not "
+                + "finish inside the runtime image",
+            this.reported.toString(StandardCharsets.UTF_8).strip()
+        );
     }
 
     private ContainerLauncher launcher(DockerCommand docker) {

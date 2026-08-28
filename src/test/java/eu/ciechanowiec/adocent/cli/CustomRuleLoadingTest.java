@@ -17,6 +17,19 @@ class CustomRuleLoadingTest {
 
     private static final String RULE = "Shaped";
 
+    private static final String NO_FINDING = "        return List.of();";
+
+    private static final String CHECKED = "    public List<Finding> check(Document document) {";
+
+    /*
+     * The body of a check that answers with nothing at all. The answer travels through a local because
+     * this project forbids a return statement from carrying nothing, and what a fixture holds is the
+     * source of a rule the run compiles rather than a statement of this file.
+     */
+    private static final String ANSWERS_NOTHING = "        List<Finding> nothing = null;\n        return nothing;";
+
+    private static final String UNCHECKED = "    @SuppressWarnings(\"unchecked\")%n%s".formatted(CHECKED);
+
     private static final String IMPORTS = """
         import eu.ciechanowiec.adocent.api.Document;
         import eu.ciechanowiec.adocent.api.Finding;
@@ -105,6 +118,33 @@ class CustomRuleLoadingTest {
             declaring("public final class Shaped", RULE)
                 .replace("RuleId.of(\"Project\", \"Shaped\")", "new RuleId(\"Project\", \"shaped rule\")"),
             "Project.<PascalCaseName>"
+        );
+    }
+
+    @Test
+    void endsWithoutFinishingWhenTheCheckAnswersWithNothing(@TempDir Path workspace) {
+        assertRefused(
+            workspace,
+            declaring("public final class Shaped", RULE)
+                .replace(NO_FINDING, ANSWERS_NOTHING),
+            "answered check with nothing, and a Collection was owed"
+        );
+    }
+
+    /*
+     * The rule is compiled against the published API, so only a cast the rule itself writes can put
+     * something other than a finding into what check answers with. That the cast compiles is the
+     * point: the declared type is the whole of what the compiler can settle, and everything past it
+     * is what the run has to read for itself.
+     */
+    @Test
+    void endsWithoutFinishingWhenTheCheckAnswersWithSomethingOtherThanFindings(@TempDir Path workspace) {
+        assertRefused(
+            workspace,
+            declaring("public final class Shaped", RULE)
+                .replace(CHECKED, UNCHECKED)
+                .replace(NO_FINDING, "        return (List<Finding>) (List<?>) List.of(\"not a finding\");"),
+            "answered check with java.lang.String, and a Finding was owed"
         );
     }
 

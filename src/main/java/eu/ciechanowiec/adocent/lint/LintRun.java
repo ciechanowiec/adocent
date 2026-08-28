@@ -28,6 +28,11 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
     /**
      * Checks the document.
      *
+     * <p>A file included from two places is expanded at both of them, because that is what the
+     * document holds, and a rule reading it twice raises the same complaint about the same line
+     * twice. The two are one finding, so the identical ones are folded together before the list is
+     * ordered rather than being reported as though the author had written the fault twice.
+     *
      * @return the findings that survive suppression, in the order the output states them
      * @throws FailedRunException when a rule or a suppression directive stops the run
      */
@@ -42,6 +47,7 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
         return new Suppressions(document.source(), new RuleNames(this.rules().registry()))
             .surviving(raised)
             .stream()
+            .distinct()
             .sorted()
             .toList();
     }

@@ -12,7 +12,9 @@ import java.util.List;
  * <p>The file is initialized empty and is the author's from then on, so a repository that no longer
  * has one is a repository that adds no terms of its own rather than a broken one. A file that is
  * there and cannot be read is the opposite: it was meant to say something, and a run that carried
- * on would check the document against a vocabulary its author did not write.
+ * on would check the document against a vocabulary its author did not write. The two are told apart
+ * by whether the file is there, because a guard asking whether it can be read answers no to both and
+ * would make the second one silent.
  *
  * @param path the path of the project vocabulary file
  */
@@ -26,7 +28,7 @@ public record VocabularyFile(Path path) {
      *                            is not a term
      */
     public List<VocabularyTerm> terms() {
-        return Files.isReadable(this.path()) ? this.read() : List.of();
+        return Files.exists(this.path()) ? this.read() : List.of();
     }
 
     private List<VocabularyTerm> read() {

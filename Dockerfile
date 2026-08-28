@@ -29,7 +29,14 @@
 # The Maven build never builds this image. Nothing adocent contributes to its own verification may
 # require a running Docker daemon.
 
-ARG JAVA_IMAGE=eclipse-temurin:25-jdk
+# The base image is pinned by the digest of the index the eclipse-temurin:25-jdk tag named when this
+# line was last written. A tag moves, and a rebuild under a moved tag puts a different Java, Pandoc
+# and Tesseract under a JAR that was verified against the ones this digest names. The tag is kept
+# beside the digest as the record of where the digest came from rather than as what is resolved, and
+# the two are refreshed together:
+#
+#   docker buildx imagetools inspect eclipse-temurin:25-jdk --format '{{.Manifest.Digest}}'
+ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68eef3ac6cc76866897d4d02d5a2262
 
 # A Java 25 runtime and Java 25 JDK for custom rule compilation, Pandoc for DOCX conversion,
 # Tesseract with English and Polish data for optical character recognition, pdftotext for PDF text
@@ -51,6 +58,15 @@ RUN set -eux; \
         zip; \
     rm -rf /var/lib/apt/lists/*
 
+# Version control is asked about the mounted repository, and it refuses to answer about a working
+# tree owned by an identity other than the one asking. The container runs under an identity the image
+# knows nothing about, over a mount presenting whatever ownership the host translates it to, so the
+# two agree on no host in particular. An unanswered question is read as a project under no version
+# control at all, which would quietly change what the rules about pinning report, so every working
+# tree this image is handed is declared one it may answer about. A container reaches no network and
+# sees nothing but the one repository it was started for.
+RUN git config --system --add safe.directory '*'
+
 # AsciidoctorJ with the PDF backend, and the LanguageTool engine with the English and Polish models,
 # as the host resolved them.
 COPY target/image-lib /opt/adocent/lib
@@ -66,13 +82,20 @@ RUN set -eux; \
     grep -qx 'eu/ciechanowiec/adocent/cli/Adocent.class' /tmp/entries.txt; \
     rm /tmp/entries.txt
 
-# The container runs under the numeric identity owning the project repository root, which names no
-# account inside the image and so has no home directory of its own. This points the home directory at
-# a path every identity may write.
+# The container runs under the numeric identity owning the project repository root on a host system
+# that shares its kernel with it, and under the identity below on every other one. Neither names an
+# account inside the image, so neither has a home directory of its own. This points the home
+# directory at a path every identity may write.
 ENV HOME=/tmp
 
 # The project repository is mounted here, and this is where a container command starts.
 WORKDIR /workspace
+
+# Nothing a container command does asks for the privileges of the root account: it reads a project,
+# runs the tools the image carries over it, and writes what it produced beside the document. A host
+# that maps repository ownership passes an identity of its own and overrides this one, so this is
+# what a run is left with wherever nothing else settles the question.
+USER 65534:65534
 
 # The temporary and home directories are set here rather than through JAVA_TOOL_OPTIONS, because that
 # variable makes every JVM start announce itself on standard error and a run reports only its own

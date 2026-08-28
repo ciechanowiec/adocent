@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
-import org.asciidoctor.Attributes;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 
@@ -40,7 +39,6 @@ record DocbookText(SourceDocument document, String prepared) {
             .standalone(true)
             .baseDir(this.document().directory())
             .toFile(false)
-            .attributes(Attributes.builder().allowUriRead(true).build())
             .build();
     }
 }

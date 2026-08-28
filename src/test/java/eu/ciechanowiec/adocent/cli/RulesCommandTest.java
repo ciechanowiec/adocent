@@ -36,6 +36,14 @@ class RulesCommandTest {
 
     private static final int POLISH_MAX = 65;
 
+    private static final String SCHEMA = ".adocent/adocent.schema.json";
+
+    /*
+     * A LanguageTool rule the engine documents, so that the reference the registry writes for it is
+     * one the engine really names rather than one adocent made up.
+     */
+    private static final String DOCUMENTED = "LanguageTool.UPPERCASE_SENTENCE_START";
+
     @Test
     void writesEveryFieldOfACustomRule(@TempDir Path workspace) {
         JsonNode rule = written(workspace);
@@ -109,6 +117,13 @@ class RulesCommandTest {
     }
 
     @Test
+    void writesTheUpstreamReferenceOfALanguageToolRule(@TempDir Path workspace) {
+        JsonNode rule = named(prepared(workspace), DOCUMENTED);
+        assertEquals("languageTool", rule.get("origin").asString());
+        assertFalse(rule.get("reference").asString().isBlank());
+    }
+
+    @Test
     void writesTheRulesOrderedByRuleId(@TempDir Path workspace) {
         JsonNode rules = LintCommandTest.parsed(prepared(workspace).perform("rules"));
         List<String> identifiers = StreamSupport.stream(rules.spliterator(), false)
@@ -122,6 +137,19 @@ class RulesCommandTest {
         CommandRun run = LintCommandTest.prepared(workspace);
         run.rule(RULE, RuleSource.englishOnly(RULE, "client").text());
         assertEquals(List.of(ENGLISH), languages(run));
+    }
+
+    /*
+     * The comparison of the controlled files guards the reading of a document against a guideline or a
+     * schema adocent did not write, and this command reads no document. The schema the configuration is
+     * held to is the one the JAR carries, so a drifted copy on disk cannot reach the registry, and a
+     * command the specification defines no failure for goes on answering.
+     */
+    @Test
+    void writesTheRegistryOverADriftedControlledFile(@TempDir Path workspace) {
+        CommandRun run = prepared(workspace);
+        run.file(SCHEMA);
+        assertEquals(IDENTIFIER, named(run, IDENTIFIER).get("id").asString());
     }
 
     private static List<String> languages(CommandRun run) {

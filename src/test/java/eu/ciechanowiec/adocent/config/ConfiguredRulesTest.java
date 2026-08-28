@@ -3,9 +3,17 @@ package eu.ciechanowiec.adocent.config;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
+import eu.ciechanowiec.adocent.registry.RegisteredRule;
+import eu.ciechanowiec.adocent.registry.RuleCatalog;
+import eu.ciechanowiec.adocent.registry.RuleOrigin;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -71,6 +79,61 @@ class ConfiguredRulesTest {
         );
         assertThrows(
             FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+    }
+
+    /*
+     * The identifier is one the pinned version declares, so the entry passes every check that asks the
+     * release rather than the language. What refuses it is the Polish engine declaring no rule under
+     * that name, which is the only thing that decides whether the entry could ever affect a document.
+     */
+    @Test
+    @SneakyThrows
+    void refusesAnEnglishLanguageToolRuleUnderThePolishEntry(@TempDir Path workspace) {
+        configured(
+            workspace, "languages:\n  pl:\n    rules:\n      LanguageTool.EN_A_VS_AN: off\n"
+        );
+        assertThrows(
+            FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
+        );
+    }
+
+    /*
+     * A custom rule is checked against the languages it declares, exactly as a built-in one is. The
+     * registry is handed in the way a lint run hands it in, because a custom rule is known only once
+     * the run has compiled it.
+     */
+    @Test
+    @SneakyThrows
+    void refusesACustomRuleUnderALanguageItDoesNotDeclare(@TempDir Path workspace) {
+        configured(
+            workspace, "languages:\n  pl:\n    rules:\n      Project.NoShouting: off\n"
+        );
+        assertThrows(
+            FailedRunException.class,
+            () -> new ProjectConfiguration(workspace).validatedAgainst(englishOnly())
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void acceptsACustomRuleUnderALanguageItDeclares(@TempDir Path workspace) {
+        configured(
+            workspace, "languages:\n  en:\n    rules:\n      Project.NoShouting: off\n"
+        );
+        assertDoesNotThrow(
+            () -> new ProjectConfiguration(workspace).validatedAgainst(englishOnly())
+        );
+    }
+
+    private static EffectiveRegistry englishOnly() {
+        return new EffectiveRegistry(
+            new RuleCatalog(),
+            List.of(
+                new RegisteredRule(
+                    new RuleId("Project", "NoShouting"), RuleOrigin.PROJECT, Set.of(Language.ENGLISH)
+                )
+            )
         );
     }
 

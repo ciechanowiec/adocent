@@ -44,7 +44,7 @@ record RuleJson(RuleShape shape, EffectiveConfiguration english, EffectiveConfig
         generator.writeStringProperty("name", identifier.name());
         generator.writeStringProperty("origin", this.shape().registered().origin().label());
         generator.writeArrayPropertyStart("languages");
-        this.shape().facts().languages().stream()
+        this.shape().registered().languages().stream()
             .map(Language::label)
             .sorted(Comparator.naturalOrder())
             .forEach(generator::writeString);
@@ -60,7 +60,7 @@ record RuleJson(RuleShape shape, EffectiveConfiguration english, EffectiveConfig
         generator.writeObjectPropertyStart(APPLICABLE);
         Arrays.stream(Language.values()).forEach(
             language -> generator.writeBooleanProperty(
-                language.label(), this.shape().facts().appliesTo(language)
+                language.label(), this.shape().registered().appliesTo(language)
             )
         );
         generator.writeEndObject();

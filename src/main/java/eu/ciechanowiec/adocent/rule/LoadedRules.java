@@ -39,7 +39,11 @@ public record LoadedRules(List<CustomRule> rules) {
         return new EffectiveRegistry(
             catalog,
             this.rules().stream()
-                .map(rule -> new RegisteredRule(rule.descriptor().id(), RuleOrigin.PROJECT))
+                .map(
+                    rule -> new RegisteredRule(
+                        rule.descriptor().id(), RuleOrigin.PROJECT, rule.descriptor().languages()
+                    )
+                )
                 .toList()
         );
     }
