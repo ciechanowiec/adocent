@@ -21,9 +21,12 @@ document:
     :!figure-caption:
     :!example-caption:
   htmlPreamble: |-
-    ifdef::backend-html5[]
+    ifdef::backend-html5+not-env-github[]
     ++++
     <link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
+    <!-- Inlined so the IntelliJ AsciiDoc preview honors the table-layout rules: the preview webview blocks external CSS even in
+         UNSAFE mode, so the remote stylesheet above is dropped in the IDE preview. Mirrors rules already in
+         adoc-css-style.css for the published HTML - enforces [cols="..."] column widths and wraps long content. -->
     <style>
         table.tableblock {
             table-layout: fixed;
@@ -48,7 +51,7 @@ document:
     adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
     ----
   htmlFooter: |-
-    ifdef::backend-html5[]
+    ifdef::backend-html5+not-env-github[]
     ++++
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
     <script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>

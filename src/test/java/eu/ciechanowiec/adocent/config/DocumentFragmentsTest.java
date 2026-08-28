@@ -42,9 +42,48 @@ class DocumentFragmentsTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"backend-html5+not-env-github", "not-env-github+backend-html5"})
+    @SneakyThrows
+    void acceptsAConditionalNamingTheBackendBesideAnotherAttribute(
+        String written, @TempDir Path workspace
+    ) {
+        configured(
+            workspace,
+            """
+                document:
+                  htmlPreamble: |-
+                    ifdef::%s[]
+                    ++++
+                    <meta name="kind" content="runbook">
+                    ++++
+                    endif::[]
+                """.formatted(written)
+        );
+        assertDoesNotThrow(() -> new ProjectConfiguration(workspace).validated());
+    }
+
+    @ParameterizedTest
     @ValueSource(
         strings = {
             "document:\n  htmlPreamble: |-\n    ++++\n    <meta>\n    ++++\n",
+            """
+                document:
+                  htmlPreamble: |-
+                    ifdef::backend-html5-suffix[]
+                    ++++
+                    <meta>
+                    ++++
+                    endif::[]
+                """,
+            """
+                document:
+                  htmlPreamble: |-
+                    ifdef::env-github[]
+                    ++++
+                    <meta>
+                    ++++
+                    endif::[]
+                """,
             "document:\n  htmlPreamble: |-\n    ifdef::backend-html5[]\n    ++++\n    <meta>\n    ++++\n",
             "document:\n  htmlPreamble: |-\n    ifdef::backend-html5[]\n    <meta>\n    endif::[]\n"
         }

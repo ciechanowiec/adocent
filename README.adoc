@@ -630,7 +630,7 @@ Each configuration key places its xref:#required-document-fragment[required docu
 |`document.htmlFooter` |Last block in the file
 |===
 +
-The lines of the `document.header` xref:#required-document-fragment[required document fragment] stay together, but a xref:#document[document] may declare more attributes after the required lines. Blank lines and ordinary comments don't interrupt the required document fragment. The `document.about` required document fragment begins with one level-one heading and contains no other heading at that level. The bibliography of xref:README-guideline-writing.adoc#bibliography-markup[] stands between the `document.about` and the `document.htmlFooter` required document fragments, so a xref:#document[document] that writes one closes with its sources and then with its HTML footer.
+The lines of the `document.header` xref:#required-document-fragment[required document fragment] stay together, but a xref:#document[document] may declare more attributes after the required lines. Blank lines and ordinary comments don't interrupt the required document fragment. A conditional whose brackets hold an attribute entry, such as `pass:[ifndef::env-github[:not-env-github:]]`, declares an attribute rather than opening the body. An attribute list written above the xref:#document[document] title belongs to the title rather than to the body. The `document.about` required document fragment begins with one level-one heading and contains no other heading at that level. The bibliography of xref:README-guideline-writing.adoc#bibliography-markup[] stands between the `document.about` and the `document.htmlFooter` required document fragments, so a xref:#document[document] that writes one closes with its sources and then with its HTML footer.
 . *Worked example*
 +
 The following illustrative configuration uses short xref:#required-document-fragment[required document fragments] to show the placement of the fragments in the xref:#document[document]:
@@ -690,7 +690,7 @@ endif::[]
 ----
 . *Exact matching*
 +
-Each `document` value is a nonempty YAML literal block scalar written with `|-`. xref:#adocent[_adocent_] normalizes the value's line endings to line feeds and ignores one line feed at the end. Every other character remains significant, and _adocent_ performs no attribute substitution. Each `document.htmlPreamble` or `document.htmlFooter` xref:#required-document-fragment[required document fragment] contains one `ifdef::backend-html5[]` conditional around one block delimited by `pass:[++++]`. Before comparing the `document.about` required document fragment, _adocent_ removes any valid xref:#suppression-directive[suppression directive] from the xref:#document[document source].
+Each `document` value is a nonempty YAML literal block scalar written with `|-`. xref:#adocent[_adocent_] normalizes the value's line endings to line feeds and ignores one line feed at the end. Every other character remains significant, and _adocent_ performs no attribute substitution. Each `document.htmlPreamble` or `document.htmlFooter` xref:#required-document-fragment[required document fragment] contains one conditional on the `backend-html5` attribute around one block delimited by `pass:[++++]`. Before comparing the `document.about` required document fragment, _adocent_ removes any valid xref:#suppression-directive[suppression directive] from the xref:#document[document source].
 
 [[language-overrides]]
 ==== Language-Specific Configuration

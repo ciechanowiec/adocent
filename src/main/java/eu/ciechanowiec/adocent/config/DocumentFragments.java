@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.config;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -19,7 +20,13 @@ import tools.jackson.databind.JsonNode;
  */
 record DocumentFragments(JsonNode document) {
 
-    private static final String CONDITIONAL = "ifdef::backend-html5[]";
+    private static final String CONDITIONAL_OPEN = "ifdef::";
+
+    private static final String CONDITIONAL_CLOSE = "[]";
+
+    private static final String BACKEND = "backend-html5";
+
+    private static final Pattern TERMS = Pattern.compile("[+,]");
 
     private static final String CONDITIONAL_END = "endif::[]";
 
@@ -41,15 +48,30 @@ record DocumentFragments(JsonNode document) {
     private static void wrapped(String key, String text) {
         nonEmpty(key, text);
         List<String> lines = text.lines().toList();
-        boolean shaped = CONDITIONAL.equals(lines.getFirst())
+        boolean shaped = conditionalOn(lines.getFirst())
             && CONDITIONAL_END.equals(lines.getLast())
             && lines.stream().filter(PASSTHROUGH::equals).count() == 2;
         if (!shaped) {
             throw new FailedRunException(
-                ("The document.%s required document fragment has to hold one %s conditional "
-                    + "around one %s block").formatted(key, CONDITIONAL, PASSTHROUGH)
+                ("The document.%s required document fragment has to hold one conditional on the "
+                    + "%s attribute around one %s block").formatted(key, BACKEND, PASSTHROUGH)
             );
         }
+    }
+
+    /*
+     * A document may render its HTML block under narrower conditions than the backend alone, as one
+     * published as a site and read as a repository page does when it hides raw HTML from the
+     * repository renderer. What the fragment is asked for is that the block stands under the HTML
+     * backend, so the conditional is read for the attributes it names rather than compared against
+     * a single spelling of it.
+     */
+    private static boolean conditionalOn(String line) {
+        return line.startsWith(CONDITIONAL_OPEN)
+            && line.endsWith(CONDITIONAL_CLOSE)
+            && TERMS.splitAsStream(
+                line.substring(CONDITIONAL_OPEN.length(), line.length() - CONDITIONAL_CLOSE.length())
+            ).anyMatch(BACKEND::equals);
     }
 
     private static void about(String text) {

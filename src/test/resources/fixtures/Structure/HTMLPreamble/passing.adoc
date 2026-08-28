@@ -1,3 +1,4 @@
+[.text-justify]
 = Title
 :reproducible:
 :doctype: article
@@ -17,6 +18,7 @@
 :!table-caption:
 :!figure-caption:
 :!example-caption:
+ifndef::env-github[:not-env-github:]
 
 ifdef::backend-html5[]
 ++++
