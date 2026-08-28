@@ -166,10 +166,9 @@ record RecordingProgram(Path executable, Path recording) {
      * like to an account that has the command.
      *
      * @param directory the directory to write the program into
-     * @return the program, together with the file it writes its arguments to
      */
-    static RecordingProgram unreachableDaemon(Path directory) {
-        return written(directory, "docker", UNREACHABLE_DAEMON);
+    static void unreachableDaemon(Path directory) {
+        written(directory, "docker", UNREACHABLE_DAEMON);
     }
 
     /**
