@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.ListItem;
 import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.TableCell;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -12,6 +13,26 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class BodyProseTest {
+
+    @Test
+    void placesACellCarryingACrossReferenceAtTheColumnsItWasWrittenAt(@TempDir Path workspace) {
+        List<TableCell> cells = new Fixtures(workspace).parsed(
+            "book.adoc",
+            """
+                = Title
+
+                [[intro]]
+                == Introduction
+
+                |===
+                |<<intro>> |Plain
+                |===
+                """,
+            Language.ENGLISH
+        ).body().cells();
+        assertEquals(Fixtures.span("book.adoc 7:2-7:10"), cells.getFirst().span());
+        assertEquals(Fixtures.span("book.adoc 7:13-7:17"), cells.getLast().span());
+    }
 
     @Test
     void readsTheTitleOfABlockAsProseOfItsOwn(@TempDir Path workspace) {

@@ -56,14 +56,28 @@ record TableCells(ProseContext context) {
         Collection<Paragraph> found = new ArrayList<>();
         int column = 1;
         for (Cell cell : row.getCells()) {
-            String written = String.valueOf(cell.getText());
+            List<String> written = written(cell);
             SourceFragment fragment = this.context().spans().fragment(
-                NodeSpan.reportedLine(cell), List.of(written), column
+                NodeSpan.reportedLine(cell), written, column
             );
             found.add(this.paragraph(cell, fragment, number, header));
-            column = fragment.firstColumn() + written.length();
+            column = fragment.firstColumn() + written.getFirst().strip().length();
         }
         return List.copyOf(found);
+    }
+
+    /*
+     * A cell is placed by looking for it in the sources, so what is looked for is the cell as the
+     * author wrote it rather than the text the cell carries. The text has been converted, and a
+     * converted cross reference is a whole HTML anchor where the author wrote a macro. Looking for
+     * the converted text finds nothing, so the cell falls back to the column the search began at,
+     * and taking the length of the converted text for the length of the source then closes the cell
+     * at a column the author never wrote at. Every later cell of the row is looked for after that
+     * column, so one converted cell moves all the cells behind it.
+     */
+    private static List<String> written(Cell cell) {
+        List<String> lines = String.valueOf(cell.getSource()).lines().toList();
+        return lines.isEmpty() ? List.of("") : lines;
     }
 
     private Paragraph paragraph(Cell cell, SourceFragment fragment, int number, boolean header) {
