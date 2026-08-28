@@ -1483,13 +1483,13 @@ pgvector
 
 == About the Document
 
-The source text of this specification is written in the https://asciidoc.org[AsciiDoc^] markup language. An exported copy contains none of the supporting project files.
+The source text of this document is written in the https://asciidoc.org[AsciiDoc^] markup language. The guideline, export, and linting setup described below live in the repository that holds the source text, and an exported copy of the document carries none of them.
 
 === Guideline
 
-The source text should follow the link:README-guideline-writing.adoc[Writing Guideline], stored beside `README.adoc` in the xref:#project-repository[project repository].
+The source text should follow the link:README-guideline-writing.adoc[Writing Guideline], stored beside it in the repository.
 
-[[document-export-prerequisites]]
+[#export]
 === Prerequisites
 
 To export and lint the source text, install the following tools:
@@ -1502,7 +1502,6 @@ To export and lint the source text, install the following tools:
 . https://poppler.freedesktop.org[`pdftotext`^],
 . https://github.com/tesseract-ocr/tesseract[`tesseract`^].
 
-[[document-export-commands]]
 === Export
 
 . To export the source text to HTML:
@@ -1512,14 +1511,14 @@ To export and lint the source text, install the following tools:
 asciidoctor --attribute allow-uri-read {docname}{docfilesuffix}
 ----
 
-. Export the source text to PDF with the following command:
+. Export the source text to PDF with this command:
 +
 [source,bash,subs="attributes+"]
 ----
 asciidoctor-pdf --attribute allow-uri-read --require ./.docs/lib/common-style.rb {docname}{docfilesuffix}
 ----
 
-. Export the source text to DOCX with the following command:
+. Export the source text to DOCX with this command:
 +
 [source,bash,subs="attributes+"]
 ----

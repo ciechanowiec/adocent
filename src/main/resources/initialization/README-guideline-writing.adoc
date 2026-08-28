@@ -2670,7 +2670,7 @@ asciidoctor-pdf --attribute allow-uri-read --require ./.docs/lib/common-style.rb
 prepared="$(python3 {sourcedir}/.docs/lib/export_prepare.py --docx-compat {docname}{docfilesuffix})" && asciidoctor --backend docbook --attribute allow-uri-read --out-file - "$prepared" | pandoc --from docbook --to docx --reference-doc={sourcedir}/.docs/themes/reference.docx --output {docname}.docx && python3 {sourcedir}/.docs/lib/apply_docx_formatting.py {docname}.docx && rm "$prepared"
 ----
 
-=== Linting
+=== Lint
 
 Lint the source text:
 
