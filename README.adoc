@@ -183,18 +183,18 @@ adocent init
 <4> xref:#controlled-file[controlled] xref:#configuration-schema[configuration schema]
 <5> initialized xref:#configuration-file[configuration file]
 <6> directory containing xref:#custom-rule[custom rules]
-<7> xref:#controlled-file[controlled file] retaining the rules directory in Git
+<7> xref:#controlled-file[controlled file] retaining the `rules` directory in Git
 <8> xref:#foreign-file[foreign] xref:#custom-rule[custom rules]
 <9> initialized project xref:#vocabulary[vocabulary] file
 <10> directory containing resources used by xref:#document[documents]
 <11> directory containing visuals used by xref:#document[documents]
-<12> xref:#controlled-file[controlled file] retaining the visuals directory in Git
+<12> xref:#controlled-file[controlled file] retaining the `visuals` directory in Git
 <13> xref:#foreign-file[foreign] visuals
 <14> directory containing archived sources
-<15> xref:#controlled-file[controlled file] retaining the sources directory in Git
+<15> xref:#controlled-file[controlled file] retaining the `sources` directory in Git
 <16> xref:#foreign-file[foreign] archived sources
 <17> directory containing xref:#converting[conversion] resources
-<18> xref:#controlled-file[controlled file] retaining the conversion directory in Git
+<18> xref:#controlled-file[controlled file] retaining the `conversion` directory in Git
 <19> xref:#foreign-file[foreign] PDF theme, fonts, and DOCX reference document named by xref:#converting[`convert`]
 
 . A file's path relative to the xref:#project-repository-root[project repository root] determines whether the file is xref:#controlled-file[controlled], xref:#initialized-file[initialized], or xref:#foreign-file[foreign]. Every controlled `.gitkeep` is empty.
