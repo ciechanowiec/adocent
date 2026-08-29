@@ -88,7 +88,7 @@ class RuleCatalogTest {
             "Structure.SectionNesting, max, 5",
             "Structure.SectionBodyLength, maxWords, 600",
             "Structure.HeadingLength, maxWords, 8",
-            "Readability.SentenceLength, maxWords, 45",
+            "Readability.SentenceLength, maxWords, 40",
             "Readability.ParagraphSentences, max, 8",
             "Readability.ParagraphLength, maxMeanWords, 40",
             "Readability.OpenerRuns, max, 4",
