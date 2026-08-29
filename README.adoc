@@ -1366,17 +1366,26 @@ public final class PartyNaming implements Rule {
 [cols="<1,<3",options="header"]
 |===
 |Type |Exposed data
-|`Document` |Language, input path, document attributes, xref:#included-file[included files], and every collection below
+|`Document` |Language, input path, and the reading, body, markup, and source below, plus every section and sentence flattened out of the body
+|`DocumentReading` |Document attributes, xref:#included-file[included files], and render diagnostics
+|`RenderDiagnostic` |Severity, message, and place of one Asciidoctor warning or error
+|`DocumentBody` |Sections, paragraphs, list items, blocks, table cells, and the literal blocks alone as diagrams
 |`Section` |Heading text, level, anchor, subsections, and body
 |`Paragraph` |Text, sentences, containing list item, table-cell context, and continuations
 |`Sentence` |Text, words, and source span
 |`ListItem` |Marker, depth, paragraph header, siblings, and continuations
 |`Block` |Kind, language tag, and lines, for listing and literal blocks
+|`BlockKind` |Listing or literal
 |`TableCell` |Text, row, column, and whether the row is a header
+|`MarkupIndex` |Anchors, references, footnotes, and bibliography entries, read from the xref:#document[document] source
 |`Anchor` |Anchor ID, reference text, and source span
 |`Reference` |Target anchor ID, link text, and whether the target resolves
 |`Footnote` |Footnote ID, body, reuse status, and cited bibliography entries
 |`BibliographyEntry` |Anchor, label, fields, source class, source type, and status
+|`SourceClass` |Archived file, web source, request, source that can't be archived, or unclassified
+|`DocumentSource` |Expanded source lines, their count, the text they form, and the span of a stretch of one line
+|`SourceLine` |Path, one-based line number, and text of one expanded line
+|`DocumentElement` |The source span of anything a xref:#finding[finding] can be raised against
 |`SourceSpan` |Path relative to the xref:#project-repository-root[project repository root] and one-based start and end line and column
 |===
 . Every element of the xref:#document[document] carries a `SourceSpan`, so a xref:#rule[rule] can always identify the location of the resulting xref:#finding[finding]. `Finding.at` takes an element of the document, a message that isn't blank, and an optional replacement text. xref:#adocent[_adocent_] fills in the xref:#rule-identity[rule ID] from the xref:#rule-descriptor[rule descriptor] of the rule that's running.
