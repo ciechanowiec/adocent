@@ -52,14 +52,11 @@
         </airness.dependency-check.suppression.file>
         <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
         <!--
-            The first two directories contain the documentation prototype's vendored tooling. The
-            six that follow hold the fixtures of the rules that ban a typographic code point or a
-            piece of whitespace: a fixture proving such a rule has to be written with the very
+            These six directories hold the fixtures of the rules that ban a typographic code point
+            or a piece of whitespace: a fixture proving such a rule has to be written with the very
             thing the rule bans, which is why the scan exempts its own fixtures for those rules.
         -->
         <airness.typography.excludes>
-            .vale/,
-            .docs/,
             src/test/resources/fixtures/Markup/NoCurlyQuotes/,
             src/test/resources/fixtures/Markup/NoDashes/,
             src/test/resources/fixtures/Markup/NoUnicodeEllipsis/,
