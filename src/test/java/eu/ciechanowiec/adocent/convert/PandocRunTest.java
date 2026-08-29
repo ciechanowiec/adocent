@@ -36,7 +36,7 @@ class PandocRunTest {
 
     @Test
     @SneakyThrows
-    void callsTheCommandWithTheArgumentsTheLegacyPipelineCalledItWith(@TempDir Path root) {
+    void callsTheCommandWithTheArgumentsTheConversionIsDueToCallItWith(@TempDir Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         RecordingPandoc pandoc = RecordingPandoc.answering(root, this.rendering(root));
         Path reference = ConvertWorkspace.copied(RENDERED, root.resolve("reference.docx"));

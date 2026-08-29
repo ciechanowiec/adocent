@@ -17,7 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
  * <p>A project either converts with what the adocent archive carries or names a file of its own in
  * its place, and the two readings meet here. The carried resources are read as the files they are
  * written out to, so a resource the archive stopped carrying is a failing test rather than a
- * conversion that silently loses the styling the legacy pipeline had.
+ * conversion that silently loses the styling it is due to apply.
  *
  * <p>A configured resource is read at conversion time rather than while the configuration file is
  * checked, which is where a file a valid configuration file names but nobody wrote is refused.
@@ -66,7 +66,7 @@ class ConversionResourcesTest {
 
     @Test
     @SneakyThrows
-    void carriesTheRubyExtensionTheLegacyPdfConversionWasRequiredWith(@TempDir Path root) {
+    void carriesTheRubyExtensionThePdfConversionIsRequiredWith(@TempDir Path root) {
         ConversionResources resources = ConvertWorkspace.at(root).resources();
         assertEquals(
             List.of("common-style.rb", true),

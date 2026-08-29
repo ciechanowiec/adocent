@@ -12,7 +12,7 @@ import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.Test;
 
 /**
- * The engine the PDF styling of the previous documentation project is loaded into.
+ * The engine the PDF styling is loaded into.
  *
  * <p>The styling is Ruby, and most of what it does it does to a PDF, which is not a thing a test can
  * read back. One thing it does is visible in every backend: it restyles each ordered list by how

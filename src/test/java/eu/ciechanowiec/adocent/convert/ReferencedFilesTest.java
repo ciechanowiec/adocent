@@ -20,10 +20,10 @@ import org.junit.jupiter.api.io.TempDir;
  * What a conversion does about the files a document points at.
  *
  * <p>A conversion reads a document with every safeguard of the parser turned off, because the
- * previous implementation did and the renderings people have depend on it. That makes every file a
- * document names something the conversion is answerable for, so each one is held to project path
- * safety and none of them is fetched over the network. Both refusals stop the run before any format
- * is written.
+ * boundary those safeguards would draw is drawn earlier and wider by project path safety. That makes
+ * every file a document names something the conversion is answerable for, so each one is held to
+ * that safety and none of them is fetched over the network. Both refusals stop the run before any
+ * format is written.
  *
  * <p>What a document only shows rather than points at is not a reference: an image macro written
  * inside a code span or a listing block is text about a picture, not a picture, and a conversion

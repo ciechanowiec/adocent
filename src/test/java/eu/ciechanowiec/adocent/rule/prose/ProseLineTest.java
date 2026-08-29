@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Where a finding lands when the pattern that raised it took the whitespace around the wording.
  *
- * <p>Several of the ported patterns read the space before or after a word, because that is how they
+ * <p>Several of the patterns read the space before or after a word, because that is how they
  * tell the word from the middle of a longer one, and a finding that underlined the space would name
  * a column the defect was not written at. The corpus fixtures cover the ordinary reading, so the
  * three readings checked here are the ones a corpus rarely reaches: a space taken on the left, a
