@@ -18,9 +18,9 @@ import java.util.Optional;
  *
  * <p>The measurement is of the document rather than of any one paragraph, so the finding is raised
  * against the document. A document may carry one long paragraph among many short ones without a
- * reader ever losing the thread, which is why the ported {@code LanguageNeutral.AvgParagraphLength}
- * measured the mean rather than every paragraph, and why the sentence and paragraph rules of this
- * group are the ones that object to a single overlong stretch of prose.
+ * reader ever losing the thread, which is why the mean is measured rather than every paragraph, and
+ * why the sentence and paragraph rules of this group are the ones that object to a single overlong
+ * stretch of prose.
  *
  * @param configuration the effective configuration of the run, which carries the cap
  */

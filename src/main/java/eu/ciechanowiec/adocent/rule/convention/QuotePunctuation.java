@@ -11,10 +11,9 @@ import java.util.regex.Pattern;
 /**
  * Objects to a comma or a period written outside the quotation mark it belongs inside.
  *
- * <p>A question mark behind a closing quotation mark is left alone, while the token of the ported
- * {@code English.Quotes} objected to it as well. The specification names the comma and the period
- * and nothing else, and a question mark outside a quotation is a question about the quotation
- * rather than a defect.
+ * <p>A question mark behind a closing quotation mark is left alone. The specification names the
+ * comma and the period and nothing else, and a question mark outside a quotation is a question about
+ * the quotation rather than a defect.
  */
 record QuotePunctuation() implements BuiltInCheck {
 

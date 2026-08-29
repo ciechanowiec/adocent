@@ -14,9 +14,9 @@ import java.util.regex.Pattern;
 record Ranges() implements BuiltInCheck {
 
     /*
-     * The two words are matched case for case, as the tokens of the ported style English.Ranges
-     * were. Neither the specification nor the guideline names a case for them, so the style the rule
-     * was ported from settles it.
+     * The two words are matched case for case. Neither the specification nor the guideline names a
+     * case for them, so the rule reads the lowercase forms a range is ordinarily introduced with and
+     * leaves a capitalized one alone.
      */
     private static final BannedWording SWEEP = new BannedWording(
         Pattern.compile("(?:from|between)\\s\\d+\\s?-\\s?\\d+"),

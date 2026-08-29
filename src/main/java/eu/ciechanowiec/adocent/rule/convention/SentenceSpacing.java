@@ -11,10 +11,9 @@ import java.util.regex.Pattern;
 /**
  * Objects to two sentences separated by no space at all or by more than one.
  *
- * <p>The letters are matched as lowercase and uppercase letters of any alphabet, while the tokens
- * of the ported {@code English.Spacing} matched the twenty-six of the English one. The rule applies
- * to a document in either language, so it has to recognise the end of a sentence written in either
- * alphabet.
+ * <p>The letters are matched as lowercase and uppercase letters of any alphabet rather than the
+ * twenty-six of the English one. The rule applies to a document in either language, so it has to
+ * recognise the end of a sentence written in either alphabet.
  */
 record SentenceSpacing() implements BuiltInCheck {
 

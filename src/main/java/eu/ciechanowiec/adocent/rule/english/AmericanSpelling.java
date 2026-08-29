@@ -11,10 +11,9 @@ import java.util.List;
 /**
  * Objects to a word spelled the British way where the document spells it the American way.
  *
- * <p>The corpus is the one the previous documentation project linted with, and it is matched however
- * the word is cased, because a spelling is the same spelling wherever a sentence puts it. Its first
- * entry is an inflection rather than a word, which is what lets four entries cover every verb the
- * two spellings divide on.
+ * <p>The corpus is matched however the word is cased, because a spelling is the same spelling
+ * wherever a sentence puts it. Its first entry is an inflection rather than a word, which is what
+ * lets four entries cover every verb the two spellings divide on.
  */
 record AmericanSpelling() implements BuiltInCheck {
 

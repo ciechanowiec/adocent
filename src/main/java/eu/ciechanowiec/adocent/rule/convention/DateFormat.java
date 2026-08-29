@@ -14,11 +14,10 @@ import java.util.regex.Pattern;
 record DateFormat() implements BuiltInCheck {
 
     /*
-     * Three forms are read as defects. Two of them are the forms the ported style English.DateFormat
-     * objected to: a date written as three numbers separated by periods or slashes, and a date
-     * written as a day, a month name and a year. The third is the month, day and year form that the
-     * ported style recommended in their place, which the guideline no longer allows, because the
-     * guideline fixes the form of a date as the one the international standard writes.
+     * Three forms are read as defects: a date written as three numbers separated by periods or
+     * slashes, a date written as a day, a month name and a year, and the month, day and year form
+     * that is ordinarily offered in their place. The guideline allows none of the three, because it
+     * fixes the form of a date as the one the international standard writes.
      */
     private static final String MONTHS = "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May"
         + "|June?|July?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?";

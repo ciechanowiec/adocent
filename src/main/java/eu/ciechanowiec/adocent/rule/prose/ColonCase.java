@@ -14,12 +14,12 @@ import java.util.stream.Stream;
  * <p>A capital after a colon reads as a proper name, so a reader stops to work out which defined
  * term was meant and finds none. Lower case keeps the clause reading as the continuation it is.
  *
- * <p>What a capital is allowed to be is read from the shape of the word rather than from a list.
- * The ported linter carried a {@code COLON_PROPER_WORDS} list of two dozen names it knew, which
- * could only ever be right for the documents it was written against and objected to every proper
- * name it had not been told about. A word written in capitals, a word with a capital inside it and a
- * qualified name are the three shapes a defined term is written in, and recognising those covers
- * the names the list was standing in for without naming any of them.
+ * <p>What a capital is allowed to be is read from the shape of the word rather than from a list of
+ * the names a document may capitalize. Such a list could only ever be right for the documents it was
+ * written against, and would object to every proper name it had not been told about. A word written
+ * in capitals, a word with a capital inside it and a qualified name are the three shapes a defined
+ * term is written in, and recognising those covers the names a list would hold without naming any of
+ * them.
  */
 record ColonCase() implements BuiltInCheck {
 

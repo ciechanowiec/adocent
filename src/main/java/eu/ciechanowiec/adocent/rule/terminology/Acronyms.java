@@ -22,9 +22,8 @@ import java.util.regex.Pattern;
  * writes them and every expansion is remembered as it is passed, so an acronym expanded on the line
  * that uses it is expanded before it is used.
  *
- * <p>An acronym the corpus names is treated as expanded from the first line, which is how the
- * conditional style this rule was ported from held its exceptions: those acronyms are more familiar
- * to a reader than the words they stand for.
+ * <p>An acronym the corpus names is treated as expanded from the first line, because such an acronym
+ * is more familiar to a reader than the words it stands for.
  */
 record Acronyms() implements BuiltInCheck {
 

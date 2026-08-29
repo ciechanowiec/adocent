@@ -15,11 +15,10 @@ import java.util.stream.Stream;
  * is meant depends on knowledge the reader may not have. The comma costs one character and settles
  * it.
  *
- * <p>Only a series whose items are single words is read. The ported linter cut a paragraph into
- * sentences with {@code _sentence_slices} and then looked for a series inside each slice, which let
- * it reach a series whose items carry their own commas and cost it the ability to say where the
- * defect was. Reading one series at a time and reporting it at the conjunction says exactly where
- * the comma is due, and a series of phrases is left alone rather than guessed at.
+ * <p>Only a series whose items are single words is read. Looking for a series anywhere inside a
+ * sentence would reach one whose items carry their own commas, and would cost the rule the ability
+ * to say where the defect is. Reading one series at a time and reporting it at the conjunction says
+ * exactly where the comma is due, and a series of phrases is left alone rather than guessed at.
  */
 record OxfordComma() implements BuiltInCheck {
 

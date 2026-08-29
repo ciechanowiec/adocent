@@ -3,13 +3,12 @@ package eu.ciechanowiec.adocent.convert;
 import java.nio.file.Path;
 
 /**
- * The document an office suite opens, produced the way the previous documentation project produced
- * it.
+ * The document an office suite opens, produced along a route rather than by one rendering.
  *
  * <p>Nothing renders AsciiDoc as DOCX, so this is the one format of the three that is not a rendering
  * but a route of three legs. The sources are flattened into what the route can carry, rendered as
  * DocBook, written as a DOCX against a reference document, and corrected into the document the project
- * publishes. Each leg is what the previous project ran, in the order it ran them.
+ * publishes. The legs run in that order, because each of them reads what the leg before it wrote.
  *
  * <p>The rendered DocBook is closed with a line break, because a document rendered through the library
  * ends without the one the command line writes and the difference would otherwise reach the output.

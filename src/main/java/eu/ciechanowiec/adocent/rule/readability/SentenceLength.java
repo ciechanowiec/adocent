@@ -12,10 +12,10 @@ import java.util.Optional;
 /**
  * Rejects a sentence running more words than the configured cap.
  *
- * <p>The ported {@code sentence-length} blanked an italic span out before counting, on the reading
- * that a term written in italics is a term the sentence names rather than one it uses. The
- * specification fixes the contexts a rule about wording leaves out, and italics are not among them,
- * so a word a sentence emphasises is counted here as the word it is.
+ * <p>An italic span is counted rather than blanked out. A term written in italics could be read as a
+ * term the sentence names rather than one it uses, but the specification fixes the contexts a rule
+ * about wording leaves out and italics are not among them, so a word a sentence emphasises is
+ * counted as the word it is.
  *
  * @param configuration the effective configuration of the run, which carries the cap
  */

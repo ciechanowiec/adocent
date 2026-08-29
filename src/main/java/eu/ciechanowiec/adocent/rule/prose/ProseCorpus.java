@@ -8,9 +8,9 @@ import java.util.regex.Pattern;
  * One corpus of wording the JAR carries, read as the expression a rule matches with.
  *
  * <p>The longest of these corpora runs to several hundred entries, which is why they are resources
- * rather than literals of a class. An entry is an expression rather than a plain word, because the
- * corpora were ported from a style that wrote its inflections as alternations, and reading them any
- * other way would have meant expanding several thousand entries by hand.
+ * rather than literals of a class. An entry is an expression rather than a plain word, because a
+ * corpus writes its inflections as alternations, and reading them any other way would mean spelling
+ * out several thousand entries by hand.
  *
  * <p>All the entries of a corpus are matched as one alternation rather than one at a time. A rule
  * therefore walks a line once however long its corpus is, and two entries that could both match at

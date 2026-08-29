@@ -8,7 +8,7 @@ import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 
 /**
- * The document a reader prints, rendered the way the previous documentation project rendered it.
+ * The document a reader prints, rendered with a theme and a Ruby styling loaded beside it.
  *
  * <p>Two things separate this from the page a browser reads. The theme decides what the rendering
  * looks like, and the Ruby styling loaded into the engine decides the handful of things a theme

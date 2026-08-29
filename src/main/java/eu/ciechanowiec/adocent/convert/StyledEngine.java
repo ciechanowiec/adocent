@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.convert;
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
 
 /**
- * The engine the PDF styling of the previous documentation project is loaded into.
+ * The engine the PDF styling is loaded into.
  *
  * <p>The styling is a Ruby extension that reaches into parts of the PDF converter no Java call
  * exposes, so it is carried and loaded as the Ruby it is. Loading it registers it with the whole Ruby

@@ -16,7 +16,8 @@ import java.util.regex.Pattern;
  * <p>Every one of these endings turns an action or a quality into a thing, and a sentence that piles
  * them up has buried what happens under what it is called. The ending is read rather than a list of
  * words, which is what lets the rule object to a nominalization no list ever met, and it is the
- * backstop of the graded list the concrete-vocabulary rule scores against for exactly that reason.
+ * backstop of the graded list the {@link ConcreteVocabulary} rule scores against for exactly that
+ * reason.
  *
  * @param configuration the effective configuration of the run, which carries the cap
  */

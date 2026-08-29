@@ -16,10 +16,9 @@ import java.util.Optional;
 /**
  * Rejects a run of sentences opening with the same word above the configured cap.
  *
- * <p>The ported {@code sentence-opener-runs} counted a run inside one source line, because the style
- * it belonged to had no reading of a document beyond its lines and the project it linted wrote one
- * sentence to a line. A run is counted here over the sentences of a paragraph, which is the stretch
- * of prose a reader reads the repetition across.
+ * <p>A run is counted over the sentences of a paragraph rather than over the sentences written on
+ * one source line. A paragraph is the stretch of prose a reader reads the repetition across, and the
+ * line breaks an author wrote inside it are invisible to them.
  *
  * @param configuration the effective configuration of the run, which carries the cap
  */

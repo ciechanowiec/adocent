@@ -11,9 +11,8 @@ import java.util.List;
 /**
  * Objects to a word shortened in prose where the whole word belongs.
  *
- * <p>The corpus is the one the previous documentation project linted with, and it is matched however
- * the shortened word is cased, because a shortening is the same shortening wherever a sentence puts
- * it.
+ * <p>The corpus is matched however the shortened word is cased, because a shortening is the same
+ * shortening wherever a sentence puts it.
  */
 record Abbreviations() implements BuiltInCheck {
 

@@ -12,9 +12,9 @@ import java.util.List;
  * Objects to a heading that opens with an interrogative word.
  *
  * <p>A heading that opens with one asks its section rather than naming it, and it reads as a teaser
- * in a table of contents whether or not a question mark closes it. The corpus is the one the previous
- * documentation project linted with, matched however the word is cased, because the word stands at
- * the front of a heading and is capitalized there as often as not.
+ * in a table of contents whether or not a question mark closes it. The corpus is matched however the
+ * word is cased, because the word stands at the front of a heading and is capitalized there as often
+ * as not.
  */
 record InterrogativeHeadings() implements BuiltInCheck {
 

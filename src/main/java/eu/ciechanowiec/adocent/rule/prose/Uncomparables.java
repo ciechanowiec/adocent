@@ -13,10 +13,10 @@ import java.util.List;
  * it asks the reader to imagine a scale that does not exist. Either the adjective holds, and the
  * modifier is noise, or a different adjective was meant.
  *
- * <p>The ported style wrote the degree modifiers as a raw expression and the absolute adjectives as a
- * token list, and joined the two, which bound the modifier to the first adjective of the list
- * alone. Binding it to the whole list is the same rule read as it was meant, and it is what makes
- * every one of the adjectives carry the check.
+ * <p>The degree modifiers are bound to the whole list of absolute adjectives rather than to its
+ * first entry, which is what makes every one of the adjectives carry the check. An expression of
+ * modifiers joined to a bare list of adjectives would bind the modifier to the first of them
+ * alone.
  */
 record Uncomparables() implements BuiltInCheck {
 

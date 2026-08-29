@@ -64,9 +64,9 @@ record LinkMacro(MarkupLine line, MatchResult macro) {
 
     /*
      * A link is outbound when it names an address rather than a document of this project, which the
-     * README states as the whole test. The legacy rule instead asked whether the matched text itself
-     * started with `http` (`m.group(0).startswith("http")`), which left `link:https://...[]` unchecked
-     * even though it is as outbound as any bare address.
+     * README states as the whole test. Asking instead whether the matched text itself starts with
+     * `http` would leave `link:https://...[]` unchecked, even though it is as outbound as any bare
+     * address.
      */
     boolean outbound() {
         return this.target().startsWith(ADDRESS);

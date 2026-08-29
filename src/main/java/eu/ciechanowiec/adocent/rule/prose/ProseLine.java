@@ -13,9 +13,9 @@ import java.util.regex.MatchResult;
  * character as long as the line it masks. A rule may therefore match against the wording and report
  * what it matched at the column the line was really written at.
  *
- * <p>A match is reported without the whitespace around it. Several of the ported patterns take a
- * space before or after the wording they are about, because that is how they tell a word from the
- * middle of a longer one, and the space is never the defect.
+ * <p>A match is reported without the whitespace around it. Several of the patterns take a space
+ * before or after the wording they are about, because that is how they tell a word from the middle
+ * of a longer one, and the space is never the defect.
  *
  * <p>A rule may report a group of its match rather than the whole of it. A pattern that has to read
  * the words around the defect to recognise it, such as the one about a series missing its final

@@ -11,9 +11,8 @@ import java.util.List;
 /**
  * Objects to an expanded form where the contraction is what a reader would speak.
  *
- * <p>The corpus is the one the previous documentation project linted with, and it is matched however
- * the phrase is cased, because a phrase that opens a sentence is the same phrase that stands inside
- * one.
+ * <p>The corpus is matched however the phrase is cased, because a phrase that opens a sentence is
+ * the same phrase that stands inside one.
  */
 record Contractions() implements BuiltInCheck {
 

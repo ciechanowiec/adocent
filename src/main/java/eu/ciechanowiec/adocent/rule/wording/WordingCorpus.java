@@ -9,9 +9,10 @@ import java.util.stream.Collectors;
 /**
  * One corpus of wording the JAR carries, read as the expression a rule matches with.
  *
- * <p>The longest of these corpora runs to a hundred entries and several of them were ported from a
- * style that wrote inflections and place names as alternations, which is why an entry is an
- * expression rather than a plain word and why they are resources rather than literals of a class.
+ * <p>The longest of these corpora runs to a hundred entries, which is why they are resources rather
+ * than literals of a class. An entry is an expression rather than a plain word, because a corpus
+ * writes an inflection or a place name as one alternation and covers a family of wording with a
+ * single entry.
  *
  * <p>The corpus is compiled into one expression rather than matched an entry at a time, so a line is
  * walked once however many entries the corpus holds. Every entry is bounded before the entries are

@@ -15,10 +15,9 @@ import java.util.stream.Stream;
  * argument rather than on the argument. The contrast is visible from the two claims themselves.
  *
  * <p>The opening of a paragraph is read from the parse rather than from the first word of a line.
- * The ported linter cut its author units out of the source with {@code _author_units} and then
- * tested each line of them, which reached a sentence that merely happened to start a line inside a
- * paragraph. The specification names the paragraph and the list item, so the check reads where the
- * parse says the wording of each begins.
+ * Testing every line of a stretch of author-written source would reach a sentence that merely
+ * happens to start a line inside a paragraph. The specification names the paragraph and the list
+ * item, so the check reads where the parse says the wording of each begins.
  */
 record ParagraphBut() implements BuiltInCheck {
 

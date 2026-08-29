@@ -12,10 +12,10 @@ import java.util.List;
  * <p>A compound pronoun asks the reader to read two words as one and still names only two of the
  * possibilities. The singular they is shorter, is read without a pause, and leaves nobody out.
  *
- * <p>The ported style wrapped its three spellings in word boundaries, which no boundary can hold in
- * front of the opening parenthesis of {@code (s)he}. Guarding the left side against a word
- * character or a slash instead lets all three spellings match while still keeping the wording out
- * of the middle of a path.
+ * <p>The three spellings are not wrapped in word boundaries, because no boundary holds in front of
+ * the opening parenthesis of {@code (s)he}. Guarding the left side against a word character or a
+ * slash instead lets all three spellings match while still keeping the wording out of the middle of
+ * a path.
  */
 record GenderedPronoun() implements BuiltInCheck {
 

@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  * Objects to a time of day written on a twelve-hour clock.
  *
  * <p>The guideline writes a time of day on a twenty-four hour clock and names the timezone beside
- * it, so every meridiem marker the ported style recognised is a defect here.
+ * it, so every meridiem marker is a defect here.
  */
 record Clock() implements BuiltInCheck {
 

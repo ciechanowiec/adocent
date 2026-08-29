@@ -13,10 +13,9 @@ import java.util.Optional;
 /**
  * Rejects a paragraph holding more sentences than the configured cap.
  *
- * <p>The ported {@code one-paragraph-one-topic} counted the sentence endings written on one source
- * line, because the style it belonged to had no reading of a document beyond its lines. A paragraph
- * is an element of the model here, and its sentences are the sentences the parse found, so the rule
- * measures the paragraph a reader meets rather than the line an author typed.
+ * <p>A paragraph is an element of the model here, and its sentences are the sentences the parse
+ * found, so the rule measures the paragraph a reader meets rather than the sentence endings an
+ * author happened to write on one line.
  *
  * @param configuration the effective configuration of the run, which carries the cap
  */

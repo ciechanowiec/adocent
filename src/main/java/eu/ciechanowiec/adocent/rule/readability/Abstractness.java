@@ -15,10 +15,10 @@ import java.util.stream.Stream;
  * How abstract one word is, on the graded list the JAR carries.
  *
  * <p>The grades run from nothing at all, for a word naming something a reader can point at, to a
- * hundred, for a word naming nothing a reader can picture. They are the human-rated concreteness
- * norms the previous documentation project scored its prose against, turned around so that a higher
- * figure means the harder reading, with a curated list of project vocabulary read after them so that
- * a term this project uses differently is graded as this project uses it.
+ * hundred, for a word naming nothing a reader can picture. They are human-rated concreteness norms,
+ * turned around so that a higher figure means the harder reading, with a curated list of project
+ * vocabulary read after them so that a term this project uses differently is graded as this project
+ * uses it.
  *
  * <p>Two kinds of word carry no grade on purpose. A function word carries none because the norms
  * grade it and grading it would let grammar drown out the vocabulary the rule exists to measure. A

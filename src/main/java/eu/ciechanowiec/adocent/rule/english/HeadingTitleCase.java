@@ -19,19 +19,17 @@ import java.util.Set;
  * that capitalizes only its first word reads as a sentence that lost its ending, and a document that
  * writes some headings one way and some the other makes its table of contents look unfinished.
  *
- * <p>The twenty words the style this rule was ported from named as exceptions are carried as they
- * were written, and a heading may write any of them however that word is written.
+ * <p>The twenty words carried as exceptions are names that fix their own case, and a heading may
+ * write any of them however the name is written.
  */
 record HeadingTitleCase() implements BuiltInCheck {
 
     /*
-     * The style this rule was ported from wrote the check as the Vale capitalization extension with
-     * a match of $title, which compared a heading against the title-cased form that Vale's own
-     * algorithm produced for it. That algorithm is internal to Vale and cannot be depended on from
-     * here, so the case of a heading is judged from the words the heading is written from instead:
-     * every ordinary word but a minor one opens with a capital. The one behaviour that differs is
-     * that a capitalized minor word is left alone, where the comparison against a generated title
-     * would have objected to it.
+     * The case of a heading is judged from the words the heading is written from: every ordinary
+     * word but a minor one opens with a capital. Judging it against a title-cased form generated for
+     * the heading would take an algorithm that decides the case of every word on its own, which is
+     * the question being answered here rather than an answer available to it. A capitalized minor
+     * word is therefore left alone, because a reading word by word has nothing to hold it against.
      */
     private static final Set<String> MINOR = Set.of(
         "a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on",

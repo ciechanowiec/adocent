@@ -17,10 +17,10 @@ import java.util.Optional;
  * figures says more about which words the list happens to know than about the prose. The
  * specification fixes that floor, so it is not a setting a project can move.
  *
- * <p>The ported {@code concrete-vocabulary} blanked an italic span out before scoring, on the
- * reading that a term written in italics is a term the sentence names rather than one it uses. The
- * specification fixes the contexts a rule about wording leaves out, and italics are not among them,
- * so a word a sentence emphasises is scored here as the word it is.
+ * <p>An italic span is scored rather than blanked out. A term written in italics could be read as a
+ * term the sentence names rather than one it uses, but the specification fixes the contexts a rule
+ * about wording leaves out and italics are not among them, so a word a sentence emphasises is scored
+ * as the word it is.
  *
  * @param configuration the effective configuration of the run, which carries the cap
  */

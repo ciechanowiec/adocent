@@ -11,9 +11,9 @@ import java.util.regex.Pattern;
 /**
  * Objects to an acronym written with a period between its letters.
  *
- * <p>The letters are matched as uppercase letters of any alphabet, while the tokens of the ported
- * {@code English.Periods} matched the twenty-six of the English one. The rule applies to a document
- * in either language, so it has to recognise an acronym written in either alphabet.
+ * <p>The letters are matched as uppercase letters of any alphabet rather than the twenty-six of the
+ * English one. The rule applies to a document in either language, so it has to recognise an acronym
+ * written in either alphabet.
  */
 record AcronymPeriods() implements BuiltInCheck {
 
