@@ -5,6 +5,7 @@ accede to
 added bonus
 adjacent to
 adversely impact
+afford an opportunity
 aforementioned
 all of
 all things considered
@@ -12,43 +13,68 @@ along the lines of
 already existing
 amazing
 ameliorate
+arrive at a decision
+as a consequence of
 as a matter of fact
 as a means of
+as a means to
 as a result of
 as far as I'm concerned
+as of now
+as of the moment
+as of this date
 as of yet
+as the case may be
 as to
 as yet
 assistance
 at a later date
+at a rapid rate
 at all times
+at an earlier date
+at an early date
+at present
+at some future time
+at the conclusion of
 at the current time
 at the end of the day
 at the present moment
 at the present time
+at the same time that
 at this point in time
+at this precise moment in time
 at this time
 at your earliest convenience
 attain
 basic fundamentals
 be of the opinion
+because of the fact of
 because of the fact that
 bestow
 brief summary
+bring to a conclusion
 by means of
+by the same token
+by the use of
 by virtue of
 by virtue of the fact that
+came to a realization
 circle back
 close proximity
 come to a conclusion
+concerning the matter of
+conduct an investigation into
 due to the fact that
 during the course of
+during the time that
 each and every
 elucidate
 employ
-endeavor
 end result
+endeavor
+equally as well
 exact same
+(?:exhibits|exhibited|has|had) a tendency to
 expedite
 facilitate
 factual evidence
@@ -56,72 +82,136 @@ fellow colleagues
 final conclusion
 finalize
 first and foremost
+first of all
+for a period of
 for all intents and purposes
 for the most part
 for the purpose of
 for the reason that
+foreseeable future
 formulate
 free of charge
+from the point of view
+from the standpoint of
+from the time that
 gather together
 general consensus
+give an account of
+give consideration to
 give rise to
 going forward
-has the ability to
-has the capacity to
+has a requirement for
+(?:has|have|had) (?:an?|the) (?:ability|capability|capacity|opportunity) (?:to|of|for)
+(?:has|have|had) the effect of
 have a tendency to
+have no alternative but
+having an understanding of
 honest truth
 if and when
+if conditions are such that
+if it is assumed that
+in a considerable number of cases
 in a manner of speaking
-in a timely manner
 in a very real sense
+in accordance with
 in all likelihood
+in all probability
+in almost all instances
+in an? \w+ manner
 in an effort to
 in between
+in cases in which
+in conjunction with
 in connection with
 in due course
 in excess of
 in light of the fact that
 in many cases
+in most cases
 in my opinion
+in order that
 in order to
+in reference to
 in regard to
+in regards to
 in relation to
+in respect of
+in respect to
+in some cases
 in some instances
+in spite of
 in spite of the fact that
 in terms of
+in the absence of
 in the amount of
+in the area of
+in the course of
+in the event of
 in the event that
 in the final analysis
+in the first place
+in the interest of
+in the light of
+in the majority of
 in the majority of cases
+in the matter of
+in the midst of
 in the nature of
 in the near future
+in the neighbou?rhood of
+in the not[- ]too[- ]distant future
+in the possession of
 in the process of
+in the vicinity of
+in view of
 in view of the fact that
 inception
+is applicable to
+(?:is|are|was|were|has been|have been|had been) (?:found|shown) to be
+is going to
 is in a position to
+is in conflict with
+(?:is|are|was|were) (?:un)?able to
+it is often the case that
 it is worth noting that
 it seems that
 it should be noted that
+it(?:'s| is) (?:crucial|essential|important|necessary) (?:that|to)
+(?:join|mix|pool)(?:ed|s)? together
+later on
+(?:make|makes|made|making) an? (?:adjustment|assumption|attempt|decision|examination)
+make contact with
+make preparations for
+make reference to
 make use of
+(?:manner|way) in which
 merge together
+moment in time
 needless to say
 new innovation
 not certain
+not infrequently
 not many
 not often
 not unlike
-on a daily basis
-on a monthly basis
-on a regular basis
-on a weekly basis
-on an annual basis
+of an? \w+ nature
+of great importance
+off of
+on account of
+on an? \w+ basis
+on no occasion
 on numerous occasions
 on the basis of
+on the grounds that
+on the occasion of
 on the other hand
+on the part of
+on the subject of
 one particular
 owing to the fact that
 pass away
 past history
+period of time
 personal opinion
 pertaining to
 please do not hesitate to
@@ -130,6 +220,8 @@ prior to
 put simply
 reach a conclusion
 readily apparent
+real truth
+reconsider again
 refer back
 relocate
 remuneration
@@ -138,12 +230,23 @@ revert back
 should you wish
 span across
 strategize
+subject matter
 subsequent to
 successfully complete
 sum total
 take action
+take into consideration
+that exists (?:among|between|with)
+the fact that
+the (?:great |vast )?majority of
 the month of
 the point I am trying to make
+the possibility exists for
+the reason is because
+the reason why
+there is a chance that
+through the use of
+throughout the course of
 time period
 took advantage of
 touch base
@@ -154,11 +257,14 @@ until such time as
 utilization
 utilize
 various different
+ways and means
 what I mean to say is
+whether or not
 with a view to
 with reference to
 with regard to
 with regards to
 with respect to
 with the exception of
+with the result that
 witnessed

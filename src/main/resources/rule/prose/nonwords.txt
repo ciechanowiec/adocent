@@ -1,4 +1,5 @@
 affrontery=effrontery
+agreeance=agreement
 analyzation=analysis
 annoyment=annoyance
 confirmant=confirmand
@@ -13,6 +14,7 @@ improprietous=improper
 inclimate=inclement
 inimicable=inimical
 irregardless=regardless
+liase=liaise
 minimalize=minimize
 minimalized=minimized
 minimalizes=minimizes
