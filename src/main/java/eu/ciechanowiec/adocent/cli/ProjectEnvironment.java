@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
+import eu.ciechanowiec.adocent.host.UncontestedRoot;
 import java.nio.file.Path;
 import picocli.CommandLine.ParseResult;
 
@@ -77,8 +78,19 @@ public final class ProjectEnvironment {
      * release carries a reference that names nothing, and being asked for the image it names is a
      * failure. A host command needs no image, so a run that never crosses never asks, and the copy
      * such a build produces goes on reporting its version and initializing a repository.
+     *
+     * The root is verified ahead of both, so a repository adocent refuses names the reason it was
+     * refused and nothing else. Asking the boundary first would let the missing reference of a build
+     * outside a release answer over the top of it. This method is also the one place both a host run
+     * and a run inside the image pass through, so the root each of them starts from is verified: the
+     * host reads the repository the person is standing in, and the run inside the image reads the
+     * repository mounted under it. Where a document is linted from outside its own repository those
+     * are two roots, and each is answered for by the run that can see it.
      */
     private ExitCode performed(CommandRequest request) {
+        if (request.worksOnProjectRepository()) {
+            new UncontestedRoot(this.workingDirectory).verified();
+        }
         return request.containerCommand()
             .flatMap(
                 command -> this.boundary.crossing()

@@ -35,4 +35,15 @@ public record VersionRequest(RuntimeImageReference image) implements CommandRequ
     public String description() {
         return CommandGrammar.VERSION;
     }
+
+    /**
+     * Reports on the JAR and the image it names, and so is asked nothing about the repository it was
+     * run in.
+     *
+     * @return always {@code false}
+     */
+    @Override
+    public boolean worksOnProjectRepository() {
+        return false;
+    }
 }

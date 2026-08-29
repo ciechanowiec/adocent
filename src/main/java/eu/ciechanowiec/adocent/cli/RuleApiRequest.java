@@ -17,4 +17,15 @@ public record RuleApiRequest() implements CommandRequest {
     public String description() {
         return "%s %s".formatted(CommandGrammar.RULE, CommandGrammar.API);
     }
+
+    /**
+     * Writes an API the JAR carries, and so is asked nothing about the repository it was run in. The
+     * command works where no project repository exists at all, and is left alone where one does.
+     *
+     * @return always {@code false}
+     */
+    @Override
+    public boolean worksOnProjectRepository() {
+        return false;
+    }
 }

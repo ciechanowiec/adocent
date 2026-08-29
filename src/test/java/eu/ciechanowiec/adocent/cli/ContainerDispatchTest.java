@@ -8,9 +8,11 @@ import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.container.HostSystem;
 import eu.ciechanowiec.adocent.container.RecordingDocker;
 import eu.ciechanowiec.adocent.container.RuntimeImageReference;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -116,6 +118,25 @@ class ContainerDispatchTest {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
         Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, "--help");
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertEquals(List.of(), docker.recorded());
+    }
+
+    /*
+     * The root the person is standing in is read on the host, before the reference is, so a repository
+     * adocent refuses costs no container start and answers with what is wrong with it rather than with
+     * whatever the run inside the image would have found.
+     */
+    @Test
+    @SneakyThrows
+    void startsNoContainerForARepositoryRootAdocentRefuses(
+        @TempDir Path workspace, @TempDir Path tools
+    ) {
+        RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
+        CommandRun run = hosted(workspace, docker);
+        Files.createDirectory(workspace.resolve(".vale"));
+        Outcome outcome = run.perform(CommandGrammar.LINT, DOCUMENT);
+        assertEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains(".vale"), outcome.diagnostics());
         assertEquals(List.of(), docker.recorded());
     }
 
