@@ -14,9 +14,9 @@ import eu.ciechanowiec.adocent.api.SourceSpan;
  * @param line     the line the anchor is written on
  * @param column   the one-based column the anchor starts at
  * @param declared the identifier exactly as the anchor declares it
- * @param labelled whether the anchor declares a reference text after its identifier
+ * @param labeled  whether the anchor declares a reference text after its identifier
  */
-record AnchorMark(MarkupLine line, int column, String declared, boolean labelled) {
+record AnchorMark(MarkupLine line, int column, String declared, boolean labeled) {
 
     /**
      * Gives the identifier the anchor declares.

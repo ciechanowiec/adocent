@@ -17,7 +17,7 @@ import java.util.Optional;
  * loaded in a class loader of its own, and it is called the same way it is loaded: through
  * reflection, whose InvocationTargetException carries whatever the rule threw. That is what lets a
  * rule that fails end the run with the failure exit code and one diagnostic naming the file, instead
- * of the failure travelling out of the run as an exception adocent never states.
+ * of the failure traveling out of the run as an exception adocent never states.
  *
  * What a rule answers with is read the same way. A rule is compiled against the published API, so the
  * compiler settles the declared types, but nothing stops a rule from answering with null or with a

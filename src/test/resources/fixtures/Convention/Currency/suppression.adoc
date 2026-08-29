@@ -1,4 +1,4 @@
 = Title
 
 // adocent-disable-next-line Convention.Currency
-The licence costs $40 dollars a year.
+The license costs $40 dollars a year.

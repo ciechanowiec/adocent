@@ -21,7 +21,7 @@ import java.util.stream.Stream;
  * repair is a word rather than a rewrite.
  *
  * @param pattern the expression matching any entry of the corpus
- * @param swaps   the entries, each able to recognise itself and to name the wording due
+ * @param swaps   the entries, each able to recognize itself and to name the wording due
  * @param message what the rule says, with the wording found and the wording due filled into it
  */
 public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String message) {
@@ -93,7 +93,7 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
     }
 
     /*
-     * An entry recognises itself by being matched whole rather than by being anchored, so the
+     * An entry recognizes itself by being matched whole rather than by being anchored, so the
      * expression it is written as needs no wrapping of its own to keep an alternation together.
      */
     private static WordSwap swap(String entry, WordingCase regard) {

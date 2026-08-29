@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
  * standing alone, a preprocessor directive and a block delimiter each carry meaning without carrying
  * prose, so none of them is counted. A callout item is counted, because the document writes its
  * wording as the text of a list item, which is running text a reader reads. What the author-written
- * wording view already blanks out is left out before this judgement is reached at all.
+ * wording view already blanks out is left out before this judgment is reached at all.
  *
  * @param line the line to judge
  */

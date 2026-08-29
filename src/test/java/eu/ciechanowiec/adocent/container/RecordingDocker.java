@@ -11,7 +11,7 @@ import lombok.SneakyThrows;
  *
  * It is a program of its own that the operating system starts, rather than anything wired into
  * adocent, so the arguments it writes down are the arguments that really crossed the process boundary
- * and the exit code it returns is one that really travelled back across it. Its path is handed to
+ * and the exit code it returns is one that really traveled back across it. Its path is handed to
  * adocent the same way the name of the docker command is, which is what lets a test read back what
  * adocent asked for without a Docker daemon anywhere.
  */

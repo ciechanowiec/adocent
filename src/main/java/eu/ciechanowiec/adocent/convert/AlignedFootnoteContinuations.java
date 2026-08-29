@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
  *
  * <p>A footnote of more than one paragraph writes its number on the first of them alone, so every
  * paragraph after it inherits the hanging indent of the footnote style with nothing to hang. Its first
- * line would then begin left of every other line of the footnote. Cancelling the hang on such a
+ * line would then begin left of every other line of the footnote. Canceling the hang on such a
  * paragraph puts its first line where the rest of the footnote already is.
  */
 record AlignedFootnoteContinuations() implements PartTransform {

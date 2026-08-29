@@ -18,7 +18,7 @@ import java.util.stream.Stream;
  * the names a document may capitalize. Such a list could only ever be right for the documents it was
  * written against, and would object to every proper name it had not been told about. A word written
  * in capitals, a word with a capital inside it and a qualified name are the three shapes a defined
- * term is written in, and recognising those covers the names a list would hold without naming any of
+ * term is written in, and recognizing those covers the names a list would hold without naming any of
  * them.
  */
 record ColonCase() implements BuiltInCheck {

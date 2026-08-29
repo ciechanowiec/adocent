@@ -20,12 +20,12 @@ import java.util.stream.IntStream;
  * {@code tag}, {@code tags} and {@code lines} each name a part of the file and leave the rest out, so
  * a run that reads the list and then ignores it checks text the document does not contain. That text
  * sits at real line numbers in a real file, which is what makes the findings raised over it look
- * legitimate, and it is why the list is honoured here rather than discarded.
+ * legitimate, and it is why the list is honored here rather than discarded.
  *
- * <p>The list is a closed grammar. An attribute that changes which lines are taken is honoured, an
+ * <p>The list is a closed grammar. An attribute that changes which lines are taken is honored, an
  * attribute that changes only how the taken lines are rendered is accepted and ignored, and anything
  * else is refused where the directive was written. Refusing is the point: silently taking the whole
- * file for a selector adocent cannot honour is the failure this type exists to prevent, and an author
+ * file for a selector adocent cannot honor is the failure this type exists to prevent, and an author
  * told that a selector is unsupported can rewrite the directive, while an author shown findings
  * against text that is not in the document has nothing to go on.
  *
@@ -121,10 +121,10 @@ record IncludeSelection(Map<String, String> attributes) {
     }
 
     /**
-     * Says what the directive asks for that adocent cannot honour, when it asks for anything.
+     * Says what the directive asks for that adocent cannot honor, when it asks for anything.
      *
      * @return the clause naming what is unsupported, or an empty result when the whole list is
-     *         honoured or harmlessly ignored
+     *         honored or harmlessly ignored
      */
     Optional<String> unsupported() {
         return this.attributes().keySet().stream()
@@ -150,7 +150,7 @@ record IncludeSelection(Map<String, String> attributes) {
     }
 
     /*
-     * A selector adocent reads but cannot honour. The names a tag selection may hold are plain names
+     * A selector adocent reads but cannot honor. The names a tag selection may hold are plain names
      * only: the wildcards and the leading negation of AsciiDoc select by a rule rather than by a
      * name, and a run that read them as names would take the wrong lines while looking as though it
      * had understood the directive.

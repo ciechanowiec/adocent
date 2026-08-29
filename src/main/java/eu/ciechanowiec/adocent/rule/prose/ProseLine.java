@@ -18,7 +18,7 @@ import java.util.regex.MatchResult;
  * of a longer one, and the space is never the defect.
  *
  * <p>A rule may report a group of its match rather than the whole of it. A pattern that has to read
- * the words around the defect to recognise it, such as the one about a series missing its final
+ * the words around the defect to recognize it, such as the one about a series missing its final
  * comma, would otherwise underline the whole series instead of the place the comma is due.
  *
  * @param written the line as the document writes it

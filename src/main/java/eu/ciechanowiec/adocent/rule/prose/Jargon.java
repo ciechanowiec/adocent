@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Rejects an office idiom standing in for a plain statement.
  *
- * <p>An office idiom names a manoeuvre rather than a fact, so two readers can take two different
+ * <p>An office idiom names a maneuver rather than a fact, so two readers can take two different
  * things from it. The plain statement it replaces is the one both of them read the same way.
  */
 record Jargon() implements BuiltInCheck {

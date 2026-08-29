@@ -37,7 +37,7 @@ record LanguageTaggedListing() implements BuiltInCheck {
     private static Finding finding(DocumentElement block) {
         return Finding.at(
             block,
-            "Listing block declares no language, so it is neither highlighted nor labelled with "
+            "Listing block declares no language, so it is neither highlighted nor labeled with "
                 + "what a later reader is looking at"
         );
     }

@@ -2,7 +2,7 @@
   {
     "path": "failing.adoc",
     "rule": "Markup.LanguageTaggedListing",
-    "message": "Listing block declares no language, so it is neither highlighted nor labelled with what a later reader is looking at",
+    "message": "Listing block declares no language, so it is neither highlighted nor labeled with what a later reader is looking at",
     "line": 4,
     "column": 1,
     "severity": "error"

@@ -23,7 +23,7 @@ Asciidoctor::Extensions.register do
           # is justified (the theme's `base text_align`), so a prose cell
           # would read ragged beside it. Prawn accepts :justify, so promote
           # the default left alignment on body and footer cells, leaving a
-          # cell the author aligned right or centre untouched. A header
+          # cell the author aligned right or center untouched. A header
           # column (`h` in the column spec) holds labels, not prose, so it
           # keeps its left alignment: justifying a label that wraps spreads
           # its words across the column.

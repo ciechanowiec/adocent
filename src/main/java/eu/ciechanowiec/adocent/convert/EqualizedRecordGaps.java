@@ -8,8 +8,8 @@ import java.util.regex.Pattern;
  *
  * <p>The gap over such a record is whatever the label above it asks for below itself, and the gap
  * under it is whatever the label below asks for above itself, which a word processor takes as none.
- * Asking both neighbours of a record for the same space makes the record sit evenly between them. A
- * label standing between two records is a neighbour twice over and is asked once.
+ * Asking both neighbors of a record for the same space makes the record sit evenly between them. A
+ * label standing between two records is a neighbor twice over and is asked once.
  */
 record EqualizedRecordGaps() implements PartTransform {
 

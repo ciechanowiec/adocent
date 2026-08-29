@@ -14,7 +14,7 @@ import lombok.SneakyThrows;
  *
  * Each one is a program of its own that the operating system starts, so the arguments it writes down
  * are the arguments that really crossed the process boundary and the exit code it returns is one that
- * really travelled back across it. Standing a recorded program in for java, curl, and mvn is what
+ * really traveled back across it. Standing a recorded program in for java, curl, and mvn is what
  * lets a test drive the installer over a Java version this machine does not have, over a GitHub
  * Release that is not published, and over a Docker daemon this machine need not be running, without
  * reaching a network and without the installer knowing that anything about its surroundings was

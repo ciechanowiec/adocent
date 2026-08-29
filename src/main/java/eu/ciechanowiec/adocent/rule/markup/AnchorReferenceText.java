@@ -34,7 +34,7 @@ record AnchorReferenceText() implements BuiltInCheck {
         Collection<String> speaking = new HashSet<>(reading.bibliography());
         speaking.addAll(new SectionAnchors(lines).ids());
         speaking.addAll(
-            anchors.all().stream().filter(AnchorMark::labelled).map(AnchorMark::id).collect(Collectors.toSet())
+            anchors.all().stream().filter(AnchorMark::labeled).map(AnchorMark::id).collect(Collectors.toSet())
         );
         return new MarkupReferences(lines).all()
             .stream()

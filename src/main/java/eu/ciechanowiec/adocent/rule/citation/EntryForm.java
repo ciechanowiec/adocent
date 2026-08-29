@@ -40,7 +40,7 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
      * @return the findings, in the order the parts they object to are written
      */
     List<Finding> findings() {
-        return Stream.of(this.anchored(), this.labelled(), this.opened(), this.fielded())
+        return Stream.of(this.anchored(), this.labeled(), this.opened(), this.fielded())
             .flatMap(found -> found)
             .toList();
     }
@@ -62,7 +62,7 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
      * The label is what every reference to the entry renders as, so an entry without one renders as
      * its own identifier, and two entries sharing one label render as one source under two numbers.
      */
-    private Stream<Finding> labelled() {
+    private Stream<Finding> labeled() {
         String label = this.entry().label();
         return label.isBlank()
             ? Stream.of(Finding.at(this.entry(), "The bibliography entry declares no reference label"))

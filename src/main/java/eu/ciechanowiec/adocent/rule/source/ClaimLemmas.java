@@ -19,7 +19,7 @@ import org.languagetool.AnalyzedTokenReadings;
  * Whether a claim says of itself that its source is a draft.
  *
  * <p>The question is asked of the dictionary forms of the words rather than of the words, because
- * the acknowledgement is a thing the claim says and not a string it contains: an English claim can
+ * the acknowledgment is a thing the claim says and not a string it contains: an English claim can
  * say it with any form of one word, and a Polish claim with any form of one word or of a two-word
  * phrase whose halves inflect together. Reading the forms is what lets a claim acknowledge the
  * standing in the wording its own sentence needs.
@@ -40,7 +40,7 @@ record ClaimLemmas(Language language) {
      * Says whether a claim acknowledges that what it rests on is a draft.
      *
      * @param claim the text the footnote marker covers
-     * @return whether the claim carries the acknowledgement its language is written with
+     * @return whether the claim carries the acknowledgment its language is written with
      */
     boolean acknowledged(String claim) {
         List<Set<String>> readings = this.readings(claim);

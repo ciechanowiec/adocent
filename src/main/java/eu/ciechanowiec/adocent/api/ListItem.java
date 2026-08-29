@@ -9,7 +9,7 @@ import java.util.Optional;
  * <p>The header is the prose written on the item's own line, and the continuations are the blocks
  * attached to the item below it. The siblings are the other items of the same list, each of them
  * stripped of its own header, siblings and continuations, so that walking from an item to its
- * neighbours never walks in a circle.
+ * neighbors never walks in a circle.
  *
  * @param marker        the marker the item is written with, such as an asterisk or a full stop
  * @param depth         the one-based nesting depth of the list the item belongs to

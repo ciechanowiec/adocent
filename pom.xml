@@ -395,7 +395,7 @@
                                     <!--
                                         A shade writes a manifest of its own, and the one it writes says
                                         nothing about the versioned classes it copied in. Three of the
-                                        travelling libraries carry a class compiled a second time for a
+                                        traveling libraries carry a class compiled a second time for a
                                         later Java than the one the ordinary copy targets, and a runtime
                                         reads those copies only when the manifest declares the archive
                                         multi-release. Undeclared, the later copies are inert weight the
@@ -418,7 +418,7 @@
                                 <transformer
                                     implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <!--
-                                    Three of the travelling libraries state a notice of their own, and a
+                                    Three of the traveling libraries state a notice of their own, and a
                                     shade that keeps one of the three keeps whichever it happened to read
                                     last. Appending them keeps all three, among them the attributions one
                                     of those libraries makes for the code it carries in turn.
@@ -440,7 +440,7 @@
                                             for rather than the archive it ends up in, so one kept at
                                             random describes a module the shaded JAR does not hold.
                                             The descriptor is dropped in both of the places a library
-                                            states it, because five of the travelling libraries state
+                                            states it, because five of the traveling libraries state
                                             the versioned one and only the first of those would last.
                                         -->
                                         <exclude>module-info.class</exclude>

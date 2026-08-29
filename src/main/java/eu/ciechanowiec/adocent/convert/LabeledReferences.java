@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  * @param labels the label each bibliography entry renders as, keyed by the anchor it declares
  * @param lines  the lines carrying a citation footnote, which are the lines to rewrite
  */
-record LabelledReferences(Map<String, String> labels, Set<SourceLine> lines) {
+record LabeledReferences(Map<String, String> labels, Set<SourceLine> lines) {
 
     private static final String OPENING = "<<";
 
@@ -33,7 +33,7 @@ record LabelledReferences(Map<String, String> labels, Set<SourceLine> lines) {
     /**
      * Copies the labels and the lines so that the rewriting stays the rewriting it was built as.
      */
-    LabelledReferences {
+    LabeledReferences {
         labels = Map.copyOf(labels);
         lines = Set.copyOf(lines);
     }
@@ -55,12 +55,12 @@ record LabelledReferences(Map<String, String> labels, Set<SourceLine> lines) {
      * @param cited        the lines carrying a citation footnote
      * @return the rewriting of every reference those lines make
      */
-    static LabelledReferences of(Collection<BibliographyEntry> bibliography, Set<SourceLine> cited) {
-        return new LabelledReferences(
+    static LabeledReferences of(Collection<BibliographyEntry> bibliography, Set<SourceLine> cited) {
+        return new LabeledReferences(
             bibliography.stream()
                 .collect(
                     Collectors.toUnmodifiableMap(
-                        entry -> entry.anchor().id(), LabelledReferences::label, (_, later) -> later
+                        entry -> entry.anchor().id(), LabeledReferences::label, (_, later) -> later
                     )
                 ),
             cited
@@ -72,20 +72,20 @@ record LabelledReferences(Map<String, String> labels, Set<SourceLine> lines) {
      *
      * @param line    the line as the document writes it
      * @param written the text of that line as far as it has been rewritten
-     * @return the text with every reference labelled where the line carries a citation, as given otherwise
+     * @return the text with every reference labeled where the line carries a citation, as given otherwise
      */
     String in(SourceLine line, String written) {
         if (!this.lines().contains(line)) {
             return written;
         }
-        String labelled = written;
+        String labeled = written;
         for (Map.Entry<String, String> entry : this.labels().entrySet()) {
-            labelled = labelled.replace(
+            labeled = labeled.replace(
                 OPENING + entry.getKey() + CLOSING,
                 OPENING + entry.getKey() + SEPARATOR + entry.getValue() + CLOSING
             );
         }
-        return labelled;
+        return labeled;
     }
 
     /*

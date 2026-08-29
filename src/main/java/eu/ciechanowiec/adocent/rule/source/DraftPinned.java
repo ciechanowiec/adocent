@@ -22,7 +22,7 @@ import java.util.stream.Stream;
  * struck before anything was agreed. The claim is not wrong to cite the draft, it is wrong to cite
  * it silently, so the rule is satisfied by a claim that says what it is resting on.
  *
- * <p>The acknowledgement is read as wording rather than matched as a phrase, so any form of it
+ * <p>The acknowledgment is read as wording rather than matched as a phrase, so any form of it
  * counts, and the dictionary form of the words is what says whether it is there. The finding is
  * placed at the reference that reaches the draft, because that is the part of the claim to change or
  * to own.

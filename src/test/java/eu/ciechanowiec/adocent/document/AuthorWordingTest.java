@@ -178,7 +178,7 @@ class AuthorWordingTest {
     }
 
     /*
-     * An anchor labelling a place with nothing shows a reader nothing, so the whole of it is markup.
+     * An anchor labeling a place with nothing shows a reader nothing, so the whole of it is markup.
      */
     @Test
     void dropsAnInlineAnchorLabellingAPlaceWithNothing(@TempDir Path workspace) {

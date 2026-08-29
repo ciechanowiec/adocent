@@ -35,14 +35,14 @@ record DocxSource(Document document) {
     String prepared() {
         CitationReading reading = new CitationReading(this.document());
         InlinedFootnotes inlined = InlinedFootnotes.of(reading);
-        LabelledReferences labelled = LabelledReferences.of(
+        LabeledReferences labeled = LabeledReferences.of(
             this.document().markup().bibliography(), cited(reading, inlined)
         );
         return this.document()
             .source()
             .lines()
             .stream()
-            .map(line -> labelled.in(line, inlined.in(line)))
+            .map(line -> labeled.in(line, inlined.in(line)))
             .collect(Collectors.joining(SEPARATOR, "", SEPARATOR));
     }
 

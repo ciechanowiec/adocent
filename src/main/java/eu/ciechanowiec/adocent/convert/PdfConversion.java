@@ -13,7 +13,7 @@ import org.asciidoctor.SafeMode;
  * <p>Two things separate this from the page a browser reads. The theme decides what the rendering
  * looks like, and the Ruby styling loaded into the engine decides the handful of things a theme
  * cannot say: how a wide code block is fitted, how a table cell is aligned, what an example block
- * marked good or bad is coloured, and how a bibliography record is drawn.
+ * marked good or bad is colored, and how a bibliography record is drawn.
  *
  * <p>The font directories are given in the order they are searched. A project naming a directory has
  * it read first, the directory the adocent archive carries follows it, and the directory the PDF

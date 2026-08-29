@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 /**
  * One entry of a corpus of swaps: wording no document may carry, and the wording due in its place.
  *
- * <p>The entry knows how to recognise itself, so the corpus can be walked as one expression and the
+ * <p>The entry knows how to recognize itself, so the corpus can be walked as one expression and the
  * entry that matched can be found afterwards by asking each of them. That is what lets the message
  * of a swap rule name the wording due without the walk having to carry a group for every entry.
  *

@@ -115,7 +115,7 @@
     "languages": "any",
     "severity": "error",
     "summary": "Heading above its configured word cap",
-    "rationale": "A heading is a navigational label, and a label that outruns a line of the table of contents stops labelling.",
+    "rationale": "A heading is a navigational label, and a label that outruns a line of the table of contents stops labeling.",
     "reference": "README.adoc#structure-group",
     "failingExample": "== How the connection pool acquires, releases, and reclaims a leaked connection",
     "setting": {
@@ -164,7 +164,7 @@
     "languages": "any",
     "severity": "error",
     "summary": "Placement and content of the document.header required document fragment",
-    "rationale": "The declarations under the title fix how every document of the project renders, so a document that changes or drops them renders unlike its neighbours.",
+    "rationale": "The declarations under the title fix how every document of the project renders, so a document that changes or drops them renders unlike its neighbors.",
     "reference": "README.adoc#required-document-fragments",
     "failingExample": "= The Document\n:toc: macro"
   },
@@ -615,7 +615,7 @@
     "languages": "en",
     "severity": "error",
     "summary": "Office idiom in place of a plain statement",
-    "rationale": "An office idiom names a manoeuvre rather than a fact, so two readers can take two different things from the same sentence.",
+    "rationale": "An office idiom names a maneuver rather than a fact, so two readers can take two different things from the same sentence.",
     "reference": "README-guideline-writing.adoc#plain-names-for-plain-things",
     "failingExample": "Let us circle back around."
   },
@@ -1079,7 +1079,7 @@
     "summary": "Currency symbol and currency name in one amount",
     "rationale": "An amount written with both the symbol and the name of the currency states the currency twice, and a reader who notices only one of them cannot tell which was meant.",
     "reference": "README-guideline-writing.adoc#no-restatement",
-    "failingExample": "The licence costs $40 dollars a year."
+    "failingExample": "The license costs $40 dollars a year."
   },
   {
     "id": "Convention.Ranges",

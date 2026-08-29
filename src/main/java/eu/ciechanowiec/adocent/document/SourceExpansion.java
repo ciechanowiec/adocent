@@ -33,7 +33,7 @@ import java.util.regex.Pattern;
  * <p>What a directive asks for is read as well as where it points. A directive selecting part of a
  * file contributes that part and no more, because the document is what the directives incorporate
  * rather than every file they name, and a run checking the unselected remainder would raise findings
- * against text no reader ever meets. A selector adocent cannot honour is refused where the directive
+ * against text no reader ever meets. A selector adocent cannot honor is refused where the directive
  * was written rather than passed over.
  */
 final class SourceExpansion {
@@ -111,7 +111,7 @@ final class SourceExpansion {
     /*
      * What forbids following a directive, and nothing when nothing does. A target the safety check
      * refused is never opened, so it is refused before the file it names is looked at. A selector
-     * adocent cannot honour forbids the directive in the same way and for the same reason: what the
+     * adocent cannot honor forbids the directive in the same way and for the same reason: what the
      * expansion cannot reproduce exactly, it does not reproduce approximately.
      */
     private Optional<String> refusal(Optional<Path> candidate, IncludeSelection selection, int depth) {

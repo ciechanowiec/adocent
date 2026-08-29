@@ -327,6 +327,7 @@ Heading: "Off by Default." Body: "Email and phone detection is off by default. T
 . Give every concept one [[canonical-term,canonical term]]_canonical term_ and use that term throughout the document. The rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and cross-reference labels.
 . Keep two related terms only when they name different concepts. The concepts differ when they have different functions, owners, outputs, or lifecycles. If none of those properties differ, choose one term and replace the other.
 . A comma-separated list, slash pair, or parenthetical alias is a violation when all terms name the same concept and the sentence gains no information from listing them.
+. Spell every word the American way. Where American and British English divide a word, the American form is the xref:#canonical-term[canonical term], and the British form is a violation even where the document spells it that way throughout.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -350,6 +351,18 @@ Editors select a page, fill the template with content, and publish the layout.
 .{good-icon} Good example
 ====
 Editors select a page template, add content, and publish the page.
+====
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The colour of the label was recognised by the team travelling to the centre.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The color of the label was recognized by the team traveling to the center.
 ====
 
 [#verify-nomenclature]
@@ -1363,7 +1376,7 @@ print(result.stuff)
 ----
 order = order_service.find_by_number("ORD-2026-00471")
 order_service.cancel(order, reason="customer_request")
-print(order.status)  # "CANCELLED"
+print(order.status)  # "CANCELED"
 ----
 ====
 
