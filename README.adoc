@@ -305,7 +305,7 @@ embedded/                                  <1>
 . `init` applies xref:#project-path-safety[project path safety] to `.adocent`, every required subdirectory, and every target file. `init` stops when a path required to be a directory has another file type.
 . At an existing target path, `init` accepts a regular file and refuses a directory or special file. A refusal leaves every existing file unchanged.
 . `init` prepares every write before applying the first write. When write preparation fails, `init` returns `2` with every xref:#controlled-file[controlled file] unchanged and no xref:#initialized-file[initialized file] created.
-. When a write fails after write preparation succeeded, `init` returns `2` and the writes it already applied stand. A later `adocent init` completes the synchronization.
+. When a write fails after write preparation succeeded, `init` returns `2`, and the writes it already applied stand. A later `adocent init` completes the synchronization.
 . When the run succeeds, `init` returns `0` and writes the counts of replaced xref:#controlled-file[controlled files] and created or retained xref:#initialized-file[initialized files].
 
 [[linting]]
@@ -1241,7 +1241,10 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 === LanguageTool
 
 . xref:#adocent[_adocent_] embeds the open source LanguageTool rules and exposes them as `LanguageTool.<upstream-id>`. _adocent_ excludes the premium and server-only rules. xref:#effective-registry-queries[`adocent rules`] includes every embedded LanguageTool rule.
-. Every LanguageTool rule that applies to the xref:#document-language[document language] is on, including a rule that LanguageTool itself leaves off by default, except a rule that contradicts a xref:#rule[built-in rule]. Such a rule is off until the xref:#configuration-file[configuration file] turns it on, because a rule set that both requires and forbids one way of writing leaves no xref:#document[document] able to pass. `LanguageTool.SERIAL_COMMA_OFF` is the one such rule, and it objects to the serial comma that xref:#prose-group[`Prose.OxfordComma`] requires. The categories are the following:
+. Every LanguageTool rule that applies to the xref:#document-language[document language] is on, including a rule that LanguageTool itself leaves off by default, except a rule named below. Such a rule is off until the xref:#configuration-file[configuration file] turns it on, and it stays in the xref:#effective-registry[effective registry] so that a project wanting the rule may turn it on.
+. `LanguageTool.SERIAL_COMMA_OFF` is off because it contradicts a xref:#rule[built-in rule]. It objects to the serial comma that xref:#prose-group[`Prose.OxfordComma`] requires, and a rule set that both requires and forbids one way of writing leaves no xref:#document[document] able to pass.
+. `LanguageTool.ARTICLE_UNNECESSARY`, `LanguageTool.COMMA_BEFORE_AND`, and `LanguageTool.USELESS_THAT` are off because each objects to sound documentation more often than it finds a defect in one. `ARTICLE_UNNECESSARY` objects to the article before a noun its dictionary holds uncountable, which a xref:#document[document] naming that noun as one thing among several of its kind writes on purpose. `COMMA_BEFORE_AND` asks for a comma before a conjunction joining two clauses and reads a conjunction joining two objects of one verb as though it joined two clauses. `USELESS_THAT` asks for the removal of a relative pronoun telling a reader where a clause begins, and asks for it even where the pronoun is the subject of its own clause and can't be removed at all.
+. The categories are the following:
 +
 .. `TYPOS`,
 .. `GRAMMAR`,

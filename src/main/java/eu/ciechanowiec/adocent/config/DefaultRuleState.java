@@ -7,14 +7,22 @@ import java.util.Set;
  * The state one rule carries where the configuration file names neither it nor its category.
  *
  * <p>Nearly every rule is on, because the rule set nobody has been asked to think about is the one
- * the specification ships. What the specification leaves off is a LanguageTool rule that contradicts
- * a built-in rule. LanguageTool writes the two sides of a house-style choice as a pair of rules and
- * leaves the choosing to whoever runs it, so turning on the side the built-in rules argue against
- * would object to the very writing another rule of the same shipped set requires, and no document
- * could pass both.
+ * the specification ships. What the specification leaves off is a LanguageTool rule of one of two
+ * kinds.
  *
- * <p>Such a rule stays in the registry rather than being excluded from it, so a project that holds
- * the opposite house style may turn the rule on and the built-in rule it argues with off.
+ * <p>The first contradicts a built-in rule. LanguageTool writes the two sides of a house-style
+ * choice as a pair of rules and leaves the choosing to whoever runs it, so turning on the side the
+ * built-in rules argue against would object to the very writing another rule of the same shipped set
+ * requires, and no document could pass both.
+ *
+ * <p>The second objects to sound documentation more often than it finds a defect in one. Such a rule
+ * reads a term the document defines as the dictionary word that term is spelled like, or reads a
+ * sentence of some length as the shorter sentence it opens with, and what it asks for in answer
+ * costs a reader more than what it objects to.
+ *
+ * <p>A rule of either kind stays in the registry rather than being excluded from it, so a project
+ * wanting the rule may turn it on, and a project holding the opposite house style may turn a rule of
+ * the first kind on and the built-in rule it argues with off.
  *
  * @param identifier the rule to give the state of
  */
@@ -27,6 +35,18 @@ record DefaultRuleState(RuleId identifier) {
      */
     private static final Set<String> CONTRADICTING = Set.of("SERIAL_COMMA_OFF");
 
+    /*
+     * ARTICLE_UNNECESSARY objects to the article before a noun its dictionary holds uncountable,
+     * which a document naming that noun as one thing among several of its kind writes on purpose.
+     * COMMA_BEFORE_AND asks for a comma before a conjunction joining two clauses and reads a
+     * conjunction joining two objects of one verb as though it joined two clauses. USELESS_THAT asks
+     * for the removal of a relative pronoun telling a reader where a clause begins, and asks for it
+     * even where the pronoun is the subject of its own clause and cannot be removed at all.
+     */
+    private static final Set<String> OBJECTING = Set.of(
+        "ARTICLE_UNNECESSARY", "COMMA_BEFORE_AND", "USELESS_THAT"
+    );
+
     private static final String LANGUAGE_TOOL = "LanguageTool";
 
     /**
@@ -35,7 +55,10 @@ record DefaultRuleState(RuleId identifier) {
      * @return whether the rule is on
      */
     boolean on() {
-        return !LANGUAGE_TOOL.equals(this.identifier().group())
-            || !CONTRADICTING.contains(this.identifier().name());
+        return !LANGUAGE_TOOL.equals(this.identifier().group()) || shipped(this.identifier().name());
+    }
+
+    private static boolean shipped(String name) {
+        return !CONTRADICTING.contains(name) && !OBJECTING.contains(name);
     }
 }

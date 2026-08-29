@@ -37,6 +37,8 @@ class EffectiveConfigurationTest {
 
     private static final RuleId CONTRADICTING = new RuleId("LanguageTool", "SERIAL_COMMA_OFF");
 
+    private static final RuleId OBJECTING = new RuleId("LanguageTool", "USELESS_THAT");
+
     /*
      * The configuration resolution sequence decides every value on its own. Here one rule is switched
      * on by the language entry, its setting comes from the top-level entry that the language entry
@@ -183,6 +185,28 @@ class EffectiveConfigurationTest {
               LanguageTool.SERIAL_COMMA_OFF: on
             """;
         assertTrue(of(written, Language.ENGLISH).enabled(CONTRADICTING));
+    }
+
+    /*
+     * The rule reads a relative pronoun as a word a sentence could spare, which the writing of a
+     * specification leans on to tell a reader where a clause begins. A rule of that kind ships off
+     * for a reason of its own rather than for the reason a contradicting rule ships off, so both
+     * kinds are read here.
+     */
+    @Test
+    void shipsALanguageToolRuleOffWhereItObjectsToSoundDocumentation() {
+        EffectiveConfiguration english = of("rules: {}", Language.ENGLISH);
+        assertFalse(english.enabled(OBJECTING));
+        assertTrue(english.enabled(UNNAMED));
+    }
+
+    @Test
+    void letsTheConfigurationFileTurnOnARuleObjectingToSoundDocumentation() {
+        String written = """
+            rules:
+              LanguageTool.USELESS_THAT: on
+            """;
+        assertTrue(of(written, Language.ENGLISH).enabled(OBJECTING));
     }
 
     private static EffectiveConfiguration of(String written, Language language) {
