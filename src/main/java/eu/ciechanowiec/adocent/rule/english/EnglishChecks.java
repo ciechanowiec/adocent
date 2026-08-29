@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.english;
 
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
@@ -9,9 +10,13 @@ import java.util.List;
  *
  * <p>The group is closed: the rules named here are the English rules adocent has, and a run reads a
  * document with all of them or with the subset the configuration leaves enabled. No English rule
- * reads a numeric setting, so none of them is given the configuration to read one from.
+ * reads a numeric setting, so none of them is given the configuration to read one from. The
+ * vocabulary is given to the group whole, because a rule reading it reads the terms of the document
+ * rather than a value the configuration resolved.
+ *
+ * @param vocabulary the vocabulary the document declares its own terms in
  */
-public record EnglishChecks() {
+public record EnglishChecks(Vocabulary vocabulary) {
 
     private static final String GROUP = "English";
 
@@ -25,7 +30,7 @@ public record EnglishChecks() {
             new AmericanSpelling(),
             new ConsistentSpelling(),
             new Contractions(),
-            new HeadingTitleCase(),
+            new HeadingTitleCase(this.vocabulary()),
             new InterrogativeHeadings()
         );
     }

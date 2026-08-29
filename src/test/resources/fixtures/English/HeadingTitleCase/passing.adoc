@@ -3,3 +3,7 @@
 == Configuring the Cache With Docker
 
 The section explains the setting.
+
+== Running proselint on the Cache
+
+The section explains the check.

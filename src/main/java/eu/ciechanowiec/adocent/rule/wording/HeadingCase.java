@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.MatchResult;
@@ -14,10 +15,16 @@ import java.util.regex.Pattern;
  * a word a style names as an exception, so none of them establishes anything. What is left are the
  * ordinary words, and a rule about the case of a heading reads those alone.
  *
- * @param wording  the heading content as a reader reads it
- * @param excepted the words a style accepts however they are cased
+ * <p>A name whose case is fixed and written wholly in lower case looks like an ordinary word that
+ * lost its capital, so the shape of it settles nothing and the document is asked instead. A word the
+ * vocabulary of the document fixes the case of is a word the project stated the spelling of, and a
+ * heading writing that spelling writes the name rather than a word to be judged.
+ *
+ * @param wording    the heading content as a reader reads it
+ * @param excepted   the words a style accepts however they are cased
+ * @param vocabulary the vocabulary the document declares its own terms in
  */
-public record HeadingCase(String wording, List<String> excepted) {
+public record HeadingCase(String wording, List<String> excepted, Vocabulary vocabulary) {
 
     private static final Pattern WORD = Pattern.compile("\\p{L}[\\p{L}'-]*");
 
@@ -43,6 +50,7 @@ public record HeadingCase(String wording, List<String> excepted) {
             .results()
             .map(MatchResult::group)
             .filter(word -> !this.excepted().contains(word))
+            .filter(word -> !this.vocabulary().fixes(word))
             .filter(HeadingCase::plain)
             .toList();
     }

@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
 import eu.ciechanowiec.adocent.rule.wording.WordedHeading;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
@@ -18,9 +19,13 @@ import java.util.List;
  *
  * <p>A capital cannot be told from a proper name by looking at it, so one capitalized word after the
  * first is left alone and two of them are read as title case. A heading whose own first word is
- * lowercase is outside sentence case whatever follows it.
+ * lowercase is outside sentence case whatever follows it, unless the vocabulary of the document
+ * fixes that word in lower case, which is the project stating that the word is a name written the
+ * one way rather than a sentence opening without its capital.
+ *
+ * @param vocabulary the vocabulary the document declares its own terms in
  */
-record HeadingSentenceCase() implements BuiltInCheck {
+record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
 
     /*
      * How many capitalized words after the first a heading may carry before it is read as a title
@@ -36,7 +41,7 @@ record HeadingSentenceCase() implements BuiltInCheck {
     @Override
     public List<Finding> findings(Document document) {
         return new Wording(document).headings().stream()
-            .filter(heading -> !sentenced(heading))
+            .filter(heading -> !this.sentenced(heading))
             .map(HeadingSentenceCase::at)
             .toList();
     }
@@ -45,8 +50,9 @@ record HeadingSentenceCase() implements BuiltInCheck {
      * A heading whose words say nothing about its case is left alone, which is what an empty list of
      * ordinary words yields here: the first word settles nothing and nothing follows it to count.
      */
-    private static boolean sentenced(WordedHeading heading) {
-        List<String> ordinary = new HeadingCase(heading.wording(), List.of()).ordinary();
+    private boolean sentenced(WordedHeading heading) {
+        List<String> ordinary
+            = new HeadingCase(heading.wording(), List.of(), this.vocabulary()).ordinary();
         return ordinary.stream().findFirst().map(HeadingCase::capitalized).orElse(true)
             && ordinary.stream().skip(1).filter(HeadingCase::capitalized).count() < NAMES;
     }

@@ -12,6 +12,7 @@ import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,9 +29,13 @@ import java.util.Optional;
  * @param configuration the effective configuration the rule reads its settings from
  * @param repository    the project repository the rule reaches the files of the project through
  * @param rule          the rule the fixture is about
+ * @param vocabulary    the vocabulary the fixture document declares its own terms in
  */
 record FixtureCheck(
-    EffectiveConfiguration configuration, ProjectRepository repository, RuleId rule
+    EffectiveConfiguration configuration,
+    ProjectRepository repository,
+    RuleId rule,
+    Vocabulary vocabulary
 ) {
 
     /**
@@ -59,7 +64,9 @@ record FixtureCheck(
     }
 
     private BuiltInCheck checked() {
-        return new BuiltInChecks(this.configuration(), this.repository()).all().stream()
+        return new BuiltInChecks(this.configuration(), this.repository(), this.vocabulary())
+            .all()
+            .stream()
             .filter(candidate -> candidate.id().equals(this.rule()))
             .findFirst()
             .orElseThrow(() -> new IllegalStateException("No check runs %s".formatted(this.rule())));

@@ -36,6 +36,9 @@ record DefaultRuleState(RuleId identifier) {
     private static final Set<String> CONTRADICTING = Set.of("SERIAL_COMMA_OFF");
 
     /*
+     * A_INFINITIVE objects to an article before a word its dictionary holds to be a verb, and a
+     * document naming an operation as a thing writes a write, a read and a build as the nouns that
+     * trade makes of them.
      * ARTICLE_UNNECESSARY objects to the article before a noun its dictionary holds uncountable,
      * which a document naming that noun as one thing among several of its kind writes on purpose.
      * COMMA_BEFORE_AND asks for a comma before a conjunction joining two clauses and reads a
@@ -55,8 +58,9 @@ record DefaultRuleState(RuleId identifier) {
      * same property against a cap the specification states.
      */
     private static final Set<String> OBJECTING = Set.of(
-        "ARTICLE_UNNECESSARY", "COMMA_BEFORE_AND", "EN_PLAIN_ENGLISH_REPLACE", "E_PRIME_LOOSE",
-        "E_PRIME_STRICT", "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE", "USELESS_THAT"
+        "ARTICLE_UNNECESSARY", "A_INFINITIVE", "COMMA_BEFORE_AND", "EN_PLAIN_ENGLISH_REPLACE",
+        "E_PRIME_LOOSE", "E_PRIME_STRICT", "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE",
+        "USELESS_THAT"
     );
 
     private static final String LANGUAGE_TOOL = "LanguageTool";

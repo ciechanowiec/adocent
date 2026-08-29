@@ -11,6 +11,7 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.lint.BuiltInChecks;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -99,7 +100,7 @@ class FixtureCorpusTest {
             new YamlText(EMPTY).parsed(), new RuleCatalog(), Language.ENGLISH
         );
         ProjectRepository here = new ProjectRepository(Path.of(HERE).toAbsolutePath().normalize());
-        return new BuiltInChecks(neutral, here).all().stream()
+        return new BuiltInChecks(neutral, here, new Vocabulary(Set.of())).all().stream()
             .map(check -> check.id().group())
             .collect(Collectors.toUnmodifiableSet());
     }

@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
 import eu.ciechanowiec.adocent.rule.wording.WordedHeading;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -20,9 +21,13 @@ import java.util.Set;
  * writes some headings one way and some the other makes its table of contents look unfinished.
  *
  * <p>The twenty words carried as exceptions are names that fix their own case, and a heading may
- * write any of them however the name is written.
+ * write any of them however the name is written. A name the document itself declares is read from
+ * the vocabulary instead, so a project documenting a product whose name is written in lower case
+ * states that name once, where it already states it for the spelling of the document.
+ *
+ * @param vocabulary the vocabulary the document declares its own terms in
  */
-record HeadingTitleCase() implements BuiltInCheck {
+record HeadingTitleCase(Vocabulary vocabulary) implements BuiltInCheck {
 
     /*
      * The case of a heading is judged from the words the heading is written from: every ordinary
@@ -47,7 +52,7 @@ record HeadingTitleCase() implements BuiltInCheck {
     @Override
     public List<Finding> findings(Document document) {
         return new Wording(document).headings().stream()
-            .filter(heading -> !titled(heading))
+            .filter(heading -> !this.titled(heading))
             .map(HeadingTitleCase::at)
             .toList();
     }
@@ -56,8 +61,9 @@ record HeadingTitleCase() implements BuiltInCheck {
      * A heading whose words say nothing about its case is left alone, which is what an empty list of
      * ordinary words yields here: the first word settles nothing and the rest match vacuously.
      */
-    private static boolean titled(WordedHeading heading) {
-        List<String> ordinary = new HeadingCase(heading.wording(), EXCEPTED).ordinary();
+    private boolean titled(WordedHeading heading) {
+        List<String> ordinary
+            = new HeadingCase(heading.wording(), EXCEPTED, this.vocabulary()).ordinary();
         return ordinary.stream().findFirst().map(HeadingCase::capitalized).orElse(true)
             && ordinary.stream().skip(1).filter(HeadingTitleCase::major).allMatch(HeadingCase::capitalized);
     }

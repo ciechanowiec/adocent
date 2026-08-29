@@ -1,14 +1,17 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
  * Every prose rule about the punctuation and the shape of a sentence.
  *
  * <p>The batch exists so that no one type has to name thirty-six rules.
+ *
+ * @param vocabulary the vocabulary the document declares its own terms in
  */
-record MechanicsChecks() {
+record MechanicsChecks(Vocabulary vocabulary) {
 
     /**
      * Gives every rule of the batch.
@@ -18,7 +21,7 @@ record MechanicsChecks() {
     List<BuiltInCheck> all() {
         return List.of(
             new Semicolons(),
-            new ColonCase(),
+            new ColonCase(this.vocabulary()),
             new OxfordComma(),
             new SentenceOpener(),
             new ParagraphBut(),

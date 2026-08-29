@@ -1,3 +1,5 @@
 = Title
 
 The rule reads one field: value stands after the colon.
+
+The image carries one converter: Pandoc answers for the conversion.

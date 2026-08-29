@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.output.FindingsJson;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
+import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -36,11 +37,17 @@ import lombok.SneakyThrows;
  * cites are copied in, and the repository the two Git rules divide on is made when the fixture
  * asks for one. Staging it here is what lets a fixture about a file on disk be one document.
  *
+ * <p>An empty project vocabulary file is staged with them, because a fixture is read as a project
+ * repository and a repository owns that file. A fixture therefore rests on the vocabulary the JAR
+ * carries, the way a project that has written no term of its own does.
+ *
  * @param workspace the directory the fixture is copied into and read as a project repository from
  */
 record FixtureRun(Path workspace) {
 
     private static final String EMPTY = "{}";
+
+    private static final String VOCABULARY = ".adocent/vocabulary.txt";
 
     private static final String APPLICABLE = "applicable";
 
@@ -70,6 +77,9 @@ record FixtureRun(Path workspace) {
     private Path staged(Path fixture) {
         Path file = this.workspace().resolve(fixture.getFileName().toString());
         Files.copy(fixture, file, StandardCopyOption.REPLACE_EXISTING);
+        Path vocabulary = this.workspace().resolve(VOCABULARY);
+        Files.createDirectories(vocabulary.getParent());
+        Files.writeString(vocabulary, "");
         String written = Files.readString(file);
         new FixtureAssets(this.workspace()).staged(written);
         new FixtureGit(this.workspace()).staged(written, file);
@@ -84,7 +94,12 @@ record FixtureRun(Path workspace) {
         EffectiveConfiguration configuration = new EffectiveConfiguration(
             new YamlText(EMPTY).parsed(), new RuleCatalog(), document.language()
         );
-        FixtureCheck check = new FixtureCheck(configuration, repository, rule);
+        FixtureCheck check = new FixtureCheck(
+            configuration,
+            repository,
+            rule,
+            new ProjectVocabulary(repository, document.language()).assembled()
+        );
         return new FindingsJson(check.surviving(document)).text();
     }
 

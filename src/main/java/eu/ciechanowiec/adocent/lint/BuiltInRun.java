@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -21,11 +22,13 @@ import java.util.stream.Stream;
  * @param document      the parsed document to check
  * @param configuration the configuration values that apply to it
  * @param repository    the project repository the document and its archived sources live in
+ * @param vocabulary    the vocabulary the document declares its own terms in
  */
 record BuiltInRun(
     Document document,
     EffectiveConfiguration configuration,
-    ProjectRepository repository
+    ProjectRepository repository,
+    Vocabulary vocabulary
 ) {
 
     /**
@@ -52,7 +55,9 @@ record BuiltInRun(
     }
 
     private Stream<BuiltInCheck> checks() {
-        return new BuiltInChecks(this.configuration(), this.repository()).all().stream();
+        return new BuiltInChecks(this.configuration(), this.repository(), this.vocabulary())
+            .all()
+            .stream();
     }
 
     /*

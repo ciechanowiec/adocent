@@ -14,6 +14,7 @@ import eu.ciechanowiec.adocent.rule.readability.ReadabilityChecks;
 import eu.ciechanowiec.adocent.rule.source.SourceChecks;
 import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
 import eu.ciechanowiec.adocent.rule.terminology.TerminologyChecks;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -26,8 +27,11 @@ import java.util.stream.Stream;
  *
  * @param configuration the effective configuration the checks read their settings from
  * @param repository    the project repository the checks reach the files of the project through
+ * @param vocabulary    the vocabulary the document declares its own terms in
  */
-public record BuiltInChecks(EffectiveConfiguration configuration, ProjectRepository repository) {
+public record BuiltInChecks(
+    EffectiveConfiguration configuration, ProjectRepository repository, Vocabulary vocabulary
+) {
 
     /**
      * Makes every built-in check there is.
@@ -57,12 +61,12 @@ public record BuiltInChecks(EffectiveConfiguration configuration, ProjectReposit
 
     private List<BuiltInCheck> aboutTheWords() {
         return Stream.of(
-            new ProseChecks().all(),
+            new ProseChecks(this.vocabulary()).all(),
             new TerminologyChecks().all(),
             new ConventionChecks().all(),
             new ReadabilityChecks(this.configuration()).all(),
-            new EnglishChecks().all(),
-            new PolishChecks().all()
+            new EnglishChecks(this.vocabulary()).all(),
+            new PolishChecks(this.vocabulary()).all()
         ).flatMap(List::stream).toList();
     }
 }

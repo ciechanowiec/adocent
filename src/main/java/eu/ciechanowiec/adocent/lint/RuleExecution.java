@@ -36,7 +36,8 @@ import java.util.stream.Stream;
  * @param document      the parsed document to check
  * @param configuration the configuration values that apply to it
  * @param rules         the rules and repository of the project the document belongs to
- * @param vocabulary    the spellings the document accepts beyond LanguageTool's own
+ * @param vocabulary    the terms the document declares as its own, which the spelling rule
+ *                      accepts and the rules about the case of a word read a name from
  */
 public record RuleExecution(
     Document document,
@@ -57,8 +58,12 @@ public record RuleExecution(
     }
 
     private List<RaisedFinding> byBuiltInRules() {
-        return new BuiltInRun(this.document(), this.configuration(), this.rules().repository())
-            .raised();
+        return new BuiltInRun(
+            this.document(),
+            this.configuration(),
+            this.rules().repository(),
+            this.vocabulary()
+        ).raised();
     }
 
     private List<RaisedFinding> raisedBy(CustomRule rule) {

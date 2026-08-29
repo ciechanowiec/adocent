@@ -377,7 +377,7 @@ Every xref:#commands[public command] uses one scheme:
 [[configuration-resolution-and-validation]]
 === Configuration Resolution and Validation
 
-. [[configuration-resolution,configuration resolution]]_Configuration resolution_ is the process of deciding which configuration values apply to one xref:#document[document]. The [[effective-configuration,effective configuration]]_effective configuration_ is the complete set of values selected by that process and used by xref:#adocent[_adocent_] for the document.
+. [[configuration-resolution,configuration resolution]]_Configuration resolution_ is the process of determining the configuration values that apply to one xref:#document[document]. The [[effective-configuration,effective configuration]]_effective configuration_ is the complete set of values selected by that process and used by xref:#adocent[_adocent_] for the document.
 . The xref:#effective-configuration[effective configuration] contains three kinds of value: every xref:#required-document-fragment[required document fragment], whether each xref:#rule[rule] is on or off, and every xref:#rule-settings[rule setting].
 . [[configuration-validation,configuration validation]]_Configuration validation_ is the process of checking that the xref:#configuration-file[configuration file] can be applied safely and unambiguously.
 . The [[configuration-schema,configuration schema]]_configuration schema_ is the xref:#controlled-file[controlled file] `.adocent/adocent.schema.json`. The configuration schema defines the xref:#configuration-file-structure[configuration file structure].
@@ -1239,6 +1239,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 . Every LanguageTool rule that applies to the xref:#document-language[document language] is on, including a rule that LanguageTool itself leaves off by default, except a rule named below. Such a rule is off until the xref:#configuration-file[configuration file] turns it on, and it stays in the xref:#effective-registry[effective registry] so that a project wanting the rule may turn it on.
 . `LanguageTool.SERIAL_COMMA_OFF` is off because it contradicts a xref:#rule[built-in rule]. It objects to the serial comma that xref:#prose-group[`Prose.OxfordComma`] requires, and a rule set that both requires and forbids one way of writing leaves no xref:#document[document] able to pass.
 . `LanguageTool.ARTICLE_UNNECESSARY`, `LanguageTool.COMMA_BEFORE_AND`, and `LanguageTool.USELESS_THAT` are off because each objects to sound documentation more often than it finds a defect in one. `ARTICLE_UNNECESSARY` objects to the article before a noun its dictionary holds uncountable, which a xref:#document[document] naming that noun as one thing among several of its kind writes on purpose. `COMMA_BEFORE_AND` asks for a comma before a conjunction joining two clauses and reads a conjunction joining two objects of one verb as though it joined two clauses. `USELESS_THAT` asks for the removal of a relative pronoun telling a reader where a clause begins, and asks for it even where the pronoun is the subject of its own clause and can't be removed at all.
+. `LanguageTool.A_INFINITIVE` is off for the same reason. It objects to an article before a word its dictionary holds to be a verb, and a xref:#document[document] naming an operation as a thing writes `a write`, `a read`, and `a build` as the nouns that trade makes of them.
 . `LanguageTool.E_PRIME_LOOSE` and `LanguageTool.E_PRIME_STRICT` are off for the same reason. Both ask an author to write without the verb `to be`, and a xref:#document[document] that defines a term states the term with it, so the two of them object to every definition a specification is made of.
 . `LanguageTool.READABILITY_RULE_DIFFICULT` and `LanguageTool.READABILITY_RULE_SIMPLE` are off for the same reason. Both score a paragraph by a reading ease that weighs the syllables of a word far more heavily than the words of a sentence. A paragraph of ordinary length therefore fails on the vocabulary a xref:#document[document] needs to name the subject it treats. The xref:#readability-group[`Readability`] group measures the same property against the cap xref:#numeric-settings[] states.
 . `LanguageTool.EN_PLAIN_ENGLISH_REPLACE` is off for the same reason. It objects to a phrase its table calls wordy, and that table reads precise wording as filler: `relative to` naming a position, the `number of` of a stated average, and the `as a whole` naming what a measurement covers. The xref:#prose-group[`Prose`] group carries the entries of that table that state a defect, so what the rule adds beyond them is the objections it gets wrong.
@@ -1412,7 +1413,7 @@ public final class PartyNaming implements Rule {
 
 == Vocabulary
 
-A [[vocabulary,vocabulary]]_vocabulary_ is the set of terms that a xref:#document[document's] xref:#languagetool-group[LanguageTool spelling rule] accepts.
+A [[vocabulary,vocabulary]]_vocabulary_ is the set of terms that a xref:#document[document] declares as its own.
 
 [[vocabulary-assembly]]
 === Vocabulary Assembly
@@ -1427,7 +1428,8 @@ A [[vocabulary,vocabulary]]_vocabulary_ is the set of terms that a xref:#documen
 |xref:#vocabulary[Project vocabulary] |`.adocent/vocabulary.txt` |`.adocent/vocabulary.txt` |Initialized project vocabulary file
 |===
 . xref:#adocent[_adocent_] always loads every `.txt` file under `embedded/vocabulary/neutral/` and every `.txt` file under the directory for the xref:#document-language[document language]. The xref:#configuration-file[configuration file] can't select or exclude an embedded vocabulary file.
-. Membership in a xref:#vocabulary[vocabulary] affects no xref:#rule[rule] except the xref:#languagetool-group[LanguageTool spelling rule].
+. A xref:#vocabulary[vocabulary] entry written in one case fixes the case of the term the entry names. An entry opening with a bracketed first letter accepts both cases and fixes neither.
+. Membership in a xref:#vocabulary[vocabulary] affects the xref:#languagetool-group[LanguageTool spelling rule] and no other xref:#rule[rule]. The case a vocabulary fixes affects xref:#english-group[`English.HeadingTitleCase`], xref:#polish-group[`Polish.HeadingSentenceCase`], and xref:#prose-group[`Prose.ColonCase`], and no other rule. Each of those three reads a word written in the case the vocabulary fixes as a name that carries its own case rather than as a word whose case the rule judges.
 . xref:#initialization[`init`] creates the project xref:#vocabulary[vocabulary] file empty.
 
 [[vocabulary-file-syntax]]

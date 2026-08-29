@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.vocabulary;
 import java.util.Set;
 
 /**
- * The set of spellings one document's spelling rule accepts.
+ * The set of spellings one document declares as its own.
  *
  * <p>The vocabulary is a set of spellings rather than of entries, because a bracketed first letter
  * is two spellings written once. Asking it about a word is therefore an exact lookup, and a word
@@ -33,5 +33,37 @@ public record Vocabulary(Set<String> accepted) {
      */
     public boolean accepts(String word) {
         return this.accepted().contains(word);
+    }
+
+    /**
+     * Says whether the vocabulary fixes the case a word is written in.
+     *
+     * <p>An entry written in one case is the project stating that the word it names has one correct
+     * spelling, which is what a name does and what an ordinary word does not. An entry offering both
+     * cases of its first letter states the opposite, so a word the vocabulary accepts either way has
+     * its case fixed by nothing and is read like any word the vocabulary never heard of. A rule
+     * about the case of a word asks this rather than whether the vocabulary accepts the word, so a
+     * term listed to be spelled correctly does not also stop the case of it being read.
+     *
+     * @param word the word to ask about, written as the document writes it
+     * @return whether the vocabulary accepts this spelling and no other case of it
+     */
+    public boolean fixes(String word) {
+        return this.accepts(word) && !this.accepts(otherCase(word));
+    }
+
+    /*
+     * The first letter is the only one an entry may offer in two cases, so it is the only one the
+     * counterpart of a spelling differs in. A word opening with no letter has no counterpart, and
+     * yields itself here so that the vocabulary is read as fixing nothing about it.
+     */
+    private static String otherCase(String word) {
+        return word.isEmpty() ? word : flipped(word.charAt(0)) + word.substring(1);
+    }
+
+    private static String flipped(char first) {
+        return String.valueOf(
+            Character.isUpperCase(first) ? Character.toLowerCase(first) : Character.toUpperCase(first)
+        );
     }
 }

@@ -7,9 +7,11 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -21,6 +23,10 @@ import org.junit.jupiter.api.io.TempDir;
  * through is a property of three expressions and not of any document. The fixture of the rule shows
  * one common word being objected to. The three shapes a defined term is written in are shown here,
  * because a fixture can only ever carry one of them at a time.
+ *
+ * <p>The fourth thing it lets through is not a shape at all but the vocabulary of the document, so
+ * the two answers that vocabulary gives are read here as well: a term written in one case is a name
+ * and stands, and a term offering both cases states nothing and is objected to like any word.
  */
 class ColonCaseTest {
 
@@ -49,14 +55,44 @@ class ColonCaseTest {
         );
     }
 
-    @SneakyThrows
+    @Test
+    void leavesAWordTheVocabularyFixesTheCaseOfAlone(@TempDir Path root) {
+        assertEquals(
+            List.of(),
+            messages(
+                root,
+                "The image carries one converter: Pandoc answers for it.",
+                new Vocabulary(Set.of("Pandoc"))
+            )
+        );
+    }
+
+    @Test
+    void objectsToAWordTheVocabularyAcceptsInEitherCase(@TempDir Path root) {
+        assertEquals(
+            List.of("'Servlet' is a common word capitalized directly after a colon"),
+            messages(
+                root,
+                "The container names one component: Servlet answers for it.",
+                new Vocabulary(Set.of("Servlet", "servlet"))
+            )
+        );
+    }
+
     private static List<String> messages(Path root, String prose) {
+        return messages(root, prose, new Vocabulary(Set.of()));
+    }
+
+    @SneakyThrows
+    private static List<String> messages(Path root, String prose, Vocabulary vocabulary) {
         Path file = root.resolve(NAME);
         Files.writeString(file, "= Title%n%n%s%n".formatted(prose));
         ProjectRepository repository = new ProjectRepository(root);
         Document document = new DocumentParse(
             repository, repository.required(file), Language.ENGLISH
         ).model();
-        return new ColonCase().findings(document).stream().map(Finding::message).toList();
+        return new ColonCase(vocabulary).findings(document).stream()
+            .map(Finding::message)
+            .toList();
     }
 }

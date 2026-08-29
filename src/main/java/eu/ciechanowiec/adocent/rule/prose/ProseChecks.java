@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -12,9 +13,12 @@ import java.util.stream.Stream;
  * in four batches, one for wording that fills space, one for wording that names the wrong thing, one
  * for the voice a document speaks in, and one for the mechanics of a sentence, so that no one type
  * has to name thirty-six others. No prose rule reads a numeric setting, so none of them is given the
- * configuration to read one from.
+ * configuration to read one from. The vocabulary is given to the group whole, because a rule reading
+ * it reads the terms of the document rather than a value the configuration resolved.
+ *
+ * @param vocabulary the vocabulary the document declares its own terms in
  */
-public record ProseChecks() {
+public record ProseChecks(Vocabulary vocabulary) {
 
     /**
      * Gives every rule of the group.
@@ -26,7 +30,7 @@ public record ProseChecks() {
             new AntiFluffChecks().all(),
             new PrecisionChecks().all(),
             new VoiceChecks().all(),
-            new MechanicsChecks().all()
+            new MechanicsChecks(this.vocabulary()).all()
         )
             .flatMap(List::stream)
             .toList();
