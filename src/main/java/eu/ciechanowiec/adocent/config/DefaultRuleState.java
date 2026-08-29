@@ -39,20 +39,24 @@ record DefaultRuleState(RuleId identifier) {
      * ARTICLE_UNNECESSARY objects to the article before a noun its dictionary holds uncountable,
      * which a document naming that noun as one thing among several of its kind writes on purpose.
      * COMMA_BEFORE_AND asks for a comma before a conjunction joining two clauses and reads a
-     * conjunction joining two objects of one verb as though it joined two clauses. USELESS_THAT asks
-     * for the removal of a relative pronoun telling a reader where a clause begins, and asks for it
-     * even where the pronoun is the subject of its own clause and cannot be removed at all.
-     * E_PRIME_LOOSE and E_PRIME_STRICT ask an author to write without the verb to be, which a
-     * document defining a term states the term with, so the two of them object to every definition
-     * a specification is made of. READABILITY_RULE_DIFFICULT and READABILITY_RULE_SIMPLE score a
-     * paragraph by a reading ease that weighs the syllables of a word far more heavily than the
-     * words of a sentence, so a paragraph of ordinary length fails on the vocabulary a document
-     * names its own subject with. The Readability group measures the same property against a cap
-     * the specification states.
+     * conjunction joining two objects of one verb as though it joined two clauses. USELESS_THAT
+     * asks for the removal of a relative pronoun telling a reader where a clause begins, and asks
+     * for it even where the pronoun is the subject of its own clause and cannot be removed at all.
+     * EN_PLAIN_ENGLISH_REPLACE objects to a phrase its table calls wordy, and the table reads
+     * precise wording as filler: the relative to that names a position, the number of of a stated
+     * average, and the as a whole that names what a measurement covers. The Prose group carries the
+     * entries of that table that state a defect, so what the rule adds beyond them is the
+     * objections it gets wrong. E_PRIME_LOOSE and E_PRIME_STRICT ask an author to write without the
+     * verb to be, which a document defining a term states the term with, so the two of them object
+     * to every definition a specification is made of. READABILITY_RULE_DIFFICULT and
+     * READABILITY_RULE_SIMPLE score a paragraph by a reading ease that weighs the syllables of a
+     * word far more heavily than the words of a sentence, so a paragraph of ordinary length fails
+     * on the vocabulary a document names its own subject with. The Readability group measures the
+     * same property against a cap the specification states.
      */
     private static final Set<String> OBJECTING = Set.of(
-        "ARTICLE_UNNECESSARY", "COMMA_BEFORE_AND", "E_PRIME_LOOSE", "E_PRIME_STRICT",
-        "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE", "USELESS_THAT"
+        "ARTICLE_UNNECESSARY", "COMMA_BEFORE_AND", "EN_PLAIN_ENGLISH_REPLACE", "E_PRIME_LOOSE",
+        "E_PRIME_STRICT", "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE", "USELESS_THAT"
     );
 
     private static final String LANGUAGE_TOOL = "LanguageTool";
