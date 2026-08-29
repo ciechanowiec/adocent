@@ -45,12 +45,6 @@ endif::[]
 This specification is a draft. xref:#adocent[_adocent_] hasn't been released, and every contract described here can change before the first release.
 ====
 
-[cols=">.^1h,<.^1"]
-|===
-| Document last modified: | {docdatetime}
-| Document generated: | {localdatetime}
-|===
-
 . [[adocent]]_adocent_ is a utilitarian non-fiction prose toolkit for AsciiDoc. _adocent_ supplies and enforces documentation standards.
 . This specification is for developers who implement xref:#adocent[_adocent_] and end users who use _adocent_.
 
