@@ -92,6 +92,6 @@ class LanguageToolCatalogTest {
 
     @Test
     void coversNoCategoryThisReleaseExposesNoRuleOf() {
-        assertFalse(new LanguageToolCatalog(Language.ENGLISH).covers("CREATIVE_WRITING"));
+        assertFalse(new LanguageToolCatalog(Language.ENGLISH).covers("SYNTAX"));
     }
 }

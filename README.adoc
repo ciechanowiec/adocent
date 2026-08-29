@@ -1241,19 +1241,38 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 . `LanguageTool.ARTICLE_UNNECESSARY`, `LanguageTool.COMMA_BEFORE_AND`, and `LanguageTool.USELESS_THAT` are off because each objects to sound documentation more often than it finds a defect in one. `ARTICLE_UNNECESSARY` objects to the article before a noun its dictionary holds uncountable, which a xref:#document[document] naming that noun as one thing among several of its kind writes on purpose. `COMMA_BEFORE_AND` asks for a comma before a conjunction joining two clauses and reads a conjunction joining two objects of one verb as though it joined two clauses. `USELESS_THAT` asks for the removal of a relative pronoun telling a reader where a clause begins, and asks for it even where the pronoun is the subject of its own clause and can't be removed at all.
 . LanguageTool reads the headings of the xref:#document[document] and the reference text its anchors declare as well as its body prose.
 . A defect lying wholly inside the wording a cross-reference takes from its anchor is reported at the anchor supplying that wording rather than once at every cross-reference showing it. A defect reaching from that wording into the surrounding sentence is reported at the cross-reference, over the whole macro.
-. The categories are the following:
+. LanguageTool files the rules of each language under that language's own categories rather than under one set the two languages share, so a category naming rules of one language may name none of the other. The categories are the following:
 +
-.. `TYPOS`,
-.. `GRAMMAR`,
+.. `AMERICAN_ENGLISH_STYLE`,
+.. `BRITISH_ENGLISH`,
 .. `CASING`,
-.. `PUNCTUATION`,
-.. `TYPOGRAPHY`,
-.. `CONFUSED_WORDS`,
 .. `COLLOCATIONS`,
-.. `STYLE`,
+.. `COMPOUNDING`,
+.. `CONFUSED_WORDS`,
+.. `CREATIVE_WRITING`,
+.. `GENDER`,
+.. `GRAMMAR`,
+.. `MISC`,
+.. `MULTITOKEN_SPELLING`,
+.. `NONSTANDARD_PHRASES`,
+.. `NUMBERS`,
+.. `PHONETICS`,
+.. `PLAIN_ENGLISH`,
+.. `PRAWDOPODOBNE_LITEROWKI`,
+.. `PROPER_NOUNS`,
+.. `PUNCTUATION`,
 .. `REDUNDANCY`,
+.. `REPETITIONS_STYLE`,
 .. `SEMANTICS`,
-.. `MISC`.
+.. `SPELLING`,
+.. `STYLE`,
+.. `SYNTAX`,
+.. `TEXT_ANALYSIS`,
+.. `TON_ACADEMIC`,
+.. `TYPOGRAPHY`,
+.. `TYPOS`,
+.. `WIKIPEDIA`,
+.. `WORD_ORDER`.
 . An English xref:#document[document] uses `en-US`, and a Polish document uses `pl-PL`. xref:#adocent[_adocent_] reports a xref:#finding[LanguageTool finding] and a built-in finding that overlap as two findings.
 . LanguageTool's `MORFOLOGIK_RULE_EN_US` and `MORFOLOGIK_RULE_PL_PL` are the LanguageTool spelling rules.
 

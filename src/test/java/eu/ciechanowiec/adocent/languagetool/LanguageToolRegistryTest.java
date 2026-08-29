@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.Language;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class LanguageToolRegistryTest {
@@ -41,9 +41,18 @@ class LanguageToolRegistryTest {
         );
     }
 
+    /*
+     * A rule reaches a document whichever category LanguageTool filed it under, so every category
+     * the release declares is a category the registry states a rule of.
+     */
     @Test
-    void statesNoRuleOfACategoryTheSpecificationLeavesOut() {
-        assertTrue(entries().stream().noneMatch(entry -> entry.rule().upstreamId().startsWith("E_PRIME")));
+    void statesARuleOfEveryCategoryTheReleaseDeclares() {
+        assertEquals(
+            new LanguageToolCategories().names(),
+            entries().stream()
+                .map(entry -> entry.rule().category())
+                .collect(Collectors.toUnmodifiableSet())
+        );
     }
 
     private static LanguageToolEntry found(String upstreamId) {

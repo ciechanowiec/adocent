@@ -228,7 +228,7 @@ class LanguageToolCheckTest {
 
                     Consider [[init-resource,an %s resource]] once more.
 
-                    An xref:#init-resource[] is important.
+                    An xref:#init-resource[] matters here.
                     """.formatted(MISTYPED)
             ),
             NOTHING
@@ -259,7 +259,7 @@ class LanguageToolCheckTest {
 
                         A [[lint-run,the lint run]]_lint run_ reads the sources.
 
-                        . [[numeric-settings,numeric settings]]Every setting is a positive integer.
+                        . [[numeric-settings,numeric settings]]Every setting takes a positive integer.
                         """
                 ),
                 NOTHING
