@@ -45,6 +45,35 @@ class SentencesTest {
         assertEquals(List.of("Drugie", "zdanie"), found.get(1).words());
     }
 
+    /*
+     * The segmenter the platform offers refuses to end a sentence before a lowercase word, and a
+     * sentence opening on a macro opens on one, so it read the two sentences below as one and every
+     * rule measuring a sentence was handed the pair of them.
+     */
+    @Test
+    void endsASentenceBeforeOneThatOpensOnAMacro(@TempDir Path workspace) {
+        String written = "The run stops. xref:#adocent[_adocent_] checks the rule.";
+        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        assertEquals(
+            List.of("The run stops.", "xref:#adocent[_adocent_] checks the rule."),
+            sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()
+                .map(Sentence::text)
+                .toList()
+        );
+    }
+
+    @Test
+    void endsNoSentenceAtAnAbbreviationEndingInAFullStop(@TempDir Path workspace) {
+        String written = "Acme Corp. agrees to it.";
+        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        assertEquals(
+            List.of(written),
+            sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()
+                .map(Sentence::text)
+                .toList()
+        );
+    }
+
     private static List<Sentence> sentencesOf(SourceFragment fragment) {
         return new Sentences(fragment, Language.ENGLISH, NONE).all();
     }

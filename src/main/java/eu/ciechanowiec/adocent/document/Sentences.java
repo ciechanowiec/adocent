@@ -2,20 +2,25 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.Sentence;
-import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
+import org.languagetool.Languages;
+import org.languagetool.tokenizers.SentenceTokenizer;
 
 /**
  * The splitting of one stretch of body prose into the sentences it is made of.
  *
  * <p>The split follows the sentence boundaries of the document language, so an abbreviation ending
- * in a full stop does not become the end of a sentence. Every sentence is measured against the source
- * text rather than the filled-in copy of it, which is what keeps the span of a sentence pointing at
- * the wording its author wrote.
+ * in a full stop does not become the end of a sentence. The boundaries are read by the segmenter the
+ * embedded LanguageTool release carries rather than by the one the platform offers. The platform's
+ * refuses to end a sentence before a lowercase word, which is what keeps an abbreviation whole, and
+ * a sentence of an AsciiDoc document opens on a lowercase word whenever it opens on a macro. Such a
+ * sentence would otherwise be measured as the tail of the sentence written before it.
+ *
+ * <p>Every sentence is measured against the source text rather than the filled-in copy of it, which
+ * is what keeps the span of a sentence pointing at the wording its author wrote.
  *
  * @param fragment   the stretch of sources holding the prose
  * @param language   the language the document is written in
@@ -30,19 +35,22 @@ record Sentences(SourceFragment fragment, Language language, AttributeText attri
      */
     List<Sentence> all() {
         String raw = this.fragment().raw();
-        BreakIterator boundaries = BreakIterator.getSentenceInstance(locale(this.language()));
-        boundaries.setText(raw);
         List<Sentence> found = new ArrayList<>();
-        int start = boundaries.first();
-        for (int end = boundaries.next(); end != BreakIterator.DONE; end = boundaries.next()) {
+        int start = 0;
+        for (String piece : segmenter(this.language()).tokenize(raw)) {
+            int end = start + piece.length();
             this.sentence(raw, start, end).ifPresent(found::add);
             start = end;
         }
         return List.copyOf(found);
     }
 
-    private static Locale locale(Language language) {
-        return Locale.forLanguageTag(language.label());
+    /*
+     * The segmenter of a language is read off the pinned artifact and holds no state of the text it
+     * last read, so asking for it once per stretch of prose costs nothing a run would notice.
+     */
+    private static SentenceTokenizer segmenter(Language language) {
+        return Languages.getLanguageForShortCode(language.label()).getSentenceTokenizer();
     }
 
     private Optional<Sentence> sentence(String raw, int start, int end) {
