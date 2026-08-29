@@ -51,7 +51,7 @@ This specification is a draft. xref:#adocent[_adocent_] hasn't been released, an
 | Document generated: | {localdatetime}
 |===
 
-. [[adocent]]_adocent_ is a utilitarian documentation toolkit for AsciiDoc. _adocent_ supplies and enforces documentation standards.
+. [[adocent]]_adocent_ is a utilitarian non-fiction prose toolkit for AsciiDoc. _adocent_ supplies and enforces documentation standards.
 . This specification is for developers who implement xref:#adocent[_adocent_] and end users who use _adocent_.
 
 [[distribution-and-execution]]
