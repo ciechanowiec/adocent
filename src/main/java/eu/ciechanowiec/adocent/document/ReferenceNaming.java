@@ -1,47 +1,77 @@
 package eu.ciechanowiec.adocent.document;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
- * One text read apart from the naming its cross-references and links are written with.
+ * One text read as a reader is shown it rather than as its author addressed it.
  *
- * <p>A cross-reference and a link each name a place and show the words to reach it by. The naming is
- * addressing rather than wording, and a rule handed the naming judges the address as though the author
- * had written it as prose: the article before a cross-reference is weighed against the word the naming
- * opens with instead of the word a reader sees. Only the naming is set aside here, so the words the
- * author chose to show stay where the author wrote them.
+ * <p>A cross-reference, a link and an inline anchor each name a place and show words beside the
+ * naming. The naming is addressing rather than wording, and a rule handed the naming judges the
+ * address as though the author had written it as prose: the article before a cross-reference is
+ * weighed against the word the naming opens with instead of the word a reader sees. Only the naming
+ * is set aside here, so the words the author chose to show stay where the author wrote them.
  *
- * <p>A reference showing no words of its own is left whole, because what a reader is shown of it is
- * the title of the place it names, and that title is written where that place is rather than here.
- * Setting the naming of such a reference aside would leave the sentence around it a word short.
+ * <p>A reference showing no words of its own shows a reader the words the place it names supplies,
+ * and those words are read here in its stead. Where the place supplies none, or where it is written
+ * in another document, nothing is read in its stead, because a macro nobody is shown is not a word of
+ * the sentence and reading it as one answers about text the document never says.
  *
- * <p>The naming is set aside in either of two ways, because the two readers of this want opposite
- * things of it. A view that reports where wording stands wants the naming blanked, so that the text
- * keeps its length and a column of it is still the column the author wrote. A reader of prose wants
- * the naming gone, because a run of spaces where words were is itself something a grammar checker
- * objects to. An offset into the text the naming was taken out of is carried back to the text as
- * written by {@link #at(int)}, which reads an offset as the place a stretch of text opens at, and by
- * {@link #past(int)}, which reads one as the place a stretch of text has ended by. The two answer
- * differently at the edge of a naming, because a stretch ending where a naming begins ends before it
- * rather than after it.
+ * <p>The text is set apart in either of two ways, because the two readers of this want opposite
+ * things of it. A view that reports where wording stands wants the naming blanked and nothing put in
+ * its place, so that the text keeps its length and a column of it is still the column the author
+ * wrote. A reader of prose wants the naming gone and the words a reference stands for present, because
+ * a run of spaces where words were is itself something a grammar checker objects to. An offset into
+ * the text a reader reads is carried back to the text as written by {@link #at(int)}, which reads an
+ * offset as the place a stretch of text opens at, and by {@link #past(int)}, which reads one as the
+ * place a stretch of text has ended by. The two answer differently at the edge of a naming, because a
+ * stretch ending where a naming begins ends before it rather than after it. A stretch of words read in
+ * a reference's stead carries back to the whole of that reference, so a fault reaching from the
+ * sentence into those words is reported over the reference that brought them in.
  *
- * @param text the text to read, which is one line of the sources or one sentence of them
+ * @param text    the text to read, which is one line of the sources or one sentence of them
+ * @param anchors the words each place of the document supplies to a reference showing none of its own
  */
-public record ReferenceNaming(String text) {
+public record ReferenceNaming(String text, AnchorText anchors) {
 
     private static final List<Pattern> REFERENCES = List.of(
         Pattern.compile("\\b(?:xref|link|https?|ftp):[^\\s\\[]*\\[([^]]*?)\\^?]"),
-        Pattern.compile("<<[^>,]*,([^>]*)>>")
+        Pattern.compile("<<[^>,]*,([^>]*)>>"),
+        Pattern.compile("(?<!\\[)\\[\\[[^],]+,([^]]*)]]")
     );
+
+    /*
+     * An anchor written inline renders nothing at the place it stands at, however plainly it names
+     * itself there. The space an author writes after one goes with it, because a renderer folds the
+     * space before it and the space after it into the one space a reader reads. A bibliography entry
+     * opens with a third bracket and renders where it is written, so it is left alone.
+     */
+    private static final Pattern INLINE_ANCHOR = Pattern.compile("(?<!\\[)\\[\\[(?!\\[)[^]]*]] ?");
+
+    private static final Pattern EMPTY_REFERENCE = Pattern.compile("\\bxref:([^\\s\\[]*)\\[]");
+
+    private static final String LOCAL = "#";
+
+    /**
+     * Reads a text apart from a document, which supplies no words to any reference of it.
+     *
+     * @param text the text to read, which is one line of the sources or one sentence of them
+     */
+    public ReferenceNaming(String text) {
+        this(text, AnchorText.none());
+    }
 
     /**
      * Gives the text with the naming blanked out, of the same length as the text it was read from.
      *
-     * @return the text, showing of every cross-reference and link only the words it shows a reader
+     * @return the text, showing of every reference only the words it shows a reader
      */
     public String blanked() {
         boolean[] naming = this.naming();
@@ -53,17 +83,12 @@ public record ReferenceNaming(String text) {
     }
 
     /**
-     * Gives the text with the naming taken out of it, as short as the words it leaves standing.
+     * Gives the text a reader reads, with every reference standing for the words it is shown as.
      *
-     * @return the text a reader reads, with nothing standing where a cross-reference or a link named
+     * @return the text, as long as the words it leaves standing and the words it brings in
      */
     public String shown() {
-        boolean[] naming = this.naming();
-        StringBuilder built = new StringBuilder(this.text().length());
-        IntStream.range(0, naming.length)
-            .filter(at -> !naming[at])
-            .forEach(at -> built.append(this.text().charAt(at)));
-        return built.toString();
+        return String.join("", this.pieces().stream().map(ShownPiece::shown).toList());
     }
 
     /**
@@ -73,12 +98,8 @@ public record ReferenceNaming(String text) {
      * @return the offset of the same place in the text as written
      */
     public int at(int offset) {
-        boolean[] naming = this.naming();
-        return IntStream.range(0, naming.length)
-            .filter(at -> !naming[at])
-            .skip(offset)
-            .findFirst()
-            .orElse(naming.length);
+        List<ShownPiece> places = this.places();
+        return offset < places.size() ? places.get(offset).opening() : this.text().length();
     }
 
     /**
@@ -88,26 +109,125 @@ public record ReferenceNaming(String text) {
      * @return the offset one past the same character in the text as written
      */
     public int past(int offset) {
-        return offset > 0 ? this.at(offset - 1) + 1 : this.at(offset);
+        List<ShownPiece> places = this.places();
+        if (offset <= 0) {
+            return this.at(offset);
+        }
+        return offset <= places.size() ? places.get(offset - 1).closing() : this.text().length();
+    }
+
+    /**
+     * Says whether a stretch of the shown text is made only of words read in a reference's stead.
+     *
+     * @param from the offset the stretch of {@link #shown()} opens at
+     * @param to   the offset one past the last character of that stretch
+     * @return whether the author wrote none of that stretch at this place of the document
+     */
+    public boolean inserted(int from, int to) {
+        List<ShownPiece> places = this.places();
+        return from < to
+            && IntStream.range(Math.min(from, places.size()), Math.min(to, places.size()))
+                .allMatch(at -> places.get(at).inserted());
+    }
+
+    /*
+     * Every character a reader is shown, each one knowing the stretch of the text as written that it
+     * came out of. A character the author wrote stands for itself, and a character read in a
+     * reference's stead stands for the whole of that reference, so an offset either way carries back
+     * to the text the author would have to edit to answer a fault raised over it.
+     */
+    private List<ShownPiece> places() {
+        return this.pieces().stream()
+            .flatMap(piece -> piece.shown().chars().mapToObj(_ -> piece))
+            .toList();
+    }
+
+    /*
+     * The text as written, walked stretch by stretch. A reference showing no words of its own is
+     * walked in one step, because the words read in its stead answer for the whole of it. Everything
+     * else is walked a character at a time.
+     */
+    private List<ShownPiece> pieces() {
+        boolean[] naming = this.naming();
+        Map<Integer, ShownPiece> replaced = this.replaced();
+        List<ShownPiece> pieces = new ArrayList<>();
+        int at = 0;
+        while (at < this.text().length()) {
+            ShownPiece piece = replaced.getOrDefault(at, this.written(naming, at));
+            pieces.add(piece);
+            at = piece.closing();
+        }
+        return pieces;
+    }
+
+    private ShownPiece written(boolean[] naming, int at) {
+        String shown = naming[at] ? "" : String.valueOf(this.text().charAt(at));
+        return new ShownPiece(shown, at, at + 1, false);
+    }
+
+    /*
+     * A reference is looked up by the identifier it carries, and a reference to a place of this same
+     * document writes that identifier behind a hash. A reference the document supplies no words for
+     * is left out here, so that the walk reads it as the naming it is and shows nothing of it.
+     */
+    private Map<Integer, ShownPiece> replaced() {
+        return Stream.concat(this.supplied(), this.anchored())
+            .collect(Collectors.toMap(ShownPiece::opening, piece -> piece, (supplied, _) -> supplied));
+    }
+
+    /*
+     * A reference showing no wording of its own stands for the words its anchor supplies, which are
+     * read in its stead wherever they are to be had.
+     */
+    private Stream<ShownPiece> supplied() {
+        return EMPTY_REFERENCE.matcher(this.text())
+            .results()
+            .flatMap(
+                match -> this.anchors()
+                    .at(identifier(match.group(1)))
+                    .map(words -> new ShownPiece(words, match.start(), match.end(), true))
+                    .stream()
+            );
+    }
+
+    /*
+     * An anchor stands for nothing at the place it is written at, so the whole of it steps out of the
+     * words read there. The wording it declares is wording all the same, and the view reporting where
+     * wording stands keeps it, because a reader is shown it at every reference that names it.
+     */
+    private Stream<ShownPiece> anchored() {
+        return INLINE_ANCHOR.matcher(this.text())
+            .results()
+            .map(match -> new ShownPiece("", match.start(), match.end(), false));
+    }
+
+    private static String identifier(String written) {
+        return written.startsWith(LOCAL) ? written.substring(LOCAL.length()) : written;
     }
 
     private boolean[] naming() {
         boolean[] naming = new boolean[this.text().length()];
         REFERENCES.forEach(
-            pattern -> pattern.matcher(this.text())
-                .results()
-                .filter(match -> match.end(1) > match.start(1))
-                .forEach(match -> name(naming, match))
+            pattern -> pattern.matcher(this.text()).results().forEach(match -> name(naming, match))
         );
         return naming;
     }
 
     /*
      * The words shown are what stands between the naming before them and the bracket closing after
-     * them, and the caret asking for a new window is written on the closing side of those words.
+     * them, and the caret asking for a new window is written on the closing side of those words. A
+     * reference showing no words has the two meet, which names the whole of it.
      */
     private static void name(boolean[] naming, MatchResult match) {
         Arrays.fill(naming, match.start(), match.start(1), true);
         Arrays.fill(naming, match.end(1), match.end(), true);
+    }
+
+    /*
+     * One stretch of the text as written together with what a reader is shown of it. A character the
+     * author wrote as wording shows itself, a naming shows nothing, and a reference showing no words
+     * of its own shows the words the place it names supplies.
+     */
+    private record ShownPiece(String shown, int opening, int closing, boolean inserted) {
     }
 }

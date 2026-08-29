@@ -167,6 +167,42 @@ class AuthorWordingTest {
     }
 
     @Test
+    void keepsTheWordsAnInlineAnchorLabelsAPlaceWith(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace,
+            "%s in the [[init-resource,an initialization resource]] it names.%n".formatted(KEPT)
+        );
+        assertFalse(wording.contains("init-resource"));
+        assertTrue(wording.contains("an initialization resource"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    /*
+     * An anchor labelling a place with nothing shows a reader nothing, so the whole of it is markup.
+     */
+    @Test
+    void dropsAnInlineAnchorLabellingAPlaceWithNothing(@TempDir Path workspace) {
+        String wording = wordingOf(
+            workspace, "%s in the [[init-resource]] it names.%n".formatted(KEPT)
+        );
+        assertFalse(wording.contains("init-resource"));
+        assertTrue(wording.contains(KEPT));
+    }
+
+    /*
+     * A line holding nothing but brackets is an anchor or a block attribute list, and neither says
+     * anything a reader reads, so the line is left out of the wording whatever it labels.
+     */
+    @Test
+    void leavesALineHoldingNothingButAnAnchorOutOfTheWordingAltogether(@TempDir Path workspace) {
+        DocumentSource sources = new Fixtures(workspace).sources(
+            "[[init-resource,an initialization resource]]%n== Initialization%n".formatted()
+        );
+        assertTrue(new AuthorWording(sources).excluded().contains(1));
+        assertFalse(new AuthorWording(sources).text().contains("an initialization resource"));
+    }
+
+    @Test
     void keepsTheWordingOfHeadingsListItemsAndTableCells(@TempDir Path workspace) {
         String wording = wordingOf(
             workspace,

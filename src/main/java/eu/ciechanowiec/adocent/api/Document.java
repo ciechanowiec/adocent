@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.api;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * One AsciiDoc document, parsed once and read from thereafter.
@@ -50,5 +51,25 @@ public record Document(
      */
     public List<Sentence> sentences() {
         return this.body().paragraphs().stream().flatMap(paragraph -> paragraph.sentences().stream()).toList();
+    }
+
+    /**
+     * Gives every section the document writes, the nested ones among them.
+     *
+     * <p>The body carries only the sections written at the top of the document, each holding the ones
+     * written inside it, because that is the shape the document has. A rule that reads headings reads
+     * all of them and cares nothing for how deeply one is nested, so the nesting is walked here rather
+     * than in each such rule. The document title opens no section and is therefore not one of these.
+     *
+     * @return the sections, each one written after the section it is nested in
+     */
+    public List<Section> sections() {
+        return nested(this.body().sections());
+    }
+
+    private static List<Section> nested(List<Section> sections) {
+        return sections.stream()
+            .flatMap(section -> Stream.concat(Stream.of(section), nested(section.subsections()).stream()))
+            .toList();
     }
 }

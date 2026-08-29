@@ -1,10 +1,15 @@
 package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ReferenceNamingTest {
+
+    private static final AnchorText LINTING = new AnchorText(Map.of("linting", "an audit"));
 
     @Test
     void blanksTheNamingOfAMacroAndKeepsTheWordsItShows() {
@@ -22,11 +27,77 @@ class ReferenceNamingTest {
         );
     }
 
+    /*
+     * An anchor renders nothing at the place it is written at, so a reader of that place is shown
+     * neither the identifier it declares nor the wording it declares beside it. That wording is
+     * wording all the same, so the view reporting where wording stands keeps it.
+     */
     @Test
-    void leavesAReferenceShowingNoWordingOfItsOwnWhole() {
-        String written = "Read <<intro>> and xref:#linting[] today.";
+    void takesAnInlineAnchorOutOfTheWordsAReaderReads() {
+        String written = "The [[init,a lint run]] matters.";
+        assertEquals("The        a lint run   matters.", new ReferenceNaming(written).blanked());
+        assertEquals("The matters.", new ReferenceNaming(written).shown());
+    }
+
+    @Test
+    void takesAnInlineAnchorLabellingNoPlaceOutOfThemToo() {
+        String written = "The [[init]] matters.";
         assertEquals(written, new ReferenceNaming(written).blanked());
-        assertEquals(written, new ReferenceNaming(written).shown());
+        assertEquals("The matters.", new ReferenceNaming(written).shown());
+    }
+
+    /*
+     * A bibliography entry opens with a third bracket and is wording a reader is shown, so it is left
+     * where it stands.
+     */
+    @Test
+    void leavesABibliographyEntryWhereItStands() {
+        String written = "[[[web-source]]] Example Source";
+        assertEquals(written, new ReferenceNaming(written).blanked());
+    }
+
+    @Test
+    void takesAReferenceShowingNoWordingOfItsOwnOutOfTheWordsAReaderReads() {
+        String written = "Read <<intro>> and xref:#linting[] today.";
+        assertEquals("Read <<intro>> and                 today.", new ReferenceNaming(written).blanked());
+        assertEquals("Read <<intro>> and  today.", new ReferenceNaming(written).shown());
+    }
+
+    @Test
+    void readsAReferenceShowingNoWordingOfItsOwnAsTheWordsItsAnchorSupplies() {
+        assertEquals(
+            "An an audit is important.",
+            new ReferenceNaming("An xref:#linting[] is important.", LINTING).shown()
+        );
+    }
+
+    /*
+     * A view reporting where wording stands is read column for column against the sources, so words
+     * the author wrote elsewhere are never put into it however plainly a reader is shown them.
+     */
+    @Test
+    void blanksAReferenceRatherThanSupplyingTheWordsItsAnchorStates() {
+        assertEquals(
+            "An                 is important.",
+            new ReferenceNaming("An xref:#linting[] is important.", LINTING).blanked()
+        );
+    }
+
+    @Test
+    void carriesAnOffsetOfSuppliedWordsBackToTheWholeReferenceTheyStandFor() {
+        String written = "An xref:#linting[] is important.";
+        ReferenceNaming naming = new ReferenceNaming(written, LINTING);
+        assertEquals(0, naming.at(0));
+        assertEquals(written.indexOf(" is"), naming.past("An an audit".length()));
+        assertEquals(written.length(), naming.past(naming.shown().length()));
+    }
+
+    @Test
+    void tellsTheSuppliedWordsApartFromTheWordsWrittenBesideThem() {
+        ReferenceNaming naming = new ReferenceNaming("An xref:#linting[] is important.", LINTING);
+        assertTrue(naming.inserted("An ".length(), "An an audit".length()));
+        assertFalse(naming.inserted(0, "An an audit".length()));
+        assertFalse(naming.inserted(0, 0));
     }
 
     @Test

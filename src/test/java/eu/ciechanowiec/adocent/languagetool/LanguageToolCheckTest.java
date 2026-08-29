@@ -14,7 +14,9 @@ import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -28,6 +30,10 @@ class LanguageToolCheckTest {
     private static final RuleId OPENING = RuleId.of("LanguageTool", "UPPERCASE_SENTENCE_START");
 
     private static final RuleId SUBJECT = RuleId.of("LanguageTool", "ARTICLE_MISSING");
+
+    private static final RuleId REPEATED = RuleId.of("LanguageTool", "DT_DT");
+
+    private static final String MISTYPED = "initializaton";
 
     private static final Vocabulary NOTHING = new Vocabulary(Set.of());
 
@@ -204,6 +210,92 @@ class LanguageToolCheckTest {
             NOTHING
         ).raised();
         assertTrue(raised.stream().anyMatch(finding -> OPENING.equals(finding.rule())));
+    }
+
+    /*
+     * A reference showing no wording of its own shows a reader the words its anchor supplies, so the
+     * sentence is read with those words standing in it. A fault lying wholly inside them belongs to
+     * the anchor and is reported where the anchor is written rather than once at every reference to
+     * it, while a fault reaching into the sentence around them belongs to the reference.
+     */
+    @Test
+    void readsAReferenceShowingNoWordingOfItsOwnAsTheWordsItsAnchorSupplies(@TempDir Path workspace) {
+        List<LanguageToolFinding> raised = new LanguageToolCheck(
+            parsed(
+                workspace,
+                """
+                    = Title
+
+                    Consider [[init-resource,an %s resource]] once more.
+
+                    An xref:#init-resource[] is important.
+                    """.formatted(MISTYPED)
+            ),
+            NOTHING
+        ).raised();
+        assertEquals(
+            Map.of(SPELLING, 3, REPEATED, 5),
+            raised.stream()
+                .collect(
+                    Collectors.toMap(LanguageToolFinding::rule, found -> found.finding().span().startLine())
+                )
+        );
+    }
+
+    /*
+     * An anchor renders nothing at the place it is written at, so the wording it declares is neither
+     * read as a second statement of the term written after it nor run together with the word that
+     * follows it.
+     */
+    @Test
+    void readsPastAnAnchorWrittenInTheMiddleOfASentence(@TempDir Path workspace) {
+        assertEquals(
+            List.of(),
+            new LanguageToolCheck(
+                parsed(
+                    workspace,
+                    """
+                        = Title
+
+                        A [[lint-run,the lint run]]_lint run_ reads the sources.
+
+                        . [[numeric-settings,numeric settings]]Every setting is a positive integer.
+                        """
+                ),
+                NOTHING
+            ).raised()
+        );
+    }
+
+    @Test
+    void raisesTheFindingOfTheRuleThatObjectedToAHeading(@TempDir Path workspace) {
+        List<LanguageToolFinding> raised = new LanguageToolCheck(
+            parsed(
+                workspace,
+                "= Title%n%n== The %s Run%n%nThe report arrived.%n".formatted(MISSPELLED)
+            ),
+            NOTHING
+        ).raised();
+        SourceSpan where = raised.getFirst().finding().span();
+        assertEquals(List.of(SPELLING), raised.stream().map(LanguageToolFinding::rule).toList());
+        assertEquals(3, where.startLine());
+        assertEquals("== The ".length() + 1, where.startColumn());
+        assertEquals("== The ".length() + MISSPELLED.length(), where.endColumn());
+    }
+
+    /*
+     * A heading names what follows it rather than stating a sentence of its own, so how it opens and
+     * how it ends are the wording of a heading and no rule asking after the shape of a sentence is
+     * asked of it.
+     */
+    @Test
+    void raisesNothingAboutHowAHeadingOpensOrEnds(@TempDir Path workspace) {
+        assertEquals(
+            List.of(),
+            new LanguageToolCheck(
+                parsed(workspace, "= Title%n%n== the report%n%nThe report arrived.%n"), NOTHING
+            ).raised()
+        );
     }
 
     @SneakyThrows

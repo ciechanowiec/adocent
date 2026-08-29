@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.AnchorText;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
@@ -13,6 +13,7 @@ import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.languagetool.JLanguageTool;
 import org.languagetool.rules.RuleMatch;
 import org.languagetool.rules.spelling.SpellingCheckRule;
@@ -40,12 +41,25 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * out rather than blanked, since a run of spaces where words stood is itself something the engine
  * objects to, and each match is carried back onto the sentence as written before anything reads it.
  *
- * <p>A sentence written on the line of a list item or in a table cell is read for its wording like
- * any other, and only the rules about the shape of a sentence are held back from it. Such a sentence
- * continues the wording that introduces it rather than standing on its own: it opens lowercase, it
- * ends without a period as readily as not, and it leans on the wording above it for a subject it
- * never states. The specification has those rules leave it alone. A paragraph attached below the line
- * of a list item stands on its own, so every rule reads it.
+ * <p>A reference showing no words of its own is not taken out but read as the words the place it
+ * names supplies, because that is what a reader is shown of it. A fault lying wholly inside those
+ * words is the fault of the place that supplies them, and it is raised there, where the author wrote
+ * them and would have to edit them. Raising it at every reference besides would report one fault as
+ * many. A fault reaching out of those words into the sentence around them belongs to the reference
+ * that brought them in, and it is raised over the whole of that reference.
+ *
+ * <p>The headings that open the sections are read as well as the paragraphs of the body, because a
+ * heading is prose an author wrote and a reader reads. So is the reference text an anchor declares,
+ * which renders nowhere near the anchor itself but at every cross-reference showing none of its own,
+ * and is therefore read apart from the sentence the anchor is written in rather than inside it.
+ *
+ * <p>A sentence written on the line of a list item or in a table cell, a heading, and the reference
+ * text of an anchor are each read for their wording like any other, and only the rules about the shape of a sentence
+ * are held back
+ * from them. Such a sentence continues the wording around it rather than standing on its own: it
+ * opens lowercase, it ends without a period as readily as not, and it leans on the wording beside it
+ * for a subject it never states. The specification has those rules leave it alone. A paragraph
+ * attached below the line of a list item stands on its own, so every rule reads it.
  *
  * <p>The vocabulary is applied the same way and for the same reason it always was. The engine is
  * shared by every document of a language, so a vocabulary written into it would follow one document
@@ -85,24 +99,25 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
         JLanguageTool engine = new LanguageToolEngine().startedFor(this.document().language());
         LanguageToolCatalog catalog = new LanguageToolCatalog(this.document().language());
         SentenceReadings readings = new SentenceReadings(
-            new SpanText(this.document().source()), WordedSpan.of(this.document())
+            new SpanText(this.document().source()),
+            WordedSpan.of(this.document()),
+            AnchorText.of(this.document())
         );
-        return this.document().body().paragraphs().stream()
-            .flatMap(paragraph -> this.raised(engine, catalog, readings, paragraph).stream())
+        return this.checked()
+            .flatMap(prose -> this.raised(engine, catalog, readings, prose).stream())
             .toList();
     }
 
     /*
-     * The paragraph is what says whether a sentence stands on its own, and the sentences of one are
-     * checked together so that the answer is reached once for all of them.
+     * The prose is what says whether a sentence stands on its own, and the sentences of one stretch
+     * are checked together so that the answer is reached once for all of them.
      */
     private List<LanguageToolFinding> raised(
-        JLanguageTool engine, LanguageToolCatalog catalog, SentenceReadings readings, Paragraph paragraph
+        JLanguageTool engine, LanguageToolCatalog catalog, SentenceReadings readings, CheckedProse prose
     ) {
-        boolean standing = !fragment(paragraph);
-        return paragraph.sentences().stream()
+        return prose.sentences().stream()
             .flatMap(sentence -> this.raised(engine, catalog, readings, sentence).stream())
-            .filter(raised -> standing || !SENTENCE_SHAPE.contains(raised.rule().name()))
+            .filter(raised -> prose.standing() || !SENTENCE_SHAPE.contains(raised.rule().name()))
             .toList();
     }
 
@@ -111,8 +126,9 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     ) {
         String written = readings.written(sentence);
         String worded = readings.worded(sentence);
-        ReferenceNaming naming = new ReferenceNaming(written);
+        ReferenceNaming naming = readings.naming(sentence);
         return matched(engine, sentence, naming.shown()).stream()
+            .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .map(match -> located(match, naming))
             .filter(match -> objecting(worded, match))
             .filter(match -> this.objected(written, match))
@@ -125,9 +141,28 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     }
 
     /*
-     * The engine reads a sentence the naming was taken out of, so a match it raises is measured from
-     * the words alone. Carrying the match back onto the sentence as written puts it where the author
-     * wrote it, which is what every reading after this one, and the finding itself, is measured in.
+     * The paragraphs are read before the headings and the labels only because one has to be read
+     * first.
+     * A finding is placed by the span it carries and the run sorts the findings by that span, so the
+     * order the two are walked in reaches nothing that is reported.
+     */
+    private Stream<CheckedProse> checked() {
+        Stream<CheckedProse> paragraphs = this.document().body().paragraphs().stream().map(CheckedProse::of);
+        Stream<CheckedProse> headings = this.document().sections().stream().map(CheckedProse::of);
+        Stream<CheckedProse> labels = this.document()
+            .markup()
+            .anchors()
+            .stream()
+            .flatMap(anchor -> anchor.referenceText().map(text -> CheckedProse.of(anchor, text)).stream());
+        return Stream.concat(paragraphs, Stream.concat(headings, labels));
+    }
+
+    /*
+     * The engine reads the sentence a reader is shown, so a match it raises is measured from words
+     * some of which the author wrote elsewhere. Carrying the match back onto the sentence as written
+     * puts it where the author wrote it, which is what every reading after this one, and the finding
+     * itself, is measured in. A match reaching into words a reference stands for carries back over
+     * the whole of that reference, which is the text an author would edit to answer it.
      */
     private static RuleMatch located(RuleMatch match, ReferenceNaming naming) {
         match.setOffsetPosition(naming.at(match.getFromPos()), naming.past(match.getToPos()));
@@ -140,19 +175,6 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * address the same characters in both, and a stretch the view has blanked away is a stretch the
      * author wrote as markup rather than as wording.
      */
-    /*
-     * A paragraph names the list item it is written in whether it is the wording on the item's own
-     * line or a block attached below that line, and only the first of those continues the wording
-     * that introduces it. The two are told apart by where they begin, because an item begins at the
-     * line its marker is written on and anything attached to it begins lower down.
-     */
-    private static boolean fragment(Paragraph paragraph) {
-        return paragraph.cell().isPresent()
-            || paragraph.listItem()
-                .filter(item -> item.span().startLine() == paragraph.span().startLine())
-                .isPresent();
-    }
-
     private static boolean objecting(String worded, RuleMatch match) {
         return !worded.substring(
             Math.min(match.getFromPos(), worded.length()), Math.min(match.getToPos(), worded.length())

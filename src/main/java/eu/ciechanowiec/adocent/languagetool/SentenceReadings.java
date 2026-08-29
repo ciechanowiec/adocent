@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.api.Sentence;
+import eu.ciechanowiec.adocent.document.AnchorText;
+import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 
@@ -18,10 +20,16 @@ import eu.ciechanowiec.adocent.document.WordedSpan;
  * the reference it replaced. An offset into a filled-in sentence is no longer a column of the line it
  * was written on, and neither reading could be lined up against the other.
  *
+ * <p>A third reading is the sentence as a reader is shown it, which is the sentence as written with
+ * the naming of every reference taken out of it and the words a reference showing none of its own
+ * stands for read in its stead. Those words come from elsewhere in the document, so the reading holds
+ * what the document supplies rather than asking for it a sentence at a time.
+ *
  * @param sources the sources as they were written
  * @param wording the author-written wording view of those sources
+ * @param anchors the words each place of the document supplies to a reference showing none of its own
  */
-record SentenceReadings(SpanText sources, WordedSpan wording) {
+record SentenceReadings(SpanText sources, WordedSpan wording, AnchorText anchors) {
 
     /**
      * Gives the sentence as the sources hold it.
@@ -41,5 +49,15 @@ record SentenceReadings(SpanText sources, WordedSpan wording) {
      */
     String worded(Sentence sentence) {
         return this.wording().wording(sentence.span());
+    }
+
+    /**
+     * Gives the sentence as a reader is shown it, and the carrying of an offset of it back.
+     *
+     * @param sentence the sentence to read
+     * @return the reading of the sentence apart from the naming its references are written with
+     */
+    ReferenceNaming naming(Sentence sentence) {
+        return new ReferenceNaming(this.written(sentence), this.anchors());
     }
 }

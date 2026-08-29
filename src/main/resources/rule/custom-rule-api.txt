@@ -57,6 +57,7 @@ public record DocumentSource(List<SourceLine> lines) {
 }
 
 public record Document(Language language, Path input, DocumentReading reading, DocumentBody body, MarkupIndex markup, DocumentSource source, SourceSpan span) {
+    List<Section> sections();
     List<Sentence> sentences();
 }
 
