@@ -368,6 +368,8 @@ The colour of the label was recognised by the team travelling to the centre.
 [.good-example]
 .{good-icon} Good example
 ====
+// The American spellings are correct; the preceding bad example establishes British variants first.
+// adocent-disable-next-line English.ConsistentSpelling
 The color of the label was recognized by the team traveling to the center.
 ====
 
@@ -1292,7 +1294,7 @@ The boundaries that recur resolve as follows:
 
 A _status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - executed, published, sent, in force. Free elaboration follows the word - _draft v3 of 2026-07-15_, _final, executed 2026-07-30_. An entry of the xref:#source-types[Contract type] states its status always. Other entries state it whenever the standing is contestable.
 
-Status bounds support. The standing is part of the context in the support test of xref:#quote-and-locator[], so a claim that asserts more standing than its source has takes xref:#unsupported-verdict[]. A draft supports claims about the draft. The final instrument supports claims about what was agreed, released, or enacted.
+Status bounds support. The support test of xref:#quote-and-locator[] includes the source's standing. A claim receives xref:#unsupported-verdict[] when it asserts more standing than its source has. A draft can support only statements about the draft. The final instrument supports statements about what was agreed, released, or enacted.
 
 [.bad-example]
 .{bad-icon} Bad example
