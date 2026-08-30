@@ -9,3 +9,9 @@
 == Written Example
 
 * The only item
+
+== Written Inside a Block
+
+====
+* The only item inside the block
+====

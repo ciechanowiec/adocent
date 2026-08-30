@@ -19,11 +19,20 @@ import java.util.regex.Pattern;
  * @param written  the line as its author wrote it, together with where it was written
  * @param excluded whether the document writes no author wording on the line
  * @param inTable  whether the line sits between the delimiters of a table
- * @param nested   whether the line sits inside a delimited block rather than at the top level
+ * @param nesting  how many delimited blocks contain the line
  */
-record StructureLine(SourceLine written, boolean excluded, boolean inTable, boolean nested) {
+record StructureLine(SourceLine written, boolean excluded, boolean inTable, int nesting) {
 
     private static final Pattern HEADING = Pattern.compile("^(=+)\\s+\\S");
+
+    /**
+     * Says whether the line sits inside a delimited block rather than at the top level.
+     *
+     * @return whether at least one delimited block contains the line
+     */
+    boolean nested() {
+        return this.nesting() > 0;
+    }
 
     /**
      * Gives the level of the heading the line is written as, if it is written as one.

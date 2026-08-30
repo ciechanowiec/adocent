@@ -4,3 +4,20 @@
 
 * The first item
 * The second item
+
+== Consecutive Blocks
+
+. The first item carries two examples.
++
+.First example
+====
+* The first nested item
+* The second nested item
+====
++
+.Second example
+====
+The second example.
+====
+
+. The second item follows the examples.

@@ -32,13 +32,30 @@ record LoneListItem() implements BuiltInCheck {
     @Override
     public List<Finding> findings(Document document) {
         List<StructureLine> lines = new StructureReading(document).lines();
-        Deque<ListLevel> open = new ArrayDeque<>();
+        Deque<Deque<ListLevel>> contexts = new ArrayDeque<>();
+        contexts.push(new ArrayDeque<>());
         Collection<Finding> raised = new ArrayList<>();
+        int nesting = 0;
         for (int at = 0; at < lines.size(); at += 1) {
-            read(lines, at, open, raised);
+            StructureLine line = lines.get(at);
+            while (nesting < line.nesting()) {
+                contexts.push(new ArrayDeque<>());
+                nesting += 1;
+            }
+            while (nesting > line.nesting()) {
+                close(contexts.pop(), raised);
+                nesting -= 1;
+            }
+            read(lines, at, contexts.getFirst(), raised);
         }
-        closed(open, raised, open.size());
+        while (!contexts.isEmpty()) {
+            close(contexts.pop(), raised);
+        }
         return List.copyOf(raised);
+    }
+
+    private static void close(Deque<ListLevel> open, Collection<Finding> raised) {
+        closed(open, raised, open.size());
     }
 
     private static void read(

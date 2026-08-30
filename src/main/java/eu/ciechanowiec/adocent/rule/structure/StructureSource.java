@@ -51,8 +51,8 @@ record StructureSource(Document document) {
             boolean excluded = hidden.contains(number);
             String stripped = written.text().strip();
             boolean delimiter = delimiter(stripped, excluded);
-            boolean inside = stepped(blocks, stripped, delimiter);
-            read.add(new StructureLine(written, excluded, table, inside));
+            int nesting = stepped(blocks, stripped, delimiter);
+            read.add(new StructureLine(written, excluded, table, nesting));
             table ^= opens(stripped, delimiter);
         }
         return List.copyOf(read);
@@ -70,11 +70,12 @@ record StructureSource(Document document) {
      * A delimiter is part of the block it opens or closes, so the line it stands on counts as
      * inside a block along with everything between the two.
      */
-    private static boolean stepped(Deque<String> blocks, String token, boolean delimiter) {
+    private static int stepped(Deque<String> blocks, String token, boolean delimiter) {
+        int before = blocks.size();
         if (delimiter) {
             turned(blocks, token);
         }
-        return delimiter || !blocks.isEmpty();
+        return Math.max(before, blocks.size());
     }
 
     private static boolean opens(String stripped, boolean delimiter) {
