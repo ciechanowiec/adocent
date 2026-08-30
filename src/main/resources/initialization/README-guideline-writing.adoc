@@ -424,8 +424,8 @@ A new data source is added by implementing the `DataSource` interface and regist
 
 ==== Plain Names for Plain Things
 
-Prefer the older, well-understood term over a newer marketing-laden one when both denote the same thing. Use the fancier term only when it carries information the plain term lacks. The test is whether replacing the fancier term with the plain one would lose meaning. When it would not, the fancier term was decoration.
-
+. Prefer the older, well-understood term over a newer marketing-laden one when both denote the same thing. Use the fancier term only when it carries information the plain term lacks. The test is whether replacing the fancier term with the plain one would lose meaning. When it would not, the fancier term was decoration.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -433,20 +433,18 @@ Prefer the older, well-understood term over a newer marketing-laden one when bot
 // adocent-disable-next-line Prose.Formal
 The system leverages a cloud-native, distributed compute fabric to deliver intelligent responses.
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
 Each request is processed by one of several stateless servers behind a load balancer. The server consults a cache, then the database, then returns the response.
 ====
-
-Further pairs where the plain form is usually correct:
-
-. _server_ over _compute node_,
-. _file_ over _blob_ (when it's a file),
-. _call_ over _invocation_ (when it's an ordinary function call),
-. _list_ over _collection_ (when the order matters),
-. _user_ over _actor_ (when it's a person).
+. Further pairs where the plain form is usually correct:
+.. _server_ over _compute node_,
+.. _file_ over _blob_ (when it's a file),
+.. _call_ over _invocation_ (when it's an ordinary function call),
+.. _list_ over _collection_ (when the order matters),
+.. _user_ over _actor_ (when it's a person).
 
 ==== Acronyms and Abbreviations
 
@@ -995,6 +993,21 @@ The resolver follows the rules defined in §5.3.
 ==== Lists for Enumerable Content
 
 . An _enumeration list_ presents genuinely parallel, enumerable content: a fixed set of states, a finite set of options, or a sequence of steps. Prose presents arguments, derivations, and connected reasoning. Keep connected reasoning in prose, and present parallel enumerable content as separate list items. Every enumeration list is ordered, even when its order only gives the items stable addresses.
++
+[.bad-example]
+.{bad-icon} Bad example
+====
+The supported states are
+
+* received,
+* The request is authorized.
+====
++
+[.good-example]
+.{good-icon} Good example
+====
+The system starts in four phases. First, it reads the configuration file. Second, it validates the configuration against the schema. Third, it resolves references between configuration sections. Fourth, it applies each resolved section in ascending order of priority.
+====
 
 . Every enumeration list follows these rules:
 
@@ -1004,23 +1017,8 @@ The resolver follows the rules defined in §5.3.
 ... _Sentence-form_ items begin with an uppercase letter and end with terminal punctuation. A question mark or exclamation mark can replace a period, and a colon is allowed only when the item introduces a nested list. Case-sensitive syntax can require a different initial letter.
 ... _Fragment-form_ items begin with a lowercase letter and end with a comma, except that the final item ends with a period to close the enumeration. A fragment that introduces a nested list ends with a colon instead. A proper noun, acronym, quoted label, or case-sensitive token keeps its required capitalization.
 
-[.bad-example]
-.{bad-icon} Bad example
-====
-The supported states are
-
-* received,
-* The request is authorized.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The system starts in four phases. First, it reads the configuration file. Second, it validates the configuration against the schema. Third, it resolves references between configuration sections. Fourth, it applies each resolved section in ascending order of priority.
-====
-
-Sentence form is appropriate when each item is a complete statement:
-
+. Sentence form is appropriate when each item is a complete statement:
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -1032,9 +1030,8 @@ A request is in exactly one of the following states:
 . Completed means that the response has been sent.
 . Failed means that the handler raised an unhandled error.
 ====
-
-Fragment form is appropriate when the items complete the lead-in sentence:
-
+. Fragment form is appropriate when the items complete the lead-in sentence:
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -1146,32 +1143,32 @@ A [[source,source]]_source_ is a document consulted during writing: provided wit
 [[claim-classes]]
 ==== Claim Classes
 
-A statement that draws on xref:#source[sources] belongs to exactly one of three classes, and the class fixes its citation duty. A [[reported-claim,reported claim]]_reported claim_ is a statement that restates what a source says. An [[inferred-claim,inferred claim]]_inferred claim_ is a conclusion that the author derives from one or more sources. An [[author-supplied-claim,author-supplied claim]]_author-supplied claim_ is a statement the author makes on their own authority, without a source: own expertise or common knowledge.
+. A statement that draws on xref:#source[sources] belongs to exactly one of three classes, and the class fixes its citation duty. A [[reported-claim,reported claim]]_reported claim_ is a statement that restates what a source says. An [[inferred-claim,inferred claim]]_inferred claim_ is a conclusion that the author derives from one or more sources. An [[author-supplied-claim,author-supplied claim]]_author-supplied claim_ is a statement the author makes on their own authority, without a source: own expertise or common knowledge.
 
-A xref:#reported-claim[reported claim] cites every source it restates. An xref:#inferred-claim[inferred claim] cites every source it draws on and is marked as an inference. A claim that rests on three sources, for example, cites all three. An xref:#author-supplied-claim[author-supplied claim] carries no citation. The classes close the text in both directions: every statement derived from a source carries a citation, and every statement without a citation must stand as author-supplied. A document containing only author-supplied statements - a style guide written from expertise, for example - carries no citations and no source list.
+. A xref:#reported-claim[reported claim] cites every source it restates. An xref:#inferred-claim[inferred claim] cites every source it draws on and is marked as an inference. A claim that rests on three sources, for example, cites all three. An xref:#author-supplied-claim[author-supplied claim] carries no citation. The classes close the text in both directions: every statement derived from a source carries a citation, and every statement without a citation must stand as author-supplied. A document containing only author-supplied statements - a style guide written from expertise, for example - carries no citations and no source list.
 
-The xref:#request-source[request] that commissioned the text falls on both sides of the citation duty. A statement that reports what the request says is a xref:#reported-claim[reported claim] and cites the request. An instruction the author merely follows - a length cap, a topic to emphasize - shapes the text without being asserted in it, so there is nothing to cite. [[origin-test,the origin test]]The test is origin, not confidence: a particular that exists only because the request states it - a date, a volume, a constraint specific to the requester - is reported and cites the request. A statement that any competent author could make without the request is xref:#author-supplied-claim[author-supplied].
-
+. The xref:#request-source[request] that commissioned the text falls on both sides of the citation duty. A statement that reports what the request says is a xref:#reported-claim[reported claim] and cites the request. An instruction the author merely follows - a length cap, a topic to emphasize - shapes the text without being asserted in it, so there is nothing to cite. [[origin-test,the origin test]]The test is origin, not confidence: a particular that exists only because the request states it - a date, a volume, a constraint specific to the requester - is reported and cites the request. A statement that any competent author could make without the request is xref:#author-supplied-claim[author-supplied].
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
 The customer requires delivery by 2026-11-30 and an availability of 99.9%. Splitting the rollout into two phases would reduce the delivery risk. (The first sentence reports the customer's request for proposal and the second is an inference from it, but neither is cited, so the reader can't tell reported facts and derived conclusions from the author's own claims.)
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
 The customer requires delivery by 2026-11-30 and an availability of 99.9%. Both facts cite the request for proposal. The recommendation to split the rollout into two phases cites the same document and is marked as an inference. The remark that a phased delivery is established practice carries no citation, because it rests on the author's expertise.
 ====
 
-A xref:#reported-claim[reported claim] asserts no more than its quote states in the source's own words. A count, a total, an aggregate over several items, or a second fact composed into the same sentence is content the author synthesized, not content the source reported in that form. Such a statement is an xref:#inferred-claim[inferred claim] that cites the items it rests on, or an xref:#author-supplied-claim[author-supplied claim]. Neither class is a reported claim backed by a quote of one item, because one item can't support a claim about the whole set.
-
+. A xref:#reported-claim[reported claim] asserts no more than its quote states in the source's own words. A count, a total, an aggregate over several items, or a second fact composed into the same sentence is content the author synthesized, not content the source reported in that form. Such a statement is an xref:#inferred-claim[inferred claim] that cites the items it rests on, or an xref:#author-supplied-claim[author-supplied claim]. Neither class is a reported claim backed by a quote of one item, because one item can't support a claim about the whole set.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
 The specification defines eight endpoints. (The citation quotes the definition of one endpoint. The quote names that endpoint and says nothing about how many exist, so it can't support the count of eight.)
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -1243,10 +1240,9 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 [[source-types]]
 ===== Source Types
 
-A [[source-type,type]]_type_ names what kind of artifact a source is and fixes the fields that describe it. The catalog below is closed, and a source that fits no listed type takes _Other_.
-
-A field is required only when it's constitutional for its type - every artifact of the type has it, the way every email has a sender and every image depicts something. Every other field is optional and stated when known.
-
+. A [[source-type,type]]_type_ names what kind of artifact a source is and fixes the fields that describe it. The catalog below is closed, and a source that fits no listed type takes _Other_.
+. A field is required only when it's constitutional for its type - every artifact of the type has it, the way every email has a sender and every image depicts something. Every other field is optional and stated when known.
++
 [cols="1,2,2",options="header"]
 |===
 |Type |Required fields |Optional fields
@@ -1271,20 +1267,16 @@ A field is required only when it's constitutional for its type - every artifact 
 |Recording |`Medium` |`Date`, `Participants`, `Duration`
 |Other |`Description` |`Date`, `Version`
 |===
-
-An `Email` entry names its `Sender` by address, and prefixes a display name when the source carries one. Its `Sent on` field records the date and the exact time the message was sent, so two messages of the same day stay distinguishable.
-
-An _Other_ entry describes the source in `Description` and gives the best available date or version, so the fallback can't produce an identity-free entry.
-
-The boundaries that recur resolve as follows:
-
-. _Email_ or _Correspondence_ - delivered by email, or through any other channel,
-. _Report_ or _Specification_ - describes findings, or prescribes a system,
-. _Report_ or _Publication_ - internal or commissioned, or published in an edited venue,
-. _Contract_ or _Correspondence_ - executed by the parties, or sent by one,
-. _Image_ or _System output_ - pixels, or text: a screenshot of an error is an Image, the copied error text is System output,
-. _Minutes_ or _Recording_ - the written record, or the media file of the same meeting,
-. _System output_ or _Publication_ for a dataset - extracted by the author, or published with its own identifier.
+. An `Email` entry names its `Sender` by address, and prefixes a display name when the source carries one. Its `Sent on` field records the date and the exact time the message was sent, so two messages of the same day stay distinguishable.
+. An _Other_ entry describes the source in `Description` and gives the best available date or version, so the fallback can't produce an identity-free entry.
+. The boundaries that recur resolve as follows:
+.. _Email_ or _Correspondence_ - delivered by email, or through any other channel,
+.. _Report_ or _Specification_ - describes findings, or prescribes a system,
+.. _Report_ or _Publication_ - internal or commissioned, or published in an edited venue,
+.. _Contract_ or _Correspondence_ - executed by the parties, or sent by one,
+.. _Image_ or _System output_ - pixels, or text: a screenshot of an error is an Image, the copied error text is System output,
+.. _Minutes_ or _Recording_ - the written record, or the media file of the same meeting,
+.. _System output_ or _Publication_ for a dataset - extracted by the author, or published with its own identifier.
 
 [[source-status]]
 ===== Source Status
@@ -1325,24 +1317,22 @@ The delivery sentence lists three modules: the ingestion module rests on the req
 [[quote-and-locator]]
 ==== Quote and Locator
 
-Every source cited by a claim carries a verbatim quote and a locator. The [[quote,quote]]_quote_ is the source's exact wording that the claim rests on. It binds the two directions of support: the quote must entail the claim, and the claim must not assert more than the quote and its context support. The [[locator,locator]]_locator_ is the most specific address the source's format offers. A fixed-layout source can use a stable section number or name, a page, or both. A section locator is desirable when it takes the reader closer to the quoted text than the page alone, and the page can accompany it when the combination makes retrieval faster. The most common forms are the following:
-
-. a section name or number, a page, or both for a fixed layout - a PDF or a printed book,
-. a section name or number for an editable document,
-. a sheet and row for a workbook,
-. a file and line for code,
-. a sender and timestamp for a message in a thread,
-. a timestamp for a recording,
-. a described region for an image.
-
-The quote is omitted only where no wording exists to quote - a visual fact cited from an image. The locator then carries the reference alone. When a claim cites several sources, each source keeps its own quote and locator.
-
+. Every source cited by a claim carries a verbatim quote and a locator. The [[quote,quote]]_quote_ is the source's exact wording that the claim rests on. It binds the two directions of support: the quote must entail the claim, and the claim must not assert more than the quote and its context support. The [[locator,locator]]_locator_ is the most specific address the source's format offers. A fixed-layout source can use a stable section number or name, a page, or both. A section locator is desirable when it takes the reader closer to the quoted text than the page alone, and the page can accompany it when the combination makes retrieval faster. The most common forms are the following:
+.. a section name or number, a page, or both for a fixed layout - a PDF or a printed book,
+.. a section name or number for an editable document,
+.. a sheet and row for a workbook,
+.. a file and line for code,
+.. a sender and timestamp for a message in a thread,
+.. a timestamp for a recording,
+.. a described region for an image.
+. The quote is omitted only where no wording exists to quote - a visual fact cited from an image. The locator then carries the reference alone. When a claim cites several sources, each source keeps its own quote and locator.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
 The footnote names the storage specification and nothing else. To check one claim, the reader must re-read a 214-page document. Verification that costs that much doesn't happen.
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -1981,8 +1971,8 @@ The dispatcher stores rendered pages on disk. On a cache miss, the request is fo
 [[continuation-content]]
 ==== Continuation Content
 
-Content whose meaning is strongly bound to the preceding xref:#numbered-paragraphs[numbered paragraph] is attached to that paragraph with a list continuation - a line holding a single `+` - instead of being numbered. The attached block can be a paragraph that elaborates the item, a code listing, an image, a table, or an admonition. The continuation signals that the item's topic continues. Content that starts a new topic isn't attached - it takes its own number.
-
+. Content whose meaning is strongly bound to the preceding xref:#numbered-paragraphs[numbered paragraph] is attached to that paragraph with a list continuation - a line holding a single `+` - instead of being numbered. The attached block can be a paragraph that elaborates the item, a code listing, an image, a table, or an admonition. The continuation signals that the item's topic continues. Content that starts a new topic isn't attached - it takes its own number.
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -2002,7 +1992,7 @@ The value is read once at startup. A change requires a restart.
 
 (The listing and the follow-up paragraph elaborate the configuration item, so both attach to it with `+`. The eviction fact starts a new topic and takes its own number.)
 ====
-
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -2015,10 +2005,9 @@ The cache is configured via `cache.ttl`.
 
 (The attached paragraph starts a new topic. The cache isn't an elaboration of the pool's configuration, so the paragraph takes its own number.)
 ====
-
 // adocent-disable-next-line Prose.RedundantQualifiers
-A continuation paragraph followed by deeper-level xref:#numbered-paragraphs[numbered paragraphs] needs one more `{plus}` line between the paragraph and the first deeper item. That `{plus}` ends the continuation paragraph and attaches the deeper items to the same parent. Without it, the renderer doesn't recognize the deeper item's marker: it joins the marker and the item's text into the continuation paragraph as plain text and renders the item's own `{plus}` lines literally. A following item at the same level needs no such `{plus}` - its marker ends the continuation paragraph on its own.
-
+. A continuation paragraph followed by deeper-level xref:#numbered-paragraphs[numbered paragraphs] needs one more `{plus}` line between the paragraph and the first deeper item. That `{plus}` ends the continuation paragraph and attaches the deeper items to the same parent. Without it, the renderer doesn't recognize the deeper item's marker: it joins the marker and the item's text into the continuation paragraph as plain text and renders the item's own `{plus}` lines literally. A following item at the same level needs no such `{plus}` - its marker ends the continuation paragraph on its own.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -2035,7 +2024,7 @@ Validation runs on every lease, not only on creation.
 // adocent-disable-next-line LanguageTool.DOUBLE_PUNCTUATION
 (The `..` markers directly follow the continuation paragraph. The renderer outputs one paragraph reading "Validation runs on every lease, not only on creation. .. The validation query is `SELECT 1`. .. A validation that exceeds 250 ms counts as a failure.")
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -2053,15 +2042,13 @@ Validation runs on every lease, not only on creation.
 [[explicit-anchors]]
 === Explicit Anchors
 
-A part of the text that a cross-reference targets carries an explicit anchor: a block anchor `+[[kebab-case-id]]+` on the line directly above a heading, or an inline anchor of the same form placed directly on text inside a block. The anchor sits on the narrowest span that alone defines the referenced concept. To choose that span, apply the following tests from narrowest to broadest and stop at the first that holds:
-
-. A single word defines the concept. Anchor that word.
-. One sentence or one list item defines it. Anchor that sentence or item.
-. One paragraph defines it. Anchor that paragraph.
-. Only the section as a whole defines it. Anchor the section with a block anchor on the line above its heading.
-
-An anchor ID is a lowercase kebab-case name in the document's language, and it names the content, not the content's position. An explicit ID survives retitling. An auto-generated ID is derived from the heading text, so renaming the heading silently breaks every reference to it.
-
+. A part of the text that a cross-reference targets carries an explicit anchor: a block anchor `+[[kebab-case-id]]+` on the line directly above a heading, or an inline anchor of the same form placed directly on text inside a block. The anchor sits on the narrowest span that alone defines the referenced concept. To choose that span, apply the following tests from narrowest to broadest and stop at the first that holds:
+.. A single word defines the concept. Anchor that word.
+.. One sentence or one list item defines it. Anchor that sentence or item.
+.. One paragraph defines it. Anchor that paragraph.
+.. Only the section as a whole defines it. Anchor the section with a block anchor on the line above its heading.
+. An anchor ID is a lowercase kebab-case name in the document's language, and it names the content, not the content's position. An explicit ID survives retitling. An auto-generated ID is derived from the heading text, so renaming the heading silently breaks every reference to it.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -2076,7 +2063,7 @@ The defaults are listed in <<_connection_pool>>.
 
 (The reference targets the auto-generated ID. Renaming the heading to "Pooling" breaks the reference.)
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -2207,8 +2194,8 @@ Not archived:: paper book
 [[citation-footnotes]]
 === Citation Footnotes
 
-A _citation footnote_ is a footnote whose body opens with a reference to an entry of the xref:#bibliography-markup[bibliography] and attaches a claim to its sources. One item carries one source: the reference, then after a comma the xref:#locator[], then after a colon the xref:#quote[]. Several items are separated with a semicolon and a space:
-
+. A _citation footnote_ is a footnote whose body opens with a reference to an entry of the xref:#bibliography-markup[bibliography] and attaches a claim to its sources. One item carries one source: the reference, then after a comma the xref:#locator[], then after a colon the xref:#quote[]. Several items are separated with a semicolon and a space:
++
 [source,asciidoc]
 ----
 The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: "+records are retained for 90 calendar days+".]
@@ -2218,14 +2205,11 @@ The rule covers every tenant.footnote:retention[]
 Two phases lower the delivery risk.footnote:phasing[Inferred from: <<storage-spec>>, p. 4: "+phase one comprises modules A and B+"; <<brief>>: "+we cannot absorb a big-bang rollout+".]
 ----
 
-[[footnote-reuse,the footnote reuse]]The empty-bracket form re-cites an earlier footnote under the same number, so a paragraph derived from one source repeats its citation per sentence without repeating the text. The prefix `Inferred from:` marks the claim classes of xref:#claim-classes[]: with it the footnote cites the premises of an xref:#inferred-claim[inference], without it the footnote backs a xref:#reported-claim[reported claim].
-
-The xref:#quote[] is written between paired delimiters: a quotation mark, a plus sign, the quoted wording, a plus sign, a quotation mark. Each mark carries a duty. Quotation marks show the source's wording as a quotation in the body font. Plus signs keep the bytes exact - no substitution rewrites dashes or symbols - and the quote can therefore be searched in the xref:#archived-file[archived source] byte for byte. Evidence, not the author's prose, stands between them, so the rules that govern the author's language don't reach the quote. A `]` inside the quote is escaped as `\]`, which otherwise would end the footnote.
-
-A footnote whose body doesn't open with a reference to the xref:#bibliography-markup[bibliography] is an ordinary footnote, and no rule of this section restricts it.
-
-An external link doesn't replace a citation. A statement that rests on a web source cites the source's bibliography entry, and the address lives in that entry's `URL` field.
-
+. [[footnote-reuse,the footnote reuse]]The empty-bracket form re-cites an earlier footnote under the same number, so a paragraph derived from one source repeats its citation per sentence without repeating the text. The prefix `Inferred from:` marks the claim classes of xref:#claim-classes[]: with it the footnote cites the premises of an xref:#inferred-claim[inference], without it the footnote backs a xref:#reported-claim[reported claim].
+. The xref:#quote[] is written between paired delimiters: a quotation mark, a plus sign, the quoted wording, a plus sign, a quotation mark. Each mark carries a duty. Quotation marks show the source's wording as a quotation in the body font. Plus signs keep the bytes exact - no substitution rewrites dashes or symbols - and the quote can therefore be searched in the xref:#archived-file[archived source] byte for byte. Evidence, not the author's prose, stands between them, so the rules that govern the author's language don't reach the quote. A `]` inside the quote is escaped as `\]`, which otherwise would end the footnote.
+. A footnote whose body doesn't open with a reference to the xref:#bibliography-markup[bibliography] is an ordinary footnote, and no rule of this section restricts it.
+. An external link doesn't replace a citation. A statement that rests on a web source cites the source's bibliography entry, and the address lives in that entry's `URL` field.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
