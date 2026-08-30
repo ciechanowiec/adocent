@@ -1,3 +1,10 @@
 = Title
 
 The pool grows.  The queue drains.
+
+The first part ends.  xref:#part-one[Part 1] starts next.
+
+[[part-one]]
+== Part one
+
+The part begins.

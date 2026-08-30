@@ -223,6 +223,8 @@ The cache entry for a record is invalidated when the record's `last++_++modified
 
 ==== Razor Sentences
 
+// The first-person wording is quoted as an example of a sentence to delete.
+// adocent-disable-next-line Prose.FirstPersonPlural
 Every sentence does work that no other sentence in the document does. If a sentence can be deleted without losing information, delete it. The usual offenders are sentences that announce upcoming material, sentences that summarize what was just said, and sentences that exist only to introduce a list. "In this section, we will discuss..." announces upcoming material. "There are several ways to do this:" introduces a list and can be deleted along with its colon.
 
 [.bad-example]
@@ -740,6 +742,8 @@ When the connection is established, the server sends a greeting frame containing
 
 ==== Person
 
+// The first-person pronoun is named while defining the rule that prohibits it.
+// adocent-disable-next-line Prose.FirstPersonPlural
 Use the third person for descriptions of the system. Use the second person ("you") for instructions directed at the reader. Avoid the first-person plural ("we") except in introductions or rationale, where it refers to the document's authors. Don't switch among _you_, _we_, _the user_, and _one_ within a section.
 
 [.bad-example]
@@ -832,6 +836,8 @@ The database sustains 50,000 reads per second and 8,000 writes per second on the
 
 ==== No Filler Phrases
 
+// The first-person phrase is named as filler wording to delete.
+// adocent-disable-next-line Prose.FirstPersonPlural
 Delete phrases that announce structure rather than provide content: _It's important to note that_, _It should be mentioned that_, _As we will see_, _In other words_, _Basically_, _Essentially_, _At the end of the day_, etc. The sentence following the filler is usually fine on its own.
 
 [.bad-example]
@@ -869,6 +875,8 @@ A session is created by `login`. The session is bound to one workspace and one u
 [[no-throat-clearing]]
 ==== No Throat-Clearing
 
+// The first-person phrase is quoted as throat-clearing wording to delete.
+// adocent-disable-next-line Prose.FirstPersonPlural
 Sections, paragraphs, and sentences begin with content. They don't begin with announcements that content is about to follow ("Now let us turn our attention to..."), with apologies ("This is a complex topic, but..."), or with restatements of the heading.
 
 [.bad-example]

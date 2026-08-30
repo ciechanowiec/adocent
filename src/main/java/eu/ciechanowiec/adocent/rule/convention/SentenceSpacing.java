@@ -3,10 +3,18 @@ package eu.ciechanowiec.adocent.rule.convention;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.AnchorText;
+import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.wording.BannedWording;
 import java.util.List;
+import java.util.Optional;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Objects to two sentences separated by no space at all or by more than one.
@@ -17,10 +25,11 @@ import java.util.regex.Pattern;
  */
 record SentenceSpacing() implements BuiltInCheck {
 
-    private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile("\\p{Ll}[.?!] {2,}\\p{Lu}|\\p{Ll}[.?!]\\p{Lu}"),
-        "'%s' separates two sentences by something other than one space"
-    );
+    private static final Pattern INVALID
+        = Pattern.compile("\\p{Ll}[.?!] {2,}\\p{Lu}|\\p{Ll}[.?!]\\p{Lu}");
+
+    private static final String MESSAGE
+        = "'%s' separates two sentences by something other than one space";
 
     @Override
     public RuleId id() {
@@ -29,6 +38,57 @@ record SentenceSpacing() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return SWEEP.found(document);
+        List<SourceLine> written = document.source().lines();
+        List<SourceLine> worded = new AuthorWording(document.source()).masked().lines();
+        AnchorText anchors = AnchorText.of(document);
+        return IntStream.range(0, written.size())
+            .mapToObj(index -> new ReadLine(written.get(index), worded.get(index), anchors))
+            .flatMap(ReadLine::findings)
+            .toList();
+    }
+
+    /**
+     * One source line read as a reader sees its references, beside its author-wording view.
+     *
+     * <p>Reference naming is removed before spacing is judged, so its source length cannot look like
+     * a run of spaces to the rule. A match is then carried back to the source and kept only when the
+     * author-wording view says it covers prose rather than markup or verbatim content.
+     *
+     * @param written the line exactly as the author wrote it
+     * @param worded  the line with non-wording blanked out
+     * @param anchors the words supplied by references with no explicit text
+     */
+    private record ReadLine(SourceLine written, SourceLine worded, AnchorText anchors) {
+
+        private Stream<Finding> findings() {
+            ReferenceNaming naming = new ReferenceNaming(this.written().text(), this.anchors());
+            String shown = naming.shown();
+            return INVALID.matcher(shown)
+                .results()
+                .filter(match -> !naming.inserted(match.start(), match.end()))
+                .filter(match -> this.objecting(naming, match))
+                .map(match -> this.found(naming, shown, match));
+        }
+
+        private boolean objecting(ReferenceNaming naming, MatchResult match) {
+            int length = this.worded().text().length();
+            int from = Math.min(naming.at(match.start()), length);
+            int to = Math.min(naming.past(match.end()), length);
+            return !this.worded().text().substring(from, to).isBlank();
+        }
+
+        private Finding found(ReferenceNaming naming, String shown, MatchResult match) {
+            int start = naming.at(match.start()) + 1;
+            SourceSpan span = new SourceSpan(
+                this.written().path(),
+                this.written().number(),
+                start,
+                this.written().number(),
+                Math.max(start, naming.past(match.end()))
+            );
+            return new Finding(
+                span, MESSAGE.formatted(shown.substring(match.start(), match.end())), Optional.empty()
+            );
+        }
     }
 }
