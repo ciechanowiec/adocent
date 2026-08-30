@@ -61,13 +61,16 @@ record DefaultRuleState(RuleId identifier) {
      * READABILITY_RULE_SIMPLE score a paragraph by a reading ease that weighs the syllables of a
      * word far more heavily than the words of a sentence, so a paragraph of ordinary length fails
      * on the vocabulary a document names its own subject with. The Readability group measures the
-     * same property against a cap the specification states.
+     * same property against a cap the specification states. SINGULAR_THAT_WHICH_WHO_AGREEMENT reads
+     * ordinary wording such as to choose that span as a singular subject followed by a relative
+     * clause, mistakes the noun span for a verb, and asks for agreement where no relative clause
+     * exists.
      */
     private static final Set<String> OBJECTING = Set.of(
         "ARTICLE_MISSING", "ARTICLE_UNNECESSARY", "A_INFINITIVE", "COMMA_BEFORE_AND",
         "COMMA_WHICH", "EN_PLAIN_ENGLISH_REPLACE", "E_PRIME_LOOSE", "E_PRIME_STRICT",
         "HYPHEN_TO_EM_OR_COMMA", "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE",
-        "USELESS_THAT"
+        "SINGULAR_THAT_WHICH_WHO_AGREEMENT", "USELESS_THAT"
     );
 
     private static final String LANGUAGE_TOOL = "LanguageTool";

@@ -53,6 +53,10 @@ class EffectiveConfigurationTest {
         LANGUAGE_TOOL, "HYPHEN_TO_EM_OR_COMMA"
     );
 
+    private static final RuleId RELATIVE_AGREEMENT = new RuleId(
+        LANGUAGE_TOOL, "SINGULAR_THAT_WHICH_WHO_AGREEMENT"
+    );
+
     /*
      * The configuration resolution sequence decides every value on its own. Here one rule is switched
      * on by the language entry, its setting comes from the top-level entry that the language entry
@@ -214,6 +218,7 @@ class EffectiveConfigurationTest {
         assertFalse(english.enabled(MISSING_ARTICLE));
         assertFalse(english.enabled(INDIRECT_QUESTION));
         assertFalse(english.enabled(DASH_REPLACEMENT));
+        assertFalse(english.enabled(RELATIVE_AGREEMENT));
         assertTrue(english.enabled(UNNAMED));
     }
 
