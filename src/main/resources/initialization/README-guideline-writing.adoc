@@ -244,7 +244,7 @@ The load balancer's algorithm controls how requests are distributed across backe
 [[forward-order]]
 ==== Forward Order
 
-Information flows from the general to the specific, from the prerequisite to the dependent, and from the cause to the consequence. The reader should never need a fact that the document hasn't yet introduced. When a concept is needed before its full definition, give a short gloss at first mention and link to the full definition.
+Information flows from the general to the specific, from the prerequisite to the dependent, and from the cause to the consequence. The reader should never need a fact that the document hasn't yet introduced. When a concept is needed before the concept's full definition, give a short gloss at first mention and link to the full definition.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -487,7 +487,7 @@ The planner described in this document is _cost-based_: it enumerates candidate 
 
 ==== Outer Topics in Outline Only
 
-When a topic touches an outer topic, summarize the outer topic in just enough detail for the current discussion. Don't reproduce its full documentation. Reference the authoritative source. The summary covers the slice of the outer topic that the current text depends on, no more.
+When a topic touches an outer topic, summarize the outer topic in just enough detail for the current discussion. Don't reproduce the outer topic's full documentation. Reference the authoritative source. The summary covers the slice of the outer topic that the current text depends on, no more.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -568,7 +568,7 @@ Supplier (Acme Corp., a Delaware corporation, EIN 99-1234567) shall deliver 1,20
 [[mark-illustrative-cases]]
 ==== Mark Illustrative Cases
 
-An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, a phrase such as _for example_, _for instance_, _say_, or _one such case_ signals that it illustrates the rule rather than stating it. An unmarked illustration reads as a categorical rule, so the reader takes the one value as the fixed policy and acts on it. State the rule first, then mark the example that follows. This rule complements xref:#no-false-universals[]. A false universal overstates an uncertain claim, and an unmarked example overstates the reach of a single case.
+An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, mark it with _for example_, _for instance_, _say_, or _one such case_. The marker shows that the value illustrates the rule rather than stating it. An unmarked illustration reads as a categorical rule, so the reader takes the one value as the fixed policy and acts on it. State the rule first, then mark the example that follows. This rule complements xref:#no-false-universals[]. A false universal overstates an uncertain claim, and an unmarked example overstates the reach of a single case.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1161,7 +1161,7 @@ The customer requires delivery by 2026-11-30 and an availability of 99.9%. Split
 The customer requires delivery by 2026-11-30 and an availability of 99.9%. Both facts cite the request for proposal. The recommendation to split the rollout into two phases cites the same document and is marked as an inference. The remark that a phased delivery is established practice carries no citation, because it rests on the author's expertise.
 ====
 
-A xref:#reported-claim[reported claim] asserts no more than its quote states in the source's own words. A count, a total, an aggregate over several items, or a second fact composed into the same sentence is content the author synthesized, not content the source reported in that form. Such a statement is an xref:#inferred-claim[inferred claim] that cites the items it rests on, or an xref:#author-supplied-claim[author-supplied claim] - never a reported claim backed by a quote of one item, because the quote of one item can't support a claim about the whole set.
+A xref:#reported-claim[reported claim] asserts no more than its quote states in the source's own words. A count, a total, an aggregate over several items, or a second fact composed into the same sentence is content the author synthesized, not content the source reported in that form. Such a statement is an xref:#inferred-claim[inferred claim] that cites the items it rests on, or an xref:#author-supplied-claim[author-supplied claim]. Neither class is a reported claim backed by a quote of one item, because one item can't support a claim about the whole set.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1488,7 +1488,7 @@ A component diagram showing the client, gateway, order service, and payment serv
 
 When the rule xref:#diagrams-and-prose[] calls for a diagram, render it as an inline ASCII diagram if the structure fits. An ASCII diagram travels with the text - it survives copy-paste, renders in plain-text contexts, and doesn't depend on an asset pipeline. Use one when the topology genuinely earns a picture: a fan-out, a layered stack, a tree, a state machine with a small number of states. Skip it when one or two sentences of prose convey the same relationship, or when the structure is too large or too irregular to render legibly in characters.
 
-A clean ASCII diagram has aligned components, consistent connectors, and labels that name each component. Boxes are drawn with one consistent set of characters throughout the document. Each arrow points in one direction and connects two named components. A diagram that forces the reader to count spaces or trace ambiguous connections is worse than the prose it replaced. Verbatim content, whether a diagram or a code listing, starts at the first column: the block supplies its own left inset, and a shared indent baked into the content doubles it.
+A clean ASCII diagram has aligned components, consistent connectors, and labels that name each component. Boxes are drawn with one consistent set of characters throughout the document. Each arrow points in one direction and connects two named components. A diagram that forces the reader to count spaces or trace ambiguous connections is worse than the prose it replaced. Verbatim content, whether a diagram or a code listing, starts at the first column: the block supplies a left inset, and a shared indent baked into the content doubles it.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1867,7 +1867,7 @@ Material that seems to need a seventh level doesn't get one. The subtree is rest
 [[no-lone-numbered-paragraph]]
 ==== No Lone Numbered Paragraph
 
-At every nesting level, a xref:#numbered-paragraphs[numbered paragraph] has at least one sibling at the same level under the same parent. A level holds zero items or two or more. A lone item means the numbering does no work: there is nothing at that level to order the item against, so its content belongs in the parent paragraph's own text or in a continuation per xref:#continuation-content[] - or a sibling is missing. The rule mirrors xref:#section-nesting[], which forbids a lone subsection for the same reason.
+At every nesting level, a xref:#numbered-paragraphs[numbered paragraph] has at least one sibling at the same level under the same parent. A level holds zero items or two or more. A lone item means the numbering does no work because nothing at that level can be ordered against it. Fold the item's content into the parent paragraph's text or a continuation per xref:#continuation-content[], or supply the missing sibling. The rule mirrors xref:#section-nesting[], which forbids a lone subsection for the same reason.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2125,7 +2125,7 @@ Each handler holds a xref:#lease[lease] on a pooled connection. Pool sizing is d
 (The defined term links to its definition. The empty-bracket form inherits the target's title, and the qualifier _the section_ keeps the meaning of the sentence clear. The last reference supplies custom text because the sentence needs a different inflection.)
 ====
 
-[[anchor-reference-text,an anchor that declares a reference text]]The empty-bracket form takes its text from the target's reference text. A section supplies its title. Any other anchor - on a paragraph, a list item, or a word - supplies a reference text only when the anchor declares one, in the form `+[[anchor-id,reference text]]+`. An empty-bracket reference against an anchor without a reference text renders the raw anchor ID, which is a defect. When the target isn't a section, either declare the reference text on the anchor or supply custom link text in the reference.
+[[anchor-reference-text,an anchor that declares a reference text]]The empty-bracket form displays the target's reference text. A section supplies its title. Any other anchor - on a paragraph, a list item, or a word - supplies a reference text only when the anchor declares one, in the form `+[[anchor-id,reference text]]+`. An empty-bracket reference against an anchor without a reference text renders the raw anchor ID, which is a defect. When the target isn't a section, either declare the reference text on the anchor or supply custom link text in the reference.
 
 [.bad-example]
 .{bad-icon} Bad example
