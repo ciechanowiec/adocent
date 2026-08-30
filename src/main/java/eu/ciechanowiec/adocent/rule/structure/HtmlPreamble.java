@@ -116,23 +116,37 @@ record HtmlPreamble(EffectiveConfiguration configuration) implements BuiltInChec
     }
 
     private static OptionalInt headerEnd(List<StructureLine> lines, List<String> header) {
-        int expected = 0;
-        int last = NO_TITLE;
-        for (int at = title(lines) + 1; at < lines.size() && expected < header.size(); at += 1) {
-            StructureLine line = lines.get(at);
-            if (line.token().isEmpty() || line.token().startsWith(COMMENT)) {
-                continue;
-            }
-            if (!header.get(expected).equals(line.written().text().stripTrailing())) {
-                expected = NO_TITLE;
-                break;
-            }
-            expected += 1;
-            last = at;
+        if (header.isEmpty()) {
+            return OptionalInt.empty();
         }
-        return expected == header.size() && last >= 0
-            ? OptionalInt.of(last)
+        List<Integer> declarations = declarations(lines, header.size());
+        return matches(lines, header, declarations)
+            ? OptionalInt.of(declarations.getLast())
             : OptionalInt.empty();
+    }
+
+    private static List<Integer> declarations(List<StructureLine> lines, int limit) {
+        return IntStream.range(title(lines) + 1, lines.size())
+            .filter(at -> declaration(lines.get(at)))
+            .limit(limit)
+            .boxed()
+            .toList();
+    }
+
+    private static boolean declaration(StructureLine line) {
+        return !line.token().isEmpty() && !line.token().startsWith(COMMENT);
+    }
+
+    private static boolean matches(
+        List<StructureLine> lines, List<String> header, List<Integer> declarations
+    ) {
+        return declarations.size() == header.size()
+            && IntStream.range(0, header.size())
+                .allMatch(at -> matches(lines, declarations.get(at), header.get(at)));
+    }
+
+    private static boolean matches(List<StructureLine> lines, int at, String expected) {
+        return expected.equals(lines.get(at).written().text().stripTrailing());
     }
 
     private static int inferredBody(List<StructureLine> lines) {
