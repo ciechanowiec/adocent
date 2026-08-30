@@ -76,7 +76,7 @@ This part states rules that apply to any xref:#utilitarian-non-fiction[utilitari
 
 === Audience, Purpose, and Scope
 
-[#identify-audience]
+[[identify-audience]]
 ==== Identify the Audience
 
 A document names its primary reader at the beginning - the role, the assumed knowledge, and the decision the reader will make after reading. Rules that follow on style, depth, and vocabulary are calibrated to that reader. A document that doesn't identify its reader is calibrated to no one.
@@ -135,7 +135,7 @@ A document, and each major section, opens with a statement of what it covers. Th
 
 === Thought Structure
 
-[#one-sentence-one-thought]
+[[one-sentence-one-thought]]
 ==== One Sentence, One Thought
 
 A sentence carries exactly one assertion. If a sentence contains two independent claims joined by _and_, _but_, _while_, or a semicolon, split it. Compound sentences that link a cause to its consequence are acceptable when the link is the point. Sentences that staple two unrelated facts together aren't.
@@ -152,7 +152,7 @@ The connection is established when the handshake completes, and a request is sen
 The connection is established when the handshake completes. A request is sent as a sequence of frames. The receiver reassembles the frames in the order their stream identifiers appear.
 ====
 
-[#one-paragraph-one-topic]
+[[one-paragraph-one-topic]]
 ==== One Paragraph, One Topic
 
 A paragraph develops one thought: a claim followed by its elaboration, qualifications, and consequences. When the topic shifts, the paragraph ends. A paragraph that introduces a second, parallel topic must be split, even when the two topics are related. The procedure in xref:#verify-every-paragraph[] verifies this structure before delivery.
@@ -171,7 +171,7 @@ A transaction groups a series of operations into a single atomic unit. The trans
 An index is a precomputed lookup structure that accelerates query execution. The database maintains an index automatically: every insert, update, and delete on the indexed table updates the index in the same transaction as the data change.
 ====
 
-[#verify-every-paragraph]
+[[verify-every-paragraph]]
 ==== Verify Every Paragraph
 
 . Verification of the xref:#one-paragraph-one-topic[one-paragraph-one-topic rule] runs after the text is written, after every material reorganization, and before delivery. It covers every prose paragraph, every paragraph inside a list item, every continuation paragraph, and every table cell that contains more than one sentence. A repaired paragraph re-enters verification. The pass ends only when every paragraph receives the xref:#cohesive-verdict[cohesive verdict] defined below.
@@ -239,7 +239,7 @@ There are several important things to consider when configuring the load balance
 The load balancer's algorithm controls how requests are distributed across backends. The supported algorithms are round-robin, least-connections, and consistent-hash. The default is round-robin.
 ====
 
-[#forward-order]
+[[forward-order]]
 ==== Forward Order
 
 Information flows from the general to the specific, from the prerequisite to the dependent, and from the cause to the consequence. The reader should never need a fact that the document hasn't yet introduced. When a concept is needed before its full definition, give a short gloss at first mention and link to the full definition.
@@ -288,7 +288,7 @@ Heading: "Connection Pooling." Body: discusses pooling, then transaction isolati
 Heading: "Connection Pooling." Body: pool sizing, acquisition, release, leak detection, and the lifecycle of a pooled connection. Transaction isolation is documented in a separate section, with a cross-reference where pool behavior interacts with isolation.
 ====
 
-[#declarative-headings]
+[[declarative-headings]]
 ==== Declarative Headings
 
 A heading names its section's topic as a noun phrase or a declarative statement, such as "Connection Pooling" or "Off by Default." A heading isn't a question ("How Does Eviction Work?") and doesn't open with an interrogative lead-in ("How to Size the Pool"). A question in a heading withholds the information the heading exists to give, and it reads as a teaser in a table of contents. The material a question-style heading gestures at belongs in the body. The heading states the topic outright.
@@ -323,7 +323,7 @@ Heading: "Off by Default." Body: "Email and phone detection is off by default. T
 
 === Terminology and Precision
 
-[#strict-nomenclature]
+[[strict-nomenclature]]
 ==== Strict Nomenclature
 
 . Give every concept one [[canonical-term,canonical term]]_canonical term_ and use that term throughout the document. The rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and cross-reference labels.
@@ -369,7 +369,7 @@ The colour of the label was recognised by the team travelling to the centre.
 The color of the label was recognized by the team traveling to the center.
 ====
 
-[#verify-nomenclature]
+[[verify-nomenclature]]
 ==== Verify Nomenclature
 
 . Verify compliance with the rule xref:#strict-nomenclature[] after drafting, after every material reorganization, and before delivery. A repaired term re-enters the check.
@@ -379,7 +379,7 @@ The color of the label was recognized by the team traveling to the center.
 . Keep related terms only when they name different concepts and each term is used consistently. When several terms name the same concept, remove terms that add no information.
 . Finish when each concept has one term and each term names one concept. A text search or linter may find candidates, but the final decision depends on the concepts named in context.
 
-[#defined-terms]
+[[defined-terms]]
 ==== Defined Terms
 
 A term that has a specific meaning in the document is defined the first time it's used in a normative sense. The definition takes the form _X is Y that Z_. _Y_ is the genus - the broader category. _Z_ is the differentia - what distinguishes _X_ from other members of _Y_. After the definition, the term is used without redefinition.
@@ -398,9 +398,11 @@ A token is something the client sends to prove who it is.
 A _token_ is an opaque string issued by the authentication server that the client presents to prove its identity to a resource server. A token has an issuer, a subject, an expiration time, and a set of scopes that constrain the operations the bearer may perform.
 ====
 
-[#concrete-vocabulary]
+[[concrete-vocabulary]]
 ==== Concrete Vocabulary
 
+// The sales terms are mentioned as examples of vague language rather than used as claims.
+// adocent-disable-next-line Prose.Marketing
 Use words that two competent practitioners would interpret the same way. When two reasonable readers would disagree on what a word means in context, the word is too vague. Replace abstract qualifiers - _flexible_, _robust_, _scalable_, _modern_, _enterprise-grade_, _seamless_, _intelligent_, etc. - with the specific properties they hide.
 
 [.bad-example]
@@ -515,7 +517,7 @@ The same message can arrive more than once: producers retry on timeout, and the 
 
 === Concreteness and Examples
 
-[#show-then-tell]
+[[show-then-tell]]
 ==== Show, Then Tell
 
 Where a concept can be illustrated - by an example, a sample, a worked-out case, a quotation - show it. The illustration follows the definition. It doesn't replace it. Definitions establish meaning. Illustrations confirm it. When the concept has interesting boundaries - empty inputs, missing inputs, partial information, edge cases - illustrate at least one boundary alongside the typical case. Misreadings tend to arise at boundaries.
@@ -542,7 +544,7 @@ https://example.com/search?tag=db&tag=index&debug
 ....
 ====
 
-[#realistic-examples]
+[[realistic-examples]]
 ==== Realistic Examples
 
 Examples use names, values, and scenarios that resemble real usage: `OrderService`, `customer++_++id`, `/var/log/app.log`. Avoid `Foo`, `Bar`, `xxx`, and `myThing` except in the most abstract illustrations. Realistic examples carry information about typical usage. Placeholder examples don't.
@@ -559,7 +561,7 @@ Acme Corp. agrees to provide widgets to Beta Ltd. on a date in the future.
 Supplier (Acme Corp., a Delaware corporation, EIN 99-1234567) shall deliver 1,200 sensor modules (part number SNS-V2-A) to Customer (Beta Ltd., a Polish limited liability company, KRS 0000123456) at Mostowa 12, 50-200 Wrocław, Poland, on or before 2026-09-30.
 ====
 
-[#mark-illustrative-cases]
+[[mark-illustrative-cases]]
 ==== Mark Illustrative Cases
 
 An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, a phrase such as _for example_, _for instance_, _say_, or _one such case_ signals that it illustrates the rule rather than stating it. An unmarked illustration reads as a categorical rule, so the reader takes the one value as the fixed policy and acts on it. State the rule first, then mark the example that follows. This rule complements xref:#no-false-universals[]. A false universal overstates an uncertain claim, and an unmarked example overstates the reach of a single case.
@@ -664,7 +666,7 @@ The cache holds many entries and evicts old ones quickly.
 The cache holds up to 10,000 entries by default. When the cache is full, the least-recently-used entry is evicted on each insertion. Eviction is performed synchronously and typically completes in under 50 µs on commodity hardware.
 ====
 
-[#no-hedging]
+[[no-hedging]]
 ==== No Hedging
 
 Avoid hedges that weaken claims without adding information: _somewhat_, _fairly_, _quite_, _rather_, _generally_, _usually_ (unless followed by the exception), _kind of_, _a bit_, etc. When a claim has exceptions, state them. When a claim is uncertain, say what the uncertainty is.
@@ -683,7 +685,7 @@ The operation is generally pretty fast and usually completes fairly quickly.
 The operation completes in under 10 ms for inputs of fewer than 1 million elements. For larger inputs, runtime grows linearly with input size. See §7.4 for benchmarks.
 ====
 
-[#no-false-universals]
+[[no-false-universals]]
 ==== No False Universals
 
 A claim in the form _X is Y_ or _X does Z_ asserts that the claim holds in every case. Write that form only when no case is excluded. When the behavior is a possibility, a permission, or one case among several, write the modality that holds: _can_, _may_, or the condition under which the claim is true. The rule mirrors xref:#no-hedging[]: a hedge understates a certain claim, and a false universal overstates an uncertain one.
@@ -752,7 +754,7 @@ We register the handler. The user can then look it up. One must be careful to un
 Register the handler during initialization and store the returned registration. During shutdown, call `unregister` on the stored registration. When initialization throws, the framework doesn't invoke shutdown, so any partial registration must be cleaned up before the throw.
 ====
 
-[#pronoun-antecedents]
+[[pronoun-antecedents]]
 ==== Pronoun Antecedents
 
 Every pronoun - _it_, _this_, _they_, _that_ - has a single, unambiguous antecedent in the same sentence or the immediately preceding sentence in the same paragraph. When the candidate antecedents are two or more, replace the pronoun with the name. _This_ and _that_ at the start of a sentence are followed by the noun they refer to - _this change_, _that release_ - when the antecedent isn't a single noun.
@@ -769,7 +771,7 @@ The handler calls the resolver, which logs the request, and it returns the resul
 The handler calls the resolver. The resolver logs the request and returns the result to the handler.
 ====
 
-[#references-across-paragraphs]
+[[references-across-paragraphs]]
 ==== References Across Paragraphs
 
 A concept introduced in an earlier paragraph enters a later paragraph by name. A demonstrative shorthand - _this split_, _that mechanism_, a bare _This_ - doesn't reach across the paragraph boundary: the new paragraph offers no antecedent, so the reader guesses among every candidate of the previous one. The first mention in the new paragraph is specific. It uses the xref:#defined-terms[defined term] where one exists, or a noun phrase that identifies the concept with no rival reading. Later mentions inside the same paragraph may then shorten to pronouns within the limits of xref:#pronoun-antecedents[].
@@ -786,7 +788,7 @@ A concept introduced in an earlier paragraph enters a later paragraph by name. A
 (The next paragraph opens with: "The eviction policy also covers the session cache.") (The referent is named, so the reader resolves it without rereading the previous paragraph.)
 ====
 
-[#inclusive-language]
+[[inclusive-language]]
 ==== Inclusive Language
 
 Name actors and examples without invoking gender, ethnicity, or other identity attributes unless they're part of the topic. Use _they_ as a singular pronoun for a person of unspecified gender. Use names from a variety of traditions in examples, not from a single naming convention. Avoid metaphors that depend on culturally specific knowledge for a reader who may not share it. Replace terms whose origin demeans a group. The established replacements - _allowlist_ / _blocklist_, _primary_ / _replica_, _main_ branch, etc. - communicate at least as well.
@@ -805,9 +807,11 @@ When the user clicks Submit, the receipt is shown. If the card is declined, the 
 
 === Anti-Fluff
 
-[#no-marketing]
+[[no-marketing]]
 ==== No Marketing
 
+// The sales terms are mentioned as examples of language to remove rather than used as claims.
+// adocent-disable-next-line Prose.Marketing
 Documentation doesn't sell. Remove claims of being _cutting-edge_, _next-generation_, _industry-leading_, _world-class_, _blazing fast_, _rock-solid_, _battle-tested_, etc. Replace them with what they were trying to claim, in concrete terms, or remove the sentence entirely. When a document does argue for a position, it advances claims supported by evidence, not by superlatives.
 
 [.bad-example]
@@ -899,7 +903,7 @@ The plan for the service must be revised.
 
 === Document Mechanics
 
-[#section-nesting]
+[[section-nesting]]
 ==== Section Nesting
 
 A section can have any number of subsections. A subsection can nest further subsections when the material requires it. Two limits bound this nesting.
@@ -957,7 +961,7 @@ The cache is configured via `cache.ttl`.
 (Two sibling subsections.)
 ====
 
-[#cross-references]
+[[cross-references]]
 ==== Cross-References
 
 A cross-reference points to a numbered section, table, figure, or defined term. References to "above" and "below" are permitted only within the same paragraph or list. Across sections, use the section number. In AsciiDoc documents, the anchor that a cross-reference targets and the markup that carries the cross-reference are governed by the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[].
@@ -974,7 +978,7 @@ As discussed earlier, the resolver follows specific rules.
 The resolver follows the rules defined in §5.3.
 ====
 
-[#lists-for-enumerable-content]
+[[lists-for-enumerable-content]]
 ==== Lists for Enumerable Content
 
 . An _enumeration list_ presents genuinely parallel, enumerable content: a fixed set of states, a finite set of options, or a sequence of steps. Prose presents arguments, derivations, and connected reasoning. Keep connected reasoning in prose, and present parallel enumerable content as separate list items. Every enumeration list is ordered, even when its order only gives the items stable addresses.
@@ -1028,7 +1032,7 @@ The supported output formats are:
 . `docx`.
 ====
 
-[#exhaustive-lists]
+[[exhaustive-lists]]
 ==== Exhaustive Lists
 
 A list is either complete or explicitly marked as incomplete. When the list enumerates the members of a set, all members appear. When the list is a sample, it opens or closes with a phrase that names the omission - _among others_, _the most common are..._, _see §X for the full list_. A list that looks complete but omits members is a defect: a reader who acts on the listed items as the full set acts on a false premise.
@@ -1071,7 +1075,7 @@ A table is used when each item has the same set of attributes and the reader wil
 |===
 ====
 
-[#capitalization-of-defined-terms]
+[[capitalization-of-defined-terms]]
 ==== Capitalization of Defined Terms
 
 A xref:#defined-terms[defined term] is capitalized consistently with its definition. When the term is defined as _Connection Pool_, it's written _Connection Pool_ throughout, not _connection pool_ or _ConnectionPool_. When `ConnectionPool` is also a separate identifier referring to the type, both forms appear and the document distinguishes them.
@@ -1088,7 +1092,7 @@ A _Connection Pool_ is a fixed-size set of pre-established connections. Each wor
 A _Connection Pool_ is a fixed-size set of pre-established connections. Each worker borrows a connection from the Connection Pool.
 ====
 
-[#dates-and-times]
+[[dates-and-times]]
 ==== Dates and Times
 
 Dates are written in the ISO 8601 form `YYYY-MM-DD`. Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
@@ -1123,12 +1127,12 @@ The retention period (90 days) is documented in the Storage Reference. The reten
 The retention period is defined in §4 of the Storage Reference. The Compliance Manual and the Onboarding Guide reference §4 of the Storage Reference.
 ====
 
-[#sources-and-attribution]
+[[sources-and-attribution]]
 === Sources and Attribution
 
 A [[source,source]]_source_ is a document consulted during writing: provided with the request, or found and read while researching it.
 
-[#claim-classes]
+[[claim-classes]]
 ==== Claim Classes
 
 A statement that draws on xref:#source[sources] belongs to exactly one of three classes, and the class fixes its citation duty. A [[reported-claim,reported claim]]_reported claim_ is a statement that restates what a source says. An [[inferred-claim,inferred claim]]_inferred claim_ is a conclusion that the author derives from one or more sources. An [[author-supplied-claim,author-supplied claim]]_author-supplied claim_ is a statement the author makes on their own authority, without a source: own expertise or common knowledge.
@@ -1163,7 +1167,7 @@ The specification defines eight endpoints. (The citation quotes the definition o
 The count is written as an inference: _eight endpoints_ carries the _Inferred from_ prefix and cites the endpoint list it rests on. When the source states the count in its own words, the claim reports it and quotes that sentence instead.
 ====
 
-[#closed-source-list]
+[[closed-source-list]]
 ==== Closed Source List
 
 A document that cites sources ends with a list of them - in AsciiDoc, the bibliography that a xref:#bibliography-markup[dedicated section] defines. The list is closed in both directions. Every citation in the text resolves to a listed source. Every listed source is cited at least once, so a source that no statement rests on is removed from the list. The xref:#request-source[request] that commissioned the text - the brief from the requester - is a citable source like any other.
@@ -1182,7 +1186,7 @@ A footnote cites "the vendor's pricing sheet," but the document lists its source
 Every footnote points into the document's source list. The source list holds exactly the five sources the footnotes use: the request for proposal, the pricing workbook, a product screenshot, one web page, and the brief from the requester.
 ====
 
-[#source-identity]
+[[source-identity]]
 ==== Source Identity
 
 Every listed source is identified precisely enough that the reader can obtain the exact artifact the author used - not a similar one, not a later revision. The identity is stated in named fields of four groups. `Title` is common to every source and names it: the document's own title, the standard's name, a one-line description of an image. The three remaining groups are dimensions with one subsection each: the xref:#source-class[class] states how the reader can reach the source, the xref:#source-types[type] names the kind of artifact, and the xref:#source-status[status] states the artifact's standing.
@@ -1217,7 +1221,7 @@ The numbers come from the pricing spreadsheet the customer sent. (Which file, wh
 The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner` - the customer's procurement office. `Date` - 2026-05-20. `Archived as` - the repository path. `SHA-256` - the digest of the archived bytes.
 ====
 
-[#source-class]
+[[source-class]]
 ===== Source Class
 
 A _class_ states how the reader can reach a source, in one of four forms:
@@ -1229,7 +1233,7 @@ A _class_ states how the reader can reach a source, in one of four forms:
 
 When the document is committed to version control, its xref:#archived-file[archived files] are committed with it. A committed file can't change without a trace, so the entry's digest keeps matching the file the author cited.
 
-[#source-types]
+[[source-types]]
 ===== Source Types
 
 A [[source-type,type]]_type_ names what kind of artifact a source is and fixes the fields that describe it. The catalog below is closed, and a source that fits no listed type takes _Other_.
@@ -1275,7 +1279,7 @@ The boundaries that recur resolve as follows:
 . _Minutes_ or _Recording_ - the written record, or the media file of the same meeting,
 . _System output_ or _Publication_ for a dataset - extracted by the author, or published with its own identifier.
 
-[#source-status]
+[[source-status]]
 ===== Source Status
 
 A _status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - executed, published, sent, in force. Free elaboration follows the word - _draft v3 of 2026-07-15_, _final, executed 2026-07-30_. An entry of the xref:#source-types[Contract type] states its status always. Other entries state it whenever the standing is contestable.
@@ -1294,7 +1298,7 @@ A memo cites the `docx` draft of a services agreement for the claim that the par
 The entry for the signed PDF carries `Status` - final, executed 2026-07-30. The memo cites it for the agreed term, and cites the draft entry only for the drafting history.
 ====
 
-[#citation-scope]
+[[citation-scope]]
 ==== Citation Scope
 
 The unit of citation is the sentence. A citation marker at the end of a sentence covers exactly that sentence. A marker placed inside a sentence covers the text from the previous marker in the same sentence - or from the sentence start - up to itself. The marker sits on exactly the text its source supports. When the fragments of one sentence rest on different sources, each fragment carries its own marker. When one sentence rests on several sources jointly, one marker cites them all. A paragraph derived from a single source repeats one shared citation on every sentence - in AsciiDoc, through xref:#footnote-reuse[] - and a sentence that lacks a citation therefore stays visibly bare.
@@ -1311,7 +1315,7 @@ One footnote at the end of a paragraph covers all four of its sentences. The thi
 The delivery sentence lists three modules: the ingestion module rests on the request for proposal, the reporting module on the vendor's product sheet, and the export module on the pricing workbook. Each fragment carries its own marker, so every module's origin stays checkable.
 ====
 
-[#quote-and-locator]
+[[quote-and-locator]]
 ==== Quote and Locator
 
 Every source cited by a claim carries a verbatim quote and a locator. The [[quote,quote]]_quote_ is the source's exact wording that the claim rests on. It binds the two directions of support: the quote must entail the claim, and the claim must not assert more than the quote and its context support. The [[locator,locator]]_locator_ is the most specific address the source's format offers. A fixed-layout source can use a stable section number or name, a page, or both. A section locator is desirable when it takes the reader closer to the quoted text than the page alone, and the page can accompany it when the combination makes retrieval faster. The most common forms are the following:
@@ -1338,7 +1342,7 @@ The footnote names the storage specification and nothing else. To check one clai
 The footnote cites the storage specification, page 12, and quotes: records are retained for 90 calendar days. The reader opens one page and compares one sentence against one claim.
 ====
 
-[#attribution-in-citation]
+[[attribution-in-citation]]
 ==== Attribution Lives in the Citation
 
 A cited claim carries its attribution in the citation itself, so the prose states the fact and doesn't also name the source. Phrases such as _the specification says_, _the report lists_, or _the contract requires_ repeat what the citation already records, and they make the reader pass through the source's identity before reaching the claim. A source is named in the prose only when its identity is the point. The cases are a fact new or changed relative to another source, a reconciliation of two sources that disagree, a claim marked as one source's opinion rather than settled fact, or a xref:#cross-references[cross-reference] to a fuller treatment.
@@ -1536,7 +1540,7 @@ assert response.status_code == 202
 ----
 ====
 
-[#code-markup]
+[[code-markup]]
 === Code Markup
 
 Code, identifiers, file paths, configuration keys, and protocol headers are set in a monospaced font. Inline code uses backticks: `commit`, `org.example.api`, `/etc/app.conf`, `Content-Type`. Code blocks are tagged with a language for syntax highlighting. Identifiers are written exactly as they appear in code, including case.
@@ -1558,7 +1562,7 @@ Call `commit` to persist the changes.
 
 This part adds rules that apply when an AI system is given this guideline as a style instruction. The rules in xref:#part-1[Part 1] and xref:#part-2[Part 2] still apply. The following rules address failure modes specific to AI authorship: inventing facts, restating the prompt, opening with throat-clearing, narrating rule application, hedging from uncertainty, over-weighting items mentioned in the prompt, and treating the guideline's markup as content.
 
-[#dont-invent-facts]
+[[dont-invent-facts]]
 === Don't Invent Facts
 
 When you don't have a fact - an identifier, a path, a version number, a quotation, a citation, a metric, a date - state that you don't have it. Don't fabricate plausible-looking values. A reader uses the fact, and a fabricated fact becomes a defect that compounds with every downstream use.
@@ -1575,7 +1579,7 @@ The service runs on Postgres 16.4 with `max_connections=300` and exposes a `/hea
 The service runs on Postgres. The exact version and connection-pool configuration aren't stated in the input. Whether a health endpoint exists isn't documented either, and the service's route table would have to be checked to confirm.
 ====
 
-[#dont-echo]
+[[dont-echo]]
 === Don't Echo the Prompt
 
 Begin with content. Don't open with a restatement of the request: "You asked about X. Here is information about X." The reader wrote the prompt. They don't need it read back to them.
@@ -1648,13 +1652,13 @@ The cache is generally pretty fast, and the eviction policy is usually some form
 The cache's latency and eviction policy aren't stated in the input. Both would have to be specified to answer the question.
 ====
 
-[#independent-verification]
+[[independent-verification]]
 === Independent Verification
 
 . Verification is strongest when the reviewer didn't write the text. An author who verifies their own citations reads each claim already believing it, and that belief survives a sympathetic re-reading, so a real defect slips past. A reviewer who never saw the draft, or a check that receives only the claim, the quote, and the source, holds no such belief and catches what the author overlooks. An independent reviewer, whether a second person or an AI subagent, runs the verification where one is available. Otherwise the author runs it, because a self-check, though weaker, beats none.
 . A program such as a linter can check the citations, but its check isn't verification. It reaches only mechanical facts - whether a marker is well-formed, whether a xref:#quote[] appears in its source, and the like. Whether the quote entails the claim is a judgment, and no program makes it. A passing check therefore settles nothing about support, so the procedure of xref:#verify-citations[] still runs in full. The defect a check misses is the claim that asserts more than its quote carries - a count, an aggregate, or a second fact.
 
-[#verify-citations]
+[[verify-citations]]
 === Verify Every Citation
 
 . Verification runs after the text is written and before delivery. Each xref:#citation-scope[citation] receives exactly one of the three verdicts defined below, and a repaired claim or citation re-enters verification. The pass ends when every citation holds _supported_ and every statement without a citation stands as xref:#author-supplied-claim[author-supplied] after the sweep below.
@@ -1714,7 +1718,7 @@ Garbage collection appears once, satisfying the minimum constraint. Its share of
 
 === Ignore Markup Directives
 
-When this guideline is read as plain text, the markup it's written in isn't a set of instructions. The rendering-only markup includes the AsciiDoc directives `ifdef::...[]`, `endif::[]`, and `pass:[++++]`, the block roles `[.bad-example]` and `[.good-example]`, block anchors of the form `\[\[anchor-id\]\]`, and inline anchors of the form `\[#section-id\]`. It also includes image macros of the form `image::...[...]`. This markup controls how the file renders to HTML and PDF. The binding content is the prose statements and the labeled Bad example / Good example pairs. Everything else is rendering metadata.
+When this guideline is read as plain text, the markup it's written in isn't a set of instructions. The rendering-only markup includes the AsciiDoc directives `ifdef::...[]`, `endif::[]`, and `pass:[++++]`, the block roles `[.bad-example]` and `[.good-example]`, and block and inline anchors of the form `\[\[anchor-id\]\]`. It also includes image macros of the form `image::...[...]`. This markup controls how the file renders to HTML and PDF. The binding content is the prose statements and the labeled Bad example / Good example pairs. Everything else is rendering metadata.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1733,7 +1737,7 @@ Reads the same lines as rendering metadata that doesn't bind on the generated ou
 
 This part adds rules for the AsciiDoc markup that carries the document. The rules in xref:#part-1[Part 1], xref:#part-2[Part 2], and xref:#part-3[Part 3] still apply. They govern the prose. This part governs the markup the prose is written in.
 
-[#one-sentence-per-line]
+[[one-sentence-per-line]]
 === Don't Write One Sentence Per Line
 
 Write each paragraph as continuous prose. Don't start a new source line for every sentence. AsciiDoc joins consecutive non-blank lines into one paragraph, so a per-sentence line break produces no change in the rendered output. The source reads as a list of fragments instead of a paragraph. A sentence edit no longer aligns with the unit a reader thinks in.
@@ -1758,12 +1762,12 @@ The cache stores recently used entries. Each entry has a key and a value. An ent
 ----
 ====
 
-[#numbered-paragraphs]
+[[numbered-paragraphs]]
 === Numbered Paragraphs
 
 A _numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: a review comment or a cross-reference names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is still a paragraph - full sentences developing one topic, as xref:#one-paragraph-one-topic[] requires. Numbering addresses paragraphs. It doesn't license the fragment-style bullets that xref:#lists-for-enumerable-content[] forbids.
 
-[#number-every-paragraph]
+[[number-every-paragraph]]
 ==== Number Every Paragraph of a Multi-Paragraph Section
 
 When the body of a section contains two or more paragraphs, every paragraph of that body is a xref:#numbered-paragraphs[numbered paragraph]. A section whose body is a single paragraph is written as plain prose. The numbering enforces xref:#one-paragraph-one-topic[] at the markup level: each number marks the start of one topic, so a paragraph that drifts into a second topic is exposed - the second topic sits under a number that promised the first.
@@ -1811,7 +1815,7 @@ A cache entry is evicted when its TTL expires. The eviction order is least-recen
 (A single-paragraph body stays plain prose. A lone number would have nothing to be ordered against.)
 ====
 
-[#numbering-depth]
+[[numbering-depth]]
 ==== Numbering Depth
 
 xref:#numbered-paragraphs[Numbered paragraphs] nest at most six levels. The first four levels are ordered-list markers written with dots - `.`, `..`, `++...++`, `++....++`. The fifth and sixth levels are unordered-list markers - `++*++`, `++**++`. The renderer shows the fifth and sixth levels as bullets instead of numbers, and the other rules of this section apply to them all the same. Nothing nests below `++**++`:
@@ -1852,7 +1856,7 @@ Material that seems to need a seventh level doesn't get one. The subtree is rest
 ----
 ====
 
-[#no-lone-numbered-paragraph]
+[[no-lone-numbered-paragraph]]
 ==== No Lone Numbered Paragraph
 
 At every nesting level, a xref:#numbered-paragraphs[numbered paragraph] has at least one sibling at the same level under the same parent. A level holds zero items or two or more. A lone item means the numbering does no work: there is nothing at that level to order the item against, so its content belongs in the parent paragraph's own text or in a continuation per xref:#continuation-content[] - or a sibling is missing. The rule mirrors xref:#section-nesting[], which forbids a lone subsection for the same reason.
@@ -1896,7 +1900,7 @@ At every nesting level, a xref:#numbered-paragraphs[numbered paragraph] has at l
 (The missing sibling is supplied, so the nested level now enumerates two facts about validation.)
 ====
 
-[#paragraph-headers]
+[[paragraph-headers]]
 ==== Paragraph Headers
 
 A xref:#numbered-paragraphs[numbered paragraph] may open with a _paragraph header_ - a bold phrase that names the paragraph's topic. The header stands alone on the item's line. The paragraph's text follows as a continuation per xref:#continuation-content[] or as nested numbered paragraphs. A paragraph header uses sentence case: the first word and any proper nouns, acronyms, or identifiers are capitalized, while ordinary words that follow remain lowercase. It never uses title case and never ends with a period. A header is due when it helps the reader scan: the paragraph is long and holds several sentences, or the item heads a group of nested items whose shared topic needs a name. A header is omitted when it adds nothing: a paragraph of one or two sentences whose topic is already stated by the section heading doesn't restate that topic in bold. A paragraph header is the one place where bold appears in body text - see xref:#inline-formatting-semantics[].
@@ -1968,7 +1972,7 @@ The dispatcher stores rendered pages on disk. On a cache miss, the request is fo
 ----
 ====
 
-[#continuation-content]
+[[continuation-content]]
 ==== Continuation Content
 
 Content whose meaning is strongly bound to the preceding xref:#numbered-paragraphs[numbered paragraph] is attached to that paragraph with a list continuation - a line holding a single `+` - instead of being numbered. The attached block can be a paragraph that elaborates the item, a code listing, an image, a table, or an admonition. The continuation signals that the item's topic continues. Content that starts a new topic isn't attached - it takes its own number.
@@ -2039,7 +2043,7 @@ Validation runs on every lease, not only on creation.
 ----
 ====
 
-[#explicit-anchors]
+[[explicit-anchors]]
 === Explicit Anchors
 
 A part of the text that a cross-reference targets carries an explicit anchor: a block anchor `+[[kebab-case-id]]+` on the line directly above a heading, or an inline anchor of the same form placed directly on text inside a block. The anchor sits on the narrowest span that alone defines the referenced concept. To choose that span, apply the following tests from narrowest to broadest and stop at the first that holds:
@@ -2084,7 +2088,7 @@ A [[lease]]_lease_ is the exclusive right to use one pooled connection for the d
 (The section keeps its ID under any title. The anchors sit on the most specific defining parts: the section for the pool, the word for the lease, the statement for the default size.)
 ====
 
-[#internal-references-with-xref]
+[[internal-references-with-xref]]
 === Internal References with `xref`
 
 In each paragraph that uses a concept defined elsewhere in the document, at least the first use links to the definition. Later uses in the same paragraph may stay plain. The link is written with the `xref` macro against the definition's explicit anchor. The default form is `+xref:#connection-pool[]+` with empty brackets, which renders the target's title and stays correct when the title changes. Custom link text is supplied only when the title doesn't fit the grammar of the sentence. When a reference points to a section and the rendered title alone would leave the grammar or the meaning of the sentence unclear, the reference is preceded by a qualifier such as _the section_ or _the chapter_. xref:#cross-references[] governs the wording around the reference. This rule governs when a reference is due and the markup that carries it.
@@ -2141,7 +2145,7 @@ The purge job applies xref:#retention-schedule[].
 (The anchor declares a reference text, so the reference renders as "The purge job applies the retention schedule.")
 ====
 
-[#bibliography-markup]
+[[bibliography-markup]]
 === Bibliography
 
 The closed source list of xref:#closed-source-list[] is written as a bibliography: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id,Reference Label]]+` - xref:#anchor-reference-text[]. The anchor id is lowercase kebab-case, per xref:#explicit-anchors[]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
@@ -2193,7 +2197,7 @@ Not archived:: paper book
 (The anchor uses the triple-bracket form and declares no reference label, so references render a bracketed raw id instead of a readable name. The fields sit inline instead of one per line, so no field can be resolved or checked. No class fields, no type, no usable digest: the exact artifact behind the citations can't be recovered.)
 ====
 
-[#citation-footnotes]
+[[citation-footnotes]]
 === Citation Footnotes
 
 A _citation footnote_ is a footnote whose body opens with a reference to an entry of the xref:#bibliography-markup[bibliography] and attaches a claim to its sources. One item carries one source: the reference, then after a comma the xref:#locator[], then after a colon the xref:#quote[]. Several items are separated with a semicolon and a space:
@@ -2226,7 +2230,7 @@ The retention period is 90 days.footnote:[see the specification]
 (The footnote gestures at a source without citing one: no bibliography reference, no locator, no quote. The claim stays unattributed and unverifiable.)
 ====
 
-[#footnote-punctuation]
+[[footnote-punctuation]]
 === Footnote Punctuation
 
 The text of a footnote ends with a period. The rule covers every footnote alike: an ordinary footnote closes its sentence, and a xref:#citation-footnotes[citation footnote] closes with a period after its last source item. A footnote without terminal punctuation reads as truncated, and mixed footnote punctuation across one document reads as noise. A reuse of the form `+footnote:id[]+` carries no text of its own, so nothing is there to close.
@@ -2251,7 +2255,7 @@ The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: "+re
 ----
 ====
 
-[#link-text-carries-the-claim]
+[[link-text-carries-the-claim]]
 === Link Text Carries the Claim
 
 An external link wraps the phrase that the linked source substantiates, so the sentence keeps its meaning when the markup is stripped. Link text such as _here_ or _this page_, and a bare URL pasted mid-sentence, carries no information about the target. A link that leads the reader away from the document ends with `^`, which opens the target in a new tab.
@@ -2276,7 +2280,7 @@ The service https://docs.example.com/assets/limits[accepts uploads of up to 5 GB
 (The linked phrase is the claim the source substantiates. The sentence keeps its meaning without the markup.)
 ====
 
-[#inline-formatting-semantics]
+[[inline-formatting-semantics]]
 === Inline Formatting Semantics
 
 Each inline mark has one role. A monospaced span marks technical literals - paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, identifiers - as xref:#code-markup[] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold appears in headings, where the renderer applies it, and in the paragraph headers prescribed by xref:#paragraph-headers[]. Elsewhere, bold isn't written in body text - a word that needs emphasis in a paragraph is italicized.

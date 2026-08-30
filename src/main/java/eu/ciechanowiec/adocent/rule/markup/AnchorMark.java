@@ -18,6 +18,8 @@ import eu.ciechanowiec.adocent.api.SourceSpan;
  */
 record AnchorMark(MarkupLine line, int column, String declared, boolean labeled) {
 
+    private static final String CANONICAL_OPENING = "[[";
+
     /**
      * Gives the identifier the anchor declares.
      *
@@ -25,6 +27,15 @@ record AnchorMark(MarkupLine line, int column, String declared, boolean labeled)
      */
     String id() {
         return this.declared().strip();
+    }
+
+    /**
+     * Says whether the anchor uses the one notation the document contract admits.
+     *
+     * @return whether the anchor opens with two square brackets
+     */
+    boolean canonical() {
+        return this.line().codeMasked().startsWith(CANONICAL_OPENING, this.column() - 1);
     }
 
     /**

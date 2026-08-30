@@ -920,7 +920,7 @@ Anchor and reference rules keep every cross-reference pointed at an explicit anc
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`Markup.ExplicitAnchors` |any |Reference to an anchor the renderer generated from a heading
-|`Markup.AnchorFormat` |any |Anchor ID outside lowercase kebab-case
+|`Markup.AnchorFormat` |any |Anchor outside the `[[lowercase-kebab-case]]` form
 |`Markup.AnchorInCodeSpan` |any |Anchor or footnote macro written inside a monospaced span
 |`Markup.XrefTargets` |any |Cross-reference to an anchor the xref:#document[document] doesn't declare
 |`Markup.InternalReferences` |any |Bare angle-bracket reference where the `xref` macro is due

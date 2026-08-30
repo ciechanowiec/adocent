@@ -8,3 +8,6 @@
 
 [[connection_pool]]
 == Sizing
+
+[#attribute-anchor]
+== Attribute anchor

@@ -22,5 +22,13 @@
     "line": 9,
     "column": 1,
     "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Anchor '[#attribute-anchor]' uses the block ID attribute form, where the canonical '[[attribute-anchor]]' anchor form is required",
+    "line": 12,
+    "column": 1,
+    "severity": "error"
   }
 ]

@@ -4,6 +4,7 @@ The example below is text on display rather than markup:
 
 ----
 [[Connection_Pool]]
+[#display-anchor]
 ----
 
 [[Connection_Pool]]

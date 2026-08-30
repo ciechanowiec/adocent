@@ -1,5 +1,5 @@
 = Title
 
 // adocent-disable-next-line Markup.AnchorFormat
-[[Connection_Pool]]
+[#connection-pool]
 == Connection pool
