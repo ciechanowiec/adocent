@@ -44,9 +44,11 @@ record DefaultRuleState(RuleId identifier) {
      * ARTICLE_UNNECESSARY objects to the article before a noun its dictionary holds uncountable,
      * which a document naming that noun as one thing among several of its kind writes on purpose.
      * COMMA_BEFORE_AND asks for a comma before a conjunction joining two clauses and reads a
-     * conjunction joining two objects of one verb as though it joined two clauses. USELESS_THAT asks
-     * for the removal of a relative pronoun telling a reader where a clause begins, and asks for it
-     * even where the pronoun is the subject of its own clause and cannot be removed at all.
+     * conjunction joining two objects of one verb as though it joined two clauses. COMMA_WHICH reads
+     * which opening an indirect question after tell as a relative pronoun and asks for a comma that
+     * would make the question ungrammatical. USELESS_THAT asks for the removal of a relative pronoun
+     * telling a reader where a clause begins, and asks for it even where the pronoun is the subject
+     * of its own clause and cannot be removed at all.
      * EN_PLAIN_ENGLISH_REPLACE objects to a phrase its table calls wordy, and the table reads
      * precise wording as filler: the relative to that names a position, the number of of a stated
      * average, and the as a whole that names what a measurement covers. The Prose group carries the
@@ -61,8 +63,8 @@ record DefaultRuleState(RuleId identifier) {
      */
     private static final Set<String> OBJECTING = Set.of(
         "ARTICLE_MISSING", "ARTICLE_UNNECESSARY", "A_INFINITIVE", "COMMA_BEFORE_AND",
-        "EN_PLAIN_ENGLISH_REPLACE", "E_PRIME_LOOSE", "E_PRIME_STRICT", "READABILITY_RULE_DIFFICULT",
-        "READABILITY_RULE_SIMPLE", "USELESS_THAT"
+        "COMMA_WHICH", "EN_PLAIN_ENGLISH_REPLACE", "E_PRIME_LOOSE", "E_PRIME_STRICT",
+        "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE", "USELESS_THAT"
     );
 
     private static final String LANGUAGE_TOOL = "LanguageTool";

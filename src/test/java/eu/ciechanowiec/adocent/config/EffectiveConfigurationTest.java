@@ -43,6 +43,10 @@ class EffectiveConfigurationTest {
         "LanguageTool", "ARTICLE_MISSING"
     );
 
+    private static final RuleId INDIRECT_QUESTION = new RuleId(
+        "LanguageTool", "COMMA_WHICH"
+    );
+
     /*
      * The configuration resolution sequence decides every value on its own. Here one rule is switched
      * on by the language entry, its setting comes from the top-level entry that the language entry
@@ -202,6 +206,7 @@ class EffectiveConfigurationTest {
         EffectiveConfiguration english = of("rules: {}", Language.ENGLISH);
         assertFalse(english.enabled(OBJECTING));
         assertFalse(english.enabled(MISSING_ARTICLE));
+        assertFalse(english.enabled(INDIRECT_QUESTION));
         assertTrue(english.enabled(UNNAMED));
     }
 

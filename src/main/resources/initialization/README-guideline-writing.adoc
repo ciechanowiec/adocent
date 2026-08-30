@@ -61,7 +61,7 @@ endif::[]
 | Document generated: | {localdatetime}
 |===
 
-This guideline governs how written documents are produced. Its purpose is to make documents precise, complete, easy to follow, and consistent across authors and over time.
+This guideline governs how written documents are produced. Its purpose is to make documents precise, complete, navigable, and consistent across authors and over time.
 
 The guideline applies to [[utilitarian-non-fiction,utilitarian non-fiction]]_utilitarian non-fiction_ - prose written to transfer accurate information from author to reader. Utilitarian non-fiction includes reference documentation, design documents, runbooks, README files, protocol descriptions, specifications, prose memos, and style guides, this guideline among them. The guideline doesn't apply to fiction, essays, memoirs, marketing copy, or transient chat.
 
@@ -79,7 +79,7 @@ This part states rules that apply to any xref:#utilitarian-non-fiction[utilitari
 [[identify-audience]]
 ==== Identify the Audience
 
-A document names its primary reader at the beginning - the role, the assumed knowledge, and the decision the reader will make after reading. Rules that follow on style, depth, and vocabulary are calibrated to that reader. A document that doesn't identify its reader is calibrated to no one.
+A document names its primary reader at the beginning - the role, the assumed knowledge, and the decision the reader will make after reading. Subsequent rules about style, depth, and vocabulary are calibrated to that reader. A document that doesn't identify its reader is calibrated to no one.
 
 When the prompt or request names the reader, restate the reader's role and assumed knowledge in one sentence at the document's opening. This is calibration, not echoing - the document still owns its own framing. See xref:#dont-echo[].
 
@@ -1185,8 +1185,6 @@ A document that cites sources ends with a list of them - in AsciiDoc, the biblio
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// LanguageTool mistakes the repeated interrogative determiners for relative clauses.
-// adocent-disable-next-line LanguageTool.COMMA_WHICH
 A footnote cites "the vendor's pricing sheet," but the document lists its sources nowhere, so the reader can't tell which file, which version, or which vendor. A closing "Further reading" section names three reports that no statement cites.
 ====
 
