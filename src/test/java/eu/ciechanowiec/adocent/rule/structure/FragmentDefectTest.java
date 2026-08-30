@@ -32,6 +32,8 @@ class FragmentDefectTest {
 
     private static final String BLANK = "";
 
+    private static final String HTML_PREAMBLE = "htmlPreamble";
+
     private static final String BLANKED = """
         document:
           header: ""
@@ -46,6 +48,9 @@ class FragmentDefectTest {
         = "The document.%s required document fragment is written where it does not belong";
 
     private static final String MISSING = "The document.%s required document fragment is missing";
+
+    private static final String UNSEPARATED
+        = "At least one blank line is required before and after the document.htmlPreamble required document fragment";
 
     @Test
     void raisesNothingOverAFragmentTheConfigurationBlanksOut(@TempDir Path root) {
@@ -99,10 +104,10 @@ class FragmentDefectTest {
     @Test
     void reportsAPreambleTheDocumentBreaksOffAsMissing(@TempDir Path root) {
         assertEquals(
-            List.of(MISSING.formatted("htmlPreamble")),
+            List.of(MISSING.formatted(HTML_PREAMBLE)),
             new StructureWorkspace(root).messages(
                 document(
-                    List.of(List.of(TITLE, BLANK), fragment("htmlPreamble").subList(0, 2))
+                    List.of(List.of(TITLE, BLANK), fragment(HTML_PREAMBLE).subList(0, 2))
                 ),
                 HtmlPreamble::new
             )
@@ -112,9 +117,66 @@ class FragmentDefectTest {
     @Test
     void reportsAPreambleMissingFromADocumentThatWritesNoBody(@TempDir Path root) {
         assertEquals(
-            List.of(MISSING.formatted("htmlPreamble")),
+            List.of(MISSING.formatted(HTML_PREAMBLE)),
             new StructureWorkspace(root).messages(
                 document(List.of(List.of(TITLE, ":toc: left"))), HtmlPreamble::new
+            )
+        );
+    }
+
+    @Test
+    void reportsAPreambleJoinedToTheDocumentHeader(@TempDir Path root) {
+        assertEquals(
+            List.of(UNSEPARATED),
+            new StructureWorkspace(root).messages(
+                document(
+                    List.of(
+                        List.of(
+                            TITLE,
+                            ":toc: left",
+                            "ifndef::env-github[:not-env-github:]"
+                        ),
+                        fragment(HTML_PREAMBLE),
+                        List.of(BLANK, ALPHA, BLANK, PROSE)
+                    )
+                ),
+                HtmlPreamble::new
+            )
+        );
+    }
+
+    @Test
+    void reportsAPreambleJoinedToTheFollowingSource(@TempDir Path root) {
+        assertEquals(
+            List.of(UNSEPARATED),
+            new StructureWorkspace(root).messages(
+                document(
+                    List.of(
+                        List.of(TITLE, ":toc: left", BLANK),
+                        fragment(HTML_PREAMBLE),
+                        List.of(ALPHA, BLANK, PROSE)
+                    )
+                ),
+                HtmlPreamble::new
+            )
+        );
+    }
+
+    @Test
+    void reportsAPreambleAfterAnExtraHeaderDeclaration(@TempDir Path root) {
+        assertEquals(
+            List.of(MISPLACED.formatted(HTML_PREAMBLE)),
+            new StructureWorkspace(root).messages(
+                document(
+                    List.of(
+                        List.of(TITLE),
+                        fragment("header"),
+                        List.of("ifndef::env-github[:not-env-github:]", BLANK),
+                        fragment(HTML_PREAMBLE),
+                        List.of(BLANK, ALPHA, BLANK, PROSE)
+                    )
+                ),
+                HtmlPreamble::new
             )
         );
     }

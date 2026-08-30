@@ -21,7 +21,8 @@ document:
     :!figure-caption:
     :!example-caption:
   htmlPreamble: |-
-    ifdef::backend-html5+not-env-github[]
+    ifdef::backend-html5[]
+    ifndef::env-github[]
     ++++
     <link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
     <!-- Inlined so the IntelliJ AsciiDoc preview honors the table-layout rules: the preview webview blocks external CSS even in
@@ -40,6 +41,7 @@ document:
     </style>
     ++++
     endif::[]
+    endif::[]
   about: |-
     == About the Document
 
@@ -51,11 +53,13 @@ document:
     adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
     ----
   htmlFooter: |-
-    ifdef::backend-html5+not-env-github[]
+    ifdef::backend-html5[]
+    ifndef::env-github[]
     ++++
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
     <script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
     ++++
+    endif::[]
     endif::[]
 
 rules: {}

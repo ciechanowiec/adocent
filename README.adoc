@@ -18,9 +18,9 @@
 :!table-caption:
 :!figure-caption:
 :!example-caption:
-ifndef::env-github[:not-env-github:]
 
-ifdef::backend-html5+not-env-github[]
+ifdef::backend-html5[]
+ifndef::env-github[]
 ++++
 <link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
 <!-- Inlined so the IntelliJ AsciiDoc preview honors the table-layout rules: the preview webview blocks external CSS even in
@@ -38,6 +38,7 @@ ifdef::backend-html5+not-env-github[]
     }
 </style>
 ++++
+endif::[]
 endif::[]
 
 [WARNING]
@@ -556,7 +557,7 @@ convert: <24>
 
 <4> `document.header` gives the required declarations at the start of a xref:#document[document]. See xref:#required-document-fragments[].
 
-<5> `document.htmlPreamble` gives the required HTML preamble after the attribute list of a xref:#document[document]. See xref:#required-document-fragments[].
+<5> `document.htmlPreamble` gives the required HTML preamble after the configured header and a separating blank line. See xref:#required-document-fragments[].
 
 <6> `document.about` gives the required final level-one section of a xref:#document[document]. See xref:#required-document-fragments[].
 
@@ -619,12 +620,12 @@ Each configuration key places its xref:#required-document-fragment[required docu
 |===
 |Configuration key |Required position
 |`document.header` |First declarations after the xref:#document[document] title, in the configured order
-|`document.htmlPreamble` |First body block after the attribute list
+|`document.htmlPreamble` |First body block after the configured `document.header` and a blank line
 |`document.about` |Final level-one section other than the bibliography
 |`document.htmlFooter` |Last block in the file
 |===
 +
-The lines of the `document.header` xref:#required-document-fragment[required document fragment] stay together, but a xref:#document[document] may declare more attributes after the required lines. Blank lines and ordinary comments don't interrupt the required document fragment. A conditional whose brackets hold an attribute entry, such as `pass:[ifndef::env-github[:not-env-github:]]`, declares an attribute rather than opening the body. An attribute list written above the xref:#document[document] title belongs to the title rather than to the body. The `document.about` required document fragment begins with one level-one heading and contains no other heading at that level. The bibliography of xref:README-guideline-writing.adoc#bibliography-markup[] stands between the `document.about` and the `document.htmlFooter` required document fragments, so a xref:#document[document] that writes one closes with its sources and then with its HTML footer.
+The lines of the `document.header` xref:#required-document-fragment[required document fragment] stay together. Blank lines and ordinary comments don't interrupt the required document fragment. Once the last configured header declaration is written, no additional declaration or rendered source line stands before the separating blank line and the `document.htmlPreamble` required document fragment. At least one blank line directly precedes the preamble, and at least one blank line directly follows it. Without either boundary, the preamble isn't separated from the surrounding source. A condition needed by the HTML preamble is written inside the configured preamble instead of being declared as an attribute between the header and the preamble. An attribute list written above the xref:#document[document] title belongs to the title rather than to the body. The `document.about` required document fragment begins with one level-one heading and contains no other heading at that level. The bibliography of xref:README-guideline-writing.adoc#bibliography-markup[] stands between the `document.about` and the `document.htmlFooter` required document fragments, so a xref:#document[document] that writes one closes with its sources and then with its HTML footer.
 . *Worked example*
 +
 The following illustrative configuration uses short xref:#required-document-fragment[required document fragments] to show the placement of the fragments in the xref:#document[document]:
@@ -684,7 +685,7 @@ endif::[]
 ----
 . *Exact matching*
 +
-Each `document` value is a nonempty YAML literal block scalar written with `|-`. xref:#adocent[_adocent_] normalizes the value's line endings to line feeds and ignores one line feed at the end. Every other character remains significant, and _adocent_ performs no attribute substitution. Each `document.htmlPreamble` or `document.htmlFooter` xref:#required-document-fragment[required document fragment] contains one conditional on the `backend-html5` attribute around one block delimited by `pass:[++++]`. Before comparing the `document.about` required document fragment, _adocent_ removes any valid xref:#suppression-directive[suppression directive] from the xref:#document[document source].
+Each `document` value is a nonempty YAML literal block scalar written with `|-`. xref:#adocent[_adocent_] normalizes the value's line endings to line feeds and ignores one line feed at the end. Every other character remains significant, and _adocent_ performs no attribute substitution. Each `document.htmlPreamble` or `document.htmlFooter` xref:#required-document-fragment[required document fragment] contains one conditional on the `backend-html5` attribute around one block delimited by `pass:[++++]`. It may nest another conditional inside the `backend-html5` conditional, for example to exclude the `env-github` renderer. Before comparing the `document.about` required document fragment, _adocent_ removes any valid xref:#suppression-directive[suppression directive] from the xref:#document[document source].
 
 [[language-overrides]]
 ==== Language-Specific Configuration
@@ -887,7 +888,7 @@ Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` fo
 |`Structure.DeclarativeHeading` |any |Heading ending in a question mark
 |`Structure.DuplicateHeading` |any |Heading with the same content and level as an earlier heading
 |`Structure.DocumentHeader` |any |Placement and content of the `document.header` xref:#required-document-fragment[required document fragment]
-|`Structure.HTMLPreamble` |any |Placement and content of the `document.htmlPreamble` xref:#required-document-fragment[required document fragment]
+|`Structure.HTMLPreamble` |any |Exact placement after `document.header`, blank-line boundaries, and content of the `document.htmlPreamble` xref:#required-document-fragment[required document fragment]
 |`Structure.AboutSection` |any |Placement and content of the `document.about` xref:#required-document-fragment[required document fragment]
 |`Structure.HTMLFooter` |any |Placement and content of the `document.htmlFooter` xref:#required-document-fragment[required document fragment]
 |===
@@ -900,6 +901,7 @@ Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` fo
 |Changed `document.header` xref:#required-document-fragment[required document fragment] |First differing declaration
 |Missing `document.header` xref:#required-document-fragment[required document fragment] |xref:#document[Document] title
 |Changed `document.htmlPreamble`, `document.about`, or `document.htmlFooter` xref:#required-document-fragment[required document fragment] |First differing line
+|Missing blank line before or after `document.htmlPreamble` xref:#required-document-fragment[required document fragment] |First AsciiDoc source line of that required document fragment
 |Missing `document.htmlPreamble` xref:#required-document-fragment[required document fragment] |First body block
 |Missing `document.about` or `document.htmlFooter` xref:#required-document-fragment[required document fragment] |End of the xref:#document[document]
 |Repeated or misplaced `document.htmlPreamble` or `document.htmlFooter` xref:#required-document-fragment[required document fragment] |First AsciiDoc source line of that required document fragment
@@ -1528,9 +1530,11 @@ adocent lint {docname}{docfilesuffix}
 adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
 ----
 
-ifdef::backend-html5+not-env-github[]
+ifdef::backend-html5[]
+ifndef::env-github[]
 ++++
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
 <script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
 ++++
+endif::[]
 endif::[]

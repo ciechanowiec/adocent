@@ -7,8 +7,11 @@ import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Rejects a document that does not open its body with the required HTML preamble.
@@ -18,10 +21,10 @@ import java.util.stream.IntStream;
  * lower down, or twice, renders its opening pages unstyled, which is why a copy standing anywhere
  * else is a defect of its own rather than a second complaint about the same one.
  *
- * <p>The body begins after the attribute list, and a conditional whose brackets hold an attribute
- * entry declares an attribute rather than opening the body. A preamble rendered under a condition
- * has to stand below the line defining the attribute that condition reads, so counting that line as
- * wording would place the preamble in the body it introduces.
+ * <p>The body begins after the configured document header and a blank line. No project-owned
+ * declaration stands between them: a condition needed only by the preamble belongs inside the
+ * preamble fragment instead. When the configured header is itself broken, the rule falls back to
+ * locating the body from the document's declarations and leaves the header defect to its own rule.
  *
  * @param configuration the effective configuration of the run, which carries the fragment
  */
@@ -50,19 +53,89 @@ record HtmlPreamble(EffectiveConfiguration configuration) implements BuiltInChec
     @Override
     public List<Finding> findings(Document document) {
         List<String> fragment = new FragmentLines(this.configuration()).of(KEY);
+        List<String> header = new FragmentLines(this.configuration()).of("header").stream()
+            .filter(line -> !line.isBlank())
+            .toList();
         List<StructureLine> lines = new StructureReading(document).lines();
         FragmentBlock block = new FragmentBlock(document.source(), fragment);
-        int start = body(lines);
-        return fragment.isEmpty()
-            ? List.of()
-            : new RequiredFragment(block, KEY).defects(start, opening(lines, block, start));
+        int start = body(lines, header);
+        if (fragment.isEmpty()) {
+            return List.of();
+        }
+        RequiredFragment required = new RequiredFragment(block, KEY);
+        return Stream.concat(
+            unseparated(lines, block, start).stream(),
+            required.defects(start, opening(lines, block, start)).stream()
+        ).toList();
+    }
+
+    /*
+     * The leading blank line ends the AsciiDoc document header, and the trailing one keeps the next
+     * source line out of the preamble. Without either, a preamble that textually starts at the
+     * expected line can make a renderer read the following document as raw text.
+     */
+    private static Optional<Finding> unseparated(
+        List<StructureLine> lines, FragmentBlock block, int start
+    ) {
+        return Optional.of(start)
+            .filter(block.occurrences()::contains)
+            .filter(
+                at -> !blank(lines, at - 1)
+                    || !blank(lines, at + block.lines().size())
+            )
+            .map(at -> separationFinding(lines.get(at).written()));
+    }
+
+    private static boolean blank(List<StructureLine> lines, int at) {
+        return at >= 0 && at < lines.size() && lines.get(at).token().isEmpty();
+    }
+
+    private static Finding separationFinding(SourceLine line) {
+        return Finding.at(
+            line,
+            "At least one blank line is required before and after the document.htmlPreamble "
+                + "required document fragment"
+        );
     }
 
     private static SourceLine opening(List<StructureLine> lines, FragmentBlock block, int start) {
         return start >= 0 && start < lines.size() ? lines.get(start).written() : block.last();
     }
 
-    private static int body(List<StructureLine> lines) {
+    private static int body(List<StructureLine> lines, List<String> header) {
+        OptionalInt end = headerEnd(lines, header);
+        return end.isPresent() ? afterHeader(lines, end.getAsInt()) : inferredBody(lines);
+    }
+
+    private static int afterHeader(List<StructureLine> lines, int end) {
+        return IntStream.range(end + 1, lines.size())
+            .filter(at -> !lines.get(at).token().isEmpty())
+            .filter(at -> !lines.get(at).token().startsWith(COMMENT))
+            .findFirst()
+            .orElse(lines.size());
+    }
+
+    private static OptionalInt headerEnd(List<StructureLine> lines, List<String> header) {
+        int expected = 0;
+        int last = NO_TITLE;
+        for (int at = title(lines) + 1; at < lines.size() && expected < header.size(); at += 1) {
+            StructureLine line = lines.get(at);
+            if (line.token().isEmpty() || line.token().startsWith(COMMENT)) {
+                continue;
+            }
+            if (!header.get(expected).equals(line.written().text().stripTrailing())) {
+                expected = NO_TITLE;
+                break;
+            }
+            expected += 1;
+            last = at;
+        }
+        return expected == header.size() && last >= 0
+            ? OptionalInt.of(last)
+            : OptionalInt.empty();
+    }
+
+    private static int inferredBody(List<StructureLine> lines) {
         int title = title(lines);
         return IntStream.range(0, lines.size())
             .filter(at -> !above(lines.get(at), at <= title))

@@ -62,6 +62,26 @@ class DocumentFragmentsTest {
         assertDoesNotThrow(() -> new ProjectConfiguration(workspace).validated());
     }
 
+    @Test
+    @SneakyThrows
+    void acceptsAConditionalNestedInsideTheBackendConditional(@TempDir Path workspace) {
+        configured(
+            workspace,
+            """
+                document:
+                  htmlPreamble: |-
+                    ifdef::backend-html5[]
+                    ifndef::env-github[]
+                    ++++
+                    <meta name="kind" content="runbook">
+                    ++++
+                    endif::[]
+                    endif::[]
+                """
+        );
+        assertDoesNotThrow(() -> new ProjectConfiguration(workspace).validated());
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = {

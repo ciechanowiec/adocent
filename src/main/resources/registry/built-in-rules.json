@@ -174,7 +174,7 @@
     "name": "HTMLPreamble",
     "languages": "any",
     "severity": "error",
-    "summary": "Placement and content of the document.htmlPreamble required document fragment",
+    "summary": "Exact placement after document.header, blank-line boundaries, and content of the document.htmlPreamble required document fragment",
     "rationale": "The preamble carries the stylesheet of the rendered document, so a document that moves it or drops it renders unstyled.",
     "reference": "README.adoc#required-document-fragments",
     "failingExample": "= The Document\n\n== Introduction"
