@@ -19,21 +19,6 @@
 :!figure-caption:
 :!example-caption:
 ifndef::env-github[:not-env-github:]
-ifdef::env-github[]
-:bad-icon: ❌
-:good-icon: ✅
-endif::[]
-ifdef::backend-docbook5[]
-:bad-icon: ❌
-:good-icon: ✅
-endif::[]
-ifndef::env-github[]
-ifndef::backend-docbook5[]
-:bad-icon: icon:times-circle[role=bad-icon]
-:good-icon: icon:check-circle[role=good-icon]
-endif::[]
-endif::[]
-
 ifdef::backend-html5+not-env-github[]
 ++++
 <link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
@@ -52,6 +37,20 @@ ifdef::backend-html5+not-env-github[]
     }
 </style>
 ++++
+endif::[]
+ifdef::env-github[]
+:bad-icon: ❌
+:good-icon: ✅
+endif::[]
+ifdef::backend-docbook5[]
+:bad-icon: ❌
+:good-icon: ✅
+endif::[]
+ifndef::env-github[]
+ifndef::backend-docbook5[]
+:bad-icon: icon:times-circle[role=bad-icon]
+:good-icon: icon:check-circle[role=good-icon]
+endif::[]
 endif::[]
 
 [cols=">.^1h,<.^1"]
@@ -917,10 +916,10 @@ The plan for the service must be revised.
 [[section-nesting]]
 ==== Section Nesting
 
-A section can have any number of subsections. A subsection can nest further subsections when the material requires it. Two limits bound this nesting.
+. A section can have any number of subsections. A subsection can nest further subsections when the material requires it. Two limits bound this nesting.
 
-First, subsections nest at most four levels below a top-level section, so a heading is at most five levels deep counting the top-level section. In xref:#part-4[AsciiDoc], a top-level section is written `==` and each deeper level adds one `=`, making `======` the deepest permitted heading:
-
+. First, subsections nest at most four levels below a top-level section, so a heading is at most five levels deep counting the top-level section. In xref:#part-4[AsciiDoc], a top-level section is written `==` and each deeper level adds one `=`, making `======` the deepest permitted heading:
++
 [source,asciidoc]
 ----
 == 1
@@ -930,7 +929,7 @@ First, subsections nest at most four levels below a top-level section, so a head
 ====== 5
 ----
 
-Second, a section has zero subsections, or two or more. A lone subsection means either that its content belongs in the parent section's prose or that a sibling subsection is missing.
+. Second, a section has zero subsections, or two or more. A lone subsection means either that its content belongs in the parent section's prose or that a sibling subsection is missing.
 
 [.bad-example]
 .{bad-icon} Bad example
