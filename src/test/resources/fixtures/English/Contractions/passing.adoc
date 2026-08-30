@@ -1,3 +1,8 @@
 = Title
 
 The cache doesn't expire, and the value isn't refreshed.
+When it is, the reader can see that.
+It is.
+Do you know what it is?
+It's not ready.
+It isn't ready.

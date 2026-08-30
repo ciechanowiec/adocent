@@ -1214,10 +1214,12 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`English.AmericanSpelling` |en |British spelling of a word the xref:#document[document] spells the American way
 |`English.ConsistentSpelling` |en |Two accepted spellings of one word in one xref:#document[document]
-|`English.Contractions` |en |Expanded form where the contraction is the spoken one
+|`English.Contractions` |en |Expanded form where a contraction is spoken, or a positive contraction immediately before `,`, `.`, `?`, or `!`
 |`English.HeadingTitleCase` |en |Heading outside title case
 |`English.InterrogativeHeadings` |en |Heading opening with an interrogative word
 |===
+
+. `English.Contractions` requires a contraction wherever careful English speaks one. A positive subject-auxiliary form remains expanded when the auxiliary stands immediately before a comma, period, question mark, or exclamation mark. At every other place the positive form is contracted, including before _not_, and a negative auxiliary is contracted even when it stands immediately before that punctuation. Both `It's not ready.` and `It isn't ready.` satisfy the rule. A completely expanded negative stretch is reported once at its first contractible pair, so `It is not ready.` is reported as `it is` with `it's` due rather than receiving an overlapping `is not` finding as well.
 
 [[polish-group]]
 === Polish

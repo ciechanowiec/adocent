@@ -3,23 +3,56 @@ package eu.ciechanowiec.adocent.rule.english;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
+import eu.ciechanowiec.adocent.rule.wording.WordedLine;
+import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
+import java.util.Comparator;
 import java.util.List;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
- * Objects to an expanded form where the contraction is what a reader would speak.
+ * Keeps a contraction where a reader speaks one and a positive form whole at a clause boundary.
  *
  * <p>The corpus is matched however the phrase is cased, because a phrase that opens a sentence is
- * the same phrase that stands inside one.
+ * the same phrase that stands inside one. A negative contraction may close a clause, while a
+ * positive subject-auxiliary contraction cannot stand there without its complement: {@code It
+ * isn't.} is spoken English and {@code It's.} is not. A comma is treated as the same boundary by the
+ * writing contract, including where it interrupts rather than closes a clause, so the rule gives
+ * that house style one answer without trying to parse the sentence around it.
+ *
+ * <p>The expanded forms are matched in one walk. At {@code it is not}, that walk takes {@code it is}
+ * and resumes after it, so the author receives the one repair {@code it's not} rather than a second,
+ * overlapping repair of {@code is not} to {@code isn't}.
  */
 record Contractions() implements BuiltInCheck {
 
-    private static final SwappedWording SWEEP = SwappedWording.of(
-        "english/contractions",
-        WordingCase.ANY,
-        "'%s' writes out in full what a reader speaks as '%s'"
+    private static final String SWAP = "=";
+
+    private static final int SIDES = 2;
+
+    private static final String BOUNDARIES = ",.?!";
+
+    private static final List<Form> FORMS = new WordingCorpus("english/contractions")
+        .entries()
+        .stream()
+        .map(Form::of)
+        .toList();
+
+    private static final Pattern EXPANDED = WordingCorpus.anyOf(
+        FORMS.stream().map(Form::expanded).toList(), WordingCase.ANY
+    );
+
+    private static final Pattern POSITIVE_AT_BOUNDARY = WordingCorpus.anyOf(
+        FORMS.stream()
+            .filter(Form::positive)
+            .map(form -> Pattern.quote(form.contracted()) + "(?=[%s])".formatted(BOUNDARIES))
+            .toList(),
+        WordingCase.ANY
     );
 
     @Override
@@ -29,6 +62,93 @@ record Contractions() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return SWEEP.found(document);
+        return new Wording(document).lines().stream().flatMap(Contractions::on).toList();
+    }
+
+    private static Stream<Finding> on(WordedLine line) {
+        return Stream.concat(expanded(line), contracted(line))
+            .sorted(Comparator.comparingInt(finding -> finding.span().startColumn()));
+    }
+
+    private static Stream<Finding> expanded(WordedLine line) {
+        return EXPANDED.matcher(line.wording())
+            .results()
+            .filter(match -> objected(line, match))
+            .map(
+                match -> {
+                    String found = line.matched(match);
+                    String due = formOf(found).contracted();
+                    return line.found(
+                        match,
+                        "'%s' writes out in full what a reader speaks as '%s'".formatted(found, due)
+                    );
+                }
+            );
+    }
+
+    private static boolean objected(WordedLine line, MatchResult match) {
+        Form form = formOf(line.matched(match));
+        return !form.positive() || !boundary(line.wording(), match.end());
+    }
+
+    private static Stream<Finding> contracted(WordedLine line) {
+        return POSITIVE_AT_BOUNDARY.matcher(line.wording())
+            .results()
+            .map(
+                match -> {
+                    String found = line.matched(match);
+                    String due = expandedOf(found);
+                    return line.found(
+                        match,
+                        "'%s' contracts a positive form immediately before punctuation; write '%s' in full there"
+                            .formatted(found, due)
+                    );
+                }
+            );
+    }
+
+    private static Form formOf(String expanded) {
+        return FORMS.stream()
+            .filter(form -> form.matchesExpanded(expanded))
+            .findFirst()
+            .orElseThrow(
+                () -> new FailedRunException(
+                    "No contraction entry carries the expanded form '%s'".formatted(expanded)
+                )
+            );
+    }
+
+    private static String expandedOf(String contracted) {
+        return FORMS.stream()
+            .filter(form -> form.positive() && form.contracted().equalsIgnoreCase(contracted))
+            .findFirst()
+            .map(Form::expanded)
+            .orElseThrow(
+                () -> new FailedRunException(
+                    "No positive contraction entry carries '%s'".formatted(contracted)
+                )
+            );
+    }
+
+    private static boolean boundary(String wording, int after) {
+        return after < wording.length() && BOUNDARIES.indexOf(wording.charAt(after)) >= 0;
+    }
+
+    private record Form(String expanded, Pattern expandedPattern, String contracted) {
+
+        static Form of(String entry) {
+            String[] sides = entry.split(SWAP, SIDES);
+            return new Form(
+                sides[0], Pattern.compile(WordingCase.ANY.flagged(sides[0])), sides[1]
+            );
+        }
+
+        boolean matchesExpanded(String wording) {
+            return this.expandedPattern().matcher(wording).matches();
+        }
+
+        boolean positive() {
+            return !this.contracted().endsWith("n't");
+        }
     }
 }
