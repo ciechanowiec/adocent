@@ -118,7 +118,7 @@ A document, and each major section, opens with a statement of what it covers. Th
 [.bad-example]
 .{bad-icon} Bad example
 ====
-(Document titled "The Order Service Reference" opens directly with: "An order is a record of a customer's intent to purchase one or more items...".) (No scope statement. The reader doesn't know whether the document covers the wire protocol, the storage format, the administrative interface, or all three.)
+(Document titled "The Order Service Reference" opens directly with: "An order is a record of a customer's intent to purchase one or more items...") (No scope statement. The reader doesn't know whether the document covers the wire protocol, the storage format, the administrative interface, or all three.)
 ====
 
 [.bad-example]
@@ -228,6 +228,8 @@ Every sentence does work that no other sentence in the document does. If a sente
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The bad example deliberately speaks for an unidentified group.
+// adocent-disable-next-line Prose.FirstPersonPlural
 There are several important things to consider when configuring the load balancer. Let us look at them. The first thing is the algorithm. The algorithm controls how requests are distributed across backends.
 ====
 
@@ -356,6 +358,8 @@ Editors select a page template, add content, and publish the page.
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// British spellings are the fault demonstrated by this bad example.
+// adocent-disable-next-line English.AmericanSpelling, LanguageTool.MORFOLOGIK_RULE_EN_US
 The colour of the label was recognised by the team travelling to the centre.
 ====
 
@@ -383,6 +387,8 @@ A term that has a specific meaning in the document is defined the first time it'
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The bad definition deliberately retains stilted, uncontracted phrasing.
+// adocent-disable-next-line English.Contractions
 A token is something the client sends to prove who it is.
 ====
 
@@ -400,6 +406,8 @@ Use words that two competent practitioners would interpret the same way. When tw
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The vague sales term is part of the bad example.
+// adocent-disable-next-line Prose.Marketing
 The platform is flexible and supports seamless integration with modern enterprise systems.
 ====
 
@@ -416,6 +424,8 @@ Prefer the older, well-understood term over a newer marketing-laden one when bot
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The legalistic verb is part of the bad example.
+// adocent-disable-next-line Prose.Formal
 The system leverages a cloud-native, distributed compute fabric to deliver intelligent responses.
 ====
 
@@ -440,6 +450,8 @@ An acronym is expanded the first time it appears in the document and the first t
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The unexplained acronyms are the fault demonstrated by this bad example.
+// adocent-disable-next-line Terminology.Acronyms, LanguageTool.MORFOLOGIK_RULE_EN_US
 The CRDT replica synchronizes via the SWIM protocol over QUIC. (Three acronyms. The reader may know none.)
 ====
 
@@ -555,6 +567,8 @@ An illustrative value, figure, or scenario is marked as illustrative. When a sin
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// LanguageTool misreads the parenthetical explanation as missing an article.
+// adocent-disable-next-line LanguageTool.ARTICLE_MISSING
 A tool that replaces a €5,000 consulting engagement is priced at €1,200 to €3,600 per year. (One illustrative mapping, phrased as the pricing rule. The reader takes €1,200 to €3,600 as the fixed price.)
 ====
 
@@ -605,6 +619,8 @@ A parenthetical buries content the reader still has to process. When the content
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The parenthetical fragment and semicolon are deliberate faults in this example.
+// adocent-disable-next-line Prose.Semicolons, LanguageTool.ARTICLE_MISSING
 The connection pool (default size 10) is configured via `pool.size`; the value is read at startup.
 ====
 
@@ -621,6 +637,8 @@ Write the way an experienced practitioner would write a careful internal documen
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The wordy legalisms are the fault demonstrated by this bad example.
+// adocent-disable-next-line Prose.TooWordy, Prose.Formal
 Herein, the aforementioned mechanism shall be utilized to leverage the synergies between the modules.
 ====
 
@@ -654,6 +672,8 @@ Avoid hedges that weaken claims without adding information: _somewhat_, _fairly_
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The hedge is the fault demonstrated by this bad example.
+// adocent-disable-next-line Prose.Weasel
 The operation is generally pretty fast and usually completes fairly quickly.
 ====
 
@@ -687,6 +707,8 @@ Don't tell the reader that something is _easy_, _simple_, _straightforward_, _ob
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The minimizing labels are the fault demonstrated by this bad example.
+// adocent-disable-next-line Prose.Patronizing
 Configuring the resolver is straightforward - just provide a simple hook implementation.
 ====
 
@@ -719,6 +741,8 @@ Use the third person for descriptions of the system. Use the second person ("you
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The shifting person is deliberate; LanguageTool also misreads the imperative sequence.
+// adocent-disable-next-line Prose.FirstPersonPlural, LanguageTool.ARTICLE_MISSING
 We register the handler. The user can then look it up. One must be careful to unregister it on shutdown. You should also handle exceptions.
 ====
 
@@ -789,6 +813,8 @@ Documentation doesn't sell. Remove claims of being _cutting-edge_, _next-generat
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The sales superlatives are the fault demonstrated by this bad example.
+// adocent-disable-next-line Prose.Marketing
 The blazing-fast, industry-leading database delivers world-class performance for the most demanding workloads.
 ====
 
@@ -805,6 +831,8 @@ Delete phrases that announce structure rather than provide content: _It's import
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The filler, cliché, and office idiom are the faults demonstrated here.
+// adocent-disable-next-line Prose.FillerPhrases, Prose.TooWordy, Prose.Cliches, Prose.Jargon
 It's important to note that, basically, the connection is, at the end of the day, not thread-safe.
 ====
 
@@ -821,6 +849,8 @@ Connecting words must carry weight. _Furthermore_, _moreover_, _additionally_, a
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// LanguageTool misreads this grammatical sequence as missing an article.
+// adocent-disable-next-line LanguageTool.ARTICLE_MISSING
 The session is created on login. Furthermore, the session is bound to a workspace. Moreover, the session has an associated user. Additionally, the session can be saved.
 ====
 
@@ -838,6 +868,8 @@ Sections, paragraphs, and sentences begin with content. They don't begin with an
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The throat-clearing and unidentified authorial group are deliberate here.
+// adocent-disable-next-line Prose.ColonCase, Prose.FirstPersonPlural
 Section 4.2: Connection Pooling. In this section, we will now turn our attention to the topic of connection pooling, which is a complex but important subject. Connection pooling is the pooling of connections...
 ====
 
@@ -854,6 +886,8 @@ Drop qualifiers that don't narrow the claim: _very_, _really_, _actually_, _lite
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The redundant phrases and qualifiers are the fault demonstrated here.
+// adocent-disable-next-line LanguageTool.EN_REDUNDANCY_REPLACE, Prose.TooWordy, Prose.RedundantQualifiers
 The actual end result is that the future plans for the service will literally have to be revised.
 ====
 
@@ -1002,6 +1036,8 @@ A list is either complete or explicitly marked as incomplete. When the list enum
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// LanguageTool doesn't recognize the identity-provider abbreviation in this example.
+// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US
 The supported authentication methods are password, OAuth, and SAML. (The system also supports certificate-based authentication and an external IdP integration, but the list reads as exhaustive. A reader who designs an integration around the three listed methods discovers the gap only during implementation.)
 ====
 
@@ -1060,6 +1096,8 @@ Dates are written in the ISO 8601 form `YYYY-MM-DD`. Times include a timezone of
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The locale-dependent time form is the fault demonstrated by this bad example.
+// adocent-disable-next-line Convention.Clock, Convention.DateCase, Convention.DateSpacing
 The migration completes next Tuesday at 5pm.
 ====
 
@@ -1133,6 +1171,8 @@ A document that cites sources ends with a list of them - in AsciiDoc, the biblio
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// LanguageTool mistakes the repeated interrogative determiners for relative clauses.
+// adocent-disable-next-line LanguageTool.COMMA_WHICH
 A footnote cites "the vendor's pricing sheet," but the document lists its sources nowhere, so the reader can't tell which file, which version, or which vendor. A closing "Further reading" section names three reports that no statement cites.
 ====
 
@@ -1341,6 +1381,8 @@ A document that may be translated avoids idioms, puns, and culture-specific refe
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The marketing idiom is part of the untranslatable bad example.
+// adocent-disable-next-line Prose.Marketing
 The new compaction strategy is a game changer that moves the needle on tail latency.
 ====
 
@@ -1559,6 +1601,8 @@ This rule specializes xref:#no-throat-clearing[] for the AI failure mode. Don't 
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The service preamble, exclamation, and first-person phrasing are deliberate here.
+// adocent-disable-next-line Prose.Exclamation, Prose.Preamble, Prose.FirstPerson
 Sure! I'd be happy to explain HTTP connection pooling. Let me walk you through it step by step.
 
 HTTP connection pooling is...
@@ -1593,6 +1637,8 @@ The xref:#no-hedging[] rule forbids softening claims with _usually_, _generally_
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The unexplained acronym is part of the deliberately unsupported claim.
+// adocent-disable-next-line Terminology.Acronyms
 The cache is generally pretty fast, and the eviction policy is usually some form of LRU.
 ====
 
@@ -1650,6 +1696,8 @@ The response is written as if the author chose the content independently, using 
 ====
 Prompt: "List 20 Java performance optimization techniques. Include something related to garbage collection."
 
+// The prompt-response specimen intentionally leaves this JVM acronym unexplained.
+// adocent-disable-next-line Terminology.Acronyms
 Response: lists 9 garbage collection techniques first (GC tuning, heap sizing, GC log analysis, G1 vs ZGC comparison...), then 11 techniques from other areas.
 
 Garbage collection is one subcategory of JVM performance optimization. The response allocated 45% of its content to it because the prompt mentioned it explicitly, not because it represents 45% of the optimization domain.
@@ -1972,6 +2020,8 @@ Validation runs on every lease, not only on creation.
 .. A validation that exceeds 250 ms counts as a failure.
 ----
 
+// The consecutive dots quote literal AsciiDoc list markers.
+// adocent-disable-next-line LanguageTool.DOUBLE_PUNCTUATION
 (The `..` markers directly follow the continuation paragraph. The renderer outputs one paragraph reading "Validation runs on every lease, not only on creation. .. The validation query is `SELECT 1`. .. A validation that exceeds 250 ms counts as a failure.")
 ====
 
@@ -2138,6 +2188,8 @@ Not archived:: paper book
 * [[[storage-spec]]] The specification the customer sent at some point. SHA-256: abc.
 ----
 
+// The lowercase word names a raw identifier rather than the abbreviation "ID."
+// adocent-disable-next-line LanguageTool.ID_CASING
 (The anchor uses the triple-bracket form and declares no reference label, so references render a bracketed raw id instead of a readable name. The fields sit inline instead of one per line, so no field can be resolved or checked. No class fields, no type, no usable digest: the exact artifact behind the citations can't be recovered.)
 ====
 

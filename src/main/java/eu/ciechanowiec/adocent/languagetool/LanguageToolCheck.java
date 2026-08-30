@@ -61,6 +61,11 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * for a subject it never states. The specification has those rules leave it alone. A paragraph
  * attached below the line of a list item stands on its own, so every rule reads it.
  *
+ * <p>Paired brackets and quotation marks are the exception to the sentence-sized reading. A pair
+ * may surround several sentences, so the two LanguageTool rules judging those marks are kept only
+ * when the complete paragraph, heading, or label leaves the punctuation unpaired. The engine still
+ * reads one sentence at a time, which preserves the exact source location of a genuine finding.
+ *
  * <p>The vocabulary is applied the same way and for the same reason it always was. The engine is
  * shared by every document of a language, so a vocabulary written into it would follow one document
  * into the next. A finding dropped afterwards reaches nothing but the document it was raised about,
@@ -115,8 +120,10 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     private List<LanguageToolFinding> raised(
         JLanguageTool engine, LanguageToolCatalog catalog, SentenceReadings readings, CheckedProse prose
     ) {
+        PairedPunctuation punctuation = PairedPunctuation.of(prose, readings);
         return prose.sentences().stream()
             .flatMap(sentence -> this.raised(engine, catalog, readings, sentence).stream())
+            .filter(punctuation::keeps)
             .filter(raised -> prose.standing() || !SENTENCE_SHAPE.contains(raised.rule().name()))
             .toList();
     }
