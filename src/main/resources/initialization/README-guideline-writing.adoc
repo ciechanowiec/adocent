@@ -1283,7 +1283,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 
 . A _status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - executed, published, sent, in force. Free elaboration follows the word - _draft v3 of 2026-07-15_, _final, executed 2026-07-30_. An entry of the xref:#source-types[Contract type] states its status always. Other entries state it whenever the standing is contestable.
 
-. Status bounds support. The support test of xref:#quote-and-locator[] includes the source's standing. A claim receives xref:#unsupported-verdict[] when it asserts more standing than its source has. A draft can support only statements about the draft. The final instrument supports statements about what was agreed, released, or enacted.
+. Status bounds support. The support test of xref:#quote-and-locator[] includes the source's standing. A claim receives xref:#unsupported-verdict[the unsupported verdict] when it asserts more standing than its source has. A draft can support only statements about the draft. The final instrument supports statements about what was agreed, released, or enacted.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1300,7 +1300,7 @@ The entry for the signed PDF carries `Status` - final, executed 2026-07-30. The 
 [[citation-scope]]
 ==== Citation Scope
 
-The unit of citation is the sentence. A citation marker at the end of a sentence covers exactly that sentence. A marker placed inside a sentence covers the text from the previous marker in the same sentence - or from the sentence start - up to itself. The marker sits on exactly the text its source supports. When the fragments of one sentence rest on different sources, each fragment carries its own marker. When one sentence rests on several sources jointly, one marker cites them all. A paragraph derived from a single source repeats one shared citation on every sentence - in AsciiDoc, through xref:#footnote-reuse[] - and a sentence that lacks a citation therefore stays visibly bare.
+The unit of citation is the sentence. A citation marker at the end of a sentence covers exactly that sentence. A marker placed inside a sentence covers the text from the previous marker in the same sentence - or from the sentence start - up to itself. The marker sits on exactly the text its source supports. When the fragments of one sentence rest on different sources, each fragment carries its own marker. When one sentence rests on several sources jointly, one marker cites them all. A paragraph derived from a single source repeats one shared citation on every sentence - in AsciiDoc, through xref:#footnote-reuse[footnote reuse] - and a sentence that lacks a citation therefore stays visibly bare.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1653,24 +1653,24 @@ The cache's latency and eviction policy aren't stated in the input. Both would h
 === Independent Verification
 
 . Verification is strongest when the reviewer didn't write the text. An author who verifies their own citations reads each claim already believing it, and that belief survives a sympathetic re-reading, so a real defect slips past. A reviewer who never saw the draft, or a check that receives only the claim, the quote, and the source, holds no such belief and catches what the author overlooks. An independent reviewer, whether a second person or an AI subagent, runs the verification where one is available. Otherwise, the author runs it, because a self-check, though weaker, beats none.
-. A program such as a linter can check the citations, but its check isn't verification. It reaches only mechanical facts - whether a marker is well-formed, whether a xref:#quote[] appears in its source, and the like. Whether the quote entails the claim is a judgment, and no program makes it. A passing check therefore settles nothing about support, so the procedure of xref:#verify-citations[] still runs in full. The defect a check misses is the claim that asserts more than its quote carries - a count, an aggregate, or a second fact.
+. A program such as a linter can check the citations, but its check isn't verification. It reaches only mechanical facts - whether a marker is well-formed, whether a xref:#quote[quote] appears in its source, and the like. Whether the quote entails the claim is a judgment, and no program makes it. A passing check therefore settles nothing about support, so the procedure of xref:#verify-citations[] still runs in full. The defect a check misses is the claim that asserts more than its quote carries - a count, an aggregate, or a second fact.
 
 [[verify-citations]]
 === Verify Every Citation
 
 . Verification runs after the text is written and before delivery. Each xref:#citation-scope[citation] receives exactly one of the three verdicts defined below, and a repaired claim or citation re-enters verification. The pass ends when every citation holds _supported_ and every statement without a citation stands as xref:#author-supplied-claim[author-supplied] after the sweep below.
-. Verify each citation against its xref:#source[], never against a memory of the source. Judge the quote before the claim: reading the claim first and asking whether the source agrees biases the judgment toward agreement. For every cited source, the check runs three steps in order.
-.. Open the source at the xref:#locator[].
-.. Find the xref:#quote[] verbatim at that place.
+. Verify each citation against its xref:#source[source], never against a memory of the source. Judge the quote before the claim: reading the claim first and asking whether the source agrees biases the judgment toward agreement. For every cited source, the check runs three steps in order.
+.. Open the source at the xref:#locator[locator].
+.. Find the xref:#quote[quote] verbatim at that place.
 .. Re-read the claim and judge the support: the quote must entail the claim, and the claim must not assert more than the quote and its context support.
 . Assign the verdict and act on it at once:
 .. _Supported_ - the quote entails the claim and the claim stays within what the quote and its context support. No action follows.
 .. [[unsupported-verdict,the unsupported verdict]]_Unsupported_ - the quote is present but doesn't entail the claim: the claim asserts more than the quote and its context support, or reports something different. Narrow or correct the claim until the quote entails it, or point the citation at a source that entails it. When no source entails the claim, xref:#dont-invent-facts[] governs it: state the gap or delete the claim.
 .. _Not found_ - the quote or the locator doesn't exist in the source. Search the source for the intended support. When the source holds it elsewhere, repair the quote and the locator. When it doesn't, treat the citation as _unsupported_ with no entailing source.
 . An xref:#inferred-claim[inferred claim] takes one more step. Verify every cited premise with the steps above, then judge whether the conclusion follows from the premises taken together. A conclusion that doesn't follow is _unsupported_ by its premises: narrow the conclusion until it follows, or delete it.
-. After every citation holds _supported_, classify each statement that carries no citation by xref:#origin-test[]. A statement that derives from a source gets its citation and enters verification. Whatever remains stands as xref:#author-supplied-claim[author-supplied].
+. After every citation holds _supported_, classify each statement that carries no citation by xref:#origin-test[the origin test]. A statement that derives from a source gets its citation and enters verification. Whatever remains stands as xref:#author-supplied-claim[author-supplied].
 . Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#closed-source-list[source list] assembled from memory to look rigorous is fabrication. When the request requires sourced statements, consult sources and cite what was consulted.
-. Never fabricate a xref:#quote[], a xref:#locator[], a xref:#source-identity[digest], or an entry of the xref:#closed-source-list[source list]. A fabricated citation is worse than a missing one, because it lends a claim the authority of a source that doesn't back it. The prohibition extends xref:#dont-invent-facts[] from values to support.
+. Never fabricate a xref:#quote[quote], a xref:#locator[locator], a xref:#source-identity[digest], or an entry of the xref:#closed-source-list[source list]. A fabricated citation is worse than a missing one, because it lends a claim the authority of a source that doesn't back it. The prohibition extends xref:#dont-invent-facts[] from values to support.
 . A source that can't be opened again - deleted, expired, out of reach - makes its citations unverifiable. Mark each affected citation as unverifiable, tell the requester, and weaken or delete the claim that the requester can't confirm. Don't paraphrase the remembered source instead.
 . A citation of the xref:#request-source[request] is verified against the request's text as it stands in the conversation.
 
@@ -2085,7 +2085,7 @@ A [[lease]]_lease_ is the exclusive right to use one pooled connection for the d
 [[internal-references-with-xref]]
 === Internal References with `xref`
 
-In each paragraph that uses a concept defined elsewhere in the document, at least the first use links to the definition. Later uses in the same paragraph may stay plain. The link is written with the `xref` macro against the definition's explicit anchor. The default form is `+xref:#connection-pool[]+` with empty brackets, which renders the target's title and stays correct when the title changes. Custom link text is supplied only when the title doesn't fit the grammar of the sentence. When a reference points to a section and the rendered title alone would leave the grammar or the meaning of the sentence unclear, the reference is preceded by a qualifier such as _the section_ or _the chapter_. xref:#cross-references[] governs the wording around the reference. This rule governs when a reference is due and the markup that carries it.
+In each paragraph that uses a concept defined elsewhere in the document, at least the first use links to the definition. Later uses in the same paragraph may stay plain. The link is written with the `xref` macro against the definition's explicit anchor. The empty-bracket form `+xref:#connection-pool[]+` is used only for a section target: it renders the target's title and stays correct when the title changes. A non-section target always carries reader-facing link text inside the brackets. A section reference carries custom link text only when the title doesn't fit the grammar of the sentence. When a reference points to a section and the rendered title alone would leave the grammar or the meaning of the sentence unclear, the reference is preceded by a qualifier such as _the section_ or _the chapter_. xref:#cross-references[] governs the wording around the reference. This rule governs when a reference is due and the markup that carries it.
 
 [[no-section-heading-self-references,no section-heading self-references]]A cross-reference never targets the heading of the current section, defined as the section begun by the nearest preceding heading. The reader is already inside that section, so the link provides no navigation and falsely suggests another destination. Write the current section's name as plain text. The prohibition applies only to the current section's heading. A concept or another anchor defined within the same section remains subject to the paragraph-level linking rule: in each paragraph that uses it, at least the first use links to the precise definition.
 
@@ -2111,19 +2111,19 @@ Each handler holds a xref:#lease[lease] on a pooled connection. Pool sizing is d
 (The defined term links to its definition. The empty-bracket form inherits the target's title, and the qualifier _the section_ keeps the meaning of the sentence clear. The last reference supplies custom text because the sentence needs a different inflection.)
 ====
 
-[[anchor-reference-text,an anchor that declares a reference text]]The empty-bracket form displays the target's reference text. A section supplies its title. Any other anchor - on a paragraph, a list item, or a word - supplies a reference text only when the anchor declares one, in the form `+[[anchor-id,reference text]]+`. An empty-bracket reference against an anchor without a reference text renders the raw anchor ID, which is a defect. When the target isn't a section, either declare the reference text on the anchor or supply custom link text in the reference.
+[[anchor-reference-text]]The empty-bracket form is reserved for a section target, which supplies its title consistently. For any other anchor - on a paragraph, a list item, a word, or a bibliography entry - renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. Every reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 [source,asciidoc]
 ----
-[[retention-schedule]]The retention schedule keeps records for 90 days.
+[[retention-schedule,the retention schedule]]The retention schedule keeps records for 90 days.
 
 The purge job applies xref:#retention-schedule[].
 ----
 
-(The anchor sits on a paragraph and declares no reference text, so the reference renders as the raw ID: "The purge job applies [retention-schedule].")
+(The anchor sits on a paragraph, so the IDE preview renders its declared fallback visibly bracketed: "The purge job applies [the retention schedule].")
 ====
 
 [.good-example]
@@ -2133,18 +2133,18 @@ The purge job applies xref:#retention-schedule[].
 ----
 [[retention-schedule,the retention schedule]]The retention schedule keeps records for 90 days.
 
-The purge job applies xref:#retention-schedule[].
+The purge job applies xref:#retention-schedule[the retention schedule].
 ----
 
-(The anchor declares a reference text, so the reference renders as "The purge job applies the retention schedule.")
+(The reference supplies reader-facing text explicitly, so it renders as "The purge job applies the retention schedule.")
 ====
 
 [[bibliography-markup]]
 === Bibliography
 
-. The closed source list of xref:#closed-source-list[] is written as a bibliography: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id,Reference Label]]+` - xref:#anchor-reference-text[]. The anchor ID is lowercase kebab-case, per xref:#explicit-anchors[]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
+. The closed source list of xref:#closed-source-list[] is written as a bibliography: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id,Reference Label]]+`; the xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, per xref:#explicit-anchors[]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
-. The _reference label_ is the short name that every reference to the entry renders, so a reference needs no custom link text. A label reads meaningfully on its own - an author and a year, a short title, a standard's number - and is unique among the entries and different from the ID. The item line carries the label alone, in italics.
+. The _reference label_ is the short name that every angle-bracket citation to the entry renders, so a citation needs no custom link text. A label reads meaningfully on its own - an author and a year, a short title, a standard's number - and is unique among the entries and different from the ID. The item line carries the label alone, in italics.
 
 . The entry's fields follow the item line, one per line, each written as a `Key::` marker and its value, opened by the attribute line `[horizontal.source-fields]` that renders the record small and two-columned. The keys and their order come from the dimensions of xref:#source-identity[]: `Title` first, then `Type` and the type's fields per xref:#source-types[], then the xref:#source-status[status] field, then the class fields. `Title` is omitted when the label already gives the title. Literal values - the archive path, the digest - stay monospaced.
 
@@ -2194,7 +2194,7 @@ Not archived:: paper book
 [[citation-footnotes]]
 === Citation Footnotes
 
-. A _citation footnote_ is a footnote whose body opens with a reference to an entry of the xref:#bibliography-markup[bibliography] and attaches a claim to its sources. One item carries one source: the reference, then after a comma the xref:#locator[], then after a colon the xref:#quote[]. Several items are separated with a semicolon and a space:
+. A _citation footnote_ is a footnote whose body opens with a reference to an entry of the xref:#bibliography-markup[bibliography] and attaches a claim to its sources. One item carries one source: the reference, then after a comma the xref:#locator[locator], then after a colon the xref:#quote[quote]. Several items are separated with a semicolon and a space:
 +
 [source,asciidoc]
 ----
@@ -2206,7 +2206,7 @@ Two phases lower the delivery risk.footnote:phasing[Inferred from: <<storage-spe
 ----
 
 . [[footnote-reuse,the footnote reuse]]The empty-bracket form re-cites an earlier footnote under the same number, so a paragraph derived from one source repeats its citation per sentence without repeating the text. The prefix `Inferred from:` marks the claim classes of xref:#claim-classes[]: with it the footnote cites the premises of an xref:#inferred-claim[inference], without it the footnote backs a xref:#reported-claim[reported claim].
-. The xref:#quote[] is written between paired delimiters: a quotation mark, a plus sign, the quoted wording, a plus sign, a quotation mark. Each mark carries a duty. Quotation marks show the source's wording as a quotation in the body font. Plus signs keep the bytes exact - no substitution rewrites dashes or symbols - and the quote can therefore be searched in the xref:#archived-file[archived source] byte for byte. Evidence, not the author's prose, stands between them, so the rules that govern the author's language don't reach the quote. A `]` inside the quote is escaped as `\]`, which otherwise would end the footnote.
+. The xref:#quote[quote] is written between paired delimiters: a quotation mark, a plus sign, the quoted wording, a plus sign, a quotation mark. Each mark carries a duty. Quotation marks show the source's wording as a quotation in the body font. Plus signs keep the bytes exact - no substitution rewrites dashes or symbols - and the quote can therefore be searched in the xref:#archived-file[archived source] byte for byte. Evidence, not the author's prose, stands between them, so the rules that govern the author's language don't reach the quote. A `]` inside the quote is escaped as `\]`, which otherwise would end the footnote.
 . A footnote whose body doesn't open with a reference to the xref:#bibliography-markup[bibliography] is an ordinary footnote, and no rule of this section restricts it.
 . An external link doesn't replace a citation. A statement that rests on a web source cites the source's bibliography entry, and the address lives in that entry's `URL` field.
 +

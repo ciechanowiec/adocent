@@ -1,6 +1,6 @@
 = Title
 
-[[retention-schedule]]The schedule keeps records for ninety days.
+[[retention-schedule,the retention schedule]]The schedule keeps records for ninety days.
 
 The example below is text on display rather than markup:
 

@@ -74,9 +74,9 @@ record MarkupReading(Document document) {
     /**
      * Gives the identifiers of the anchors the bibliography declares.
      *
-     * <p>AsciiDoc gives a bibliography anchor its own bracketed identifier as reference text, so a
-     * reference to a source renders correctly in forms that would render nothing anywhere else. Every
-     * reference rule therefore has to know which identifiers name a source.
+     * <p>AsciiDoc gives a bibliography anchor its own bracketed identifier as reference text, so an
+     * angle-bracket citation to a source renders correctly. Every reference rule therefore has to know
+     * which identifiers name a source.
      *
      * @return those identifiers
      */

@@ -273,10 +273,10 @@
     "name": "AnchorReferenceText",
     "languages": "any",
     "severity": "error",
-    "summary": "Empty-bracket xref to an anchor that declares no reference text",
-    "rationale": "The empty-bracket form takes its text from the target, so an anchor that declares none renders its raw identifier in the middle of the sentence.",
+    "summary": "Empty-bracket xref to a non-section anchor",
+    "rationale": "Only a section supplies portable natural empty-bracket link text; some renderers show every other anchor's fallback as bracketed technical text.",
     "reference": "README-guideline-writing.adoc#anchor-reference-text",
-    "failingExample": "[[retention-schedule]]The retention schedule keeps records for ninety days.\n\nThe purge job applies xref:#retention-schedule[]."
+    "failingExample": "[[retention-schedule,the retention schedule]]The retention schedule keeps records for ninety days.\n\nThe purge job applies xref:#retention-schedule[]."
   },
   {
     "id": "Markup.FootnotePunctuation",

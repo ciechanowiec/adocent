@@ -2,7 +2,7 @@
   {
     "path": "failing.adoc",
     "rule": "Markup.AnchorReferenceText",
-    "message": "Empty-bracket reference to 'retention-schedule', whose anchor declares no reference text, so the reference renders the raw identifier in brackets",
+    "message": "Empty-bracket reference to non-section anchor 'retention-schedule' can render as bracketed technical text; supply explicit link text",
     "line": 5,
     "column": 23,
     "severity": "error"

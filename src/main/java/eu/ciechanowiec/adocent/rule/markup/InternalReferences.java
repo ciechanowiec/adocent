@@ -11,9 +11,10 @@ import java.util.Set;
 /**
  * Rejects an angle-bracket reference where the reference macro is due.
  *
- * <p>A reference inside a document is written with the reference macro, whose empty-bracket form
- * renders the title of its target and stays correct when that title changes. The angle-bracket form
- * carries no such text and reads, in the source, as a bare identifier dropped into a sentence.
+ * <p>A reference inside a document is written with the reference macro. Its empty-bracket form
+ * renders a section title and stays correct when that title changes; a non-section reference supplies
+ * reader-facing text in the brackets. The angle-bracket form carries no such text and reads, in the
+ * source, as a bare identifier dropped into a sentence.
  *
  * <p>A citation is the exception the bibliography earns: AsciiDoc gives a bibliography anchor its own
  * bracketed identifier as reference text, so the angle-bracket form renders a citation exactly right

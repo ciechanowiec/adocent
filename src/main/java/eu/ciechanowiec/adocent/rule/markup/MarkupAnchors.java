@@ -12,10 +12,9 @@ import java.util.stream.Stream;
  * Every anchor the document declares.
  *
  * <p>Three rules ask a question that only the whole set of anchors answers: whether a reference
- * resolves, whether a reference points at the section it stands in, and whether the empty-bracket
- * form of a reference has any text to render. Gathering the anchors once, in one place, is what keeps
- * the three of them from resolving the same reference against three different readings of the
- * document.
+ * resolves, whether a reference points at the section it stands in, and whether an empty-bracket
+ * reference points at a section. Gathering the anchors once, in one place, is what keeps the three
+ * of them from resolving the same reference against three different readings of the document.
  *
  * @param lines the lines of the document, read as a markup rule reads them
  */
