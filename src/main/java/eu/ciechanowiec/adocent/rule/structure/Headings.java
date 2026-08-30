@@ -43,7 +43,7 @@ record Headings(List<StructureLine> lines, DocumentSource masked) {
         StructureLine line = this.lines().get(index);
         return Optional.of(line)
             .filter(StructureLine::markup)
-            .filter(written -> !written.nested())
+            .filter(StructureLine::topLevel)
             .flatMap(StructureLine::heading)
             .map(level -> new Heading(line, this.blanked(index), level, index));
     }

@@ -18,7 +18,7 @@ record ProseLine(StructureLine line) {
 
     private static final Pattern ORDERED = Pattern.compile("^\\.+\\s+\\S");
 
-    private static final Pattern BRACKETED_MARKUP = Pattern.compile("^\\[.*\\]$");
+    private static final Pattern BRACKETED_MARKUP = Pattern.compile("^\\[.*]$");
 
     private static final String STANDALONE = "=:|/+";
 

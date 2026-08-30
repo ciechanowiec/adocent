@@ -38,15 +38,19 @@ record AnchorFormat() implements BuiltInCheck {
     }
 
     private static boolean malformed(AnchorMark anchor) {
-        String declared = anchor.declared();
-        return !anchor.canonical()
-            || !declared.equals(declared.toLowerCase(Locale.ROOT))
-            || declared.contains(SPACE)
-            || declared.contains(UNDERSCORE);
+        return anchor.attributeForm() || malformedIdentifier(anchor.declared());
+    }
+
+    private static boolean malformedIdentifier(String declared) {
+        return wrongCase(declared) || declared.contains(SPACE) || declared.contains(UNDERSCORE);
+    }
+
+    private static boolean wrongCase(String declared) {
+        return !declared.equals(declared.toLowerCase(Locale.ROOT));
     }
 
     private static Finding finding(AnchorMark anchor) {
-        if (!anchor.canonical()) {
+        if (anchor.attributeForm()) {
             return new Finding(
                 anchor.span(),
                 "Anchor '[#%s]' uses the block ID attribute form, where the canonical '[[%s]]' anchor form is required"

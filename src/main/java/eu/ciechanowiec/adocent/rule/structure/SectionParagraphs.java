@@ -47,7 +47,7 @@ record SectionParagraphs(SectionBody body) {
     }
 
     private static boolean written(StructureLine line) {
-        return !line.nested() && new ProseLine(line).prose();
+        return line.topLevel() && new ProseLine(line).prose();
     }
 
     private static boolean attached(List<StructureLine> lines, int at) {

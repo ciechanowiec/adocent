@@ -80,14 +80,14 @@ record HtmlPreamble(EffectiveConfiguration configuration) implements BuiltInChec
         return Optional.of(start)
             .filter(block.occurrences()::contains)
             .filter(
-                at -> !blank(lines, at - 1)
-                    || !blank(lines, at + block.lines().size())
+                at -> missingBlank(lines, at - 1)
+                    || missingBlank(lines, at + block.lines().size())
             )
             .map(at -> separationFinding(lines.get(at).written()));
     }
 
-    private static boolean blank(List<StructureLine> lines, int at) {
-        return at >= 0 && at < lines.size() && lines.get(at).token().isEmpty();
+    private static boolean missingBlank(List<StructureLine> lines, int at) {
+        return at < 0 || at >= lines.size() || !lines.get(at).token().isEmpty();
     }
 
     private static Finding separationFinding(SourceLine line) {

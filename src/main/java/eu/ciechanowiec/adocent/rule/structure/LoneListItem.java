@@ -38,20 +38,40 @@ record LoneListItem() implements BuiltInCheck {
         int nesting = 0;
         for (int at = 0; at < lines.size(); at += 1) {
             StructureLine line = lines.get(at);
-            while (nesting < line.nesting()) {
-                contexts.push(new ArrayDeque<>());
-                nesting += 1;
-            }
-            while (nesting > line.nesting()) {
-                close(contexts.pop(), raised);
-                nesting -= 1;
-            }
+            nesting = entered(contexts, nesting, line.nesting());
+            nesting = exited(contexts, raised, nesting, line.nesting());
             read(lines, at, contexts.getFirst(), raised);
         }
+        closeAll(contexts, raised);
+        return List.copyOf(raised);
+    }
+
+    private static int entered(Deque<Deque<ListLevel>> contexts, int nesting, int target) {
+        int current = nesting;
+        while (current < target) {
+            contexts.push(new ArrayDeque<>());
+            current += 1;
+        }
+        return current;
+    }
+
+    private static int exited(
+        Deque<Deque<ListLevel>> contexts, Collection<Finding> raised, int nesting, int target
+    ) {
+        int current = nesting;
+        while (current > target) {
+            close(contexts.pop(), raised);
+            current -= 1;
+        }
+        return current;
+    }
+
+    private static void closeAll(
+        Deque<Deque<ListLevel>> contexts, Collection<Finding> raised
+    ) {
         while (!contexts.isEmpty()) {
             close(contexts.pop(), raised);
         }
-        return List.copyOf(raised);
     }
 
     private static void close(Deque<ListLevel> open, Collection<Finding> raised) {

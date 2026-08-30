@@ -26,12 +26,12 @@ record StructureLine(SourceLine written, boolean excluded, boolean inTable, int 
     private static final Pattern HEADING = Pattern.compile("^(=+)\\s+\\S");
 
     /**
-     * Says whether the line sits inside a delimited block rather than at the top level.
+     * Says whether the line stands outside every delimited block.
      *
-     * @return whether at least one delimited block contains the line
+     * @return whether no delimited block contains the line
      */
-    boolean nested() {
-        return this.nesting() > 0;
+    boolean topLevel() {
+        return this.nesting() == 0;
     }
 
     /**
