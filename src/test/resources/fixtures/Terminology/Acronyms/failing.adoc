@@ -1,3 +1,5 @@
 = Title
 
 The gateway rejects every XYZ request.
+
+Extended Yield Zone (XYZ) names the rejected request.

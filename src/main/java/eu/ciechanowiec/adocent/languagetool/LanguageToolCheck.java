@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
 import java.util.List;
@@ -66,10 +67,10 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * when the complete paragraph, heading, or label leaves the punctuation unpaired. The engine still
  * reads one sentence at a time, which preserves the exact source location of a genuine finding.
  *
- * <p>The vocabulary is applied the same way and for the same reason it always was. The engine is
- * shared by every document of a language, so a vocabulary written into it would follow one document
- * into the next. A finding dropped afterwards reaches nothing but the document it was raised about,
- * and reaches no rule but the spelling rule.
+ * <p>The vocabulary and the acronyms this document expands are applied after the engine reads the
+ * sentence. The engine is shared by every document of a language, so either written into it would
+ * follow one document into the next. A finding dropped afterwards reaches nothing but the document
+ * it was raised about, and reaches no rule but the spelling rule.
  *
  * @param document   the parsed document to check
  * @param vocabulary the spellings the document's spelling rule accepts
@@ -101,15 +102,18 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * @throws FailedRunException when the engine cannot read a sentence
      */
     public List<LanguageToolFinding> raised() {
-        JLanguageTool engine = new LanguageToolEngine().startedFor(this.document().language());
-        LanguageToolCatalog catalog = new LanguageToolCatalog(this.document().language());
-        SentenceReadings readings = new SentenceReadings(
-            new SpanText(this.document().source()),
-            WordedSpan.of(this.document()),
-            AnchorText.of(this.document())
+        Checking checking = new Checking(
+            new LanguageToolEngine().startedFor(this.document().language()),
+            new LanguageToolCatalog(this.document().language()),
+            new SentenceReadings(
+                new SpanText(this.document().source()),
+                WordedSpan.of(this.document()),
+                AnchorText.of(this.document())
+            ),
+            AcronymExpansions.of(this.document())
         );
         return this.checked()
-            .flatMap(prose -> this.raised(engine, catalog, readings, prose).stream())
+            .flatMap(prose -> this.raised(checking, prose).stream())
             .toList();
     }
 
@@ -117,30 +121,26 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * The prose is what says whether a sentence stands on its own, and the sentences of one stretch
      * are checked together so that the answer is reached once for all of them.
      */
-    private List<LanguageToolFinding> raised(
-        JLanguageTool engine, LanguageToolCatalog catalog, SentenceReadings readings, CheckedProse prose
-    ) {
-        PairedPunctuation punctuation = PairedPunctuation.of(prose, readings);
+    private List<LanguageToolFinding> raised(Checking checking, CheckedProse prose) {
+        PairedPunctuation punctuation = PairedPunctuation.of(prose, checking.readings());
         return prose.sentences().stream()
-            .flatMap(sentence -> this.raised(engine, catalog, readings, sentence).stream())
+            .flatMap(sentence -> this.raised(checking, sentence).stream())
             .filter(punctuation::keeps)
             .filter(raised -> prose.standing() || !SENTENCE_SHAPE.contains(raised.rule().name()))
             .toList();
     }
 
-    private List<LanguageToolFinding> raised(
-        JLanguageTool engine, LanguageToolCatalog catalog, SentenceReadings readings, Sentence sentence
-    ) {
-        String written = readings.written(sentence);
-        String worded = readings.worded(sentence);
-        ReferenceNaming naming = readings.naming(sentence);
-        return matched(engine, sentence, naming.shown()).stream()
+    private List<LanguageToolFinding> raised(Checking checking, Sentence sentence) {
+        String written = checking.readings().written(sentence);
+        String worded = checking.readings().worded(sentence);
+        ReferenceNaming naming = checking.readings().naming(sentence);
+        return matched(checking.engine(), sentence, naming.shown()).stream()
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .map(match -> located(match, naming))
             .filter(match -> objecting(worded, match))
-            .filter(match -> this.objected(written, match))
+            .filter(match -> this.objected(written, checking.expansions(), match))
             .flatMap(
-                match -> catalog.rule(match.getRule().getId())
+                match -> checking.catalog().rule(match.getRule().getId())
                     .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, match)))
                     .stream()
             )
@@ -189,13 +189,14 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     }
 
     /*
-     * Only the spelling rule is asked about the vocabulary, because the specification says the
-     * vocabulary affects that rule and no other. A word the vocabulary accepts is therefore still
-     * capitalized, hyphenated and repeated at the document's peril.
+     * Only the spelling rule is asked about the vocabulary and the document's expanded acronyms. A
+     * term either accepts is therefore still capitalized, hyphenated and repeated at the document's
+     * peril, and an acronym used before its expansion remains the terminology rule's concern.
      */
-    private boolean objected(String written, RuleMatch match) {
+    private boolean objected(String written, AcronymExpansions expansions, RuleMatch match) {
+        String term = covered(written, match);
         return !(match.getRule() instanceof SpellingCheckRule)
-            || !this.vocabulary().accepts(covered(written, match));
+            || !(this.vocabulary().accepts(term) || expansions.contains(term));
     }
 
     private static String covered(String written, RuleMatch match) {
@@ -239,5 +240,11 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
                 exception
             );
         }
+    }
+
+    private record Checking(
+        JLanguageTool engine, LanguageToolCatalog catalog, SentenceReadings readings,
+        AcronymExpansions expansions
+    ) {
     }
 }

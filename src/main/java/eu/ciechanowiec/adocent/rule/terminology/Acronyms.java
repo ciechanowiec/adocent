@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
@@ -29,9 +30,6 @@ record Acronyms() implements BuiltInCheck {
 
     private static final Pattern USED = Pattern.compile("\\b([A-Z]{3,5})\\b");
 
-    private static final Pattern EXPANDED
-        = Pattern.compile("(?:\\b[A-Z][a-z]+ )+\\(([A-Z]{3,5})\\)");
-
     private static final String FAMILIAR = "terminology/acronyms";
 
     @Override
@@ -52,7 +50,7 @@ record Acronyms() implements BuiltInCheck {
     }
 
     private static List<String> expansions(WordedLine line) {
-        return EXPANDED.matcher(line.wording()).results().map(match -> match.group(1)).toList();
+        return List.copyOf(AcronymExpansions.in(line.wording()));
     }
 
     private static List<Finding> unexpanded(WordedLine line, Collection<String> expanded) {

@@ -28,9 +28,6 @@ record SentenceSpacing() implements BuiltInCheck {
     private static final Pattern INVALID
         = Pattern.compile("\\p{Ll}[.?!] {2,}\\p{Lu}|\\p{Ll}[.?!]\\p{Lu}");
 
-    private static final String MESSAGE
-        = "'%s' separates two sentences by something other than one space";
-
     @Override
     public RuleId id() {
         return ConventionChecks.rule("SentenceSpacing");
@@ -87,7 +84,10 @@ record SentenceSpacing() implements BuiltInCheck {
                 Math.max(start, naming.past(match.end()))
             );
             return new Finding(
-                span, MESSAGE.formatted(shown.substring(match.start(), match.end())), Optional.empty()
+                span,
+                "'%s' separates two sentences by something other than one space"
+                    .formatted(shown.substring(match.start(), match.end())),
+                Optional.empty()
             );
         }
     }

@@ -455,7 +455,7 @@ An acronym is expanded the first time it appears in the document and the first t
 .{bad-icon} Bad example
 ====
 // The unexplained acronyms are the fault demonstrated by this bad example.
-// adocent-disable-next-line Terminology.Acronyms, LanguageTool.MORFOLOGIK_RULE_EN_US
+// adocent-disable-next-line Terminology.Acronyms
 The CRDT replica synchronizes via the SWIM protocol over QUIC. (Three acronyms. The reader may know none.)
 ====
 
@@ -560,6 +560,8 @@ Acme Corp. agrees to provide widgets to Beta Ltd. on a date in the future.
 [.good-example]
 .{good-icon} Good example
 ====
+// The correct Polish place name is incidental to this illustrative address.
+// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US
 Supplier (Acme Corp., a Delaware corporation, EIN 99-1234567) shall deliver 1,200 sensor modules (part number SNS-V2-A) to Customer (Beta Ltd., a Polish limited liability company, KRS 0000123456) at Mostowa 12, 50-200 Wrocław, Poland, on or before 2026-09-30.
 ====
 
@@ -571,8 +573,6 @@ An illustrative value, figure, or scenario is marked as illustrative. When a sin
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// LanguageTool misreads the parenthetical explanation as missing an article.
-// adocent-disable-next-line LanguageTool.ARTICLE_MISSING
 A tool that replaces a €5,000 consulting engagement is priced at €1,200 to €3,600 per year. (One illustrative mapping, phrased as the pricing rule. The reader takes €1,200 to €3,600 as the fixed price.)
 ====
 
@@ -624,7 +624,7 @@ A parenthetical buries content the reader still has to process. When the content
 .{bad-icon} Bad example
 ====
 // The parenthetical fragment and semicolon are deliberate faults in this example.
-// adocent-disable-next-line Prose.Semicolons, LanguageTool.ARTICLE_MISSING
+// adocent-disable-next-line Prose.Semicolons
 The connection pool (default size 10) is configured via `pool.size`; the value is read at startup.
 ====
 
@@ -749,8 +749,8 @@ Use the third person for descriptions of the system. Use the second person ("you
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The shifting person is deliberate; LanguageTool also misreads the imperative sequence.
-// adocent-disable-next-line Prose.FirstPersonPlural, LanguageTool.ARTICLE_MISSING
+// The shifting person is deliberate.
+// adocent-disable-next-line Prose.FirstPersonPlural
 We register the handler. The user can then look it up. One must be careful to unregister it on shutdown. You should also handle exceptions.
 ====
 
@@ -861,8 +861,6 @@ Connecting words must carry weight. _Furthermore_, _moreover_, _additionally_, a
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// LanguageTool misreads this grammatical sequence as missing an article.
-// adocent-disable-next-line LanguageTool.ARTICLE_MISSING
 The session is created on login. Furthermore, the session is bound to a workspace. Moreover, the session has an associated user. Additionally, the session can be saved.
 ====
 
@@ -1052,21 +1050,19 @@ A list is either complete or explicitly marked as incomplete. When the list enum
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// LanguageTool doesn't recognize the identity-provider abbreviation in this example.
-// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US
-The supported authentication methods are password, OAuth, and SAML. (The system also supports certificate-based authentication and an external IdP integration, but the list reads as exhaustive. A reader who designs an integration around the three listed methods discovers the gap only during implementation.)
+The supported authentication methods are password, OAuth, and SAML. (The system also supports certificate-based authentication and authentication through an external identity provider, but the list reads as exhaustive. A reader who designs an integration around the three listed methods discovers the gap only during implementation.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The supported authentication methods are password, OAuth, SAML, certificate-based authentication, and external IdP integration.
+The supported authentication methods are password, OAuth, SAML, certificate-based authentication, and authentication through an external identity provider.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The most commonly used authentication methods are password, OAuth, and SAML. The full set, including certificate-based and external-IdP methods, is listed in §6.2.
+The most commonly used authentication methods are password, OAuth, and SAML. The full set, including certificate-based authentication and authentication through an external identity provider, is listed in §6.2.
 ====
 
 ==== Tables for Multidimensional Comparison
@@ -1090,7 +1086,7 @@ A table is used when each item has the same set of attributes and the reader wil
 [[capitalization-of-defined-terms]]
 ==== Capitalization of Defined Terms
 
-A xref:#defined-terms[defined term] is capitalized consistently with its definition. When the term is defined as _Connection Pool_, it's written _Connection Pool_ throughout, not _connection pool_ or _ConnectionPool_. When `ConnectionPool` is also a separate identifier referring to the type, both forms appear and the document distinguishes them.
+A xref:#defined-terms[defined term] is capitalized consistently with its definition. When the term is defined as _Connection Pool_, it's written _Connection Pool_ throughout, not _connection pool_ or `ConnectionPool`. When `ConnectionPool` is also a separate identifier referring to the type, both forms appear and the document distinguishes them.
 
 [.bad-example]
 .{bad-icon} Bad example

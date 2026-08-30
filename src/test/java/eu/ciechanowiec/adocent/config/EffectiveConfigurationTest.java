@@ -39,6 +39,10 @@ class EffectiveConfigurationTest {
 
     private static final RuleId OBJECTING = new RuleId("LanguageTool", "USELESS_THAT");
 
+    private static final RuleId MISSING_ARTICLE = new RuleId(
+        "LanguageTool", "ARTICLE_MISSING"
+    );
+
     /*
      * The configuration resolution sequence decides every value on its own. Here one rule is switched
      * on by the language entry, its setting comes from the top-level entry that the language entry
@@ -197,6 +201,7 @@ class EffectiveConfigurationTest {
     void shipsALanguageToolRuleOffWhereItObjectsToSoundDocumentation() {
         EffectiveConfiguration english = of("rules: {}", Language.ENGLISH);
         assertFalse(english.enabled(OBJECTING));
+        assertFalse(english.enabled(MISSING_ARTICLE));
         assertTrue(english.enabled(UNNAMED));
     }
 

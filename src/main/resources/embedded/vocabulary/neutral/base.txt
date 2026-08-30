@@ -75,6 +75,7 @@ PPTX
 deduplicated
 [Gg]lobal
 READMEs
+µs
 [Bb]ilingual
 [Cc]yclomatic
 [Ss]uppression
