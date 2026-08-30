@@ -52,6 +52,12 @@
         </airness.dependency-check.suppression.file>
         <airness.package.root>eu.ciechanowiec.adocent</airness.package.root>
         <!--
+            The end-to-end specification lint runs every built-in rule over the full product
+            specification. Its normal runtime can exceed the 30-second default, so 60 seconds keeps
+            the test bounded while leaving enough headroom for supported machines.
+        -->
+        <airness.test.timeout>60 s</airness.test.timeout>
+        <!--
             These six directories hold the fixtures of the rules that ban a typographic code point
             or a piece of whitespace: a fixture proving such a rule has to be written with the very
             thing the rule bans, which is why the scan exempts its own fixtures for those rules.
