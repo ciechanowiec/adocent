@@ -2085,10 +2085,10 @@ A [[lease]]_lease_ is the exclusive right to use one pooled connection for the d
 [[internal-references-with-xref]]
 === Internal References with `xref`
 
-In each paragraph that uses a concept defined elsewhere in the document, at least the first use links to the definition. Later uses in the same paragraph may stay plain. The link is written with the `xref` macro against the definition's explicit anchor. The empty-bracket form `+xref:#connection-pool[]+` is used only for a section target: it renders the target's title and stays correct when the title changes. A non-section target always carries reader-facing link text inside the brackets. A section reference carries custom link text only when the title doesn't fit the grammar of the sentence. When a reference points to a section and the rendered title alone would leave the grammar or the meaning of the sentence unclear, the reference is preceded by a qualifier such as _the section_ or _the chapter_. xref:#cross-references[] governs the wording around the reference. This rule governs when a reference is due and the markup that carries it.
-
-[[no-section-heading-self-references,no section-heading self-references]]A cross-reference never targets the heading of the current section, defined as the section begun by the nearest preceding heading. The reader is already inside that section, so the link provides no navigation and falsely suggests another destination. Write the current section's name as plain text. The prohibition applies only to the current section's heading. A concept or another anchor defined within the same section remains subject to the paragraph-level linking rule: in each paragraph that uses it, at least the first use links to the precise definition.
-
+. In each paragraph that uses a concept defined elsewhere in the document, at least the first use links to the definition. Later uses in the same paragraph may stay plain. The link is written with the `xref` macro against the definition's explicit anchor. The empty-bracket form `+xref:#connection-pool[]+` is used only for a section target: it renders the target's title and stays correct when the title changes. A non-section target always carries reader-facing link text inside the brackets. A section reference carries custom link text only when the title doesn't fit the grammar of the sentence.
+. When a reference points to a section and the rendered title alone would leave the grammar or the meaning of the sentence unclear, the reference is preceded by a qualifier such as _the section_ or _the chapter_. xref:#cross-references[] governs the wording around the reference. This rule governs when a reference is due and the markup that carries it.
+. [[no-section-heading-self-references,no section-heading self-references]]A cross-reference never targets the heading of the current section, defined as the section begun by the nearest preceding heading. The reader is already inside that section, so the link provides no navigation and falsely suggests another destination. Write the current section's name as plain text. The prohibition applies only to the current section's heading. A concept or another anchor defined within the same section remains subject to the paragraph-level linking rule: in each paragraph that uses it, at least the first use links to the precise definition.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -2099,7 +2099,7 @@ Each handler holds a lease on a pooled connection. Pool sizing is described in t
 
 (The term _lease_ is defined elsewhere in the document but isn't linked to its definition. The first section reference is plain text: it doesn't link, and it breaks when the section moves or is retitled. The last reference links, but it renders as "listed in Connection Pool" - without a qualifier the meaning of the sentence is unclear.)
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -2110,9 +2110,8 @@ Each handler holds a xref:#lease[lease] on a pooled connection. Pool sizing is d
 
 (The defined term links to its definition. The empty-bracket form inherits the target's title, and the qualifier _the section_ keeps the meaning of the sentence clear. The last reference supplies custom text because the sentence needs a different inflection.)
 ====
-
-[[anchor-reference-text]]The empty-bracket form is reserved for a section target, which supplies its title consistently. For any other anchor - on a paragraph, a list item, a word, or a bibliography entry - renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. Every reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
-
+. [[anchor-reference-text]]The empty-bracket form is reserved for a section target, which supplies its title consistently. For any other anchor - on a paragraph, a list item, a word, or a bibliography entry - renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. Every reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -2125,7 +2124,7 @@ The purge job applies xref:#retention-schedule[].
 
 (The anchor sits on a paragraph, so the IDE preview renders its declared fallback visibly bracketed: "The purge job applies [the retention schedule].")
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -2142,7 +2141,7 @@ The purge job applies xref:#retention-schedule[the retention schedule].
 [[bibliography-markup]]
 === Bibliography
 
-. The closed source list of xref:#closed-source-list[] is written as a bibliography: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id,Reference Label]]+`; the xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, per xref:#explicit-anchors[]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
+. The closed source list of xref:#closed-source-list[] is written as a bibliography: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, per xref:#explicit-anchors[]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
 . The _reference label_ is the short name that every angle-bracket citation to the entry renders, so a citation needs no custom link text. A label reads meaningfully on its own - an author and a year, a short title, a standard's number - and is unique among the entries and different from the ID. The item line carries the label alone, in italics.
 

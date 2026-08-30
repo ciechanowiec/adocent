@@ -12,7 +12,7 @@ import java.util.Set;
  * Rejects an angle-bracket reference where the reference macro is due.
  *
  * <p>A reference inside a document is written with the reference macro. Its empty-bracket form
- * renders a section title and stays correct when that title changes; a non-section reference supplies
+ * renders a section title and stays correct when that title changes. A non-section reference supplies
  * reader-facing text in the brackets. The angle-bracket form carries no such text and reads, in the
  * source, as a bare identifier dropped into a sentence.
  *

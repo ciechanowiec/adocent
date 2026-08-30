@@ -18,7 +18,9 @@ record ProseLine(StructureLine line) {
 
     private static final Pattern ORDERED = Pattern.compile("^\\.+\\s+\\S");
 
-    private static final String STANDALONE = "=[:|/+";
+    private static final Pattern BRACKETED_MARKUP = Pattern.compile("^\\[.*\\]$");
+
+    private static final String STANDALONE = "=:|/+";
 
     private static final Pattern BLOCK_MACRO = Pattern.compile("^\\p{Alpha}[\\p{Alnum}_-]*::\\S*\\[");
 
@@ -34,6 +36,7 @@ record ProseLine(StructureLine line) {
 
     private boolean written(CharSequence token) {
         return STANDALONE.indexOf(token.charAt(0)) < 0
+            && !BRACKETED_MARKUP.matcher(token).matches()
             && !BLOCK_MACRO.matcher(token).find()
             && this.opened(token);
     }
