@@ -1196,8 +1196,8 @@ Every footnote points into the document's source list. The source list holds exa
 [[source-identity]]
 ==== Source Identity
 
-Every listed source is identified precisely enough that the reader can obtain the exact artifact the author used - not a similar one, not a later revision. The identity is stated in named fields of four groups. `Title` is common to every source and names it: the document's own title, the standard's name, a one-line description of an image. The three remaining groups are dimensions with one subsection each: the xref:#source-class[class] states how the reader can reach the source, the xref:#source-types[type] names the kind of artifact, and the xref:#source-status[status] states the artifact's standing.
-
+. Every listed source is identified precisely enough that the reader can obtain the exact artifact the author used - not a similar one, not a later revision. The identity is stated in named fields of four groups. `Title` is common to every source and names it: the document's own title, the standard's name, a one-line description of an image. The three remaining groups are dimensions with one subsection each: the xref:#source-class[class] states how the reader can reach the source, the xref:#source-types[type] names the kind of artifact, and the xref:#source-status[status] states the artifact's standing.
++
 ....
                   +--------------+
                   | source entry |
@@ -1214,7 +1214,7 @@ Every listed source is identified precisely enough that the reader can obtain th
 +-----------+ +-----------+ +-----------+ +-----------+
 ....
 
-An entry states its `Title`, every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value _unknown_, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts: the archiving, the access, the request.
+. An entry states its `Title`, every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value _unknown_, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts: the archiving, the access, the request.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1289,9 +1289,9 @@ The boundaries that recur resolve as follows:
 [[source-status]]
 ===== Source Status
 
-A _status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - executed, published, sent, in force. Free elaboration follows the word - _draft v3 of 2026-07-15_, _final, executed 2026-07-30_. An entry of the xref:#source-types[Contract type] states its status always. Other entries state it whenever the standing is contestable.
+. A _status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - executed, published, sent, in force. Free elaboration follows the word - _draft v3 of 2026-07-15_, _final, executed 2026-07-30_. An entry of the xref:#source-types[Contract type] states its status always. Other entries state it whenever the standing is contestable.
 
-Status bounds support. The support test of xref:#quote-and-locator[] includes the source's standing. A claim receives xref:#unsupported-verdict[] when it asserts more standing than its source has. A draft can support only statements about the draft. The final instrument supports statements about what was agreed, released, or enacted.
+. Status bounds support. The support test of xref:#quote-and-locator[] includes the source's standing. A claim receives xref:#unsupported-verdict[] when it asserts more standing than its source has. A draft can support only statements about the draft. The final instrument supports statements about what was agreed, released, or enacted.
 
 [.bad-example]
 .{bad-icon} Bad example
