@@ -560,8 +560,8 @@ Acme Corp. agrees to provide widgets to Beta Ltd. on a date in the future.
 [.good-example]
 .{good-icon} Good example
 ====
-// The correct Polish place name is incidental to this illustrative address.
-// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US
+// The correct Polish place name and the identifiers are incidental to this illustrative address.
+// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US, Terminology.Acronyms
 Supplier (Acme Corp., a Delaware corporation, EIN 99-1234567) shall deliver 1,200 sensor modules (part number SNS-V2-A) to Customer (Beta Ltd., a Polish limited liability company, KRS 0000123456) at Mostowa 12, 50-200 Wrocław, Poland, on or before 2026-09-30.
 ====
 
@@ -2156,9 +2156,9 @@ The purge job applies xref:#retention-schedule[].
 [[bibliography-markup]]
 === Bibliography
 
-The closed source list of xref:#closed-source-list[] is written as a bibliography: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id,Reference Label]]+` - xref:#anchor-reference-text[]. The anchor id is lowercase kebab-case, per xref:#explicit-anchors[]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
+The closed source list of xref:#closed-source-list[] is written as a bibliography: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id,Reference Label]]+` - xref:#anchor-reference-text[]. The anchor ID is lowercase kebab-case, per xref:#explicit-anchors[]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
-The _reference label_ is the short name that every reference to the entry renders, so a reference needs no custom link text. A label reads meaningfully on its own - an author and a year, a short title, a standard's number - and is unique among the entries and different from the id. The item line carries the label alone, in italics.
+The _reference label_ is the short name that every reference to the entry renders, so a reference needs no custom link text. A label reads meaningfully on its own - an author and a year, a short title, a standard's number - and is unique among the entries and different from the ID. The item line carries the label alone, in italics.
 
 The entry's fields follow the item line, one per line, each written as a `Key::` marker and its value, opened by the attribute line `[horizontal.source-fields]` that renders the record small and two-columned. The keys and their order come from the dimensions of xref:#source-identity[]: `Title` first, then `Type` and the type's fields per xref:#source-types[], then the xref:#source-status[status] field, then the class fields. `Title` is omitted when the label already gives the title. Literal values - the archive path, the digest - stay monospaced.
 
