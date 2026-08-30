@@ -669,6 +669,8 @@ The cache holds up to 10,000 entries by default. When the cache is full, the lea
 [[no-hedging]]
 ==== No Hedging
 
+// The intensifiers are mentioned as examples of wording to remove.
+// adocent-disable-next-line LanguageTool.TIRED_INTENSIFIERS
 Avoid hedges that weaken claims without adding information: _somewhat_, _fairly_, _quite_, _rather_, _generally_, _usually_ (unless followed by the exception), _kind of_, _a bit_, etc. When a claim has exceptions, state them. When a claim is uncertain, say what the uncertainty is.
 
 [.bad-example]
@@ -722,7 +724,7 @@ To customize resolution, implement the `ResolutionHook` interface and register t
 
 ==== Tense and Mood
 
-Use the present tense for behavior that holds whenever the system is in the relevant state: "The framework calls the start method...". Use the future tense only for actions that genuinely lie in the future from the reader's reference point - for instance, behavior of a planned but not yet released version. Use the imperative for instructions to the reader: "Register the listener before...".
+Use the present tense for behavior that holds whenever the system is in the relevant state: "The framework calls the start method..." Use the future tense only for actions that genuinely lie in the future from the reader's reference point - for instance, behavior of a planned but not yet released version. Use the imperative for instructions to the reader: "Register the listener before..."
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -885,6 +887,8 @@ Section 4.2: Connection Pooling. A _connection pool_ is a fixed-size set of pre-
 
 ==== No Redundant Qualifiers
 
+// The qualifiers and pleonasms are mentioned as examples of wording to remove.
+// adocent-disable-next-line LanguageTool.TIRED_INTENSIFIERS, LanguageTool.EN_REDUNDANCY_REPLACE
 Drop qualifiers that don't narrow the claim: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Drop pleonasms: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form means the same thing.
 
 [.bad-example]
@@ -1600,7 +1604,7 @@ A connection pool is a fixed-size set of pre-established connections that client
 
 === Don't Throat-Clear
 
-This rule specializes xref:#no-throat-clearing[] for the AI failure mode. Don't open a response with service-style preambles - "Sure!", "Great question!", "I'd be happy to help.", "Of course!", "Certainly.", "Absolutely.", etc. The first sentence carries content.
+This rule specializes xref:#no-throat-clearing[] for the AI failure mode. Don't open a response with service-style preambles. Examples include _Sure!_ and _Great question!_ They also include _I'd be happy to help_, _Of course_, _Certainly_, and _Absolutely_. The first sentence carries content.
 
 [.bad-example]
 .{bad-icon} Bad example
