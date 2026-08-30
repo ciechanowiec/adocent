@@ -23,28 +23,34 @@ class EffectiveConfigurationTest {
 
     private static final int CONFIGURED_WORDS = 30;
 
+    private static final String LANGUAGE_TOOL = "LanguageTool";
+
     private static final RuleId SENTENCE_LENGTH = new RuleId("Readability", "SentenceLength");
 
     private static final RuleId INDEX = new RuleId("Readability", "Index");
 
     private static final RuleId HEADING_PUNCTUATION = new RuleId("Structure", "HeadingPunctuation");
 
-    private static final RuleId NAMED = new RuleId("LanguageTool", "EN_A_VS_AN");
+    private static final RuleId NAMED = new RuleId(LANGUAGE_TOOL, "EN_A_VS_AN");
 
-    private static final RuleId UNNAMED = new RuleId("LanguageTool", "EN_QUOTES");
+    private static final RuleId UNNAMED = new RuleId(LANGUAGE_TOOL, "EN_QUOTES");
 
     private static final String FILED = "TYPOS";
 
-    private static final RuleId CONTRADICTING = new RuleId("LanguageTool", "SERIAL_COMMA_OFF");
+    private static final RuleId CONTRADICTING = new RuleId(LANGUAGE_TOOL, "SERIAL_COMMA_OFF");
 
-    private static final RuleId OBJECTING = new RuleId("LanguageTool", "USELESS_THAT");
+    private static final RuleId OBJECTING = new RuleId(LANGUAGE_TOOL, "USELESS_THAT");
 
     private static final RuleId MISSING_ARTICLE = new RuleId(
-        "LanguageTool", "ARTICLE_MISSING"
+        LANGUAGE_TOOL, "ARTICLE_MISSING"
     );
 
     private static final RuleId INDIRECT_QUESTION = new RuleId(
-        "LanguageTool", "COMMA_WHICH"
+        LANGUAGE_TOOL, "COMMA_WHICH"
+    );
+
+    private static final RuleId DASH_REPLACEMENT = new RuleId(
+        LANGUAGE_TOOL, "HYPHEN_TO_EM_OR_COMMA"
     );
 
     /*
@@ -207,6 +213,7 @@ class EffectiveConfigurationTest {
         assertFalse(english.enabled(OBJECTING));
         assertFalse(english.enabled(MISSING_ARTICLE));
         assertFalse(english.enabled(INDIRECT_QUESTION));
+        assertFalse(english.enabled(DASH_REPLACEMENT));
         assertTrue(english.enabled(UNNAMED));
     }
 

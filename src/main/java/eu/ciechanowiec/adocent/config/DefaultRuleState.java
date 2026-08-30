@@ -46,9 +46,11 @@ record DefaultRuleState(RuleId identifier) {
      * COMMA_BEFORE_AND asks for a comma before a conjunction joining two clauses and reads a
      * conjunction joining two objects of one verb as though it joined two clauses. COMMA_WHICH reads
      * which opening an indirect question after tell as a relative pronoun and asks for a comma that
-     * would make the question ungrammatical. USELESS_THAT asks for the removal of a relative pronoun
-     * telling a reader where a clause begins, and asks for it even where the pronoun is the subject
-     * of its own clause and cannot be removed at all.
+     * would make the question ungrammatical. HYPHEN_TO_EM_OR_COMMA objects to a plain hyphen used as
+     * punctuation and recommends an em dash that Markup.NoDashes forbids, even though the typography
+     * contract names the hyphen as the plain replacement for that dash. USELESS_THAT asks for the
+     * removal of a relative pronoun telling a reader where a clause begins, and asks for it even where
+     * the pronoun is the subject of its own clause and cannot be removed at all.
      * EN_PLAIN_ENGLISH_REPLACE objects to a phrase its table calls wordy, and the table reads
      * precise wording as filler: the relative to that names a position, the number of of a stated
      * average, and the as a whole that names what a measurement covers. The Prose group carries the
@@ -64,7 +66,8 @@ record DefaultRuleState(RuleId identifier) {
     private static final Set<String> OBJECTING = Set.of(
         "ARTICLE_MISSING", "ARTICLE_UNNECESSARY", "A_INFINITIVE", "COMMA_BEFORE_AND",
         "COMMA_WHICH", "EN_PLAIN_ENGLISH_REPLACE", "E_PRIME_LOOSE", "E_PRIME_STRICT",
-        "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE", "USELESS_THAT"
+        "HYPHEN_TO_EM_OR_COMMA", "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE",
+        "USELESS_THAT"
     );
 
     private static final String LANGUAGE_TOOL = "LanguageTool";

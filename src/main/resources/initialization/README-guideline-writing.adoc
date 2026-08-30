@@ -667,7 +667,7 @@ The cache holds many entries and evicts old ones quickly.
 [.good-example]
 .{good-icon} Good example
 ====
-The cache holds up to 10,000 entries by default. When the cache is full, the least-recently-used entry is evicted on each insertion. Eviction is performed synchronously and typically completes in under 50 µs on commodity hardware.
+The cache holds up to 10,000 entries by default. When the cache is full, the least recently used entry is evicted on each insertion. Eviction is performed synchronously and typically completes in under 50 µs on commodity hardware.
 ====
 
 [[no-hedging]]
@@ -876,7 +876,7 @@ A session is created by `login`. The session is bound to one workspace and one u
 ==== No Throat-Clearing
 
 // The first-person phrase is quoted as throat-clearing wording to delete.
-// adocent-disable-next-line Prose.FirstPersonPlural
+// adocent-disable-next-line Prose.FirstPersonPlural, Prose.Preamble
 Sections, paragraphs, and sentences begin with content. They don't begin with announcements that content is about to follow ("Now let us turn our attention to..."), with apologies ("This is a complex topic, but..."), or with restatements of the heading.
 
 [.bad-example]
@@ -890,6 +890,8 @@ Section 4.2: Connection Pooling. In this section, we will now turn our attention
 [.good-example]
 .{good-icon} Good example
 ====
+// The words after the colon reproduce a capitalized section title.
+// adocent-disable-next-line Prose.ColonCase
 Section 4.2: Connection Pooling. A _connection pool_ is a fixed-size set of pre-established connections that clients borrow for the duration of an operation and return when finished. Pooling avoids the per-request cost of opening and closing connections.
 ====
 
@@ -997,7 +999,7 @@ The resolver follows the rules defined in §5.3.
 
 . Every enumeration list follows these rules:
 
-.. A complete sentence immediately precedes the list and ends with a colon. A parent item that introduces a nested list serves as its lead-in and also ends with a colon. A colon can also introduce one literal example, such as a command or code block.
+.. A complete sentence immediately precedes the list and ends with a colon. A parent item that introduces a nested list serves as its lead-in and ends with a colon. A colon can also introduce one literal example, such as a command or code block.
 .. Every level contains at least two items. A lone item is prose, just as xref:#section-nesting[] forbids a lone subsection.
 .. Every item at a given level uses one of two forms uniformly.
 ... _Sentence-form_ items begin with an uppercase letter and end with terminal punctuation. A question mark or exclamation mark can replace a period, and a colon is allowed only when the item introduces a nested list. Case-sensitive syntax can require a different initial letter.
@@ -1719,7 +1721,7 @@ Garbage collection is one subcategory of JVM performance optimization. The respo
 ====
 Prompt: "List 20 Java performance optimization techniques. Include something related to garbage collection."
 
-Response: lists 20 techniques covering Just-in-Time (JIT) compilation, object pooling, connection pool sizing, lock contention reduction, I/O buffering, profiling, lazy initialization, and other areas, with 1-2 entries on garbage collection tuning placed according to natural fit.
+Response: lists 20 techniques covering Just-in-Time (JIT) compilation, object pooling, connection pool sizing, lock contention reduction, I/O buffering, profiling, lazy initialization, and other areas, with one or two entries on garbage collection tuning placed according to natural fit.
 
 Garbage collection appears once, satisfying the minimum constraint. Its share of the response matches its share of the optimization domain, not its share of the prompt.
 ====
