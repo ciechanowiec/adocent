@@ -23,7 +23,7 @@ ifdef::backend-html5[]
 ifndef::env-github[]
 ++++
 <link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
-<!-- Inlined so the IntelliJ AsciiDoc preview honors the table-layout rules: its webview blocks external CSS even in
+<!-- Inlined so the IntelliJ AsciiDoc preview honors the table-layout rules: the preview webview blocks external CSS even in
      UNSAFE mode, so the remote stylesheet above is dropped in the IDE preview. Mirrors rules already in
      adoc-css-style.css for the published HTML - enforces [cols="..."] column widths and wraps long content. -->
 <style>
@@ -1233,14 +1233,12 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 [[source-class]]
 ===== Source Class
 
-A _class_ states how the reader can reach a source, in one of four forms:
-
-. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own - a database extract, a retrieval from an external tool, a page behind a login - saved to a file when it was consulted. The file is copied under `.adocent/resources/sources/` beside the document. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
-. A [[web-source,web source]]_web source_ is content that stays reachable at a URL. Its fields give the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
-. A [[request-source,request]]_request_ - the brief that commissioned the text - carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the request - a screenshot of a conversation, an interface, code, or an error, a photograph of an object, a file - is saved and listed as an xref:#archived-file[archived file].
-. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Common forms are a paper book, a licensed standard, a confidential case file, and a live production system.
-
-When the document is committed to version control, its xref:#archived-file[archived files] are committed with it. A committed file can't change without a trace, so the entry's digest keeps matching the file the author cited.
+. A _class_ states how the reader can reach a source, in one of four forms:
+.. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own - a database extract, a retrieval from an external tool, a page behind a login - saved to a file when it was consulted. The file is copied under `.adocent/resources/sources/` beside the document. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
+.. A [[web-source,web source]]_web source_ is content that stays reachable at a URL. Its fields give the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
+.. A [[request-source,request]]_request_ - the brief that commissioned the text - carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the request - a screenshot of a conversation, an interface, code, or an error, a photograph of an object, a file - is saved and listed as an xref:#archived-file[archived file].
+.. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Common forms are a paper book, a licensed standard, a confidential case file, and a live production system.
+. When the document is committed to version control, its xref:#archived-file[archived files] are committed with it. A committed file can't change without a trace, so the entry's digest keeps matching the file the author cited.
 
 [[source-types]]
 ===== Source Types
@@ -1827,8 +1825,8 @@ A cache entry is evicted when its TTL expires. The eviction order is least-recen
 [[numbering-depth]]
 ==== Numbering Depth
 
-xref:#numbered-paragraphs[Numbered paragraphs] nest at most six levels. The first four levels are ordered-list markers written with dots - `.`, `..`, `++...++`, `++....++`. The fifth and sixth levels are unordered-list markers - `++*++`, `++**++`. The renderer shows the fifth and sixth levels as bullets instead of numbers, and the other rules of this section apply to them all the same. Nothing nests below `++**++`:
-
+. xref:#numbered-paragraphs[Numbered paragraphs] nest at most six levels. The first four levels are ordered-list markers written with dots - `.`, `..`, `++...++`, `++....++`. The fifth and sixth levels are unordered-list markers - `++*++`, `++**++`. The renderer shows the fifth and sixth levels as bullets instead of numbers, and the other rules of this section apply to them all the same. Nothing nests below `++**++`:
++
 [source,asciidoc]
 ----
 . 1
@@ -1838,8 +1836,7 @@ xref:#numbered-paragraphs[Numbered paragraphs] nest at most six levels. The firs
 * 5
 ** 6
 ----
-
-Material that seems to need a seventh level doesn't get one. The subtree is restructured instead: the top of the subtree is promoted to a subsection heading per xref:#section-nesting[], or intermediate levels that don't carry real hierarchy are flattened.
+. Material that seems to need a seventh level doesn't get one. The subtree is restructured instead: the top of the subtree is promoted to a subsection heading per xref:#section-nesting[], or intermediate levels that don't carry real hierarchy are flattened.
 
 [.bad-example]
 .{bad-icon} Bad example
