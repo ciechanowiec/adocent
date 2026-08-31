@@ -32,16 +32,16 @@ record Overreach() implements BuiltInCheck {
         return new ClaimScope(new CitationReading(document), signals)
             .unsupported()
             .stream()
-            .flatMap(claim -> claim.missing().stream().map(signal -> finding(claim.footnote(), signal)))
+            .flatMap(claim -> claim.missing().stream().map(signal -> finding(claim.segment(), signal)))
             .toList();
     }
 
-    private static Finding finding(CitedFootnote footnote, SignalMatch signal) {
-        String written = footnote.claim().substring(signal.offset(), signal.offset() + signal.length());
-        return footnote.found(
+    private static Finding finding(ClaimSegment segment, SignalMatch signal) {
+        String written = segment.claim().substring(signal.offset(), signal.offset() + signal.length());
+        return segment.lead().found(
             "The claim states \"%s\", which none of the quotes it cites carries, so the claim may reach "
                 .formatted(written) + "past what its sources support",
-            footnote.claimStart() + signal.offset(),
+            segment.claimStart() + signal.offset(),
             signal.length()
         );
     }

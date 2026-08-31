@@ -5,10 +5,10 @@ import java.util.List;
 /**
  * One claim and the signals it states that none of its own quotes states.
  *
- * @param footnote the citation footnote the claim is attached to
- * @param missing  the signals of the claim that no quote of the footnote carries
+ * @param segment the claim segment and its attached citation footnotes
+ * @param missing the signals of the claim that no attached quote carries
  */
-record UnsupportedClaim(CitedFootnote footnote, List<SignalMatch> missing) {
+record UnsupportedClaim(ClaimSegment segment, List<SignalMatch> missing) {
 
     /**
      * Copies the signals so that the claim cannot be changed through the list it was made with.

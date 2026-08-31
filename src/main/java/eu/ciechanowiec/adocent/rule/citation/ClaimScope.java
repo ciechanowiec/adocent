@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -13,12 +13,11 @@ import java.util.stream.Collectors;
  * source states is content the author added. The comparison is the same for both rules, so it is
  * made once here and each rule decides what to do with the signals that came back.
  *
- * <p>Three narrowings hold for both rules. A footnote that cites nothing is not a citation, so a
- * claim carrying an ordinary footnote is left alone, because no rule of the guideline restricts what
- * an ordinary footnote may be attached to. A footnote that opens with the inference prefix has
- * already declared its claim an inference, so its claim is not compared. A footnote written as a
- * reuse carries no wording of its own, and is compared against the quotes of the footnote it reuses,
- * which is also how a reuse of an inference is left alone.
+ * <p>Three narrowings hold for both rules. A claim segment that cites nothing is left alone. A
+ * segment with any resolved citation carrying the inference prefix has already declared itself an
+ * inference. A segment supported only by unquoted image citations has no source wording to compare,
+ * and is left to the source rules that verify those entries and references. Every other segment is
+ * compared against the combined quotes of all its resolved citations.
  *
  * @param reading the document to read the claims of
  * @param signals the catalog the claims are read for
@@ -31,64 +30,68 @@ record ClaimScope(CitationReading reading, ClaimSignals signals) {
      * @return the claims, in the order their footnotes are written
      */
     List<UnsupportedClaim> unsupported() {
-        Map<String, Set<String>> defined = this.defined();
-        return this.reading()
-            .footnotes()
+        Map<String, CitedFootnote> definitions = this.definitions();
+        Map<String, String> types = this.types();
+        return ClaimSegment.in(this.reading().footnotes())
             .stream()
-            .filter(footnote -> cited(footnote, defined))
-            .map(footnote -> new UnsupportedClaim(footnote, this.missing(footnote, defined)))
+            .map(segment -> this.evidence(segment, definitions, types))
+            .filter(ClaimEvidence::cited)
+            .filter(evidence -> !evidence.inferred())
+            .filter(ClaimEvidence::comparable)
+            .map(evidence -> new UnsupportedClaim(evidence.segment(), evidence.missing()))
             .filter(claim -> !claim.missing().isEmpty())
             .toList();
     }
 
     /*
-     * What every footnote that defines a citation quotes, kept by the identifier a reuse names it
-     * by. A footnote that declares its own claim an inference is left out, so that a reuse of it is
-     * left alone in the same way the definition is.
+     * Every footnote that defines a citation, kept by the identifier a reuse names it by.
      */
-    private Map<String, Set<String>> defined() {
+    private Map<String, CitedFootnote> definitions() {
         return Map.copyOf(
             this.reading()
                 .citations()
                 .stream()
-                .filter(CitedFootnote::direct)
                 .filter(footnote -> !footnote.identifier().isBlank())
                 .collect(
-                    Collectors.toMap(CitedFootnote::identifier, this::carried, (first, _) -> first)
+                    Collectors.toMap(CitedFootnote::identifier, footnote -> footnote, (first, _) -> first)
                 )
         );
     }
 
-    private static boolean cited(CitedFootnote footnote, Map<String, Set<String>> defined) {
-        boolean resolved = footnote.reuse()
-            ? defined.containsKey(footnote.identifier())
-            : footnote.citation();
-        return resolved && footnote.direct();
-    }
-
-    private List<SignalMatch> missing(CitedFootnote footnote, Map<String, Set<String>> defined) {
-        Set<String> carried = footnote.reuse()
-            ? defined.getOrDefault(footnote.identifier(), Set.of())
-            : this.carried(footnote);
-        return this.signals()
-            .in(footnote.claim())
+    private Map<String, String> types() {
+        return this.reading()
+            .document()
+            .markup()
+            .bibliography()
             .stream()
-            .filter(signal -> !carried.contains(signal.name()))
-            .toList();
+            .filter(entry -> entry.type().isPresent())
+            .collect(
+                Collectors.toUnmodifiableMap(
+                    entry -> entry.anchor().id(),
+                    entry -> entry.type().orElseThrow(),
+                    (first, _) -> first
+                )
+            );
     }
 
-    /*
-     * The signals every quote of the footnote carries. A quote written without its delimiters is
-     * read as the wording it was written with, so that a document failing the delimiter rule is not
-     * also told that everything it quotes is unsupported.
-     */
-    private Set<String> carried(CitedFootnote footnote) {
-        return this.signals()
-            .names(
-                footnote.items()
-                    .stream()
-                    .map(item -> item.quote().or(item::writtenQuote).orElse(""))
-                    .collect(Collectors.joining(" "))
-            );
+    private ClaimEvidence evidence(
+        ClaimSegment segment,
+        Map<String, CitedFootnote> definitions,
+        Map<String, String> types
+    ) {
+        List<CitedFootnote> citations = segment.footnotes()
+            .stream()
+            .map(footnote -> resolve(footnote, definitions))
+            .flatMap(Optional::stream)
+            .toList();
+        return new ClaimEvidence(segment, citations, types, this.signals());
+    }
+
+    private static Optional<CitedFootnote> resolve(
+        CitedFootnote footnote, Map<String, CitedFootnote> definitions
+    ) {
+        return footnote.reuse()
+            ? Optional.ofNullable(definitions.get(footnote.identifier()))
+            : Optional.of(footnote).filter(CitedFootnote::citation);
     }
 }

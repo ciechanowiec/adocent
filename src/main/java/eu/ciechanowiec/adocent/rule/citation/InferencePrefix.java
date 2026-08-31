@@ -38,12 +38,13 @@ record InferencePrefix() implements BuiltInCheck {
 
     private static Finding finding(UnsupportedClaim claim) {
         SignalMatch signal = claim.missing().getFirst();
-        CitedFootnote footnote = claim.footnote();
-        String written = footnote.claim().substring(signal.offset(), signal.offset() + signal.length());
+        ClaimSegment segment = claim.segment();
+        CitedFootnote footnote = segment.lead();
+        String written = segment.claim().substring(signal.offset(), signal.offset() + signal.length());
         return footnote.found(
             ("The claim states \"%s\", which no quote the footnote cites states, so the claim is an "
                 + "inference and its footnote opens with \"%s\"").formatted(written, CitedFootnote.INFERENCE),
-            footnote.claimStart() + signal.offset(),
+            segment.claimStart() + signal.offset(),
             signal.length()
         );
     }
