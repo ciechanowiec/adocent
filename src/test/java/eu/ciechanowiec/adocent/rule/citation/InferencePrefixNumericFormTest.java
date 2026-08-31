@@ -42,6 +42,24 @@ class InferencePrefixNumericFormTest {
         assertEquals(List.of(), raised(workspace, document));
     }
 
+    @Test
+    void acceptsAByteUnitWithOrWithoutSpacing(@TempDir Path workspace) {
+        String document = cited("The cap is 24 GB", "the cap is 24GB");
+        assertEquals(List.of(), raised(workspace, document));
+    }
+
+    @Test
+    void reportsADifferentByteQuantity(@TempDir Path workspace) {
+        String document = cited("The cap is 24 GB", "the cap is 23GB");
+        assertEquals(
+            List.of(
+                "The claim states \"24\", which no quote the footnote cites states, so the claim "
+                    + "is an inference and its footnote opens with \"Inferred from:\""
+            ),
+            raised(workspace, document)
+        );
+    }
+
     private static String cited(String claim, String quote) {
         return "= Notes%n%n%s.footnote:evidence[<<source>>, row: \"+%s+\".]%n".formatted(claim, quote);
     }

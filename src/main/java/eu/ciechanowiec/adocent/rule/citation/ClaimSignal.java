@@ -29,6 +29,7 @@ record ClaimSignal(String name, Pattern written, Kind kind) {
     private static final String TAIL = "(?![\\p{L}\\p{N}_])";
     private static final String COUNT_EDGE = "[\\p{L}\\p{N}_-]";
     private static final String NUMERAL_EDGE = "[\\p{L}\\p{N}_]";
+    private static final String BYTE_UNIT = "(?i:[KMGT]B)";
     private static final String GROUPED = "\\p{N}{1,3}(?:[, \\x{00A0}\\x{202F}]\\p{N}{3})+";
     private static final Pattern GROUPING = Pattern.compile("[,\\s\\x{00A0}\\x{202F}]");
 
@@ -70,8 +71,9 @@ record ClaimSignal(String name, Pattern written, Kind kind) {
      * @return the numeral signal, whose every match names the digits it matched
      */
     static ClaimSignal numerals() {
-        String expression = "(?<!%s)(?:%s|\\p{N}+)(?!%s)"
-            .formatted(NUMERAL_EDGE, GROUPED, NUMERAL_EDGE);
+        String ending = "(?:(?=%s\\b)|(?!%s))".formatted(BYTE_UNIT, NUMERAL_EDGE);
+        String expression = "(?<!%s)(?:%s|\\p{N}+)%s"
+            .formatted(NUMERAL_EDGE, GROUPED, ending);
         return new ClaimSignal("", compiled(expression), Kind.NUMERIC_COUNT);
     }
 
