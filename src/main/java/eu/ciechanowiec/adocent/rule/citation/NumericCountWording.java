@@ -31,7 +31,8 @@ record NumericCountWording(CharSequence text) {
     private static final List<Pattern> NON_COUNTS = List.of(
         Pattern.compile("\\b\\p{N}{4}-\\p{N}{2}-\\p{N}{2}\\b"),
         Pattern.compile("\\b\\p{N}{1,2}:\\p{N}{2}(?::\\p{N}{2})?\\b"),
-        Pattern.compile("\\b\\p{N}+(?:\\.\\p{N}+)+\\b"),
+        Pattern.compile("\\b[vV]?\\p{N}+(?:\\.\\p{N}+)+\\b"),
+        Pattern.compile("\\b\\p{L}[\\p{L}\\p{N}_]*-\\p{N}+(?:-[\\p{L}\\p{N}_]+)*\\b"),
         Pattern.compile(
             "\\b(?:\\p{N}{1,2}\\s+)?%s(?:\\s+\\p{N}{1,2},?)?\\s+\\p{N}{4}\\b"
                 .formatted(MONTH)

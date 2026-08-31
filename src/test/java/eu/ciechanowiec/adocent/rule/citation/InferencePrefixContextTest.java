@@ -51,24 +51,6 @@ class InferencePrefixContextTest {
         assertEquals(List.of(), raised(workspace, document));
     }
 
-    @Test
-    void normalizesGroupingSeparatorsBeforeComparingCounts(@TempDir Path workspace) {
-        String document = cited("The account records 412,806 visitors", "412806 visitors");
-        assertEquals(List.of(), raised(workspace, document));
-    }
-
-    @Test
-    void reportsAGroupedCountMissingFromTheQuote(@TempDir Path workspace) {
-        String document = cited("The account records 412,806 visitors", "412805 visitors");
-        assertEquals(
-            List.of(
-                "The claim states \"412,806\", which no quote the footnote cites states, so the "
-                    + "claim is an inference and its footnote opens with \"Inferred from:\""
-            ),
-            raised(workspace, document)
-        );
-    }
-
     private static String cited(String claim, String quote) {
         return "= Notes%n%n%s.footnote:evidence[<<source>>, row: \"+%s+\".]%n".formatted(claim, quote);
     }

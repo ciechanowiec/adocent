@@ -28,7 +28,7 @@ record ClaimSignal(String name, Pattern written, Kind kind) {
     private static final String STEM = "*";
     private static final String TAIL = "(?![\\p{L}\\p{N}_])";
     private static final String COUNT_EDGE = "[\\p{L}\\p{N}_-]";
-    private static final String NUMERAL_EDGE = "[\\p{L}\\p{N}_.:/-]";
+    private static final String NUMERAL_EDGE = "[\\p{L}\\p{N}_]";
     private static final String GROUPED = "\\p{N}{1,3}(?:[, \\x{00A0}\\x{202F}]\\p{N}{3})+";
     private static final Pattern GROUPING = Pattern.compile("[,\\s\\x{00A0}\\x{202F}]");
 
