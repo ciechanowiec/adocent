@@ -31,6 +31,8 @@ record QuoteEvidence(SourceReading reading) {
 
     private static final Pattern RUN = Pattern.compile("\\s+");
 
+    private static final Pattern ESCAPED_BRACKET = Pattern.compile("\\\\]");
+
     private static final String SPACE = " ";
 
     /**
@@ -64,7 +66,7 @@ record QuoteEvidence(SourceReading reading) {
     private static QuoteOutcome searched(Path file, CharSequence quote) {
         ExtractedText source = new ExtractedText(file);
         Optional<String> read = source.read().map(QuoteEvidence::collapsed);
-        if (read.filter(text -> text.contains(collapsed(quote))).isPresent()) {
+        if (read.filter(text -> text.contains(searchable(quote))).isPresent()) {
             return QuoteOutcome.VERIFIED;
         }
         return read.isEmpty() ? QuoteOutcome.UNREADABLE : absent(source);
@@ -80,5 +82,9 @@ record QuoteEvidence(SourceReading reading) {
 
     private static String collapsed(CharSequence text) {
         return RUN.matcher(text).replaceAll(SPACE).strip();
+    }
+
+    private static String searchable(CharSequence quote) {
+        return collapsed(ESCAPED_BRACKET.matcher(quote).replaceAll("]"));
     }
 }

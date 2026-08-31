@@ -1208,6 +1208,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 |Any other suffix |The file decoded as Unicode Transformation Format (UTF) 8-bit text
 |===
 . The quote check collapses every run of whitespace in the citation quote and the extracted text to one space, then performs a case-sensitive substring search. The extraction outcome selects the `Source` rule that reports a missing or unverifiable quote. `Source.QuoteUnverifiable` and `Source.QuoteOcr` tell the author to verify the source by eye.
+. A multipart mail boundary is matched with the case in which its `Content-Type` header declares it. Before the exact substring search, the quote check reads `\]` as `]`, because the backslash belongs to the citation markup that keeps the bracket from closing its footnote and isn't part of the quoted source wording. No other quote character is changed.
 . `Source.GitPinned` and `Source.GitPinnedDraft` share one check. The two xref:#rule[rules] let a draft report unfinished pinning without allowing a committed xref:#document[document] to pass with source bytes that Git doesn't pin.
 . `Source.DraftPinned` reports a claim that cites an entry whose `Status` field begins with `draft` when the claim doesn't acknowledge that standing. An English claim acknowledges it with the LanguageTool lemma `draft`. A Polish claim acknowledges it with `szkic` or a form whose LanguageTool lemma sequence is `wersja robocza`. The rule reports the source reference in the citation.
 

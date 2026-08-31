@@ -44,4 +44,19 @@ class MailPartTest {
             new MailPart("Content-Type: text/plain\nContent-Transfer-Encoding: base64\n\nA").visible()
         );
     }
+
+    @Test
+    void preservesTheDeclaredCaseOfAMultipartBoundary() {
+        String boundary = "CaseSensitiveBoundary";
+        String message = """
+            Content-Type: multipart/alternative; boundary="%s"
+
+            --%s
+            Content-Type: text/plain
+
+            %s
+            --%s--
+            """.formatted(boundary, boundary, WORDING, boundary);
+        assertEquals(WORDING, new MailPart(message).visible().strip());
+    }
 }

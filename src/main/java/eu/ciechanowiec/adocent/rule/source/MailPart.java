@@ -127,11 +127,11 @@ record MailPart(String written) {
     }
 
     private String type() {
-        return this.header(TYPE).orElse(TEXT).toLowerCase(Locale.ROOT);
+        return this.contentType().toLowerCase(Locale.ROOT);
     }
 
     private Optional<String> delimiter() {
-        return found(DELIMITER, this.type());
+        return found(DELIMITER, this.contentType());
     }
 
     private String content() {
@@ -139,10 +139,14 @@ record MailPart(String written) {
     }
 
     private Charset charset() {
-        return found(CHARSET, this.type())
+        return found(CHARSET, this.contentType())
             .filter(Charset::isSupported)
             .map(Charset::forName)
             .orElse(StandardCharsets.UTF_8);
+    }
+
+    private String contentType() {
+        return this.header(TYPE).orElse(TEXT);
     }
 
     private byte[] raw() {
