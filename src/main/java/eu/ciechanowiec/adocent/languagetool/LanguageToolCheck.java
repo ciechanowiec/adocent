@@ -112,8 +112,10 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
             ),
             AcronymExpansions.of(this.document())
         );
+        FootnoteBoundary footnotes = new FootnoteBoundary(this.document().source());
         return this.checked()
             .flatMap(prose -> this.raised(checking, prose).stream())
+            .filter(footnotes::keeps)
             .toList();
     }
 
