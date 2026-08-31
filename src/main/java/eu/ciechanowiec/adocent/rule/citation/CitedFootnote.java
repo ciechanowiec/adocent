@@ -26,10 +26,10 @@ import java.util.stream.IntStream;
  * @param identifier the identifier the footnote declares or reuses
  * @param body       the text between the brackets of the macro
  * @param bodyStart  the zero-based offset of that text in the line
- * @param claimStart the zero-based offset the claim segment starts at
+ * @param claim      the claim segment in the column-preserving author-wording view
  */
 public record CitedFootnote(
-    SourceLine line, int start, String identifier, String body, int bodyStart, int claimStart
+    SourceLine line, int start, String identifier, String body, int bodyStart, String claim
 ) {
 
     /**
@@ -74,12 +74,12 @@ public record CitedFootnote(
     }
 
     /**
-     * Gives the claim segment the footnote marker covers.
+     * Gives the zero-based offset where the claim segment starts on its source line.
      *
-     * @return the text from the marker before it, or the start of the line, up to this marker
+     * @return the marker offset minus the length-preserving claim segment
      */
-    public String claim() {
-        return CitationReading.blanked(this.line().text()).substring(this.claimStart(), this.start());
+    int claimStart() {
+        return this.start() - this.claim().length();
     }
 
     /**

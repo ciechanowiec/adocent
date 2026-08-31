@@ -4,9 +4,9 @@
  * <p>A citation rule is about the apparatus rather than the prose: the footnote that attaches a
  * claim to its sources, the reference, locator and quote inside that footnote, the bibliography
  * entry the reference resolves to, and the closure between the two. The apparatus is written in the
- * notation the author-written wording view blanks out, so these rules read the retained source lines
- * themselves and blank only the monospaced spans, which hold markup shown as an example rather than
- * markup of the document.
+ * notation the author-written wording view blanks out, so these rules read the apparatus from the
+ * retained source lines themselves. A claim is author-written prose all the same, so the rules read
+ * that part through the column-preserving author-wording view.
  *
  * <p>Every rule of the group is one class, and the catalog resource rather than the class says what
  * the rule is called, which languages it applies to and how severe it is. No rule class is named

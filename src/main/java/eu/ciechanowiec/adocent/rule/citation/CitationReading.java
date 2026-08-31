@@ -18,11 +18,11 @@ import java.util.stream.IntStream;
 /**
  * One document as every citation rule reads it.
  *
- * <p>A citation footnote is notation, so it is read from the retained source lines rather than from
- * the author-written wording view, which blanks the whole macro out. Two narrowings still apply. A
- * line the document does not write as its own markup - a comment, an attribute entry, a verbatim
- * block, a bibliography entry - is skipped, and a monospaced span is blanked, because a footnote
- * shown inside backticks is an example of the notation rather than a citation of this document.
+ * <p>A citation footnote is notation, so its macro is read from the retained source lines rather
+ * than from the author-written wording view, which blanks the whole macro out. The claim attached
+ * to that macro is prose, so it is carried from the column-preserving author-wording view. A line
+ * the document does not write as its own markup - a comment, an attribute entry, a verbatim block,
+ * a bibliography entry - is skipped.
  *
  * <p>The macro is scanned for rather than matched with one pattern, because the bracket that closes
  * a footnote may be escaped inside the body, and a pattern stopping at the first bracket would read
@@ -64,15 +64,15 @@ public record CitationReading(Document document) {
      * @return the footnotes, in the order they are written
      */
     public List<CitedFootnote> footnotes() {
-        Set<Integer> skipped = new AuthorWording(this.document().source()).excluded();
-        Collection<CitedFootnote> found = new ArrayList<>();
-        this.document()
-            .source()
-            .lines()
-            .stream()
-            .filter(line -> !skipped.contains(line.number()))
-            .forEach(line -> found.addAll(onLine(line)));
-        return List.copyOf(found);
+        AuthorWording author = new AuthorWording(this.document().source());
+        Set<Integer> skipped = author.excluded();
+        List<SourceLine> written = this.document().source().lines();
+        List<SourceLine> wording = author.masked().lines();
+        return IntStream.range(0, written.size())
+            .filter(index -> !skipped.contains(written.get(index).number()))
+            .mapToObj(index -> onLine(written.get(index), wording.get(index)))
+            .flatMap(Collection::stream)
+            .toList();
     }
 
     /**
@@ -84,14 +84,15 @@ public record CitationReading(Document document) {
         return this.footnotes().stream().filter(CitedFootnote::citation).toList();
     }
 
-    private static List<CitedFootnote> onLine(SourceLine line) {
-        String scanned = blanked(line.text());
+    private static List<CitedFootnote> onLine(SourceLine written, SourceLine wording) {
+        String scanned = blanked(written.text());
         Collection<CitedFootnote> found = new ArrayList<>();
         Matcher opening = OPENING.matcher(scanned);
         int previous = 0;
         while (opening.find()) {
-            int claim = claimed(scanned, opening.start(), previous);
-            Optional<CitedFootnote> macro = read(line, scanned, opening, claim);
+            int claimStart = claimed(scanned, opening.start(), previous);
+            String claim = wording.text().substring(claimStart, opening.start());
+            Optional<CitedFootnote> macro = read(written, scanned, opening, claim);
             found.addAll(macro.stream().toList());
             previous = macro.map(read -> read.bodyStart() + read.body().length() + 1).orElse(previous);
         }
@@ -99,13 +100,13 @@ public record CitationReading(Document document) {
     }
 
     private static Optional<CitedFootnote> read(
-        SourceLine line, String scanned, MatchResult opening, int claim
+        SourceLine written, String scanned, MatchResult opening, String claim
     ) {
         return closing(scanned, opening.end())
             .stream()
             .mapToObj(
                 close -> new CitedFootnote(
-                    line,
+                    written,
                     opening.start(),
                     opening.group(1),
                     scanned.substring(opening.end(), close),

@@ -1,0 +1,58 @@
+package eu.ciechanowiec.adocent.rule.citation;
+
+import java.util.List;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+
+/**
+ * Text with numeric forms that do not state an integer count blanked out.
+ *
+ * <p>A date, a time, a version and a decimal all contain runs of digits, but none is an integer
+ * count. They are blanked rather than removed so that a match in what remains still points to the
+ * column where the author wrote it.
+ *
+ * @param text the text to mask without changing its length
+ */
+record NumericCountWording(CharSequence text) {
+
+    private static final String MONTH = "(?iu:%s)".formatted(
+        String.join(
+            "|",
+            List.of(
+                "January", "February", "March", "April", "May", "June", "July", "August",
+                "September", "October", "November", "December", "styczeń", "stycznia", "luty",
+                "lutego", "marzec", "marca", "kwiecień", "kwietnia", "maj", "maja", "czerwiec",
+                "czerwca", "lipiec", "lipca", "sierpień", "sierpnia", "wrzesień", "września",
+                "październik", "października", "listopad", "listopada", "grudzień", "grudnia"
+            )
+        )
+    );
+
+    private static final List<Pattern> NON_COUNTS = List.of(
+        Pattern.compile("\\b\\p{N}{4}-\\p{N}{2}-\\p{N}{2}\\b"),
+        Pattern.compile("\\b\\p{N}{1,2}:\\p{N}{2}(?::\\p{N}{2})?\\b"),
+        Pattern.compile("\\b\\p{N}+(?:\\.\\p{N}+)+\\b"),
+        Pattern.compile(
+            "\\b(?:\\p{N}{1,2}\\s+)?%s(?:\\s+\\p{N}{1,2},?)?\\s+\\p{N}{4}\\b"
+                .formatted(MONTH)
+        )
+    );
+
+    /**
+     * Gives the text with every non-count numeric form replaced by spaces.
+     *
+     * @return the masked text, with the same length as the text supplied
+     */
+    String masked() {
+        String written = this.text().toString();
+        StringBuilder masked = new StringBuilder(written);
+        NON_COUNTS.stream()
+            .flatMap(pattern -> pattern.matcher(written).results())
+            .forEach(match -> blank(masked, match));
+        return masked.toString();
+    }
+
+    private static void blank(StringBuilder masked, MatchResult match) {
+        masked.replace(match.start(), match.end(), " ".repeat(match.end() - match.start()));
+    }
+}

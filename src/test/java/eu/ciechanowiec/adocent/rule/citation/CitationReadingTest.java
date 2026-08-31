@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -28,6 +30,12 @@ class CitationReadingTest {
         A day. A record lasts 90 days.footnote:a[<<s>>: "x"]. It ends.
         """;
 
+    private static final String REFERENCE = """
+        = Notes
+
+        A recommendation follows xref:#an-04[the advice].footnote:a[<<s>>: "x"]
+        """;
+
     @Test
     void readsNoFootnoteOutOfAMarkerWhoseBracketIsNeverClosed(@TempDir Path root) {
         CitationReading reading = new CitationReading(new CitationWorkspace(root).parsed(UNCLOSED));
@@ -41,5 +49,15 @@ class CitationReadingTest {
             List.of("A record lasts 90 days."),
             reading.footnotes().stream().map(CitedFootnote::claim).toList()
         );
+    }
+
+    @Test
+    void readsAClaimWithoutTheNamingOfItsCrossReference(@TempDir Path root) {
+        String claim = new CitationReading(new CitationWorkspace(root).parsed(REFERENCE))
+            .footnotes()
+            .getFirst()
+            .claim();
+        assertFalse(claim.contains("an-04"));
+        assertTrue(claim.contains("the advice"));
     }
 }

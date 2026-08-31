@@ -1167,6 +1167,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 |===
 
 . `Citation.InferencePrefix` reports a cited claim segment that contains an inference signal absent from every quote cited by that segment, unless the citation footnote begins with `Inferred from:`. The closed inference-signal catalog consists of spelled or numeric counts, universal quantifiers, aggregate terms, and superlatives in English or Polish. The rule reports the first inference signal in the claim segment. `Citation.Overreach` may report the same segment as a warning because it identifies possible unsupported scope rather than the missing inference classification.
+. For this rule, a numeral is a numeric-count signal only when it is written as a complete integer outside a date, time, version, identifier, or decimal. Grouping separators don't change the integer's identity. A spelled count inside a hyphenated compound isn't a count signal.
 
 [[source-group]]
 === Source
