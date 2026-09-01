@@ -7,7 +7,8 @@
  * whoever adds the next one, and it is why anything that looks like a regular expression is refused
  * rather than half-honored.
  *
- * <p>A vocabulary reaches exactly one rule. Membership makes the LanguageTool spelling rule accept
- * a word and changes nothing else adocent checks.
+ * <p>Single-word membership reaches the LanguageTool spelling rule and the built-in case rules.
+ * Complete multiword names reach spelling and the built-in prose rules only inside the exact name.
+ * An exact article-and-name phrase additionally reaches only LanguageTool's article-choice rule.
  */
 package eu.ciechanowiec.adocent.vocabulary;

@@ -5,10 +5,11 @@ import java.util.regex.Pattern;
 /**
  * What a written vocabulary entry has to look like.
  *
- * <p>An entry is one word or an exact multiword name, optionally opened by a bracketed pair of
- * characters that stands for the two cases its first letter may be written in. One ordinary space
- * separates the words of a name. A bracket anywhere but at the front, a bracket holding other than
- * two characters, any other whitespace, and an entry that spells no word at all are each refused.
+ * <p>An entry is one word or an exact multiword name or article-and-name phrase, optionally opened
+ * by a bracketed pair of characters that stands for the two cases its first letter may be written
+ * in. One ordinary space separates the words of a phrase. A bracket anywhere but at the front, a
+ * bracket holding other than two characters, any other whitespace, and an entry that spells no word
+ * at all are each refused.
  */
 public record VocabularySyntax() {
 

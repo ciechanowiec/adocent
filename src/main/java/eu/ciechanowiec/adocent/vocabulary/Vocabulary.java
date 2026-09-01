@@ -42,13 +42,13 @@ public record Vocabulary(Set<String> accepted) {
     }
 
     /**
-     * Gives the exact multiword names this vocabulary declares.
+     * Gives the exact multiword names and article-and-name phrases this vocabulary declares.
      *
      * <p>A single-word entry remains a spelling and case declaration. Whitespace is what makes an
-     * entry a name whose components are accepted only together at the place the complete phrase is
-     * written.
+     * entry a phrase whose components are accepted only together at the place the complete phrase
+     * is written.
      *
-     * @return every accepted form that is a multiword name
+     * @return every accepted form that is a multiword phrase
      */
     public Set<String> names() {
         return this.accepted()
@@ -58,11 +58,11 @@ public record Vocabulary(Set<String> accepted) {
     }
 
     /**
-     * Says whether a stretch of wording stands outside every exact declared name.
+     * Says whether a stretch of wording stands outside every exact declared multiword phrase.
      *
      * <p>The offsets are zero based and the end is exclusive, like a regular-expression match. A
      * component written elsewhere is outside: only an occurrence of the complete, case-sensitive
-     * name at word boundaries covers it.
+     * phrase at word boundaries covers it.
      *
      * @param wording the author wording to search
      * @param from    the first character of the stretch

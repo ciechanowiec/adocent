@@ -30,6 +30,13 @@ class VocabularyAssemblyTest {
     }
 
     @Test
+    void carriesBothFormsOfTheGeneralNginxArticlePhrase() {
+        Set<String> embedded = new VocabularyAssembly(Language.ENGLISH, Path.of(NAME)).embedded();
+        assertTrue(embedded.contains("An Nginx"));
+        assertTrue(embedded.contains("an Nginx"));
+    }
+
+    @Test
     void addsTheTermsTheProjectVocabularyWrites(@TempDir Path workspace) {
         Vocabulary assembled = new VocabularyAssembly(
             Language.ENGLISH, written(workspace, "Morfologik\n")

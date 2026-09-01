@@ -148,6 +148,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
             .filter(RelativeOne::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .map(match -> located(match, naming))
+            .filter(match -> AcceptedArticlePhrase.keeps(worded, this.vocabulary(), match))
             .filter(match -> objecting(worded, match))
             .filter(match -> this.objected(written, worded, checking.expansions(), match))
             .flatMap(
@@ -198,9 +199,10 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     }
 
     /*
-     * Only the spelling rule is asked about the vocabulary and the document's expanded acronyms. A
-     * term either accepts is therefore still capitalized, hyphenated and repeated at the document's
-     * peril, and an acronym used before its expansion remains the terminology rule's concern.
+     * Apart from the exact article phrase read before this method, only the spelling rule is asked
+     * about the vocabulary and the document's expanded acronyms. A term either accepts is therefore
+     * still capitalized, hyphenated and repeated at the document's peril, and an acronym used before
+     * its expansion remains the terminology rule's concern.
      */
     private boolean objected(
         String written, String worded, AcronymExpansions expansions, RuleMatch match
