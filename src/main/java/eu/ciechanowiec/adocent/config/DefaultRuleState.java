@@ -39,6 +39,9 @@ record DefaultRuleState(RuleId identifier) {
      * A_INFINITIVE objects to an article before a word its dictionary holds to be a verb, and a
      * document naming an operation as a thing writes a write, a read and a build as the nouns that
      * trade makes of them.
+     * ARROWS treats an ASCII arrow-like sequence as a request for a typographic arrow, even where
+     * the sequence is literal text or a plain navigation separator. Choosing either spelling is a
+     * style decision rather than a defect the rule can settle from the sentence.
      * ARTICLE_MISSING objects to a bare noun its tagger holds countable, including a mass noun, a
      * noun already determined by a possessive, and the bare noun a fixed expression requires.
      * ARTICLE_UNNECESSARY objects to the article before a noun its dictionary holds uncountable,
@@ -67,7 +70,7 @@ record DefaultRuleState(RuleId identifier) {
      * exists.
      */
     private static final Set<String> OBJECTING = Set.of(
-        "ARTICLE_MISSING", "ARTICLE_UNNECESSARY", "A_INFINITIVE", "COMMA_BEFORE_AND",
+        "ARROWS", "ARTICLE_MISSING", "ARTICLE_UNNECESSARY", "A_INFINITIVE", "COMMA_BEFORE_AND",
         "COMMA_WHICH", "EN_PLAIN_ENGLISH_REPLACE", "E_PRIME_LOOSE", "E_PRIME_STRICT",
         "HYPHEN_TO_EM_OR_COMMA", "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE",
         "SINGULAR_THAT_WHICH_WHO_AGREEMENT", "USELESS_THAT"

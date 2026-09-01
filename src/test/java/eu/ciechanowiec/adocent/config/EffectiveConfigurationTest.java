@@ -41,6 +41,8 @@ class EffectiveConfigurationTest {
 
     private static final RuleId OBJECTING = new RuleId(LANGUAGE_TOOL, "USELESS_THAT");
 
+    private static final RuleId ARROWS = new RuleId(LANGUAGE_TOOL, "ARROWS");
+
     private static final RuleId MISSING_ARTICLE = new RuleId(
         LANGUAGE_TOOL, "ARTICLE_MISSING"
     );
@@ -215,6 +217,7 @@ class EffectiveConfigurationTest {
     void shipsALanguageToolRuleOffWhereItObjectsToSoundDocumentation() {
         EffectiveConfiguration english = of("rules: {}", Language.ENGLISH);
         assertFalse(english.enabled(OBJECTING));
+        assertFalse(english.enabled(ARROWS));
         assertFalse(english.enabled(MISSING_ARTICLE));
         assertFalse(english.enabled(INDIRECT_QUESTION));
         assertFalse(english.enabled(DASH_REPLACEMENT));
@@ -229,6 +232,15 @@ class EffectiveConfigurationTest {
               LanguageTool.USELESS_THAT: on
             """;
         assertTrue(of(written, Language.ENGLISH).enabled(OBJECTING));
+    }
+
+    @Test
+    void letsTheConfigurationFileTurnOnTheArrowRule() {
+        String written = """
+            rules:
+              LanguageTool.ARROWS: on
+            """;
+        assertTrue(of(written, Language.ENGLISH).enabled(ARROWS));
     }
 
     private static EffectiveConfiguration of(String written, Language language) {
