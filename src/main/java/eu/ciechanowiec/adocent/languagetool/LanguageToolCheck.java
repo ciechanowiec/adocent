@@ -143,6 +143,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
         return matched(checking.engine(), sentence, naming.shown()).stream()
             .filter(match -> AuthorApostrophes.keeps(worded, match))
             .filter(PossessiveIts::keeps)
+            .filter(RelativeOne::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .map(match -> located(match, naming))
             .filter(match -> objecting(worded, match))
