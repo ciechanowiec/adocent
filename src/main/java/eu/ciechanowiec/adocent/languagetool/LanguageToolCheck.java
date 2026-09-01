@@ -14,6 +14,8 @@ import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.languagetool.JLanguageTool;
 import org.languagetool.rules.RuleMatch;
@@ -83,6 +85,8 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
 
     private static final String QUOTED = "\"";
 
+    private static final Pattern WRITTEN_TERM = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N}'-]*");
+
     /*
      * The rules of the embedded LanguageTool version that read a text for the shape of a whole
      * sentence: how one opens, how one ends, and the subject one states. A fragment has none of the
@@ -140,7 +144,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .map(match -> located(match, naming))
             .filter(match -> objecting(worded, match))
-            .filter(match -> this.objected(written, checking.expansions(), match))
+            .filter(match -> this.objected(written, worded, checking.expansions(), match))
             .flatMap(
                 match -> checking.catalog().rule(match.getRule().getId())
                     .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, match)))
@@ -185,9 +189,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * author wrote as markup rather than as wording.
      */
     private static boolean objecting(String worded, RuleMatch match) {
-        return !worded.substring(
-            Math.min(match.getFromPos(), worded.length()), Math.min(match.getToPos(), worded.length())
-        ).isBlank();
+        return !covered(worded, match).isBlank();
     }
 
     /*
@@ -195,14 +197,46 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * term either accepts is therefore still capitalized, hyphenated and repeated at the document's
      * peril, and an acronym used before its expansion remains the terminology rule's concern.
      */
-    private boolean objected(String written, AcronymExpansions expansions, RuleMatch match) {
-        String term = covered(written, match);
+    private boolean objected(
+        String written, String worded, AcronymExpansions expansions, RuleMatch match
+    ) {
         return !(match.getRule() instanceof SpellingCheckRule)
-            || !(this.vocabulary().accepts(term) || expansions.contains(term));
+            || this.spellingObjected(written, worded, expansions, match);
+    }
+
+    private boolean spellingObjected(
+        String written, String worded, AcronymExpansions expansions, RuleMatch match
+    ) {
+        SpellingCheckRule spelling = (SpellingCheckRule) match.getRule();
+        String term = covered(written, match);
+        String authored = covered(worded, match);
+        if (term.equals(authored)) {
+            return this.unaccepted(term, expansions);
+        }
+        return WRITTEN_TERM.matcher(authored)
+            .results()
+            .map(MatchResult::group)
+            .anyMatch(found -> this.unaccepted(found, expansions) && misspelled(spelling, found));
+    }
+
+    private boolean unaccepted(String term, AcronymExpansions expansions) {
+        return !this.vocabulary().accepts(term) && !expansions.contains(term);
+    }
+
+    private static boolean misspelled(SpellingCheckRule spelling, String term) {
+        try {
+            return spelling.isMisspelled(term);
+        } catch (IOException exception) {
+            throw new FailedRunException(
+                "LanguageTool cannot check the spelling of %s".formatted(term), exception
+            );
+        }
     }
 
     private static String covered(String written, RuleMatch match) {
-        return written.substring(match.getFromPos(), match.getToPos());
+        return written.substring(
+            Math.min(match.getFromPos(), written.length()), Math.min(match.getToPos(), written.length())
+        );
     }
 
     private static Finding finding(Sentence sentence, RuleMatch match) {

@@ -35,6 +35,28 @@ class BodyProseTest {
     }
 
     @Test
+    void placesConsecutiveCellsWrittenOnSeparateLinesAtTheirOwnColumns(@TempDir Path workspace) {
+        List<TableCell> cells = new Fixtures(workspace).parsed(
+            "book.adoc",
+            """
+                = Title
+
+                [[intro]]
+                == Introduction
+
+                [cols="1,1"]
+                |===
+                |<<intro>>
+                |Limit Direct Requests
+                |===
+                """,
+            Language.ENGLISH
+        ).body().cells();
+        assertEquals(Fixtures.span("book.adoc 8:2-8:10"), cells.getFirst().span());
+        assertEquals(Fixtures.span("book.adoc 9:2-9:22"), cells.getLast().span());
+    }
+
+    @Test
     void readsTheTitleOfABlockAsProseOfItsOwn(@TempDir Path workspace) {
         List<Paragraph> paragraphs = new Fixtures(workspace).parsed(
             "book.adoc",

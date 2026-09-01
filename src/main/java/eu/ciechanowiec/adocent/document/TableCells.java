@@ -55,13 +55,17 @@ record TableCells(ProseContext context) {
     private List<Paragraph> inRow(Row row, int number, boolean header) {
         Collection<Paragraph> found = new ArrayList<>();
         int column = 1;
+        int reportedLine = -1;
         for (Cell cell : row.getCells()) {
             List<String> written = written(cell);
+            int reported = NodeSpan.reportedLine(cell);
+            int fromColumn = reported == reportedLine ? column : 1;
             SourceFragment fragment = this.context().spans().fragment(
-                NodeSpan.reportedLine(cell), written, column
+                reported, written, fromColumn
             );
             found.add(this.paragraph(cell, fragment, number, header));
             column = fragment.firstColumn() + written.getFirst().strip().length();
+            reportedLine = reported;
         }
         return List.copyOf(found);
     }
