@@ -1,0 +1,99 @@
+package eu.ciechanowiec.adocent.languagetool;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import lombok.experimental.UtilityClass;
+import org.languagetool.AnalyzedTokenReadings;
+import org.languagetool.rules.RuleMatch;
+
+/**
+ * Coordinated singular nouns that modify one plural head.
+ *
+ * <p>LanguageTool's {@code MANY_NN} rule can stop at the first singular modifier in wording such as
+ * {@code several redirect and error counts}. The quantifier governs the plural head {@code counts};
+ * {@code redirect} and {@code error} state which counts they are. A conjunction followed by one or
+ * more nominal modifiers and a plural head proves that structure. The tagger reads the plural noun
+ * {@code counts} only as the verb {@code VBZ}; the finite verb directly after it proves that the
+ * first apparent verb is instead the plural noun homograph. A singular head or no conjunction leaves
+ * the upstream agreement finding intact.
+ */
+@UtilityClass
+final class CoordinatedNounModifiers {
+
+    private static final String RULE = "MANY_NN";
+
+    private static final Set<String> COORDINATION = Set.of("and", "or", "&");
+
+    private static final List<String> FINITE = List.of("VBD", "VBP", "VBZ", "MD");
+
+    private static final List<String> PLURAL = List.of("NNS", "NNPS");
+
+    private static final List<String> MODIFIER = List.of("NN", "JJ");
+
+    /**
+     * Keeps a match unless the following tokens complete coordinated modifiers of a plural head.
+     *
+     * @param match the LanguageTool match to judge
+     * @return whether the match remains a finding
+     */
+    static boolean keeps(RuleMatch match) {
+        return !RULE.equals(match.getRule().getId())
+            || !coordinatedPluralHead(tokensAfter(match));
+    }
+
+    private static List<AnalyzedTokenReadings> tokensAfter(RuleMatch match) {
+        return Optional.ofNullable(match.getSentence())
+            .stream()
+            .flatMap(sentence -> Arrays.stream(sentence.getTokensWithoutWhitespace()))
+            .filter(token -> token.getStartPos() >= match.getToPos())
+            .toList();
+    }
+
+    private static boolean coordinatedPluralHead(List<AnalyzedTokenReadings> tokens) {
+        return coordination(tokens.getFirst()) && pluralHeadAfterCoordination(tokens);
+    }
+
+    private static boolean pluralHeadAfterCoordination(List<AnalyzedTokenReadings> tokens) {
+        boolean modifier = false;
+        for (int index = 1; index < tokens.size(); index++) {
+            AnalyzedTokenReadings reading = tokens.get(index);
+            if (pluralNoun(tokens, index)) {
+                return modifier;
+            } else if (singularModifier(reading)) {
+                modifier = true;
+            } else {
+                break;
+            }
+        }
+        return false;
+    }
+
+    private static boolean coordination(AnalyzedTokenReadings reading) {
+        return COORDINATION.stream().anyMatch(item -> item.equalsIgnoreCase(reading.getToken()));
+    }
+
+    private static boolean pluralNoun(List<AnalyzedTokenReadings> readings, int index) {
+        AnalyzedTokenReadings reading = readings.get(index);
+        return taggedPlural(reading) || verbTaggedPlural(readings, index);
+    }
+
+    private static boolean taggedPlural(AnalyzedTokenReadings reading) {
+        return PLURAL.stream().anyMatch(reading::hasPosTagStartingWith);
+    }
+
+    private static boolean verbTaggedPlural(List<AnalyzedTokenReadings> readings, int index) {
+        return index + 1 < readings.size()
+            && readings.get(index).hasPosTagStartingWith("VBZ")
+            && finiteVerb(readings.get(index + 1));
+    }
+
+    private static boolean finiteVerb(AnalyzedTokenReadings reading) {
+        return FINITE.stream().anyMatch(reading::hasPosTagStartingWith);
+    }
+
+    private static boolean singularModifier(AnalyzedTokenReadings reading) {
+        return MODIFIER.stream().anyMatch(reading::hasPosTagStartingWith);
+    }
+}

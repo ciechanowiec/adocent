@@ -142,6 +142,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
         ReferenceNaming naming = checking.readings().naming(sentence);
         return matched(checking.engine(), sentence, naming.shown()).stream()
             .filter(match -> AuthorApostrophes.keeps(worded, match))
+            .filter(CoordinatedNounModifiers::keeps)
             .filter(PossessiveIts::keeps)
             .filter(RelativeOne::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
