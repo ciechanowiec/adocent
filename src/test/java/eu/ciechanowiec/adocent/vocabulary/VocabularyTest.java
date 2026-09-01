@@ -13,6 +13,10 @@ class VocabularyTest {
 
     private static final String NAME = "adocent";
 
+    private static final String PHRASE = "Really Simple Security";
+
+    private static final String SIMPLE = "Simple";
+
     @Test
     void acceptsASpellingItWasAssembledWith() {
         assertTrue(new Vocabulary(Set.of(NAME)).accepts(NAME));
@@ -41,6 +45,55 @@ class VocabularyTest {
     @Test
     void fixesTheCaseOfNoTermThatOpensWithoutALetter() {
         assertFalse(new Vocabulary(Set.of("2FA")).fixes("2FA"));
+    }
+
+    @Test
+    void fixesNoCaseForAMultiwordName() {
+        assertFalse(new Vocabulary(Set.of(PHRASE)).fixes(PHRASE));
+    }
+
+    @Test
+    void givesOnlyItsMultiwordEntriesAsNames() {
+        assertEquals(Set.of(PHRASE), new Vocabulary(Set.of(NAME, PHRASE)).names());
+    }
+
+    @Test
+    void placesEveryComponentInsideTheCompleteExactName() {
+        Vocabulary vocabulary = new Vocabulary(Set.of(PHRASE));
+        String wording = "The Really Simple Security plugin runs.";
+        int simple = wording.indexOf(SIMPLE);
+        assertFalse(vocabulary.outsideName(wording, simple, simple + SIMPLE.length()));
+    }
+
+    @Test
+    void placesAComponentOutsideAPartialPhrase() {
+        Vocabulary vocabulary = new Vocabulary(Set.of(PHRASE));
+        String wording = "The Really Simple task runs.";
+        int simple = wording.indexOf(SIMPLE);
+        assertTrue(vocabulary.outsideName(wording, simple, simple + SIMPLE.length()));
+    }
+
+    @Test
+    void requiresWordBoundariesAroundAName() {
+        Vocabulary vocabulary = new Vocabulary(Set.of(PHRASE));
+        String wording = "NotReally Simple SecurityExtra";
+        int simple = wording.indexOf(SIMPLE);
+        assertTrue(vocabulary.outsideName(wording, simple, simple + SIMPLE.length()));
+    }
+
+    @Test
+    void acceptsAPossessiveBoundaryAfterAName() {
+        Vocabulary vocabulary = new Vocabulary(Set.of(PHRASE));
+        String wording = "Really Simple Security's setting";
+        int simple = wording.indexOf(SIMPLE);
+        assertFalse(vocabulary.outsideName(wording, simple, simple + SIMPLE.length()));
+    }
+
+    @Test
+    void placesAStretchBeforeTheCompleteNameOutsideIt() {
+        Vocabulary vocabulary = new Vocabulary(Set.of(PHRASE));
+        String wording = "The Really Simple Security plugin runs.";
+        assertTrue(vocabulary.outsideName(wording, 0, "The".length()));
     }
 
     @Test

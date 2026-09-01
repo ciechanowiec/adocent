@@ -5,21 +5,20 @@ import java.util.regex.Pattern;
 /**
  * What a written vocabulary entry has to look like.
  *
- * <p>An entry is one word, optionally opened by a bracketed pair of characters that stands for the
- * two cases its first letter may be written in. Nothing else about the line is a pattern: a bracket
- * anywhere but at the front, a bracket holding other than two characters, a space inside the word,
- * and an entry that spells no word at all are each refused, so a regular expression written into a
- * vocabulary file stops the run instead of silently matching nothing.
+ * <p>An entry is one word or an exact multiword name, optionally opened by a bracketed pair of
+ * characters that stands for the two cases its first letter may be written in. One ordinary space
+ * separates the words of a name. A bracket anywhere but at the front, a bracket holding other than
+ * two characters, any other whitespace, and an entry that spells no word at all are each refused.
  */
 public record VocabularySyntax() {
 
     /*
-     * The optional group is the bracketed first letter, and the remainder is the rest of the word.
-     * Neither part admits a bracket or a space, which is what makes every other bracket form and
-     * every term holding whitespace fail to match rather than match partially.
+     * The optional group is the bracketed first letter, followed by the rest of the first word and
+     * then by any further words. No word admits a bracket or whitespace, and exactly one ordinary
+     * space stands between words.
      */
     private static final Pattern SHAPE = Pattern.compile(
-        "(\\[[^\\[\\]\\s][^\\[\\]\\s]])?[^\\[\\]\\s]*"
+        "(\\[[^\\[\\]\\s][^\\[\\]\\s]])?[^\\[\\]\\s]*(?: [^\\[\\]\\s]+)*"
     );
 
     /**

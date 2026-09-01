@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * The set of spellings one document declares as its own.
@@ -12,6 +14,10 @@ import java.util.Set;
  * @param accepted every spelling the assembled vocabulary accepts
  */
 public record Vocabulary(Set<String> accepted) {
+
+    private static final String SPACE = " ";
+
+    private static final String WORD = "[\\p{L}\\p{N}_]";
 
     /**
      * Copies the spellings so that the vocabulary stays the vocabulary it was assembled as.
@@ -36,6 +42,45 @@ public record Vocabulary(Set<String> accepted) {
     }
 
     /**
+     * Gives the exact multiword names this vocabulary declares.
+     *
+     * <p>A single-word entry remains a spelling and case declaration. Whitespace is what makes an
+     * entry a name whose components are accepted only together at the place the complete phrase is
+     * written.
+     *
+     * @return every accepted form that is a multiword name
+     */
+    public Set<String> names() {
+        return this.accepted()
+            .stream()
+            .filter(term -> term.contains(SPACE))
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Says whether a stretch of wording stands outside every exact declared name.
+     *
+     * <p>The offsets are zero based and the end is exclusive, like a regular-expression match. A
+     * component written elsewhere is outside: only an occurrence of the complete, case-sensitive
+     * name at word boundaries covers it.
+     *
+     * @param wording the author wording to search
+     * @param from    the first character of the stretch
+     * @param until   one past the last character of the stretch
+     * @return whether no declared name fully contains the stretch
+     */
+    public boolean outsideName(CharSequence wording, int from, int until) {
+        return this.names()
+            .stream()
+            .flatMap(name -> exact(name).matcher(wording).results())
+            .noneMatch(found -> found.start() <= from && found.end() >= until);
+    }
+
+    private static Pattern exact(String name) {
+        return Pattern.compile("(?<!%s)%s(?!%s)".formatted(WORD, Pattern.quote(name), WORD));
+    }
+
+    /**
      * Says whether the vocabulary fixes the case a word is written in.
      *
      * <p>An entry written in one case is the project stating that the word it names has one correct
@@ -49,7 +94,7 @@ public record Vocabulary(Set<String> accepted) {
      * @return whether the vocabulary accepts this spelling and no other case of it
      */
     public boolean fixes(String word) {
-        return this.accepts(word) && !this.accepts(otherCase(word));
+        return !word.contains(SPACE) && this.accepts(word) && !this.accepts(otherCase(word));
     }
 
     /*

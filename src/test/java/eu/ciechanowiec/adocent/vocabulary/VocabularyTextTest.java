@@ -34,10 +34,10 @@ class VocabularyTextTest {
 
     @Test
     void namesTheFileAndTheLineOfAnEntryThatIsNoTerm() {
-        VocabularyText written = new VocabularyText(ORIGIN, "adocent\ntwo words\n");
+        VocabularyText written = new VocabularyText(ORIGIN, "adocent\ntwo  words\n");
         FailedRunException failure = assertThrows(FailedRunException.class, written::terms);
         assertEquals(
-            "Line 2 of the vocabulary %s writes two words, which is not a term".formatted(ORIGIN),
+            "Line 2 of the vocabulary %s writes two  words, which is not a term".formatted(ORIGIN),
             failure.getMessage()
         );
     }

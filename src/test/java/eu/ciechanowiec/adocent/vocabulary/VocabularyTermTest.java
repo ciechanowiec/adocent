@@ -23,4 +23,12 @@ class VocabularyTermTest {
     void acceptsOneSpellingWhenBothBracketedCharactersAreTheSame() {
         assertEquals(Set.of("Ssubcommand"), new VocabularyTerm("[SS]subcommand").forms());
     }
+
+    @Test
+    void acceptsBothCasesOfABracketedMultiwordName() {
+        assertEquals(
+            Set.of("Really Simple Security", "really Simple Security"),
+            new VocabularyTerm("[Rr]eally Simple Security").forms()
+        );
+    }
 }

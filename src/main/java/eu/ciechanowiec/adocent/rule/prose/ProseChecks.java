@@ -33,6 +33,11 @@ public record ProseChecks(Vocabulary vocabulary) {
             new MechanicsChecks(this.vocabulary()).all()
         )
             .flatMap(List::stream)
+            .map(this::named)
             .toList();
+    }
+
+    private BuiltInCheck named(BuiltInCheck check) {
+        return new NamedProse(check, this.vocabulary());
     }
 }

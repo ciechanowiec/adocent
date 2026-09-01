@@ -47,6 +47,14 @@ class VocabularyAssemblyTest {
         assertTrue(assembled.accepts("subcommand"));
     }
 
+    @Test
+    void addsAnExactMultiwordProjectName(@TempDir Path workspace) {
+        Vocabulary assembled = new VocabularyAssembly(
+            Language.ENGLISH, written(workspace, "Really Simple Security\n")
+        ).assembled();
+        assertTrue(assembled.names().contains("Really Simple Security"));
+    }
+
     /*
      * A vocabulary is compared by equality, so a term left in the regular expression syntax the
      * files were migrated from would accept the characters it is written in and no word at all.

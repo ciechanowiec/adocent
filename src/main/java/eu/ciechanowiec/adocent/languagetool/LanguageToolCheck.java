@@ -209,6 +209,13 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     private boolean spellingObjected(
         String written, String worded, AcronymExpansions expansions, RuleMatch match
     ) {
+        return this.vocabulary().outsideName(worded, match.getFromPos(), match.getToPos())
+            && this.ordinarySpellingObjected(written, worded, expansions, match);
+    }
+
+    private boolean ordinarySpellingObjected(
+        String written, String worded, AcronymExpansions expansions, RuleMatch match
+    ) {
         SpellingCheckRule spelling = (SpellingCheckRule) match.getRule();
         String term = covered(written, match);
         String authored = covered(worded, match);
