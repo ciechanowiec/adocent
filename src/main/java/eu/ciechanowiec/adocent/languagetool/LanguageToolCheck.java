@@ -141,6 +141,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
         String worded = checking.readings().worded(sentence);
         ReferenceNaming naming = checking.readings().naming(sentence);
         return matched(checking.engine(), sentence, naming.shown()).stream()
+            .filter(match -> AuthorApostrophes.keeps(worded, match))
             .filter(PossessiveIts::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .map(match -> located(match, naming))
