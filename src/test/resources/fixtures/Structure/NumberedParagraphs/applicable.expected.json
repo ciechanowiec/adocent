@@ -2,7 +2,7 @@
   {
     "path": "applicable.adoc",
     "rule": "Structure.NumberedParagraphs",
-    "message": "Plain paragraph in a section body of 2 paragraphs, where a body of two or more paragraphs numbers every paragraph of it",
+    "message": "Plain paragraph in a section body of 2 paragraphs, where only one terminated opening paragraph followed by numbered paragraphs may remain plain",
     "line": 15,
     "column": 1,
     "severity": "error"

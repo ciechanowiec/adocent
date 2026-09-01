@@ -892,6 +892,7 @@ Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` fo
 |`Structure.AboutSection` |any |Placement and content of the `document.about` xref:#required-document-fragment[required document fragment]
 |`Structure.HTMLFooter` |any |Placement and content of the `document.htmlFooter` xref:#required-document-fragment[required document fragment]
 |===
+. `Structure.NumberedParagraphs` permits one plain paragraph at the beginning of a section body when that paragraph ends in `.`, `!`, or `?` and every paragraph after it is numbered. A second plain paragraph, a plain paragraph later in the body, and an unterminated opening paragraph remain findings. Separately, a plain sentence ending in `:` may directly introduce the numbered paragraph that follows it.
 . `Structure.DuplicateHeading` compares trimmed heading content after attribute expansion, inline-markup removal, and whitespace collapsing. Case remains significant. Every match after the first receives a xref:#finding[finding].
 . The xref:#required-document-fragment[required document fragment] rules report each xref:#finding[finding] at the following source location:
 +
