@@ -11,4 +11,7 @@
  * Complete multiword names reach spelling and the built-in prose rules only inside the exact name.
  * An exact article-and-name phrase additionally reaches only LanguageTool's article-choice rule.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.vocabulary;
+
+import org.jspecify.annotations.NullMarked;

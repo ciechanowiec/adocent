@@ -6,4 +6,7 @@
  * to a word takes, and the eighth reads the document as a whole, because whether an acronym may
  * stand on its own depends on what the document said before it.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.terminology;
+
+import org.jspecify.annotations.NullMarked;

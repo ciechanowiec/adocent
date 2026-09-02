@@ -6,7 +6,6 @@ import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.nio.file.Path;
 import java.util.Comparator;
-import org.jspecify.annotations.NonNull;
 
 /**
  * One finding of one lint run, with the rule that raised it named.
@@ -65,7 +64,7 @@ public record RaisedFinding(RuleId rule, Finding finding, Severity severity)
     }
 
     @Override
-    public int compareTo(@NonNull RaisedFinding other) {
+    public int compareTo(RaisedFinding other) {
         return ORDER.compare(this, other);
     }
 }

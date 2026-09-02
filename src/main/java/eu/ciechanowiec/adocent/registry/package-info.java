@@ -5,4 +5,7 @@
  * than being discovered. What a project repository adds to it, and which rules a document ends up
  * running, is decided against this catalog by the configuration.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.registry;
+
+import org.jspecify.annotations.NullMarked;

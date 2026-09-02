@@ -5,4 +5,7 @@
  * Everything here therefore reads it strictly: it is validated whole before any of it is used, and a
  * file that cannot be applied unambiguously stops the run rather than being applied in part.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.config;
+
+import org.jspecify.annotations.NullMarked;

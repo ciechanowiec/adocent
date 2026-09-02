@@ -7,4 +7,7 @@
  * rule asks the model what the document says and where it says it, and raises a finding against any
  * element of it.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.api;
+
+import org.jspecify.annotations.NullMarked;

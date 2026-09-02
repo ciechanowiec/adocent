@@ -9,8 +9,10 @@ layers in the order the standard declares. Exact analyzer rules remain in the ex
 
 ## Layer 2: Harness Invariants
 
-- The project inherits `airness-parent`. Do not weaken, replace, duplicate, or version the plugins, dependencies,
-  analyzers, rules, thresholds, or managed files that the parent owns.
+- The project inherits `airness-parent`, or `airness-parent-spring-boot` when it is a Spring Boot project.
+  That choice is the only place a project states which kind it is, and it is what decides which rules apply.
+  Do not weaken, replace, duplicate, or version the plugins, dependencies, analyzers, rules, thresholds, or
+  managed files that the parent owns.
 - Use exactly Java 25, Maven 3.9.16 or later, and a Git working tree. Default verification reads Maven Central and
   Docker Hub and fails when either cannot be read, and Extended verification also needs a reachable Docker daemon.
   Keep every production and test package under the `airness.package.root` declared in the root `pom.xml`.
@@ -25,9 +27,42 @@ Airness governs all of the following domains:
   ownership, raw-model anti-bypass checks, effective dependency convergence, the ordering of declared properties, and
   valid Airness parameters.
 - **Repository files and instructions:** managed, seeded, and forbidden files; the root license file; agent
-  instruction files; editor and Git configuration; and an unchanged committable tree during verification.
-- **Source:** formatting, imports, modernization recipes, compilation, nullness, static analysis, documentation
-  comments, source comments, typography, banned substitutes, and cycles among the packages of a module.
+  instruction files; editor and Git configuration; and an unchanged committable tree during verification. The editor
+  configuration is held against the files a commit would carry, so what git is configured to ignore is passed over
+  rather than reported: build output and a tool's scratch are not content this style governs.
+- **Source:** formatting, imports, modernization recipes, compilation with retained formal parameter names,
+  nullness, static analysis, documentation
+  comments, source comments, typography, banned substitutes, banned generated members, and cycles among the
+  packages of a module. A generated member is refused where what it generates is a public API the type never
+  stated, or an answer this harness already gives elsewhere: a mutator, a builder, a wither, a lock held on a field
+  the source never shows, and a second vocabulary for nullness beside jSpecify. The rest of Lombok stays available,
+  and two of its members are required rather than merely allowed. Every production package declares its nullness
+  with `@NullMarked` on its `package-info`, which the parent supplies the annotation for: a package that declares
+  none leaves every type in it undecided, and a class implementing a marked framework interface then states a
+  weaker contract than the one it overrides. Markup and stylesheets are formatted too, every markup resource a
+  module ships is read by the parser the template engines use, so a fragment no page calls yet is still proved to
+  parse, and a fragment is held to the argument cap a callable is held to, because a fragment is invoked by name
+  with a positional list like any other callable. An element a fragment replaces carries nothing else the dialect
+  reads, because the replacement discards the element and everything written on it, which no other check reaches:
+  the markup parses, the page renders, and the condition beside the replacement decided nothing. A link expression
+  reaches for nothing the engine refuses to read inside one, because what a link carries ends up in an address a
+  browser follows and is evaluated under a rule that turns away a bean, a static class and an instantiation. That
+  expression compiles and fails on the first request that draws it, so what the link needs is asked for beside it
+  and the link is handed the variable that answered. A constructor expression written inside a repository query is
+  read the same way and for the same reason: it is a call nothing compiles, so a record given four components and
+  constructed with three is correct everywhere a tool looks and wrong the first time the query runs. The count is
+  read against the records the module itself declares, so a type declared beside it in another module is passed
+  over rather than reported. A fragment call is read against the fragments the module declares, so a name nothing
+  declares and an argument list of the wrong length are both reported where they are written. That is the other half
+  of the cap above and it fails the same way a constructor expression does: the document parses, the page renders for
+  as long as nothing draws that branch, and the first request that draws it fails on a name. A fragment renamed in one
+  file and called from four others is the ordinary way it happens. What an expression builds rather than writes out,
+  and what selects an element rather than naming a declaration, are passed over, since neither names a fragment that
+  can be resolved. Markup writes nothing into a page unescaped and has no expression read a second time as an
+  expression. The first turns a stored value into markup and renders correctly for every value nobody chose to attack
+  it with, and the second turns one into an expression the engine runs, whose reach is the engine's rather than the
+  page's. Write the escaping form and keep markup out of what the model carries, and write the expression the
+  preprocessing was building rather than composing a name out of a value.
 - **Dependencies:** explicit scopes, exactly named versions, no project-declared repositories or system paths,
   released dependencies for a released project, one version and one owning artifact per class, unused dependencies,
   declared mocking libraries, licenses, known vulnerabilities, available stable package and container-image updates,
@@ -36,7 +71,49 @@ Airness governs all of the following domains:
   machine-local repository paths, or recognizable secret material.
 - **Tests and evidence:** test execution, test integrity and determinism, a default timeout on every test, a
   shuffled execution order under a declared seed, an assertion in every test, assertions that literals alone cannot
-  settle, production-to-test boundaries, per-class line and branch coverage, and current-build coverage evidence.
+  settle, production-to-test boundaries, per-class line and branch coverage, current-build coverage evidence, and
+  current-build evidence that a framework-assembled production application reached ready.
+- **Spring Boot, for a project inheriting `airness-parent-spring-boot` alone:** the constructs the container accepts
+  and then does not honour, covering proxy semantics, bean wiring, transactions, persistence mapping, the web layer,
+  security configuration, asynchrony and scheduling, and test context handling; the runtime settings an
+  `application.yml`, `application.yaml` or `application.properties` declares, and the ones whose absence decides
+  behaviour; a persistence entity carried by a web request or response; more than one application class in the
+  build; and evidence that the production application reached ready during the current tests. That evidence proves
+  unconditional wiring and the profiles active in the test, not a profile the test never activated. A view name a
+  handler hands back is read against the markup the module ships, because nothing compiles that
+  string and the template behind it is found only when a request is answered, so a template renamed or moved leaves
+  every handler that named it compiling and failing on the first request that reaches it. The name is read where it is
+  written plainly, which is a constant as readily as a literal. A name a handler builds is passed over, and so is a
+  string returned by anything answering with a body rather than with a page, since neither states a template. What a
+  redirect or a forward names is an address rather than a template and is left alone here. A parameter an
+  authorization expression reads is named for the runtime by its own annotation even though Airness retains Java
+  parameter names in the class file. The annotation makes the security binding a declaration that survives a Java
+  parameter rename instead of letting that refactor silently change what the expression reads. A reference with no
+  such annotation behind it is therefore refused before it can resolve to an unintended value and make the guard
+  decide something other than what it says. Retained Java parameter names are fallback metadata rather than an
+  external contract. A handler therefore annotates the source, name and requiredness of every request value; a
+  string repository query binds only named `@Param` values; and a bound model or application request part states
+  validation. Feature annotations are paired with the production annotation that enables them, and an asynchronous
+  or scheduled method names the infrastructure that runs it. Cache destinations, configuration-property namespaces,
+  transaction-bound event phases, pagination defaults and test SQL are written rather than inherited from framework
+  defaults. Persistence mapping follows the same boundary: entity, table, column, join, sequence, access and
+  inheritance names stay stable when a Java declaration is renamed. A mapped value that may hold nothing is a
+  deliberate exception rather than an ordinary one, and is priced the way every deliberate exception here is: a
+  field of a persistent class or a component of a persistent record annotated `@Nullable` is reported until a
+  suppression with its reason sits beside it. Nullness at a boundary and nullness at rest are different things: a
+  bound form holds nothing because the framework read nothing into it, while a column holds nothing because
+  somebody decided it may, which is either a fact that is genuinely absent, such as the day an unissued document
+  was issued, or two shapes flattened into one table because the type system was never asked to tell them apart.
+  Writing the reason is what separates the two, since a reason that has to name which kind of row carries the value
+  has written the missing type out by hand. A constructor parameter is passed over, because a persistent record
+  standing a default in for what a binder could not build says nothing there about the column.
+- **Spring Boot configuration keys:** every key a settings file declares is read against the
+  `spring-configuration-metadata.json` that the dependencies on the compile classpath publish about themselves. A key
+  those suppliers no longer bind, a key they still bind and have deprecated, and a key that no declared group accounts
+  for are each refused, because none of them fails at startup and none appears in a log. Write the key the metadata
+  names: a replacement is reported with the offence. A key under a namespace no dependency declares is your own and is
+  left alone, so a project binds its own settings freely. Declaring one key twice in one document is refused as well,
+  since only the last of them is bound.
 - **Repository assurance:** secret scanning, Qodana analysis, the ceiling on how many suppressions the repository
   holds, complete Git history, commit-message policy, commit typography, linear history, and history-wide
   compliance.
@@ -136,6 +213,20 @@ it is published, only a fresh history satisfies the rule.
   itself. A local already carries its initializer's type, so only parameters need this. Neither repair costs any
   coverage, and neither needs an entry in the profile: prefer both to `stopClasses`, which would exempt a type
   everywhere and so give up the genuine weakenings the same run still reports.
+- Say that a bound value is required in a method rather than in an annotation beside a nullable one. A value read
+  out of a request may genuinely arrive as nothing, which the type says with `@Nullable`, and a constraint
+  annotation that says it must not be absent is a second nullness annotation on the same type use, which the
+  compiler refuses. The two are both right and cannot be written together. What answers both is a method on the
+  bound record that names every value the request left out, keyed by the same property path a constraint violation
+  would carry, which whatever gathers the refusals then merges with what the binder could not read and what the
+  remaining rules refuse. The constraints that bound a value which is present stay where they are.
+- Write a multi-line annotation with its arguments on their own lines and its closing bracket alone, which is what
+  the paired-brackets rule asks of every construct whose brackets span lines. An annotation whose argument is a
+  text block always spans lines, so the shape is not optional there: open the bracket, start the text block on the
+  next line, and close the bracket on a line of its own. A single-member annotation names no member, because
+  `value =` written out is a redundancy the inspections refuse; an annotation carrying two or more members names
+  each one. The formatter cannot produce this shape and leaves a one-line opening untouched, so it is written by
+  hand.
 - Change an exclusion or the default test timeout only for an explicit project requirement. Never use one merely to
   obtain a pass.
 - The test order seed and the suppression ceiling are the harness's own and take no project setting. Answer a

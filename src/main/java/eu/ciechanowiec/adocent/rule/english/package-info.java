@@ -7,4 +7,7 @@
  * corpus the JAR carries as a resource rather than a literal of a class, which keeps the wording a
  * rule objects to in one list rather than inside the rule that reads it.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.english;
+
+import org.jspecify.annotations.NullMarked;

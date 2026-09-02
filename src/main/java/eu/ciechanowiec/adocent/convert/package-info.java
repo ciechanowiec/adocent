@@ -6,4 +6,7 @@
  * finishes replaces its output file in a single step, and a format that fails leaves the output file
  * it would have replaced exactly as it found it. No rule of the effective registry runs here.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.convert;
+
+import org.jspecify.annotations.NullMarked;

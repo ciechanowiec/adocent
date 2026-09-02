@@ -6,4 +6,7 @@
  * recognition of a form takes, and where the guideline fixes a stricter form than ordinary usage
  * allows, the expression is written to the guideline.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.convention;
+
+import org.jspecify.annotations.NullMarked;

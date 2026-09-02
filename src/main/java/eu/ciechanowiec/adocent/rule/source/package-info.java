@@ -7,4 +7,7 @@
  * its bytes. The rules therefore reach outside the document, which is why they are the only rules
  * given the project repository to reach out with.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.source;
+
+import org.jspecify.annotations.NullMarked;

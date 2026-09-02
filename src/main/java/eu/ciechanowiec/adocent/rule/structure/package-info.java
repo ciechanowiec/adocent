@@ -12,4 +12,7 @@
  * package names any of the classes: the group hands out its checks together, and the numbers a rule
  * measures against are read from the effective configuration.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.structure;
+
+import org.jspecify.annotations.NullMarked;

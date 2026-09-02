@@ -11,4 +11,7 @@
  * whole document is reported once, against the document, because a mean has no one place in the
  * sources.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.readability;
+
+import org.jspecify.annotations.NullMarked;

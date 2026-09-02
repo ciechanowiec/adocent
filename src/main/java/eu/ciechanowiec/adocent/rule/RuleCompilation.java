@@ -28,6 +28,7 @@ import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
+import org.jspecify.annotations.Nullable;
 
 /**
  * One compilation of every custom rule file of a project repository.
@@ -163,7 +164,7 @@ record RuleCompilation(ProjectRepository repository, List<SafePath> sources) {
             .collect(Collectors.joining("; ", FAILED + ": ", ""));
     }
 
-    private String located(Diagnostic<? extends JavaFileObject> problem) {
+    private String located(Diagnostic<? extends @Nullable JavaFileObject> problem) {
         return Optional.ofNullable(problem.getSource())
             .map(
                 source -> "%s:%d:%d: ".formatted(

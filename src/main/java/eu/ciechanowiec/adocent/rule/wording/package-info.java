@@ -8,4 +8,7 @@
  * terminology, convention, English and Polish rules cannot come to read one document in two
  * different ways.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.wording;
+
+import org.jspecify.annotations.NullMarked;

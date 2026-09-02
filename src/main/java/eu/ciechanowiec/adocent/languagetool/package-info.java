@@ -11,4 +11,7 @@
  * and read from thereafter, and every decision that varies between runs is made on the findings it
  * produced rather than by reconfiguring it.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.languagetool;
+
+import org.jspecify.annotations.NullMarked;

@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /*
  * One call into a rule the project repository wrote. A custom rule is compiled during the run and
@@ -62,14 +63,14 @@ record ForeignCall(Rule rule, Path source) {
         }
     }
 
-    private <T> T typed(Object answer, Class<T> owed, String method) {
+    private <T> T typed(@Nullable Object answer, Class<T> owed, String method) {
         return Optional.ofNullable(answer)
             .filter(owed::isInstance)
             .map(owed::cast)
             .orElseThrow(() -> this.untyped(answer, method, owed));
     }
 
-    private FailedRunException untyped(Object answer, String method, Class<?> owed) {
+    private FailedRunException untyped(@Nullable Object answer, String method, Class<?> owed) {
         return new FailedRunException(
             "The custom rule %s answered %s with %s, and a %s was owed".formatted(
                 this.source(), method, named(answer), owed.getSimpleName()
@@ -77,7 +78,7 @@ record ForeignCall(Rule rule, Path source) {
         );
     }
 
-    private static String named(Object answer) {
+    private static String named(@Nullable Object answer) {
         return Optional.ofNullable(answer)
             .map(given -> given.getClass().getName())
             .orElse(NOTHING_AT_ALL);

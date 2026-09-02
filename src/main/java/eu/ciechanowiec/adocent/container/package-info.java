@@ -12,4 +12,7 @@
  * therefore launches. The copy the image carries at {@code /opt/adocent/adocent.jar} does not carry
  * it and therefore executes.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.container;
+
+import org.jspecify.annotations.NullMarked;

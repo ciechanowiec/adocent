@@ -15,4 +15,7 @@
  * the rule is called, which languages it applies to and how severe it is. Nothing outside this
  * package names any of the classes: the group hands out its checks together.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.prose;
+
+import org.jspecify.annotations.NullMarked;

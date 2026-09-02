@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import org.jspecify.annotations.Nullable;
 
 /*
  * The reading of every suppression directive out of the expanded sources.
@@ -56,7 +57,7 @@ record SuppressionScan(DocumentSource source) {
         );
     }
 
-    private static List<String> named(String written) {
+    private static List<String> named(@Nullable String written) {
         return Arrays.stream(Optional.ofNullable(written).orElse("").split(SEPARATOR))
             .map(String::strip)
             .filter(name -> !name.isEmpty())

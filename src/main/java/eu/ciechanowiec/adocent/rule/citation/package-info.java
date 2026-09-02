@@ -14,4 +14,7 @@
  * open, because the source rules verify the quotes these citations carry and would otherwise scan
  * the same footnotes a second way.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.citation;
+
+import org.jspecify.annotations.NullMarked;

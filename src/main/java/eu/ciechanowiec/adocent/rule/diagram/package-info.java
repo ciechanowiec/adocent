@@ -15,4 +15,7 @@
  * character would otherwise be measured as wider than it is drawn, and every alignment inside it
  * would be reported at a column it does not stand at.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.diagram;
+
+import org.jspecify.annotations.NullMarked;

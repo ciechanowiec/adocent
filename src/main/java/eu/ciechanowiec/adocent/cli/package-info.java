@@ -6,4 +6,7 @@
  * person asked for without naming how the request was written, and every other package works against
  * that model alone.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.cli;
+
+import org.jspecify.annotations.NullMarked;

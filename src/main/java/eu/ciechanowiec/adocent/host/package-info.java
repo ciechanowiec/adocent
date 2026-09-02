@@ -7,4 +7,7 @@
  * path at all. Neither question depends on the command that asks it, and neither depends on whether
  * adocent runs on the operating system of the person invoking it or inside the runtime image.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.host;
+
+import org.jspecify.annotations.NullMarked;

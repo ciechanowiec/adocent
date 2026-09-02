@@ -7,4 +7,7 @@
  * rules that come out are values the rest of adocent reads, and nothing outside this package needs
  * to know that they were compiled at all.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule;
+
+import org.jspecify.annotations.NullMarked;

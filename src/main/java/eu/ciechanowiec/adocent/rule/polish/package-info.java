@@ -7,4 +7,7 @@
  * every corpus of the group is matched with the word boundary and the case folding of the whole of
  * Unicode rather than of ASCII alone.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.rule.polish;
+
+import org.jspecify.annotations.NullMarked;

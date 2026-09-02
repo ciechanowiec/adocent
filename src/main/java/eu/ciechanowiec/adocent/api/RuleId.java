@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.api;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Optional;
 import java.util.regex.Pattern;
-import org.jspecify.annotations.NonNull;
 
 /**
  * The name every mention of a rule uses.
@@ -91,7 +90,6 @@ public record RuleId(String group, String name) implements Comparable<RuleId> {
     }
 
     @Override
-    @NonNull
     public String toString() {
         return "%s.%s".formatted(this.group, this.name);
     }

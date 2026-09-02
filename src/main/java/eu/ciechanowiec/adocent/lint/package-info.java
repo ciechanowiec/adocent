@@ -6,4 +6,7 @@
  * document is already parsed, so what is decided here is which rules run, what they raise, and which
  * of what they raised an author has recorded as accepted.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.lint;
+
+import org.jspecify.annotations.NullMarked;

@@ -5,4 +5,7 @@
  * AsciiDoc source location of everything it holds. A rule therefore asks the model what a document
  * says and where it says it, and never parses the document a second time of its own.
  */
+@NullMarked
 package eu.ciechanowiec.adocent.document;
+
+import org.jspecify.annotations.NullMarked;

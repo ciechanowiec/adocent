@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 import org.snakeyaml.engine.v2.api.lowlevel.Parse;
@@ -109,7 +110,11 @@ public record YamlText(String text) {
             .ifPresent(YamlText::refuseTag);
     }
 
-    private static Optional<String> tagOf(Event event) {
+    /*
+     * The event is read as one that may be absent, because a switch over a reference is complete
+     * only with a null case, and a null case is reachable only from an absent event.
+     */
+    private static Optional<String> tagOf(@Nullable Event event) {
         return switch (event) {
             case ScalarEvent scalar -> scalar.getTag();
             case CollectionStartEvent collection -> collection.getTag();
