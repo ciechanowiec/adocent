@@ -97,13 +97,14 @@ adocent init
 |xref:#custom-rule[Custom rule] compilation |Java 25 Development Kit (JDK)
 |AsciiDoc conversion |AsciidoctorJ with the AsciidoctorJ PDF backend
 |xref:#converting[DOCX conversion] |Pandoc
-|Optical character recognition |Tesseract 5.5.3 with the English and Polish `tessdata_best` models
+|Optical character recognition |PP-OCRv6 small text detection and text recognition models, run inside the Java process through the Open Neural Network Exchange (ONNX) Runtime
 |PDF text extraction |`pdftotext`
 |Git state of archived sources |Git
 |Grammar and spelling |LanguageTool engine and models
 |PDF rendering |PDF fonts
 |===
-. An [[external-tool,external tool]]_external tool_ is a component of the xref:#runtime-image[runtime image] that xref:#adocent[_adocent_] calls as a separate program: Pandoc, Tesseract, `pdftotext`, `pdftoppm`, and Git. _adocent_ ends a call to an xref:#external-tool[external tool] that hasn't finished within five minutes and reads it as a call that returned no answer. A xref:#linting[`lint`] run reports whatever the missing answer leaves it able to report, and a xref:#converting[`convert`] run that needed the answer returns `2`.
+. An [[external-tool,external tool]]_external tool_ is a component of the xref:#runtime-image[runtime image] that xref:#adocent[_adocent_] calls as a separate program: Pandoc, `pdftotext`, `pdftoppm`, and Git. _adocent_ ends a call to an xref:#external-tool[external tool] that hasn't finished within five minutes and reads it as a call that returned no answer. A xref:#linting[`lint`] run reports whatever the missing answer leaves it able to report, and a xref:#converting[`convert`] run that needed the answer returns `2`.
+. The [[recognition-models,recognition models]]_recognition models_ are the PP-OCRv6 small text detection and text recognition models that the xref:#runtime-image[runtime image] carries and that xref:#adocent[_adocent_] loads into its own process. The runtime image and the build name the directory that holds them, and neither the xref:#configuration-file[configuration file] nor an environment variable can point a run elsewhere. A run that needs the recognition models and finds them missing or different from the digests the build recorded returns `2`.
 . The immutable reference to the xref:#runtime-image[runtime image] is compiled into the xref:#adocent-jar[_adocent_ JAR] in one of the two following forms:
 +
 [cols="<2,<3,<2",options="header"]
@@ -1199,17 +1200,17 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 [cols="<2,<5",options="header"]
 |===
 |Suffix |Text used by the quote check
-|`.pdf` |Unicode Transformation Format (UTF) 8-bit text produced by `pdftotext`. When that text is blank for the whole document, `pdftoppm` renders every page as a grayscale image at 300 dots per inch, and Tesseract recognizes the pages with its English and Polish language data. A document with a text layer on any page isn't rendered
+|`.pdf` |Unicode Transformation Format (UTF) 8-bit text produced by `pdftotext`. When that text is blank for the whole document, `pdftoppm` renders every page at 300 dots per inch, and the xref:#recognition-models[recognition models] read each rendered page the way they read an image. A document with a text layer on any page isn't rendered
 |`.docx` |Paragraph text from the xref:#document[document], footnote text, and endnote text
 |`.pptx` |Paragraph text from slides and presenter notes
 |`.xlsx` |Shared and inline string cells from every worksheet. Numeric cell values are omitted
 |`.odt`, `.ods`, and `.odp` |Text from `content.xml`
 |`.html`, `.htm`, and `.xhtml` |Visible text with content from `script` or `style` elements excluded
 |`.eml` |Subject, sender, recipients, date, plain-text bodies, and visible text from HTML bodies
-|`.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.bmp`, `.gif`, `.webp` |Text produced with the English and Polish language data of Tesseract from a grayscale copy of the image, enlarged by the smallest whole factor of at most three that makes the copy at least 2000 pixels wide. An image that no such copy can be made from is recognized unchanged
+|`.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.bmp`, `.gif`, `.webp` |Text the xref:#recognition-models[recognition models] read from a copy of the image laid on a white background and resampled so that its longer side measures 2000 pixels. An image the runtime can't decode yields no text
 |Any other suffix |The file decoded as Unicode Transformation Format (UTF) 8-bit text
 |===
-. The quote check collapses every run of whitespace in the citation quote and the extracted text to one space, then performs a case-sensitive substring search. The extraction outcome selects the `Source` rule that reports a missing or unverifiable quote. `Source.QuoteUnverifiable` and `Source.QuoteOcr` tell the author to verify the source by eye. `Source.QuoteOcr` covers a rendered PDF the same way it covers an image.
+. The quote check collapses every run of whitespace in the citation quote and the extracted text to one space, then performs a case-sensitive substring search. When the xref:#recognition-models[recognition models] read the text, the quote check instead removes every whitespace character from the citation quote and from the recognized text before the search, because the models predict the spaces between words rather than measure them. The extraction outcome selects the `Source` rule that reports a missing or unverifiable quote. `Source.QuoteUnverifiable` and `Source.QuoteOcr` tell the author to verify the source by eye. `Source.QuoteOcr` covers a rendered PDF the same way it covers an image.
 . A multipart mail boundary is matched with the case in which its `Content-Type` header declares it. Before the exact substring search, the quote check reads `\]` as `]`, because the backslash belongs to the citation markup that keeps the bracket from closing its footnote and isn't part of the quoted source wording. No other quote character is changed.
 . `Source.GitPinned` and `Source.GitPinnedDraft` share one check. The two xref:#rule[rules] let a draft report unfinished pinning without allowing a committed xref:#document[document] to pass with source bytes that Git doesn't pin.
 . `Source.DraftPinned` reports a claim that cites an entry whose `Status` field begins with `draft` when the claim doesn't acknowledge that standing. An English claim acknowledges it with the LanguageTool lemma `draft`. A Polish claim acknowledges it with `szkic` or a form whose LanguageTool lemma sequence is `wersja robocza`. The rule reports the source reference in the citation.

@@ -7,7 +7,7 @@ Morfologik
 PascalCase
 pl
 SnakeYAML
-Tesseract
+ONNX
 [Ss]ubcommand
 [Ss]ubcommands
 [Uu]nescaped
