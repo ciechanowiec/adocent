@@ -97,7 +97,7 @@ adocent init
 |xref:#custom-rule[Custom rule] compilation |Java 25 Development Kit (JDK)
 |AsciiDoc conversion |AsciidoctorJ with the AsciidoctorJ PDF backend
 |xref:#converting[DOCX conversion] |Pandoc
-|Optical character recognition |Tesseract with English and Polish data
+|Optical character recognition |Tesseract 5.5.3 with English and Polish data
 |PDF text extraction |`pdftotext`
 |Git state of archived sources |Git
 |Grammar and spelling |LanguageTool engine and models

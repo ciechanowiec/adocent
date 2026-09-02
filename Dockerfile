@@ -36,18 +36,18 @@
 # require a running Docker daemon.
 
 # The base image is pinned by the digest of the index the eclipse-temurin:25-jdk tag named when this
-# line was last written. A tag moves, and a rebuild under a moved tag puts a different Java, Pandoc
-# and Tesseract under a JAR that was verified against the ones this digest names. The tag is kept
-# beside the digest as the record of where the digest came from rather than as what is resolved, and
-# the two are refreshed together:
+# line was last written. A tag moves, and a rebuild under a moved tag puts a different Java and
+# operating-system foundation under a JAR verified against the ones this digest names. Tesseract is
+# pinned separately below. The tag is kept beside the digest as the record of where the digest came
+# from rather than as what is resolved, and the two are refreshed together:
 #
 #   docker buildx imagetools inspect eclipse-temurin:25-jdk --format '{{.Manifest.Digest}}'
 ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68eef3ac6cc76866897d4d02d5a2262
 
-# A Java 25 runtime and Java 25 JDK for custom rule compilation, Pandoc for DOCX conversion,
-# Tesseract with English and Polish data for optical character recognition, pdftotext for PDF text
-# extraction, and the fonts the PDF backend renders with.
-FROM ${JAVA_IMAGE} AS runtime
+# A Java 25 runtime and Java 25 JDK for custom rule compilation, Pandoc for DOCX conversion, the
+# runtime libraries and English and Polish data Tesseract needs for optical character recognition,
+# pdftotext for PDF text extraction, and the fonts the PDF backend renders with.
+FROM ${JAVA_IMAGE} AS external-tools
 RUN set -eux; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
@@ -63,6 +63,61 @@ RUN set -eux; \
         fonts-noto-color-emoji \
         zip; \
     rm -rf /var/lib/apt/lists/*
+
+# Ubuntu supplies the runtime libraries and trained data above, but its Tesseract engine trails the
+# release whose OCR behavior this repository verifies. Build that engine from an immutable upstream
+# archive and keep it under its own prefix, so the system package supplies dependencies without
+# deciding which executable a run reaches. The archive checksum pins the source bytes rather than a
+# tag that an upstream repository could move.
+FROM external-tools AS tesseract-builder
+ADD --checksum=sha256:9218e62793116d42a9f6d14cd9348518b27f382096eea3d0f2d1a24616bb5884 \
+    https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.3.tar.gz \
+    /tmp/tesseract.tar.gz
+RUN set -eux; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
+        autoconf \
+        automake \
+        ca-certificates \
+        g++ \
+        libtool \
+        libleptonica-dev \
+        make \
+        pkg-config; \
+    tar --extract --gzip --file /tmp/tesseract.tar.gz --directory /tmp; \
+    cd /tmp/tesseract-5.5.3; \
+    ./autogen.sh; \
+    ./configure --prefix=/opt/tesseract; \
+    make --jobs=2; \
+    make install; \
+    rm --recursive \
+        /opt/tesseract/include \
+        /opt/tesseract/lib/libtesseract.a \
+        /opt/tesseract/lib/libtesseract.la \
+        /opt/tesseract/lib/pkgconfig
+
+FROM external-tools AS runtime
+
+COPY --from=tesseract-builder /opt/tesseract/ /opt/tesseract/
+
+ENV PATH="/opt/tesseract/bin:${PATH}"
+
+# Copy the distribution's trained data into the prefix the source build reads, then assert every
+# byte and native-version boundary that can change recognition. A package repository may publish a
+# replacement, but a changed engine, Leptonica library, or language model fails the image build
+# instead of silently changing a lint verdict.
+RUN set -eux; \
+    cp --archive /usr/share/tesseract-ocr/5/tessdata/. /opt/tesseract/share/tessdata/; \
+    test "$(tesseract --version 2>&1 | sed -n '1p')" = 'tesseract 5.5.3'; \
+    test "$(tesseract --version 2>&1 | sed -n '2p')" = ' leptonica-1.86.0'; \
+    printf '%s  %s\n' \
+        '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2' \
+        '/opt/tesseract/share/tessdata/eng.traineddata' \
+        'c4476cdbc0e33d898d32345122b7be1cbf85ace15f920f06c7714756e1ef79b2' \
+        '/opt/tesseract/share/tessdata/pol.traineddata' \
+        '9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff' \
+        '/opt/tesseract/share/tessdata/osd.traineddata' \
+        | sha256sum --check --strict
 
 # Version control is asked about the mounted repository, and it refuses to answer about a working
 # tree owned by an identity other than the one asking. The container runs under an identity the image
