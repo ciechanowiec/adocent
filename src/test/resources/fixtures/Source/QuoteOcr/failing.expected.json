@@ -3,7 +3,7 @@
     "path": "failing.adoc",
     "rule": "Source.QuoteOcr",
     "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.png\", and recognition is lossy, so it has to be verified by eye",
-    "line": 15,
+    "line": 16,
     "column": 52,
     "severity": "warning"
   },
@@ -11,7 +11,7 @@
     "path": "failing.adoc",
     "rule": "Source.QuoteOcr",
     "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.jpg\", and recognition is lossy, so it has to be verified by eye",
-    "line": 17,
+    "line": 18,
     "column": 52,
     "severity": "warning"
   },
@@ -19,7 +19,7 @@
     "path": "failing.adoc",
     "rule": "Source.QuoteOcr",
     "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.jpeg\", and recognition is lossy, so it has to be verified by eye",
-    "line": 19,
+    "line": 20,
     "column": 53,
     "severity": "warning"
   },
@@ -27,7 +27,7 @@
     "path": "failing.adoc",
     "rule": "Source.QuoteOcr",
     "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.tif\", and recognition is lossy, so it has to be verified by eye",
-    "line": 21,
+    "line": 22,
     "column": 52,
     "severity": "warning"
   },
@@ -35,7 +35,7 @@
     "path": "failing.adoc",
     "rule": "Source.QuoteOcr",
     "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.tiff\", and recognition is lossy, so it has to be verified by eye",
-    "line": 23,
+    "line": 24,
     "column": 53,
     "severity": "warning"
   },
@@ -43,7 +43,7 @@
     "path": "failing.adoc",
     "rule": "Source.QuoteOcr",
     "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.bmp\", and recognition is lossy, so it has to be verified by eye",
-    "line": 25,
+    "line": 26,
     "column": 52,
     "severity": "warning"
   },
@@ -51,7 +51,7 @@
     "path": "failing.adoc",
     "rule": "Source.QuoteOcr",
     "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.gif\", and recognition is lossy, so it has to be verified by eye",
-    "line": 27,
+    "line": 28,
     "column": 52,
     "severity": "warning"
   },
@@ -59,7 +59,7 @@
     "path": "failing.adoc",
     "rule": "Source.QuoteOcr",
     "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.webp\", and recognition is lossy, so it has to be verified by eye",
-    "line": 29,
+    "line": 30,
     "column": 53,
     "severity": "warning"
   },
@@ -67,8 +67,16 @@
     "path": "failing.adoc",
     "rule": "Source.QuoteOcr",
     "message": "The quote is not in the text recognized in \".adocent/resources/sources/scanned-statute-1919.png\", and recognition is lossy, so it has to be verified by eye",
-    "line": 31,
+    "line": 32,
     "column": 56,
+    "severity": "warning"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Source.QuoteOcr",
+    "message": "The quote is not in the text recognized in \".adocent/resources/sources/scanned-statute-1919.pdf\", and recognition is lossy, so it has to be verified by eye",
+    "line": 34,
+    "column": 62,
     "severity": "warning"
   }
 ]

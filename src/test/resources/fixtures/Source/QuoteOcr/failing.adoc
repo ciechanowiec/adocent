@@ -9,8 +9,9 @@
 // adocent-fixture: source sample.gif
 // adocent-fixture: source sample.webp
 // adocent-fixture: source scanned-statute-1919.png
+// adocent-fixture: source scanned-statute-1919.pdf
 
-No quote below is in the text recognized in the picture it names, though the pictures carry text.
+No quote below is in the text recognized in the source it names, though every source carries text.
 
 The records are held for a month.footnote:png-copy[<<png-copy>>, page 1: "+The retention period is 30 calendar days.+"]
 
@@ -28,7 +29,9 @@ The records are held for a month.footnote:gif-copy[<<gif-copy>>, page 1: "+The r
 
 The records are held for a month.footnote:webp-copy[<<webp-copy>>, page 1: "+The retention period is 30 calendar days.+"]
 
-The statute settles what is published.footnote:statute[<<statute-scan>>, page 1: "+umieszczone w Dzienniku Ustaw+"]
+The statute settles what is published.footnote:statute[<<statute-scan>>, page 1: "+mają odbywać się+"]
+
+The rendered statute settles the same.footnote:statute-pages[<<statute-pages>>, page 1: "+mają odbywać się+"]
 
 [[sources]]
 == Sources
@@ -68,3 +71,7 @@ Archived as:: `.adocent/resources/sources/sample.webp`
 . [[statute-scan,The statute scan]]_The statute scan_
 [horizontal.source-fields]
 Archived as:: `.adocent/resources/sources/scanned-statute-1919.png`
+
+. [[statute-pages,The statute pages]]_The statute pages_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/scanned-statute-1919.pdf`

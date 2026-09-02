@@ -1,15 +1,15 @@
 = Storage Notes
 
-// adocent-fixture: source scanned-statute-1919.pdf
+// adocent-fixture: source blank-page.pdf
 
-The archived statute is a bilevel scan carrying no text layer at all.
+The archived page is blank, so no text is read out of it and none is recognized in it.
 
 // adocent-disable-next-line Source.QuoteUnverifiable
-The statute settles where the acts are published.footnote:statute[<<statute-scan>>, page 1: "+w sprawie wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.+"]
+The page settles nothing that can be read.footnote:blank[<<blank-page>>, page 1: "+The retention period is 90 calendar days.+"]
 
 [[sources]]
 == Sources
 
-. [[statute-scan,The statute scan]]_The statute scan_
+. [[blank-page,The blank page]]_The blank page_
 [horizontal.source-fields]
-Archived as:: `.adocent/resources/sources/scanned-statute-1919.pdf`
+Archived as:: `.adocent/resources/sources/blank-page.pdf`

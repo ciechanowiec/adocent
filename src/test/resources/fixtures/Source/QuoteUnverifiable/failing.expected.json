@@ -2,9 +2,9 @@
   {
     "path": "failing.adoc",
     "rule": "Source.QuoteUnverifiable",
-    "message": "No text can be extracted from \".adocent/resources/sources/scanned-statute-1919.pdf\", so the quote has to be verified by eye",
+    "message": "No text can be extracted from \".adocent/resources/sources/blank-page.pdf\", so the quote has to be verified by eye",
     "line": 7,
-    "column": 67,
+    "column": 58,
     "severity": "warning"
   }
 ]

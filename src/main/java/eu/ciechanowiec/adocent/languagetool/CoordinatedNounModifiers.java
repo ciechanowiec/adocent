@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.IntStream;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedTokenReadings;
 import org.languagetool.rules.RuleMatch;
@@ -12,10 +13,10 @@ import org.languagetool.rules.RuleMatch;
  * Coordinated singular nouns that modify one plural head.
  *
  * <p>LanguageTool's {@code MANY_NN} rule can stop at the first singular modifier in wording such as
- * {@code several redirect and error counts}. The quantifier governs the plural head {@code counts};
+ * {@code several redirect and error counts}. The quantifier governs the plural head {@code counts}.
  * {@code redirect} and {@code error} state which counts they are. A conjunction followed by one or
  * more nominal modifiers and a plural head proves that structure. The tagger reads the plural noun
- * {@code counts} only as the verb {@code VBZ}; the finite verb directly after it proves that the
+ * {@code counts} only as the verb {@code VBZ}. The finite verb directly after it proves that the
  * first apparent verb is instead the plural noun homograph. A singular head or no conjunction leaves
  * the upstream agreement finding intact.
  */
@@ -55,19 +56,18 @@ final class CoordinatedNounModifiers {
         return coordination(tokens.getFirst()) && pluralHeadAfterCoordination(tokens);
     }
 
+    /*
+     * The scan starts after the conjunction and stops at the first token that is a plural noun or is
+     * not a singular modifier. A plural noun there is the head, and the head is modified when at least
+     * one token stands between the conjunction and it.
+     */
     private static boolean pluralHeadAfterCoordination(List<AnalyzedTokenReadings> tokens) {
-        boolean modifier = false;
-        for (int index = 1; index < tokens.size(); index++) {
-            AnalyzedTokenReadings reading = tokens.get(index);
-            if (pluralNoun(tokens, index)) {
-                return modifier;
-            } else if (singularModifier(reading)) {
-                modifier = true;
-            } else {
-                break;
-            }
-        }
-        return false;
+        int stop = IntStream.range(1, tokens.size())
+            .filter(index -> pluralNoun(tokens, index) || !singularModifier(tokens.get(index)))
+            .findFirst()
+            .orElse(tokens.size());
+        boolean head = stop < tokens.size() && pluralNoun(tokens, stop);
+        return head && tokens.subList(1, stop).stream().anyMatch(CoordinatedNounModifiers::singularModifier);
     }
 
     private static boolean coordination(AnalyzedTokenReadings reading) {

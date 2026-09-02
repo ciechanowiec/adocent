@@ -50,6 +50,19 @@ record WrittenPdf(List<String> lines) {
         return new WrittenPdf(ArchivedText.LINES).written();
     }
 
+    /**
+     * Writes a page-described document whose one page carries no wording at all.
+     *
+     * <p>Such a document has a text layer that says nothing and a page that renders white, so no
+     * text is read out of it and none is recognized in it, which is what the fixtures about an
+     * unverifiable quote need.
+     *
+     * @return the bytes of the document
+     */
+    static byte[] blank() {
+        return new WrittenPdf(List.of()).written();
+    }
+
     private byte[] written() {
         List<String> objects = this.objects();
         StringBuilder built = new StringBuilder(ROOM).append(OPENING);

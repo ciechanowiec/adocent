@@ -8,12 +8,12 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 
 /**
- * Warns about a quote absent from the text recognized in a picture.
+ * Warns about a quote absent from the text recognized in a picture or in rendered pages.
  *
  * <p>Recognizing the text in a picture drops and confuses characters that a reader of the picture
- * sees perfectly well, so a quote missing from what was recognized is a reading worth checking
- * rather than proof that the picture lacks the wording. The author is told to look at the picture,
- * and the run is not stopped.
+ * sees perfectly well, and the rendered pages of a document without a text layer are pictures, so a
+ * quote missing from what was recognized is a reading worth checking rather than proof that the
+ * source lacks the wording. The author is told to look at the source, and the run is not stopped.
  *
  * @param repository the project the archived sources are kept in
  */

@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.languagetool;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedTokenReadings;
 import org.languagetool.rules.RuleMatch;
@@ -55,19 +56,18 @@ final class RelativeOne {
             .toList();
     }
 
+    /*
+     * The scan starts after the matched word and stops at the first token that is a finite verb or is
+     * not nominal. A finite verb there closes the clause, and the clause holds a noun when one of the
+     * tokens before it is tagged so.
+     */
     private static boolean relativeClause(List<AnalyzedTokenReadings> tokens) {
-        boolean noun = false;
-        for (int index = 1; index < tokens.size(); index++) {
-            AnalyzedTokenReadings reading = tokens.get(index);
-            if (finiteVerb(reading)) {
-                return noun;
-            } else if (nominal(reading)) {
-                noun = noun || reading.hasPosTagStartingWith("NN");
-            } else {
-                break;
-            }
-        }
-        return false;
+        int stop = IntStream.range(1, tokens.size())
+            .filter(index -> finiteVerb(tokens.get(index)) || !nominal(tokens.get(index)))
+            .findFirst()
+            .orElse(tokens.size());
+        boolean verb = stop < tokens.size() && finiteVerb(tokens.get(stop));
+        return verb && tokens.subList(1, stop).stream().anyMatch(reading -> reading.hasPosTagStartingWith("NN"));
     }
 
     private static boolean finiteVerb(AnalyzedTokenReadings reading) {

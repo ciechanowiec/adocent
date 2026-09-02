@@ -2,7 +2,7 @@
 # files that Dockerfile COPY and ADD instructions need. Add build-output exclusions such as target/
 # only when the Docker build creates those outputs instead of copying them from the host.
 
-# The build reads nothing of this repository but the two outputs the COPY instructions name, so
+# The build reads nothing of this repository but the three outputs the COPY instructions name, so
 # nothing else is handed to the daemon. Withholding everything and naming back what is copied is what
 # keeps the context that size as the repository grows: the complete history of a clone, the sources,
 # the documents and the rest of the build directory are together some sixty times what the build
@@ -11,6 +11,7 @@
 *
 !target/adocent.jar
 !target/image-lib
+!target/tessdata
 
 # What is never handed to a build even where the rule above is relaxed. Every pattern below withholds
 # a file, because a pattern naming one back would hand it to a build instead.

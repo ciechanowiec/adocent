@@ -64,8 +64,8 @@ record QuoteEvidence(SourceReading reading) {
     }
 
     private static QuoteOutcome searched(Path file, CharSequence quote) {
-        ExtractedText source = new ExtractedText(file);
-        Optional<String> read = source.read().map(QuoteEvidence::collapsed);
+        ReadText source = new ExtractedText(file).read();
+        Optional<String> read = source.text().map(QuoteEvidence::collapsed);
         if (read.filter(text -> text.contains(searchable(quote))).isPresent()) {
             return QuoteOutcome.VERIFIED;
         }
@@ -76,7 +76,7 @@ record QuoteEvidence(SourceReading reading) {
      * A quote that is not in the text was either not written there or not recognized there, and
      * only the reading that recognized the text can tell the author which of the two it is.
      */
-    private static QuoteOutcome absent(ExtractedText source) {
+    private static QuoteOutcome absent(ReadText source) {
         return source.recognized() ? QuoteOutcome.UNRECOGNIZED : QuoteOutcome.MISSING;
     }
 

@@ -22,8 +22,9 @@ import org.languagetool.tokenizers.SentenceTokenizer;
  * <p>A footnote macro attached after sentence punctuation is blanked before the segmenter reads the
  * prose. The blank view has the same length as the source, so the punctuation is followed by the
  * whitespace the segmenter needs and every resulting offset still addresses the original source.
- * Sentence text and spans are read from that original source, which keeps the attached footnotes in
- * the preceding sentence's source span while leaving their punctuation out of boundary detection.
+ * The text and span of each sentence are read from that original source, which keeps the attached
+ * footnotes in the preceding sentence's source span while leaving their punctuation out of boundary
+ * detection.
  *
  * <p>Every sentence is measured against the source text rather than the filled-in copy of it, which
  * is what keeps the span of a sentence pointing at the wording its author wrote.

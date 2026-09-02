@@ -19,7 +19,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>A picture is set apart from the rest, because the text of a picture is recognized rather than
  * read, and recognition drops and confuses characters that a reader of the picture sees perfectly
- * well. What the rules do with a quote they cannot find turns on that difference.
+ * well. A page-described document that carries no text layer is a document of pictures, so its
+ * pages are rendered and recognized the same way, and the reading says so. What the rules do with a
+ * quote they cannot find turns on that difference.
  *
  * @param file the archived source to read
  */
@@ -33,50 +35,48 @@ record ExtractedText(Path file) {
 
     private static final String SAID = "-";
 
-    private static final String RECOGNITION = "tesseract";
-
-    private static final String LANGUAGE = "-l";
-
-    private static final String TRAINED = "eng+pol";
-
-    private static final Map<ArchiveState, Optional<String>> READ = new ConcurrentHashMap<>();
+    private static final Map<ArchiveState, ReadText> READ = new ConcurrentHashMap<>();
 
     /**
      * Reads the text of the archived source.
      *
-     * @return the text, or nothing when the source holds none a search could run over
+     * @return the text and the way it was read
      */
-    Optional<String> read() {
+    ReadText read() {
         return READ.computeIfAbsent(ArchiveState.of(this.file()), _ -> this.attempted());
     }
 
-    /**
-     * Says whether the text of this source is recognized rather than read.
-     *
-     * @return whether the suffix of the file puts it among the pictures
-     */
-    boolean recognized() {
-        return ArchiveKind.of(this.file()) == ArchiveKind.IMAGE;
-    }
-
-    private Optional<String> attempted() {
+    private ReadText attempted() {
         try {
-            return this.extracted().filter(text -> !text.isBlank());
+            return this.extracted();
         } catch (IOException _) {
-            return Optional.empty();
+            return ReadText.read(Optional.empty());
         }
     }
 
-    private Optional<String> extracted() throws IOException {
+    private ReadText extracted() throws IOException {
         ArchiveKind kind = ArchiveKind.of(this.file());
-        String path = this.file().toString();
         return switch (kind) {
-            case PORTABLE_DOCUMENT -> new ToolRun(List.of(PAGES, ENCODING, UNICODE, path, SAID)).said();
-            case IMAGE -> new ToolRun(List.of(RECOGNITION, path, SAID, LANGUAGE, TRAINED)).said();
-            case MARKUP -> Optional.of(new MarkupText(Files.readString(this.file())).visible());
-            case MAIL -> Optional.of(new MailText(this.file()).read());
-            case PLAIN -> Optional.of(Files.readString(this.file()));
-            default -> Optional.of(new OfficeText(this.file(), kind).read());
+            case PORTABLE_DOCUMENT -> this.pages();
+            case IMAGE -> ReadText.recognized(new PreparedPicture(this.file()).recognized());
+            case MARKUP -> ReadText.read(Optional.of(new MarkupText(Files.readString(this.file())).visible()));
+            case MAIL -> ReadText.read(Optional.of(new MailText(this.file()).read()));
+            case PLAIN -> ReadText.read(Optional.of(Files.readString(this.file())));
+            default -> ReadText.read(Optional.of(new OfficeText(this.file(), kind).read()));
         };
+    }
+
+    /*
+     * The text layer is read first, and the pages are rendered and recognized only when the whole
+     * document yields none, because text read straight out of a document is exact where recognized
+     * text is not.
+     */
+    private ReadText pages() {
+        ReadText layer = ReadText.read(
+            new ToolRun(List.of(PAGES, ENCODING, UNICODE, this.file().toString(), SAID)).said()
+        );
+        return layer.text()
+            .map(_ -> layer)
+            .orElseGet(() -> ReadText.recognized(new RasterizedPages(this.file()).recognized()));
     }
 }

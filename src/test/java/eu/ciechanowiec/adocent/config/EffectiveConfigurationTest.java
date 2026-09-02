@@ -17,7 +17,7 @@ class EffectiveConfigurationTest {
 
     private static final int POLISH_INDEX = 65;
 
-    private static final int ENGLISH_WORDS = 40;
+    private static final int ENGLISH_WORDS = 45;
 
     private static final int ENGLISH_INDEX = 45;
 

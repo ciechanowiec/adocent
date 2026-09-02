@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.languagetool;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedTokenReadings;
 import org.languagetool.rules.RuleMatch;
@@ -62,18 +63,17 @@ final class ModalInversion {
             .toList();
     }
 
+    /*
+     * The scan stops at the first token that is the base form or is not nominal. A base form there
+     * closes the subject, and the subject holds a noun when one of the tokens before it is tagged so.
+     */
     private static boolean subjectBeforeBase(List<AnalyzedTokenReadings> tokens) {
-        boolean noun = false;
-        for (AnalyzedTokenReadings reading : tokens) {
-            if (baseForm(reading)) {
-                return noun;
-            } else if (nominal(reading)) {
-                noun = noun || reading.hasPosTagStartingWith("NN");
-            } else {
-                break;
-            }
-        }
-        return false;
+        int stop = IntStream.range(0, tokens.size())
+            .filter(index -> baseForm(tokens.get(index)) || !nominal(tokens.get(index)))
+            .findFirst()
+            .orElse(tokens.size());
+        boolean base = stop < tokens.size() && baseForm(tokens.get(stop));
+        return base && tokens.subList(0, stop).stream().anyMatch(reading -> reading.hasPosTagStartingWith("NN"));
     }
 
     private static boolean baseForm(AnalyzedTokenReadings reading) {

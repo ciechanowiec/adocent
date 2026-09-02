@@ -10,7 +10,7 @@ import org.languagetool.rules.RuleMatch;
  * <p>LanguageTool chooses between {@code a} and {@code an} from the spelling after the article, so
  * it can object to a name whose spoken opening differs from its written opening. An exact multiword
  * vocabulary entry such as {@code [Aa]n Nginx} records the two accepted written forms. Only
- * {@code EN_A_VS_AN} reads that declaration; a single-word name carries no article decision, and no
+ * {@code EN_A_VS_AN} reads that declaration. A single-word name carries no article decision, and no
  * other grammar rule gains a vocabulary exemption.
  */
 @UtilityClass

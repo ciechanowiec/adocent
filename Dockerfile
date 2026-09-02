@@ -7,10 +7,11 @@
 #   mvn -Pimage dependency:copy-dependencies
 #   docker build --tag ghcr.io/ciechanowiec/adocent:local .
 #
-# The Java libraries are resolved by the host rather than by a stage of this build, because a
-# container on a network that intercepts TLS cannot reach Maven Central while the host running the
-# build already can. Resolving them on the host also leaves this build with no network of its own
-# beyond the base image it starts from.
+# The Java libraries and the Tesseract models are resolved by the host rather than by a stage of
+# this build, because a container on a network that intercepts TLS cannot reach Maven Central or
+# GitHub while the host running the build already can. Resolving them on the host also leaves the
+# runtime stage of this build with no network of its own beyond the base image it starts from, and
+# it puts the one copy of the models that the tests recognized with into the image.
 #
 # That is the build ./install.sh performs, and the tag is how the build is reached rather than what
 # the JAR it installs names. The installer asks docker image inspect for the image ID the tag points
@@ -45,16 +46,15 @@
 ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68eef3ac6cc76866897d4d02d5a2262
 
 # A Java 25 runtime and Java 25 JDK for custom rule compilation, Pandoc for DOCX conversion, the
-# runtime libraries and English and Polish data Tesseract needs for optical character recognition,
-# pdftotext for PDF text extraction, and the fonts the PDF backend renders with.
+# runtime libraries Tesseract needs for optical character recognition, pdftotext for PDF text
+# extraction and pdftoppm for rendering the pages of a PDF without a text layer, and the fonts the
+# PDF backend renders with.
 FROM ${JAVA_IMAGE} AS external-tools
 RUN set -eux; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
         pandoc \
         tesseract-ocr \
-        tesseract-ocr-eng \
-        tesseract-ocr-pol \
         poppler-utils \
         git \
         fonts-dejavu \
@@ -64,8 +64,8 @@ RUN set -eux; \
         zip; \
     rm -rf /var/lib/apt/lists/*
 
-# Ubuntu supplies the runtime libraries and trained data above, but its Tesseract engine trails the
-# release whose OCR behavior this repository verifies. Build that engine from an immutable upstream
+# Ubuntu supplies the runtime libraries above, but its Tesseract engine trails the release whose
+# OCR behavior this repository verifies. Build that engine from an immutable upstream
 # archive and keep it under its own prefix, so the system package supplies dependencies without
 # deciding which executable a run reaches. The archive checksum pins the source bytes rather than a
 # tag that an upstream repository could move.
@@ -102,22 +102,22 @@ COPY --from=tesseract-builder /opt/tesseract/ /opt/tesseract/
 
 ENV PATH="/opt/tesseract/bin:${PATH}"
 
-# Copy the distribution's trained data into the prefix the source build reads, then assert every
-# byte and native-version boundary that can change recognition. A package repository may publish a
-# replacement, but a changed engine, Leptonica library, or language model fails the image build
-# instead of silently changing a lint verdict.
+# The English and Polish models of the tessdata_best set are fetched by the Maven build into
+# target/tessdata, where the build verifies the digest of every byte, and they are copied from there
+# into the prefix the source build reads. The same digests are asserted here again beside the engine
+# and Leptonica versions, and the engine is asked which languages it loads, so a changed engine,
+# library, or model fails the image build instead of silently changing a lint verdict.
+COPY target/tessdata/ /opt/tesseract/share/tessdata/
 RUN set -eux; \
-    cp --archive /usr/share/tesseract-ocr/5/tessdata/. /opt/tesseract/share/tessdata/; \
     test "$(tesseract --version 2>&1 | sed -n '1p')" = 'tesseract 5.5.3'; \
     test "$(tesseract --version 2>&1 | sed -n '2p')" = ' leptonica-1.86.0'; \
     printf '%s  %s\n' \
-        '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2' \
+        '8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba' \
         '/opt/tesseract/share/tessdata/eng.traineddata' \
-        'c4476cdbc0e33d898d32345122b7be1cbf85ace15f920f06c7714756e1ef79b2' \
+        'e80cc4cefbdface06e9223f43f089556b9dcf104020fbc0a200f6863c57d4405' \
         '/opt/tesseract/share/tessdata/pol.traineddata' \
-        '9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff' \
-        '/opt/tesseract/share/tessdata/osd.traineddata' \
-        | sha256sum --check --strict
+        | sha256sum --check --strict; \
+    test "$(tesseract --list-langs 2>&1 | tail -n +2 | paste -sd ' ' -)" = 'eng pol'
 
 # Version control is asked about the mounted repository, and it refuses to answer about a working
 # tree owned by an identity other than the one asking. The container runs under an identity the image

@@ -1474,7 +1474,7 @@
     "name": "QuoteFound",
     "languages": "any",
     "severity": "error",
-    "summary": "Quote absent from text successfully extracted from an archived source other than an image",
+    "summary": "Quote absent from text successfully extracted from an archived source other than an image or a PDF without a text layer",
     "rationale": "The quote binds the claim to the source, so a quote absent from the text extracted from the archived source is support that has broken since the claim was written.",
     "reference": "README-guideline-writing.adoc#quote-and-locator",
     "failingExample": "The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: \"+records are kept for ninety days+\".]"
@@ -1496,10 +1496,10 @@
     "name": "QuoteOcr",
     "languages": "any",
     "severity": "warning",
-    "summary": "Quote absent from the text recognized in an archived image",
-    "rationale": "Optical character recognition is lossy, so a quote missing from the recognized text of an image is a reading worth checking by eye rather than proof that the image lacks the wording.",
+    "summary": "Quote absent from the text recognized in an archived image or PDF without a text layer",
+    "rationale": "Optical character recognition is lossy, so a quote missing from the recognized text of an image or of a scanned PDF is a reading worth checking by eye rather than proof that the source lacks the wording.",
     "reference": "README-guideline-writing.adoc#quote-and-locator",
-    "failingExample": "The statute names the journal.footnote:statute[<<scan>>, p. 1: \"+umieszczone w Dzienniku Ustaw+\".]"
+    "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+maj\u0105 odbywa\u0107 si\u0119+\".]"
   },
   {
     "id": "Source.GitPinned",

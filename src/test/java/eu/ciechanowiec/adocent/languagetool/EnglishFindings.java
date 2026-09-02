@@ -1,0 +1,51 @@
+package eu.ciechanowiec.adocent.languagetool;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+import lombok.SneakyThrows;
+
+/**
+ * The findings one LanguageTool rule raises over English prose written into a workspace.
+ *
+ * <p>The tests about one grammar boundary each write a passage under a title, parse it as an
+ * English document with no project vocabulary, and count what a single rule raises over it. The
+ * writing and the parsing are the same in every one of them, so they are done here once.
+ *
+ * @param workspace the directory the document is written into
+ * @param rule      the rule whose findings are counted
+ */
+record EnglishFindings(Path workspace, RuleId rule) {
+
+    private static final Vocabulary NOTHING = new Vocabulary(Set.of());
+
+    private static final String FILE = "README.adoc";
+
+    /**
+     * Counts the findings the rule raises over the passage.
+     *
+     * @param prose the passage, written under a title
+     * @return how many findings the rule raised
+     */
+    long count(String prose) {
+        return new LanguageToolCheck(this.parsed(prose), NOTHING)
+            .raised()
+            .stream()
+            .filter(finding -> this.rule().equals(finding.rule()))
+            .count();
+    }
+
+    @SneakyThrows
+    private Document parsed(String prose) {
+        Path input = this.workspace().resolve(FILE);
+        Files.writeString(input, "= Title%n%n%s".formatted(prose));
+        ProjectRepository repository = new ProjectRepository(this.workspace());
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+    }
+}

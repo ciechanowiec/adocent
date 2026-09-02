@@ -14,6 +14,11 @@ import java.util.stream.Stream;
  * therefore listed here against the writers that produce them, so that the corpus covers the table
  * by construction rather than by anyone remembering to add a case.
  *
+ * <p>One name is claimed ahead of its suffix. A page-described document is written with a text
+ * layer, and the one named {@code blank-page.pdf} is written without wording of any kind, because a
+ * fixture proving that nothing can be read out of a source needs a source nothing can be read out
+ * of, and a blank page is the plainest one.
+ *
  * <p>One suffix of the table is missing on purpose. No writer of the runtime image writes the WEBP
  * format, so a file of that suffix is carried in the test resources instead, encoded as text, and
  * is decoded there rather than made here.
@@ -34,6 +39,7 @@ record ArchivedFile(String suffixes, Function<String, byte[]> making) {
         = new ArchivedFile("", _ -> written(String.join("\n", ArchivedText.LINES)));
 
     private static final List<ArchivedFile> KINDS = List.of(
+        new ArchivedFile("blank-page.pdf", _ -> WrittenPdf.blank()),
         new ArchivedFile(".pdf", _ -> WrittenPdf.bytes()),
         new ArchivedFile(".docx", _ -> WrittenOffice.word()),
         new ArchivedFile(".pptx", _ -> WrittenOffice.slides()),

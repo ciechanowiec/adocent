@@ -97,13 +97,13 @@ adocent init
 |xref:#custom-rule[Custom rule] compilation |Java 25 Development Kit (JDK)
 |AsciiDoc conversion |AsciidoctorJ with the AsciidoctorJ PDF backend
 |xref:#converting[DOCX conversion] |Pandoc
-|Optical character recognition |Tesseract 5.5.3 with English and Polish data
+|Optical character recognition |Tesseract 5.5.3 with the English and Polish `tessdata_best` models
 |PDF text extraction |`pdftotext`
 |Git state of archived sources |Git
 |Grammar and spelling |LanguageTool engine and models
 |PDF rendering |PDF fonts
 |===
-. An [[external-tool,external tool]]_external tool_ is a component of the xref:#runtime-image[runtime image] that xref:#adocent[_adocent_] calls as a separate program: Pandoc, Tesseract, `pdftotext`, and Git. _adocent_ ends a call to an xref:#external-tool[external tool] that hasn't finished within five minutes and reads it as a call that returned no answer. A xref:#linting[`lint`] run reports whatever the missing answer leaves it able to report, and a xref:#converting[`convert`] run that needed the answer returns `2`.
+. An [[external-tool,external tool]]_external tool_ is a component of the xref:#runtime-image[runtime image] that xref:#adocent[_adocent_] calls as a separate program: Pandoc, Tesseract, `pdftotext`, `pdftoppm`, and Git. _adocent_ ends a call to an xref:#external-tool[external tool] that hasn't finished within five minutes and reads it as a call that returned no answer. A xref:#linting[`lint`] run reports whatever the missing answer leaves it able to report, and a xref:#converting[`convert`] run that needed the answer returns `2`.
 . The immutable reference to the xref:#runtime-image[runtime image] is compiled into the xref:#adocent-jar[_adocent_ JAR] in one of the two following forms:
 +
 [cols="<2,<3,<2",options="header"]
@@ -824,7 +824,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |`Citation.Overreach` |warning |Word overlap points a reader at possible unsupported scope but doesn't test entailment
 |`Source.GitPinnedDraft` |warning |An unfinished xref:#document[document] may legitimately precede the commit that pins the document's archived sources
 |`Source.QuoteUnverifiable` |warning |A reader has to inspect a source whose text couldn't be extracted
-|`Source.QuoteOcr` |warning |An optical character recognition miss isn't proof that an image lacks the quoted wording
+|`Source.QuoteOcr` |warning |An optical character recognition miss isn't proof that an image or a scanned PDF lacks the quoted wording
 |===
 . Every xref:#languagetool-group[LanguageTool rule] and xref:#custom-rule[custom rule] has xref:#rule-severity[rule severity] `error`. Rule severity is part of a rule's contract and isn't configurable. When an author accepts a xref:#finding[finding] on purpose, a xref:#suppression[suppression] at the applicable line records the decision, regardless of the rule severity.
 . Every built-in xref:#rule[rule] is on by default for each xref:#document-language[document language] to which the rule applies.
@@ -1186,9 +1186,9 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 |`Source.ClassSchema` |any |Bibliography entry mixing the fields of two source classes
 |`Source.StatusRequired` |any |Bibliography entry of a type that requires a status, with no status stated
 |`Source.FileExists` |any |Path of an archived source resolving to no file in `.adocent/resources/sources/`
-|`Source.QuoteFound` |any |Quote absent from text successfully extracted from an archived source other than an image
+|`Source.QuoteFound` |any |Quote absent from text successfully extracted from an archived source other than an image or a PDF without a text layer
 |`Source.QuoteUnverifiable` |any |Quote whose archived source has no mechanically extractable text
-|`Source.QuoteOcr` |any |Quote absent from the text recognized in an archived image
+|`Source.QuoteOcr` |any |Quote absent from the text recognized in an archived image or PDF without a text layer
 |`Source.GitPinned` |any |Archived source not tracked by Git or carrying uncommitted bytes when the xref:#document[document's input file] is tracked and clean
 |`Source.GitPinnedDraft` |any |Archived source not tracked by Git or carrying uncommitted bytes while Git doesn't track the xref:#document[document's input file] or that file has uncommitted bytes
 |`Source.DraftPinned` |any |Claim about a settled fact resting on a bibliography entry marked as a draft
@@ -1199,17 +1199,17 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 [cols="<2,<5",options="header"]
 |===
 |Suffix |Text used by the quote check
-|`.pdf` |Unicode Transformation Format (UTF) 8-bit text produced by `pdftotext`. A PDF with no text layer isn't passed through optical character recognition
+|`.pdf` |Unicode Transformation Format (UTF) 8-bit text produced by `pdftotext`. When that text is blank for the whole document, `pdftoppm` renders every page as a grayscale image at 300 dots per inch, and Tesseract recognizes the pages with its English and Polish language data. A document with a text layer on any page isn't rendered
 |`.docx` |Paragraph text from the xref:#document[document], footnote text, and endnote text
 |`.pptx` |Paragraph text from slides and presenter notes
 |`.xlsx` |Shared and inline string cells from every worksheet. Numeric cell values are omitted
 |`.odt`, `.ods`, and `.odp` |Text from `content.xml`
 |`.html`, `.htm`, and `.xhtml` |Visible text with content from `script` or `style` elements excluded
 |`.eml` |Subject, sender, recipients, date, plain-text bodies, and visible text from HTML bodies
-|`.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.bmp`, `.gif`, `.webp` |Text produced with the English and Polish language data of Tesseract
+|`.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.bmp`, `.gif`, `.webp` |Text produced with the English and Polish language data of Tesseract from a grayscale copy of the image, enlarged by the smallest whole factor of at most three that makes the copy at least 2000 pixels wide. An image that no such copy can be made from is recognized unchanged
 |Any other suffix |The file decoded as Unicode Transformation Format (UTF) 8-bit text
 |===
-. The quote check collapses every run of whitespace in the citation quote and the extracted text to one space, then performs a case-sensitive substring search. The extraction outcome selects the `Source` rule that reports a missing or unverifiable quote. `Source.QuoteUnverifiable` and `Source.QuoteOcr` tell the author to verify the source by eye.
+. The quote check collapses every run of whitespace in the citation quote and the extracted text to one space, then performs a case-sensitive substring search. The extraction outcome selects the `Source` rule that reports a missing or unverifiable quote. `Source.QuoteUnverifiable` and `Source.QuoteOcr` tell the author to verify the source by eye. `Source.QuoteOcr` covers a rendered PDF the same way it covers an image.
 . A multipart mail boundary is matched with the case in which its `Content-Type` header declares it. Before the exact substring search, the quote check reads `\]` as `]`, because the backslash belongs to the citation markup that keeps the bracket from closing its footnote and isn't part of the quoted source wording. No other quote character is changed.
 . `Source.GitPinned` and `Source.GitPinnedDraft` share one check. The two xref:#rule[rules] let a draft report unfinished pinning without allowing a committed xref:#document[document] to pass with source bytes that Git doesn't pin.
 . `Source.DraftPinned` reports a claim that cites an entry whose `Status` field begins with `draft` when the claim doesn't acknowledge that standing. An English claim acknowledges it with the LanguageTool lemma `draft`. A Polish claim acknowledges it with `szkic` or a form whose LanguageTool lemma sequence is `wersja robocza`. The rule reports the source reference in the citation.
