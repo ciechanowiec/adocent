@@ -38,9 +38,9 @@ record SourceScan(DocumentSource source, Set<Integer> skipped) {
     /**
      * Sweeps the sources and builds one result per place the pattern is written at.
      *
+     * @param <T>     what the sweep yields
      * @param pattern the pattern to look for
      * @param built   what to build out of a match and the span it was written at
-     * @param <T>     what the sweep yields
      * @return what was built, in the order the matches are written
      */
     <T> List<T> found(Pattern pattern, BiFunction<MatchResult, SourceSpan, T> built) {
