@@ -37,7 +37,7 @@ public record AuthorWording(DocumentSource source) {
     );
 
     private static final List<Pattern> INLINE = List.of(
-        Pattern.compile("footnote:[\\p{Alnum}_.-]*\\[(?:\\\\.|[^]\\\\])*]"),
+        FootnoteMarkup.pattern(),
         Pattern.compile("\\b\\p{Alpha}[\\p{Alnum}+_-]*:[^\\s\\[]*\\[[^]]*]"),
         Pattern.compile("\\b(?:https?|ftp)://\\S+"),
         Pattern.compile("\\bmailto:\\S+"),

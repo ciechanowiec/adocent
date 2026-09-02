@@ -63,6 +63,51 @@ class SentencesTest {
     }
 
     @Test
+    void endsASentenceBeforeAnAttachedFootnoteAndTheNextSentence(@TempDir Path workspace) {
+        String first = "First sentence.footnote:evidence[Supporting evidence.]";
+        String written = first + " Second sentence.";
+        List<Sentence> found = sentencesOf(
+            new SourceFragment(
+                new Fixtures(workspace).sources("%s%n".formatted(written)),
+                1, 1, 1, written.length()
+            )
+        );
+        assertEquals(List.of(first, "Second sentence."), found.stream().map(Sentence::text).toList());
+        assertEquals(1, found.getFirst().span().startColumn());
+        assertEquals(first.length(), found.getFirst().span().endColumn());
+        assertEquals(first.length() + 2, found.getLast().span().startColumn());
+    }
+
+    @Test
+    void endsASentenceAfterSeveralAdjacentFootnotes(@TempDir Path workspace) {
+        String first = "First sentence.footnote:first[One.]footnote:second[]";
+        String written = first + " Second sentence.";
+        assertEquals(
+            List.of(first, "Second sentence."),
+            sentencesOf(
+                new SourceFragment(
+                    new Fixtures(workspace).sources("%s%n".formatted(written)),
+                    1, 1, 1, written.length()
+                )
+            ).stream().map(Sentence::text).toList()
+        );
+    }
+
+    @Test
+    void endsNoSentenceAtPunctuationInsideAnAttachedFootnote(@TempDir Path workspace) {
+        String written = "The claim footnote:evidence[Source sentence.] continues here.";
+        assertEquals(
+            List.of(written),
+            sentencesOf(
+                new SourceFragment(
+                    new Fixtures(workspace).sources("%s%n".formatted(written)),
+                    1, 1, 1, written.length()
+                )
+            ).stream().map(Sentence::text).toList()
+        );
+    }
+
+    @Test
     void endsNoSentenceAtAnAbbreviationEndingInAFullStop(@TempDir Path workspace) {
         String written = "Acme Corp. agrees to it.";
         DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));

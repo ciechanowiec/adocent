@@ -19,6 +19,12 @@ import org.languagetool.tokenizers.SentenceTokenizer;
  * a sentence of an AsciiDoc document opens on a lowercase word whenever it opens on a macro. Such a
  * sentence would otherwise be measured as the tail of the sentence written before it.
  *
+ * <p>A footnote macro attached after sentence punctuation is blanked before the segmenter reads the
+ * prose. The blank view has the same length as the source, so the punctuation is followed by the
+ * whitespace the segmenter needs and every resulting offset still addresses the original source.
+ * Sentence text and spans are read from that original source, which keeps the attached footnotes in
+ * the preceding sentence's source span while leaving their punctuation out of boundary detection.
+ *
  * <p>Every sentence is measured against the source text rather than the filled-in copy of it, which
  * is what keeps the span of a sentence pointing at the wording its author wrote.
  *
@@ -35,12 +41,17 @@ record Sentences(SourceFragment fragment, Language language, AttributeText attri
      */
     List<Sentence> all() {
         String raw = this.fragment().raw();
+        String segmented = FootnoteMarkup.blanked(raw);
         List<Sentence> found = new ArrayList<>();
         int start = 0;
-        for (String piece : segmenter(this.language()).tokenize(raw)) {
-            int end = start + piece.length();
-            this.sentence(raw, start, end).ifPresent(found::add);
-            start = end;
+        int cursor = 0;
+        for (String piece : segmenter(this.language()).tokenize(segmented)) {
+            cursor += piece.length();
+            int end = FootnoteMarkup.attachedEnd(raw, cursor);
+            if (end > start) {
+                this.sentence(raw, start, end).ifPresent(found::add);
+                start = end;
+            }
         }
         return List.copyOf(found);
     }
