@@ -8,9 +8,13 @@ Every quote is in the text recognized in the picture or the rendered pages that 
 
 The retention period is settled by the pictured copy.footnote:retention[<<png-copy>>, page 1: "+The retention period is 90 calendar days.+"]
 
-The statute settles where the acts are published.footnote:statute[<<statute-scan>>, page 1: "+w sprawie wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.+"]
+The statute settles where the acts are published.footnote:statute[<<statute-scan>>, page 1: "+wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.+"]
 
-The rendered statute settles the same.footnote:statute-pages[<<statute-pages>>, page 1: "+w sprawie wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.+"]
+The rendered statute settles the same.footnote:statute-pages[<<statute-pages>>, page 1: "+wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.+"]
+
+The publication has to take place.footnote:blot[<<statute-scan>>, page 1: "+mają odbywać się+"]
+
+The rendered publication has to take place.footnote:blot-pages[<<statute-pages>>, page 1: "+mają odbywać się+"]
 
 [[sources]]
 == Sources

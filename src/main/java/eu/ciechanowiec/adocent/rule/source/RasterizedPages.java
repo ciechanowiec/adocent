@@ -7,15 +7,16 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 
 /**
  * The pages of one archived page-described document, rendered as pictures and recognized.
  *
  * <p>A document that carries no text layer holds its wording in pictures of its pages, and a
- * picture is recognized rather than read. Every page is therefore rendered as a picture in shades
- * of gray at three hundred dots per inch, which is the resolution a scanned page is kept at and the
- * one recognition reads best, and the pictures are recognized one under the other in one call, so
- * that a wording running over a page break is still one wording.
+ * picture is recognized rather than read. Every page is therefore rendered as a picture at three
+ * hundred dots per inch, which is the resolution a scanned page is kept at, and the pictures are
+ * read one after the other and handed back one under the other, so that a wording running over a
+ * page break is still one wording.
  *
  * <p>The pictures are rendered into a directory of their own that is taken away once the call has
  * ended, however the call turned out.
@@ -30,8 +31,6 @@ record RasterizedPages(Path file) {
 
     private static final String DOTS_PER_INCH = "300";
 
-    private static final String GRAY = "-gray";
-
     private static final String PORTABLE_NETWORK_GRAPHICS = "-png";
 
     private static final String PREFIX = "adocent-recognition";
@@ -40,7 +39,7 @@ record RasterizedPages(Path file) {
 
     private static final String SUFFIX = ".png";
 
-    private static final String LISTING = "pages.txt";
+    private static final String LINE_BREAK = "\n";
 
     /**
      * Recognizes the text of the rendered pages.
@@ -62,11 +61,23 @@ record RasterizedPages(Path file) {
             if (this.rendered(directory).isEmpty()) {
                 return Optional.empty();
             }
-            Path listing = directory.resolve(LISTING);
-            Files.write(listing, pages(directory));
-            return new Recognition(listing).said();
+            List<String> read = pages(directory).stream().map(RasterizedPages::pageText).flatMap(Optional::stream)
+                .toList();
+            return read.isEmpty() ? Optional.empty() : Optional.of(String.join(LINE_BREAK, read));
         } finally {
             discarded(directory);
+        }
+    }
+
+    /*
+     * A page the runtime fails to decode is a page no text was read in, like a picture the runtime
+     * fails to decode, and the pages that were read still stand.
+     */
+    private static Optional<String> pageText(Path page) {
+        try {
+            return Optional.ofNullable(ImageIO.read(page.toFile())).flatMap(picture -> new Recognition(picture).said());
+        } catch (IOException _) {
+            return Optional.empty();
         }
     }
 
@@ -76,7 +87,6 @@ record RasterizedPages(Path file) {
                 RENDERER,
                 RESOLUTION,
                 DOTS_PER_INCH,
-                GRAY,
                 PORTABLE_NETWORK_GRAPHICS,
                 this.file().toString(),
                 directory.resolve(PAGE).toString()
@@ -88,9 +98,9 @@ record RasterizedPages(Path file) {
      * The renderer numbers the pages with as many digits as the last page takes, so the names sort
      * into the order the pages are read in.
      */
-    private static List<String> pages(Path directory) throws IOException {
+    private static List<Path> pages(Path directory) throws IOException {
         try (Stream<Path> entries = Files.list(directory)) {
-            return entries.map(Path::toString).filter(name -> name.endsWith(SUFFIX)).sorted().toList();
+            return entries.filter(page -> page.toString().endsWith(SUFFIX)).sorted().toList();
         }
     }
 

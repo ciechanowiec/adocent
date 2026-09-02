@@ -17,17 +17,19 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * What recognition reads in a picture of each size the preparation treats differently, and in a
- * file that is no picture at all.
+ * What recognition reads in a picture of each size the normalization treats differently, in a
+ * picture of the one format the runtime decodes only through its plugin, and in a file that is no
+ * picture at all.
  *
- * <p>A picture narrower than the least width is enlarged, one at least that wide is left as it is,
- * and one so narrow that the largest factor would not reach the least width is enlarged by that
- * factor and no more. A file the runtime cannot decode is handed to the recognizer as it is, so the
- * sentence in it is either read there or nowhere.
+ * <p>A picture narrower than the longer side is enlarged to it, one wider is reduced to it, and a
+ * small one is enlarged past the factor the old preparation stopped at. A file the runtime cannot
+ * decode is read as no picture, so nothing is read in it.
  */
 class PreparedPictureTest {
 
     private static final String SENTENCE = "The retention period is 90 calendar days.";
+
+    private static final Path WEBP = Path.of("src", "test", "resources", "sources", "sample.webp");
 
     private static final String PICTURE = "picture.png";
 
@@ -66,15 +68,20 @@ class PreparedPictureTest {
     }
 
     @Test
-    void recognizesTheSentenceInAPictureItLeavesAtItsSize(@TempDir Path workspace) {
+    void recognizesTheSentenceInAPictureItReduces(@TempDir Path workspace) {
         Path picture = drawn(workspace, WIDE, LARGE);
         assertTrue(new PreparedPicture(picture).recognized().orElseThrow().contains(SENTENCE));
     }
 
     @Test
-    void recognizesTheSentenceInAPictureItEnlargesByTheLargestFactor(@TempDir Path workspace) {
+    void recognizesTheSentenceInASmallPictureItEnlargesPastThreefold(@TempDir Path workspace) {
         Path picture = drawn(workspace, NARROW, SMALL);
         assertTrue(new PreparedPicture(picture).recognized().orElseThrow().contains(SENTENCE));
+    }
+
+    @Test
+    void recognizesTheSentenceInAWebpPictureThePluginDecodes() {
+        assertTrue(new PreparedPicture(WEBP).recognized().orElseThrow().contains(SENTENCE));
     }
 
     @Test

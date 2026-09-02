@@ -1,41 +1,75 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import java.nio.file.Path;
+import ai.onnxruntime.OrtException;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * One call of the recognizer over what it is pointed at.
+ * The text of one picture, read by the recognition models.
  *
- * <p>The recognizer is pointed either at one picture or at a plain-text file listing the pictures to
- * read one under the other, which is how the pages of one document are recognized in one call. Every
- * call names the English and Polish language data and declares the resolution of what it reads,
- * because a picture that says nothing about its resolution would otherwise be read as a coarse one.
+ * <p>The picture is normalized, the boxes of text in it are found by the detector and put in
+ * reading order, and each box is read by the reader. The boxes of one row are handed back side by
+ * side and the rows one under the other, which is the shape a quote check reads text in.
  *
- * @param input the picture, or the list of pictures, the recognizer reads
+ * <p>A picture the runtime fails over is a picture no text was read in, and nothing is raised over
+ * it: the quote check reports the source as one to be verified by eye. The models themselves
+ * being missing or altered is another matter, and ends the run.
+ *
+ * @param picture the picture to read
  */
-record Recognition(Path input) {
+record Recognition(BufferedImage picture) {
 
-    private static final String RECOGNIZER = "tesseract";
+    private static final String LINE_BREAK = "\n";
 
-    private static final String SAID = "-";
-
-    private static final String LANGUAGE = "-l";
-
-    private static final String TRAINED = "eng+pol";
-
-    private static final String RESOLUTION = "--dpi";
-
-    private static final String DOTS_PER_INCH = "300";
+    private static final String BLANK = " ";
 
     /**
-     * Recognizes the text of the input.
+     * Reads the text of the picture.
      *
-     * @return the recognized text, or nothing when the recognizer could not be run or read nothing
+     * @return the text, or nothing when no line was read
      */
     Optional<String> said() {
-        return new ToolRun(
-            List.of(RECOGNIZER, this.input().toString(), SAID, LANGUAGE, TRAINED, RESOLUTION, DOTS_PER_INCH)
-        ).said();
+        try {
+            return this.read(RecognitionModels.installed());
+        } catch (OrtException _) {
+            return Optional.empty();
+        }
+    }
+
+    private Optional<String> read(RecognitionModels models) throws OrtException {
+        NormalizedPicture normalized = NormalizedPicture.of(this.picture());
+        DetectorInput input = new DetectorInput(normalized);
+        List<List<TextBox>> rows = new LineOrder(
+            new DetectedBoxes(models.detector().run(input.tensor()), input).found()
+        )
+            .rows();
+        CtcDecoding decoding = CtcDecoding.of(models.characters());
+        List<String> lines = new ArrayList<>();
+        for (List<TextBox> row : rows) {
+            List<String> words = wordsOf(row, normalized, models, decoding);
+            if (!words.isEmpty()) {
+                lines.add(String.join(BLANK, words));
+            }
+        }
+        return lines.isEmpty() ? Optional.empty() : Optional.of(String.join(LINE_BREAK, lines));
+    }
+
+    private static List<String> wordsOf(
+        List<TextBox> row, NormalizedPicture normalized, RecognitionModels models, CtcDecoding decoding
+    ) throws OrtException {
+        List<String> words = new ArrayList<>();
+        for (TextBox box : row) {
+            String word = decoding.decoded(models.reader().run(readerInput(normalized, box)));
+            if (!word.isBlank()) {
+                words.add(word);
+            }
+        }
+        return words;
+    }
+
+    private static Tensor readerInput(NormalizedPicture normalized, TextBox box) {
+        return new ReaderInput(new LineCrop(normalized, box).cropped()).tensor();
     }
 }

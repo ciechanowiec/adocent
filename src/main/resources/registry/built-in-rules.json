@@ -1499,7 +1499,7 @@
     "summary": "Quote absent from the text recognized in an archived image or PDF without a text layer",
     "rationale": "Optical character recognition is lossy, so a quote missing from the recognized text of an image or of a scanned PDF is a reading worth checking by eye rather than proof that the source lacks the wording.",
     "reference": "README-guideline-writing.adoc#quote-and-locator",
-    "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+maj\u0105 odbywa\u0107 si\u0119+\".]"
+    "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+maj\u0105 odbywa\u0107 si\u0119 co roku+\".]"
   },
   {
     "id": "Source.GitPinned",

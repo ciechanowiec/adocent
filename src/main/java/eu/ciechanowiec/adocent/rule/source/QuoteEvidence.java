@@ -22,14 +22,20 @@ import java.util.stream.Collectors;
  *
  * <p>The search is over whitespace-collapsed text on both sides and is otherwise exact, because a
  * quote is verbatim wording and the line breaks and indentation a source happens to carry are not
- * part of it. Nothing else about the two texts is normalized: a quote that differs from its source
- * in a letter or a case differs from its source.
+ * part of it. Text the recognition models read is searched with every whitespace character removed
+ * from both sides instead, because the models predict the spaces between words rather than measure
+ * them, and a space they lost is not a letter the source lacks. Nothing else about the two texts is
+ * normalized: a quote that differs from its source in a letter or a case differs from its source.
  *
  * @param reading the document and the project the quotes are read in
  */
 record QuoteEvidence(SourceReading reading) {
 
     private static final Pattern RUN = Pattern.compile("\\s+");
+
+    private static final Pattern ANY_SPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
+
+    private static final String NOTHING = "";
 
     private static final Pattern ESCAPED_BRACKET = Pattern.compile("\\\\]");
 
@@ -65,11 +71,16 @@ record QuoteEvidence(SourceReading reading) {
 
     private static QuoteOutcome searched(Path file, CharSequence quote) {
         ReadText source = new ExtractedText(file).read();
-        Optional<String> read = source.text().map(QuoteEvidence::collapsed);
-        if (read.filter(text -> text.contains(searchable(quote))).isPresent()) {
+        Optional<String> read = source.text().map(text -> comparable(text, source.recognized()));
+        String wanted = comparable(searchable(quote), source.recognized());
+        if (read.filter(text -> text.contains(wanted)).isPresent()) {
             return QuoteOutcome.VERIFIED;
         }
         return read.isEmpty() ? QuoteOutcome.UNREADABLE : absent(source);
+    }
+
+    private static String comparable(CharSequence text, boolean recognized) {
+        return recognized ? ANY_SPACE.matcher(text).replaceAll(NOTHING) : collapsed(text);
     }
 
     /*

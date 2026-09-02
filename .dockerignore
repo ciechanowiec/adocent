@@ -11,7 +11,7 @@
 *
 !target/adocent.jar
 !target/image-lib
-!target/tessdata
+!target/models
 
 # What is never handed to a build even where the rule above is relaxed. Every pattern below withholds
 # a file, because a pattern naming one back would hand it to a build instead.

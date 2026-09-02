@@ -76,7 +76,17 @@
         -->
         <jackson2.version>2.18.9</jackson2.version>
         <opennlp.version>2.5.11</opennlp.version>
+        <!--
+            The runtime that executes the recognition models inside the Java process. The image
+            supplies it beside the other provided libraries, and its one archive carries the native
+            library of every platform the image is published for.
+        -->
+        <onnxruntime.version>1.29.0</onnxruntime.version>
         <json-schema-validator.version>3.0.7</json-schema-validator.version>
+        <!--
+            The ImageIO plugin that decodes a WEBP archive, which the Java runtime alone can't read.
+        -->
+        <imageio-webp.version>3.12.0</imageio-webp.version>
         <picocli.version>4.7.7</picocli.version>
         <!--
             The parser the runtime image supplies to the adocent JAR rather than the JAR carrying it
@@ -99,7 +109,7 @@
         <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
         <jackson.version>3.2.1</jackson.version>
         <!--
-            The plugin that fetches the Tesseract models the tests and the runtime image recognize
+            The plugin that fetches the recognition models the tests and the runtime image read
             with. It is declared here because the parent manages no version for it.
         -->
         <download-maven-plugin.version>1.13.0</download-maven-plugin.version>
@@ -148,6 +158,17 @@
 
     <dependencies>
         <dependency>
+            <!--
+                The recognition models are ONNX graphs, and this is the runtime that executes them. It
+                is reached from the rules that read archived images, so it is on the compile and test
+                classpath, and the runtime image supplies it at run time like the parser above.
+            -->
+            <groupId>com.microsoft.onnxruntime</groupId>
+            <artifactId>onnxruntime</artifactId>
+            <version>${onnxruntime.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <!-- The configuration schema is a JSON Schema Draft 2020-12 document. -->
             <groupId>com.networknt</groupId>
             <artifactId>json-schema-validator</artifactId>
@@ -164,6 +185,17 @@
                     <artifactId>jackson-dataformat-yaml</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <!--
+                A WEBP archive is decoded by this ImageIO plugin, which registers itself with the
+                runtime through the service loader. Nothing imports it, which is why it is provided
+                rather than compile scope: the image carries it and the tests reach it the same way.
+            -->
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>${imageio-webp.version}</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>info.picocli</groupId>
@@ -331,41 +363,41 @@
         <plugins>
             <plugin>
                 <!--
-                    The recognizer reads the English and Polish models of the tessdata_best set, which
-                    no package repository ships and no Maven artifact carries. They are fetched from the
-                    upstream repository at one pinned commit and verified against the digest of every
-                    byte, so that the tests on the host and the runtime image built from target/tessdata
-                    recognize with the same models. A changed model fails this download instead of
-                    silently changing a lint verdict.
+                    The recognizer reads the PP-OCRv6 small text detection and text recognition
+                    models, which no Maven artifact carries. They are fetched from one pinned release
+                    of the repository that publishes their ONNX form and verified against the digest
+                    of every byte, so that the tests on the host and the runtime image built from
+                    target/models read with the same models. A changed model fails this download
+                    instead of silently changing a lint verdict.
                 -->
                 <groupId>com.googlecode.maven-download-plugin</groupId>
                 <artifactId>download-maven-plugin</artifactId>
                 <version>${download-maven-plugin.version}</version>
                 <executions>
                     <execution>
-                        <id>adocent-tessdata-eng</id>
+                        <id>adocent-model-detection</id>
                         <phase>generate-test-resources</phase>
                         <goals>
                             <goal>wget</goal>
                         </goals>
                         <configuration>
-                            <url>https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/eng.traineddata</url>
-                            <outputDirectory>${project.build.directory}/tessdata</outputDirectory>
-                            <outputFileName>eng.traineddata</outputFileName>
-                            <sha256>8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba</sha256>
+                            <url>https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx</url>
+                            <outputDirectory>${project.build.directory}/models</outputDirectory>
+                            <outputFileName>PP-OCRv6_det_small.onnx</outputFileName>
+                            <sha256>090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f</sha256>
                         </configuration>
                     </execution>
                     <execution>
-                        <id>adocent-tessdata-pol</id>
+                        <id>adocent-model-recognition</id>
                         <phase>generate-test-resources</phase>
                         <goals>
                             <goal>wget</goal>
                         </goals>
                         <configuration>
-                            <url>https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/pol.traineddata</url>
-                            <outputDirectory>${project.build.directory}/tessdata</outputDirectory>
-                            <outputFileName>pol.traineddata</outputFileName>
-                            <sha256>e80cc4cefbdface06e9223f43f089556b9dcf104020fbc0a200f6863c57d4405</sha256>
+                            <url>https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.9.2/onnx/PP-OCRv6/rec/PP-OCRv6_rec_small.onnx</url>
+                            <outputDirectory>${project.build.directory}/models</outputDirectory>
+                            <outputFileName>PP-OCRv6_rec_small.onnx</outputFileName>
+                            <sha256>6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884</sha256>
                         </configuration>
                     </execution>
                 </executions>
@@ -395,19 +427,17 @@
                         dependency warnings around their own output. Late evaluation keeps the JaCoCo
                         agent that the inherited harness adds to argLine.
                     -->
+                    <!--
+                        The tests read text with the models the build fetched into target/models, and
+                        the recognizer finds them through the property the image entry point sets the
+                        same way, so a host reaches the verdict the runtime image reaches.
+                    -->
                     <argLine>
                         @{argLine}
                         --enable-native-access=ALL-UNNAMED
                         --sun-misc-unsafe-memory-access=allow
+                        -Dadocent.models=${project.build.directory}/models
                     </argLine>
-                    <!--
-                        The tests recognize text with the models the build fetched into target/tessdata,
-                        and the recognizer finds them through this variable, so a host with other models
-                        installed still reaches the verdict the runtime image reaches.
-                    -->
-                    <environmentVariables>
-                        <TESSDATA_PREFIX>${project.build.directory}/tessdata</TESSDATA_PREFIX>
-                    </environmentVariables>
                 </configuration>
                 <executions>
                     <execution>

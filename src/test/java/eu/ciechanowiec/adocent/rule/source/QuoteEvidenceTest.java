@@ -2,17 +2,95 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import javax.imageio.ImageIO;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Citation markup escapes that are not characters of the quoted source wording.
+ * Citation markup escapes that are not characters of the quoted source wording, and the spacing
+ * that is significant in extracted text and insignificant in recognized text.
  */
 class QuoteEvidenceTest {
+
+    private static final String SENTENCE = "The retention period is 90 calendar days.";
+
+    private static final String UNSPACED = "Theretentionperiod is 90 calendar days.";
+
+    private static final int WIDTH = 1000;
+
+    private static final int HEIGHT = 140;
+
+    private static final int SIZE = 44;
+
+    private static final int LEFT = 30;
+
+    private static final int BASELINE = 95;
+
+    private static final String FORMAT = "png";
+
+    @Test
+    @SneakyThrows
+    void verifiesARecognizedQuoteWhoseSpacingTheRecognizerMightLose(@TempDir Path workspace) {
+        Path archive = workspace.resolve(".adocent/resources/sources/source.png");
+        Files.createDirectories(archive.getParent());
+        ImageIO.write(drawn(), FORMAT, archive.toFile());
+        assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes(workspace, "source.png"));
+    }
+
+    @Test
+    @SneakyThrows
+    void keepsSpacingSignificantInExtractedText(@TempDir Path workspace) {
+        Path archive = workspace.resolve(".adocent/resources/sources/source.txt");
+        Files.createDirectories(archive.getParent());
+        Files.writeString(archive, SENTENCE);
+        assertEquals(List.of(QuoteOutcome.MISSING), outcomes(workspace, "source.txt"));
+    }
+
+    private static List<QuoteOutcome> outcomes(Path workspace, String archived) {
+        String document = """
+            = Notes
+
+            The period is stated.footnote:key[<<copy>>, line 1: "+%s+".]
+
+            [[sources]]
+            == Sources
+
+            . [[copy,Source Copy]]_Source Copy_
+            [horizontal.source-fields]
+            Title:: Source copy
+            Type:: System output
+            System:: Test fixture
+            Archived as:: `.adocent/resources/sources/%s`
+            SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
+            """.formatted(UNSPACED, archived);
+        return new QuoteEvidence(new SourceWorkspace(workspace).reading(document))
+            .checks()
+            .stream()
+            .map(QuoteCheck::outcome)
+            .toList();
+    }
+
+    private static BufferedImage drawn() {
+        BufferedImage canvas = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
+        Graphics2D brush = canvas.createGraphics();
+        brush.setColor(Color.WHITE);
+        brush.fillRect(0, 0, WIDTH, HEIGHT);
+        brush.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        brush.setColor(Color.BLACK);
+        brush.setFont(new Font(Font.SERIF, Font.PLAIN, SIZE));
+        brush.drawString(SENTENCE, LEFT, BASELINE);
+        brush.dispose();
+        return canvas;
+    }
 
     @Test
     @SneakyThrows

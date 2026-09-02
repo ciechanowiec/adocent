@@ -1,30 +1,53 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * What an archived file reads as when there is no file to read the state of.
+ * What an archived file reads as when there is no file to read the state of, and when its bytes
+ * change under an unchanged name.
  *
  * <p>The state is what the text of a source is remembered under, so a file that cannot be asked its
- * size still has to have one state and the same state every time it is asked. A rule reaching a path
- * that nothing stands at reads no text either way, so the answer cannot be seen through a rule and is
- * read here instead.
+ * bytes still has to have one state and the same state every time it is asked, and a file written
+ * over in place has to read as another state even when its size and its moment of writing stay the
+ * same. Neither can be seen through a rule, so both are read here instead.
  */
 class ArchiveStateTest {
 
     private static final long UNREADABLE = -1;
 
+    private static final String UNDIGESTED = "";
+
     private static final String ABSENT = "absent.pdf";
 
+    private static final String PRESENT = "present.txt";
+
+    private static final String FIRST = "first";
+
+    private static final String OTHER = "other";
+
     @Test
-    void readsAFileThatIsNotThereAsSizedAndDatedUnreadable(@TempDir Path root) {
+    void readsAFileThatIsNotThereAsSizedAndDigestedUnreadable(@TempDir Path root) {
         Path file = root.resolve(ABSENT);
-        assertEquals(
-            new ArchiveState(file.toString(), UNREADABLE, UNREADABLE), ArchiveState.of(file)
-        );
+        assertEquals(new ArchiveState(file.toString(), UNREADABLE, UNDIGESTED), ArchiveState.of(file));
+    }
+
+    @Test
+    @SneakyThrows
+    void readsAFileWrittenOverInPlaceAsAnotherState(@TempDir Path root) {
+        Path file = root.resolve(PRESENT);
+        Files.writeString(file, FIRST);
+        FileTime written = Files.getLastModifiedTime(file);
+        ArchiveState before = ArchiveState.of(file);
+        Files.writeString(file, OTHER);
+        Files.setLastModifiedTime(file, written);
+        assertNotEquals(before, ArchiveState.of(file));
     }
 }

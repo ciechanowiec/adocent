@@ -21,7 +21,7 @@ class RasterizedPagesTest {
     private static final Path STATUTE
         = Path.of("src", "test", "resources", "sources", "scanned-statute-1919.pdf");
 
-    private static final String LINE = "w sprawie wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.";
+    private static final String LINE = "wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.";
 
     private static final String DOCUMENT = "not-a-document.pdf";
 

@@ -9,7 +9,7 @@ Neither quote is in the text recognized in the picture it names.
 The records are held for a month.footnote:retention[<<png-copy>>, page 1: "+The retention period is 30 calendar days.+"]
 
 // adocent-disable-next-line Source.QuoteOcr
-The statute settles what is published.footnote:statute[<<statute-scan>>, page 1: "+mają odbywać się+"]
+The statute settles what is published.footnote:statute[<<statute-scan>>, page 1: "+mają odbywać się co roku+"]
 
 [[sources]]
 == Sources
