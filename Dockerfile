@@ -7,11 +7,11 @@
 #   mvn -Pimage dependency:copy-dependencies
 #   docker build --tag ghcr.io/ciechanowiec/adocent:local .
 #
-# The Java libraries and the Tesseract models are resolved by the host rather than by a stage of
-# this build, because a container on a network that intercepts TLS cannot reach Maven Central or
-# GitHub while the host running the build already can. Resolving them on the host also leaves the
-# runtime stage of this build with no network of its own beyond the base image it starts from, and
-# it puts the one copy of the models that the tests recognized with into the image.
+# The Java libraries and the recognition models are resolved by the host rather than by a stage of
+# this build, because a container on a network that intercepts TLS cannot reach Maven Central or the
+# model repository while the host running the build already can. Resolving them on the host also
+# leaves this build with no network of its own beyond the base image it starts from, and it puts the
+# one copy of the models that the tests read with into the image.
 #
 # That is the build ./install.sh performs, and the tag is how the build is reached rather than what
 # the JAR it installs names. The installer asks docker image inspect for the image ID the tag points
@@ -38,23 +38,22 @@
 
 # The base image is pinned by the digest of the index the eclipse-temurin:25-jdk tag named when this
 # line was last written. A tag moves, and a rebuild under a moved tag puts a different Java and
-# operating-system foundation under a JAR verified against the ones this digest names. Tesseract is
-# pinned separately below. The tag is kept beside the digest as the record of where the digest came
+# operating-system foundation under a JAR verified against the ones this digest names. The
+# recognition models and the PDF tools are pinned separately below. The tag is kept beside the digest as the record of where the digest came
 # from rather than as what is resolved, and the two are refreshed together:
 #
 #   docker buildx imagetools inspect eclipse-temurin:25-jdk --format '{{.Manifest.Digest}}'
 ARG JAVA_IMAGE=eclipse-temurin:25-jdk@sha256:e787e08ef76f4c16866108cd7f9fcd96a68eef3ac6cc76866897d4d02d5a2262
 
-# A Java 25 runtime and Java 25 JDK for custom rule compilation, Pandoc for DOCX conversion, the
-# runtime libraries Tesseract needs for optical character recognition, pdftotext for PDF text
-# extraction and pdftoppm for rendering the pages of a PDF without a text layer, and the fonts the
-# PDF backend renders with.
+# A Java 25 runtime and Java 25 JDK for custom rule compilation, Pandoc for DOCX conversion,
+# pdftotext for PDF text extraction and pdftoppm for rendering the pages of a PDF without a text
+# layer, and the fonts the PDF backend renders with. Optical character recognition needs no tool
+# here: the recognition models are run by a Java library the image carries beside the others.
 FROM ${JAVA_IMAGE} AS external-tools
 RUN set -eux; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
         pandoc \
-        tesseract-ocr \
         poppler-utils \
         git \
         fonts-dejavu \
@@ -64,60 +63,25 @@ RUN set -eux; \
         zip; \
     rm -rf /var/lib/apt/lists/*
 
-# Ubuntu supplies the runtime libraries above, but its Tesseract engine trails the release whose
-# OCR behavior this repository verifies. Build that engine from an immutable upstream
-# archive and keep it under its own prefix, so the system package supplies dependencies without
-# deciding which executable a run reaches. The archive checksum pins the source bytes rather than a
-# tag that an upstream repository could move.
-FROM external-tools AS tesseract-builder
-ADD --checksum=sha256:9218e62793116d42a9f6d14cd9348518b27f382096eea3d0f2d1a24616bb5884 \
-    https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.3.tar.gz \
-    /tmp/tesseract.tar.gz
-RUN set -eux; \
-    apt-get update; \
-    DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
-        autoconf \
-        automake \
-        ca-certificates \
-        g++ \
-        libtool \
-        libleptonica-dev \
-        make \
-        pkg-config; \
-    tar --extract --gzip --file /tmp/tesseract.tar.gz --directory /tmp; \
-    cd /tmp/tesseract-5.5.3; \
-    ./autogen.sh; \
-    ./configure --prefix=/opt/tesseract; \
-    make --jobs=2; \
-    make install; \
-    rm --recursive \
-        /opt/tesseract/include \
-        /opt/tesseract/lib/libtesseract.a \
-        /opt/tesseract/lib/libtesseract.la \
-        /opt/tesseract/lib/pkgconfig
-
+# The PDF tools come from the distribution, which is the one place a version of them is not chosen
+# here, so the version the distribution supplies is asserted instead. A base image whose poppler
+# moved fails the build rather than rendering pages differently under a JAR proven against this one.
 FROM external-tools AS runtime
-
-COPY --from=tesseract-builder /opt/tesseract/ /opt/tesseract/
-
-ENV PATH="/opt/tesseract/bin:${PATH}"
-
-# The English and Polish models of the tessdata_best set are fetched by the Maven build into
-# target/tessdata, where the build verifies the digest of every byte, and they are copied from there
-# into the prefix the source build reads. The same digests are asserted here again beside the engine
-# and Leptonica versions, and the engine is asked which languages it loads, so a changed engine,
-# library, or model fails the image build instead of silently changing a lint verdict.
-COPY target/tessdata/ /opt/tesseract/share/tessdata/
 RUN set -eux; \
-    test "$(tesseract --version 2>&1 | sed -n '1p')" = 'tesseract 5.5.3'; \
-    test "$(tesseract --version 2>&1 | sed -n '2p')" = ' leptonica-1.86.0'; \
+    test "$(pdftoppm -v 2>&1 | sed -n '1p')" = 'pdftoppm version 26.01.0'
+
+# The PP-OCRv6 small text detection and text recognition models are fetched by the Maven build into
+# target/models, where the build verifies the digest of every byte, and they are copied from there
+# into the directory the entry point names to the JAR. The same digests are asserted here again, so
+# a changed model fails the image build instead of silently changing a lint verdict.
+COPY target/models/ /opt/adocent/models/
+RUN set -eux; \
     printf '%s  %s\n' \
-        '8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba' \
-        '/opt/tesseract/share/tessdata/eng.traineddata' \
-        'e80cc4cefbdface06e9223f43f089556b9dcf104020fbc0a200f6863c57d4405' \
-        '/opt/tesseract/share/tessdata/pol.traineddata' \
-        | sha256sum --check --strict; \
-    test "$(tesseract --list-langs 2>&1 | tail -n +2 | paste -sd ' ' -)" = 'eng pol'
+        '090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f' \
+        '/opt/adocent/models/PP-OCRv6_det_small.onnx' \
+        '6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884' \
+        '/opt/adocent/models/PP-OCRv6_rec_small.onnx' \
+        | sha256sum --check --strict
 
 # Version control is asked about the mounted repository, and it refuses to answer about a working
 # tree owned by an identity other than the one asking. The container runs under an identity the image
@@ -128,10 +92,24 @@ RUN set -eux; \
 # sees nothing but the one repository it was started for.
 RUN git config --system --add safe.directory '*'
 
-# AsciidoctorJ with the PDF backend, and the LanguageTool engine with the English and Polish models,
-# as the host resolved them.
+# AsciidoctorJ with the PDF backend, the LanguageTool engine with the English and Polish models, the
+# ONNX Runtime that executes the recognition models, and the WEBP decoder, as the host resolved them.
 COPY target/image-lib /opt/adocent/lib
 COPY target/adocent.jar /opt/adocent/adocent.jar
+
+# The ONNX Runtime archive carries a native library for every platform it is published for, and a
+# Linux container reaches only the two Linux ones. The macOS and Windows libraries, with the debug
+# symbols the macOS one travels with, are more than half of the archive, so they are taken out here.
+# The two Linux libraries are asserted to remain, so a moved archive layout fails the build rather
+# than leaving a runtime with no library to load.
+RUN set -eux; \
+    zip --delete /opt/adocent/lib/onnxruntime-1.29.0.jar \
+        'ai/onnxruntime/native/osx-aarch64/*' \
+        'ai/onnxruntime/native/win-x64/*'; \
+    jar --list --file /opt/adocent/lib/onnxruntime-1.29.0.jar > /tmp/natives.txt; \
+    grep -qx 'ai/onnxruntime/native/linux-x64/libonnxruntime.so' /tmp/natives.txt; \
+    grep -qx 'ai/onnxruntime/native/linux-aarch64/libonnxruntime.so' /tmp/natives.txt; \
+    rm /tmp/natives.txt
 
 # The JAR inside the image carries no reference to the image. That absence is what tells this copy of
 # adocent it is already inside the container and has no container left to start, so it is stripped
@@ -164,11 +142,18 @@ USER 65534:65534
 #
 # The two access flags below keep that same promise for the libraries the image carries. The AsciiDoc
 # parser is reached through JRuby, which reads memory through sun.misc.Unsafe and loads a native stub
-# through JFFI. A Java 25 runtime announces both on standard error unless the access is granted, and
-# an announcement about a library is not a diagnostic of the run.
+# through JFFI, and the ONNX Runtime loads its own native library. A Java 25 runtime announces both on
+# standard error unless the access is granted, and an announcement about a library is not a
+# diagnostic of the run.
+#
+# The models property names the directory copied above to the JAR, the way the build names
+# target/models to the tests, so nothing but the image decides which models a run reads with. The
+# ONNX Runtime unpacks its native library into the temporary directory when it is first loaded, which
+# is why that directory has to be one every identity may write.
 ENTRYPOINT ["java", \
     "-Djava.io.tmpdir=/tmp", \
     "-Duser.home=/tmp", \
+    "-Dadocent.models=/opt/adocent/models", \
     "--enable-native-access=ALL-UNNAMED", \
     "--sun-misc-unsafe-memory-access=allow", \
     "-cp", "/opt/adocent/adocent.jar:/opt/adocent/lib/*", \
