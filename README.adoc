@@ -750,7 +750,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 .. `<RuleID>: off` disables the xref:#rule[rule].
 .. `<RuleID>:` followed by an indented settings mapping enables the xref:#rule[rule] and assigns the values in that mapping.
 . When an entry supplies no value for a setting, the omitted setting follows the xref:#configuration-resolution-sequence[configuration resolution sequence] independently of whether the entry enables or disables the named xref:#rule[rule].
-. If `languages.pl.rules` in the example used `Readability.SentenceLength: on` instead of a settings mapping, the xref:#rule[rule] would remain enabled and `maxWords` would be `35`. Without the top-level value, `maxWords` would be `40`.
+. If `languages.pl.rules` in the example used `Readability.SentenceLength: on` instead of a settings mapping, the xref:#rule[rule] would remain enabled and `maxWords` would be `35`. Without the top-level value, `maxWords` would be `45`.
 . Only the xref:#rule[rules] listed under xref:#numeric-settings[] accept a settings mapping, and each listed rule currently declares exactly one setting. A rule's mapping must assign the declared setting, so an empty mapping is invalid.
 . A xref:#rule[rule] that declares no setting takes only `on` or `off`, and so does every xref:#custom-rule[custom rule], because a xref:#rule-descriptor[rule descriptor] declares no setting. A xref:#languagetool-group[LanguageTool category] also takes only `on` or `off`.
 . A key under `rules` is either a xref:#rule-identity[rule ID] or `LanguageTool.category.<NAME>`. The eleven xref:#rule-identity[built-in groups] have no such switch of their own, so a built-in rule is turned on and off one rule at a time.
@@ -766,7 +766,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |`Structure.SectionNesting.max` |`5`
 |`Structure.SectionBodyLength.maxWords` |`600`
 |`Structure.HeadingLength.maxWords` |`8`
-|`Readability.SentenceLength.maxWords` |`40`
+|`Readability.SentenceLength.maxWords` |`45`
 |`Readability.ParagraphSentences.max` |`8`
 |`Readability.ParagraphLength.maxMeanWords` |`40`
 |`Readability.OpenerRuns.max` |`4`

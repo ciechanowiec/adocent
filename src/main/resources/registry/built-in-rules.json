@@ -1159,8 +1159,8 @@
     "failingExample": "A single sentence of sixty words joining three clauses that each state a separate thought",
     "setting": {
       "name": "maxWords",
-      "en": 40,
-      "pl": 40
+      "en": 45,
+      "pl": 45
     }
   },
   {
