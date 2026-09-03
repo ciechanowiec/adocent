@@ -1,0 +1,3 @@
+= Tytul
+
+Szkielet wykonuje rozwiazywanie zaleznosci i dostarcza powiadomienia o zmianach stanu.

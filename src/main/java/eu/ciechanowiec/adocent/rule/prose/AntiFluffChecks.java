@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Every prose rule about wording that fills space without carrying content.
  *
- * <p>The batch exists so that no one type has to name thirty-six rules.
+ * <p>The batch exists so that no one type has to name thirty-eight rules.
  */
 record AntiFluffChecks() {
 
@@ -25,7 +25,8 @@ record AntiFluffChecks() {
             new Preamble(),
             new RedundantQualifiers(),
             new TooWordy(),
-            new Cliches()
+            new Cliches(),
+            new BuriedVerb()
         );
     }
 }

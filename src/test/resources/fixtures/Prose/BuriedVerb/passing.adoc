@@ -1,0 +1,3 @@
+= Title
+
+The framework resolves dependencies and notifies registered listeners of state changes.

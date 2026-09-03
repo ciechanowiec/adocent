@@ -1018,6 +1018,7 @@ Anti-fluff rules remove wording that fills space without carrying content:
 |`Prose.Cliches` |en |Worn phrase carrying no information of its own
 |`Prose.Jargon` |en |Office idiom in place of a plain statement
 |`Prose.Apologizing` |en |Apology standing in for a stated gap
+|`Prose.BuriedVerb` |en |Light verb carrying a noun built from the verb the sentence means
 |===
 
 [[precision]]
@@ -1060,7 +1061,7 @@ Voice and person rules check grammatical person and the terms used for people:
 [[prose-mechanics]]
 ==== Prose Mechanics
 
-Prose-mechanics rules cover punctuation inside a sentence and the way a sentence opens:
+Prose-mechanics rules cover punctuation inside a sentence and the way a sentence opens. A rule about the way a sentence opens leaves a sentence written directly on a list-item line, in a table cell, or in a heading alone:
 
 [cols="<2,^1,<4",options="header"]
 |===
@@ -1073,6 +1074,7 @@ Prose-mechanics rules cover punctuation inside a sentence and the way a sentence
 |`Prose.Repetition` |any |Word repeated immediately
 |`Prose.Annotations` |any |Editing marker such as `TODO` or `FIXME` left in the text
 |`Prose.LyHyphens` |en |Hyphen after an adverb ending in `ly`
+|`Prose.BareDemonstrative` |en |Sentence opening with a demonstrative that names no noun
 |===
 
 [[terminology-group]]

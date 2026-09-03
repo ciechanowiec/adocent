@@ -126,14 +126,22 @@ record ProseText(Document document) {
             );
     }
 
-    private List<SourceSpan> spans() {
+    /**
+     * Gives every paragraph of body prose, a paragraph nested in a list item after the ones it nests in.
+     *
+     * @return the paragraphs, in the order the document writes them
+     */
+    List<Paragraph> paragraphs() {
         return this.document()
             .body()
             .paragraphs()
             .stream()
             .flatMap(ProseText::within)
-            .map(Paragraph::span)
             .toList();
+    }
+
+    private List<SourceSpan> spans() {
+        return this.paragraphs().stream().map(Paragraph::span).toList();
     }
 
     private static Stream<Paragraph> within(Paragraph paragraph) {

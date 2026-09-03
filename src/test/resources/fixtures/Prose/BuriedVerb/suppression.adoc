@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.BuriedVerb
+The framework performs the resolution of dependencies and provides notification of state changes.

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.BuriedVerb",
+    "message": "'performs the resolution of' buries the verb in a noun; write the verb the noun is built from",
+    "line": 3,
+    "column": 15,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Prose.BuriedVerb",
+    "message": "'provides notification of' buries the verb in a noun; write the verb the noun is built from",
+    "line": 3,
+    "column": 59,
+    "severity": "error"
+  }
+]

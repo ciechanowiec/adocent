@@ -21,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class InitializationResourceTest {
 
-    private static final int BUILT_IN_RULES = 145;
+    private static final int BUILT_IN_RULES = 147;
 
     private static final Pattern RULE_IDENTIFIER = Pattern.compile("\\s*\"[A-Z][A-Za-z]*\\.[A-Z][A-Za-z]*\",?");
 
@@ -96,7 +96,7 @@ class InitializationResourceTest {
 
     @Test
     @SneakyThrows
-    void carriesTheSchemaWithOneHundredAndFortyFiveBuiltInRuleIdentifiers(@TempDir Path workspace) {
+    void carriesTheSchemaWithOneHundredAndFortySevenBuiltInRuleIdentifiers(@TempDir Path workspace) {
         Path target = written(
             workspace, new InitializationResource(".adocent/adocent.schema.json"),
             "adocent.schema.json"

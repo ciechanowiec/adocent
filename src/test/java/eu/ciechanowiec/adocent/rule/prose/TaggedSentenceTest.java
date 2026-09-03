@@ -1,0 +1,83 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * A sentence knows whether it stands as running prose, and a finding over some of its words is
+ * placed at their columns when the sentence is written on one line and over the whole sentence
+ * otherwise.
+ */
+class TaggedSentenceTest {
+
+    private static final String NAME = "document.adoc";
+
+    private static final String MESSAGE = "said";
+
+    private static final int VERB = 2;
+
+    private static final int OF = 5;
+
+    private static final int PHRASE_START = 15;
+
+    private static final int PHRASE_END = 40;
+
+    @Test
+    void readsASentenceOnAListItemLineAsNotStanding(@TempDir Path root) {
+        assertFalse(sentences(root, "* This is the pool.").getFirst().standing());
+    }
+
+    @Test
+    void readsAParagraphSentenceAsStanding(@TempDir Path root) {
+        assertTrue(sentences(root, "This is the pool.").getFirst().standing());
+    }
+
+    @Test
+    void placesAPhraseAtItsColumnsOnOneLine(@TempDir Path root) {
+        TaggedSentence sentence = sentences(root, "The framework performs the resolution of dependencies.").getFirst();
+        Finding found = sentence.found(sentence.tokens().get(VERB), sentence.tokens().get(OF), MESSAGE);
+        assertEquals(PHRASE_START, found.span().startColumn());
+        assertEquals(PHRASE_END, found.span().endColumn());
+    }
+
+    @Test
+    void placesAPhraseOfAWrappedSentenceOverTheWholeSentence(@TempDir Path root) {
+        TaggedSentence sentence = sentences(root, "The framework performs the%nresolution of dependencies.".formatted())
+            .getFirst();
+        Finding found = sentence.found(sentence.tokens().get(VERB), sentence.tokens().get(OF), MESSAGE);
+        SourceSpan whole = sentence.sentence().span();
+        assertEquals(whole, found.span());
+    }
+
+    @Test
+    void quotesAPhraseWithItsLineBreakFolded(@TempDir Path root) {
+        TaggedSentence sentence = sentences(root, "The framework performs the%nresolution of dependencies.".formatted())
+            .getFirst();
+        assertEquals(
+            "performs the resolution of", sentence.quoted(sentence.tokens().get(VERB), sentence.tokens().get(OF))
+        );
+    }
+
+    @SneakyThrows
+    private static List<TaggedSentence> sentences(Path root, String prose) {
+        Path file = root.resolve(NAME);
+        Files.writeString(file, "= Title%n%n%s%n".formatted(prose));
+        ProjectRepository repository = new ProjectRepository(root);
+        Document document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        return TaggedSentence.of(document);
+    }
+}

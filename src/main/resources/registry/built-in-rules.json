@@ -631,6 +631,17 @@
     "failingExample": "More research is needed."
   },
   {
+    "id": "Prose.BuriedVerb",
+    "group": "Prose",
+    "name": "BuriedVerb",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Light verb carrying a noun built from the verb the sentence means",
+    "rationale": "A verb buried in a noun states an action as a thing, so the reader has to work the action back out of the noun and the empty verb in front of it.",
+    "reference": "README-guideline-writing.adoc#direct-verbs",
+    "failingExample": "The framework performs the resolution of dependencies."
+  },
+  {
     "id": "Prose.Uncomparables",
     "group": "Prose",
     "name": "Uncomparables",
@@ -904,6 +915,17 @@
     "rationale": "An adverb ending in ly can modify only the word after it, so the hyphen resolves an ambiguity that never arises.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
     "failingExample": "a newly-created pool"
+  },
+  {
+    "id": "Prose.BareDemonstrative",
+    "group": "Prose",
+    "name": "BareDemonstrative",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Sentence opening with a demonstrative that names no noun",
+    "rationale": "A bare this or that at the start of a sentence points at everything the sentence before it said, so the reader guesses which part of it is meant.",
+    "reference": "README-guideline-writing.adoc#pronoun-antecedents",
+    "failingExample": "This is the last chapter of the book."
   },
   {
     "id": "Terminology.Abbreviations",

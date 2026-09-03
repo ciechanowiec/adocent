@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Every prose rule about the punctuation and the shape of a sentence.
  *
- * <p>The batch exists so that no one type has to name thirty-six rules.
+ * <p>The batch exists so that no one type has to name thirty-eight rules.
  *
  * @param vocabulary the vocabulary the document declares its own terms in
  */
@@ -27,7 +27,8 @@ record MechanicsChecks(Vocabulary vocabulary) {
             new ParagraphBut(),
             new Repetition(),
             new Annotations(),
-            new LyHyphens()
+            new LyHyphens(),
+            new BareDemonstrative()
         );
     }
 }

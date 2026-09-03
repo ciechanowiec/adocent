@@ -479,7 +479,7 @@ The query planner uses a cost-based optimizer with histograms.
 [.good-example]
 .{good-icon} Good example
 ====
-A relational database receives queries in a declarative language (SQL) and must decide how to execute them. This is the job of the _query planner_: it transforms a SQL statement into an executable plan - a tree of operations such as scans, joins, and aggregations.
+A relational database receives queries in a declarative language (SQL) and must decide how to execute them. This decision is the job of the _query planner_: it transforms a SQL statement into an executable plan - a tree of operations such as scans, joins, and aggregations.
 
 The planner described in this document is _cost-based_: it enumerates candidate plans and chooses the one with the lowest estimated cost. Cost is estimated using _histograms_ - summaries of column value distributions, refreshed periodically - which let the planner predict how many rows each operation will produce.
 ====
@@ -601,11 +601,15 @@ On startup, the configuration loader reads `config.yaml` from the working direct
 
 ==== Direct Verbs
 
+// The nominalizations named here are the pattern the rule rejects, not a use of it.
+// adocent-disable-next-line Prose.BuriedVerb
 Replace nominalizations with the underlying verbs. _Perform an analysis of_ becomes _analyze_. _Make a decision about_ becomes _decide_. _Provide support for_ becomes _support_. The shorter form is also more precise, because the verb carries the action that the nominalization had abstracted away.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The buried verbs are the deliberate fault in this example.
+// adocent-disable-next-line Prose.BuriedVerb
 The framework performs the resolution of dependencies and provides notification of state changes.
 ====
 

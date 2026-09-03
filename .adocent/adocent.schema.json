@@ -376,6 +376,7 @@
         "Prose.Cliches",
         "Prose.Jargon",
         "Prose.Apologizing",
+        "Prose.BuriedVerb",
         "Prose.Uncomparables",
         "Prose.Hyperbole",
         "Prose.Malapropisms",
@@ -401,6 +402,7 @@
         "Prose.Repetition",
         "Prose.Annotations",
         "Prose.LyHyphens",
+        "Prose.BareDemonstrative",
 
         "Terminology.Abbreviations",
         "Terminology.Acronyms",
