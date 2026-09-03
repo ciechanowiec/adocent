@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.model.Tensor;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 

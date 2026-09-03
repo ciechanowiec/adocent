@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import ai.onnxruntime.OrtException;
+import eu.ciechanowiec.adocent.model.Tensor;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;

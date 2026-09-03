@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.source;
+package eu.ciechanowiec.adocent.model;
 
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;

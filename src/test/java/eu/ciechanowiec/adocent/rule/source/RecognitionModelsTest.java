@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.model.ModelDirectory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
@@ -48,13 +49,13 @@ class RecognitionModelsTest {
 
     @Test
     void stopsTheRunWhenNoDirectoryIsNamed() {
-        String named = System.getProperty(RecognitionModels.DIRECTORY);
-        System.clearProperty(RecognitionModels.DIRECTORY);
+        String named = System.getProperty(ModelDirectory.PROPERTY);
+        System.clearProperty(ModelDirectory.PROPERTY);
         try {
             FailedRunException stopped = assertThrows(FailedRunException.class, RecognitionModels::installed);
-            assertTrue(String.valueOf(stopped.getMessage()).contains(RecognitionModels.DIRECTORY));
+            assertTrue(String.valueOf(stopped.getMessage()).contains(ModelDirectory.PROPERTY));
         } finally {
-            System.setProperty(RecognitionModels.DIRECTORY, named);
+            System.setProperty(ModelDirectory.PROPERTY, named);
         }
     }
 
@@ -67,7 +68,7 @@ class RecognitionModelsTest {
     @Test
     @SneakyThrows
     void stopsTheRunOverAnAlteredModel(@TempDir Path directory) {
-        Path installed = Path.of(System.getProperty(RecognitionModels.DIRECTORY));
+        Path installed = Path.of(System.getProperty(ModelDirectory.PROPERTY));
         byte[] altered = Files.readAllBytes(installed.resolve(DETECTOR));
         altered[FIRST] = (byte) ~altered[FIRST];
         Files.write(directory.resolve(DETECTOR), altered);
@@ -79,7 +80,7 @@ class RecognitionModelsTest {
     @Test
     @SneakyThrows
     void stopsTheRunOverAModelItCannotRead(@TempDir Path directory) {
-        Path installed = Path.of(System.getProperty(RecognitionModels.DIRECTORY));
+        Path installed = Path.of(System.getProperty(ModelDirectory.PROPERTY));
         Path detector = Files.copy(installed.resolve(DETECTOR), directory.resolve(DETECTOR));
         Files.copy(installed.resolve(READER), directory.resolve(READER));
         Files.setPosixFilePermissions(detector, NONE);

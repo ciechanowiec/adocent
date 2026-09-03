@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.source;
+package eu.ciechanowiec.adocent.model;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;

@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.source;
+package eu.ciechanowiec.adocent.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

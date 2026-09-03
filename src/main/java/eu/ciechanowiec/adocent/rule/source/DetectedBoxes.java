@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.model.Tensor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
