@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
@@ -81,6 +82,7 @@ record RecognitionModels(ModelSession detector, ModelSession reader, List<String
             .orElseThrow(
                 () -> new FailedRunException("The recognition model %s names no characters".formatted(reader))
             );
+        MutedErrorStream.muted(OrtEnvironment::getEnvironment);
         try {
             return new RecognitionModels(new ModelSession(detector), new ModelSession(reader), characters);
         } catch (OrtException exception) {
