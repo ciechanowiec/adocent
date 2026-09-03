@@ -55,6 +55,47 @@ class QuoteEvidenceTest {
         assertEquals(List.of(QuoteOutcome.MISSING), outcomes(workspace, "source.txt"));
     }
 
+    @Test
+    @SneakyThrows
+    void searchesEveryQuoteInTheSourceItWasTakenFrom(@TempDir Path workspace) {
+        Path archive = workspace.resolve(".adocent/resources/sources");
+        Files.createDirectories(archive);
+        Files.writeString(archive.resolve("first.txt"), "The first source says one thing.");
+        Files.writeString(archive.resolve("second.txt"), "The second source says another.");
+        String document = """
+            = Notes
+
+            One thing is said.footnote:one[<<first>>, line 1: "+says one thing+".]
+            Another is said.footnote:two[<<second>>, line 1: "+says another+".]
+            Neither says both.footnote:three[<<first>>, line 1: "+says another+".]
+
+            [[sources]]
+            == Sources
+
+            . [[first,First Copy]]_First Copy_
+            [horizontal.source-fields]
+            Title:: First copy
+            Type:: System output
+            System:: Test fixture
+            Archived as:: `.adocent/resources/sources/first.txt`
+            SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
+
+            . [[second,Second Copy]]_Second Copy_
+            [horizontal.source-fields]
+            Title:: Second copy
+            Type:: System output
+            System:: Test fixture
+            Archived as:: `.adocent/resources/sources/second.txt`
+            SHA-256:: `+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb+`
+            """;
+        List<QuoteOutcome> outcomes = new QuoteEvidence(new SourceWorkspace(workspace).reading(document))
+            .checks()
+            .stream()
+            .map(QuoteCheck::outcome)
+            .toList();
+        assertEquals(List.of(QuoteOutcome.VERIFIED, QuoteOutcome.VERIFIED, QuoteOutcome.MISSING), outcomes);
+    }
+
     private static List<QuoteOutcome> outcomes(Path workspace, String archived) {
         String document = """
             = Notes

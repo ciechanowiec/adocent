@@ -5,10 +5,10 @@ import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import eu.ciechanowiec.adocent.rule.citation.CitedItem;
 import java.nio.file.Path;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentMap;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -39,6 +39,10 @@ record QuoteEvidence(SourceReading reading) {
      *
      * <p>A source is read once however many quotes are taken from it, because reading one costs a
      * call, a walk or a pass of the recognition models, and a document quotes one source many times.
+     * The sources are read side by side, because recognizing a picture is the slowest reading there
+     * is and no reading depends on another: the models are opened once for every reader, and each
+     * of them reads one picture at a time on one thread, so a picture is read as the same text
+     * whichever reader read it. The quotes are then searched in the order they are written.
      *
      * @return one check per checkable quote, in the order the quotes are written
      */
@@ -53,7 +57,11 @@ record QuoteEvidence(SourceReading reading) {
             .flatMap(footnote -> footnote.items().stream().map(item -> this.quoted(footnote, item, archived)))
             .flatMap(Optional::stream)
             .toList();
-        Map<Path, Searched> sources = new HashMap<>();
+        ConcurrentMap<Path, Searched> sources = quoted.stream()
+            .map(Quoted::file)
+            .distinct()
+            .parallel()
+            .collect(Collectors.toConcurrentMap(Function.identity(), Searched::of));
         return quoted.stream()
             .map(quote -> quote.checked(sources.computeIfAbsent(quote.file(), Searched::of).outcome(quote.quote())))
             .toList();
