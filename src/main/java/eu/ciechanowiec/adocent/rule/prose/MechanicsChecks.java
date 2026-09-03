@@ -27,8 +27,7 @@ record MechanicsChecks(Vocabulary vocabulary) {
             new ParagraphBut(),
             new Repetition(),
             new Annotations(),
-            new LyHyphens(),
-            new BareDemonstrative()
+            new LyHyphens()
         );
     }
 }

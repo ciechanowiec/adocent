@@ -25,9 +25,7 @@ record AntiFluffChecks() {
             new Preamble(),
             new RedundantQualifiers(),
             new TooWordy(),
-            new Cliches(),
-            new BuriedVerb(),
-            new Restatement()
+            new Cliches()
         );
     }
 }

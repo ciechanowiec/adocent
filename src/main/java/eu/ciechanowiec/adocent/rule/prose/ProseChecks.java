@@ -10,9 +10,10 @@ import java.util.stream.Stream;
  *
  * <p>The group is closed: the rules named here are the prose rules adocent has, and a run reads a
  * document with all of them or with the subset the configuration leaves enabled. They are assembled
- * in four batches, one for wording that fills space, one for wording that names the wrong thing, one
- * for the voice a document speaks in, and one for the mechanics of a sentence, so that no one type
- * has to name thirty-nine others. No prose rule reads a numeric setting, so none of them is given the
+ * in five batches, one for wording that fills space, one for wording that names the wrong thing, one
+ * for the voice a document speaks in, one for the mechanics of a sentence, and one for the rules that
+ * read a sentence through a model, so that no one type has to name thirty-nine others. No prose rule reads a numeric
+ * setting, so none of them is given the
  * configuration to read one from. The vocabulary is given to the group whole, because a rule reading
  * it reads the terms of the document rather than a value the configuration resolved.
  *
@@ -30,7 +31,8 @@ public record ProseChecks(Vocabulary vocabulary) {
             new AntiFluffChecks().all(),
             new PrecisionChecks().all(),
             new VoiceChecks().all(),
-            new MechanicsChecks(this.vocabulary()).all()
+            new MechanicsChecks(this.vocabulary()).all(),
+            new AnalyzedChecks().all()
         )
             .flatMap(List::stream)
             .map(this::named)

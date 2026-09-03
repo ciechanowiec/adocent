@@ -40,7 +40,8 @@ public final class ModelSession {
             options.setInterOpNumThreads(INTER_OP_THREADS);
             options.setExecutionMode(OrtSession.SessionOptions.ExecutionMode.SEQUENTIAL);
             options.setDeterministicCompute(true);
-            this.session = environment().createSession(model.toString(), options);
+            MutedErrorStream.muted(OrtEnvironment::getEnvironment);
+            this.session = OrtEnvironment.getEnvironment().createSession(model.toString(), options);
         }
     }
 
@@ -69,7 +70,9 @@ public final class ModelSession {
      * @throws OrtException when the runtime cannot run the model over the input
      */
     public Tensor run(Tensor input) throws OrtException {
-        try (OnnxTensor fed = OnnxTensor.createTensor(environment(), input.buffer(), input.shape())) {
+        try (
+            OnnxTensor fed = OnnxTensor.createTensor(OrtEnvironment.getEnvironment(), input.buffer(), input.shape())
+        ) {
             return this.answered(Map.of(INPUT, fed));
         }
     }
@@ -103,11 +106,6 @@ public final class ModelSession {
     }
 
     private static OnnxTensor created(TokenTensor tensor) throws OrtException {
-        return OnnxTensor.createTensor(environment(), tensor.buffer(), tensor.shape());
-    }
-
-    private static OrtEnvironment environment() {
-        MutedErrorStream.muted(OrtEnvironment::getEnvironment);
-        return OrtEnvironment.getEnvironment();
+        return OnnxTensor.createTensor(OrtEnvironment.getEnvironment(), tensor.buffer(), tensor.shape());
     }
 }

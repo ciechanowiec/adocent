@@ -26,6 +26,8 @@ class ModelDirectoryTest {
 
     private static final String CONTENT = "abc";
 
+    private static final int TWICE = 2;
+
     private static final String CONTENT_DIGEST = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
     private static final String MISSING = "is missing";
@@ -77,7 +79,7 @@ class ModelDirectoryTest {
     @Test
     @SneakyThrows
     void stopsTheRunOverAnAlteredModel(@TempDir Path directory) {
-        Files.writeString(directory.resolve(MODEL), CONTENT + CONTENT);
+        Files.writeString(directory.resolve(MODEL), CONTENT.repeat(TWICE));
         FailedRunException stopped = assertThrows(
             FailedRunException.class, () -> new ModelDirectory(directory).verified(MODEL, CONTENT_DIGEST)
         );
