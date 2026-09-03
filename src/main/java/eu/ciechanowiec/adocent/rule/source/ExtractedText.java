@@ -40,10 +40,27 @@ record ExtractedText(Path file) {
     /**
      * Reads the text of the archived source.
      *
+     * <p>The reading is made outside the remembering rather than inside it, because a map that
+     * remembers holds the entry being filled while the filling runs, and reading one source is the
+     * slowest thing a rule does. Two sources whose entries fall together would otherwise be read one
+     * after the other however many threads were reading. Nothing is lost by the two of them racing
+     * to remember the same source, because a source is read as the same text however often it is
+     * read, and the sources of a document are handed out to be read once each.
+     *
      * @return the text and the way it was read
      */
     ReadText read() {
-        return READ.computeIfAbsent(ArchiveState.of(this.file()), _ -> this.attempted());
+        ArchiveState state = ArchiveState.of(this.file());
+        return Optional.ofNullable(READ.get(state)).orElseGet(() -> this.remembered(state));
+    }
+
+    /*
+     * The reading two threads raced over is one reading either way, so whichever of them was
+     * remembered first is the one both are answered with.
+     */
+    private ReadText remembered(ArchiveState state) {
+        ReadText read = this.attempted();
+        return Optional.ofNullable(READ.putIfAbsent(state, read)).orElse(read);
     }
 
     private ReadText attempted() {
