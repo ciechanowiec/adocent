@@ -127,7 +127,7 @@ record ProseText(Document document) {
     }
 
     /**
-     * Gives every paragraph of body prose, a paragraph nested in a list item after the ones it nests in.
+     * Gives every paragraph of body prose once, a paragraph nested in a list item after the ones it nests in.
      *
      * @return the paragraphs, in the order the document writes them
      */
@@ -137,6 +137,7 @@ record ProseText(Document document) {
             .paragraphs()
             .stream()
             .flatMap(ProseText::within)
+            .distinct()
             .toList();
     }
 

@@ -98,6 +98,7 @@ adocent init
 |AsciiDoc conversion |AsciidoctorJ with the AsciidoctorJ PDF backend
 |xref:#converting[DOCX conversion] |Pandoc
 |Optical character recognition |PP-OCRv6 small text detection and text recognition models, run inside the Java process through the Open Neural Network Exchange (ONNX) Runtime
+|Sentence restatement |all-MiniLM-L6-v2 sentence embedding model in its 8-bit integer ONNX form, with its WordPiece vocabulary, run inside the Java process through the ONNX Runtime
 |PDF text extraction |`pdftotext`
 |Git state of archived sources |Git
 |Grammar and spelling |LanguageTool engine and models
@@ -105,6 +106,7 @@ adocent init
 |===
 . An [[external-tool,external tool]]_external tool_ is a component of the xref:#runtime-image[runtime image] that xref:#adocent[_adocent_] calls as a separate program: Pandoc, `pdftotext`, `pdftoppm`, and Git. _adocent_ ends a call to an xref:#external-tool[external tool] that hasn't finished within five minutes and reads it as a call that returned no answer. A xref:#linting[`lint`] run reports whatever the missing answer leaves it able to report, and a xref:#converting[`convert`] run that needed the answer returns `2`.
 . The [[recognition-models,recognition models]]_recognition models_ are the PP-OCRv6 small text detection and text recognition models that the xref:#runtime-image[runtime image] carries and that xref:#adocent[_adocent_] loads into its own process. The runtime image and the build name the directory that holds them, and neither the xref:#configuration-file[configuration file] nor an environment variable can point a run elsewhere. A run that needs the recognition models and finds them missing or different from the digests the build recorded returns `2`.
+. The [[embedding-model,embedding model]]_embedding model_ is the all-MiniLM-L6-v2 sentence embedding model, in its 8-bit integer ONNX form and with its WordPiece vocabulary, that the xref:#runtime-image[runtime image] carries beside the xref:#recognition-models[recognition models] and that xref:#adocent[_adocent_] loads into its own process. The directory that holds the recognition models holds the embedding model too, and the same property names it. A run that needs the embedding model and finds it or its vocabulary missing or different from the digests the build recorded returns `2`.
 . The immutable reference to the xref:#runtime-image[runtime image] is compiled into the xref:#adocent-jar[_adocent_ JAR] in one of the two following forms:
 +
 [cols="<2,<3,<2",options="header"]
@@ -550,7 +552,7 @@ convert: <24>
     referenceDocument: .adocent/resources/conversion/reference.docx <29>
 ....
 
-<1> `version` declares the xref:#adocent-jar[_adocent_ JAR] version this xref:#configuration-file[configuration file] is written for. A run reading a configuration file that declares another version returns `2`. See xref:#version-reporting[].
+<1> `version` names the release of the xref:#adocent-jar[_adocent_ JAR] the file was written against. A run reading a configuration file that declares another version returns `2`. See xref:#version-reporting[].
 
 <2> `defaultLanguage` sets the xref:#document-language[document language] for a filename that doesn't end in `.pl.adoc`. See xref:#language-overrides[].
 
@@ -826,6 +828,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |`Source.GitPinnedDraft` |warning |An unfinished xref:#document[document] may legitimately precede the commit that pins the document's archived sources
 |`Source.QuoteUnverifiable` |warning |A reader has to inspect a source whose text couldn't be extracted
 |`Source.QuoteOcr` |warning |An optical character recognition miss isn't proof that an image or a scanned PDF lacks the quoted wording
+|`Prose.Restatement` |warning |Closeness of two sentence embeddings points a reader at a probable restatement but doesn't prove that the two sentences say the same thing
 |===
 . Every xref:#languagetool-group[LanguageTool rule] and xref:#custom-rule[custom rule] has xref:#rule-severity[rule severity] `error`. Rule severity is part of a rule's contract and isn't configurable. When an author accepts a xref:#finding[finding] on purpose, a xref:#suppression[suppression] at the applicable line records the decision, regardless of the rule severity.
 . Every built-in xref:#rule[rule] is on by default for each xref:#document-language[document language] to which the rule applies.
@@ -1019,7 +1022,9 @@ Anti-fluff rules remove wording that fills space without carrying content:
 |`Prose.Jargon` |en |Office idiom in place of a plain statement
 |`Prose.Apologizing` |en |Apology standing in for a stated gap
 |`Prose.BuriedVerb` |en |Light verb carrying a noun built from the verb the sentence means
+|`Prose.Restatement` |en |Sentence restating a sentence of an earlier paragraph
 |===
+. `Prose.Restatement` reads every sentence of at least eight words of author-written wording through the xref:#embedding-model[embedding model] and reports a sentence whose embedding has a cosine similarity of at least 0.95 with the embedding of a sentence in an earlier paragraph. The xref:#finding[finding] names the line of the earlier sentence, and the path when the earlier sentence stands in another file. A sentence is reported at most once, against the first earlier sentence it restates. The sentences of one paragraph aren't compared with each other, and text in a table cell isn't read, because the rows of a table state parallel facts in parallel words.
 
 [[precision]]
 ==== Precision

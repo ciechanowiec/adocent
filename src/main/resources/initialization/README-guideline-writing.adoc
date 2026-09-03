@@ -256,6 +256,8 @@ The `onMessage` callback is invoked after the channel has joined the topic. A ch
 [.good-example]
 .{good-icon} Good example
 ====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
 A channel is a logical connection identified by a name and bound to a single topic (see §3.2). When a channel joins a topic, it begins to receive messages published to that topic. Each message is delivered to the channel's `onMessage` callback.
 ====
 
@@ -578,6 +580,8 @@ A tool that replaces a €5,000 consulting engagement is priced at €1,200 to �
 [.good-example]
 .{good-icon} Good example
 ====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
 The price is anchored to the value the tool delivers. For example, a tool that replaces a €5,000 consulting engagement might be priced at €1,200 to €3,600 per year.
 ====
 
@@ -777,6 +781,8 @@ The handler calls the resolver, which logs the request, and it returns the resul
 [.good-example]
 .{good-icon} Good example
 ====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
 The handler calls the resolver. The resolver logs the request and returns the result to the handler.
 ====
 
@@ -811,6 +817,8 @@ When the user clicks Submit, he is shown the receipt. If his card is declined, a
 [.good-example]
 .{good-icon} Good example
 ====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
 When the user clicks Submit, the receipt is shown. If the card is declined, the user is prompted to retry.
 ====
 
@@ -1101,6 +1109,8 @@ A _Connection Pool_ is a fixed-size set of pre-established connections. Each wor
 [.good-example]
 .{good-icon} Good example
 ====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
 A _Connection Pool_ is a fixed-size set of pre-established connections. Each worker borrows a connection from the Connection Pool.
 ====
 
@@ -1162,6 +1172,8 @@ The customer requires delivery by 2026-11-30 and an availability of 99.9%. Split
 [.good-example]
 .{good-icon} Good example
 ====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
 The customer requires delivery by 2026-11-30 and an availability of 99.9%. Both facts cite the request for proposal. The recommendation to split the rollout into two phases cites the same document and is marked as an inference. The remark that a phased delivery is established practice carries no citation, because it rests on the author's expertise.
 ====
 
@@ -1667,7 +1679,7 @@ The cache's latency and eviction policy aren't stated in the input. Both would h
 .. Open the source at the xref:#locator[locator].
 .. Find the xref:#quote[quote] verbatim at that place.
 .. Re-read the claim and judge the support: the quote must entail the claim, and the claim must not assert more than the quote and its context support.
-. Assign the verdict and act on it at once:
+. Record one of the following verdicts and take the action it names:
 .. _Supported_ - the quote entails the claim and the claim stays within what the quote and its context support. No action follows.
 .. [[unsupported-verdict,the unsupported verdict]]_Unsupported_ - the quote is present but doesn't entail the claim: the claim asserts more than the quote and its context support, or reports something different. Narrow or correct the claim until the quote entails it, or point the citation at a source that entails it. When no source entails the claim, xref:#dont-invent-facts[] governs it: state the gap or delete the claim.
 .. _Not found_ - the quote or the locator doesn't exist in the source. Search the source for the intended support. When the source holds it elsewhere, repair the quote and the locator. When it doesn't, treat the citation as _unsupported_ with no entailing source.
@@ -1736,7 +1748,7 @@ Reads the same lines as rendering metadata that doesn't bind on the generated ou
 [[part-4]]
 == AsciiDoc Documents
 
-This part adds rules for the AsciiDoc markup that carries the document. The rules in xref:#part-1[Part 1], xref:#part-2[Part 2], and xref:#part-3[Part 3] still apply. They govern the prose. This part governs the markup the prose is written in.
+This part adds rules for the AsciiDoc markup that carries the document. Nothing here overrides xref:#part-1[Part 1], xref:#part-2[Part 2], or xref:#part-3[Part 3], which govern the prose. This part governs the markup the prose is written in.
 
 [[one-sentence-per-line]]
 === Don't Write One Sentence Per Line

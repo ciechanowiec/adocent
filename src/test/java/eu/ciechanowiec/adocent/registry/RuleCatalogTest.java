@@ -16,7 +16,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class RuleCatalogTest {
 
-    private static final int BUILT_IN_RULES = 147;
+    private static final int BUILT_IN_RULES = 148;
+
+    private static final int WARNING_RULES = 6;
 
     private static final int ENGLISH_INDEX = 45;
 
@@ -30,7 +32,7 @@ class RuleCatalogTest {
     @ParameterizedTest
     @CsvSource(
         {
-            "Structure, 17", "Markup, 28", "Prose, 38", "Terminology, 8", "Convention, 14",
+            "Structure, 17", "Markup, 28", "Prose, 39", "Terminology, 8", "Convention, 14",
             "Readability, 7", "Diagram, 7", "Citation, 7", "Source, 11", "English, 5", "Polish, 5"
         }
     )
@@ -51,10 +53,10 @@ class RuleCatalogTest {
     @ValueSource(
         strings = {
             "Convention.DecimalPlaces", "Citation.Overreach", "Source.GitPinnedDraft",
-            "Source.QuoteUnverifiable", "Source.QuoteOcr"
+            "Source.QuoteUnverifiable", "Source.QuoteOcr", "Prose.Restatement"
         }
     )
-    void marksTheFiveWarningRulesAsWarnings(String written) {
+    void marksTheSixWarningRulesAsWarnings(String written) {
         assertEquals(Severity.WARNING, rule(written).severity());
     }
 
@@ -63,7 +65,7 @@ class RuleCatalogTest {
         long errors = new RuleCatalog().rules().stream()
             .filter(rule -> rule.severity() == Severity.ERROR)
             .count();
-        assertEquals(BUILT_IN_RULES - 5, errors);
+        assertEquals(BUILT_IN_RULES - WARNING_RULES, errors);
     }
 
     @Test

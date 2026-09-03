@@ -7,6 +7,7 @@ import ai.onnxruntime.OrtSession;
 import ai.onnxruntime.TensorInfo;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -17,7 +18,8 @@ import java.util.Map;
  * text a picture is read as, or the numbers a sentence is read as, the same on every run and every
  * machine the runtime supports the same way, which a verdict has to be able to count on.
  *
- * <p>The runtime, while it probes the processor it starts on, may write a warning of its own to the
+ * <p>The whole-number blocks a text model reads are fed by name, because such a model reads several. The runtime, while
+ * it probes the processor it starts on, may write a warning of its own to the
  * standard error stream of the process, so the stream is muted for the moment the runtime starts.
  */
 public final class ModelSession {
@@ -72,6 +74,25 @@ public final class ModelSession {
         }
     }
 
+    /**
+     * Runs the model over blocks of whole-number values, each fed as the input it is named after.
+     *
+     * @param inputs what the model reads, by the name of the input each block feeds
+     * @return the first thing the model answers with
+     * @throws OrtException when the runtime cannot run the model over the inputs
+     */
+    public Tensor run(Map<String, TokenTensor> inputs) throws OrtException {
+        Map<String, OnnxTensor> fed = new LinkedHashMap<>();
+        try {
+            for (Map.Entry<String, TokenTensor> input : inputs.entrySet()) {
+                fed.put(input.getKey(), created(input.getValue()));
+            }
+            return this.answered(fed);
+        } finally {
+            fed.values().forEach(OnnxTensor::close);
+        }
+    }
+
     private Tensor answered(Map<String, OnnxTensor> fed) throws OrtException {
         try (OrtSession.Result result = this.session.run(fed)) {
             return Tensor.read(
@@ -79,6 +100,10 @@ public final class ModelSession {
                 ((TensorInfo) result.get(FIRST).getInfo()).getShape()
             );
         }
+    }
+
+    private static OnnxTensor created(TokenTensor tensor) throws OrtException {
+        return OnnxTensor.createTensor(environment(), tensor.buffer(), tensor.shape());
     }
 
     private static OrtEnvironment environment() {

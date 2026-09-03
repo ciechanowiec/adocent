@@ -1,0 +1,5 @@
+= Title
+
+The cache is cleared whenever a record of the table changes.
+
+The cache is cleared whenever a record of the table changes.

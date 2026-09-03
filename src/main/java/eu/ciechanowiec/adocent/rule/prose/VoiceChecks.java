@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Every prose rule about who a document speaks as, who it speaks to, and how loudly.
  *
- * <p>The batch exists so that no one type has to name thirty-eight rules.
+ * <p>The batch exists so that no one type has to name thirty-nine rules.
  */
 record VoiceChecks() {
 

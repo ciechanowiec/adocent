@@ -9,7 +9,7 @@ import java.util.List;
  * One document as every prose rule reads it.
  *
  * <p>Every rule of the group reads the same view, so asking for it here rather than assembling it in
- * each rule is what keeps thirty-eight rules reading one document the same way. A rule about wording
+ * each rule is what keeps thirty-nine rules reading one document the same way. A rule about wording
  * reads the lines of body prose. A rule about how a piece of prose opens reads the stretches
  * instead, because only the parse knows which column a stretch starts at.
  *

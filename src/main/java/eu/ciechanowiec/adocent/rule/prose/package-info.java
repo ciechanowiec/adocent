@@ -3,7 +3,7 @@
  *
  * <p>A prose rule is about sentences, so all of them read one view of the document: the body prose
  * the parse found, masked down to the wording its author wrote for a reader. Building that view once
- * is what keeps thirty-eight rules reading the same words, and what keeps a label the parse already
+ * is what keeps thirty-nine rules reading the same words, and what keeps a label the parse already
  * knows about, such as the {@code NOTE} of an inline admonition or the marker of a list item, out of
  * the text every one of them matches against.
  *

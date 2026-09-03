@@ -364,11 +364,16 @@
             <plugin>
                 <!--
                     The recognizer reads the PP-OCRv6 small text detection and text recognition
-                    models, which no Maven artifact carries. They are fetched from one pinned release
-                    of the repository that publishes their ONNX form and verified against the digest
-                    of every byte, so that the tests on the host and the runtime image built from
-                    target/models read with the same models. A changed model fails this download
-                    instead of silently changing a lint verdict.
+                    models, and the restatement rule reads the all-MiniLM-L6-v2 sentence embedding
+                    model with its WordPiece vocabulary, none of which a Maven artifact carries. They
+                    are fetched from one pinned release of the repository that publishes their ONNX
+                    form and verified against the digest of every byte, so that the tests on the host
+                    and the runtime image built from target/models read with the same models. A
+                    changed model fails this download instead of silently changing a lint verdict.
+
+                    The embedding model is the ONNX conversion of sentence-transformers/all-MiniLM-L6-v2
+                    published under the Apache License 2.0 by the Xenova account on Hugging Face,
+                    pinned to the commit named in its two URLs.
                 -->
                 <groupId>com.googlecode.maven-download-plugin</groupId>
                 <artifactId>download-maven-plugin</artifactId>
@@ -398,6 +403,32 @@
                             <outputDirectory>${project.build.directory}/models</outputDirectory>
                             <outputFileName>PP-OCRv6_rec_small.onnx</outputFileName>
                             <sha256>6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884</sha256>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>adocent-model-embedding</id>
+                        <phase>generate-test-resources</phase>
+                        <goals>
+                            <goal>wget</goal>
+                        </goals>
+                        <configuration>
+                            <url>https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/onnx/model_quantized.onnx</url>
+                            <outputDirectory>${project.build.directory}/models</outputDirectory>
+                            <outputFileName>all-MiniLM-L6-v2_model_quantized.onnx</outputFileName>
+                            <sha256>afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1</sha256>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>adocent-model-vocabulary</id>
+                        <phase>generate-test-resources</phase>
+                        <goals>
+                            <goal>wget</goal>
+                        </goals>
+                        <configuration>
+                            <url>https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/vocab.txt</url>
+                            <outputDirectory>${project.build.directory}/models</outputDirectory>
+                            <outputFileName>all-MiniLM-L6-v2_vocab.txt</outputFileName>
+                            <sha256>07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3</sha256>
                         </configuration>
                     </execution>
                 </executions>

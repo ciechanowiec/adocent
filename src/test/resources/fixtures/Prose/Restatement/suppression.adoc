@@ -1,0 +1,6 @@
+= Title
+
+The cache is cleared whenever a record of the table changes.
+
+// adocent-disable-next-line Prose.Restatement
+The cache is cleared whenever a record of the table changes.
