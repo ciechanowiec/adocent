@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import eu.ciechanowiec.adocent.rule.citation.CitedItem;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,18 +32,13 @@ import java.util.stream.Collectors;
  */
 record QuoteEvidence(SourceReading reading) {
 
-    private static final Pattern RUN = Pattern.compile("\\s+");
-
-    private static final Pattern ANY_SPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
-
-    private static final String NOTHING = "";
-
-    private static final Pattern ESCAPED_BRACKET = Pattern.compile("\\\\]");
-
     private static final String SPACE = " ";
 
     /**
      * Searches every checkable quote of the document for in the source it was taken from.
+     *
+     * <p>A source is read once however many quotes are taken from it, because reading one costs a
+     * call, a walk or a pass of the recognition models, and a document quotes one source many times.
      *
      * @return one check per checkable quote, in the order the quotes are written
      */
@@ -51,51 +47,82 @@ record QuoteEvidence(SourceReading reading) {
             .archived()
             .stream()
             .collect(Collectors.toMap(entry -> entry.anchor().id(), Function.identity(), (first, _) -> first));
-        return new CitationReading(this.reading().document())
+        List<Quoted> quoted = new CitationReading(this.reading().document())
             .citations()
             .stream()
-            .flatMap(footnote -> footnote.items().stream().map(item -> this.checked(footnote, item, archived)))
+            .flatMap(footnote -> footnote.items().stream().map(item -> this.quoted(footnote, item, archived)))
             .flatMap(Optional::stream)
+            .toList();
+        Map<Path, Searched> sources = new HashMap<>();
+        return quoted.stream()
+            .map(quote -> quote.checked(sources.computeIfAbsent(quote.file(), Searched::of).outcome(quote.quote())))
             .toList();
     }
 
-    private Optional<QuoteCheck> checked(
+    private Optional<Quoted> quoted(
         CitedFootnote footnote, CitedItem item, Map<String, BibliographyEntry> archived
     ) {
         Optional<BibliographyEntry> cited = item.reference().flatMap(id -> Optional.ofNullable(archived.get(id)));
         Optional<String> path = cited.flatMap(this.reading()::named);
         return item.quote()
-            .flatMap(quote -> cited.flatMap(this.reading()::file).map(file -> searched(file, quote)))
-            .map(outcome -> new QuoteCheck(footnote, item, path.orElse(SPACE), outcome));
+            .flatMap(
+                quote -> cited.flatMap(this.reading()::file)
+                    .map(file -> new Quoted(footnote, item, path.orElse(SPACE), file, quote))
+            );
     }
 
-    private static QuoteOutcome searched(Path file, CharSequence quote) {
-        ReadText source = new ExtractedText(file).read();
-        Optional<String> read = source.text().map(text -> comparable(text, source.recognized()));
-        String wanted = comparable(searchable(quote), source.recognized());
-        if (read.filter(text -> text.contains(wanted)).isPresent()) {
-            return QuoteOutcome.VERIFIED;
+    private record Quoted(CitedFootnote footnote, CitedItem item, String path, Path file, String quote) {
+
+        QuoteCheck checked(QuoteOutcome outcome) {
+            return new QuoteCheck(this.footnote(), this.item(), this.path(), outcome);
         }
-        return read.isEmpty() ? QuoteOutcome.UNREADABLE : absent(source);
-    }
-
-    private static String comparable(CharSequence text, boolean recognized) {
-        return recognized ? ANY_SPACE.matcher(text).replaceAll(NOTHING) : collapsed(text);
     }
 
     /*
-     * A quote that is not in the text was either not written there or not recognized there, and
-     * only the reading that recognized the text can tell the author which of the two it is.
+     * The text of one source in the form the quotes are searched for in, read once and searched
+     * for every quote taken from that source.
      */
-    private static QuoteOutcome absent(ReadText source) {
-        return source.recognized() ? QuoteOutcome.UNRECOGNIZED : QuoteOutcome.MISSING;
-    }
+    private record Searched(Optional<String> text, boolean recognized) {
 
-    private static String collapsed(CharSequence text) {
-        return RUN.matcher(text).replaceAll(SPACE).strip();
-    }
+        private static final Pattern RUN = Pattern.compile("\\s+");
 
-    private static String searchable(CharSequence quote) {
-        return collapsed(ESCAPED_BRACKET.matcher(quote).replaceAll("]"));
+        private static final Pattern ANY_SPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
+
+        private static final String NOTHING = "";
+
+        private static final Pattern ESCAPED_BRACKET = Pattern.compile("\\\\]");
+
+        static Searched of(Path file) {
+            ReadText source = new ExtractedText(file).read();
+            return new Searched(source.text().map(read -> comparable(read, source.recognized())), source.recognized());
+        }
+
+        QuoteOutcome outcome(CharSequence quote) {
+            String wanted = comparable(searchable(quote), this.recognized());
+            if (this.text().filter(read -> read.contains(wanted)).isPresent()) {
+                return QuoteOutcome.VERIFIED;
+            }
+            return this.text().isEmpty() ? QuoteOutcome.UNREADABLE : this.absent();
+        }
+
+        /*
+         * A quote that is not in the text was either not written there or not recognized there,
+         * and only the reading that recognized the text can tell the author which of the two it is.
+         */
+        private QuoteOutcome absent() {
+            return this.recognized() ? QuoteOutcome.UNRECOGNIZED : QuoteOutcome.MISSING;
+        }
+
+        private static String comparable(CharSequence text, boolean recognized) {
+            return recognized ? ANY_SPACE.matcher(text).replaceAll(NOTHING) : collapsed(text);
+        }
+
+        private static String collapsed(CharSequence text) {
+            return RUN.matcher(text).replaceAll(SPACE).strip();
+        }
+
+        private static String searchable(CharSequence quote) {
+            return collapsed(ESCAPED_BRACKET.matcher(quote).replaceAll("]"));
+        }
     }
 }
