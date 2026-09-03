@@ -58,6 +58,6 @@ record SentenceReadings(SpanText sources, WordedSpan wording, AnchorText anchors
      * @return the reading of the sentence apart from the naming its references are written with
      */
     ReferenceNaming naming(Sentence sentence) {
-        return new ReferenceNaming(this.written(sentence), this.anchors());
+        return new ReferenceNaming(this.written(sentence), this.anchors(), true);
     }
 }

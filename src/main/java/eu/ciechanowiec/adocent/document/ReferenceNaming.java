@@ -36,10 +36,17 @@ import java.util.stream.Stream;
  * a reference's stead carries back to the whole of that reference, so a fault reaching from the
  * sentence into those words is reported over the reference that brought them in.
  *
- * @param text    the text to read, which is one line of the sources or one sentence of them
- * @param anchors the words each place of the document supplies to a reference showing none of its own
+ * <p>A footnote macro is taken out the same way, for a reader of it who asks to have it taken out. A
+ * footnote renders as a mark rather than as wording, and a citation footnote carries the wording of
+ * the source rather than of the author, so a rule weighing the sentence around it weighs words the
+ * author never wrote. Only the reading LanguageTool is given asks for this, because a rule about the
+ * markup itself has the macro to read and needs it where it stands.
+ *
+ * @param text      the text to read, which is one line of the sources or one sentence of them
+ * @param anchors   the words each place of the document supplies to a reference showing none of its own
+ * @param footnotes whether the footnote macros of the text are taken out along with the naming
  */
-public record ReferenceNaming(String text, AnchorText anchors) {
+public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes) {
 
     private static final List<Pattern> REFERENCES = List.of(
         Pattern.compile("\\b(?:xref|link|https?|ftp):[^\\s\\[]*\\[([^]]*?)\\^?]"),
@@ -65,7 +72,18 @@ public record ReferenceNaming(String text, AnchorText anchors) {
      * @param text the text to read, which is one line of the sources or one sentence of them
      */
     public ReferenceNaming(String text) {
-        this(text, AnchorText.none());
+        this(text, AnchorText.none(), false);
+    }
+
+    /**
+     * Reads a text for the naming of its references alone, leaving its footnote macros where they
+     * stand.
+     *
+     * @param text    the text to read
+     * @param anchors the words each place of the document supplies to a reference showing none of its own
+     */
+    public ReferenceNaming(String text, AnchorText anchors) {
+        this(text, anchors, false);
     }
 
     /**
@@ -171,8 +189,24 @@ public record ReferenceNaming(String text, AnchorText anchors) {
      * is left out here, so that the walk reads it as the naming it is and shows nothing of it.
      */
     private Map<Integer, ShownPiece> replaced() {
-        return Stream.concat(this.supplied(), this.anchored())
+        return Stream.concat(this.supplied(), Stream.concat(this.anchored(), this.footnoted()))
             .collect(Collectors.toMap(ShownPiece::opening, piece -> piece, (supplied, _) -> supplied));
+    }
+
+    /*
+     * A footnote stands for a mark at the place it is written at, and the wording behind that mark is
+     * read where the footnote is rendered rather than in the sentence the mark interrupts. The whole
+     * macro therefore steps out of the words read here, and the space an author writes after one is
+     * left where it is, because it is the space between the two words the macro stands between.
+     */
+    private Stream<ShownPiece> footnoted() {
+        if (!this.footnotes()) {
+            return Stream.of();
+        }
+        return FootnoteMarkup.pattern()
+            .matcher(this.text())
+            .results()
+            .map(match -> new ShownPiece("", match.start(), match.end(), false));
     }
 
     /*

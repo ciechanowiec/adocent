@@ -121,6 +121,49 @@ class ReferenceNamingTest {
         assertEquals(written.length(), naming.past("Read a lint run today.".length()));
     }
 
+    /*
+     * A footnote renders as a mark rather than as wording, so the reading LanguageTool is given has
+     * the whole macro out of it. The reading every other rule is given keeps it, because a rule about
+     * the markup has the macro to read and needs it where it stands.
+     */
+    @Test
+    void takesAFootnoteOutOfTheWordsAReaderReadsOnlyWhenAskedTo() {
+        String written = "The claim rests on it.footnote:one[<<web>>, p. 12: \"+exact wording+\".]";
+        assertEquals("The claim rests on it.", shownWithFootnotesOut(written));
+        assertEquals(written, new ReferenceNaming(written).shown());
+    }
+
+    @Test
+    void carriesAnOffsetPastARemovedFootnoteBackToTheTextAsWritten() {
+        String written = "The report arrived,footnote:one[A source.] and the work began.";
+        ReferenceNaming naming = new ReferenceNaming(written, AnchorText.none(), true);
+        assertEquals("The report arrived, and the work began.", naming.shown());
+        assertEquals(written.indexOf(" and"), naming.at("The report arrived,".length()));
+        assertEquals(written.length(), naming.past(naming.shown().length()));
+    }
+
+    @Test
+    void takesTwoFootnotesWrittenOneAfterTheOtherOutTogether() {
+        String written = "The claim rests on both.footnote:one[First.]footnote:two[Second.] It holds.";
+        assertEquals("The claim rests on both. It holds.", shownWithFootnotesOut(written));
+    }
+
+    @Test
+    void takesAFootnoteOutWhereverInTheTextItIsWritten() {
+        assertEquals(
+            " The claim opens the line.",
+            shownWithFootnotesOut("footnote:one[A source.] The claim opens the line.")
+        );
+        assertEquals(
+            "The claim closes the line.",
+            shownWithFootnotesOut("The claim closes the line.footnote:one[A source.]")
+        );
+    }
+
+    private static String shownWithFootnotesOut(String written) {
+        return new ReferenceNaming(written, AnchorText.none(), true).shown();
+    }
+
     @Test
     void readsATextWritingNoReferenceAsItStands() {
         String written = "Read the writing guideline today.";

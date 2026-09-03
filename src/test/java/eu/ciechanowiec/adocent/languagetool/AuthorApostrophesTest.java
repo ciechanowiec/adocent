@@ -33,6 +33,18 @@ class AuthorApostrophesTest {
         assertEquals(0, findings(workspace, prose));
     }
 
+    /*
+     * A footnote never reaches the engine at all, while a monospaced span does and is masked out of
+     * the author wording afterwards. The second is therefore what asks this rule the question the
+     * specification puts to it: whether the author's own wording carries both styles.
+     */
+    @Test
+    void ignoresATypographicApostropheInsideMonospacedText(@TempDir Path workspace) {
+        String prose = "The vendor doesn't change it, and the log reads `it doesn%st change`."
+            .formatted(typographic());
+        assertEquals(0, findings(workspace, prose));
+    }
+
     @Test
     void raisesBothStylesWhenAuthorWordingMixesThem(@TempDir Path workspace) {
         String prose = "The vendor doesn't change it because it isn%st ready."

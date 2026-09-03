@@ -47,6 +47,28 @@ class PairedPunctuationTest {
         assertFalse(raised.contains(UNPAIRED_QUOTES));
     }
 
+    /*
+     * The punctuation a citation footnote carries is the source's rather than the author's, and the
+     * engine never reads it, so it neither pairs nor unpairs the prose the footnote is attached to.
+     */
+    @Test
+    void readsNoQuotationMarkOfACitationFootnoteAsPairingTheProse(@TempDir Path workspace) {
+        List<RuleId> raised = rulesOf(
+            workspace,
+            "The operator said it plainly.footnote:evidence[The log reads \"unclosed.]%n"
+        );
+        assertFalse(raised.contains(UNPAIRED_QUOTES));
+    }
+
+    @Test
+    void raisesAnUnpairedQuoteOfTheProseThoughAFootnoteWouldHaveClosedIt(@TempDir Path workspace) {
+        List<RuleId> raised = rulesOf(
+            workspace,
+            "The operator said, \"The cache was full.footnote:evidence[The log reads \" here.]%n"
+        );
+        assertTrue(raised.contains(UNPAIRED_QUOTES));
+    }
+
     @Test
     void raisesAnUnpairedBracketWhenTheParagraphNeverClosesIt(@TempDir Path workspace) {
         List<RuleId> raised = rulesOf(
