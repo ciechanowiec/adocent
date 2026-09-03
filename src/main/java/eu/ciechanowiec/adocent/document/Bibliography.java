@@ -81,15 +81,18 @@ record Bibliography(DocumentSource source, List<Anchor> anchors) {
     /*
      * An entry written inside a listing, a literal or a comment block is an example of the notation
      * rather than a source this document rests on, so the lines of those blocks are left out, and so
-     * is every line the bibliography section does not reach.
+     * is every line the bibliography section does not reach. The section is found once, because
+     * finding it reads the whole document, and the lines under its heading are the ones read for
+     * entries.
      */
     private List<Integer> entryLines() {
         Set<Integer> verbatim = new VerbatimRegions(this.source()).lines();
-        SourcesSection bibliography = new SourcesSection(this.source());
-        return IntStream.rangeClosed(1, this.source().count())
+        return new SourcesSection(this.source())
+            .heading()
+            .map(heading -> IntStream.rangeClosed(heading.number() + 1, this.source().count()))
+            .orElseGet(IntStream::empty)
             .boxed()
             .filter(number -> !verbatim.contains(number))
-            .filter(bibliography::holds)
             .filter(number -> this.head(number).isPresent())
             .toList();
     }

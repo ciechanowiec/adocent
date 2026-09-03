@@ -5,7 +5,9 @@ import eu.ciechanowiec.adocent.api.SourceLine;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -48,18 +50,22 @@ public record AuthorWording(DocumentSource source) {
         Pattern.compile("\\{[\\p{Alnum}_][\\p{Alnum}_-]*}")
     );
 
+    /*
+     * The two views of a document, read once for the lifetime of the process. Reading them costs a
+     * pass over every line with every pattern, and finding the bibliography inside that pass costs a
+     * pass of its own, while more than a hundred rules read the same document through them. The
+     * sources are a value, so a document read twice is remembered under the same key, and a lint run
+     * holds one document.
+     */
+    private static final Map<DocumentSource, Views> VIEWED = new ConcurrentHashMap<>();
+
     /**
      * Gives the sources with everything that is not author-written wording blanked out.
      *
      * @return the masked sources, line for line and column for column the sources they mask
      */
     public DocumentSource masked() {
-        Set<Integer> silent = this.excluded();
-        return new DocumentSource(
-            IntStream.rangeClosed(1, this.source().count())
-                .mapToObj(number -> line(this.source().at(number), silent.contains(number)))
-                .toList()
-        );
+        return this.views().masked();
     }
 
     /**
@@ -73,15 +79,7 @@ public record AuthorWording(DocumentSource source) {
      * @return the numbers of the lines that hold no author-written wording
      */
     public Set<Integer> excluded() {
-        Set<Integer> silent = this.silenced();
-        return IntStream.rangeClosed(1, this.source().count())
-            .filter(number -> silent.contains(number) || whole(this.source().at(number).text()))
-            .boxed()
-            .collect(Collectors.toUnmodifiableSet());
-    }
-
-    private static boolean whole(CharSequence text) {
-        return WHOLE_LINE.stream().anyMatch(pattern -> pattern.matcher(text).find());
+        return this.views().excluded();
     }
 
     /**
@@ -93,9 +91,35 @@ public record AuthorWording(DocumentSource source) {
         return this.masked().text();
     }
 
-    private Set<Integer> silenced() {
-        Collection<Integer> silent = new LinkedHashSet<>(new VerbatimRegions(this.source()).lines());
-        silent.addAll(new Bibliography(this.source(), List.of()).lines());
+    private Views views() {
+        return VIEWED.computeIfAbsent(this.source(), AuthorWording::viewsOf);
+    }
+
+    private static Views viewsOf(DocumentSource source) {
+        Set<Integer> silent = excludedIn(source);
+        DocumentSource masked = new DocumentSource(
+            IntStream.rangeClosed(1, source.count())
+                .mapToObj(number -> line(source.at(number), silent.contains(number)))
+                .toList()
+        );
+        return new Views(masked, silent);
+    }
+
+    private static Set<Integer> excludedIn(DocumentSource source) {
+        Set<Integer> silent = silencedIn(source);
+        return IntStream.rangeClosed(1, source.count())
+            .filter(number -> silent.contains(number) || whole(source.at(number).text()))
+            .boxed()
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static boolean whole(CharSequence text) {
+        return WHOLE_LINE.stream().anyMatch(pattern -> pattern.matcher(text).find());
+    }
+
+    private static Set<Integer> silencedIn(DocumentSource source) {
+        Collection<Integer> silent = new LinkedHashSet<>(new VerbatimRegions(source).lines());
+        silent.addAll(new Bibliography(source, List.of()).lines());
         return Set.copyOf(silent);
     }
 
@@ -126,5 +150,8 @@ public record AuthorWording(DocumentSource source) {
 
     private static String blank(CharSequence text) {
         return " ".repeat(text.length());
+    }
+
+    private record Views(DocumentSource masked, Set<Integer> excluded) {
     }
 }

@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -67,7 +68,7 @@ public record SourcesSection(DocumentSource source) {
      * @return that line, or nothing when the document marks no bibliography
      */
     public Optional<SourceLine> anchor() {
-        return this.written().stream().filter(line -> ANCHOR.equals(line.text().strip())).findFirst();
+        return anchorIn(this.written());
     }
 
     /**
@@ -76,8 +77,7 @@ public record SourcesSection(DocumentSource source) {
      * @return the first non-blank line under the anchor, when that line is a heading
      */
     public Optional<SourceLine> heading() {
-        return this.anchor()
-            .flatMap(anchor -> this.after(anchor.number()).stream().filter(SourcesSection::titled).findFirst());
+        return headingIn(this.written());
     }
 
     /**
@@ -86,33 +86,32 @@ public record SourcesSection(DocumentSource source) {
      * @return the non-blank lines the anchor is detached from its heading by
      */
     public List<SourceLine> detached() {
-        return this.anchor()
-            .map(anchor -> this.after(anchor.number()))
+        List<SourceLine> written = this.written();
+        return anchorIn(written)
+            .map(anchor -> after(written, anchor.number()))
             .orElseGet(List::of)
             .stream()
             .takeWhile(line -> !titled(line))
             .toList();
     }
 
-    /**
-     * Says whether the bibliography section is written over one line of the document.
-     *
-     * @param number the one-based number of the line to ask about
-     * @return whether that line stands under the heading the bibliography anchor marks
+    /*
+     * Every question about the section is answered off one reading of the written lines, because
+     * reading them costs a pass over the whole document and the questions are asked of every
+     * document by more than one rule. The reading is taken once by the public method that was asked
+     * and handed down, so that a question asked in terms of another never reads the document twice.
      */
-    public boolean holds(int number) {
-        return this.heading().filter(heading -> heading.number() < number).isPresent();
+    private static Optional<SourceLine> anchorIn(Collection<SourceLine> written) {
+        return written.stream().filter(line -> ANCHOR.equals(line.text().strip())).findFirst();
     }
 
-    /**
-     * Gives the non-blank lines written after one line of the document.
-     *
-     * @param number the one-based number of the line to read on from
-     * @return those lines, in the order they are written
-     */
-    public List<SourceLine> after(int number) {
-        return this.written()
-            .stream()
+    private static Optional<SourceLine> headingIn(Collection<SourceLine> written) {
+        return anchorIn(written)
+            .flatMap(anchor -> after(written, anchor.number()).stream().filter(SourcesSection::titled).findFirst());
+    }
+
+    private static List<SourceLine> after(Collection<SourceLine> written, int number) {
+        return written.stream()
             .filter(line -> line.number() > number)
             .filter(line -> !line.text().isBlank())
             .toList();
