@@ -28,7 +28,7 @@ record SelfReference() implements BuiltInCheck {
     @Override
     public List<Finding> findings(Document document) {
         List<MarkupLine> lines = new MarkupReading(document).lines();
-        SectionAnchors sections = new SectionAnchors(lines);
+        SectionAnchors sections = SectionAnchors.of(lines);
         return IntStream.range(0, lines.size())
             .boxed()
             .flatMap(position -> own(sections, lines.get(position), position))

@@ -31,7 +31,7 @@ record AnchorReferenceText() implements BuiltInCheck {
         MarkupAnchors anchors = new MarkupAnchors(lines);
         Set<String> declared = new HashSet<>(anchors.ids());
         declared.addAll(reading.bibliography());
-        Set<String> sections = new SectionAnchors(lines).ids();
+        Set<String> sections = SectionAnchors.of(lines).ids();
         return new MarkupReferences(lines).all()
             .stream()
             .filter(ReferenceMark::empty)

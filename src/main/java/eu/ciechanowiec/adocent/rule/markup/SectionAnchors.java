@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,32 +20,45 @@ import java.util.stream.IntStream;
  * at, because expanding an include brings in lines that were numbered in another file and two files
  * number their lines alike.
  *
- * @param lines the lines of the document, read as a markup rule reads them
+ * <p>Both readings are made once, when the sections are read off the lines, because a rule asks
+ * about every line of the document and an answer worked out afresh for each line would cost the
+ * whole document once per line.
+ *
+ * @param headings the positions of the lines that open a section, in the order they are written
+ * @param named    the identifiers of the anchors naming each section, by the position of its heading
  */
-record SectionAnchors(List<MarkupLine> lines) {
+record SectionAnchors(List<Integer> headings, Map<Integer, Set<String>> named) {
 
     /**
-     * Copies the lines so that the sections stay the sections of the document they were read from.
+     * Copies both readings so that the sections stay the sections of the document they were read
+     * from.
      */
     SectionAnchors {
-        lines = List.copyOf(lines);
+        headings = List.copyOf(headings);
+        named = Map.copyOf(named);
     }
 
-    @Override
-    public List<MarkupLine> lines() {
-        return List.copyOf(this.lines);
+    /**
+     * Reads the sections off the lines of a document.
+     *
+     * @param lines the lines of the document, read as a markup rule reads them
+     * @return the sections of that document
+     */
+    static SectionAnchors of(List<MarkupLine> lines) {
+        return new SectionAnchors(headingsOf(lines), byHeading(lines));
     }
 
     /**
      * Gives the anchors naming the section that one line stands in.
      *
+     * <p>The heading a line stands under is the last one written at or above it.
+     *
      * @param position the zero-based position of the line among the lines read
      * @return the identifiers of the anchors standing above the heading of that section
      */
     Set<String> naming(int position) {
-        Map<Integer, Set<String>> named = this.byHeading();
         return this.enclosing(position)
-            .map(heading -> named.getOrDefault(heading, Set.of()))
+            .map(heading -> this.named().getOrDefault(heading, Set.of()))
             .orElseGet(Set::of);
     }
 
@@ -54,7 +68,7 @@ record SectionAnchors(List<MarkupLine> lines) {
      * @return those identifiers
      */
     Set<String> ids() {
-        return this.byHeading()
+        return this.named()
             .values()
             .stream()
             .flatMap(Set::stream)
@@ -62,14 +76,21 @@ record SectionAnchors(List<MarkupLine> lines) {
     }
 
     /*
-     * The heading a line stands under is the last one written at or above it, and the headings are
-     * read in the order the document writes them, so the last one that is not below the line wins.
+     * The headings are kept in the order they are written, so the last one not below a line is
+     * found by searching for the line among them: a line that is a heading is found outright, and
+     * any other line is told where it would be inserted, which is just past the heading above it.
      */
     private Optional<Integer> enclosing(int position) {
-        return IntStream.rangeClosed(0, position)
+        int found = Collections.binarySearch(this.headings(), position);
+        int above = found >= 0 ? found : -found - 2;
+        return above >= 0 ? Optional.of(this.headings().get(above)) : Optional.empty();
+    }
+
+    private static List<Integer> headingsOf(List<MarkupLine> lines) {
+        return IntStream.range(0, lines.size())
+            .filter(position -> lines.get(position).heading().isPresent())
             .boxed()
-            .filter(index -> this.lines().get(index).heading().isPresent())
-            .reduce((_, nearer) -> nearer);
+            .toList();
     }
 
     /*
@@ -77,18 +98,18 @@ record SectionAnchors(List<MarkupLine> lines) {
      * notation stand between an anchor and the heading it names as freely as nothing does, so the
      * headings are paired with what precedes them among the lines that carry wording.
      */
-    private Map<Integer, Set<String>> byHeading() {
-        List<Integer> content = IntStream.range(0, this.lines().size())
+    private static Map<Integer, Set<String>> byHeading(List<MarkupLine> lines) {
+        List<Integer> content = IntStream.range(0, lines.size())
             .boxed()
-            .filter(position -> content(this.lines().get(position)))
+            .filter(position -> content(lines.get(position)))
             .toList();
         return IntStream.range(1, content.size())
             .boxed()
-            .filter(index -> this.lines().get(content.get(index)).heading().isPresent())
-            .filter(index -> !this.written(content.get(index - 1)).isEmpty())
+            .filter(index -> lines.get(content.get(index)).heading().isPresent())
+            .filter(index -> !written(lines.get(content.get(index - 1))).isEmpty())
             .collect(
                 Collectors.toUnmodifiableMap(
-                    content::get, index -> this.written(content.get(index - 1))
+                    content::get, index -> written(lines.get(content.get(index - 1)))
                 )
             );
     }
@@ -97,8 +118,8 @@ record SectionAnchors(List<MarkupLine> lines) {
      * An anchor names the section whose heading follows it only when it stands alone on its line, so
      * a line that also carries wording names nothing.
      */
-    private Set<String> written(int position) {
-        return Optional.of(this.lines().get(position))
+    private static Set<String> written(MarkupLine line) {
+        return Optional.of(line)
             .filter(MarkupAnchors::standalone)
             .map(SectionAnchors::anchored)
             .orElseGet(Set::of);
