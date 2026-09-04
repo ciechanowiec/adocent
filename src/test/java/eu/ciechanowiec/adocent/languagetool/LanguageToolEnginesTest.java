@@ -6,19 +6,28 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 import eu.ciechanowiec.adocent.api.Language;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.languagetool.JLanguageTool;
 import org.languagetool.rules.Rule;
+import org.languagetool.rules.RuleMatch;
 
 /**
  * An engine lent out is lent again once handed back, a thread asking while one is lent is lent
  * another, none of them is the engine the run reads with on its own thread, every one of them
- * reads with every rule on, and the engine warmed ahead of a reading is the one lent next.
+ * reads with every rule on, the engine warmed ahead of a reading is the one lent next, and an
+ * engine told a spelling skips that spelling as written and objects to it written in another case.
  */
 class LanguageToolEnginesTest {
+
+    private static final String TOLD = "Zzzxqq";
+
+    private static final String SPELLING = "MORFOLOGIK_RULE_EN_US";
 
     @ParameterizedTest
     @EnumSource(Language.class)
@@ -59,7 +68,7 @@ class LanguageToolEnginesTest {
     @EnumSource(Language.class)
     void lendsTheWarmedEngineNext(Language language) {
         LanguageToolEngines engines = new LanguageToolEngines();
-        assertSame(engines.warmed(language), engines.with(language, engine -> engine));
+        assertSame(engines.warmed(IgnoredSpellings.none(language)), engines.with(language, engine -> engine));
     }
 
     @ParameterizedTest
@@ -67,7 +76,25 @@ class LanguageToolEnginesTest {
     void lendsTheEngineWarmedAheadNext(Language language) {
         LanguageToolEngines engines = new LanguageToolEngines();
         engines.warmingAhead(language);
-        assertSame(engines.warmed(language), engines.with(language, engine -> engine));
+        assertSame(engines.warmed(IgnoredSpellings.none(language)), engines.with(language, engine -> engine));
+    }
+
+    @Test
+    void lendsAnEngineThatSkipsTheToldSpellingAndObjectsToItsLowercaseForm() {
+        String prefix = "The %s report and the ".formatted(TOLD);
+        List<Integer> objected = new LanguageToolEngines().with(
+            new IgnoredSpellings(Language.ENGLISH, Set.of(TOLD)),
+            engine -> misspelled(engine, prefix + TOLD.toLowerCase(Locale.ROOT) + " report arrived.")
+        );
+        assertEquals(List.of(prefix.length()), objected);
+    }
+
+    @SneakyThrows
+    private static List<Integer> misspelled(JLanguageTool engine, String sentence) {
+        return engine.check(sentence).stream()
+            .filter(match -> SPELLING.equals(match.getRule().getId()))
+            .map(RuleMatch::getFromPos)
+            .toList();
     }
 
     private static Set<String> active(JLanguageTool engine) {

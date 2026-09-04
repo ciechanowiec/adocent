@@ -3,12 +3,10 @@ package eu.ciechanowiec.adocent.languagetool;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
-import java.util.Deque;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ForkJoinPool;
 import java.util.function.Function;
 import org.languagetool.JLanguageTool;
 
@@ -19,9 +17,10 @@ import org.languagetool.JLanguageTool;
  * document has as many sentences as it has. The engines are therefore lent out: a thread that asks
  * takes an idle engine or starts one of its own, reads with it, and hands it back for the next
  * thread that asks. Every engine of a language is started the one way, with every rule on, so a
- * sentence is read the same whichever engine read it, and an engine is started only when every
- * started one is lent, so a run starts as many as it reads with at once. The engine handed back
- * last is lent next, because what it read with is still the warmest in memory.
+ * sentence is read the same whichever engine read it. How many are lent at once is how many threads
+ * read side by side, which is the threads of the pool and the thread that joined them, so a run
+ * starts as many engines as it reads with at once and a thread asking beyond that waits for one to
+ * be handed back. The lending itself is written once per language in {@link LentEngines}.
  *
  * <p>An engine loads a good part of a language on its first reading rather than when it is started:
  * the spelling dictionary is built from its word list then, and the tagger and the chunker are
@@ -47,7 +46,12 @@ import org.languagetool.JLanguageTool;
  */
 public record LanguageToolEngines() {
 
-    private static final Map<Language, Deque<JLanguageTool>> IDLE = new ConcurrentHashMap<>();
+    private static final Map<Language, LentEngines> LENDING = new ConcurrentHashMap<>();
+
+    /*
+     * The threads of the pool, and the one more thread that joined them and reads beside them.
+     */
+    private static final int LENT_AT_ONCE = ForkJoinPool.getCommonPoolParallelism() + 1;
 
     private static final Map<Language, Warming> WARMING = new ConcurrentHashMap<>();
 
@@ -71,14 +75,21 @@ public record LanguageToolEngines() {
      * @return what the reading answered with
      */
     public <T> T with(Language language, Function<? super JLanguageTool, T> reading) {
-        Deque<JLanguageTool> idle = IDLE.computeIfAbsent(language, _ -> new ConcurrentLinkedDeque<>());
-        JLanguageTool engine = Optional.ofNullable(idle.pollFirst())
-            .orElseGet(() -> LanguageToolEngine.started(language));
-        try {
-            return reading.apply(engine);
-        } finally {
-            idle.addFirst(engine);
-        }
+        return lending(language).withAny(reading);
+    }
+
+    /**
+     * Reads with an engine of one language that accepts the spellings a document accepts and no
+     * other, lent for the length of the reading.
+     *
+     * @param <T>     what the reading answers with
+     * @param ignored the spellings the document accepts, in the language the engine reads
+     * @param reading what is read with the engine
+     * @return what the reading answered with
+     * @throws FailedRunException when the thread is interrupted while it waits for an engine
+     */
+    public <T> T with(IgnoredSpellings ignored, Function<? super JLanguageTool, T> reading) {
+        return lending(ignored.language()).with(ignored, reading);
     }
 
     /**
@@ -93,15 +104,19 @@ public record LanguageToolEngines() {
 
     /**
      * Waits for the engines of one language to be warmed, warming them first when nothing warmed
-     * them ahead, and lends the warmed engine once.
+     * them ahead, and lends the warmed engine once, told the spellings a document accepts.
      *
-     * @param language the language the engine reads
-     * @return the engine that was warmed, which is the one lent next
+     * @param ignored the spellings the document accepts, in the language the engine reads
+     * @return the engine that was warmed, told those spellings, which is the one lent next
      * @throws FailedRunException when the engine cannot read the sentence it is warmed with
      */
-    public JLanguageTool warmed(Language language) {
-        warming(language).awaited();
-        return this.with(language, engine -> engine);
+    public JLanguageTool warmed(IgnoredSpellings ignored) {
+        warming(ignored.language()).awaited();
+        return this.with(ignored, engine -> engine);
+    }
+
+    private static LentEngines lending(Language language) {
+        return LENDING.computeIfAbsent(language, started -> new LentEngines(started, LENT_AT_ONCE));
     }
 
     private static Warming warming(Language language) {

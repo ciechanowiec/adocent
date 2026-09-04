@@ -69,10 +69,14 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * when the complete paragraph, heading, or label leaves the punctuation unpaired. The engine still
  * reads one sentence at a time, which preserves the exact source location of a genuine finding.
  *
- * <p>The vocabulary and the acronyms this document expands are applied after the engine reads the
- * sentence. The engine is shared by every document of a language, so either written into it would
- * follow one document into the next. A finding dropped afterwards reaches nothing but the document
- * it was raised about, and reaches no rule but the spelling rule.
+ * <p>The single-word spellings the vocabulary accepts in a written case, and the acronyms this
+ * document expands, are told to the engine before it reads, because the spelling rule writes out
+ * its suggestions for every word it does not know, which is the greater part of what checking a
+ * sentence costs, and an engine told those words writes out none for them. An engine told the words
+ * of one document is lent to no document that accepts other words. Everything else the vocabulary
+ * accepts, an all-lowercase spelling and a multiword name, is applied after the engine reads the
+ * sentence, on the finding, where the exact comparison is made, and a finding dropped there reaches
+ * nothing but the document it was raised about and no rule but the spelling rule.
  *
  * <p>The stretches of prose are read side by side, each with an engine lent for the length of it,
  * because an engine reads one sentence at a time and a document has as many sentences as it has.
@@ -113,6 +117,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * @throws FailedRunException when the engine cannot read a sentence
      */
     public List<LanguageToolFinding> raised() {
+        AcronymExpansions expansions = AcronymExpansions.of(this.document());
         Checking checking = new Checking(
             new LanguageToolCatalog(this.document().language()),
             new SentenceReadings(
@@ -120,9 +125,10 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
                 WordedSpan.of(this.document()),
                 AnchorText.of(this.document())
             ),
-            AcronymExpansions.of(this.document())
+            expansions,
+            IgnoredSpellings.of(this.document().language(), this.vocabulary(), expansions)
         );
-        new LanguageToolEngines().warmed(this.document().language());
+        new LanguageToolEngines().warmed(checking.ignored());
         return this.checked()
             .toList()
             .parallelStream()
@@ -136,9 +142,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      */
     private List<LanguageToolFinding> raised(Checking checking, CheckedProse prose) {
         PairedPunctuation punctuation = PairedPunctuation.of(prose, checking.readings());
-        return new LanguageToolEngines().with(
-            this.document().language(), engine -> this.raised(engine, checking, prose)
-        )
+        return new LanguageToolEngines().with(checking.ignored(), engine -> this.raised(engine, checking, prose))
             .stream()
             .filter(punctuation::keeps)
             .filter(raised -> prose.standing() || !SENTENCE_SHAPE.contains(raised.rule().name()))
@@ -313,7 +317,10 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     }
 
     private record Checking(
-        LanguageToolCatalog catalog, SentenceReadings readings, AcronymExpansions expansions
+        LanguageToolCatalog catalog,
+        SentenceReadings readings,
+        AcronymExpansions expansions,
+        IgnoredSpellings ignored
     ) {
     }
 }
