@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
  */
 class MutedErrorStreamTest {
 
+    private static final String ANSWER = "heard";
+
     private static final String NATIVE_ACCESS = "--enable-native-access=ALL-UNNAMED";
 
     private static final String CLASSPATH = "-cp";
@@ -42,5 +44,10 @@ class MutedErrorStreamTest {
             voice.waitFor();
             return heard;
         }
+    }
+
+    @Test
+    void handsBackTheValueComputedWhileMuted() {
+        assertEquals(ANSWER, MutedErrorStream.muted(() -> ANSWER));
     }
 }

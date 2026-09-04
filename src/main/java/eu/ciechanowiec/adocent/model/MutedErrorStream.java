@@ -13,17 +13,19 @@ import java.util.Optional;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.IntUnaryOperator;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 /**
- * The standard error stream of the process, muted for the moment the recognition runtime starts.
+ * The standard error stream of the process, muted for the moments the model runtime probes the processor.
  *
- * <p>A run reports only its own diagnostics on standard error. The recognition runtime, while it
- * probes the processor it starts on, may write a warning of its own straight to the stream of the
- * process, before it has a logger that could be told to keep quiet, and on a virtual machine that
- * hides the make of its processor it does. The descriptor of the stream is therefore pointed at
- * the null device while the runtime starts and pointed back afterwards, through the C library the
- * process already runs on. A system whose C library cannot be reached this way starts the runtime
+ * <p>A run reports only its own diagnostics on standard error. The model runtime, while it probes
+ * the processor it starts on and again when it picks the kernels a model runs with, may write a
+ * warning of its own straight to the stream of the process, before it has a logger that could be
+ * told to keep quiet, and on a virtual machine that hides the make of its processor it does. The
+ * descriptor of the stream is therefore pointed at the null device while the runtime starts or
+ * opens a model and pointed back afterwards, through the C library the process already runs on. A system whose C
+ * library cannot be reached this way starts the runtime
  * unmuted, which loses nothing but the quiet.
  *
  * <p>The calls are not checked for failure. A duplicate of the stream that cannot be made, or a
@@ -61,7 +63,23 @@ record MutedErrorStream(IntUnaryOperator duplicate, MethodHandle duplicateOnto, 
      * @param action what to run
      */
     static void muted(Runnable action) {
-        reached().ifPresentOrElse(stream -> stream.around(action), action);
+        muted(
+            () -> {
+                action.run();
+                return Boolean.TRUE;
+            }
+        );
+    }
+
+    /**
+     * Reads a value with the stream muted while it is computed.
+     *
+     * @param <T>    the kind of value
+     * @param action what computes the value
+     * @return the value
+     */
+    static <T> T muted(Supplier<T> action) {
+        return reached().map(stream -> stream.around(action)).orElseGet(action);
     }
 
     private static Optional<MutedErrorStream> reached() {
@@ -98,18 +116,18 @@ record MutedErrorStream(IntUnaryOperator duplicate, MethodHandle duplicateOnto, 
         );
     }
 
-    private void around(Runnable action) {
+    private <T> T around(Supplier<T> action) {
         try (Arena arena = Arena.ofConfined()) {
             int remembered = this.duplicate().applyAsInt(STANDARD_ERROR);
             int device = this.opened(arena.allocateFrom(NULL_DEVICE));
-            this.silenced(action, remembered, device);
+            return this.silenced(action, remembered, device);
         }
     }
 
-    private void silenced(Runnable action, int remembered, int device) {
+    private <T> T silenced(Supplier<T> action, int remembered, int device) {
         this.pointed(device);
         try {
-            action.run();
+            return action.get();
         } finally {
             this.pointed(remembered);
             this.close().accept(device);

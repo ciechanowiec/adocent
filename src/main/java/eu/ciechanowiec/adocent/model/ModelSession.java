@@ -18,9 +18,10 @@ import java.util.Map;
  * text a picture is read as, or the numbers a sentence is read as, the same on every run and every
  * machine the runtime supports the same way, which a verdict has to be able to count on.
  *
- * <p>The whole-number blocks a text model reads are fed by name, because such a model reads several. The runtime, while
- * it probes the processor it starts on, may write a warning of its own to the
- * standard error stream of the process, so the stream is muted for the moment the runtime starts.
+ * <p>The whole-number blocks a text model reads are fed by name, because such a model reads several.
+ * The runtime, while it probes the processor it starts on and picks the kernels a model runs with,
+ * may write a warning of its own to the standard error stream of the process, so the stream is
+ * muted while a model is opened.
  */
 public final class ModelSession {
 
@@ -40,7 +41,6 @@ public final class ModelSession {
             options.setInterOpNumThreads(INTER_OP_THREADS);
             options.setExecutionMode(OrtSession.SessionOptions.ExecutionMode.SEQUENTIAL);
             options.setDeterministicCompute(true);
-            MutedErrorStream.muted(OrtEnvironment::getEnvironment);
             this.session = OrtEnvironment.getEnvironment().createSession(model.toString(), options);
         }
     }
@@ -53,6 +53,10 @@ public final class ModelSession {
      * @throws FailedRunException when the runtime cannot open the model
      */
     public static ModelSession opened(Path model) {
+        return MutedErrorStream.muted(() -> started(model));
+    }
+
+    private static ModelSession started(Path model) {
         try {
             return new ModelSession(model);
         } catch (OrtException exception) {
