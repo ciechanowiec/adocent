@@ -155,7 +155,13 @@ USER 65534:65534
 # target/models to the tests, so nothing but the image decides which models a run reads with. The
 # ONNX Runtime unpacks its native library into the temporary directory when it is first loaded, which
 # is why that directory has to be one every identity may write.
+#
+# The heap starts at an eighth of the memory the container sees rather than at the sixty-fourth the
+# runtime starts with on its own, because a run reads every picture it recognizes into memory at
+# once and a heap that grows into that a step at a time collects garbage at every step. The ceiling
+# the runtime sets on its own, a quarter, is left where it is.
 ENTRYPOINT ["java", \
+    "-XX:InitialRAMPercentage=12.5", \
     "-Djava.io.tmpdir=/tmp", \
     "-Duser.home=/tmp", \
     "-Dadocent.models=/opt/adocent/models", \
