@@ -18,14 +18,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Exact article-and-name phrases and genuine article errors at the upstream
- * {@code EN_A_VS_AN} boundary.
+ * Exact vocabulary names, and the genuine article and intensifier findings beside them, at the
+ * upstream {@code EN_A_VS_AN} and {@code TIRED_INTENSIFIERS} boundaries.
  */
-class AcceptedArticlePhraseTest {
+class AcceptedNamePhraseTest {
 
     private static final RuleId RULE = RuleId.of("LanguageTool", "EN_A_VS_AN");
 
     private static final RuleId REPEATED_DETERMINER = RuleId.of("LanguageTool", "DT_DT");
+
+    private static final RuleId INTENSIFIER = RuleId.of("LanguageTool", "TIRED_INTENSIFIERS");
 
     private static final Vocabulary PHRASE = new Vocabulary(Set.of("An Nginx", "an Nginx"));
 
@@ -68,6 +70,49 @@ class AcceptedArticlePhraseTest {
         );
         assertEquals(0, raised.stream().filter(finding -> RULE.equals(finding.rule())).count());
         assertTrue(raised.stream().anyMatch(finding -> REPEATED_DETERMINER.equals(finding.rule())));
+    }
+
+    @Test
+    void acceptsTheOpeningWordOfANameThatReadsAsFiller(@TempDir Path workspace) {
+        assertEquals(
+            0,
+            intensifiers(
+                workspace,
+                "Really Simple Security 3.2.1 carries most of its checks on.",
+                new Vocabulary(Set.of("Really Simple Security"))
+            )
+        );
+    }
+
+    @Test
+    void retainsAGenuineIntensifierBesideTheName(@TempDir Path workspace) {
+        assertEquals(
+            1,
+            intensifiers(
+                workspace,
+                "Really Simple Security is really thorough.",
+                new Vocabulary(Set.of("Really Simple Security"))
+            )
+        );
+    }
+
+    @Test
+    void retainsTheIntensifierWhereNoNameDeclaresIt(@TempDir Path workspace) {
+        assertEquals(
+            1,
+            intensifiers(
+                workspace,
+                "Really Simple Security 3.2.1 carries most of its checks on.",
+                new Vocabulary(Set.of("Security"))
+            )
+        );
+    }
+
+    private static long intensifiers(Path workspace, String prose, Vocabulary vocabulary) {
+        return raised(workspace, prose, vocabulary)
+            .stream()
+            .filter(finding -> INTENSIFIER.equals(finding.rule()))
+            .count();
     }
 
     private static long findings(Path workspace, String prose, Vocabulary vocabulary) {
