@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 
@@ -16,9 +15,9 @@ import java.util.List;
  * not
  * stopped, since nothing here says the claim is wrong.
  *
- * @param repository the project the archived sources are kept in
+ * @param evidence the quotes of a document searched for in their sources, gathered once each
  */
-record QuoteUnverifiable(ProjectRepository repository) implements BuiltInCheck {
+record QuoteUnverifiable(ProjectEvidence evidence) implements BuiltInCheck {
 
     private static final String MESSAGE
         = "No text can be extracted from \"%s\", so the quote has to be verified by eye";
@@ -30,8 +29,8 @@ record QuoteUnverifiable(ProjectRepository repository) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new QuoteEvidence(new SourceReading(document, this.repository()))
-            .checks()
+        return this.evidence()
+            .quotes(document)
             .stream()
             .filter(check -> check.outcome() == QuoteOutcome.UNREADABLE)
             .map(check -> check.found(MESSAGE))

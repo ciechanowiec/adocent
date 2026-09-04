@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 
@@ -15,9 +14,9 @@ import java.util.List;
  * quote missing from what was recognized is a reading worth checking rather than proof that the
  * source lacks the wording. The author is told to look at the source, and the run is not stopped.
  *
- * @param repository the project the archived sources are kept in
+ * @param evidence the quotes of a document searched for in their sources, gathered once each
  */
-record QuoteOcr(ProjectRepository repository) implements BuiltInCheck {
+record QuoteOcr(ProjectEvidence evidence) implements BuiltInCheck {
 
     private static final String MESSAGE
         = "The quote is not in the text recognized in \"%s\", and recognition is lossy, so it has "
@@ -30,8 +29,8 @@ record QuoteOcr(ProjectRepository repository) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new QuoteEvidence(new SourceReading(document, this.repository()))
-            .checks()
+        return this.evidence()
+            .quotes(document)
             .stream()
             .filter(check -> check.outcome() == QuoteOutcome.UNRECOGNIZED)
             .map(check -> check.found(MESSAGE))

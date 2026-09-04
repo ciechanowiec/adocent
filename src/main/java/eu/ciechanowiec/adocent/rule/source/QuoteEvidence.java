@@ -4,11 +4,15 @@ import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import eu.ciechanowiec.adocent.rule.citation.CitedItem;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -34,6 +38,11 @@ record QuoteEvidence(SourceReading reading) {
 
     private static final String SPACE = " ";
 
+    private static final Comparator<Path> HEAVIEST_FIRST = Comparator
+        .comparing((Path file) -> ArchiveKind.of(file) != ArchiveKind.PORTABLE_DOCUMENT)
+        .thenComparing(Comparator.comparingLong(QuoteEvidence::size).reversed())
+        .thenComparing(Function.identity());
+
     /**
      * Searches every checkable quote of the document for in the source it was taken from.
      *
@@ -42,7 +51,10 @@ record QuoteEvidence(SourceReading reading) {
      * The sources are read side by side, because recognizing a picture is the slowest reading there
      * is and no reading depends on another: the models are opened once for every reader, and each
      * of them reads one picture at a time on one thread, so a picture is read as the same text
-     * whichever reader read it. The quotes are then searched in the order they are written.
+     * whichever reader read it. The heaviest sources are handed out first, a page-described
+     * document before a picture and a larger file before a smaller one, so that the last reading
+     * to finish is a short one rather than the longest one started last. The quotes are then
+     * searched in the order they are written.
      *
      * @return one check per checkable quote, in the order the quotes are written
      */
@@ -57,14 +69,42 @@ record QuoteEvidence(SourceReading reading) {
             .flatMap(footnote -> footnote.items().stream().map(item -> this.quoted(footnote, item, archived)))
             .flatMap(Optional::stream)
             .toList();
-        ConcurrentMap<Path, Searched> sources = quoted.stream()
+        RecognitionCache cache = new RecognitionCache(this.reading().repository());
+        Map<Path, CompletableFuture<Searched>> readings = quoted.stream()
             .map(Quoted::file)
             .distinct()
-            .parallel()
-            .collect(Collectors.toConcurrentMap(Function.identity(), Searched::of));
+            .sorted(HEAVIEST_FIRST)
+            .collect(
+                Collectors.toMap(
+                    Function.identity(),
+                    file -> CompletableFuture.supplyAsync(() -> Searched.of(file, cache)),
+                    (first, _) -> first,
+                    LinkedHashMap::new
+                )
+            );
+        CompletableFuture.allOf(readings.values().toArray(CompletableFuture[]::new)).join();
         return quoted.stream()
-            .map(quote -> quote.checked(sources.computeIfAbsent(quote.file(), Searched::of).outcome(quote.quote())))
+            .map(quote -> quote.checked(searched(readings, quote).outcome(quote.quote())))
             .toList();
+    }
+
+    /*
+     * Every quoted file was handed out to be read, so the reading of one is always there to be asked.
+     */
+    private static Searched searched(Map<Path, CompletableFuture<Searched>> readings, Quoted quote) {
+        return Optional.ofNullable(readings.get(quote.file())).orElseThrow().join();
+    }
+
+    /*
+     * A file whose size cannot be asked is read as an empty one, which is what a reading of it comes
+     * to as well.
+     */
+    private static long size(Path file) {
+        try {
+            return Files.size(file);
+        } catch (IOException _) {
+            return 0L;
+        }
     }
 
     private Optional<Quoted> quoted(
@@ -100,8 +140,8 @@ record QuoteEvidence(SourceReading reading) {
 
         private static final Pattern ESCAPED_BRACKET = Pattern.compile("\\\\]");
 
-        static Searched of(Path file) {
-            ReadText source = new ExtractedText(file).read();
+        static Searched of(Path file, RecognitionCache cache) {
+            ReadText source = new ExtractedText(file, cache).read();
             return new Searched(source.text().map(read -> comparable(read, source.recognized())), source.recognized());
         }
 

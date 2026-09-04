@@ -38,6 +38,16 @@ record RecognitionModels(ModelSession detector, ModelSession reader, List<String
     }
 
     /**
+     * Names the models by their digests, so that what one pair of models read is kept apart from what
+     * another pair reads.
+     *
+     * @return the digest of the detector and the digest of the reader, in that order
+     */
+    static List<String> identity() {
+        return List.of(DETECTOR_DIGEST, READER_DIGEST);
+    }
+
+    /**
      * Reads the models the run was started with, opening them on the first call.
      *
      * @return the models

@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 
@@ -16,9 +15,9 @@ import java.util.List;
  * has since been pointed away from, and either way the claim now rests on nothing the reader can
  * find.
  *
- * @param repository the project the archived sources are kept in
+ * @param evidence the quotes of a document searched for in their sources, gathered once each
  */
-record QuoteFound(ProjectRepository repository) implements BuiltInCheck {
+record QuoteFound(ProjectEvidence evidence) implements BuiltInCheck {
 
     private static final String MESSAGE
         = "The quote is not in the text extracted from \"%s\", so what the claim rests on is not there";
@@ -30,8 +29,8 @@ record QuoteFound(ProjectRepository repository) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new QuoteEvidence(new SourceReading(document, this.repository()))
-            .checks()
+        return this.evidence()
+            .quotes(document)
             .stream()
             .filter(check -> check.outcome() == QuoteOutcome.MISSING)
             .map(check -> check.found(MESSAGE))

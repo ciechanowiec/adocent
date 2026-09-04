@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.lint;
 
+import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -16,6 +17,7 @@ import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
 import eu.ciechanowiec.adocent.rule.terminology.TerminologyChecks;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
@@ -25,13 +27,33 @@ import java.util.stream.Stream;
  * does anything that has to know which checks there are, so a group that is written joins the
  * product in one place and cannot be run by one caller while another has never heard of it.
  *
+ * <p>The checks that read a quote out of an archived source are handed out apart from the rest, so
+ * that a run can ask for them last: searching for a quote means recognizing the pictures it was
+ * taken from, and a run that has the pictures recognized while every other check reads the
+ * document finishes sooner than one that waits for them first.
+ *
  * @param configuration the effective configuration the checks read their settings from
  * @param repository    the project repository the checks reach the files of the project through
  * @param vocabulary    the vocabulary the document declares its own terms in
+ * @param sources       the checks about the archived sources, with the evidence they share
  */
 public record BuiltInChecks(
-    EffectiveConfiguration configuration, ProjectRepository repository, Vocabulary vocabulary
+    EffectiveConfiguration configuration,
+    ProjectRepository repository,
+    Vocabulary vocabulary,
+    SourceChecks sources
 ) {
+
+    /**
+     * Makes every built-in check against one configuration, with source evidence of its own.
+     *
+     * @param configuration the effective configuration the checks read their settings from
+     * @param repository    the project repository the checks reach the files of the project through
+     * @param vocabulary    the vocabulary the document declares its own terms in
+     */
+    public BuiltInChecks(EffectiveConfiguration configuration, ProjectRepository repository, Vocabulary vocabulary) {
+        this(configuration, repository, vocabulary, new SourceChecks(repository));
+    }
 
     /**
      * Makes every built-in check there is.
@@ -39,8 +61,36 @@ public record BuiltInChecks(
      * @return the checks, group by group
      */
     public List<BuiltInCheck> all() {
+        return Stream.concat(this.ahead().stream(), this.deferred().stream()).toList();
+    }
+
+    /**
+     * Makes every built-in check but the ones about a quote.
+     *
+     * @return the checks, group by group
+     */
+    public List<BuiltInCheck> ahead() {
         return Stream.concat(this.aboutTheDocument().stream(), this.aboutTheWords().stream())
             .toList();
+    }
+
+    /**
+     * Makes the built-in checks about a quote, which a run asks for last.
+     *
+     * @return those checks
+     */
+    public List<BuiltInCheck> deferred() {
+        return this.sources().deferred();
+    }
+
+    /**
+     * Starts gathering, ahead of the checks, the evidence the checks that run will read.
+     *
+     * @param document the document the checks are about to read
+     * @param runs     which checks the run lets through
+     */
+    public void gathered(Document document, Predicate<? super BuiltInCheck> runs) {
+        this.sources().gathered(document, runs);
     }
 
     /*
@@ -55,7 +105,7 @@ public record BuiltInChecks(
             new MarkupChecks().all(),
             new DiagramChecks().all(),
             new CitationChecks().all(),
-            new SourceChecks(this.repository()).all()
+            this.sources().ahead()
         ).flatMap(List::stream).toList();
     }
 

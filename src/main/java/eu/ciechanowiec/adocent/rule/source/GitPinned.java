@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 
@@ -15,9 +14,9 @@ import java.util.List;
  * published, so an archived source of it that version control does not pin cites bytes that may
  * already have moved, with nothing anywhere to say that they did.
  *
- * @param repository the project the archived sources are kept in
+ * @param evidence what version control says about a document and its sources, asked once each
  */
-record GitPinned(ProjectRepository repository) implements BuiltInCheck {
+record GitPinned(ProjectEvidence evidence) implements BuiltInCheck {
 
     @Override
     public RuleId id() {
@@ -26,9 +25,6 @@ record GitPinned(ProjectRepository repository) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        GitState git = new GitState(this.repository());
-        return git.of(document.input()) == GitMode.PINNED
-            ? new PinnedSources(new SourceReading(document, this.repository()), git).findings()
-            : List.of();
+        return this.evidence().pinning(document).reported(GitMode.PINNED);
     }
 }

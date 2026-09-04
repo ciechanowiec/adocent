@@ -23,9 +23,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * pages are rendered and recognized the same way, and the reading says so. What the rules do with a
  * quote they cannot find turns on that difference.
  *
- * @param file the archived source to read
+ * <p>A recognized reading is kept between runs as well as within one, because a picture is
+ * recognized as the same text on every run and recognizing it is the slowest reading there is.
+ *
+ * @param file  the archived source to read
+ * @param cache what the models read in the sources of the project on earlier runs
  */
-record ExtractedText(Path file) {
+record ExtractedText(Path file, RecognitionCache cache) {
 
     private static final String PAGES = "pdftotext";
 
@@ -59,8 +63,14 @@ record ExtractedText(Path file) {
      * remembered first is the one both are answered with.
      */
     private ReadText remembered(ArchiveState state) {
-        ReadText read = this.attempted();
+        ReadText read = this.cache().remembered(state).orElseGet(() -> this.recorded(state));
         return Optional.ofNullable(READ.putIfAbsent(state, read)).orElse(read);
+    }
+
+    private ReadText recorded(ArchiveState state) {
+        ReadText read = this.attempted();
+        this.cache().remember(state, read);
+        return read;
     }
 
     private ReadText attempted() {

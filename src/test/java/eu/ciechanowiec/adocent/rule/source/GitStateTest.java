@@ -4,11 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.ProjectRepository;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
@@ -67,7 +65,7 @@ class GitStateTest {
     @Test
     void passesOverThePathARenamedSourceWasRenamedFrom(@TempDir Path root) {
         GitState git = committed(root, List.of(ORIGIN, CLEAN));
-        said(root, "mv", "--", ORIGIN, MOVED);
+        new GitCommand(root).said("mv", "--", ORIGIN, MOVED);
         Set<String> unclean = git.unclean(List.of(MOVED, CLEAN, ORIGIN));
         assertEquals(Set.of(MOVED), unclean);
     }
@@ -91,9 +89,9 @@ class GitStateTest {
         for (String path : paths) {
             written(root.resolve(path));
         }
-        said(root, "init", "-q");
-        said(root, Stream.concat(Stream.of("add", "--"), paths.stream()).toArray(String[]::new));
-        said(root, "commit", "-q", "-m", "The sources as they stand");
+        new GitCommand(root).said("init", "-q");
+        new GitCommand(root).said(Stream.concat(Stream.of("add", "--"), paths.stream()).toArray(String[]::new));
+        new GitCommand(root).said("commit", "-q", "-m", "The sources as they stand");
         return new GitState(new ProjectRepository(root));
     }
 
@@ -101,26 +99,5 @@ class GitStateTest {
     private static void written(Path file) {
         Files.createDirectories(file.getParent());
         Files.writeString(file, WRITTEN, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-    }
-
-    @SneakyThrows
-    private static void said(Path root, String... question) {
-        List<String> arguments = new ArrayList<>(
-            List.of(
-                "git", "-C", root.toString(),
-                "-c", "init.defaultBranch=main",
-                "-c", "commit.gpgsign=false",
-                "-c", "user.name=adocent",
-                "-c", "user.email=adocent@example.invalid"
-            )
-        );
-        arguments.addAll(List.of(question));
-        Process run = new ProcessBuilder(arguments)
-            .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-            .redirectError(ProcessBuilder.Redirect.DISCARD)
-            .start();
-        if (run.waitFor() != 0) {
-            throw new IOException("The repository could not be made by %s".formatted(question[0]));
-        }
     }
 }

@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCheck;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolFinding;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.CustomRule;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -25,6 +26,12 @@ import java.util.stream.Stream;
  * are each asked one rule at a time, while LanguageTool reads the document once and says which of
  * its rules objected, so the gate is applied to what it raised rather than to what it was about to
  * run. What an author sees is the same either way: a rule that is off raises nothing.
+ *
+ * <p>The built-in rules about a quote are asked last, after every other rule, and what they read is
+ * gathered from the moment the run starts: searching for a quote means recognizing the pictures it
+ * was taken from, which is the slowest thing a run does, and the pictures are recognized on other
+ * threads while every other rule reads the document on this one. The order the rules are asked in
+ * reaches nothing that is reported, because the run sorts its findings by where they were raised.
  *
  * <p>The gate of a built-in rule is asked beside the rule itself, because what a built-in rule
  * declares is an entry of the catalog rather than a descriptor the class carries.
@@ -52,18 +59,17 @@ public record RuleExecution(
      * @return the findings the rules raised, in the order the rules raised them
      */
     public List<RaisedFinding> raised() {
-        return Stream.of(this.byBuiltInRules(), this.byCustomRules(), this.byLanguageTool())
+        BuiltInChecks checks = new BuiltInChecks(this.configuration(), this.rules().repository(), this.vocabulary());
+        BuiltInRun ahead = this.run(checks.ahead());
+        BuiltInRun deferred = this.run(checks.deferred());
+        checks.gathered(this.document(), deferred::runs);
+        return Stream.of(ahead.raised(), this.byCustomRules(), this.byLanguageTool(), deferred.raised())
             .flatMap(List::stream)
             .toList();
     }
 
-    private List<RaisedFinding> byBuiltInRules() {
-        return new BuiltInRun(
-            this.document(),
-            this.configuration(),
-            this.rules().repository(),
-            this.vocabulary()
-        ).raised();
+    private BuiltInRun run(List<BuiltInCheck> checks) {
+        return new BuiltInRun(this.document(), this.configuration(), checks);
     }
 
     private List<RaisedFinding> raisedBy(CustomRule rule) {

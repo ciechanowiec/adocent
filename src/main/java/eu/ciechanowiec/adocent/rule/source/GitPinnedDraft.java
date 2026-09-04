@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 
@@ -15,9 +14,9 @@ import java.util.List;
  * Together with the rule about a published document, this leaves no way for a committed document to
  * pass with source bytes version control does not pin.
  *
- * @param repository the project the archived sources are kept in
+ * @param evidence what version control says about a document and its sources, asked once each
  */
-record GitPinnedDraft(ProjectRepository repository) implements BuiltInCheck {
+record GitPinnedDraft(ProjectEvidence evidence) implements BuiltInCheck {
 
     @Override
     public RuleId id() {
@@ -26,9 +25,6 @@ record GitPinnedDraft(ProjectRepository repository) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        GitState git = new GitState(this.repository());
-        return git.of(document.input()) == GitMode.DRAFT
-            ? new PinnedSources(new SourceReading(document, this.repository()), git).findings()
-            : List.of();
+        return this.evidence().pinning(document).reported(GitMode.DRAFT);
     }
 }

@@ -1,7 +1,9 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -10,14 +12,16 @@ import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import javax.imageio.ImageIO;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Citation markup escapes that are not characters of the quoted source wording, and the spacing
- * that is significant in extracted text and insignificant in recognized text.
+ * Citation markup escapes that are not characters of the quoted source wording, the spacing that is
+ * significant in extracted text and insignificant in recognized text, and the text of a picture
+ * read back from the cache of an earlier run and written down for the runs to come.
  */
 class QuoteEvidenceTest {
 
@@ -44,6 +48,30 @@ class QuoteEvidenceTest {
         Files.createDirectories(archive.getParent());
         ImageIO.write(drawn(), FORMAT, archive.toFile());
         assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes(workspace, "source.png"));
+    }
+
+    @Test
+    @SneakyThrows
+    void readsAPictureBackFromTheCacheOfAnEarlierRun(@TempDir Path workspace) {
+        Path archive = workspace.resolve(".adocent/resources/sources/source.png");
+        Files.createDirectories(archive.getParent());
+        ImageIO.write(drawn(), FORMAT, archive.toFile());
+        new RecognitionCache(new ProjectRepository(workspace))
+            .remember(ArchiveState.of(archive), ReadText.recognized(Optional.of("Nothing of the kind.")));
+        assertEquals(List.of(QuoteOutcome.UNRECOGNIZED), outcomes(workspace, "source.png"));
+    }
+
+    @Test
+    @SneakyThrows
+    void writesDownWhatItRecognizedForTheRunsToCome(@TempDir Path workspace) {
+        Path archive = workspace.resolve(".adocent/resources/sources/source.png");
+        Files.createDirectories(archive.getParent());
+        ImageIO.write(drawn(), FORMAT, archive.toFile());
+        List<QuoteOutcome> outcomes = outcomes(workspace, "source.png");
+        Optional<ReadText> remembered = new RecognitionCache(new ProjectRepository(workspace))
+            .remembered(ArchiveState.of(archive));
+        assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes);
+        assertTrue(remembered.orElseThrow().text().orElseThrow().contains("retention"));
     }
 
     @Test

@@ -1,0 +1,133 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * The evidence of a document is gathered once and kept: a search is not run again when a rule asks
+ * a second time, an answer from version control is the one answer, a failure adocent states reaches
+ * the rule as it was thrown while any other stays wrapped, and the checks about a quote are the ones
+ * handed out last.
+ */
+class ProjectEvidenceTest {
+
+    private static final String SENTENCE = "The retention period is 90 calendar days.";
+
+    private static final String OTHER = "Nothing of the kind is written here.";
+
+    private static final String ARCHIVE = ".adocent/resources/sources/source.txt";
+
+    private static final String DOCUMENT = """
+        = Notes
+
+        The period is stated.footnote:key[<<copy>>, line 1: "+retention period+".]
+
+        [[sources]]
+        == Sources
+
+        . [[copy,Source Copy]]_Source Copy_
+        [horizontal.source-fields]
+        Title:: Source copy
+        Type:: System output
+        System:: Test fixture
+        Archived as:: `.adocent/resources/sources/source.txt`
+        SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
+        """;
+
+    private static final List<String> QUOTED = List.of("QuoteFound", "QuoteOcr", "QuoteUnverifiable");
+
+    @Test
+    @SneakyThrows
+    void searchesTheQuotesOfADocumentOnce(@TempDir Path workspace) {
+        Path archive = workspace.resolve(ARCHIVE);
+        Files.createDirectories(archive.getParent());
+        Files.writeString(archive, SENTENCE);
+        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        ProjectEvidence evidence = new ProjectEvidence(reading.repository());
+        List<QuoteOutcome> first = outcomes(evidence.quotes(reading.document()));
+        Files.writeString(archive, OTHER);
+        assertEquals(List.of(QuoteOutcome.VERIFIED), first);
+        assertEquals(first, outcomes(evidence.quotes(reading.document())));
+    }
+
+    @Test
+    @SneakyThrows
+    void searchesAheadWhatARuleAsksForLater(@TempDir Path workspace) {
+        Path archive = workspace.resolve(ARCHIVE);
+        Files.createDirectories(archive.getParent());
+        Files.writeString(archive, SENTENCE);
+        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        ProjectEvidence evidence = new ProjectEvidence(reading.repository());
+        evidence.quotesAhead(reading.document());
+        assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes(evidence.quotes(reading.document())));
+    }
+
+    @Test
+    void asksVersionControlAboutADocumentOnce(@TempDir Path workspace) {
+        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        ProjectEvidence evidence = new ProjectEvidence(reading.repository());
+        evidence.pinningAhead(reading.document());
+        assertSame(evidence.pinning(reading.document()), evidence.pinning(reading.document()));
+    }
+
+    @Test
+    void answersWithTheFailureTheGatheringThrew() {
+        FailedRunException thrown = new FailedRunException("The reading failed");
+        Gathered<String> gathered = new Gathered<>(
+            CompletableFuture.failedFuture(thrown)
+        );
+        assertEquals(thrown.getMessage(), assertThrows(FailedRunException.class, gathered::joined).getMessage());
+    }
+
+    @Test
+    void leavesAFailureNoRunStatesWrapped() {
+        IOException thrown = new IOException("The reading failed");
+        Gathered<String> gathered = new Gathered<>(
+            CompletableFuture.failedFuture(thrown)
+        );
+        assertSame(thrown, assertThrows(CompletionException.class, gathered::joined).getCause());
+    }
+
+    @Test
+    void handsOutTheChecksAboutAQuoteLast(@TempDir Path workspace) {
+        SourceChecks checks = new SourceChecks(new SourceWorkspace(workspace).reading(DOCUMENT).repository());
+        assertEquals(QUOTED, checks.deferred().stream().map(check -> check.id().name()).toList());
+        assertEquals(
+            checks.all().stream().map(BuiltInCheck::id).toList().size(),
+            checks.ahead().size() + checks.deferred().size()
+        );
+        assertTrue(checks.ahead().stream().map(check -> check.id().name()).noneMatch(QUOTED::contains));
+    }
+
+    @Test
+    @SneakyThrows
+    void gathersOnlyWhatTheChecksThatRunWouldRead(@TempDir Path workspace) {
+        Path archive = workspace.resolve(ARCHIVE);
+        Files.createDirectories(archive.getParent());
+        Files.writeString(archive, SENTENCE);
+        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        SourceChecks checks = new SourceChecks(reading.repository());
+        checks.gathered(reading.document(), check -> QUOTED.contains(check.id().name()));
+        List<QuoteOutcome> outcomes = outcomes(checks.evidence().quotes(reading.document()));
+        assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes);
+        assertTrue(checks.evidence().pinning(reading.document()).reported(GitMode.NONE).isEmpty());
+    }
+
+    private static List<QuoteOutcome> outcomes(List<QuoteCheck> checks) {
+        return checks.stream().map(QuoteCheck::outcome).toList();
+    }
+}

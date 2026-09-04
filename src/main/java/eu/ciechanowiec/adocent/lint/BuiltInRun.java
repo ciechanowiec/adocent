@@ -3,15 +3,13 @@ package eu.ciechanowiec.adocent.lint;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
-import java.util.stream.Stream;
+import java.util.Optional;
 
 /**
- * The built-in rules run against one document, and what they raised.
+ * Some built-in rules run against one document, and what they raised.
  *
  * <p>A built-in rule is a class of the JAR while its identity, its languages and its severity are
  * entries of the catalog resource. Joining the two happens here: a check whose rule ID the catalog
@@ -21,29 +19,25 @@ import java.util.stream.Stream;
  *
  * @param document      the parsed document to check
  * @param configuration the configuration values that apply to it
- * @param repository    the project repository the document and its archived sources live in
- * @param vocabulary    the vocabulary the document declares its own terms in
+ * @param checks        the checks to run, in the order they are asked
  */
-record BuiltInRun(
-    Document document,
-    EffectiveConfiguration configuration,
-    ProjectRepository repository,
-    Vocabulary vocabulary
-) {
+record BuiltInRun(Document document, EffectiveConfiguration configuration, List<BuiltInCheck> checks) {
+
+    BuiltInRun {
+        checks = List.copyOf(checks);
+    }
 
     /**
-     * Runs every built-in rule the gate lets through.
+     * Runs every check the gate lets through.
      *
      * @return the findings the built-in rules raised, in the order the rules raised them
      */
     List<RaisedFinding> raised() {
-        return this.checks().flatMap(check -> this.raised(check).stream()).toList();
+        return this.checks().stream().flatMap(check -> this.raised(check).stream()).toList();
     }
 
     private List<RaisedFinding> raised(BuiltInCheck check) {
-        return this.configuration().catalog().rule(check.id())
-            .filter(declared -> declared.appliesTo(this.document().language()))
-            .filter(declared -> this.configuration().enabled(declared.id()))
+        return this.declared(check)
             .map(declared -> this.raised(declared, check))
             .orElseGet(List::of);
     }
@@ -54,10 +48,20 @@ record BuiltInRun(
             .toList();
     }
 
-    private Stream<BuiltInCheck> checks() {
-        return new BuiltInChecks(this.configuration(), this.repository(), this.vocabulary())
-            .all()
-            .stream();
+    /**
+     * Says whether the gate lets a check through.
+     *
+     * @param check the check to ask about
+     * @return whether the check runs against the document
+     */
+    boolean runs(BuiltInCheck check) {
+        return this.declared(check).isPresent();
+    }
+
+    private Optional<BuiltInRule> declared(BuiltInCheck check) {
+        return this.configuration().catalog().rule(check.id())
+            .filter(declared -> declared.appliesTo(this.document().language()))
+            .filter(declared -> this.configuration().enabled(declared.id()));
     }
 
     /*

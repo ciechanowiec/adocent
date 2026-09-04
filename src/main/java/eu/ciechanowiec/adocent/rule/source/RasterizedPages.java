@@ -15,8 +15,10 @@ import javax.imageio.ImageIO;
  * <p>A document that carries no text layer holds its wording in pictures of its pages, and a
  * picture is recognized rather than read. Every page is therefore rendered as a picture at three
  * hundred dots per inch, which is the resolution a scanned page is kept at, and the pictures are
- * read one after the other and handed back one under the other, so that a wording running over a
- * page break is still one wording.
+ * handed back one under the other in the order of the pages, so that a wording running over a page
+ * break is still one wording. The pages are read side by side, because the models read one page at
+ * a time on one thread and a scanned document has as many pages as it has, while a page is read as
+ * the same text whichever thread read it.
  *
  * <p>The pictures are rendered into a directory of their own that is taken away once the call has
  * ended, however the call turned out.
@@ -61,7 +63,9 @@ record RasterizedPages(Path file) {
             if (this.rendered(directory).isEmpty()) {
                 return Optional.empty();
             }
-            List<String> read = pages(directory).stream().map(RasterizedPages::pageText).flatMap(Optional::stream)
+            List<String> read = pages(directory).parallelStream()
+                .map(RasterizedPages::pageText)
+                .flatMap(Optional::stream)
                 .toList();
             return read.isEmpty() ? Optional.empty() : Optional.of(String.join(LINE_BREAK, read));
         } finally {

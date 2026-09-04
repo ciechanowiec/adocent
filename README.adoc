@@ -151,6 +151,7 @@ adocent init
 . The xref:#configuration-file[configuration file] and `.adocent/vocabulary.txt` are xref:#initialized-file[initialized files].
 . A [[foreign-file,a foreign file]]_foreign file_ is any other file under `.adocent/`.
 . The xref:#project-repository[project repository] owns every xref:#foreign-file[foreign file], and xref:#initialization[`init`] neither writes nor deletes a foreign file.
+. The [[cache-directory,cache directory]]_cache directory_ is `.adocent/cache/`, where xref:#linting[`lint`] keeps what a later run can reuse. Every file under it is a xref:#foreign-file[foreign file] that `lint` writes. The first write creates the directory together with a `.gitignore` in it containing the line `*`, so Git tracks nothing under the cache directory and the root `.gitignore` of the project repository stays untouched. The project repository may delete the cache directory at any time, and no xref:#finding[finding] depends on its presence.
 . The xref:#project-repository[project repository] layout is:
 +
 [source,text]
@@ -164,16 +165,19 @@ adocent init
     │   ├── .gitkeep               controlled  <7>
     │   └── <custom rules>         foreign     <8>
     ├── vocabulary.txt             initialized <9>
-    └── resources/                             <10>
-        ├── visuals/                           <11>
-        │   ├── .gitkeep           controlled  <12>
-        │   └── <files>            foreign     <13>
-        ├── sources/                           <14>
-        │   ├── .gitkeep           controlled  <15>
-        │   └── <files>            foreign     <16>
-        └── conversion/                        <17>
-            ├── .gitkeep           controlled  <18>
-            └── <files>            foreign     <19>
+    ├── resources/                             <10>
+    │   ├── visuals/                           <11>
+    │   │   ├── .gitkeep           controlled  <12>
+    │   │   └── <files>            foreign     <13>
+    │   ├── sources/                           <14>
+    │   │   ├── .gitkeep           controlled  <15>
+    │   │   └── <files>            foreign     <16>
+    │   └── conversion/                        <17>
+    │       ├── .gitkeep           controlled  <18>
+    │       └── <files>            foreign     <19>
+    └── cache/                                 <20>
+        ├── .gitignore             foreign     <21>
+        └── recognition/<files>    foreign     <22>
 ----
 <1> xref:#project-repository-root[project repository root]
 <2> xref:#controlled-file[controlled file] containing the Writing Guideline
@@ -194,6 +198,9 @@ adocent init
 <17> directory containing xref:#converting[conversion] resources
 <18> xref:#controlled-file[controlled file] retaining the `conversion` directory in Git
 <19> xref:#foreign-file[foreign] PDF theme, fonts, and DOCX reference document named by xref:#converting[`convert`]
+<20> xref:#cache-directory[cache directory], written by xref:#linting[`lint`]
+<21> foreign file ignoring the cache directory in Git, written by `lint`
+<22> foreign xref:#recognition-cache[recognition cache] entries, written by `lint`
 
 . A file's path relative to the xref:#project-repository-root[project repository root] determines whether the file is xref:#controlled-file[controlled], xref:#initialized-file[initialized], or xref:#foreign-file[foreign]. Every controlled `.gitkeep` is empty.
 . xref:#document[Documents] use `.adocent/resources/visuals/` for visuals and `.adocent/resources/sources/` for archived sources. These paths aren't configurable.
@@ -1217,6 +1224,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 |`.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.bmp`, `.gif`, `.webp` |Text the xref:#recognition-models[recognition models] read from a copy of the image laid on a white background and resampled so that its longer side measures 2000 pixels. An image the runtime can't decode yields no text
 |Any other suffix |The file decoded as Unicode Transformation Format (UTF) 8-bit text
 |===
+. The [[recognition-cache,recognition cache]]_recognition cache_ is `.adocent/cache/recognition/<models>/<digest>` under the xref:#cache-directory[cache directory]. When the xref:#recognition-models[recognition models] read the text of an archived source, `lint` writes the recognized text as UTF-8 to the entry whose `<digest>` is the SHA-256 digest of the bytes of the source, in the directory whose `<models>` is the SHA-256 digest of the concatenated digests of the text detection model and the text recognition model followed by the xref:#adocent-jar[_adocent_ JAR] version. An empty entry records that the models recognized no text. Before reading an archived source through the recognition models, `lint` reads the entry those bytes, models, and version name, and uses its text instead of running the models. Text read without the recognition models isn't cached. An entry that can't be written or read changes no xref:#finding[finding]: the source is recognized as it would be without the cache.
 . The quote check collapses every run of whitespace in the citation quote and the extracted text to one space, then performs a case-sensitive substring search. When the xref:#recognition-models[recognition models] read the text, the quote check instead removes every whitespace character from the citation quote and from the recognized text before the search, because the models predict the spaces between words rather than measure them. The extraction outcome selects the `Source` rule that reports a missing or unverifiable quote. `Source.QuoteUnverifiable` and `Source.QuoteOcr` tell the author to verify the source by eye. `Source.QuoteOcr` covers a rendered PDF the same way it covers an image.
 . A multipart mail boundary is matched with the case in which its `Content-Type` header declares it. Before the exact substring search, the quote check reads `\]` as `]`, because the backslash belongs to the citation markup that keeps the bracket from closing its footnote and isn't part of the quoted source wording. No other quote character is changed.
 . `Source.GitPinned` and `Source.GitPinnedDraft` share one check. The two xref:#rule[rules] let a draft report unfinished pinning without allowing a committed xref:#document[document] to pass with source bytes that Git doesn't pin.
