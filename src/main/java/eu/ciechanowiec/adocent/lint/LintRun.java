@@ -1,12 +1,15 @@
 package eu.ciechanowiec.adocent.lint;
 
 import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.config.ConfiguredLanguage;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
+import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.languagetool.LanguageToolEngines;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
 import java.util.List;
@@ -15,10 +18,15 @@ import java.util.List;
  * One lint run over one document.
  *
  * <p>The order the steps take is the whole of what this type is: the rules are loaded before the
- * configuration is read, the document is parsed before its language is known, the language decides
- * which rules run, and the directives are applied only once every rule has had its say. Each step
- * needs what the one before it produced, and stating that once here keeps the order out of the
- * command that asks for it.
+ * configuration is read, the language is read off the filename and the configuration, the document
+ * is parsed, the language decides which rules run, and the directives are applied only once every
+ * rule has had its say. Each step needs what the one before it produced, and stating that once here
+ * keeps the order out of the command that asks for it.
+ *
+ * <p>The language is read before the parse rather than off the parsed document, because the
+ * grammar engines of a language take about as long to warm as the parse takes, and the parse holds
+ * one thread while every other is idle. Warming them from the moment the language is known puts the
+ * two side by side, and the rules that read with the engines find them warm.
  *
  * @param rules the rules and configuration of the project repository
  * @param input the document to check
@@ -37,6 +45,7 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
      * @throws FailedRunException when a rule or a suppression directive stops the run
      */
     public List<RaisedFinding> findings() {
+        new LanguageToolEngines().warmingAhead(this.language());
         Document document = this.parsed();
         List<RaisedFinding> raised = new RuleExecution(
             document,
@@ -52,12 +61,16 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
             .toList();
     }
 
+    private Language language() {
+        return new DocumentLanguage(this.input().value(), this.fallback()).chosen();
+    }
+
     private Document parsed() {
-        return new DocumentParse(
-            this.rules().repository(),
-            this.input(),
-            new ConfiguredLanguage(this.rules().configuration()).fallback()
-        ).model();
+        return new DocumentParse(this.rules().repository(), this.input(), this.fallback()).model();
+    }
+
+    private Language fallback() {
+        return new ConfiguredLanguage(this.rules().configuration()).fallback();
     }
 
     private EffectiveConfiguration effective(Document document) {

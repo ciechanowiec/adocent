@@ -62,6 +62,14 @@ class LanguageToolEnginesTest {
         assertSame(engines.warmed(language), engines.with(language, engine -> engine));
     }
 
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void lendsTheEngineWarmedAheadNext(Language language) {
+        LanguageToolEngines engines = new LanguageToolEngines();
+        engines.warmingAhead(language);
+        assertSame(engines.warmed(language), engines.with(language, engine -> engine));
+    }
+
     private static Set<String> active(JLanguageTool engine) {
         return engine.getAllActiveRules().stream().map(Rule::getId).collect(Collectors.toUnmodifiableSet());
     }

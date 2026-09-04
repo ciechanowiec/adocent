@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.Executor;
 import java.util.function.Function;
 import org.languagetool.JLanguageTool;
 
@@ -29,15 +30,37 @@ import org.languagetool.JLanguageTool;
  * each build their own. A run therefore warms one engine before it reads side by side, so the
  * engines started after it find the language loaded.
  *
+ * <p>The warming is started the moment the language of the document is known, which is before the
+ * document is parsed, and it is given a thread of its own. The parse holds one thread for as long
+ * as it takes and leaves every other idle, which is the time the warming takes when nothing else
+ * runs. The thread is one the pool the rules read on does not own, because a task handed to that
+ * pool waits behind the rules already reading on it, and the warming would then end after the rules
+ * it was meant to run ahead of. A reading waits for the warming before it reads side by side, and
+ * a reading nothing warmed ahead of warms an engine then, so what it reads with is the same either
+ * way. A language is warmed once for the lifetime of the process, because what the warming loads
+ * stays loaded.
+ *
  * <p>The engine that answers about the rules of a language, and that reads a claim on the thread of
  * the run, is the one {@link LanguageToolEngine} keeps, and it is never lent out here, so nothing
- * reads with it while a thread of its own reads with it too.
+ * reads with it while a thread of its own reads with it too. The warming starts it as well, so the
+ * rules of the language are read while the document is parsed rather than after.
  */
 public record LanguageToolEngines() {
 
     private static final Map<Language, Deque<JLanguageTool>> IDLE = new ConcurrentHashMap<>();
 
-    private static final String WARMING = "The engine reads this sentence first.";
+    private static final Map<Language, Warming> WARMING = new ConcurrentHashMap<>();
+
+    /*
+     * A daemon, so that a warming outliving a run that stopped holds no process open for the rest
+     * of it.
+     */
+    private static final Executor OWN_THREAD = task -> Thread.ofPlatform()
+        .name("languagetool-warm-up")
+        .daemon(true)
+        .start(task);
+
+    private static final String FIRST_SENTENCE = "The engine reads this sentence first.";
 
     /**
      * Reads with an engine of one language, lent for the length of the reading.
@@ -59,20 +82,44 @@ public record LanguageToolEngines() {
     }
 
     /**
-     * Reads one sentence with a lent engine of one language, so that what an engine loads on its
-     * first reading is loaded before the run reads side by side.
+     * Starts warming the engines of one language on a thread of its own, unless the language is
+     * being or has been warmed.
+     *
+     * @param language the language the engines read
+     */
+    public void warmingAhead(Language language) {
+        warming(language);
+    }
+
+    /**
+     * Waits for the engines of one language to be warmed, warming them first when nothing warmed
+     * them ahead, and lends the warmed engine once.
      *
      * @param language the language the engine reads
      * @return the engine that was warmed, which is the one lent next
-     * @throws FailedRunException when the engine cannot read the sentence
+     * @throws FailedRunException when the engine cannot read the sentence it is warmed with
      */
     public JLanguageTool warmed(Language language) {
-        return this.with(language, LanguageToolEngines::read);
+        warming(language).awaited();
+        return this.with(language, engine -> engine);
+    }
+
+    private static Warming warming(Language language) {
+        return WARMING.computeIfAbsent(language, started -> Warming.started(() -> warm(started), OWN_THREAD));
+    }
+
+    /*
+     * The kept engine reads first, so that the lent engine finds what the reading builds already
+     * built, and the lent engine is left idle for the reading that waits for it.
+     */
+    private static void warm(Language language) {
+        read(new LanguageToolEngine().startedFor(language));
+        new LanguageToolEngines().with(language, LanguageToolEngines::read);
     }
 
     private static JLanguageTool read(JLanguageTool engine) {
         try {
-            engine.check(WARMING);
+            engine.check(FIRST_SENTENCE);
         } catch (IOException exception) {
             throw new FailedRunException("LanguageTool cannot read the sentence it is warmed with", exception);
         }
