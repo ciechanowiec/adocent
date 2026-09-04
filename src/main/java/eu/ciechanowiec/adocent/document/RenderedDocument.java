@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
@@ -18,6 +20,12 @@ import org.asciidoctor.SafeMode;
  * the preformatted content, the scripts and the styles are dropped before the tags are stripped.
  * Markup shown as an example inside one of those is an example, not markup that failed.
  *
+ * <p>Rendering is a pass of the whole document through the renderer, which costs more than any rule
+ * that reads the outcome, and two rules read it. The sources are a value, so the rendering of a
+ * document is kept for the lifetime of the process under the sources it was made from, and a rule
+ * that asks second reads what the first rule read. That is also what lets the rules read it side by
+ * side: the renderer is entered once for a document however many threads ask.
+ *
  * @param source the expanded sources to render
  */
 public record RenderedDocument(DocumentSource source) {
@@ -32,13 +40,19 @@ public record RenderedDocument(DocumentSource source) {
 
     private static final String SPACE = " ";
 
+    private static final Map<DocumentSource, String> SHOWN = new ConcurrentHashMap<>();
+
     /**
      * Renders the document and gives the text a reader reads in it.
      *
      * @return the rendered text, with the markup and the set-aside content dropped
      */
     public String visible() {
-        String shown = new AsciidoctorEngine().converted(this.source().text(), options());
+        return SHOWN.computeIfAbsent(this.source(), RenderedDocument::shownIn);
+    }
+
+    private static String shownIn(DocumentSource source) {
+        String shown = new AsciidoctorEngine().converted(source.text(), options());
         for (Pattern dropped : DROPPED) {
             shown = dropped.matcher(shown).replaceAll(SPACE);
         }

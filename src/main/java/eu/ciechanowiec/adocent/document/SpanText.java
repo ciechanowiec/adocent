@@ -3,7 +3,12 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * The text one stretch of a document covers, read off the sources by line and column.
@@ -18,11 +23,33 @@ import java.util.stream.Collectors;
  * <p>The lines a span covers are joined by single spaces, because an element written over several
  * lines is one element and its line breaks separate words rather than belonging to any of them.
  *
- * @param source the sources to read the stretch off
+ * <p>The lines are placed under the file and the number each carries when the reading is made, so
+ * that a span is read by walking the lines it names rather than every line of the document, because
+ * a document has as many spans read off it as it has sentences. A file included twice carries the
+ * same numbers twice, and the lines of both copies are read in the order the document holds them,
+ * which is the order the sources give.
  */
-public record SpanText(DocumentSource source) {
+public final class SpanText {
 
     private static final String BREAK = " ";
+
+    private static final Comparator<Placed> IN_ORDER = Comparator.comparingInt(Placed::ordinal);
+
+    private final Map<Address, List<Placed>> placed;
+
+    /**
+     * Prepares to read the stretches of one document.
+     *
+     * @param source the sources to read the stretches off
+     */
+    public SpanText(DocumentSource source) {
+        List<SourceLine> lines = source.lines();
+        this.placed = Map.copyOf(
+            IntStream.range(0, lines.size())
+                .mapToObj(ordinal -> new Placed(ordinal, lines.get(ordinal)))
+                .collect(Collectors.groupingBy(Placed::address, Collectors.toUnmodifiableList()))
+        );
+    }
 
     /**
      * Gives the text written inside one span.
@@ -31,12 +58,11 @@ public record SpanText(DocumentSource source) {
      * @return the text of that place, with its line breaks folded to single spaces
      */
     public String of(SourceSpan span) {
-        return this.source()
-            .lines()
-            .stream()
-            .filter(line -> line.path().equals(span.path()))
-            .filter(line -> line.number() >= span.startLine() && line.number() <= span.endLine())
-            .map(line -> covered(line, span))
+        return IntStream.rangeClosed(span.startLine(), span.endLine())
+            .mapToObj(number -> this.placed.getOrDefault(new Address(span.path(), number), List.of()))
+            .flatMap(List::stream)
+            .sorted(IN_ORDER)
+            .map(found -> covered(found.line(), span))
             .collect(Collectors.joining(BREAK));
     }
 
@@ -55,5 +81,21 @@ public record SpanText(DocumentSource source) {
             ? Math.min(span.endColumn(), text.length())
             : text.length();
         return from >= upTo ? "" : text.substring(from, upTo);
+    }
+
+    /*
+     * The file and the number a line carries, which is what a span names a line by.
+     */
+    private record Address(Path path, int number) {
+    }
+
+    /*
+     * One line and its place in the sources, which is what orders two lines that carry one address.
+     */
+    private record Placed(int ordinal, SourceLine line) {
+
+        Address address() {
+            return new Address(this.line().path(), this.line().number());
+        }
     }
 }

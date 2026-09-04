@@ -17,6 +17,11 @@ import java.util.Optional;
  * reaching a document, and the severity a finding carries is the severity the catalog declares
  * rather than one the class chose.
  *
+ * <p>The checks read the document side by side, because each reads a document that nothing changes
+ * and raises findings of its own, and a document has more checks than a thread reads in the time
+ * the slowest of them takes. What the checks raised is handed back in the order the checks are
+ * asked in, so what a run reports is the same however many threads read.
+ *
  * @param document      the parsed document to check
  * @param configuration the configuration values that apply to it
  * @param checks        the checks to run, in the order they are asked
@@ -33,7 +38,7 @@ record BuiltInRun(Document document, EffectiveConfiguration configuration, List<
      * @return the findings the built-in rules raised, in the order the rules raised them
      */
     List<RaisedFinding> raised() {
-        return this.checks().stream().flatMap(check -> this.raised(check).stream()).toList();
+        return this.checks().parallelStream().flatMap(check -> this.raised(check).stream()).toList();
     }
 
     private List<RaisedFinding> raised(BuiltInCheck check) {

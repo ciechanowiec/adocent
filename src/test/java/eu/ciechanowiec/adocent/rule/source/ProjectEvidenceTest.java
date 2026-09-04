@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -28,6 +27,8 @@ class ProjectEvidenceTest {
     private static final String SENTENCE = "The retention period is 90 calendar days.";
 
     private static final String OTHER = "Nothing of the kind is written here.";
+
+    private static final String UNSTATED = "The reading stopped for no stated reason";
 
     private static final String ARCHIVE = ".adocent/resources/sources/source.txt";
 
@@ -87,18 +88,14 @@ class ProjectEvidenceTest {
     @Test
     void answersWithTheFailureTheGatheringThrew() {
         FailedRunException thrown = new FailedRunException("The reading failed");
-        Gathered<String> gathered = new Gathered<>(
-            CompletableFuture.failedFuture(thrown)
-        );
+        Gathered<String> gathered = Gathered.started(() -> failing(thrown), UNSTATED);
         assertEquals(thrown.getMessage(), assertThrows(FailedRunException.class, gathered::joined).getMessage());
     }
 
     @Test
     void leavesAFailureNoRunStatesWrapped() {
         IOException thrown = new IOException("The reading failed");
-        Gathered<String> gathered = new Gathered<>(
-            CompletableFuture.failedFuture(thrown)
-        );
+        Gathered<String> gathered = Gathered.started(() -> failing(thrown), UNSTATED);
         assertSame(thrown, assertThrows(CompletionException.class, gathered::joined).getCause());
     }
 
@@ -129,5 +126,14 @@ class ProjectEvidenceTest {
 
     private static List<QuoteOutcome> outcomes(List<QuoteCheck> checks) {
         return checks.stream().map(QuoteCheck::outcome).toList();
+    }
+
+    /*
+     * A reading that stops with whatever it was handed, checked or not, the way a reading on the
+     * pool stops.
+     */
+    @SneakyThrows
+    private static String failing(Exception thrown) {
+        throw thrown;
     }
 }

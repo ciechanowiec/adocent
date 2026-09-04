@@ -15,8 +15,8 @@ import org.languagetool.rules.Rule;
 
 /**
  * An engine lent out is lent again once handed back, a thread asking while one is lent is lent
- * another, none of them is the engine the run reads with on its own thread, and every one of them
- * reads with every rule on.
+ * another, none of them is the engine the run reads with on its own thread, every one of them
+ * reads with every rule on, and the engine warmed ahead of a reading is the one lent next.
  */
 class LanguageToolEnginesTest {
 
@@ -53,6 +53,13 @@ class LanguageToolEnginesTest {
             active(new LanguageToolEngine().startedFor(language)),
             new LanguageToolEngines().with(language, LanguageToolEnginesTest::active)
         );
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void lendsTheWarmedEngineNext(Language language) {
+        LanguageToolEngines engines = new LanguageToolEngines();
+        assertSame(engines.warmed(language), engines.with(language, engine -> engine));
     }
 
     private static Set<String> active(JLanguageTool engine) {

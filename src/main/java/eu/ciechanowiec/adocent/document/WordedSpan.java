@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 
 /**
@@ -13,11 +12,14 @@ import eu.ciechanowiec.adocent.api.SourceSpan;
  * rather than in the group that first needed it.
  *
  * <p>The masked view is line for line and column for column the sources it masks, which is what lets
- * a span be read off it by the line and column numbers the element carries.
+ * a span be read off it by the line and column numbers the element carries. The reading of the
+ * masked view is prepared once and read from for every span, because a rule that measures prose
+ * asks for every sentence of the document.
  *
- * @param masked the sources with everything that is not author-written wording blanked out
+ * @param masked the reading of the sources with everything that is not author-written wording
+ *               blanked out
  */
-public record WordedSpan(DocumentSource masked) {
+public record WordedSpan(SpanText masked) {
 
     /**
      * Reads the wording of one document.
@@ -26,7 +28,7 @@ public record WordedSpan(DocumentSource masked) {
      * @return the reading, ready to give the wording of any span of that document
      */
     public static WordedSpan of(Document document) {
-        return new WordedSpan(new AuthorWording(document.source()).masked());
+        return new WordedSpan(new SpanText(new AuthorWording(document.source()).masked()));
     }
 
     /**
@@ -36,6 +38,6 @@ public record WordedSpan(DocumentSource masked) {
      * @return the author-written wording of that place, with everything else blanked out
      */
     public String wording(SourceSpan span) {
-        return new SpanText(this.masked()).of(span);
+        return this.masked().of(span);
     }
 }

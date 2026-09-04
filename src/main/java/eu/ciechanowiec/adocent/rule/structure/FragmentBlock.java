@@ -67,7 +67,10 @@ record FragmentBlock(DocumentSource source, List<String> lines) {
      *         when the document writes the whole fragment from that position on
      */
     OptionalInt difference(int start) {
-        List<String> written = this.written();
+        return this.difference(this.written(), start);
+    }
+
+    private OptionalInt difference(List<String> written, int start) {
         List<String> fragment = this.lines();
         return IntStream.range(0, fragment.size())
             .filter(at -> !read(written, start + at).equals(Optional.of(fragment.get(at))))
@@ -77,13 +80,17 @@ record FragmentBlock(DocumentSource source, List<String> lines) {
     /**
      * Gives every position in the document the whole fragment is written from.
      *
+     * <p>The lines of the document are read once for every position rather than once per position,
+     * because a position is tried at every line and the document has as many lines as it has.
+     *
      * @return the zero-based positions of the first line of each occurrence, in document order
      */
     List<Integer> occurrences() {
         Set<Integer> quoted = this.quoted();
-        return IntStream.range(0, this.written().size())
+        List<String> written = this.written();
+        return IntStream.range(0, written.size())
             .filter(at -> !quoted.contains(at))
-            .filter(at -> this.difference(at).isEmpty())
+            .filter(at -> this.difference(written, at).isEmpty())
             .boxed()
             .toList();
     }

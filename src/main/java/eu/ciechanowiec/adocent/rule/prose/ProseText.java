@@ -6,10 +6,11 @@ import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AuthorWording;
-import java.util.Collection;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -26,6 +27,11 @@ import java.util.stream.Stream;
  * kept at the column it was written at and everything else is blanked, so a rule reports a place in
  * the sources rather than a place in a copy of them.
  *
+ * <p>The prose of a document is read once for the lifetime of the process and kept under the
+ * document it was read from, because more than thirty rules read the same prose and reading it is
+ * a pass over every column of every line. The document is a value, so a document read twice is
+ * remembered under the same key, and a lint run holds one document.
+ *
  * @param document the parsed document to read the body prose of
  */
 record ProseText(Document document) {
@@ -34,7 +40,9 @@ record ProseText(Document document) {
      * What a column carries when neither the parse nor the wording view keeps it, which is what
      * holds every surviving column at the place the document wrote it.
      */
-    private static final String SPACE = " ";
+    private static final char BLANK = ' ';
+
+    private static final Map<Document, Prose> READ = new ConcurrentHashMap<>();
 
     /**
      * Gives every line the document writes body prose on, masked down to that prose.
@@ -42,15 +50,7 @@ record ProseText(Document document) {
      * @return the lines, in the order the document writes them
      */
     List<ProseLine> lines() {
-        Map<ProseAddress, SourceLine> masked = this.masked();
-        Map<ProseAddress, List<SourceSpan>> regions = this.regions();
-        return this.document()
-            .source()
-            .lines()
-            .stream()
-            .map(line -> new ProseLine(line, prose(masked, regions, line)))
-            .filter(line -> !line.wording().isBlank())
-            .toList();
+        return this.remembered().lines();
     }
 
     /**
@@ -59,9 +59,49 @@ record ProseText(Document document) {
      * @return the stretches, in the order the document writes them
      */
     List<ProseUnit> units() {
-        Map<ProseAddress, SourceLine> masked = this.masked();
-        Map<ProseAddress, List<SourceSpan>> regions = this.regions();
-        return this.spans()
+        return this.remembered().units();
+    }
+
+    /**
+     * Gives every paragraph of body prose once, a paragraph nested in a list item after the ones it nests in.
+     *
+     * @return the paragraphs, in the order the document writes them
+     */
+    List<Paragraph> paragraphs() {
+        return this.remembered().paragraphs();
+    }
+
+    private Prose remembered() {
+        return READ.computeIfAbsent(this.document(), ProseText::read);
+    }
+
+    private static Prose read(Document document) {
+        List<Paragraph> paragraphs = paragraphsOf(document);
+        List<SourceSpan> spans = paragraphs.stream().map(Paragraph::span).toList();
+        Map<ProseAddress, SourceLine> masked = maskedIn(document.source());
+        Map<ProseAddress, List<SourceSpan>> regions = regionsOf(spans);
+        return new Prose(linesOf(document.source(), masked, regions), unitsOf(spans, masked, regions), paragraphs);
+    }
+
+    private static List<ProseLine> linesOf(
+        DocumentSource source,
+        Map<ProseAddress, SourceLine> masked,
+        Map<ProseAddress, List<SourceSpan>> regions
+    ) {
+        return source
+            .lines()
+            .stream()
+            .map(line -> new ProseLine(line, prose(masked, regions, line)))
+            .filter(line -> !line.wording().isBlank())
+            .toList();
+    }
+
+    private static List<ProseUnit> unitsOf(
+        List<SourceSpan> spans,
+        Map<ProseAddress, SourceLine> masked,
+        Map<ProseAddress, List<SourceSpan>> regions
+    ) {
+        return spans
             .stream()
             .flatMap(span -> unit(masked, regions, span).stream())
             .filter(unit -> !unit.wording().isBlank())
@@ -102,12 +142,9 @@ record ProseText(Document document) {
             .orElse("");
     }
 
-    private DocumentSource wording() {
-        return new AuthorWording(this.document().source()).masked();
-    }
-
-    private Map<ProseAddress, SourceLine> masked() {
-        return this.wording()
+    private static Map<ProseAddress, SourceLine> maskedIn(DocumentSource source) {
+        return new AuthorWording(source)
+            .masked()
             .lines()
             .stream()
             .collect(
@@ -115,8 +152,8 @@ record ProseText(Document document) {
             );
     }
 
-    private Map<ProseAddress, List<SourceSpan>> regions() {
-        return this.spans()
+    private static Map<ProseAddress, List<SourceSpan>> regionsOf(List<SourceSpan> spans) {
+        return spans
             .stream()
             .flatMap(ProseText::addressed)
             .collect(
@@ -126,23 +163,14 @@ record ProseText(Document document) {
             );
     }
 
-    /**
-     * Gives every paragraph of body prose once, a paragraph nested in a list item after the ones it nests in.
-     *
-     * @return the paragraphs, in the order the document writes them
-     */
-    List<Paragraph> paragraphs() {
-        return this.document()
+    private static List<Paragraph> paragraphsOf(Document document) {
+        return document
             .body()
             .paragraphs()
             .stream()
             .flatMap(ProseText::within)
             .distinct()
             .toList();
-    }
-
-    private List<SourceSpan> spans() {
-        return this.paragraphs().stream().map(Paragraph::span).toList();
     }
 
     private static Stream<Paragraph> within(Paragraph paragraph) {
@@ -160,22 +188,43 @@ record ProseText(Document document) {
         return new ProseAddress(line.path(), line.number());
     }
 
+    /*
+     * Every column starts blank and the columns a stretch of prose covers are copied in over the
+     * blanks, so a column is kept when any stretch covers it. A stretch covers a line it opens on
+     * from the column it opens at, a line it closes on up to the column it closes at, and a line in
+     * between whole. The columns are held inside the line rather than trusted, because a stretch may
+     * close at a column the line does not reach.
+     */
     private static String kept(SourceLine line, Map<ProseAddress, List<SourceSpan>> regions) {
-        List<SourceSpan> spans = regions.getOrDefault(address(line), List.of());
-        return IntStream.rangeClosed(1, line.text().length())
-            .mapToObj(column -> shown(line, column, spans))
-            .collect(Collectors.joining());
+        char[] shown = new char[line.text().length()];
+        Arrays.fill(shown, BLANK);
+        for (SourceSpan span : regions.getOrDefault(address(line), List.of())) {
+            copied(shown, line, span);
+        }
+        return new String(shown);
     }
 
-    private static String shown(SourceLine line, int column, Collection<SourceSpan> spans) {
-        return spans.stream().anyMatch(span -> covers(span, line, column))
-            ? String.valueOf(line.text().charAt(column - 1))
-            : SPACE;
+    private static void copied(char[] shown, SourceLine line, SourceSpan span) {
+        String text = line.text();
+        int from = Math.max(first(span, line), 1);
+        int upTo = Math.min(last(span, line), text.length());
+        if (from <= upTo) {
+            text.getChars(from - 1, upTo, shown, from - 1);
+        }
     }
 
-    private static boolean covers(SourceSpan span, SourceLine line, int column) {
-        int from = span.startLine() == line.number() ? span.startColumn() : 1;
-        int upTo = span.endLine() == line.number() ? span.endColumn() : line.text().length();
-        return column >= from && column <= upTo;
+    private static int first(SourceSpan span, SourceLine line) {
+        return span.startLine() == line.number() ? span.startColumn() : 1;
+    }
+
+    private static int last(SourceSpan span, SourceLine line) {
+        return span.endLine() == line.number() ? span.endColumn() : line.text().length();
+    }
+
+    /*
+     * The three readings of one document, made together because the lines and the stretches are
+     * read off the same masked lines and the same regions of prose.
+     */
+    private record Prose(List<ProseLine> lines, List<ProseUnit> units, List<Paragraph> paragraphs) {
     }
 }

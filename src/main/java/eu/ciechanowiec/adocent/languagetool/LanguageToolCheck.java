@@ -77,7 +77,9 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * <p>The stretches of prose are read side by side, each with an engine lent for the length of it,
  * because an engine reads one sentence at a time and a document has as many sentences as it has.
  * Every engine reads a sentence the same way, and the findings are handed back in the order the
- * sentences are written, so what is raised is the same however many threads read.
+ * sentences are written, so what is raised is the same however many threads read. One engine is
+ * warmed before the rest are lent, so that the language is loaded once rather than by every engine
+ * the threads start at the same moment.
  *
  * @param document   the parsed document to check
  * @param vocabulary the spellings the document's spelling rule accepts
@@ -120,6 +122,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
             ),
             AcronymExpansions.of(this.document())
         );
+        new LanguageToolEngines().warmed(this.document().language());
         return this.checked()
             .toList()
             .parallelStream()

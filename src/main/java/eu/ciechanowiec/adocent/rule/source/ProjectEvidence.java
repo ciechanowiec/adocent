@@ -5,7 +5,6 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.Function;
@@ -25,6 +24,8 @@ import java.util.function.Function;
  * itself.
  */
 public final class ProjectEvidence {
+
+    private static final String UNREAD = "The archived sources could not be read";
 
     private final ProjectRepository repository;
 
@@ -98,7 +99,7 @@ public final class ProjectEvidence {
     private static <T> Gathered<T> gathered(
         ConcurrentMap<Path, Gathered<T>> kept, Document document, Gathering<T> gathering
     ) {
-        Function<Path, Gathered<T>> started = _ -> new Gathered<>(CompletableFuture.supplyAsync(gathering::gathered));
+        Function<Path, Gathered<T>> started = _ -> Gathered.started(gathering::gathered, UNREAD);
         return kept.computeIfAbsent(document.input(), started);
     }
 
