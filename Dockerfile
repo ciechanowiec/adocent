@@ -160,8 +160,16 @@ USER 65534:65534
 # runtime starts with on its own, because a run reads every picture it recognizes into memory at
 # once and a heap that grows into that a step at a time collects garbage at every step. The ceiling
 # the runtime sets on its own, a quarter, is left where it is.
+#
+# The just-in-time compiler stops at its first tier. A run lasts seconds, and a profile of one showed
+# the second tier spending about as much processor time compiling the code of the parser, the grammar
+# engine and the rules as the run spent executing it, on the same processors the run was executing
+# on. Code compiled by the first tier runs a little slower and is ready far sooner, and a run of
+# either length measured shorter under it, a one-paragraph document by about a third and a long
+# report by about a tenth, with the findings the same.
 ENTRYPOINT ["java", \
     "-XX:InitialRAMPercentage=12.5", \
+    "-XX:TieredStopAtLevel=1", \
     "-Djava.io.tmpdir=/tmp", \
     "-Duser.home=/tmp", \
     "-Dadocent.models=/opt/adocent/models", \
