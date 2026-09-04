@@ -16,7 +16,7 @@
     <packaging>jar</packaging>
 
     <name>adocent</name>
-    <description>Utilitarian documentation toolkit for AsciiDoc</description>
+    <description>Utilitarian non-fiction prose toolkit for AsciiDoc</description>
     <url>https://github.com/ciechanowiec/adocent</url>
     <inceptionYear>2026</inceptionYear>
 

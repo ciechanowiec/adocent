@@ -1,5 +1,5 @@
 [.text-justify]
-= _adocent_ - Utilitarian Documentation Toolkit
+= _adocent_ - Utilitarian Non-Fiction Prose Toolkit
 :reproducible:
 :doctype: article
 :author: Herman Ciechanowiec

@@ -57,7 +57,7 @@ final class CommandGrammar {
 
     CommandSpec specification() {
         CommandSpec root = this.command(
-            ROOT, "Utilitarian documentation toolkit for AsciiDoc.", "adocent lint README.adoc"
+            ROOT, "Utilitarian non-fiction prose toolkit for AsciiDoc.", "adocent lint README.adoc"
         );
         root.versionProvider(new ReportedVersion());
         root.addOption(versionOption());
