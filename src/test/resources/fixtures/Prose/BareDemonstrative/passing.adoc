@@ -1,3 +1,5 @@
 = Title
 
 This change fixes the timeout of the pool.
+
+. This release names the noun the demonstrative refers to.

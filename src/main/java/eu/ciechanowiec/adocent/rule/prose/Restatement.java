@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
@@ -14,15 +13,15 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * Reports a sentence that restates a sentence of an earlier paragraph.
+ * Reports a sentence that restates an earlier sentence.
  *
  * <p>A thought appears in exactly one place in a document, and a sentence that says an earlier
  * sentence again in other words leaves the reader unsure which wording is the one to trust. Two
  * sentences are read as saying the same thing when the directions the embedding model reads them
  * in lie within a fixed cosine of each other, and only a sentence of at least eight words of
- * author-written wording is read, because a short sentence points nowhere in particular. The
- * sentences of one paragraph are never compared with each other, the text of a table cell is not read,
- * because the rows of a table state parallel facts in parallel words, and a sentence is reported once,
+ * author-written wording is read, because a short sentence points nowhere in particular. The text
+ * of a table cell is not read, because the rows of a table state parallel facts in parallel words,
+ * and a sentence is reported once,
  * at its own place, against the first earlier sentence it restates. The finding is a warning:
  * closeness points a reader at a probable restatement without proving one.
  */
@@ -41,20 +40,22 @@ record Restatement() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        WordedSpan worded = WordedSpan.of(document);
         List<EmbeddedSentence> earlier = new ArrayList<>();
         List<Finding> findings = new ArrayList<>();
-        for (Paragraph paragraph : new ProseReading(document).paragraphs()) {
-            if (paragraph.cell().isPresent()) {
-                continue;
-            }
-            List<EmbeddedSentence> embedded = paragraph.sentences().stream()
-                .flatMap(sentence -> embedded(sentence, worded).stream())
-                .toList();
-            embedded.stream().flatMap(sentence -> restated(sentence, earlier).stream()).forEach(findings::add);
-            earlier.addAll(embedded);
+        for (EmbeddedSentence sentence : embedded(document)) {
+            restated(sentence, earlier).ifPresent(findings::add);
+            earlier.add(sentence);
         }
         return List.copyOf(findings);
+    }
+
+    private static List<EmbeddedSentence> embedded(Document document) {
+        WordedSpan worded = WordedSpan.of(document);
+        return new ProseReading(document).paragraphs().stream()
+            .filter(paragraph -> paragraph.cell().isEmpty())
+            .flatMap(paragraph -> paragraph.sentences().stream())
+            .flatMap(sentence -> embedded(sentence, worded).stream())
+            .toList();
     }
 
     private static Optional<EmbeddedSentence> embedded(Sentence sentence, WordedSpan worded) {

@@ -20,6 +20,8 @@ import java.util.stream.Collectors;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class LanguageToolCheckTest {
 
@@ -183,10 +185,15 @@ class LanguageToolCheckTest {
         );
     }
 
-    @Test
-    void raisesTheSubjectASentenceStatesWhenItsParagraphStandsOnItsOwn(@TempDir Path workspace) {
+    /*
+     * A numbered paragraph is written on the line of a list item and opens with a capital letter and
+     * ends with a termination mark, which is the shape of a sentence, so it stands on its own too.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"Worn phrase carrying no information.", ". Worn phrase carrying no information."})
+    void raisesTheSubjectASentenceStatesWhenItsParagraphStandsOnItsOwn(String prose, @TempDir Path workspace) {
         List<LanguageToolFinding> raised = new LanguageToolCheck(
-            parsed(workspace, "= Title%n%nWorn phrase carrying no information.%n"), NOTHING
+            parsed(workspace, "= Title%n%n%s%n".formatted(prose)), NOTHING
         ).raised();
         assertTrue(raised.stream().anyMatch(finding -> SUBJECT.equals(finding.rule())));
     }

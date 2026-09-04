@@ -18,7 +18,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * A sentence knows whether it stands as running prose, and a finding over some of its words is
+ * A sentence knows whether it stands as running prose, which a numbered paragraph does and a list
+ * item without the shape of a sentence does not, and a finding over some of its words is
  * placed at their columns when the sentence is written on one line and over the whole sentence
  * otherwise.
  */
@@ -37,13 +38,24 @@ class TaggedSentenceTest {
     private static final int PHRASE_END = 40;
 
     @Test
-    void readsASentenceOnAListItemLineAsNotStanding(@TempDir Path root) {
-        assertFalse(sentences(root, "* This is the pool.").getFirst().standing());
+    void readsAListItemFragmentAsNotStanding(@TempDir Path root) {
+        assertFalse(sentences(root, "* this is the pool").getFirst().standing());
+    }
+
+    @Test
+    void readsANumberedParagraphAsStanding(@TempDir Path root) {
+        assertTrue(sentences(root, ". This is the pool.").getFirst().standing());
     }
 
     @Test
     void readsAParagraphSentenceAsStanding(@TempDir Path root) {
         assertTrue(sentences(root, "This is the pool.").getFirst().standing());
+    }
+
+    @Test
+    void readsNothingBeyondTheLastToken(@TempDir Path root) {
+        TaggedSentence sentence = sentences(root, "This is the pool.").getFirst();
+        assertTrue(sentence.at(sentence.tokens().size()).isEmpty());
     }
 
     @Test

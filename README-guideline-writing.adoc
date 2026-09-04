@@ -82,7 +82,7 @@ This part states rules that apply to any xref:#utilitarian-non-fiction[utilitari
 
 . A document names its primary reader at the beginning - the role, the assumed knowledge, and the decision the reader will make after reading. Subsequent rules about style, depth, and vocabulary are calibrated to that reader. A document that doesn't identify its reader is calibrated to no one.
 
-. When the prompt or request names the reader, restate the reader's role and assumed knowledge in one sentence at the document's opening. This is calibration, not echoing - the document still owns its own framing. See xref:#dont-echo[].
+. When the prompt or request names the reader, restate the reader's role and assumed knowledge in one sentence at the document's opening. That restatement is calibration, not echoing - the document still owns its own framing. See xref:#dont-echo[].
 
 [.bad-example]
 .{bad-icon} Bad example

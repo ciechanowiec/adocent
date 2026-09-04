@@ -47,7 +47,18 @@ class BuriedVerbTest {
 
     @Test
     void leavesANounHandedItsObjectByAnotherWordAlone(@TempDir Path root) {
-        assertEquals(List.of(), messages(root, "The team makes a decision about the release."));
+        assertEquals(List.of(), messages(root, "The framework provides notification to the listeners."));
+    }
+
+    @Test
+    void objectsToANounHandedItsObjectByAboutOrFor(@TempDir Path root) {
+        assertEquals(
+            List.of(
+                "'makes a decision about' buries the verb in a noun; write the verb the noun is built from",
+                "'provides notification for' buries the verb in a noun; write the verb the noun is built from"
+            ),
+            messages(root, "The team makes a decision about the release and provides notification for the rollout.")
+        );
     }
 
     @Test

@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.ParagraphShape;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import java.util.List;
 import java.util.Optional;
@@ -15,8 +16,8 @@ import java.util.regex.Pattern;
  *
  * <p>The words are read from the author-written wording, with the contexts a rule about wording
  * leaves out masked to spaces, so a word inside a monospaced span or a macro is never tagged. A
- * sentence written directly on a list-item line or in a table cell is not a standing sentence,
- * and a rule about how a sentence opens leaves such a fragment alone, as the specification fixes.
+ * sentence written in a table cell, or on a list-item line without the shape of a sentence, is not
+ * a standing sentence, and a rule about how a sentence opens leaves such a fragment alone.
  *
  * @param sentence the sentence as the parse found it
  * @param wording  the masked author-written wording of the sentence, with line breaks folded
@@ -56,11 +57,7 @@ record TaggedSentence(Sentence sentence, String wording, List<TaggedToken> token
     }
 
     private static boolean standing(Paragraph paragraph) {
-        boolean fragment = paragraph.cell().isPresent()
-            || paragraph.listItem()
-                .filter(item -> item.span().startLine() == paragraph.span().startLine())
-                .isPresent();
-        return !fragment;
+        return new ParagraphShape(paragraph).standing();
     }
 
     /**
@@ -87,8 +84,8 @@ record TaggedSentence(Sentence sentence, String wording, List<TaggedToken> token
      * Raises a finding over the words from one token to another.
      *
      * <p>A token is placed by an offset into the wording, whose line breaks are folded to single
-     * spaces, so the columns are counted only for a sentence written on one line whose end the mask
-     * kept. Any other sentence is reported as a whole.
+     * spaces, so the columns are counted only for a sentence written on one line. A wrapped sentence
+     * is reported as a whole.
      *
      * @param from    the first token of the finding
      * @param until   the last token of the finding
@@ -97,11 +94,13 @@ record TaggedSentence(Sentence sentence, String wording, List<TaggedToken> token
      */
     Finding found(TaggedToken from, TaggedToken until, String message) {
         SourceSpan whole = this.sentence().span();
-        int ended = whole.startColumn() + until.end() - 1;
-        boolean placed = whole.startLine() == whole.endLine() && ended <= whole.endColumn();
-        SourceSpan span = placed
+        SourceSpan span = whole.startLine() == whole.endLine()
             ? new SourceSpan(
-                whole.path(), whole.startLine(), whole.startColumn() + from.start(), whole.endLine(), ended
+                whole.path(),
+                whole.startLine(),
+                whole.startColumn() + from.start(),
+                whole.endLine(),
+                whole.startColumn() + until.end() - 1
             )
             : whole;
         return new Finding(span, message, Optional.empty());

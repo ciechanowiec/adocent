@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -18,9 +19,8 @@ import java.util.stream.Stream;
  * the action while the verb in front of it holds nothing. The pattern is read from the parts of
  * speech the grammar engine gives the words: a form of one of the light verbs, then at most three
  * determiners, adjectives or nouns, then a noun with a suffix that builds nouns from verbs, then
- * the word that hands the noun its object. A noun handed its object by any other word, such as a
- * decision about something, is left alone, because the guideline's examples all end in that word
- * and the sentence around any other stays readable.
+ * one of the three words that hand such a noun its object, as in the resolution of, a decision
+ * about, and support for.
  */
 record BuriedVerb() implements BuiltInCheck {
 
@@ -36,7 +36,7 @@ record BuriedVerb() implements BuiltInCheck {
 
     private static final Pattern NOMINAL = Pattern.compile("(?i)^[a-z]+(?:tion|sion|ment|ance|ence|ysis)s?$");
 
-    private static final String OF = "of";
+    private static final Set<String> HANDING = Set.of("of", "about", "for");
 
     private static final int REACH = 3;
 
@@ -83,7 +83,11 @@ record BuriedVerb() implements BuiltInCheck {
             .filter(token -> token.tagged(NOUN))
             .filter(token -> token.shaped(NOMINAL))
             .isPresent();
-        return shaped && sentence.at(noun + 1).filter(token -> token.spelled(OF)).isPresent();
+        return shaped && sentence.at(noun + 1).filter(BuriedVerb::handing).isPresent();
+    }
+
+    private static boolean handing(TaggedToken token) {
+        return HANDING.contains(token.surface().toLowerCase(Locale.ROOT));
     }
 
     private static Finding found(TaggedSentence sentence, int verb, int of) {

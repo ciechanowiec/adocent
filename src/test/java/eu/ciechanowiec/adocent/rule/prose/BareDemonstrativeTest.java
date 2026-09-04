@@ -17,7 +17,8 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * Which sentence openers the rule objects to: a demonstrative followed by a verb, with or without
  * an adverb between them, and which it leaves alone: a demonstrative followed by its noun, a word
- * that reads as a noun as well as a verb, and a fragment on a list-item line or in a table cell.
+ * that reads as a noun as well as a verb, and a fragment on a list-item line or in a table cell. A
+ * numbered paragraph is written on a list-item line and is read as the sentence it is.
  */
 class BareDemonstrativeTest {
 
@@ -55,8 +56,13 @@ class BareDemonstrativeTest {
     }
 
     @Test
-    void leavesAListItemLineAlone(@TempDir Path root) {
-        assertEquals(List.of(), messages(root, "* This is the pool."));
+    void leavesAListItemFragmentAlone(@TempDir Path root) {
+        assertEquals(List.of(), messages(root, "* this is the pool"));
+    }
+
+    @Test
+    void objectsToABareDemonstrativeInANumberedParagraph(@TempDir Path root) {
+        assertEquals(List.of(BARE_THESE), messages(root, ". These are the findings of the review."));
     }
 
     @Test

@@ -16,8 +16,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Which repeated sentences the rule reports: a sentence of an earlier paragraph said again, named
- * by its line, or by its line and file when it stands in an included file, and which it leaves
- * alone: a short repeat, and a repeat inside one paragraph.
+ * by its line, or by its line and file when it stands in an included file, a repeat inside one
+ * paragraph, and which it leaves alone: a short repeat, and two different sentences.
  */
 class RestatementTest {
 
@@ -54,8 +54,8 @@ class RestatementTest {
     }
 
     @Test
-    void leavesARepeatInsideOneParagraphAlone(@TempDir Path root) {
-        assertEquals(List.of(), messages(root, "%s %s".formatted(SENTENCE, SENTENCE)));
+    void reportsARepeatInsideOneParagraph(@TempDir Path root) {
+        assertEquals(List.of(AT_LINE_THREE), messages(root, "%s %s".formatted(SENTENCE, SENTENCE)));
     }
 
     @Test

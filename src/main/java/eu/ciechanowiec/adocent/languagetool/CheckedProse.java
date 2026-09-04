@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.Section;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.ParagraphShape;
 import java.util.Arrays;
 import java.util.List;
 
@@ -42,19 +43,15 @@ record CheckedProse(List<Sentence> sentences, boolean standing) {
      * Reads one paragraph of the body.
      *
      * <p>A paragraph names the list item it is written in whether it is the wording on the item's own
-     * line or a block attached below that line, and only the first of those continues the wording that
-     * introduces it. The two are told apart by where they begin, because an item begins at the line
-     * its marker is written on and anything attached to it begins lower down.
+     * line or a block attached below that line, and only the first of those may continue the wording
+     * that introduces it. Whether it does is the shape of the paragraph, which is read the same way
+     * for every rule.
      *
      * @param paragraph the paragraph to read
      * @return the prose of that paragraph
      */
     static CheckedProse of(Paragraph paragraph) {
-        boolean fragment = paragraph.cell().isPresent()
-            || paragraph.listItem()
-                .filter(item -> item.span().startLine() == paragraph.span().startLine())
-                .isPresent();
-        return new CheckedProse(paragraph.sentences(), !fragment);
+        return new CheckedProse(paragraph.sentences(), new ParagraphShape(paragraph).standing());
     }
 
     /**
