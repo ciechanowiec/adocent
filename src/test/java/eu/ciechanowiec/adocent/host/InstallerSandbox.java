@@ -20,9 +20,16 @@ import lombok.SneakyThrows;
  * rather than an arrangement it was told about. Regular files keep JUnit cleanup from reporting every
  * link to a system utility as a link whose target lies outside the temporary directory.
  */
-record InstallerSandbox(Path root) {
+record InstallerSandbox(Path root, String shell) {
 
     private static final String SHELL = "/bin/sh";
+
+    /*
+     * The shell a run is told this account uses. The installer reads it to pick the startup file it
+     * writes its completion block to, and a run left without it would be answered by whatever shell
+     * the machine running these tests happens to log its own account in with.
+     */
+    private static final String ACCOUNT_SHELL = "SHELL";
 
     private static final Path INSTALLER = Path.of("install.sh").toAbsolutePath();
 
@@ -44,9 +51,23 @@ record InstallerSandbox(Path root) {
      * @param root the directory this run may write in, and nothing outside it
      * @return the account the installer will be pointed at
      */
-    @SneakyThrows
     static InstallerSandbox in(Path root) {
-        InstallerSandbox sandbox = new InstallerSandbox(root);
+        return in(root, SHELL);
+    }
+
+    /**
+     * Lays out an account whose reader logs in with the given shell.
+     *
+     * <p>The installer reads the shell to pick the startup file it writes its completion block to,
+     * so an account that names one is how the reading of a particular shell is put in front of it.
+     *
+     * @param root  the directory this run may write in, and nothing outside it
+     * @param shell the shell this account logs in with
+     * @return the account the installer will be pointed at
+     */
+    @SneakyThrows
+    static InstallerSandbox in(Path root, String shell) {
+        InstallerSandbox sandbox = new InstallerSandbox(root, shell);
         Files.createDirectories(sandbox.home());
         Files.createDirectories(sandbox.tools());
         Files.createDirectories(sandbox.elsewhere());
@@ -171,6 +192,7 @@ record InstallerSandbox(Path root) {
         environment.clear();
         environment.put("HOME", this.home().toString());
         environment.put("PATH", path);
+        environment.put(ACCOUNT_SHELL, this.shell());
         int code = builder.start().waitFor();
         return new InstallerOutcome(code, Files.readString(output), Files.readString(diagnostics));
     }

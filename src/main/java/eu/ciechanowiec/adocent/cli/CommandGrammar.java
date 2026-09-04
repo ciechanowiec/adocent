@@ -10,7 +10,12 @@ import picocli.CommandLine.Model.PositionalParamSpec;
  *
  * <p>The grammar names every invocation adocent accepts and nothing else, so an argument vector that
  * does not match it stops the run rather than being interpreted generously. Every public command
- * carries the help option, which reports the usage of that command without running it.
+ * carries the help option, which reports the usage of that command without running it, and closes
+ * that usage with one worked example of the command it belongs to.
+ *
+ * <p>The version option belongs to the root alone. A copy of adocent reports on itself rather than
+ * on one of its commands, so asking a command for the version is a question about the command that
+ * the command has no answer to.
  */
 final class CommandGrammar {
 
@@ -32,55 +37,80 @@ final class CommandGrammar {
 
     static final String VERSION = "version";
 
+    static final String COMPLETION = "completion";
+
     static final String FORMAT_OPTION = "--to";
 
     private static final String HELP_OPTION = "--help";
 
+    private static final String HELP_SHORTHAND = "-h";
+
+    private static final String VERSION_OPTION = "--version";
+
+    private static final String VERSION_SHORTHAND = "-V";
+
+    private static final String FORMAT_SHORTHAND = "-t";
+
     private static final String DOCUMENT_LABEL = "<path>";
+
+    private static final String EXAMPLE_HEADING = "Example:";
 
     CommandSpec specification() {
         CommandSpec root = this.command(
-            ROOT, "Utilitarian documentation toolkit for AsciiDoc."
+            ROOT, "Utilitarian documentation toolkit for AsciiDoc.", "adocent lint README.adoc"
         );
+        root.versionProvider(new ReportedVersion());
+        root.addOption(versionOption());
         root.addSubcommand(
-            INIT, this.command(INIT, "Synchronize the project files.")
+            INIT, this.command(INIT, "Synchronize the project files.", "adocent init")
         );
         root.addSubcommand(
             LINT, this.documentCommand(
-                LINT, "Run the effective registry over one document."
+                LINT, "Run the effective registry over one document.", "adocent lint README.adoc"
             )
         );
         root.addSubcommand(CONVERT, this.convertCommand());
         root.addSubcommand(
-            RULES, this.command(
-                RULES, "Write the complete effective registry."
-            )
+            RULES, this.command(RULES, "Write the complete effective registry.", "adocent rules")
         );
         root.addSubcommand(RULE, this.ruleCommand());
         root.addSubcommand(
             VERSION, this.command(
-                VERSION, "Write the version and the matching runtime image reference."
+                VERSION,
+                "Write the version and the matching runtime image reference.",
+                "adocent version"
             )
         );
+        root.addSubcommand(COMPLETION, this.completionCommand());
         return root;
     }
 
-    private CommandSpec command(String name, String description) {
+    /*
+     * The usage of a command is laid out against the width of the terminal it is read in rather than
+     * against a width written here, so a description wraps where the reader can still read it and a
+     * narrow terminal does not fold every line of the option list.
+     */
+    private CommandSpec command(String name, String description, String example) {
         CommandSpec specification = CommandSpec.create().name(name);
-        specification.usageMessage().description(description);
+        specification.usageMessage()
+            .description(description)
+            .autoWidth(true)
+            .footer("", EXAMPLE_HEADING, "  " + example);
         specification.addOption(helpOption());
         return specification;
     }
 
-    private CommandSpec documentCommand(String name, String description) {
-        CommandSpec specification = this.command(name, description);
+    private CommandSpec documentCommand(String name, String description, String example) {
+        CommandSpec specification = this.command(name, description, example);
         specification.addPositional(documentParameter());
         return specification;
     }
 
     private CommandSpec convertCommand() {
         CommandSpec specification = this.documentCommand(
-            CONVERT, "Convert one document into every requested output format."
+            CONVERT,
+            "Convert one document into every requested output format.",
+            "adocent convert README.adoc --to pdf --to html"
         );
         specification.addOption(formatOption());
         return specification;
@@ -88,15 +118,17 @@ final class CommandGrammar {
 
     private CommandSpec ruleCommand() {
         CommandSpec specification = this.command(
-            RULE, "Author a custom rule of this project repository."
+            RULE, "Author a custom rule of this project repository.", "adocent rule create NoShouting"
         );
         specification.addSubcommand(
             API, this.command(
-                API, "Write the custom rule API and one complete example."
+                API, "Write the custom rule API and one complete example.", "adocent rule api"
             )
         );
         CommandSpec create = this.command(
-            CREATE, "Create a custom rule carrying placeholder behavior."
+            CREATE,
+            "Create a custom rule carrying placeholder behavior.",
+            "adocent rule create NoShouting"
         );
         create.addPositional(
             parameter("<RuleName>", "PascalCase name the custom rule takes.")
@@ -105,15 +137,30 @@ final class CommandGrammar {
         return specification;
     }
 
+    private CommandSpec completionCommand() {
+        return this.command(
+            COMPLETION,
+            "Write the shell completion script of this grammar.",
+            "adocent completion > \"$HOME/.local/share/adocent/adocent_completion\""
+        );
+    }
+
     private static OptionSpec helpOption() {
-        return OptionSpec.builder(HELP_OPTION)
+        return OptionSpec.builder(HELP_SHORTHAND, HELP_OPTION)
             .usageHelp(true)
             .description("Show this help message and exit.")
             .build();
     }
 
+    private static OptionSpec versionOption() {
+        return OptionSpec.builder(VERSION_SHORTHAND, VERSION_OPTION)
+            .versionHelp(true)
+            .description("Show the version and the matching runtime image reference, and exit.")
+            .build();
+    }
+
     private static OptionSpec formatOption() {
-        return OptionSpec.builder(FORMAT_OPTION)
+        return OptionSpec.builder(FORMAT_SHORTHAND, FORMAT_OPTION)
             .type(List.class)
             .auxiliaryTypes(String.class)
             .paramLabel("<format>")

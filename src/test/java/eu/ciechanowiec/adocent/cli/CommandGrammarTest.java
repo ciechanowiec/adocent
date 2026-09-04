@@ -132,9 +132,8 @@ class CommandGrammarTest {
     }
 
     @Test
-    void rejectsTheVersionOptionBecauseVersionIsACommand(@TempDir Path workspace) {
-        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("--version");
-        assertRejected(outcome);
+    void acceptsTheCompletionCommand(@TempDir Path workspace) {
+        assertPerformed(CommandRun.inRepositoryAt(workspace).perform("completion"));
     }
 
     private static void assertPerformed(Outcome outcome) {

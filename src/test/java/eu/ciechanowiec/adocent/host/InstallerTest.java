@@ -28,6 +28,14 @@ class InstallerTest {
 
     private static final List<String> PROFILES = List.of(".profile", ".bashrc", ".zshrc");
 
+    /*
+     * The startup file a run given no SHELL writes its completion block to, and the two it leaves
+     * alone.
+     */
+    private static final String READ = ".profile";
+
+    private static final List<String> UNREAD = List.of(".bashrc", ".zshrc");
+
     private static final String LOCAL_TAG = "ghcr.io/ciechanowiec/adocent:local";
 
     private static final List<String> BUILD
@@ -171,6 +179,7 @@ class InstallerTest {
             List.of(
                 "--version",
                 "-jar", sandbox.jar().toString(), "version",
+                "-jar", sandbox.jar().toString(), "completion",
                 "-jar", sandbox.jar().toString(), "lint", "README.adoc"
             ),
             java.recorded()
@@ -210,17 +219,23 @@ class InstallerTest {
         assertFalse(outcome.output().contains(EXPORT), outcome.output());
     }
 
+    /*
+     * Completion is read from one startup file, so the other startup files this account keeps are
+     * none of the installer's business. The run is given no SHELL at all, which is the reading that
+     * sends the block to the file every POSIX shell reads.
+     */
     @Test
-    void editsNoShellProfileTheAccountAlreadyHas(@TempDir Path root) {
+    void editsNoShellProfileOutsideTheOneTheAccountsShellReads(@TempDir Path root) {
         InstallerSandbox sandbox = InstallerSandbox.in(root);
         RecordingProgram.java(sandbox.tools(), BANNER, 0);
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         PROFILES.stream().map(sandbox.home()::resolve).forEach(InstallerTest::alreadySaidIn);
         sandbox.install(sandbox.elsewhere());
         assertEquals(
-            List.of(SAID, SAID, SAID),
-            PROFILES.stream().map(sandbox.home()::resolve).map(InstallerTest::contentOf).toList()
+            List.of(SAID, SAID),
+            UNREAD.stream().map(sandbox.home()::resolve).map(InstallerTest::contentOf).toList()
         );
+        assertTrue(contentOf(sandbox.home().resolve(READ)).startsWith(SAID));
     }
 
     @Test
@@ -231,7 +246,10 @@ class InstallerTest {
         RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
         sandbox.install(sandbox.elsewhere());
         try (Stream<Path> written = Files.list(sandbox.home())) {
-            assertEquals(List.of(".local"), written.map(Path::getFileName).map(Path::toString).toList());
+            assertEquals(
+                List.of(".local", READ),
+                written.map(Path::getFileName).map(Path::toString).sorted().toList()
+            );
         }
     }
 

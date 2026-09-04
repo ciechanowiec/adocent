@@ -71,8 +71,13 @@ curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/ciechano
 . When run from the xref:#adocent[_adocent_] link:https://github.com/ciechanowiec/adocent[source repository^], the installer uses `target/adocent.jar` or builds `target/adocent.jar` with Maven. Otherwise, the installer downloads `adocent.jar` from the latest GitHub Release.
 . The installer run from the xref:#adocent[_adocent_] link:https://github.com/ciechanowiec/adocent[source repository^] requires the `docker` command and a running Docker daemon. That installer builds the xref:#runtime-image[runtime image] from the `Dockerfile` stored at the root of the source repository and pins the installed xref:#adocent-jar[_adocent_ JAR] to the image it built. A xref:#container-command[container command] therefore runs against a copy of _adocent_ installed before any release published one.
 . Every GitHub Release publishes `adocent.jar.sha256`, which records the SHA-256 digest of the `adocent.jar` published beside it. The installer downloading from a GitHub Release reads that record and installs nothing when the downloaded xref:#adocent-jar[_adocent_ JAR] has another digest.
-. The installer atomically writes the xref:#adocent-jar[_adocent_ JAR] and an executable launcher to `$HOME/.local/bin/`, without elevated permission or shell-profile changes. The launcher forwards all arguments and streams to `java -jar "$HOME/.local/bin/adocent.jar"`. If `$HOME/.local/bin` isn't on `PATH`, the installer writes the required `export` command.
+. The installer atomically writes the xref:#adocent-jar[_adocent_ JAR] and an executable launcher to `$HOME/.local/bin/`, without elevated permission. The launcher forwards all arguments and streams to `java -jar "$HOME/.local/bin/adocent.jar"`. If `$HOME/.local/bin` isn't on `PATH`, the installer writes the required `export` command.
 . A Java-version, Docker-availability, download, build, staging, or replacement failure restores the prior xref:#adocent-jar[_adocent_ JAR] and launcher.
+. After the xref:#adocent-jar[_adocent_ JAR] answers for itself, the installer writes the xref:#shell-completion[completion script] to `$HOME/.local/share/adocent/adocent_completion` and adds the [[completion-block,completion block]]_completion block_ to one shell startup file. Those two paths are the only ones the installer writes outside `$HOME/.local/bin/`.
+. The xref:#completion-block[completion block] is the region between the `# >>> adocent >>>` and `# <<< adocent <<<` marker lines. The installer replaces the region those markers delimit rather than appending a second one, so installing again leaves one block.
+. The startup file is `$HOME/.zshrc` for a `zsh` account, `$HOME/.bashrc` for a `bash` account, and `$HOME/.profile` otherwise. The installer creates the file when the account has none and changes no other line of it.
+. Remove the xref:#shell-completion[completion] by deleting the `$HOME/.local/share/adocent/` directory and the xref:#completion-block[completion block] with the two marker lines around it.
+. A xref:#shell-completion[completion script] the installed xref:#adocent-jar[_adocent_ JAR] doesn't produce is reported and skipped. The xref:#adocent-jar[_adocent_ JAR] and the launcher stand, because they're already installed and already verified.
 
 === _adocent_ JAR Contract
 
@@ -299,8 +304,11 @@ embedded/                                  <1>
 |xref:#effective-registry-queries[`rules`] |Container
 |xref:#rule-authoring[`rule`] |xref:#host[Host]
 |xref:#version-reporting[`version`] |xref:#host[Host]
+|xref:#shell-completion[`completion`] |xref:#host[Host]
 |===
-. Every xref:#container-command[container command] executes as the section xref:#container-start[] defines. Every xref:#commands[public command] accepts `--help` without starting Docker.
+. Every xref:#container-command[container command] executes as the section xref:#container-start[] defines. Every xref:#commands[public command] accepts `--help`, and its short form `-h`, without starting Docker.
+. `adocent` alone names no xref:#commands[public command] and returns `2`, reporting the accepted commands and the option that writes the usage.
+. `adocent --version`, and its short form `-V`, writes what xref:#version-reporting[`version`] writes and returns `0`. The option belongs to `adocent` alone, so a xref:#commands[public command] that carries it stops the run.
 
 [[initialization]]
 === Initialization
@@ -333,7 +341,7 @@ embedded/                                  <1>
 
 . `adocent convert <path> --to <format>...` uses the xref:#linting[input-path contract] of `lint`.
 . xref:#adocent[_adocent_] applies xref:#project-path-safety[project path safety] to every xref:#included-file[included file] and image. `convert` rejects a remote `include::` or image URL.
-. An [[output-format,output format]]_output format_ is one of the three values accepted by the required, repeatable `--to` option: `html`, `pdf`, or `docx`.
+. An [[output-format,output format]]_output format_ is one of the three values accepted by the required, repeatable `--to` option, whose short form is `-t`: `html`, `pdf`, or `docx`.
 . Naming the same xref:#output-format[output format] twice changes nothing.
 . `convert` writes each output file beside the input file of the xref:#document[document]. The output filename replaces only the final `.adoc` suffix of the input filename, so `README.pl.adoc` becomes `README.pl.pdf`.
 . Each xref:#output-format[output format] that finishes replaces its output file in one atomic step. When one output format fails, the existing output file for that format remains unchanged. Output files written by formats that already finished remain in place.
@@ -364,6 +372,22 @@ embedded/                                  <1>
 . `adocent version` writes the xref:#adocent-jar[_adocent_ JAR] version and the matching xref:#runtime-image[runtime image] reference.
 . The version `adocent version` writes is the version the top-level `version` key of the xref:#configuration-file[configuration file] must declare.
 . xref:#initialization[`init`] never rewrites an existing xref:#configuration-file[configuration file], because the configuration file is an xref:#initialized-file[initialized file]. A configuration file declaring another version is edited by hand to the version `adocent version` writes.
+. `adocent --version` writes the same lines as `adocent version`.
+
+[[shell-completion]]
+=== Shell Completion
+
+. `adocent completion` writes a shell completion script to standard output and returns `0`. The command accepts no specific option and requires no xref:#project-repository[project repository].
+. The script is generated from the same xref:#commands[command] grammar the run parses its own argument vector with, so the names it completes are the names _adocent_ accepts.
+. The script completes every xref:#commands[public command], every subcommand of xref:#rule-authoring[`rule`], every option name, and the paths a xref:#document[document] argument takes. A completion asked for on an empty word offers the options of the command as well as its subcommands.
+. The script is written for `bash`. A `zsh` shell reads it after `bashcompinit`, which the block the xref:#installation[installer] writes arranges.
+. Read the script into the current shell as follows:
++
+[source,bash]
+----
+adocent completion > "$HOME/.local/share/adocent/adocent_completion"
+. "$HOME/.local/share/adocent/adocent_completion"
+----
 
 [[exit-codes]]
 === Exit Codes
@@ -1554,6 +1578,9 @@ Really Simple Security
 |===
 . A xref:#linting[lint run] executes a rule only when the rule's `enabled` and `applicable` values for the xref:#document-language[document language] are both `true`.
 . A xref:#commands[public command] that ends with `2` writes zero JSON bytes and writes an operational diagnostic to standard error.
+. The operational diagnostic is one line. A diagnostic raised by an argument vector the xref:#commands[command] grammar refuses names on that same line the command whose `--help` reports the accepted form.
+. xref:#adocent[_adocent_] colors the usage message and the operational diagnostic, and colors nothing it writes to standard output. The JSON of xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] therefore carries no escape sequence at any terminal.
+. Coloring is applied when the run was started from a terminal that accepts it, and a run started from anywhere else writes plain text. The `NO_COLOR` and `CLICOLOR` environment variables turn coloring off, `CLICOLOR_FORCE` turns it on, and a `TERM` of `dumb` turns it off.
 
 == About the Document
 

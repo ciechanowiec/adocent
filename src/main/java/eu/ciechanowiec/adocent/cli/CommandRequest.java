@@ -17,7 +17,7 @@ import java.util.Optional;
  */
 public sealed interface CommandRequest
     permits InitRequest, LintRequest, ConvertRequest, RulesRequest, RuleApiRequest, RuleCreateRequest,
-    VersionRequest {
+    VersionRequest, CompletionRequest {
 
     /**
      * Describes the request the way the person wrote it, with its arguments resolved.

@@ -99,7 +99,8 @@ class WarningRuleRunTest {
     private static ConsoleStreams streams(ByteArrayOutputStream produced, ByteArrayOutputStream reported) {
         return new ConsoleStreams(
             new PrintStream(produced, true, StandardCharsets.UTF_8),
-            new PrintStream(reported, true, StandardCharsets.UTF_8)
+            new PrintStream(reported, true, StandardCharsets.UTF_8),
+            false
         );
     }
 

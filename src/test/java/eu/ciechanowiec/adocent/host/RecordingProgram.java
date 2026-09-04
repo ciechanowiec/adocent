@@ -47,6 +47,15 @@ record RecordingProgram(Path executable, Path recording) {
 
     private static final String IMAGE_PLACEHOLDER = "IMAGE";
 
+    private static final String SCRIPT_PLACEHOLDER = "SCRIPT";
+
+    /*
+     * The one line of the completion script this stood-in JAR writes. What the installer does with a
+     * script is put it where a shell reads it, so a script that a shell would recognize is enough
+     * here, and what the real script holds is read where the real script is generated.
+     */
+    private static final String SCRIPT = "complete -F _complete_adocent -o default adocent";
+
     private static final String JAVA = """
         #!/bin/sh
         printf '%s\\n' "$@" >> RECORDING
@@ -57,6 +66,10 @@ record RecordingProgram(Path executable, Path recording) {
         if [ "${3:-}" = 'version' ]; then
           printf '%s\\n' 'VERSION'
           [ -z 'IMAGE' ] || printf '%s\\n' 'IMAGE'
+          exit CODE
+        fi
+        if [ "${3:-}" = 'completion' ]; then
+          [ -z 'SCRIPT' ] || printf '%s\\n' 'SCRIPT'
           exit CODE
         fi
         cat
@@ -136,15 +149,30 @@ record RecordingProgram(Path executable, Path recording) {
      * @return the program, together with the file it writes its arguments to
      */
     static RecordingProgram java(Path directory, String banner, int code, String image) {
-        return written(
-            directory,
-            "java",
-            JAVA.replace("BANNER", banner)
-                .replace("COMPLAINT", COMPLAINT)
-                .replace("VERSION", VERSION)
-                .replace(IMAGE_PLACEHOLDER, image)
-                .replace("CODE", String.valueOf(code))
-        );
+        return written(directory, "java", answering(banner, code, image, SCRIPT));
+    }
+
+    /**
+     * Writes a java whose JAR answers every question but the completion one.
+     *
+     * <p>A JAR too old to know the completion command, or one that failed to write a script, leaves
+     * the installer with nothing to put where a shell reads it. That is the reading this stands in
+     * for, and what it is written for is that the install still stands afterwards.
+     *
+     * @param directory the directory to write the program into
+     * @param banner    the first line the program answers a version question with
+     */
+    static void javaWritingNoCompletionScript(Path directory, String banner) {
+        written(directory, "java", answering(banner, 0, IMAGE, ""));
+    }
+
+    private static String answering(String banner, int code, String image, String script) {
+        return JAVA.replace("BANNER", banner)
+            .replace("COMPLAINT", COMPLAINT)
+            .replace("VERSION", VERSION)
+            .replace(IMAGE_PLACEHOLDER, image)
+            .replace(SCRIPT_PLACEHOLDER, script)
+            .replace("CODE", String.valueOf(code));
     }
 
     /**

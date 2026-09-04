@@ -30,7 +30,10 @@ class AdocentTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"init", "lint", "convert", "rules", "rule", "rule api", "rule create", "version"}
+        strings = {
+            "init", "lint", "convert", "rules", "rule", "rule api", "rule create", "version",
+            "completion"
+        }
     )
     void reportsUsageOfEveryPublicCommandWithoutRunningIt(String command, @TempDir Path workspace) {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform(helpFor(command));
@@ -57,6 +60,29 @@ class AdocentTest {
     void writesExactlyOneDiagnosticWhenTheRunDoesNotFinish(@TempDir Path workspace) {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("publish");
         assertEquals(1, outcome.diagnosticLines());
+    }
+
+    /*
+     * An argument vector the grammar refused is answered with the command whose usage states the
+     * accepted form. The command named is the one the parser was reading when it refused, so a
+     * refusal inside a subcommand sends the reader to that subcommand rather than to the root.
+     */
+    @Test
+    void namesTheCommandWhoseUsageStatesTheFormThatWasRefused(@TempDir Path workspace) {
+        CommandRun run = CommandRun.inRepositoryAt(workspace);
+        run.document(DOCUMENT);
+        Outcome outcome = run.perform("convert", DOCUMENT);
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertEquals(1, outcome.diagnosticLines());
+        assertTrue(outcome.diagnostics().contains("Run 'adocent convert --help'"), outcome.diagnostics());
+    }
+
+    @Test
+    void namesTheAcceptedCommandsWhenTheArgumentVectorNamesNone(@TempDir Path workspace) {
+        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform();
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertEquals(1, outcome.diagnosticLines());
+        assertTrue(outcome.diagnostics().contains("Run 'adocent --help'"), outcome.diagnostics());
     }
 
     @Test
@@ -171,7 +197,8 @@ class AdocentTest {
         ExitCode code = new Adocent(
             new ConsoleStreams(
                 new PrintStream(new BrokenStream(failure), true, StandardCharsets.UTF_8),
-                new PrintStream(reported, true, StandardCharsets.UTF_8)
+                new PrintStream(reported, true, StandardCharsets.UTF_8),
+                false
             ),
             workspace,
             new ContainerBoundary(new RuntimeImageReference(NO_REFERENCE))

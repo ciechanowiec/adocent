@@ -117,17 +117,39 @@ public final class Adocent {
      * it already says once.
      */
     private void report(CompletionException stopped) {
-        Throwable raised = Optional.ofNullable(stopped.getCause()).orElse(stopped);
         this.streams.report(
-            STATED.stream().anyMatch(stated -> stated.isInstance(raised))
-                ? Optional.ofNullable(raised.getMessage()).orElse(UNEXPLAINED)
-                : UNEXPECTED.formatted(rootOf(raised))
+            diagnosticOf(Optional.ofNullable(stopped.getCause()).orElse(stopped))
         );
+    }
+
+    /*
+     * A refusal by the grammar is the one failure that can say where the accepted form is written,
+     * because the parser knows which command it was reading when it refused. Every other stated
+     * failure is answered with its own sentence alone, since nothing here knows better than the
+     * place the sentence was written what the reader should do next.
+     *
+     * The complaint and the clause naming that command are written on one line, because a run that
+     * does not finish owes exactly one line to standard error.
+     */
+    private static String diagnosticOf(Throwable raised) {
+        if (raised instanceof CommandLine.ParameterException refused) {
+            return "%s. Run '%s --help'".formatted(
+                sentenceOf(refused), refused.getCommandLine().getCommandSpec().qualifiedName(" ")
+            );
+        }
+        return STATED.stream().anyMatch(stated -> stated.isInstance(raised))
+            ? sentenceOf(raised)
+            : UNEXPECTED.formatted(rootOf(raised));
+    }
+
+    private static String sentenceOf(Throwable raised) {
+        return Optional.ofNullable(raised.getMessage()).orElse(UNEXPLAINED);
     }
 
     private ExitCode completed(String... arguments) {
         CommandLine commandLine = new CommandLine(new CommandGrammar().specification());
         commandLine.setExpandAtFiles(false);
+        commandLine.setColorScheme(new UsageColors().scheme());
         this.streams.attachTo(commandLine);
         ParseResult parsed = commandLine.parseArgs(arguments);
         return Optional.ofNullable(CommandLine.executeHelpRequest(parsed))

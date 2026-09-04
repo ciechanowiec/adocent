@@ -48,7 +48,8 @@ class ContainerLauncherTest {
         this.reported = new ByteArrayOutputStream();
         this.streams = new ConsoleStreams(
             new PrintStream(OutputStream.nullOutputStream(), true, StandardCharsets.UTF_8),
-            new PrintStream(this.reported, true, StandardCharsets.UTF_8)
+            new PrintStream(this.reported, true, StandardCharsets.UTF_8),
+            false
         );
     }
 

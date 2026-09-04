@@ -60,7 +60,8 @@ record BoundaryRun(Path workspace) {
         ByteArrayOutputStream reported = new ByteArrayOutputStream();
         ConsoleStreams streams = new ConsoleStreams(
             new PrintStream(produced, true, StandardCharsets.UTF_8),
-            new PrintStream(reported, true, StandardCharsets.UTF_8)
+            new PrintStream(reported, true, StandardCharsets.UTF_8),
+            false
         );
         ExitCode code = new Adocent(streams, this.workspace(), IN_IMAGE).execute(arguments);
         return new Completion(

@@ -111,7 +111,8 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
         ByteArrayOutputStream reported = new ByteArrayOutputStream();
         ConsoleStreams streams = new ConsoleStreams(
             new PrintStream(produced, true, StandardCharsets.UTF_8),
-            new PrintStream(reported, true, StandardCharsets.UTF_8)
+            new PrintStream(reported, true, StandardCharsets.UTF_8),
+            false
         );
         ExitCode code = new Adocent(streams, this.workingDirectory(), this.boundary())
             .execute(arguments);

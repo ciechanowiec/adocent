@@ -17,7 +17,9 @@ import picocli.CommandLine.ParseResult;
  */
 record Invocation(Path workingDirectory) {
 
-    static final String NO_COMMAND = "adocent accepts one of init, lint, convert, rules, rule, version";
+    static final String NO_COMMAND
+        = "adocent accepts one of init, lint, convert, rules, rule, version, completion. "
+            + "Run 'adocent --help'";
 
     CommandRequest of(ParseResult parsed) {
         ParseResult command = Optional.ofNullable(parsed.subcommand())

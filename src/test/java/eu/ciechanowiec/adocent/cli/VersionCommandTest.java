@@ -94,7 +94,8 @@ class VersionCommandTest {
         ProjectEnvironment environment = new ProjectEnvironment(
             new ConsoleStreams(
                 new PrintStream(produced, true, StandardCharsets.UTF_8),
-                new PrintStream(diagnosed, true, StandardCharsets.UTF_8)
+                new PrintStream(diagnosed, true, StandardCharsets.UTF_8),
+                false
             ),
             workspace
         );
