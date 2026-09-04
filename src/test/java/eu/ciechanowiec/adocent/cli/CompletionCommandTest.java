@@ -24,8 +24,10 @@ class CompletionCommandTest {
 
     private static final String ANCHOR = "${IFS}";
 
+    private static final String COMMAND = "completion";
+
     @ParameterizedTest
-    @ValueSource(strings = {"init", "lint", "convert", "rules", "rule", "version", "completion"})
+    @ValueSource(strings = {"init", "lint", "convert", "rules", "rule", "completion"})
     void namesEveryPublicCommandInTheScript(String command) {
         assertTrue(CompletionRequest.script().contains(command), command);
     }
@@ -66,6 +68,18 @@ class CompletionCommandTest {
             }
         }
         assertFalse(lines.isEmpty());
+    }
+
+    /*
+     * The installer runs this command and a reader has no occasion to, so it answers without being
+     * offered. Its own usage still reports it, because a command that answers states what it takes.
+     */
+    @Test
+    void answersWithoutBeingListedAmongTheCommands(@TempDir Path workspace) {
+        CommandRun run = CommandRun.inRepositoryAt(workspace);
+        assertFalse(run.perform("--help").output().contains(COMMAND), run.perform("--help").output());
+        assertEquals(ExitCode.COMPLETED, run.perform(COMMAND).code());
+        assertTrue(run.perform(COMMAND, "--help").output().contains("Usage: adocent " + COMMAND));
     }
 
     @Test

@@ -72,11 +72,6 @@ class CommandGrammarTest {
     }
 
     @Test
-    void acceptsTheVersionCommand(@TempDir Path workspace) {
-        assertPerformed(CommandRun.inRepositoryAt(workspace).perform("version"));
-    }
-
-    @Test
     void rejectsACommandOutsideTheClosedSet(@TempDir Path workspace) {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("publish");
         assertRejected(outcome);

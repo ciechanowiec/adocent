@@ -103,7 +103,7 @@ class ContainerDispatchTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"init", "version"})
+    @ValueSource(strings = {"init", "completion"})
     void startsNoContainerForACommandThatBelongsOnTheHost(
         String command, @TempDir Path workspace, @TempDir Path tools
     ) {

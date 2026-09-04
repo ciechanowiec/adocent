@@ -228,7 +228,7 @@ cleanup() {
 # launcher starts, the JAR answers, and the image the JAR would cross into is one it has.
 verify() {
     report 'Verifying the installation'
-    reported="$("$LAUNCHER" version)" || fail 'The installed adocent launcher did not run'
+    reported="$("$LAUNCHER" --version)" || fail 'The installed adocent launcher did not run'
     named="$(printf '%s\n' "$reported" | sed -n '2p')"
     [ -n "$named" ] ||
         fail 'The installed adocent JAR names no runtime image and can run no container command'

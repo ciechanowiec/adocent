@@ -56,7 +56,7 @@ class PackagedJarIT {
      */
     @Test
     void reportsTheVersionTheBuildWroteIntoIt(@TempDir Path workspace) {
-        Outcome outcome = ran(workspace, "version");
+        Outcome outcome = ran(workspace, "--version");
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertEquals(new JarVersion().reported(), outcome.output().lines().findFirst().orElse(""));
     }

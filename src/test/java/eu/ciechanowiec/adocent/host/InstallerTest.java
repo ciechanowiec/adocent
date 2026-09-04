@@ -178,7 +178,7 @@ class InstallerTest {
         assertEquals(
             List.of(
                 "--version",
-                "-jar", sandbox.jar().toString(), "version",
+                "-jar", sandbox.jar().toString(), "--version",
                 "-jar", sandbox.jar().toString(), "completion",
                 "-jar", sandbox.jar().toString(), "lint", "README.adoc"
             ),

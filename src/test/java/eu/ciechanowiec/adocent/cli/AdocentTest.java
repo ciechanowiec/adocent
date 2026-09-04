@@ -31,8 +31,7 @@ class AdocentTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "init", "lint", "convert", "rules", "rule", "rule api", "rule create", "version",
-            "completion"
+            "init", "lint", "convert", "rules", "rule", "rule api", "rule create", "completion"
         }
     )
     void reportsUsageOfEveryPublicCommandWithoutRunningIt(String command, @TempDir Path workspace) {
@@ -202,7 +201,7 @@ class AdocentTest {
             ),
             workspace,
             new ContainerBoundary(new RuntimeImageReference(NO_REFERENCE))
-        ).execute("version");
+        ).execute("rule", "api");
         return new Outcome(code, "", reported.toString(StandardCharsets.UTF_8));
     }
 

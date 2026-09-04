@@ -303,12 +303,11 @@ embedded/                                  <1>
 |xref:#converting[`convert`] |Container
 |xref:#effective-registry-queries[`rules`] |Container
 |xref:#rule-authoring[`rule`] |xref:#host[Host]
-|xref:#version-reporting[`version`] |xref:#host[Host]
-|xref:#shell-completion[`completion`] |xref:#host[Host]
 |===
 . Every xref:#container-command[container command] executes as the section xref:#container-start[] defines. Every xref:#commands[public command] accepts `--help`, and its short form `-h`, without starting Docker.
 . `adocent` alone names no xref:#commands[public command] and returns `2`, reporting the accepted commands and the option that writes the usage.
-. `adocent --version`, and its short form `-V`, writes what xref:#version-reporting[`version`] writes and returns `0`. The option belongs to `adocent` alone, so a xref:#commands[public command] that carries it stops the run.
+. xref:#version-reporting[`adocent --version`], and its short form `-V`, reports the version. The option belongs to `adocent` alone, so a xref:#commands[public command] that carries it stops the run.
+. xref:#shell-completion[`adocent completion`] is the one further invocation the grammar accepts. It exists for the xref:#installation[installer], isn't a xref:#commands[public command], and isn't listed among them.
 
 [[initialization]]
 === Initialization
@@ -369,15 +368,15 @@ embedded/                                  <1>
 [[version-reporting]]
 === Version Reporting
 
-. `adocent version` writes the xref:#adocent-jar[_adocent_ JAR] version and the matching xref:#runtime-image[runtime image] reference.
-. The version `adocent version` writes is the version the top-level `version` key of the xref:#configuration-file[configuration file] must declare.
-. xref:#initialization[`init`] never rewrites an existing xref:#configuration-file[configuration file], because the configuration file is an xref:#initialized-file[initialized file]. A configuration file declaring another version is edited by hand to the version `adocent version` writes.
-. `adocent --version` writes the same lines as `adocent version`.
+. `adocent --version`, and its short form `-V`, writes the xref:#adocent-jar[_adocent_ JAR] version and the matching xref:#runtime-image[runtime image] reference, and returns `0`. No xref:#commands[public command] reports the version instead.
+. The version `adocent --version` writes is the version the top-level `version` key of the xref:#configuration-file[configuration file] must declare.
+. xref:#initialization[`init`] never rewrites an existing xref:#configuration-file[configuration file], because the configuration file is an xref:#initialized-file[initialized file]. A configuration file declaring another version is edited by hand to the version `adocent --version` writes.
 
 [[shell-completion]]
 === Shell Completion
 
-. `adocent completion` writes a shell completion script to standard output and returns `0`. The command accepts no specific option and requires no xref:#project-repository[project repository].
+. `adocent completion` writes a shell completion script to standard output and returns `0`. It accepts no specific option and requires no xref:#project-repository[project repository].
+. `adocent completion` isn't a xref:#commands[public command]. The xref:#installation[installer] runs it, a reader installing by hand may run it, and `adocent --help` doesn't list it, because setting up a shell isn't work on a xref:#document[document].
 . The script is generated from the same xref:#commands[command] grammar the run parses its own argument vector with, so the names it completes are the names _adocent_ accepts.
 . The script completes every xref:#commands[public command], every subcommand of xref:#rule-authoring[`rule`], every option name, and the paths a xref:#document[document] argument takes. A completion asked for on an empty word offers the options of the command as well as its subcommands.
 . The script is written for `bash`. A `zsh` shell reads it after `bashcompinit`, which the block the xref:#installation[installer] writes arranges.

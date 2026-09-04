@@ -5,17 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.container.RuntimeImageReference;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-class VersionCommandTest {
+/*
+ * What the version option of the root reports. The lines are read from the reporting itself as often
+ * as from a run, because which of them a copy of adocent writes is decided by the image reference the
+ * build compiled into it, and a test states the reference it means rather than inheriting the one
+ * this build happened to write.
+ */
+class ReportedVersionTest {
 
-    private static final String VERSION = "version";
+    private static final String OPTION = "--version";
 
     private static final String ABSENT = "/container/no-such-reference.txt";
 
@@ -27,11 +30,13 @@ class VersionCommandTest {
 
     private static final String PLACEHOLDER_DIGEST = "0".repeat(64);
 
+    private static final String SEMANTIC = "\\d+\\.\\d+\\.\\d+(-\\S+)?";
+
     @Test
-    void writesTheJarVersionAndThenTheRuntimeImageThatVersionNames(@TempDir Path workspace) {
-        List<String> written = reported(workspace, HOST);
+    void writesTheJarVersionAndThenTheRuntimeImageThatVersionNames() {
+        List<String> written = reported(HOST);
         assertEquals(2, written.size(), written.toString());
-        assertTrue(written.getFirst().matches("\\d+\\.\\d+\\.\\d+(-\\S+)?"), written.toString());
+        assertTrue(written.getFirst().matches(SEMANTIC), written.toString());
         assertTrue(
             written.getLast().matches("ghcr\\.io/ciechanowiec/adocent@sha256:[0-9a-f]{64}"),
             written.toString()
@@ -45,18 +50,18 @@ class VersionCommandTest {
      */
     @Test
     void neverNamesTheImageAPlaceholderStandsFor(@TempDir Path workspace) {
-        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform(VERSION);
+        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform(OPTION);
         List<String> written = outcome.output().lines().toList();
         assertEquals(ExitCode.COMPLETED, outcome.code());
-        assertTrue(written.getFirst().matches("\\d+\\.\\d+\\.\\d+(-\\S+)?"), outcome.output());
+        assertTrue(written.getFirst().matches(SEMANTIC), outcome.output());
         assertFalse(
             written.stream().anyMatch(line -> line.endsWith(PLACEHOLDER_DIGEST)), outcome.output()
         );
     }
 
     @Test
-    void writesTheVersionAloneWhereTheBuildNamedNoPublishedImage(@TempDir Path workspace) {
-        assertEquals(1, reported(workspace, UNPUBLISHED).size());
+    void writesTheVersionAloneWhereTheBuildNamedNoPublishedImage() {
+        assertEquals(1, reported(UNPUBLISHED).size());
     }
 
     /*
@@ -65,43 +70,25 @@ class VersionCommandTest {
      * into saying nothing on the one copy whose image nothing else records.
      */
     @Test
-    void writesTheImageAnInstallerBuiltBesideTheVersion(@TempDir Path workspace) {
-        List<String> written = reported(workspace, LOCAL);
+    void writesTheImageAnInstallerBuiltBesideTheVersion() {
+        List<String> written = reported(LOCAL);
         assertEquals(2, written.size(), written.toString());
         assertTrue(written.getLast().matches("sha256:[0-9a-f]{64}"), written.toString());
     }
 
     @Test
     void reportsOutsideAnInitializedRepositoryAsWell(@TempDir Path workspace) {
-        Outcome outcome = new CommandRun(workspace).perform(VERSION);
+        Outcome outcome = new CommandRun(workspace).perform(OPTION);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertTrue(outcome.diagnostics().isEmpty(), outcome.diagnostics());
     }
 
     @Test
-    void writesTheVersionAloneWhereNoRuntimeImageIsLeftToName(@TempDir Path workspace) {
-        assertEquals(1, reported(workspace, ABSENT).size());
+    void writesTheVersionAloneWhereNoRuntimeImageIsLeftToName() {
+        assertEquals(1, reported(ABSENT).size());
     }
 
-    @Test
-    void describesItselfByTheCommandItPerforms() {
-        assertEquals(VERSION, new VersionRequest().description());
-    }
-
-    private static List<String> reported(Path workspace, String resource) {
-        ByteArrayOutputStream produced = new ByteArrayOutputStream();
-        ByteArrayOutputStream diagnosed = new ByteArrayOutputStream();
-        ProjectEnvironment environment = new ProjectEnvironment(
-            new ConsoleStreams(
-                new PrintStream(produced, true, StandardCharsets.UTF_8),
-                new PrintStream(diagnosed, true, StandardCharsets.UTF_8),
-                false
-            ),
-            workspace
-        );
-        assertEquals(
-            ExitCode.COMPLETED, new VersionRequest(new RuntimeImageReference(resource)).performedIn(environment)
-        );
-        return produced.toString(StandardCharsets.UTF_8).lines().toList();
+    private static List<String> reported(String resource) {
+        return List.of(new ReportedVersion(new RuntimeImageReference(resource)).getVersion());
     }
 }

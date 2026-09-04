@@ -13,9 +13,9 @@ import picocli.CommandLine.Model.PositionalParamSpec;
  * carries the help option, which reports the usage of that command without running it, and closes
  * that usage with one worked example of the command it belongs to.
  *
- * <p>The version option belongs to the root alone. A copy of adocent reports on itself rather than
- * on one of its commands, so asking a command for the version is a question about the command that
- * the command has no answer to.
+ * <p>The version option belongs to the root alone, and no command answers for the version instead of
+ * it. A copy of adocent reports on itself rather than on one of its commands, so asking a command
+ * for the version is a question about the command that the command has no answer to.
  */
 final class CommandGrammar {
 
@@ -34,8 +34,6 @@ final class CommandGrammar {
     static final String API = "api";
 
     static final String CREATE = "create";
-
-    static final String VERSION = "version";
 
     static final String COMPLETION = "completion";
 
@@ -74,13 +72,6 @@ final class CommandGrammar {
             RULES, this.command(RULES, "Write the complete effective registry.", "adocent rules")
         );
         root.addSubcommand(RULE, this.ruleCommand());
-        root.addSubcommand(
-            VERSION, this.command(
-                VERSION,
-                "Write the version and the matching runtime image reference.",
-                "adocent version"
-            )
-        );
         root.addSubcommand(COMPLETION, this.completionCommand());
         return root;
     }
@@ -137,12 +128,20 @@ final class CommandGrammar {
         return specification;
     }
 
+    /*
+     * The one command the grammar accepts and does not offer. It exists for the installer, which
+     * runs it to write the script a shell reads, and a reader who never installs by hand has no
+     * occasion to type it. Listing it beside the commands adocent is run for would put the setting
+     * up of a shell among the work on a document.
+     */
     private CommandSpec completionCommand() {
-        return this.command(
+        CommandSpec specification = this.command(
             COMPLETION,
             "Write the shell completion script of this grammar.",
             "adocent completion > \"$HOME/.local/share/adocent/adocent_completion\""
         );
+        specification.usageMessage().hidden(true);
+        return specification;
     }
 
     private static OptionSpec helpOption() {

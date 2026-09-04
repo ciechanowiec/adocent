@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -39,15 +40,16 @@ class ConventionalOptionsTest {
     }
 
     /*
-     * The option and the command answer the same question, so they are read against each other. A
-     * copy of adocent that names a runtime image writes two lines and one that names none writes
-     * one, and neither of those is written out here, because which of them this build produces is
-     * not what this is about.
+     * The version is reported by the option alone. A command answering for it as well would be a
+     * second way to ask one question, and a reader who found one of them would have no way of
+     * knowing the other said the same thing.
      */
     @Test
-    void writesTheSameVersionThroughTheOptionAsThroughTheCommand(@TempDir Path workspace) {
-        CommandRun run = CommandRun.inRepositoryAt(workspace);
-        assertEquals(run.perform("version").output(), run.perform("--version").output());
+    void listsOnlyTheCommandsAdocentIsRunFor(@TempDir Path workspace) {
+        List<String> listed = commandsListedIn(
+            CommandRun.inRepositoryAt(workspace).perform("--help").output()
+        );
+        assertEquals(List.of("init", "lint", "convert", "rules", "rule"), listed);
     }
 
     /*
@@ -91,6 +93,20 @@ class ConventionalOptionsTest {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("convert", "--help");
         assertTrue(outcome.output().contains("Example:"), outcome.output());
         assertTrue(outcome.output().contains("adocent convert README.adoc"), outcome.output());
+    }
+
+    /*
+     * The command names of a usage message, read off the listing itself rather than off the grammar,
+     * because what this is about is what a reader is shown.
+     */
+    private static List<String> commandsListedIn(String usage) {
+        return usage.lines()
+            .dropWhile(line -> !line.startsWith("Commands:"))
+            .skip(1)
+            .takeWhile(line -> line.matches("^ {2}\\S+.*"))
+            .map(String::strip)
+            .map(line -> line.split(" ", -1)[0])
+            .toList();
     }
 
     private static String described(CommandRun run, String... arguments) {

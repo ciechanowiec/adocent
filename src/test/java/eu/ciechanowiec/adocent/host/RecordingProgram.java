@@ -63,7 +63,7 @@ record RecordingProgram(Path executable, Path recording) {
           printf '%s\\n' 'BANNER'
           exit 0
         fi
-        if [ "${3:-}" = 'version' ]; then
+        if [ "${3:-}" = '--version' ]; then
           printf '%s\\n' 'VERSION'
           [ -z 'IMAGE' ] || printf '%s\\n' 'IMAGE'
           exit CODE

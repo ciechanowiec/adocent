@@ -67,7 +67,7 @@ class UncontestedRootCommandTest {
     @Test
     void leavesEveryCommandThatWorksOnNoRepositoryStanding(@TempDir Path workspace) {
         CommandRun run = contestedByDirectory(workspace);
-        assertEquals(ExitCode.COMPLETED, run.perform("version").code());
+        assertEquals(ExitCode.COMPLETED, run.perform("--version").code());
         assertEquals(ExitCode.COMPLETED, run.perform("rule", "api").code());
     }
 
