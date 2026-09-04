@@ -61,7 +61,9 @@ Airness governs all of the following domains:
   as long as nothing draws that branch, and the first request that draws it fails on a name. A fragment renamed in one
   file and called from four others is the ordinary way it happens. What an expression builds rather than writes out,
   and what selects an element rather than naming a declaration, are passed over, since neither names a fragment that
-  can be resolved. Markup writes nothing into a page unescaped and has no expression read a second time as an
+  can be resolved. A call is read wherever it is written, including inside another call's argument list, because a
+  page handing its own controls to a shared header calls a fragment there and hands it a positional list like any
+  other call. Markup writes nothing into a page unescaped and has no expression read a second time as an
   expression. The first turns a stored value into markup and renders correctly for every value nobody chose to attack
   it with, and the second turns one into an expression the engine runs, whose reach is the engine's rather than the
   page's. Write the escaping form and keep markup out of what the model carries, and write the expression the
@@ -125,12 +127,22 @@ Airness governs all of the following domains:
   an anonymous caller, and one the chain admits is reported unless a `permitAll` matcher of the module names that exact
   pattern. Which endpoints answer an unauthenticated caller is decided by a mapping in one file, a matcher in another
   and a path the container composes from both, so no source states it and no rule reading source can find it. Naming
-  the pattern is the declaration that it is public; a matcher naming a prefix is not, because it admits whatever is
-  mapped under that prefix afterwards and widens without anybody rereading it. A handler carrying a method-security
+  the pattern is the declaration that it is public, whether the matcher writes it out or names a string constant of
+  the module, bare from the same source or qualified by the type declaring it; a matcher naming a prefix is not,
+  because it admits whatever is mapped under that prefix afterwards and widens without anybody rereading it. An
+  argument that resolves to no written string, a call among them, states no pattern, so the mapping stays reported.
+  A handler carrying a method-security
   annotation is passed over, since its decision is taken after the chain, and mappings the framework contributes, the
   error controller and the actuator endpoints among them, belong to the rules already written about them. Nothing but
   the authorization decision is exercised: no filter of the project runs, no session is created and no handler is
-  called, so recording this cannot change what the test around it observes.
+  called, so recording this cannot change what the test around it observes. A fragment the module's markup declares is
+  read against everything in the module that could reach it, which is a fragment call in that markup and, because a
+  view name is as often assembled from constants as returned as a literal, the plain occurrence of the name inside a
+  string the module's Java writes. A fragment neither of those mentions is dead markup that parses, is held to the
+  argument cap, is passed over by the rule about calls because it is the callee rather than a caller, and is rendered
+  by nothing, so it is reported where it was declared; a fragment merely mentioned anywhere, tests included, is left
+  alone, which trades a dead fragment somebody happened to name for never accusing one a handler reaches by a name it
+  builds.
 - **Spring Boot configuration keys:** every key a settings file declares is read against the
   `spring-configuration-metadata.json` that the dependencies on the compile classpath publish about themselves. A key
   those suppliers no longer bind, a key they still bind and have deprecated, and a key that no declared group accounts
