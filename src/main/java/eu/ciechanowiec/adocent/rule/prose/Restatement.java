@@ -49,19 +49,21 @@ record Restatement() implements BuiltInCheck {
         return List.copyOf(findings);
     }
 
+    /*
+     * The sentences are read through the model side by side, because the model reads one sentence
+     * at a time on one thread and a document has as many sentences as it has, while the model reads
+     * a sentence as the same direction whichever thread handed it over. The order the sentences are
+     * written in is kept, so that a later sentence is still compared with the earlier ones.
+     */
     private static List<EmbeddedSentence> embedded(Document document) {
         WordedSpan worded = WordedSpan.of(document);
-        return new ProseReading(document).paragraphs().stream()
+        List<Lengthy> lengthy = new ProseReading(document).paragraphs().stream()
             .filter(paragraph -> paragraph.cell().isEmpty())
             .flatMap(paragraph -> paragraph.sentences().stream())
-            .flatMap(sentence -> embedded(sentence, worded).stream())
+            .map(sentence -> new Lengthy(sentence, worded.wording(sentence.span())))
+            .filter(sentence -> lengthy(sentence.wording()))
             .toList();
-    }
-
-    private static Optional<EmbeddedSentence> embedded(Sentence sentence, WordedSpan worded) {
-        return Optional.of(worded.wording(sentence.span()))
-            .filter(Restatement::lengthy)
-            .map(wording -> new EmbeddedSentence(sentence, EmbeddingModel.installed().embedding(wording)));
+        return lengthy.parallelStream().map(Lengthy::embedded).toList();
     }
 
     private static boolean lengthy(String wording) {
@@ -83,5 +85,15 @@ record Restatement() implements BuiltInCheck {
         return later.path().equals(earlier.path())
             ? "Sentence restates the sentence at line %d".formatted(earlier.startLine())
             : "Sentence restates the sentence at line %d of %s".formatted(earlier.startLine(), earlier.path());
+    }
+
+    /*
+     * One sentence long enough to be read, with the wording the model reads it as.
+     */
+    private record Lengthy(Sentence sentence, String wording) {
+
+        EmbeddedSentence embedded() {
+            return new EmbeddedSentence(this.sentence(), EmbeddingModel.installed().embedding(this.wording()));
+        }
     }
 }

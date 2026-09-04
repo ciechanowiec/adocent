@@ -59,12 +59,23 @@ final class SentenceEmbedding {
     /**
      * Measures how closely another sentence points the same way.
      *
+     * <p>The products are summed with the compensation a stream of doubles sums with, so that the
+     * cosine is the same number to the last bit however the products are added up. The cosine is
+     * asked of every earlier sentence, which is why the products are added in a loop of their own
+     * rather than through a stream over them.
+     *
      * @param other the other sentence
      * @return the cosine of the angle between the two directions
      */
     double cosine(SentenceEmbedding other) {
-        return IntStream.range(0, this.values.length)
-            .mapToDouble(axis -> (double) this.values[axis] * other.values[axis])
-            .sum();
+        double sum = 0D;
+        double carried = 0D;
+        for (int axis = 0; axis < this.values.length; axis += 1) {
+            double corrected = (double) this.values[axis] * other.values[axis] - carried;
+            double next = sum + corrected;
+            carried = next - sum - corrected;
+            sum = next;
+        }
+        return sum - carried;
     }
 }

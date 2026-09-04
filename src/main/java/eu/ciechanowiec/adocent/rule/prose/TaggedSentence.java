@@ -19,6 +19,10 @@ import java.util.regex.Pattern;
  * sentence written in a table cell, or on a list-item line without the shape of a sentence, is not
  * a standing sentence, and a rule about how a sentence opens leaves such a fragment alone.
  *
+ * <p>The sentences are tagged side by side, because the engine tags one sentence at a time and a
+ * document has as many sentences as it has, while a sentence is tagged the same whichever thread
+ * handed it over. The order the sentences are written in is kept.
+ *
  * @param sentence the sentence as the parse found it
  * @param wording  the masked author-written wording of the sentence, with line breaks folded
  * @param tokens   the tagged words of the wording
@@ -43,17 +47,14 @@ record TaggedSentence(Sentence sentence, String wording, List<TaggedToken> token
     static List<TaggedSentence> of(Document document) {
         WordedSpan worded = WordedSpan.of(document);
         TaggedWording tagging = new TaggedWording(document.language());
-        return new ProseReading(document).paragraphs().stream()
+        List<Untagged> untagged = new ProseReading(document).paragraphs().stream()
             .flatMap(
                 paragraph -> paragraph.sentences().stream().map(
-                    sentence -> of(sentence, worded.wording(sentence.span()), tagging, standing(paragraph))
+                    parsed -> new Untagged(parsed, worded.wording(parsed.span()), standing(paragraph))
                 )
             )
             .toList();
-    }
-
-    private static TaggedSentence of(Sentence sentence, String wording, TaggedWording tagging, boolean standing) {
-        return new TaggedSentence(sentence, wording, tagging.tokens(wording), standing);
+        return untagged.parallelStream().map(read -> read.tagged(tagging)).toList();
     }
 
     private static boolean standing(Paragraph paragraph) {
@@ -115,5 +116,15 @@ record TaggedSentence(Sentence sentence, String wording, List<TaggedToken> token
      */
     String quoted(TaggedToken from, TaggedToken until) {
         return GAPS.matcher(this.wording().substring(from.start(), until.end())).replaceAll(SPACE).strip();
+    }
+
+    /*
+     * One sentence read but not yet tagged.
+     */
+    private record Untagged(Sentence parsed, String masked, boolean alone) {
+
+        TaggedSentence tagged(TaggedWording tagging) {
+            return new TaggedSentence(this.parsed(), this.masked(), tagging.tokens(this.masked()), this.alone());
+        }
     }
 }

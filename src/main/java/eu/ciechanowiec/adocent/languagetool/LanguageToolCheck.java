@@ -74,6 +74,11 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * follow one document into the next. A finding dropped afterwards reaches nothing but the document
  * it was raised about, and reaches no rule but the spelling rule.
  *
+ * <p>The stretches of prose are read side by side, each with an engine lent for the length of it,
+ * because an engine reads one sentence at a time and a document has as many sentences as it has.
+ * Every engine reads a sentence the same way, and the findings are handed back in the order the
+ * sentences are written, so what is raised is the same however many threads read.
+ *
  * @param document   the parsed document to check
  * @param vocabulary the spellings the document's spelling rule accepts
  */
@@ -107,7 +112,6 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      */
     public List<LanguageToolFinding> raised() {
         Checking checking = new Checking(
-            new LanguageToolEngine().startedFor(this.document().language()),
             new LanguageToolCatalog(this.document().language()),
             new SentenceReadings(
                 new SpanText(this.document().source()),
@@ -117,28 +121,42 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
             AcronymExpansions.of(this.document())
         );
         return this.checked()
+            .toList()
+            .parallelStream()
             .flatMap(prose -> this.raised(checking, prose).stream())
             .toList();
     }
 
     /*
      * The prose is what says whether a sentence stands on its own, and the sentences of one stretch
-     * are checked together so that the answer is reached once for all of them.
+     * are checked together, with one lent engine, so that the answer is reached once for all of them.
      */
     private List<LanguageToolFinding> raised(Checking checking, CheckedProse prose) {
         PairedPunctuation punctuation = PairedPunctuation.of(prose, checking.readings());
-        return prose.sentences().stream()
-            .flatMap(sentence -> this.raised(checking, sentence).stream())
+        return new LanguageToolEngines().with(
+            this.document().language(), engine -> this.raised(engine, checking, prose)
+        )
+            .stream()
             .filter(punctuation::keeps)
             .filter(raised -> prose.standing() || !SENTENCE_SHAPE.contains(raised.rule().name()))
             .toList();
     }
 
-    private List<LanguageToolFinding> raised(Checking checking, Sentence sentence) {
+    /*
+     * Everything read off a match is read while the engine is lent, because a match names the rule
+     * of the engine that raised it, and the spelling rule is asked about a word through that rule.
+     */
+    private List<LanguageToolFinding> raised(JLanguageTool engine, Checking checking, CheckedProse prose) {
+        return prose.sentences().stream()
+            .flatMap(sentence -> this.raised(engine, checking, sentence).stream())
+            .toList();
+    }
+
+    private List<LanguageToolFinding> raised(JLanguageTool engine, Checking checking, Sentence sentence) {
         String written = checking.readings().written(sentence);
         String worded = checking.readings().worded(sentence);
         ReferenceNaming naming = checking.readings().naming(sentence);
-        return matched(checking.engine(), sentence, naming.shown()).stream()
+        return matched(engine, sentence, naming.shown()).stream()
             .filter(match -> AuthorApostrophes.keeps(worded, match))
             .filter(CoordinatedNounModifiers::keeps)
             .filter(IdentifyingNumber::keeps)
@@ -292,8 +310,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     }
 
     private record Checking(
-        JLanguageTool engine, LanguageToolCatalog catalog, SentenceReadings readings,
-        AcronymExpansions expansions
+        LanguageToolCatalog catalog, SentenceReadings readings, AcronymExpansions expansions
     ) {
     }
 }

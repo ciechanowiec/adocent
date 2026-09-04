@@ -1,0 +1,61 @@
+package eu.ciechanowiec.adocent.languagetool;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+import eu.ciechanowiec.adocent.api.Language;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.languagetool.JLanguageTool;
+import org.languagetool.rules.Rule;
+
+/**
+ * An engine lent out is lent again once handed back, a thread asking while one is lent is lent
+ * another, none of them is the engine the run reads with on its own thread, and every one of them
+ * reads with every rule on.
+ */
+class LanguageToolEnginesTest {
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void lendsTheSameEngineAgainOnceItIsHandedBack(Language language) {
+        LanguageToolEngines engines = new LanguageToolEngines();
+        assertSame(engines.with(language, engine -> engine), engines.with(language, engine -> engine));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void lendsAnotherEngineWhileOneIsLent(Language language) {
+        LanguageToolEngines engines = new LanguageToolEngines();
+        List<JLanguageTool> both = engines.with(
+            language, outer -> engines.with(language, inner -> List.of(outer, inner))
+        );
+        assertNotSame(both.getFirst(), both.getLast());
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void lendsNoEngineTheRunReadsWithOnItsOwnThread(Language language) {
+        assertNotSame(
+            new LanguageToolEngine().startedFor(language),
+            new LanguageToolEngines().with(language, engine -> engine)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void lendsAnEngineWithEveryRuleOn(Language language) {
+        assertEquals(
+            active(new LanguageToolEngine().startedFor(language)),
+            new LanguageToolEngines().with(language, LanguageToolEnginesTest::active)
+        );
+    }
+
+    private static Set<String> active(JLanguageTool engine) {
+        return engine.getAllActiveRules().stream().map(Rule::getId).collect(Collectors.toUnmodifiableSet());
+    }
+}

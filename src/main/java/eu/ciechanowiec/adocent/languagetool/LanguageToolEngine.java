@@ -24,6 +24,9 @@ import org.languagetool.rules.Rule;
  * <p>Nothing reconfigures a started engine afterwards. Whether a rule is on for a given document is
  * settled by the configuration, and it is settled on the findings the engine produced rather than
  * by turning rules off in an engine that other documents of the same run also read.
+ *
+ * <p>The engine kept here reads on the thread of the run alone. The threads that read a document
+ * side by side are lent engines of their own by {@link LanguageToolEngines}, started the same way.
  */
 public record LanguageToolEngine() {
 
@@ -48,7 +51,13 @@ public record LanguageToolEngine() {
         return STARTED.computeIfAbsent(language, LanguageToolEngine::started);
     }
 
-    private static JLanguageTool started(Language language) {
+    /**
+     * Starts one more engine of a language, with every rule of that language on.
+     *
+     * @param language the language the engine reads
+     * @return the started engine
+     */
+    static JLanguageTool started(Language language) {
         JLanguageTool engine = new JLanguageTool(
             Languages.getLanguageForShortCode(CODES.get(language))
         );
