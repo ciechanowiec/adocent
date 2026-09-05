@@ -168,6 +168,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
             .filter(CoordinatedNounModifiers::keeps)
             .filter(IdentifyingNumber::keeps)
             .filter(ModalInversion::keeps)
+            .filter(NominalHead::keeps)
             .filter(PossessiveIts::keeps)
             .filter(RelativeOne::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
