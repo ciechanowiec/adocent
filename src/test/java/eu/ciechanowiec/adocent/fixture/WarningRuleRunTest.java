@@ -77,7 +77,7 @@ class WarningRuleRunTest {
         ByteArrayOutputStream produced = new ByteArrayOutputStream();
         ByteArrayOutputStream reported = new ByteArrayOutputStream();
         ExitCode code = new Adocent(streams(produced, reported), workspace, IN_IMAGE)
-            .execute("lint", staged(fixture, workspace));
+            .execute("lint", staged(fixture, workspace), "--json");
         String written = produced.toString(StandardCharsets.UTF_8);
         assertEquals(ExitCode.COMPLETED, code, written + reported.toString(StandardCharsets.UTF_8));
         JsonNode findings = new ObjectMapper().readTree(written);

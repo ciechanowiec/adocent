@@ -11,16 +11,16 @@ import picocli.CommandLine.Help.ColorScheme;
  * usage message, so it carries the strongest of these styles, and an option and its parameter are
  * told apart from each other so that a line naming both reads as two things rather than one.
  *
- * <p>Whether any of it is applied is decided by the terminal rather than here. The automatic
- * setting reads {@code NO_COLOR}, {@code CLICOLOR}, {@code CLICOLOR_FORCE} and {@code TERM}, and
- * writes plain text wherever the output is redirected, which is what keeps the JSON of a command
- * free of escape sequences however the run was started.
+ * <p>Whether any of it is applied is decided where every other decoration of the run is decided, so a
+ * usage message and a report written by the same run agree about the terminal they reached.
+ *
+ * @param ansi whether the stream the usage message goes to takes color
  */
-final class UsageColors {
+record UsageColors(Ansi ansi) {
 
     ColorScheme scheme() {
         return new ColorScheme.Builder()
-            .ansi(Ansi.AUTO)
+            .ansi(this.ansi())
             .commands(Ansi.Style.bold, Ansi.Style.fg_cyan)
             .options(Ansi.Style.fg_yellow)
             .parameters(Ansi.Style.fg_yellow)

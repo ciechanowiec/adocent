@@ -8,12 +8,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
+import picocli.CommandLine.Help.Ansi;
 
 /*
- * Which of the two streams coloring reaches. A diagnostic is read by a person, so it may carry
- * color, and command output is read by a program as readily as by a person, so it may not. The
- * decision arrives from outside rather than from the terminal this test happens to run in, which is
- * what lets both answers be observed on any machine.
+ * How each of the two streams is written, and what a run draws while it works. The decision arrives
+ * from outside rather than from the terminal this test happens to run in, which is what lets every
+ * answer be observed on any machine.
  */
 class ConsoleStreamsTest {
 
@@ -22,6 +22,10 @@ class ConsoleStreamsTest {
     private static final String DIAGNOSTIC = "The run did not finish";
 
     private static final String LINE = "[]";
+
+    private static final String LABEL = "Linting README.adoc";
+
+    private static final String MARK = "✖";
 
     @Test
     void writesAColoredDiagnosticThatStillCarriesTheSentenceItWasGiven() {
@@ -39,18 +43,66 @@ class ConsoleStreamsTest {
     }
 
     /*
-     * The one property the JSON of a lint run depends on. Command output carries no escape sequence
-     * whether coloring is on or off, so a run whose output is read by a program says the same thing
-     * at a terminal that colors and at one that does not.
+     * The one property the JSON of a lint run depends on. What is handed to this stream is written
+     * exactly as it was handed over, so a command answering with JSON says the same thing at a
+     * terminal that colors and at one that does not. What decides whether a report carries color is
+     * the decoration a command draws it with, which is asked for separately.
      */
     @Test
-    void writesCommandOutputWithoutColorHoweverTheRunWasStarted() {
+    void writesWhatItWasHandedWithoutAddingAnythingToIt() {
         Written colored = Written.colored();
         colored.streams().write(LINE);
         Written plain = Written.plain();
         plain.streams().write(LINE);
         assertEquals(plain.output(), colored.output());
         assertFalse(colored.output().contains(ESCAPE), colored.output());
+    }
+
+    @Test
+    void answersForWhatTheStreamACommandProducesOnAccepts() {
+        assertTrue(Written.colored().streams().decoration().applied());
+        assertFalse(Written.plain().streams().decoration().applied());
+    }
+
+    /*
+     * A run whose diagnostics were redirected somewhere draws nothing, because a turning line is
+     * drawn by erasing the line before it and a file keeps every frame it was given.
+     */
+    @Test
+    void drawsNoProgressWhereNobodyIsWatching() {
+        Written written = Written.plain();
+        written.streams().progress(LABEL).close();
+        assertEquals("", written.diagnostics());
+        assertEquals("", written.output());
+    }
+
+    @Test
+    void drawsWhatTheRunIsDoingWhereSomebodyIsWatching() {
+        Written written = Written.colored();
+        written.streams().progress(LABEL).close();
+        assertTrue(written.diagnostics().contains(LABEL), written.diagnostics());
+        assertEquals("", written.output());
+    }
+
+    /*
+     * The usage message is colored on the answer the run reached about its own streams rather than on
+     * the one the parsing library would read for itself, so a usage message and a report written by
+     * the same run agree about the terminal they reached.
+     */
+    @Test
+    void colorsTheUsageMessageOnTheSameAnswerAsEverythingElse() {
+        assertEquals(Ansi.ON, Written.colored().streams().ansi());
+        assertEquals(Ansi.OFF, Written.plain().streams().ansi());
+    }
+
+    @Test
+    void marksADiagnosticOnlyWhereTheStreamTakesASymbol() {
+        Written colored = Written.colored();
+        colored.streams().report(DIAGNOSTIC);
+        assertTrue(colored.diagnostics().contains(MARK), colored.diagnostics());
+        Written plain = Written.plain();
+        plain.streams().report(DIAGNOSTIC);
+        assertEquals(DIAGNOSTIC + System.lineSeparator(), plain.diagnostics());
     }
 
     @Test

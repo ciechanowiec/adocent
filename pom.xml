@@ -523,8 +523,19 @@
                                         JAR carries and a library reaches for the copy it was built to
                                         replace.
                                     -->
+                                    <!--
+                                        The host run reads whether each of its streams is a terminal
+                                        through the C library the process already runs on, which is a
+                                        restricted call. Undeclared, the runtime writes four lines of
+                                        its own to standard error before the run has said anything,
+                                        which would break the rule that a run reports one diagnostic.
+                                        The runtime image passes the same permission on its command
+                                        line, because it starts the archive by class path rather than
+                                        as an executable JAR.
+                                    -->
                                     <manifestEntries>
                                         <Multi-Release>true</Multi-Release>
+                                        <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
                                     </manifestEntries>
                                 </transformer>
                                 <!--

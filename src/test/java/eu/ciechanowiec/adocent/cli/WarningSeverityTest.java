@@ -27,7 +27,7 @@ class WarningSeverityTest {
         CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
         run.document(DOCUMENT, PROSE);
         run.withoutFragmentRules();
-        Outcome outcome = run.perform("lint", DOCUMENT);
+        Outcome outcome = run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
         JsonNode finding = LintCommandTest.parsed(outcome).get(0);
         assertEquals(1, LintCommandTest.parsed(outcome).size(), outcome.output());
         assertEquals("Convention.DecimalPlaces", finding.get("rule").asString());

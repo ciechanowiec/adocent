@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.nio.file.Path;
 import java.util.Arrays;
 
 /**
@@ -25,6 +26,8 @@ public enum OutputFormat {
      * An Office Open XML word-processing document.
      */
     DOCX("docx");
+
+    private static final String SOURCE_SUFFIX = ".adoc";
 
     private final String label;
 
@@ -57,5 +60,22 @@ public enum OutputFormat {
      */
     public String label() {
         return this.label;
+    }
+
+    /**
+     * Names the file this format writes for a document.
+     *
+     * <p>The name replaces only the final {@code .adoc} suffix of the input filename, which the
+     * input-path contract guarantees is there, so a document written as {@code README.pl.adoc} keeps
+     * the language marker its name carries.
+     *
+     * @param document the path of the document being converted
+     * @return the filename this format writes beside that document
+     */
+    public String filename(Path document) {
+        String name = document.getFileName().toString();
+        return "%s.%s".formatted(
+            name.substring(0, name.length() - SOURCE_SUFFIX.length()), this.label()
+        );
     }
 }

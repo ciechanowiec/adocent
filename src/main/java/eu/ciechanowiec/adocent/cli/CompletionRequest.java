@@ -14,6 +14,8 @@ import picocli.CommandLine;
  */
 public record CompletionRequest() implements CommandRequest {
 
+    private static final String LABEL = "Writing the shell completion script";
+
     /*
      * The generated script offers option names only where the word being completed already starts
      * with a dash, and offers commands and paths everywhere else. A reader pressing the completion
@@ -35,7 +37,9 @@ public record CompletionRequest() implements CommandRequest {
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        environment.write(script());
+        environment.write(
+            this.presented(script(), environment.elapsed(), environment.decoration())
+        );
         return ExitCode.COMPLETED;
     }
 
@@ -65,6 +69,11 @@ public record CompletionRequest() implements CommandRequest {
     @Override
     public String description() {
         return CommandGrammar.COMPLETION;
+    }
+
+    @Override
+    public String label() {
+        return LABEL;
     }
 
     /**

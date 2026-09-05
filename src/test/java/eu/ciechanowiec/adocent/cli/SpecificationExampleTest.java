@@ -36,7 +36,7 @@ class SpecificationExampleTest {
         CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
         run.document(DOCUMENT, PROSE);
         run.rule("PartyNaming", specified());
-        Outcome outcome = run.perform("lint", DOCUMENT);
+        Outcome outcome = run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
         assertEquals(ExitCode.ERROR_FINDINGS, outcome.code());
         JsonNode finding = LintCommandTest.parsed(outcome).get(0);
         assertEquals("Project.PartyNaming", finding.get("rule").asString());

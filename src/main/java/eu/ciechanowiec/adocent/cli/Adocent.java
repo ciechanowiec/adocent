@@ -149,7 +149,7 @@ public final class Adocent {
     private ExitCode completed(String... arguments) {
         CommandLine commandLine = new CommandLine(new CommandGrammar().specification());
         commandLine.setExpandAtFiles(false);
-        commandLine.setColorScheme(new UsageColors().scheme());
+        commandLine.setColorScheme(new UsageColors(this.streams.ansi()).scheme());
         this.streams.attachTo(commandLine);
         ParseResult parsed = commandLine.parseArgs(arguments);
         return Optional.ofNullable(CommandLine.executeHelpRequest(parsed))

@@ -36,6 +36,8 @@ class ContainerLauncherTest {
 
     private static final String ABSENT = "/nonexistent/docker-that-is-not-installed";
 
+    private static final String LABEL = "Linting README.adoc";
+
     private static final String STOPPED_DAEMON = "Cannot connect to the Docker daemon at unix:///var/run/docker.sock";
 
     private static final String DENIED_SOCKET = "permission denied while trying to connect to the Docker daemon socket";
@@ -56,7 +58,7 @@ class ContainerLauncherTest {
     @Test
     void returnsTheContainerExitCodeUnchanged(@TempDir Path root, @TempDir Path directory) {
         RecordingDocker docker = RecordingDocker.serving(directory, CONTAINER_CODE);
-        assertEquals(CONTAINER_CODE, this.launcher(docker.command()).started(run(root)));
+        assertEquals(CONTAINER_CODE, this.launcher(docker.command()).started(run(root), LABEL).code());
     }
 
     @Test
@@ -64,7 +66,7 @@ class ContainerLauncherTest {
         @TempDir Path root, @TempDir Path directory
     ) {
         RecordingDocker docker = RecordingDocker.serving(directory, CONTAINER_CODE);
-        this.launcher(docker.command()).started(run(root));
+        this.launcher(docker.command()).started(run(root), LABEL);
         assertEquals(
             List.of(
                 "version", "--format", "{{.Server.Version}}",
@@ -85,13 +87,13 @@ class ContainerLauncherTest {
         @TempDir Path root, @TempDir Path directory
     ) {
         RecordingDocker docker = RecordingDocker.serving(directory, CONTAINER_CODE);
-        this.launcher(docker.command()).started(run(root));
+        this.launcher(docker.command()).started(run(root), LABEL);
         assertEquals("", this.reported.toString(StandardCharsets.UTF_8));
     }
 
     @Test
     void returnsTheFailureExitCodeWhenTheDockerCommandIsMissing(@TempDir Path root) {
-        int code = this.launcher(new DockerCommand(ABSENT)).started(run(root));
+        int code = this.launcher(new DockerCommand(ABSENT)).started(run(root), LABEL).code();
         assertEquals(ExitCode.FAILED.code(), code);
         assertEquals(
             "The docker command is not available, so adocent cannot start the runtime image",
@@ -104,7 +106,7 @@ class ContainerLauncherTest {
         @TempDir Path root, @TempDir Path directory
     ) {
         RecordingDocker docker = RecordingDocker.refusing(directory, STOPPED_DAEMON);
-        int code = this.launcher(docker.command()).started(run(root));
+        int code = this.launcher(docker.command()).started(run(root), LABEL).code();
         assertEquals(ExitCode.FAILED.code(), code);
         assertEquals(
             "The Docker daemon is not running, so adocent cannot start the runtime image",
@@ -117,7 +119,7 @@ class ContainerLauncherTest {
         @TempDir Path root, @TempDir Path directory
     ) {
         RecordingDocker docker = RecordingDocker.refusing(directory, DENIED_SOCKET);
-        int code = this.launcher(docker.command()).started(run(root));
+        int code = this.launcher(docker.command()).started(run(root), LABEL).code();
         assertEquals(ExitCode.FAILED.code(), code);
         assertEquals(
             "The account may not access the Docker socket, so adocent cannot start the runtime image",
@@ -130,7 +132,7 @@ class ContainerLauncherTest {
         @TempDir Path root, @TempDir Path directory
     ) {
         RecordingDocker docker = RecordingDocker.refusing(directory, STOPPED_DAEMON);
-        this.launcher(docker.command()).started(run(root));
+        this.launcher(docker.command()).started(run(root), LABEL);
         assertEquals(List.of("version", "--format", "{{.Server.Version}}"), docker.recorded());
     }
 
@@ -142,7 +144,10 @@ class ContainerLauncherTest {
     @Test
     void reportsAnExitCodeTheSchemeDoesNotCarry(@TempDir Path root, @TempDir Path directory) {
         RecordingDocker docker = RecordingDocker.serving(directory, KILLED);
-        assertEquals(ExitCode.FAILED, ExitCode.of(this.launcher(docker.command()).started(run(root))));
+        assertEquals(
+            ExitCode.FAILED,
+            ExitCode.of(this.launcher(docker.command()).started(run(root), LABEL).code())
+        );
         assertEquals(
             "The container ended with the code 137, which adocent never returns, so the run did not "
                 + "finish inside the runtime image",

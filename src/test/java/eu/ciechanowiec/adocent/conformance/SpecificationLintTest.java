@@ -22,6 +22,12 @@ class SpecificationLintTest {
 
     private static final String LINT = "lint";
 
+    /*
+     * The machine answer rather than the report, because what this reads is the shape of a finding
+     * the specification fixes rather than the way a person is shown it.
+     */
+    private static final String JSON = "--json";
+
     private static final Path RECORD
         = Path.of("target", "conformance", "specification-findings.txt");
 
@@ -29,7 +35,7 @@ class SpecificationLintTest {
     @SneakyThrows
     void reachesAVerdictOverTheSpecificationAndWritesOneWellFormedResult(@TempDir Path workspace) {
         Completion completion = SpecificationRun.over(workspace)
-            .performed(LINT, SpecificationRun.SPECIFICATION);
+            .performed(LINT, SpecificationRun.SPECIFICATION, JSON);
         assertTrue(completion.finished(), completion.written());
         Findings raised = new Findings(completion.output());
         assertTrue(raised.wellFormed(), completion.written());

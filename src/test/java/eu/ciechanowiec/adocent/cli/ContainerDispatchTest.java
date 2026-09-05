@@ -49,13 +49,33 @@ class ContainerDispatchTest {
 
     private static final int UNDEFINED_CODE = 7;
 
+    /*
+     * One finding, written the way the specification writes one, which is what the copy of adocent
+     * inside the runtime image answers a lint run with.
+     */
+    private static final String FINDING = """
+        [
+          {
+            "path": "README.adoc",
+            "line": 64,
+            "column": 5,
+            "rule": "Prose.Marketing",
+            "severity": "error",
+            "message": "'seamless' is marketing language"
+          }
+        ]
+        """;
+
     @Test
     void startsTheRuntimeImageForLintAndLintsNothingOnTheHost(
         @TempDir Path workspace, @TempDir Path tools
     ) {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
         Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, DOCUMENT);
-        assertEquals(crossing(workspace, CommandGrammar.LINT, MOUNTED_DOCUMENT), docker.recorded());
+        assertEquals(
+            crossing(workspace, CommandGrammar.LINT, MOUNTED_DOCUMENT, CommandGrammar.JSON_OPTION),
+            docker.recorded()
+        );
         assertTrue(outcome.silentOnStandardOutput(), outcome.output());
     }
 
@@ -81,7 +101,58 @@ class ContainerDispatchTest {
     void startsTheRuntimeImageForRulesWithNothingToName(@TempDir Path workspace, @TempDir Path tools) {
         RecordingDocker docker = RecordingDocker.serving(tools, ExitCode.COMPLETED.code());
         hosted(workspace, docker).perform(CommandGrammar.RULES);
-        assertEquals(crossing(workspace, CommandGrammar.RULES), docker.recorded());
+        assertEquals(
+            crossing(workspace, CommandGrammar.RULES, CommandGrammar.JSON_OPTION), docker.recorded()
+        );
+    }
+
+    /*
+     * The container answers in JSON and the host draws the report, because the container has no
+     * terminal, is told nothing about the one the run was started from, and could not decide anything
+     * about it if it were.
+     */
+    @Test
+    void drawsTheReportOnTheHostFromWhatTheContainerAnswered(
+        @TempDir Path workspace, @TempDir Path tools
+    ) {
+        RecordingDocker docker = RecordingDocker.answering(
+            tools, ExitCode.ERROR_FINDINGS.code(), FINDING, ""
+        );
+        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, DOCUMENT);
+        assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.diagnostics());
+        assertTrue(outcome.output().contains("64:5"), outcome.output());
+        assertTrue(outcome.output().contains("Prose.Marketing"), outcome.output());
+        assertTrue(outcome.output().contains("1 finding in " + DOCUMENT), outcome.output());
+    }
+
+    @Test
+    void passesOnWhatTheContainerAnsweredWhereTheAnswerIsWhatWasAskedFor(
+        @TempDir Path workspace, @TempDir Path tools
+    ) {
+        RecordingDocker docker = RecordingDocker.answering(
+            tools, ExitCode.ERROR_FINDINGS.code(), FINDING, ""
+        );
+        Outcome outcome = hosted(workspace, docker)
+            .perform(CommandGrammar.LINT, DOCUMENT, CommandGrammar.JSON_OPTION);
+        assertEquals(FINDING.strip(), outcome.output().strip());
+    }
+
+    /*
+     * A diagnostic written inside the image was written by the copy of adocent there, which already
+     * said what stopped the run, so the host passes it on rather than restating it.
+     */
+    @Test
+    void passesOnWhatTheContainerReportedAndShowsNoReportOverIt(
+        @TempDir Path workspace, @TempDir Path tools
+    ) {
+        RecordingDocker docker = RecordingDocker.answering(
+            tools, ExitCode.FAILED.code(), "", "The file /workspace/README.adoc cannot be read"
+        );
+        Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, DOCUMENT);
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.silentOnStandardOutput(), outcome.output());
+        assertEquals(1, outcome.diagnosticLines(), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains("cannot be read"), outcome.diagnostics());
     }
 
     @ParameterizedTest

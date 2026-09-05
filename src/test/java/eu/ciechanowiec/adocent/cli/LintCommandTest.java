@@ -173,8 +173,13 @@ class LintCommandTest {
         return linted(run, DOCUMENT);
     }
 
+    /*
+     * A test reading what a lint run found asks for the machine answer rather than the report, because
+     * the answer is the contract and the report is one rendering of it. The report has readings of its
+     * own, written where it is.
+     */
     static Outcome linted(CommandRun run, String document) {
-        return run.perform("lint", document);
+        return run.perform("lint", document, CommandGrammar.JSON_OPTION);
     }
 
     static CommandRun prepared(Path workspace) {

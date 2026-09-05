@@ -20,6 +20,12 @@ class SpecificationRegistryTest {
 
     private static final String RULES = "rules";
 
+    /*
+     * The machine answer rather than the listing, because what this reads is which rules a lint
+     * run executes in which language rather than the way a person is shown them.
+     */
+    private static final String JSON = "--json";
+
     private static final String ENGLISH = "en";
 
     private static final String POLISH = "pl";
@@ -31,7 +37,7 @@ class SpecificationRegistryTest {
 
     @Test
     void answersBothLanguagesForEveryRuleOfTheEffectiveRegistry(@TempDir Path workspace) {
-        Completion completion = SpecificationRun.over(workspace).performed(RULES);
+        Completion completion = SpecificationRun.over(workspace).performed(RULES, JSON);
         assertTrue(completion.finished(), completion.written());
         RegistryReading read = new RegistryReading(completion.output());
         assertTrue(read.answers(Set.of(ENGLISH, POLISH)), completion.output());
@@ -40,7 +46,7 @@ class SpecificationRegistryTest {
 
     @Test
     void runsTheCrossReferenceRulesOverTheSpecificationInBothLanguages(@TempDir Path workspace) {
-        Completion completion = SpecificationRun.over(workspace).performed(RULES);
+        Completion completion = SpecificationRun.over(workspace).performed(RULES, JSON);
         RegistryReading read = new RegistryReading(completion.output());
         assertTrue(read.running(ENGLISH).containsAll(CROSS_REFERENCES), completion.output());
         assertTrue(read.running(POLISH).containsAll(CROSS_REFERENCES), completion.output());
@@ -48,7 +54,7 @@ class SpecificationRegistryTest {
 
     @Test
     void runsALanguageRuleForItsOwnLanguageAlone(@TempDir Path workspace) {
-        Completion completion = SpecificationRun.over(workspace).performed(RULES);
+        Completion completion = SpecificationRun.over(workspace).performed(RULES, JSON);
         RegistryReading read = new RegistryReading(completion.output());
         assertTrue(read.running(ENGLISH).contains("English.Contractions"), completion.output());
         assertTrue(read.running(POLISH).contains("Polish.BadWords"), completion.output());

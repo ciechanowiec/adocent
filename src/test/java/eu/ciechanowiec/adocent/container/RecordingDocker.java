@@ -29,6 +29,24 @@ public record RecordingDocker(Path executable, Path recording) {
         exit CODE
         """;
 
+    /*
+     * An executable that answers a container command the way the copy of adocent inside the runtime
+     * image answers it: with a machine answer on standard output, a diagnostic on standard error, and
+     * an exit code. Both texts are read from files beside the executable rather than written into it,
+     * so an answer holding quotation marks and line breaks crosses the boundary as it stands.
+     */
+    private static final String ANSWERING = """
+        #!/bin/sh
+        printf '%s\\n' "$@" >> RECORDING
+        if [ "$1" = version ]; then
+          echo 99.9.9
+          exit 0
+        fi
+        cat PRODUCED
+        cat REPORTED >&2
+        exit CODE
+        """;
+
     private static final String REFUSING = """
         #!/bin/sh
         printf '%s\\n' "$@" >> RECORDING
@@ -45,6 +63,31 @@ public record RecordingDocker(Path executable, Path recording) {
      */
     public static RecordingDocker serving(Path directory, int code) {
         return written(directory, SERVING.replace("CODE", String.valueOf(code)));
+    }
+
+    /**
+     * Writes an executable that answers a container command the way the runtime image answers it.
+     *
+     * @param directory the directory to write the executable into
+     * @param code      the exit code the executable returns for anything but the preflight
+     * @param produced  what the executable writes to standard output
+     * @param reported  what the executable writes to standard error
+     * @return the executable, together with the file it writes its arguments to
+     */
+    @SneakyThrows
+    public static RecordingDocker answering(
+        Path directory, int code, CharSequence produced, CharSequence reported
+    ) {
+        Path output = directory.resolve("produced.txt");
+        Path diagnostics = directory.resolve("reported.txt");
+        Files.writeString(output, produced);
+        Files.writeString(diagnostics, reported);
+        return written(
+            directory,
+            ANSWERING.replace("CODE", String.valueOf(code))
+                .replace("PRODUCED", output.toString())
+                .replace("REPORTED", diagnostics.toString())
+        );
     }
 
     /**

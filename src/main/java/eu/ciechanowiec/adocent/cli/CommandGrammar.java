@@ -4,6 +4,7 @@ import java.util.List;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Model.OptionSpec;
 import picocli.CommandLine.Model.PositionalParamSpec;
+import picocli.CommandLine.ParseResult;
 
 /**
  * The closed grammar of the public commands.
@@ -39,6 +40,8 @@ final class CommandGrammar {
 
     static final String FORMAT_OPTION = "--to";
 
+    static final String JSON_OPTION = "--json";
+
     private static final String HELP_OPTION = "--help";
 
     private static final String HELP_SHORTHAND = "-h";
@@ -62,15 +65,9 @@ final class CommandGrammar {
         root.addSubcommand(
             INIT, this.command(INIT, "Synchronize the project files.", "adocent init")
         );
-        root.addSubcommand(
-            LINT, this.documentCommand(
-                LINT, "Run the effective registry over one document.", "adocent lint README.adoc"
-            )
-        );
+        root.addSubcommand(LINT, this.lintCommand());
         root.addSubcommand(CONVERT, this.convertCommand());
-        root.addSubcommand(
-            RULES, this.command(RULES, "Write the complete effective registry.", "adocent rules")
-        );
+        root.addSubcommand(RULES, this.rulesCommand());
         root.addSubcommand(RULE, this.ruleCommand());
         root.addSubcommand(COMPLETION, this.completionCommand());
         return root;
@@ -94,6 +91,27 @@ final class CommandGrammar {
     private CommandSpec documentCommand(String name, String description, String example) {
         CommandSpec specification = this.command(name, description, example);
         specification.addPositional(documentParameter());
+        return specification;
+    }
+
+    /*
+     * The two commands that answer a question rather than change something answer it twice over: as a
+     * report for the person who asked, and, where the option asks for it, as the JSON a program reads.
+     * Both write the same answer, so the option selects the form of one answer rather than a second one.
+     */
+    private CommandSpec lintCommand() {
+        CommandSpec specification = this.documentCommand(
+            LINT, "Run the effective registry over one document.", "adocent lint README.adoc"
+        );
+        specification.addOption(jsonOption());
+        return specification;
+    }
+
+    private CommandSpec rulesCommand() {
+        CommandSpec specification = this.command(
+            RULES, "Write the complete effective registry.", "adocent rules"
+        );
+        specification.addOption(jsonOption());
         return specification;
     }
 
@@ -155,6 +173,23 @@ final class CommandGrammar {
         return OptionSpec.builder(VERSION_SHORTHAND, VERSION_OPTION)
             .versionHelp(true)
             .description("Show the version and the matching runtime image reference, and exit.")
+            .build();
+    }
+
+    /**
+     * Reads whether the invocation asked for the machine answer rather than the report.
+     *
+     * @param command the reading of the argument vector of one command
+     * @return {@code true} when the option was written
+     */
+    static boolean json(ParseResult command) {
+        return command.matchedOptionValue(JSON_OPTION, Boolean.FALSE);
+    }
+
+    private static OptionSpec jsonOption() {
+        return OptionSpec.builder(JSON_OPTION)
+            .type(boolean.class)
+            .description("Write the answer as JSON rather than as a report.")
             .build();
     }
 

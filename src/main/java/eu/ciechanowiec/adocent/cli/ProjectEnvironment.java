@@ -2,7 +2,10 @@ package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.host.UncontestedRoot;
+import eu.ciechanowiec.adocent.report.Decoration;
+import eu.ciechanowiec.adocent.report.Elapsed;
 import java.nio.file.Path;
+import java.time.Instant;
 import picocli.CommandLine.ParseResult;
 
 /**
@@ -15,6 +18,11 @@ import picocli.CommandLine.ParseResult;
  * the host is not performed here at all: it is handed to the copy of adocent inside the image, and
  * what that copy returns is the verdict of the run. The same command met inside the image is
  * performed, because there is no image left to hand it to.
+ *
+ * <p>The environment holds the moment the run began, which is what a report closes with. It is taken
+ * where the environment is built rather than where a command starts working, so what a report calls
+ * the length of the run is the whole wait the person sat through, the start of the runtime image
+ * included.
  */
 public final class ProjectEnvironment {
 
@@ -23,6 +31,8 @@ public final class ProjectEnvironment {
     private final Path workingDirectory;
 
     private final ContainerBoundary boundary;
+
+    private final Instant started;
 
     /**
      * Creates the environment a command performs itself against, at the boundary of the running copy.
@@ -45,6 +55,7 @@ public final class ProjectEnvironment {
         this.streams = streams;
         this.workingDirectory = workingDirectory;
         this.boundary = boundary;
+        this.started = Instant.now();
     }
 
     /**
@@ -63,6 +74,28 @@ public final class ProjectEnvironment {
      */
     public void write(String line) {
         this.streams.write(line);
+    }
+
+    /**
+     * Gives how long the run has taken so far.
+     *
+     * @return the wait a report closes with
+     */
+    public Elapsed elapsed() {
+        return Elapsed.since(this.started);
+    }
+
+    /**
+     * Gives how what a command produces is written.
+     *
+     * @return the decoration of standard output
+     */
+    public Decoration decoration() {
+        return this.streams.decoration();
+    }
+
+    ConsoleStreams streams() {
+        return this.streams;
     }
 
     ExitCode performed(ParseResult parsed) {
@@ -94,8 +127,8 @@ public final class ProjectEnvironment {
         return request.containerCommand()
             .flatMap(
                 command -> this.boundary.crossing()
-                    .map(invocation -> new ContainerCrossing(invocation, this.streams))
-                    .map(crossing -> crossing.handedOver(command, this.workingDirectory))
+                    .map(invocation -> new ContainerCrossing(invocation, this))
+                    .map(crossing -> crossing.handedOver(request, command))
             )
             .orElseGet(() -> request.performedIn(this));
     }

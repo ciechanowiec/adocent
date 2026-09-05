@@ -30,6 +30,12 @@ class DockerProcessTest {
 
     private static final String ABSENT = "/nonexistent/docker-that-is-not-installed";
 
+    /*
+     * Enough repetitions to write more than the buffer a pipe holds, which on every supported
+     * host is well under a megabyte.
+     */
+    private static final int BEYOND_ONE_PIPE = 200_000;
+
     @Test
     void keepsTheArgumentsItWasGivenWhenTheListItWasGivenChangesAfterwards() {
         List<String> given = new ArrayList<>(List.of("docker", VERSION));
@@ -77,16 +83,49 @@ class DockerProcessTest {
     }
 
     @Test
-    void returnsTheExitCodeOfAPassedThroughCallUnchanged(@TempDir Path directory) {
+    void returnsTheExitCodeOfACapturedCallUnchanged(@TempDir Path directory) {
         RecordingDocker docker = RecordingDocker.serving(directory, CONTAINER_CODE);
         DockerProcess call = new DockerProcess(List.of(docker.executable().toString(), RUN));
-        assertEquals(CONTAINER_CODE, call.passedThrough());
+        assertEquals(CONTAINER_CODE, call.captured().code());
+    }
+
+    /*
+     * Both streams of the container are read, and neither is read into the other. What the copy of
+     * adocent inside the image produced is the answer the host renders, and what it reported is the
+     * diagnostic the host passes on, so a run that mixed them would render a diagnostic as an answer.
+     */
+    @Test
+    void readsWhatACapturedCallProducedApartFromWhatItReported(@TempDir Path directory) {
+        RecordingDocker docker = RecordingDocker.answering(
+            directory, SUCCESS, "[]", "the run said something"
+        );
+        CapturedCall captured = new DockerProcess(List.of(docker.executable().toString(), RUN))
+            .captured();
+        assertEquals("[]", captured.output().strip());
+        assertEquals("the run said something", captured.diagnostics().strip());
+    }
+
+    /*
+     * A container answering with more than a pipe holds is read to its end. Reading one stream only
+     * after the other had finished would stop here, with the container blocked on the stream nothing
+     * is reading and the host blocked on the stream nothing is writing to.
+     */
+    @Test
+    void readsAnAnswerLongerThanThePipeThatCarriesIt(@TempDir Path directory) {
+        String produced = "answer".repeat(BEYOND_ONE_PIPE);
+        RecordingDocker docker = RecordingDocker.answering(
+            directory, SUCCESS, produced, "reported".repeat(BEYOND_ONE_PIPE)
+        );
+        CapturedCall captured = new DockerProcess(List.of(docker.executable().toString(), RUN))
+            .captured();
+        assertEquals(produced, captured.output());
+        assertEquals(produced.length(), captured.output().length());
     }
 
     @Test
-    void reportsAPassedThroughCallThatCannotBeStarted() {
+    void reportsACapturedCallThatCannotBeStarted() {
         DockerProcess call = new DockerProcess(List.of(ABSENT, RUN));
-        FailedRunException failure = assertThrows(FailedRunException.class, call::passedThrough);
+        FailedRunException failure = assertThrows(FailedRunException.class, call::captured);
         assertEquals("The Docker call could not be started", failure.getMessage());
     }
 
@@ -94,7 +133,7 @@ class DockerProcessTest {
     void callsTheExecutableWithoutACommandShell(@TempDir Path directory) {
         RecordingDocker docker = RecordingDocker.serving(directory, CONTAINER_CODE);
         String unexpanded = "*; echo injected";
-        new DockerProcess(List.of(docker.executable().toString(), RUN, unexpanded)).passedThrough();
+        new DockerProcess(List.of(docker.executable().toString(), RUN, unexpanded)).captured();
         assertTrue(docker.recorded().contains(unexpanded));
     }
 }

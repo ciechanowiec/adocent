@@ -18,7 +18,7 @@ record DocumentInvocation(DocumentArgument documents) {
         SafePath document = this.documents().resolved(command.matchedPositionalValue(0, ""));
         return CommandGrammar.CONVERT.equals(command.commandSpec().name())
             ? conversion(command, document)
-            : new LintRequest(document);
+            : new LintRequest(document, CommandGrammar.json(command));
     }
 
     private static ConvertRequest conversion(ParseResult command, SafePath document) {

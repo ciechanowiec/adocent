@@ -5,12 +5,20 @@ import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.report.ConversionReport;
+import eu.ciechanowiec.adocent.report.Decoration;
+import eu.ciechanowiec.adocent.report.Elapsed;
+import eu.ciechanowiec.adocent.report.ProducedFile;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -18,11 +26,17 @@ import java.util.stream.Stream;
 /**
  * Turn one document into every requested output format.
  *
+ * <p>What a conversion produces are files rather than text, so it answers with nothing at all and the
+ * report is written from the files themselves. That is also why the report is written on the side of
+ * the container boundary the files can be read from as the person sees them, which is the host.
+ *
  * @param document the document to convert
  * @param formats  the requested output formats, each named at most once
  */
 public record ConvertRequest(SafePath document, Set<OutputFormat> formats)
                             implements CommandRequest {
+
+    private static final String SEPARATOR = ", ";
 
     public ConvertRequest {
         formats = Set.copyOf(formats);
@@ -57,29 +71,72 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats)
         return ExitCode.COMPLETED;
     }
 
+    /*
+     * The answer of a conversion is discarded rather than read, because a conversion has none. What
+     * the report is written from are the files the run wrote, named the way the specification names
+     * them and measured where they can be measured.
+     */
+    @Override
+    public String presented(String produced, Elapsed elapsed, Decoration decoration) {
+        return new ConversionReport(this.name(), this.written(), elapsed).text(decoration);
+    }
+
     @Override
     public Optional<ContainerCommand> containerCommand() {
         return Optional.of(
-            new ContainerCommand(CommandGrammar.CONVERT, List.of(this.document()), this.written())
+            new ContainerCommand(CommandGrammar.CONVERT, List.of(this.document()), this.requested())
         );
     }
 
     @Override
     public String description() {
-        String requested = this.formats().stream()
-            .sorted(Comparator.comparing(OutputFormat::label))
-            .map(OutputFormat::label)
-            .collect(Collectors.joining(", "));
-        return "%s %s to %s".formatted(CommandGrammar.CONVERT, this.document().value(), requested);
+        return "%s %s to %s".formatted(CommandGrammar.CONVERT, this.document().value(), this.labels());
+    }
+
+    @Override
+    public String label() {
+        return "Converting %s into %s".formatted(this.name(), this.labels());
+    }
+
+    private List<ProducedFile> written() {
+        Path input = this.document().value();
+        return this.ordered()
+            .map(format -> format.filename(input))
+            .map(name -> new ProducedFile(name, sized(input.resolveSibling(name))))
+            .toList();
+    }
+
+    /*
+     * A size that cannot be read is left out rather than guessed at. A conversion that finished wrote
+     * every file it names, and one that did not never reaches a report at all, so the only reader
+     * this spares is one whose file was taken away between the conversion and the report.
+     */
+    private static OptionalLong sized(Path file) {
+        try {
+            return OptionalLong.of(Files.size(file));
+        } catch (IOException _) {
+            return OptionalLong.empty();
+        }
+    }
+
+    private String name() {
+        return this.document().value().getFileName().toString();
+    }
+
+    private String labels() {
+        return this.ordered().map(OutputFormat::label).collect(Collectors.joining(SEPARATOR));
     }
 
     /*
      * The formats are written back in one order rather than in the order they were read, because the
      * request holds them as a set and naming the same format twice changes nothing.
      */
-    private List<String> written() {
-        return this.formats().stream()
-            .sorted(Comparator.comparing(OutputFormat::label))
+    private Stream<OutputFormat> ordered() {
+        return this.formats().stream().sorted(Comparator.comparing(OutputFormat::label));
+    }
+
+    private List<String> requested() {
+        return this.ordered()
             .flatMap(format -> Stream.of(CommandGrammar.FORMAT_OPTION, format.label()))
             .toList();
     }

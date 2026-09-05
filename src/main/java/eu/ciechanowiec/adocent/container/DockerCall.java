@@ -8,10 +8,9 @@ import java.nio.charset.StandardCharsets;
 /**
  * A Docker call the operating system has already started.
  *
- * <p>Two things are asked of a started call: what it said, and what it returned. They are asked in
- * that order, because a call whose output is not drained first can fill the pipe it writes to and
- * never reach its own end. Neither question is asked of a call adocent passes through, whose output
- * belongs to the person who ran adocent rather than to adocent.
+ * <p>Three things are asked of a started call: what it produced, what it reported, and what it
+ * returned. The first two are asked before the third, and at the same time as each other, because a
+ * call whose streams are not drained can fill a pipe it writes to and never reach its own end.
  *
  * @param started the operating-system process behind the call
  */
@@ -22,17 +21,23 @@ public record DockerCall(Process started) {
     private static final String INTERRUPTED = "Waiting for the Docker call was interrupted";
 
     /**
-     * Reads everything the call wrote, to its end.
+     * Reads everything the call produced, to its end.
      *
-     * @return what the call said, read as UTF-8
-     * @throws FailedRunException when what the call said cannot be read
+     * @return what the call wrote to its standard output, read as UTF-8
+     * @throws FailedRunException when what the call produced cannot be read
      */
     public String said() {
-        try (InputStream source = this.started().getInputStream()) {
-            return new String(source.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException exception) {
-            throw new FailedRunException(UNREADABLE, exception);
-        }
+        return read(this.started().getInputStream());
+    }
+
+    /**
+     * Reads everything the call reported, to its end.
+     *
+     * @return what the call wrote to its standard error, read as UTF-8
+     * @throws FailedRunException when what the call reported cannot be read
+     */
+    public String reported() {
+        return read(this.started().getErrorStream());
     }
 
     /**
@@ -47,6 +52,14 @@ public record DockerCall(Process started) {
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
             throw new FailedRunException(INTERRUPTED, exception);
+        }
+    }
+
+    private static String read(InputStream source) {
+        try (InputStream reading = source) {
+            return new String(reading.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            throw new FailedRunException(UNREADABLE, exception);
         }
     }
 }

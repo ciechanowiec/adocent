@@ -72,7 +72,7 @@ class SuppressionCommandTest {
             HEADING + "// adocent-disable %s%n%s%n    // adocent-enable %s%n"
                 .formatted(IDENTIFIER, PROSE, IDENTIFIER)
         );
-        Outcome outcome = run.perform("lint", DOCUMENT);
+        Outcome outcome = run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertEquals(0, LintCommandTest.parsed(outcome).size());
     }
@@ -87,7 +87,7 @@ class SuppressionCommandTest {
             HEADING + "// adocent-disable-next-line %s, Project.Wording%n%s%n"
                 .formatted(IDENTIFIER, PROSE)
         );
-        Outcome outcome = run.perform("lint", DOCUMENT);
+        Outcome outcome = run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertEquals(0, LintCommandTest.parsed(outcome).size());
     }
@@ -213,7 +213,7 @@ class SuppressionCommandTest {
             DOCUMENT,
             HEADING + "// adocent-disable-next-line %s%n%s%n".formatted(IDENTIFIER, PROSE)
         );
-        Outcome outcome = run.perform("lint", DOCUMENT);
+        Outcome outcome = run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
         assertEquals(ExitCode.FAILED, outcome.code());
         assertTrue(outcome.diagnostics().contains("silences no finding"));
     }
@@ -228,7 +228,7 @@ class SuppressionCommandTest {
             HEADING + "// adocent-disable %s%n%s%ninclude::chapter.adoc[]%n// adocent-enable %s%n"
                 .formatted(IDENTIFIER, PROSE, IDENTIFIER)
         );
-        Outcome outcome = run.perform("lint", DOCUMENT);
+        Outcome outcome = run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
         JsonNode written = LintCommandTest.parsed(outcome);
         assertEquals(1, written.size());
         assertEquals("chapter.adoc", written.get(0).get("path").asString());
@@ -238,6 +238,6 @@ class SuppressionCommandTest {
         CommandRun run = LintCommandTest.prepared(workspace);
         run.rule(RULE, RuleSource.flagging(RULE, "client").text());
         run.document(DOCUMENT, content);
-        return run.perform("lint", DOCUMENT);
+        return run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
     }
 }

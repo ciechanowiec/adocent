@@ -11,11 +11,10 @@ import java.nio.file.StandardCopyOption;
 /**
  * The file one output format writes beside the document it was produced from.
  *
- * <p>The name replaces only the final {@code .adoc} suffix of the input filename, which the
- * input-path contract guarantees is there, so a document written as {@code README.pl.adoc} keeps the
- * language marker its name carries. Content reaches the file through a scratch file next to it and a
- * single move, so a reader of the output file sees either the whole previous conversion or the whole
- * new one. A conversion that fails leaves no scratch file and leaves the output file untouched.
+ * <p>The name is the one the output format writes for the document. Content reaches the file
+ * through a scratch file next to it and a single move, so a reader of the output file sees either
+ * the whole previous conversion or the whole new one. A conversion that fails leaves no scratch
+ * file and leaves the output file untouched.
  *
  * <p>Both the output file and the scratch file are paths adocent writes, so each passes project path
  * safety in its own right rather than on the strength of the document they were named after. A
@@ -29,17 +28,11 @@ import java.nio.file.StandardCopyOption;
  */
 record OutputFile(ProjectRepository repository, SafePath document, OutputFormat format) {
 
-    private static final String SOURCE_SUFFIX = ".adoc";
-
     private static final String SCRATCH_SUFFIX = ".part";
 
     Path path() {
         Path input = this.document().value();
-        String name = input.getFileName().toString();
-        String stem = name.substring(0, name.length() - SOURCE_SUFFIX.length());
-        return this.verified(
-            input.resolveSibling("%s.%s".formatted(stem, this.format().label()))
-        );
+        return this.verified(input.resolveSibling(this.format().filename(input)));
     }
 
     void replacedBy(Rendering rendering) {

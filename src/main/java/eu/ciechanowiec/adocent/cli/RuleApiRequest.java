@@ -7,15 +7,26 @@ import eu.ciechanowiec.adocent.rule.CustomRuleApi;
  */
 public record RuleApiRequest() implements CommandRequest {
 
+    private static final String LABEL = "Writing the custom rule API";
+
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        environment.write(new CustomRuleApi().text());
+        environment.write(
+            this.presented(
+                new CustomRuleApi().text(), environment.elapsed(), environment.decoration()
+            )
+        );
         return ExitCode.COMPLETED;
     }
 
     @Override
     public String description() {
         return "%s %s".formatted(CommandGrammar.RULE, CommandGrammar.API);
+    }
+
+    @Override
+    public String label() {
+        return LABEL;
     }
 
     /**

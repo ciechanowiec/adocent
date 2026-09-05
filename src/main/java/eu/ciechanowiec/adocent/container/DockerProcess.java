@@ -4,21 +4,32 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 /**
  * One call of the Docker executable, made without a command shell.
  *
- * <p>A call is either passed through or watched. A passed-through call is the container itself: its
- * standard input, standard output, and standard error are the streams of the person who ran adocent,
- * and its exit code is returned unchanged. A watched call is the preflight: adocent reads what it
- * said instead of showing it, because that text is the only thing that tells one cause of an unusable
- * Docker from another, and a call that cannot be started at all is an answer rather than a failure.
+ * <p>A call is either captured or watched. A captured call is the container itself: its standard input
+ * is the standard input of the person who ran adocent, what it produced and what it reported are read
+ * rather than shown, and its exit code is returned unchanged. Reading rather than showing is what lets
+ * the host draw the report of a run performed inside the image, since the container has no terminal to
+ * decide anything about and no way to learn of one. A watched call is the preflight, whose text is the
+ * only thing that tells one cause of an unusable Docker from another, and a call that cannot be
+ * started at all is an answer rather than a failure.
  *
  * @param arguments the complete argument vector, the executable included
  */
 public record DockerProcess(List<String> arguments) {
 
     private static final String UNSTARTABLE = "The Docker call could not be started";
+
+    /*
+     * A thread of its own drains one of the two streams while the caller drains the other. Draining
+     * one after the other would stop at whichever pipe fills first, with the container blocked on the
+     * stream nothing is reading yet and the host blocked on the stream nothing is writing to.
+     */
+    private static final Executor SEPARATELY = task -> Thread.ofVirtual().start(task);
 
     /**
      * Copies the argument vector so that the call adocent makes is the one it was given.
@@ -33,16 +44,18 @@ public record DockerProcess(List<String> arguments) {
     }
 
     /**
-     * Makes the call on the streams of the person who ran adocent.
+     * Makes the call, reading what it produced and what it reported.
      *
-     * @return the exit code the call returned, unchanged
-     * @throws FailedRunException when the Docker executable cannot be started or the wait is
-     *                            interrupted
+     * @return what the call produced, reported, and returned
+     * @throws FailedRunException when the Docker executable cannot be started, what the call said
+     *                            cannot be read, or the wait is interrupted
      */
-    public int passedThrough() {
-        return this.attempted(new ProcessBuilder(this.arguments()).inheritIO())
-            .orElseThrow(() -> new FailedRunException(UNSTARTABLE))
-            .ended();
+    public CapturedCall captured() {
+        return read(
+            this.attempted(
+                new ProcessBuilder(this.arguments()).redirectInput(ProcessBuilder.Redirect.INHERIT)
+            ).orElseThrow(() -> new FailedRunException(UNSTARTABLE))
+        );
     }
 
     /**
@@ -55,6 +68,22 @@ public record DockerProcess(List<String> arguments) {
     public Optional<DockerReport> watched() {
         return this.attempted(new ProcessBuilder(this.arguments()).redirectErrorStream(true))
             .map(DockerProcess::reported);
+    }
+
+    /*
+     * The call is ended however the reading of it turns out, as a watched call is, so a read that
+     * fails leaves nothing running that the host has stopped waiting for.
+     */
+    private static CapturedCall read(DockerCall call) {
+        try {
+            CompletableFuture<String> diagnostics = CompletableFuture.supplyAsync(
+                call::reported, SEPARATELY
+            );
+            String output = call.said();
+            return new CapturedCall(call.ended(), output, diagnostics.join());
+        } finally {
+            call.started().destroyForcibly();
+        }
     }
 
     /*

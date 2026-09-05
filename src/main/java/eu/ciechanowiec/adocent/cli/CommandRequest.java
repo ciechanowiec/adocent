@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerCommand;
+import eu.ciechanowiec.adocent.report.Decoration;
+import eu.ciechanowiec.adocent.report.Elapsed;
 import java.util.Optional;
 
 /**
@@ -14,6 +16,12 @@ import java.util.Optional;
  * <p>A request states in one place whether it belongs inside the runtime image. Performing it and
  * stating it as a container command are two views of the same request, which is what lets a host run
  * hand it over unchanged and a run inside the image perform it.
+ *
+ * <p>A request also states how what it produced is shown. Performing a request produces a machine
+ * answer, and showing that answer to a person is a second step, so the same request shows the answer
+ * of a run it performed itself and the answer of a run the runtime image performed for it. That is
+ * what lets the report be decided on the host, which is the only side of the boundary that can know
+ * whether a person is reading.
  */
 public sealed interface CommandRequest
     permits InitRequest, LintRequest, ConvertRequest, RulesRequest, RuleApiRequest, RuleCreateRequest,
@@ -57,4 +65,26 @@ public sealed interface CommandRequest
     default boolean worksOnProjectRepository() {
         return true;
     }
+
+    /**
+     * Shows what the request produced to the person who asked for it.
+     *
+     * <p>A request that produces text a person reads as it stands shows it unchanged, which is what
+     * this answers with unless a request states otherwise.
+     *
+     * @param produced   the machine answer the request produced
+     * @param elapsed    how long the run took
+     * @param decoration how the stream the answer goes to is written
+     * @return what to write to standard output, or nothing at all when there is nothing to show
+     */
+    default String presented(String produced, Elapsed elapsed, Decoration decoration) {
+        return produced;
+    }
+
+    /**
+     * Names what the run is doing while it is doing it.
+     *
+     * @return what a person watching the run is told it is waiting for
+     */
+    String label();
 }

@@ -131,8 +131,10 @@ adocent init
 +
 .. mounts the xref:#project-repository[project repository] read-write at `/workspace`,
 .. uses `/workspace` as the container working directory,
-.. connects the container's standard input, standard output, and standard error directly to the corresponding xref:#host[host] streams,
+.. connects the container's standard input to the xref:#host[host] standard input,
+.. reads the container's standard output and standard error rather than showing them,
 .. returns the container exit code.
+. The xref:#adocent-jar[_adocent_ JAR] writes what the container produced to the xref:#host[host] standard output after the container ends, in the form the section xref:#command-output[] defines, and writes what the container reported to the xref:#host[host] standard error unchanged. The container receives no terminal and no environment variable that describes one, so the xref:#host[host] alone decides the form of what a reader sees.
 . Inside the container, the xref:#runtime-image[runtime image] starts `/opt/adocent/adocent.jar`, which executes the requested xref:#container-command[container command].
 . The person who runs a xref:#container-command[container command] needs the `docker` command and access to a running Docker daemon. On macOS and Windows, Docker Desktop has to be running.
 . When the `docker` command is missing, the daemon isn't running, or the account lacks permission to access the Docker socket, the run returns the xref:#exit-codes[failure exit code `2`].
@@ -318,7 +320,7 @@ embedded/                                  <1>
 . At an existing target path, `init` accepts a regular file and refuses a directory or special file. A refusal leaves every existing file unchanged.
 . `init` prepares every write before applying the first write. When write preparation fails, `init` returns `2` with every xref:#controlled-file[controlled file] unchanged and no xref:#initialized-file[initialized file] created.
 . When a write fails after write preparation succeeded, `init` returns `2`, and the writes it already applied stand. A later `adocent init` completes the synchronization.
-. When the run succeeds, `init` returns `0` and writes the counts of replaced xref:#controlled-file[controlled files] and created or retained xref:#initialized-file[initialized files].
+. When the run succeeds, `init` returns `0` and writes the counts of replaced xref:#controlled-file[controlled files] and created or retained xref:#initialized-file[initialized files], preceded by the xref:#command-output[success mark].
 
 [[linting]]
 === Linting
@@ -328,7 +330,7 @@ embedded/                                  <1>
 . A missing path, an additional path, a directory, or a path whose filename doesn't end in `.adoc` stops the run.
 . xref:#adocent[_adocent_] runs the xref:#effective-registry[effective registry] over the xref:#document[document].
 . Before linting, xref:#adocent[_adocent_] verifies that the input belongs to a xref:#project-repository[project repository] and applies xref:#project-path-safety[project path safety] to the input.
-. `lint` accepts no specific option. The xref:#effective-configuration[effective configuration] alone determines the enabled rules and the settings used by each enabled rule.
+. `lint` accepts one specific option, `--json`, which selects the form of the output as the section xref:#command-output[] defines. The xref:#effective-configuration[effective configuration] alone determines the enabled rules and the settings used by each enabled rule, and `--json` changes neither.
 . A [[finding,finding]]_finding_ is one xref:#rule[rule's] complaint about one place in the AsciiDoc source.
 . Every xref:#finding[finding] carries the xref:#rule-severity[rule severity] of the rule that raised the finding.
 . When a xref:#finding[finding] refers to a source line from an xref:#included-file[included file], the finding reports the included file's path, line, and column.
@@ -345,18 +347,20 @@ embedded/                                  <1>
 . `convert` writes each output file beside the input file of the xref:#document[document]. The output filename replaces only the final `.adoc` suffix of the input filename, so `README.pl.adoc` becomes `README.pl.pdf`.
 . Each xref:#output-format[output format] that finishes replaces its output file in one atomic step. When one output format fails, the existing output file for that format remains unchanged. Output files written by formats that already finished remain in place.
 . `convert` applies no xref:#rule[rule] of the xref:#effective-registry[effective registry].
+. When the run succeeds, `convert` writes the xref:#command-report[report] naming each output file it wrote and the size of that file.
 
 [[effective-registry-queries]]
 === Effective Registry
 
-`adocent rules` accepts no specific option and writes the complete xref:#effective-registry[effective registry].
+. `adocent rules` writes the complete xref:#effective-registry[effective registry].
+. `rules` accepts one specific option, `--json`, which selects the form of the output as the section xref:#command-output[] defines.
 
 [[rule-authoring]]
 === Rule Authoring
 
 . `adocent rule api` writes the xref:#adocent-jar[_adocent_ JAR's] xref:#custom-rule-api[custom rule API] as Java declarations and one complete example.
 . `adocent rule create <RuleName>` creates `.adocent/rules/<RuleName>.java`. The name must be PascalCase, and the xref:#rule-identity[rule ID] becomes `Project.<RuleName>`. The generated file conforms to the xref:#custom-rule-api[custom rule API], compiles without edits, and contains placeholder behavior for an author or an AI agent to replace.
-. `adocent rule create` requires an initialized xref:#project-repository[project repository] and refuses to overwrite an existing path. The generated file is a xref:#foreign-file[foreign file].
+. `adocent rule create` requires an initialized xref:#project-repository[project repository] and refuses to overwrite an existing path. The generated file is a xref:#foreign-file[foreign file]. When the run succeeds, `rule create` writes the path it created, preceded by the xref:#command-output[success mark].
 . `adocent rule api` doesn't require a xref:#project-repository[project repository].
 . The rule-authoring workflow has four steps:
 +
@@ -1525,8 +1529,14 @@ Really Simple Security
 [[command-output]]
 == Command Output
 
-. xref:#adocent[_adocent_] writes successful command output to standard output and operational diagnostics to standard error. xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] always write JSON and accept no option for selecting an xref:#output-format[output format]. xref:#converting[`convert`] writes no standard output unless `--help` is requested.
-. xref:#linting[`lint`] writes one array of xref:#finding[findings].
+. xref:#adocent[_adocent_] writes successful command output to standard output and operational diagnostics to standard error.
+. A [[command-report,command report]]_command report_ is the form of command output written for a person to read. A [[machine-answer,machine answer]]_machine answer_ is the form written for a program to read, and it's JSON.
+. xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] write the xref:#command-report[command report], and write the xref:#machine-answer[machine answer] instead when `--json` is written. Both forms state the same run, and `--json` selects between them and changes nothing else. xref:#converting[`convert`] writes the xref:#command-report[command report] and accepts no such option, because a conversion produces files rather than an answer.
+. The [[success-mark,success mark]]_success mark_ is a heavy check mark followed by one space. xref:#initialization[`init`] and xref:#rule-authoring[`rule create`] write their sentence unchanged, preceded by the xref:#success-mark[success mark]. xref:#version-reporting[`adocent --version`], xref:#rule-authoring[`adocent rule api`], and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
+. A xref:#command-report[command report] of xref:#linting[`lint`] writes each xref:#finding[finding] on two lines, grouped under the path of the file the finding was raised against. The first line states the line and the column, the xref:#rule-severity[rule severity], and the xref:#rule-identity[rule ID]. The second line states the message.
+. A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], the summary of xref:#effective-registry-queries[`rules`] counts the rules and the rules a xref:#linting[lint run] executes, and the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats]. Every summary states how long the run took.
+. A xref:#command-report[command report] carries no field that the xref:#machine-answer[machine answer] of the same run doesn't carry.
+. The xref:#machine-answer[machine answer] of xref:#linting[`lint`] is one array of xref:#finding[findings].
 . The array is empty when a run finds nothing.
 . Each xref:#finding[finding] is a JSON object with the following fields:
 +
@@ -1554,7 +1564,7 @@ Really Simple Security
   }
 ]
 ----
-. xref:#effective-registry-queries[`rules`] writes an array ordered by xref:#rule-identity[rule ID].
+. The xref:#machine-answer[machine answer] of xref:#effective-registry-queries[`rules`] is an array ordered by xref:#rule-identity[rule ID].
 . Each xref:#rule[rule] is a JSON object with the following fields. An unavailable field value is `null` rather than omitted.
 +
 [cols="<3,<5",options="header"]
@@ -1576,10 +1586,12 @@ Really Simple Security
 |`severity` |xref:#rule-severity[Rule severity]
 |===
 . A xref:#linting[lint run] executes a rule only when the rule's `enabled` and `applicable` values for the xref:#document-language[document language] are both `true`.
-. A xref:#commands[public command] that ends with `2` writes zero JSON bytes and writes an operational diagnostic to standard error.
-. The operational diagnostic is one line. A diagnostic raised by an argument vector the xref:#commands[command] grammar refuses names on that same line the command whose `--help` reports the accepted form.
-. xref:#adocent[_adocent_] colors the usage message and the operational diagnostic, and colors nothing it writes to standard output. The JSON of xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] therefore carries no escape sequence at any terminal.
-. Coloring is applied when the run was started from a terminal that accepts it, and a run started from anywhere else writes plain text. The `NO_COLOR` and `CLICOLOR` environment variables turn coloring off, `CLICOLOR_FORCE` turns it on, and a `TERM` of `dumb` turns it off.
+. A xref:#commands[public command] that ends with `2` writes zero bytes to standard output and writes an operational diagnostic to standard error.
+. The operational diagnostic of a run xref:#adocent[_adocent_] stopped itself is one line. A diagnostic raised by an argument vector the xref:#commands[command] grammar refuses names on that same line the command whose `--help` reports the accepted form. A diagnostic a xref:#container-command[container command] wrote inside the xref:#runtime-image[runtime image] reaches standard error as the container wrote it.
+. xref:#adocent[_adocent_] colors the usage message, the operational diagnostic, and the xref:#command-report[command report], and writes the xref:#machine-answer[machine answer] with no color and no xref:#success-mark[success mark]. The JSON of xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] therefore carries no escape sequence at any terminal.
+. Coloring is applied when the stream it would reach is a terminal that accepts it, and a stream that goes anywhere else takes plain text. Standard output and standard error are answered for separately, so a run whose output is redirected still colors the diagnostic it writes to a terminal.
+. The `NO_COLOR` and `CLICOLOR` environment variables turn coloring off, `CLICOLOR_FORCE` turns it on, and a `TERM` of `dumb` turns it off. A variable answers for both streams.
+. While a xref:#container-command[container command] runs, xref:#adocent[_adocent_] draws a progress line on standard error naming what the run is doing and how long it has been doing it. The line is drawn only where standard error takes coloring, and it's erased before anything else is written, so a captured standard error holds operational diagnostics alone.
 
 == About the Document
 

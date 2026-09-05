@@ -125,7 +125,7 @@ class RulesCommandTest {
 
     @Test
     void writesTheRulesOrderedByRuleId(@TempDir Path workspace) {
-        JsonNode rules = LintCommandTest.parsed(prepared(workspace).perform("rules"));
+        JsonNode rules = LintCommandTest.parsed(listed(prepared(workspace)));
         List<String> identifiers = StreamSupport.stream(rules.spliterator(), false)
             .map(rule -> rule.get("id").asString())
             .toList();
@@ -164,12 +164,20 @@ class RulesCommandTest {
         return run;
     }
 
+    /*
+     * A test reading the registry asks for the machine answer rather than the listing, for the reason
+     * a test reading a lint run does.
+     */
+    private static Outcome listed(CommandRun run) {
+        return run.perform("rules", CommandGrammar.JSON_OPTION);
+    }
+
     private static JsonNode written(Path workspace) {
         return named(prepared(workspace), IDENTIFIER);
     }
 
     private static JsonNode named(CommandRun run, String identifier) {
-        Outcome outcome = run.perform("rules");
+        Outcome outcome = listed(run);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         return StreamSupport.stream(LintCommandTest.parsed(outcome).spliterator(), false)
             .filter(rule -> identifier.equals(rule.get("id").asString()))
