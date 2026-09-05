@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.document.WordedSpan;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /**
  * One sentence of a document with its words tagged by the grammar engine.
@@ -27,10 +28,21 @@ import java.util.regex.Pattern;
  * @param wording  the masked author-written wording of the sentence, with line breaks folded
  * @param tokens   the tagged words of the wording
  * @param standing whether the sentence stands as a sentence of running prose
+ * @param opening  whether the sentence is the first one of the paragraph it stands in
  */
-record TaggedSentence(Sentence sentence, String wording, List<TaggedToken> tokens, boolean standing) {
+record TaggedSentence(
+    Sentence sentence, String wording, List<TaggedToken> tokens, boolean standing, boolean opening
+) {
 
     private static final Pattern GAPS = Pattern.compile("\\s+");
+
+    private static final List<String> FINITE = List.of("VBZ", "VBP", "VBD", "MD");
+
+    private static final String ADVERB = "RB";
+
+    private static final String NOUN = "NN";
+
+    private static final int OPENER = 0;
 
     private static final String SPACE = " ";
 
@@ -50,7 +62,12 @@ record TaggedSentence(Sentence sentence, String wording, List<TaggedToken> token
         List<Untagged> untagged = new ProseReading(document).paragraphs().stream()
             .flatMap(
                 paragraph -> paragraph.sentences().stream().map(
-                    parsed -> new Untagged(parsed, worded.wording(parsed.span()), standing(paragraph))
+                    parsed -> new Untagged(
+                        parsed,
+                        worded.wording(parsed.span()),
+                        standing(paragraph),
+                        parsed.equals(paragraph.sentences().getFirst())
+                    )
                 )
             )
             .toList();
@@ -69,6 +86,28 @@ record TaggedSentence(Sentence sentence, String wording, List<TaggedToken> token
      */
     Optional<TaggedToken> at(int index) {
         return index < this.tokens().size() ? Optional.of(this.tokens().get(index)) : Optional.empty();
+    }
+
+    /**
+     * Tells whether the word after the opening one is a finite verb the sentence gives no noun
+     * reading, with at most adverbs written between the two.
+     *
+     * <p>A word the engine reads as a noun as well as a verb is taken as the noun, because a
+     * sentence such as one about this process running nightly names its noun. The two rules about an
+     * opening demonstrative read this one question, one of them for the answer and the other for its
+     * opposite, so that neither a sentence answering it nor a sentence refusing it is read by both.
+     *
+     * @return whether it is
+     */
+    boolean verbAfterOpener() {
+        int next = IntStream.range(OPENER + 1, this.tokens().size())
+            .filter(index -> !this.tokens().get(index).tagged(ADVERB))
+            .findFirst()
+            .orElse(this.tokens().size());
+        return this.at(next)
+            .filter(token -> !token.tagged(NOUN))
+            .filter(token -> FINITE.stream().anyMatch(token::tagged))
+            .isPresent();
     }
 
     /**
@@ -121,10 +160,12 @@ record TaggedSentence(Sentence sentence, String wording, List<TaggedToken> token
     /*
      * One sentence read but not yet tagged.
      */
-    private record Untagged(Sentence parsed, String masked, boolean alone) {
+    private record Untagged(Sentence parsed, String masked, boolean alone, boolean first) {
 
         TaggedSentence tagged(TaggedWording tagging) {
-            return new TaggedSentence(this.parsed(), this.masked(), tagging.tokens(this.masked()), this.alone());
+            return new TaggedSentence(
+                this.parsed(), this.masked(), tagging.tokens(this.masked()), this.alone(), this.first()
+            );
         }
     }
 }

@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Every prose rule about the punctuation and the shape of a sentence.
  *
- * <p>The batch exists so that no one type has to name thirty-nine rules.
+ * <p>The batch exists so that no one type has to name forty rules.
  *
  * @param vocabulary the vocabulary the document declares its own terms in
  */

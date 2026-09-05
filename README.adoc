@@ -1109,11 +1109,14 @@ Prose-mechanics rules cover punctuation inside a sentence and the way a sentence
 |`Prose.OxfordComma` |en |Flat series of three or more items missing the final comma
 |`Prose.SentenceOpener` |en |Sentence opening with a conjunction that adds nothing
 |`Prose.ParagraphBut` |en |Paragraph or list item opening with an adversative conjunction
+|`Prose.ParagraphDemonstrative` |en |Paragraph opening with a demonstrative that stands in for an unnamed concept
 |`Prose.Repetition` |any |Word repeated immediately
 |`Prose.Annotations` |any |Editing marker such as `TODO` or `FIXME` left in the text
 |`Prose.LyHyphens` |en |Hyphen after an adverb ending in `ly`
 |`Prose.BareDemonstrative` |en |Sentence opening with a demonstrative that names no noun
 |===
+
+. `Prose.ParagraphDemonstrative` reads the first sentence of every paragraph and reports one opening with `this`, `that`, `these`, or `those`. A demonstrative the sentence gives no noun is left to xref:#prose-mechanics[`Prose.BareDemonstrative`], so the two never object to one sentence together. A demonstrative is also left alone where the word written directly after it names a part of a document: `document`, `specification`, `guideline`, `runbook`, `report`, `part`, `section`, `chapter`, `register`, `rule`, or `appendix`. Such a word was never introduced in an earlier paragraph, and the xref:#required-document-fragment[`document.about` required document fragment] opens with one. The word directly after the demonstrative is the word read, so a phrase naming one of those words as a modifier rather than as the thing itself, as in `these report figures`, is reported.
 
 [[terminology-group]]
 === Terminology

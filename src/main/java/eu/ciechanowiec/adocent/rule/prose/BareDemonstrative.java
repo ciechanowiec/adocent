@@ -5,10 +5,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.IntStream;
 
 /**
  * Rejects a sentence opening with a demonstrative that names no noun.
@@ -22,16 +19,6 @@ import java.util.stream.IntStream;
  * directly on a list-item line or in a table cell is a fragment and is left alone.
  */
 record BareDemonstrative() implements BuiltInCheck {
-
-    private static final Set<String> DEMONSTRATIVES = Set.of("this", "that", "these", "those");
-
-    private static final List<String> DETERMINER = List.of("DT", "WDT");
-
-    private static final List<String> FINITE = List.of("VBZ", "VBP", "VBD", "MD");
-
-    private static final String ADVERB = "RB";
-
-    private static final String NOUN = "NN";
 
     private static final int OPENER = 0;
 
@@ -50,29 +37,13 @@ record BareDemonstrative() implements BuiltInCheck {
 
     private static Optional<Finding> bare(TaggedSentence sentence) {
         return sentence.at(OPENER)
-            .filter(BareDemonstrative::demonstrative)
-            .filter(_ -> verbAfter(sentence))
+            .filter(TaggedToken::demonstrative)
+            .filter(_ -> sentence.verbAfterOpener())
             .map(
                 opener -> sentence.found(
                     ("Sentence opens with a bare '%s'; name the noun it refers to, as in this change "
                         + "or that release").formatted(opener.surface())
                 )
             );
-    }
-
-    private static boolean demonstrative(TaggedToken token) {
-        return DEMONSTRATIVES.contains(token.surface().toLowerCase(Locale.ROOT))
-            && DETERMINER.stream().anyMatch(token::tagged);
-    }
-
-    private static boolean verbAfter(TaggedSentence sentence) {
-        int next = IntStream.range(OPENER + 1, sentence.tokens().size())
-            .filter(index -> !sentence.tokens().get(index).tagged(ADVERB))
-            .findFirst()
-            .orElse(sentence.tokens().size());
-        return sentence.at(next)
-            .filter(token -> !token.tagged(NOUN))
-            .filter(token -> FINITE.stream().anyMatch(token::tagged))
-            .isPresent();
     }
 }

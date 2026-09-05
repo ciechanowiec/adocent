@@ -65,6 +65,15 @@ class BareDemonstrativeTest {
         assertEquals(List.of(BARE_THESE), messages(root, ". These are the findings of the review."));
     }
 
+    /*
+     * The four demonstratives are written as other parts of speech too. A that opening a clause it
+     * subordinates is one, and the tag rather than the spelling is what tells the two apart.
+     */
+    @Test
+    void leavesADemonstrativeSpellingThatIsNoDeterminerAlone(@TempDir Path root) {
+        assertEquals(List.of(), messages(root, "That the pool stays warm matters to the reader."));
+    }
+
     @Test
     void leavesATableCellAlone(@TempDir Path root) {
         assertEquals(List.of(), messages(root, "|===%n|This is the pool.%n|===".formatted()));

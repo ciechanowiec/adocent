@@ -1,0 +1,5 @@
+= Tytul
+
+Pamiec podreczna jest czyszczona po kazdej zmianie rekordu.
+
+Ten mechanizm obejmuje takze pamiec sesji.

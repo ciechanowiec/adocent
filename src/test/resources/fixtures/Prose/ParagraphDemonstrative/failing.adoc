@@ -1,0 +1,5 @@
+= Title
+
+The pool evicts an entry when the record changes.
+
+This mechanism also covers the session cache.
