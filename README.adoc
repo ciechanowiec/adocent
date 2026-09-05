@@ -862,7 +862,6 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |`Source.GitPinnedDraft` |warning |An unfinished xref:#document[document] may legitimately precede the commit that pins the document's archived sources
 |`Source.QuoteUnverifiable` |warning |A reader has to inspect a source whose text couldn't be extracted
 |`Source.QuoteOcr` |warning |An optical character recognition miss isn't proof that an image or a scanned PDF lacks the quoted wording
-|`Prose.Restatement` |warning |Closeness of two sentence embeddings points a reader at a probable restatement but doesn't prove that the two sentences say the same thing
 |===
 . Every xref:#languagetool-group[LanguageTool rule] and xref:#custom-rule[custom rule] has xref:#rule-severity[rule severity] `error`. Rule severity is part of a rule's contract and isn't configurable. When an author accepts a xref:#finding[finding] on purpose, a xref:#suppression[suppression] at the applicable line records the decision, regardless of the rule severity.
 . Every built-in xref:#rule[rule] is on by default for each xref:#document-language[document language] to which the rule applies.

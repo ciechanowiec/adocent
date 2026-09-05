@@ -29,11 +29,11 @@ class RegistryReportTest {
     );
 
     private static final ReportedRule RESTATEMENT = new ReportedRule(
-        "Prose.Restatement", "Prose", Severity.WARNING, List.of("en")
+        "Prose.Restatement", "Prose", Severity.ERROR, List.of("en")
     );
 
     private static final ReportedRule CITATION = new ReportedRule(
-        "Citation.Overreach", "Citation", Severity.ERROR, List.of()
+        "Citation.Overreach", "Citation", Severity.WARNING, List.of()
     );
 
     @Test

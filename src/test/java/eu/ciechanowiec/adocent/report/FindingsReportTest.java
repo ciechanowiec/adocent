@@ -30,8 +30,9 @@ class FindingsReportTest {
         Severity.ERROR
     );
 
-    private static final ReportedFinding RESTATED = new ReportedFinding(
-        DOCUMENT, "Prose.Restatement", "Sentence restates the sentence at line 359", 1557, 560,
+    private static final ReportedFinding ROUNDED = new ReportedFinding(
+        DOCUMENT, "Convention.DecimalPlaces",
+        "'0.5' is rounded to fewer decimal places than the claim it supports needs", 1557, 560,
         Severity.WARNING
     );
 
@@ -53,7 +54,7 @@ class FindingsReportTest {
      */
     @Test
     void alignsTheMessageOfAFindingUnderTheSeverityAboveIt() {
-        List<String> lines = written(List.of(OPENED, RESTATED));
+        List<String> lines = written(List.of(OPENED, ROUNDED));
         assertEquals(lines.get(1).indexOf("error"), indent(lines.get(2)));
         assertEquals(lines.get(3).indexOf("warning"), indent(lines.get(4)));
     }
@@ -67,14 +68,14 @@ class FindingsReportTest {
 
     @Test
     void countsTheFindingsOfEachSeverityInTheSummary() {
-        String summary = summary(written(List.of(OPENED, RESTATED, INCLUDED)));
+        String summary = summary(written(List.of(OPENED, ROUNDED, INCLUDED)));
         assertTrue(summary.contains("3 findings in " + DOCUMENT), summary);
         assertTrue(summary.contains("2 errors, 1 warning"), summary);
     }
 
     @Test
     void leavesOutTheSeverityNoFindingCarries() {
-        String summary = summary(written(List.of(RESTATED)));
+        String summary = summary(written(List.of(ROUNDED)));
         assertTrue(summary.contains("1 finding in"), summary);
         assertFalse(summary.contains("error"), summary);
     }
@@ -98,13 +99,13 @@ class FindingsReportTest {
      */
     @Test
     void writesTheSameWordsWithAndWithoutDecoration() {
-        String plain = new FindingsReport(List.of(OPENED, RESTATED), DOCUMENT, TOOK).text(PLAIN);
-        String decorated = new FindingsReport(List.of(OPENED, RESTATED), DOCUMENT, TOOK)
+        String plain = new FindingsReport(List.of(OPENED, ROUNDED), DOCUMENT, TOOK).text(PLAIN);
+        String decorated = new FindingsReport(List.of(OPENED, ROUNDED), DOCUMENT, TOOK)
             .text(DECORATED);
         assertFalse(plain.contains(ESCAPE), plain);
         assertTrue(decorated.contains(ESCAPE));
         assertEquals(plain.lines().count(), decorated.lines().count());
-        assertTrue(decorated.contains("Prose.Restatement"), decorated);
+        assertTrue(decorated.contains("Convention.DecimalPlaces"), decorated);
     }
 
     @Test

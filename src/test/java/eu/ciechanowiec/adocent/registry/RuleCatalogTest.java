@@ -18,7 +18,7 @@ class RuleCatalogTest {
 
     private static final int BUILT_IN_RULES = 148;
 
-    private static final int WARNING_RULES = 6;
+    private static final int WARNING_RULES = 5;
 
     private static final int ENGLISH_INDEX = 45;
 
@@ -53,10 +53,10 @@ class RuleCatalogTest {
     @ValueSource(
         strings = {
             "Convention.DecimalPlaces", "Citation.Overreach", "Source.GitPinnedDraft",
-            "Source.QuoteUnverifiable", "Source.QuoteOcr", "Prose.Restatement"
+            "Source.QuoteUnverifiable", "Source.QuoteOcr"
         }
     )
-    void marksTheSixWarningRulesAsWarnings(String written) {
+    void marksTheFiveWarningRulesAsWarnings(String written) {
         assertEquals(Severity.WARNING, rule(written).severity());
     }
 

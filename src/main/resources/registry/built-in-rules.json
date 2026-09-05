@@ -646,7 +646,7 @@
     "group": "Prose",
     "name": "Restatement",
     "languages": "en",
-    "severity": "warning",
+    "severity": "error",
     "summary": "Sentence restating an earlier sentence",
     "rationale": "A thought appears in exactly one place in a document, and a sentence that says an earlier sentence again in other words carries nothing new and leaves the reader unsure which wording to trust.",
     "reference": "README-guideline-writing.adoc#no-restatement",
