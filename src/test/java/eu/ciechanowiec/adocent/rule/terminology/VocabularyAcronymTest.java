@@ -1,0 +1,76 @@
+package eu.ciechanowiec.adocent.rule.terminology;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * An acronym the project vocabulary declares is familiar to the readers of that project, so it needs
+ * no expansion before its first use. An acronym the vocabulary never names still needs one, and the
+ * office formats the embedded corpus carries need none from any project.
+ */
+class VocabularyAcronymTest {
+
+    private static final String DECLARED = "ZQD";
+
+    private static final String UNDECLARED = "WVT";
+
+    private static final String OBJECTION = "'%s' is used before the document expands it";
+
+    private static final String FILE = "notes.adoc";
+
+    private static final Vocabulary NOTHING = new Vocabulary(Set.of());
+
+    @Test
+    void acceptsAnAcronymTheProjectVocabularyDeclares(@TempDir Path workspace) {
+        assertEquals(List.of(), raised(workspace, DECLARED, new Vocabulary(Set.of(DECLARED))));
+    }
+
+    @Test
+    void reportsThatSameAcronymWhereTheVocabularyDeclaresNothing(@TempDir Path workspace) {
+        assertEquals(
+            List.of(OBJECTION.formatted(DECLARED)), raised(workspace, DECLARED, NOTHING)
+        );
+    }
+
+    @Test
+    void reportsAnAcronymTheVocabularyLeavesUndeclared(@TempDir Path workspace) {
+        assertEquals(
+            List.of(OBJECTION.formatted(UNDECLARED)),
+            raised(workspace, UNDECLARED, new Vocabulary(Set.of(DECLARED)))
+        );
+    }
+
+    @Test
+    void acceptsTheOfficeDocumentFormatsTheCorpusNames(@TempDir Path workspace) {
+        assertEquals(
+            List.of(),
+            Stream.of("PPT", "PPTX", "XLS", "XLSX")
+                .flatMap(acronym -> raised(workspace, acronym, NOTHING).stream())
+                .toList()
+        );
+    }
+
+    @SneakyThrows
+    private static List<String> raised(Path workspace, String acronym, Vocabulary vocabulary) {
+        Path written = workspace.resolve(FILE);
+        Files.writeString(written, "= Notes%n%nThe calendar covers %s racing.%n".formatted(acronym));
+        ProjectRepository repository = new ProjectRepository(workspace);
+        Document document
+            = new DocumentParse(repository, repository.required(written), Language.ENGLISH).model();
+        return new Acronyms(vocabulary).findings(document).stream().map(Finding::message).toList();
+    }
+}

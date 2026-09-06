@@ -20,6 +20,15 @@ import org.asciidoctor.ast.Table;
  * placed by looking for each of them after the one before it, which is what tells two cells of a row
  * carrying the same text apart.
  *
+ * <p>A cell written as AsciiDoc holds blocks of its own rather than one stretch of text, and the
+ * parser hands those blocks back as a document nested in the cell, reporting each of them at the
+ * line of the outer sources it was written on. Such a cell yields one paragraph per block instead of
+ * one for the whole cell, because reading a cell holding a list as a single paragraph makes one
+ * sentence of every item in it: a rule measuring a sentence then measures the list, and a rule
+ * placing a finding inside it can place it no nearer than the first line of the whole. Every
+ * paragraph read this way still names the cell it was written in, so what the cell is stays what it
+ * was and only what counts as one piece of prose inside it changes.
+ *
  * @param context what every piece of body prose is built with
  */
 record TableCells(ProseContext context) {
@@ -63,7 +72,7 @@ record TableCells(ProseContext context) {
             SourceFragment fragment = this.context().spans().fragment(
                 reported, written, fromColumn
             );
-            found.add(this.paragraph(cell, fragment, number, header));
+            found.addAll(this.prose(cell, fragment, number, header));
             column = fragment.firstColumn() + written.getFirst().strip().length();
             reportedLine = reported;
         }
@@ -84,7 +93,7 @@ record TableCells(ProseContext context) {
         return lines.isEmpty() ? List.of("") : lines;
     }
 
-    private Paragraph paragraph(Cell cell, SourceFragment fragment, int number, boolean header) {
+    private List<Paragraph> prose(Cell cell, SourceFragment fragment, int number, boolean header) {
         TableCell placed = new TableCell(
             this.context().attributes().filled(fragment.raw()),
             number,
@@ -92,6 +101,43 @@ record TableCells(ProseContext context) {
             header,
             fragment.span()
         );
-        return this.context().paragraph(fragment, Optional.empty(), Optional.of(placed), List.of());
+        return Optional.ofNullable(cell.getInnerDocument())
+            .map(inner -> this.blocks(inner, placed))
+            .orElseGet(
+                () -> List.of(
+                    this.context().paragraph(fragment, Optional.empty(), Optional.of(placed), List.of())
+                )
+            );
+    }
+
+    /*
+     * The nested document is walked the way the outer one is, node by node, so the paragraphs come
+     * back in the order the cell writes them rather than in the order the kinds of them were asked
+     * for. The cell each of them was written in is filled in afterwards, because the builders of a
+     * paragraph read a node and know nothing of the table around it.
+     */
+    private List<Paragraph> blocks(StructuralNode inner, TableCell placed) {
+        Paragraphs paragraphs = new Paragraphs(this.context());
+        ListItems items = new ListItems(this.context());
+        Collection<Paragraph> found = new ArrayList<>();
+        for (StructuralNode node : new NodeTree(inner).all()) {
+            List<StructuralNode> only = List.of(node);
+            Stream.concat(
+                paragraphs.from(only).stream(),
+                items.from(only).stream().flatMap(item -> item.header().stream())
+            ).map(paragraph -> within(paragraph, placed)).forEach(found::add);
+        }
+        return List.copyOf(found);
+    }
+
+    private static Paragraph within(Paragraph paragraph, TableCell placed) {
+        return new Paragraph(
+            paragraph.text(),
+            paragraph.sentences(),
+            paragraph.listItem(),
+            Optional.of(placed),
+            paragraph.continuations(),
+            paragraph.span()
+        );
     }
 }

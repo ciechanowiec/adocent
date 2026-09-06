@@ -2,7 +2,9 @@ package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -17,6 +19,11 @@ import java.util.stream.Stream;
  * @param message what the rule says, with the wording it found filled into it
  */
 public record BannedWording(Pattern pattern, String message) {
+
+    /*
+     * The vocabulary of a caller that declares no name, which every match stands outside of.
+     */
+    private static final Vocabulary NOTHING = new Vocabulary(Set.of());
 
     /**
      * Reads one corpus of banned wording the JAR carries.
@@ -39,13 +46,30 @@ public record BannedWording(Pattern pattern, String message) {
      * @return one finding for each match, at the columns the match covers
      */
     public List<Finding> found(Document document) {
-        return new Wording(document).lines().stream().flatMap(this::on).toList();
+        return this.found(document, NOTHING);
     }
 
-    private Stream<Finding> on(WordedLine line) {
+    /**
+     * Finds every stretch of wording the rule objects to outside the names a vocabulary declares.
+     *
+     * <p>A name is written the way its owner writes it, so wording lying wholly inside an exact
+     * declared name was not chosen by the author of the document and cannot be repaired there. The
+     * same wording written anywhere else is matched as it always was, which is what keeps the
+     * exemption to the name rather than to the word the name happens to contain.
+     *
+     * @param document the document to read
+     * @param declared the vocabulary whose exact multiword names the rule passes over
+     * @return one finding for each match outside those names, at the columns the match covers
+     */
+    public List<Finding> found(Document document, Vocabulary declared) {
+        return new Wording(document).lines().stream().flatMap(line -> this.on(line, declared)).toList();
+    }
+
+    private Stream<Finding> on(WordedLine line, Vocabulary declared) {
         return this.pattern()
             .matcher(line.wording())
             .results()
+            .filter(match -> declared.outsideName(line.wording(), match.start(), match.end()))
             .map(match -> line.found(match, this.message().formatted(line.matched(match))));
     }
 }

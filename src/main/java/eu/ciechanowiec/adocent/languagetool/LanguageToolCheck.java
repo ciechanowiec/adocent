@@ -155,20 +155,24 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      */
     private List<LanguageToolFinding> raised(JLanguageTool engine, Checking checking, CheckedProse prose) {
         return prose.sentences().stream()
-            .flatMap(sentence -> this.raised(engine, checking, sentence).stream())
+            .flatMap(sentence -> this.raised(engine, checking, sentence, prose.standing()).stream())
             .toList();
     }
 
-    private List<LanguageToolFinding> raised(JLanguageTool engine, Checking checking, Sentence sentence) {
+    private List<LanguageToolFinding> raised(
+        JLanguageTool engine, Checking checking, Sentence sentence, boolean standing
+    ) {
         String written = checking.readings().written(sentence);
         String worded = checking.readings().worded(sentence);
         ReferenceNaming naming = checking.readings().naming(sentence);
         return matched(engine, sentence, naming.shown()).stream()
             .filter(match -> AuthorApostrophes.keeps(worded, match))
+            .filter(match -> MarkedPunctuation.keeps(written, match))
             .filter(CoordinatedNounModifiers::keeps)
+            .filter(CoordinatedSeries::keeps)
             .filter(IdentifyingNumber::keeps)
             .filter(ModalInversion::keeps)
-            .filter(NominalHead::keeps)
+            .filter(match -> NominalHead.keeps(match, standing))
             .filter(PossessiveIts::keeps)
             .filter(RelativeOne::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))

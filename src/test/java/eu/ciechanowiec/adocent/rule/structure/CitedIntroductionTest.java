@@ -1,0 +1,64 @@
+package eu.ciechanowiec.adocent.rule.structure;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * A citation is written after the mark that ends the sentence it supports, so the mark is read in
+ * the wording of the paragraph rather than at the end of the line. An opening paragraph that ends a
+ * sentence and then cites its source introduces the numbered paragraphs below it exactly as the same
+ * paragraph without the citation does, while a paragraph that ends no sentence is still reported.
+ */
+class CitedIntroductionTest {
+
+    private static final String CITATION
+        = "footnote:named[<<the-source>>, section 2: \"+the quoted wording+\".]";
+
+    private static final String OBJECTION
+        = "Plain paragraph in a section body of 2 paragraphs, where only one terminated opening "
+            + "paragraph followed by numbered paragraphs may remain plain";
+
+    @Test
+    void acceptsAnOpeningParagraphThatEndsASentenceAndThenCitesIt(@TempDir Path workspace) {
+        assertEquals(List.of(), raised(workspace, "The specification names two modules." + CITATION));
+    }
+
+    @Test
+    void acceptsThatSameOpeningParagraphWithoutTheCitation(@TempDir Path workspace) {
+        assertEquals(List.of(), raised(workspace, "The specification names two modules."));
+    }
+
+    @Test
+    void reportsAnOpeningParagraphThatEndsNoSentence(@TempDir Path workspace) {
+        assertEquals(List.of(OBJECTION), raised(workspace, "The specification names two modules"));
+    }
+
+    @Test
+    void reportsAnOpeningParagraphWhoseCitationStandsWhereTheMarkShould(@TempDir Path workspace) {
+        assertEquals(List.of(OBJECTION), raised(workspace, "The specification names two modules" + CITATION));
+    }
+
+    @SneakyThrows
+    private static List<String> raised(Path workspace, String opening) {
+        Path written = workspace.resolve("notes.adoc");
+        Files.writeString(
+            written,
+            "= Notes%n%n== Modules%n%n%s%n%n. a list module%n. a person module%n".formatted(opening)
+        );
+        ProjectRepository repository = new ProjectRepository(workspace);
+        Document document
+            = new DocumentParse(repository, repository.required(written), Language.ENGLISH).model();
+        return new NumberedParagraphs().findings(document).stream().map(Finding::message).toList();
+    }
+}

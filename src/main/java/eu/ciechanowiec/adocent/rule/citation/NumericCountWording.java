@@ -7,8 +7,11 @@ import java.util.regex.Pattern;
 /**
  * Text with numeric forms that do not state an integer count blanked out.
  *
- * <p>A date, a time, a version and a decimal all contain runs of digits, but none is an integer
- * count. They are blanked rather than removed so that a match in what remains still points to the
+ * <p>A date, a time, a version, a decimal and the year closing a name all contain runs of digits,
+ * but none is an integer count. A name ending in a year names one thing, as an event or a programme
+ * named after the year it belongs to does, so the year counts nothing and is quoted by no source
+ * separately from the name it closes. They are blanked rather than removed so that a match in what remains still points
+ * to the
  * column where the author wrote it.
  *
  * @param text the text to mask without changing its length
@@ -36,7 +39,8 @@ record NumericCountWording(CharSequence text) {
         Pattern.compile(
             "\\b(?:\\p{N}{1,2}\\s+)?%s(?:\\s+\\p{N}{1,2},?)?\\s+\\p{N}{4}\\b"
                 .formatted(MONTH)
-        )
+        ),
+        Pattern.compile("\\b\\p{Lu}\\p{L}*(?:-\\p{Lu}\\p{L}*)*\\s+\\p{N}{4}\\b")
     );
 
     /**

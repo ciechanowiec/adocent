@@ -12,44 +12,64 @@ import org.languagetool.rules.RuleMatch;
 /**
  * The head of a determined noun phrase read as the verb of the name before it.
  *
- * <p>LanguageTool's {@code HE_VERB_AGR} rule reads a base-form verb standing after a singular proper
- * name as that name's predicate and asks for agreement. Technical prose stacks names into a noun
+ * <p>Several of LanguageTool's agreement rules read a word inside a noun phrase as the predicate of
+ * the word before it and ask for agreement between the two. Technical prose stacks nouns into a
  * phrase whose head is a word the dictionary also holds to be a verb, as in {@code the separate Test
- * Page capture}. A determiner opening the phrase and a finite verb standing later in the sentence
- * settle which of the two it is, because the phrase already has its predicate and the head word only
- * names what the phrase is about.
+ * Page capture} or {@code the delivery lead}. A determiner opening the phrase and a finite verb
+ * standing elsewhere in the sentence settle which of the two it is, because the phrase already has
+ * its predicate and the head word only names what the phrase is about. The three rules named here
+ * fail in that one way, so they are answered by that one reading rather than by three of them.
  *
- * <p>LanguageTool reads it that way already where the finite verb stands next to the head, and leaves
- * {@code the separate Test Page capture measured 3.4 MB} alone. It stops reading it that way as soon
- * as a prepositional phrase separates the two, and objects to the same wording with a date written
- * between them. A head no determiner introduces, as in {@code Test Page capture on 2026-08-18
- * measured 3.4 MB}, opens no phrase the determiner proves and the finding stands, and so does a head
- * the dictionary holds to be a verb alone.
+ * <p>The predicate is looked for on both sides of the phrase, because which side it stands on is
+ * what tells a subject from an object rather than what tells a phrase from a clause. It follows the
+ * phrase in {@code the separate Test Page capture measured 3.4 MB} and precedes it in {@code the
+ * alternative holds the completed WordPress build}, and the head names what the phrase is about in
+ * either. A head no determiner introduces, as in {@code Test Page capture on 2026-08-18 measured 3.4
+ * MB}, opens no phrase the determiner proves and the finding stands. So does a head the dictionary
+ * holds to be a verb alone, and so does a sentence stating no other predicate at all, as in
+ * {@code The delivery lead the project}, where the flagged word is the only verb the sentence has.
  */
 @UtilityClass
 final class NominalHead {
 
-    private static final String RULE = "HE_VERB_AGR";
+    /*
+     * The agreement rules that read the head of a determined noun phrase as a verb. Each of them
+     * matches a different part of the phrase, and the reading below judges the phrase rather than
+     * the match, so one list serves all three.
+     */
+    private static final List<String> RULES = List.of(
+        "HE_VERB_AGR", "PCT_SINGULAR_NOUN_PLURAL_VERB_AGREEMENT", "SUBJECT_VERB_AGREEMENT"
+    );
 
     private static final String DETERMINER = "DT";
 
     private static final String NOUN = "NN";
 
-    private static final List<String> MODIFIER = List.of("JJ", "NN", "CD");
+    /*
+     * What may stand between the determiner and the head: an adjective, a noun, a number, and a
+     * past participle, which technical prose writes attributively as in the completed build.
+     */
+    private static final List<String> MODIFIER = List.of("JJ", "NN", "CD", "VBN");
 
     private static final List<String> FINITE = List.of("VBD", "VBP", "VBZ", "MD");
 
     /**
-     * Keeps a match unless the matched word heads a determined noun phrase the sentence predicates.
+     * Keeps a match unless the matched word heads a determined noun phrase with nothing to predicate.
      *
-     * @param match the LanguageTool match to judge
+     * <p>Prose that continues the wording introducing it states no predicate of its own at all, so a
+     * word inside a noun phrase there is a noun by construction. Prose standing as a sentence has to
+     * show its predicate somewhere outside the phrase before the head is read as naming rather than
+     * as stating.
+     *
+     * @param match    the LanguageTool match to judge
+     * @param standing whether the prose stands as a sentence rather than continuing one
      * @return whether the match remains a finding
      */
-    static boolean keeps(RuleMatch match) {
-        return !RULE.equals(match.getRule().getId())
-            || !nominal(match)
-            || !introduced(tokensBefore(match))
-            || !predicated(tokensAfter(match));
+    static boolean keeps(RuleMatch match, boolean standing) {
+        boolean read = RULES.contains(match.getRule().getId());
+        boolean phrase = nominal(match) && introduced(tokensBefore(match));
+        boolean spare = !standing || predicated(match);
+        return !read || !phrase || !spare;
     }
 
     /*
@@ -99,11 +119,12 @@ final class NominalHead {
     }
 
     /*
-     * The sentence states its predicate elsewhere when a finite verb stands after the phrase, which
-     * leaves the head word nothing to predicate.
+     * The sentence states its predicate elsewhere when a finite verb stands outside the phrase on
+     * either side of it, which leaves the head word nothing to predicate.
      */
-    private static boolean predicated(Collection<AnalyzedTokenReadings> after) {
-        return after.stream().anyMatch(NominalHead::finite);
+    private static boolean predicated(RuleMatch match) {
+        return Stream.concat(tokensBefore(match).stream(), tokensAfter(match).stream())
+            .anyMatch(NominalHead::finite);
     }
 
     private static boolean modifier(AnalyzedTokenReadings reading) {

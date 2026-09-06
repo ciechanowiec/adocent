@@ -40,6 +40,10 @@ public record CitationReading(Document document) {
 
     private static final Pattern BOUNDARY = Pattern.compile("[.!?]\\s+");
 
+    private static final Pattern CELL = Pattern.compile("\\|");
+
+    private static final String ROW = "|";
+
     private static final char CLOSING = ']';
 
     private static final char ESCAPE = '\\';
@@ -118,20 +122,34 @@ public record CitationReading(Document document) {
     }
 
     /*
-     * The claim segment of a marker runs from the marker before it on the same line, or from the
-     * start of the sentence it stands in, whichever is later. That is the citation scope the
-     * guideline fixes: a marker sits on exactly the text its source supports.
+     * The claim segment of a marker runs from the marker before it on the same line, from the start
+     * of the sentence it stands in, or from the start of the cell it is written in, whichever is
+     * latest. That is the citation scope the guideline fixes: a marker sits on exactly the text its
+     * source supports.
      */
     private static int claimed(CharSequence scanned, int marker, int previous) {
-        return BOUNDARY.matcher(scanned)
+        int sentence = boundary(BOUNDARY, scanned, marker);
+        int cell = row(scanned) ? boundary(CELL, scanned, marker) : 0;
+        return Math.max(Math.max(sentence, cell), previous);
+    }
+
+    /*
+     * The cells of a table row are written on one line, so the wording of one cell would otherwise
+     * run back through every cell before it and a marker would sit on figures another cell states.
+     * The separator opening a cell bounds the claim the way the end of a sentence bounds it. Only a
+     * row is read this way, so a bar written in ordinary prose cuts no sentence in half.
+     */
+    private static boolean row(CharSequence scanned) {
+        return scanned.toString().stripLeading().startsWith(ROW);
+    }
+
+    private static int boundary(Pattern pattern, CharSequence scanned, int marker) {
+        return pattern.matcher(scanned)
             .results()
             .mapToInt(MatchResult::end)
             .filter(end -> end <= marker)
             .max()
-            .stream()
-            .map(sentence -> Math.max(sentence, previous))
-            .findFirst()
-            .orElse(previous);
+            .orElse(0);
     }
 
     /*

@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
@@ -10,9 +11,12 @@ import java.util.List;
  * <p>The group is closed: the rules named here are the terminology rules adocent has, and a run
  * reads a document with all of them or with the subset the configuration leaves enabled. No
  * terminology rule reads a numeric setting, so none of them is given the configuration to read one
- * from.
+ * from. The vocabulary is given to the group whole, because a rule reading it reads the terms of the
+ * document rather than a value the configuration resolved.
+ *
+ * @param vocabulary the vocabulary the document declares its own terms in
  */
-public record TerminologyChecks() {
+public record TerminologyChecks(Vocabulary vocabulary) {
 
     private static final String GROUP = "Terminology";
 
@@ -24,7 +28,7 @@ public record TerminologyChecks() {
     public List<BuiltInCheck> all() {
         return List.of(
             new Abbreviations(),
-            new Acronyms(),
+            new Acronyms(this.vocabulary()),
             new WordList(),
             new Diacritical(),
             new DenizenLabels(),

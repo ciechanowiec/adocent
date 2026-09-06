@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
@@ -14,8 +15,14 @@ import java.util.List;
  * <p>The corpus is matched however the word is cased, because a spelling is the same spelling
  * wherever a sentence puts it. Its first entry is an inflection rather than a word, which is what
  * lets four entries cover every verb the two spellings divide on.
+ *
+ * <p>A word standing inside an exact name the vocabulary declares is passed over, because the owner
+ * of a name settles how it is spelled and a document naming it has no other spelling available. The
+ * same word written outside that name is read as the document's own choice and matched as such.
+ *
+ * @param vocabulary the vocabulary the document declares its own names in
  */
-record AmericanSpelling() implements BuiltInCheck {
+record AmericanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final BannedWording SWEEP = BannedWording.of(
         "english/american-spelling",
@@ -30,6 +37,6 @@ record AmericanSpelling() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return SWEEP.found(document);
+        return SWEEP.found(document, this.vocabulary());
     }
 }

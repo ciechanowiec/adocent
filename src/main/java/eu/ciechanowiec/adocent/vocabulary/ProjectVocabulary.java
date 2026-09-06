@@ -17,8 +17,6 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
  */
 public record ProjectVocabulary(ProjectRepository repository, Language language) {
 
-    private static final String PATH = ".adocent/vocabulary.txt";
-
     /**
      * Assembles the vocabulary of a document of this repository.
      *
@@ -28,8 +26,7 @@ public record ProjectVocabulary(ProjectRepository repository, Language language)
      */
     public Vocabulary assembled() {
         return new VocabularyAssembly(
-            this.language(),
-            this.repository().required(this.repository().root().resolve(PATH)).value()
+            this.language(), new DeclaredVocabulary(this.repository()).file()
         ).assembled();
     }
 }

@@ -27,7 +27,7 @@ public record EnglishChecks(Vocabulary vocabulary) {
      */
     public List<BuiltInCheck> all() {
         return List.of(
-            new AmericanSpelling(),
+            new AmericanSpelling(this.vocabulary()),
             new ConsistentSpelling(),
             new Contractions(),
             new HeadingTitleCase(this.vocabulary()),

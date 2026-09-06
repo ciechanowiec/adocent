@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -24,9 +25,14 @@ import java.util.regex.Pattern;
  * that uses it is expanded before it is used.
  *
  * <p>An acronym the corpus names is treated as expanded from the first line, because such an acronym
- * is more familiar to a reader than the words it stands for.
+ * is more familiar to a reader than the words it stands for. An acronym the project vocabulary names
+ * is treated the same way: the corpus holds the acronyms every reader knows, while a subject brings
+ * acronyms of its own that its readers know just as well, and the vocabulary is where a project
+ * declares them.
+ *
+ * @param vocabulary the vocabulary the document declares its own terms in
  */
-record Acronyms() implements BuiltInCheck {
+record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final Pattern USED = Pattern.compile("\\b([A-Z]{3,5})\\b");
 
@@ -39,14 +45,23 @@ record Acronyms() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        Collection<String> expanded
-            = new LinkedHashSet<>(new WordingCorpus(FAMILIAR).entries());
+        Collection<String> expanded = this.familiar();
         Collection<Finding> raised = new ArrayList<>();
         for (WordedLine line : new Wording(document).lines()) {
             expanded.addAll(expansions(line));
             raised.addAll(unexpanded(line, expanded));
         }
         return List.copyOf(raised);
+    }
+
+    /*
+     * A multiword vocabulary entry can never equal an acronym, so what the vocabulary adds to the
+     * corpus here is the single-word terms of the project.
+     */
+    private Collection<String> familiar() {
+        Collection<String> known = new LinkedHashSet<>(new WordingCorpus(FAMILIAR).entries());
+        known.addAll(this.vocabulary().accepted());
+        return known;
     }
 
     private static List<String> expansions(WordedLine line) {

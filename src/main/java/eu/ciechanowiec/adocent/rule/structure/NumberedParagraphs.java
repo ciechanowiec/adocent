@@ -64,7 +64,7 @@ record NumberedParagraphs() implements BuiltInCheck {
     }
 
     private static boolean leadIn(List<List<StructureLine>> paragraphs, int at) {
-        return paragraphs.get(at).getLast().token().endsWith(LEAD_IN)
+        return paragraphs.get(at).getLast().worded().endsWith(LEAD_IN)
             && Optional.of(at + 1)
                 .filter(next -> next < paragraphs.size())
                 .map(paragraphs::get)
@@ -78,8 +78,12 @@ record NumberedParagraphs() implements BuiltInCheck {
             && paragraphs.subList(1, paragraphs.size()).stream().allMatch(NumberedParagraphs::numbered);
     }
 
+    /*
+     * The ending is read from the wording rather than from the line, because a citation footnote is
+     * written after the mark that ends the sentence and would otherwise hide it.
+     */
     private static boolean terminated(List<StructureLine> paragraph) {
-        String ending = paragraph.getLast().token();
+        String ending = paragraph.getLast().worded();
         return TERMINATION.stream().anyMatch(ending::endsWith);
     }
 

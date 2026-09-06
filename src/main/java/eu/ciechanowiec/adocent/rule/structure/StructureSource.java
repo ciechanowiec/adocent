@@ -42,7 +42,9 @@ record StructureSource(Document document) {
      */
     List<StructureLine> lines() {
         DocumentSource source = this.document().source();
-        Set<Integer> hidden = new AuthorWording(source).excluded();
+        AuthorWording worded = new AuthorWording(source);
+        DocumentSource masked = worded.masked();
+        Set<Integer> hidden = worded.excluded();
         Collection<StructureLine> read = new ArrayList<>(source.count());
         Deque<String> blocks = new ArrayDeque<>();
         boolean table = false;
@@ -52,7 +54,7 @@ record StructureSource(Document document) {
             String stripped = written.text().strip();
             boolean delimiter = delimiter(stripped, excluded);
             int nesting = stepped(blocks, stripped, delimiter);
-            read.add(new StructureLine(written, excluded, table, nesting));
+            read.add(new StructureLine(written, masked.at(number).text(), excluded, table, nesting));
             table ^= opens(stripped, delimiter);
         }
         return List.copyOf(read);

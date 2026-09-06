@@ -16,12 +16,21 @@ import java.util.regex.Pattern;
  * changes what the markup on the line means, and each is settled once here rather than by every
  * rule that walks the lines.
  *
+ * <p>The wording of the line is carried beside the line itself for the one question a structure
+ * rule cannot answer from the markup: where the sentence an author wrote ends. A citation footnote
+ * is written after the mark that ends the sentence, so the last character of the line is the last
+ * character of the citation rather than of the sentence, and a rule reading the line alone would
+ * read a cited sentence as one that never ended.
+ *
  * @param written  the line as its author wrote it, together with where it was written
+ * @param wording  the same line with everything that is not author-written wording blanked out
  * @param excluded whether the document writes no author wording on the line
  * @param inTable  whether the line sits between the delimiters of a table
  * @param nesting  how many delimited blocks contain the line
  */
-record StructureLine(SourceLine written, boolean excluded, boolean inTable, int nesting) {
+record StructureLine(
+    SourceLine written, String wording, boolean excluded, boolean inTable, int nesting
+) {
 
     private static final Pattern HEADING = Pattern.compile("^(=+)\\s+\\S");
 
@@ -55,6 +64,15 @@ record StructureLine(SourceLine written, boolean excluded, boolean inTable, int 
      */
     String token() {
         return this.written().text().strip();
+    }
+
+    /**
+     * Gives the author-written wording of the line, with the whitespace at both ends removed.
+     *
+     * @return the wording of the line, stripped of the markup around it
+     */
+    String worded() {
+        return this.wording().strip();
     }
 
     /**

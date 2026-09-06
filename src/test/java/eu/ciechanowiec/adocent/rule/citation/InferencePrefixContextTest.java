@@ -37,6 +37,29 @@ class InferencePrefixContextTest {
     }
 
     @Test
+    void acceptsAYearClosingTheNameOfATournament(@TempDir Path workspace) {
+        String document = cited(
+            "The team built the platform for the Lakeside Games 2026 tournament",
+            "the team built the platform for the tournament"
+        );
+        assertEquals(List.of(), raised(workspace, document));
+    }
+
+    @Test
+    void acceptsAYearClosingTheNameOfARoadmap(@TempDir Path workspace) {
+        String document = cited(
+            "The roadmap serves Horizon 2035 across the federation", "the roadmap serves the horizon"
+        );
+        assertEquals(List.of(), raised(workspace, document));
+    }
+
+    @Test
+    void readsAYearNoNameClosesAsTheCountItStates(@TempDir Path workspace) {
+        String document = cited("The engagement ends in 2027", "the engagement ends");
+        assertEquals(1, raised(workspace, document).size());
+    }
+
+    @Test
     void acceptsDigitsInsideAReferenceIdentifier(@TempDir Path workspace) {
         String document = cited(
             "The recommendation follows xref:#cr-04[Change Request CR-04]",
