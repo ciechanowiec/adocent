@@ -627,7 +627,7 @@
     "severity": "error",
     "summary": "Apology standing in for a stated gap",
     "rationale": "An apology for what a document does not cover leaves the reader with neither the coverage nor a description of the gap.",
-    "reference": "README-guideline-writing.adoc#state-gaps-dont-hedge",
+    "reference": "README-guideline-writing.adoc#no-hedging",
     "failingExample": "More research is needed."
   },
   {
@@ -1586,7 +1586,7 @@
     "severity": "error",
     "summary": "British spelling of a word the document spells the American way",
     "rationale": "A document that spells one word the British way and the next the American way reads as the work of two hands, and the reader starts watching the spelling instead of the argument.",
-    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "reference": "README-guideline-writing.adoc#american-spelling",
     "failingExample": "The colour of the label was recognised by the team."
   },
   {

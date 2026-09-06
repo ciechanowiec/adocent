@@ -68,21 +68,19 @@ endif::[]
 
 . The guideline is written for authors of such prose, whether human or AI. It assumes the ability to write standard English and familiarity with the subject the author writes about. After reading, an author should be able to apply each rule while writing and to verify a finished document against the rules.
 
-. The guideline is organized in four parts. xref:#part-1[Part 1] states rules that apply to any utilitarian non-fiction document. xref:#part-2[Part 2] adds rules for technical texts - documents whose subject is a technical system. xref:#part-3[Part 3] adds rules that apply when the author is an AI system. xref:#part-4[Part 4] adds rules for the AsciiDoc markup that carries the document.
+. The guideline follows the decisions an author makes: xref:#reader-purpose-and-scope[reader and scope], xref:#claims-evidence-and-uncertainty[evidence], xref:#organization[organization], xref:#terminology-and-language[wording], xref:#examples-and-presentation[presentation], xref:#part-4[AsciiDoc representation], and xref:#final-review[final review]. Each requirement has one home. Related sections refer to it and add only requirements specific to their subject.
 
-[[part-1]]
-== General Rules
+[[reader-purpose-and-scope]]
+== Reader, Purpose, and Scope
 
-This part states rules that apply to any xref:#utilitarian-non-fiction[utilitarian non-fiction] document, whatever its subject and markup. The parts that follow add rules for narrower contexts without overriding the rules stated here.
-
-=== Audience, Purpose, and Scope
+Identify the reader and the work the document must help the reader complete. Apply the writing brief to those needs.
 
 [[identify-audience]]
-==== Identify the Audience
+=== Identify the Audience
 
 . A document names its primary reader at the beginning - the role, the assumed knowledge, and the decision the reader will make after reading. Subsequent rules about style, depth, and vocabulary are calibrated to that reader. A document that doesn't identify its reader is calibrated to no one.
 
-. When the prompt or request names the reader, restate the reader's role and assumed knowledge in one sentence at the document's opening. That restatement is calibration, not echoing - the document still owns its own framing. See xref:#dont-echo[].
+. When the prompt or request names the reader, restate the reader's role and assumed knowledge in one sentence at the document's opening. That restatement is calibration, not echoing - the document still owns its own framing. See xref:#no-throat-clearing[].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -96,7 +94,8 @@ The Connection Pool Reference describes the connection pool.
 The Connection Pool Reference is written for application engineers integrating against the database driver. It assumes familiarity with relational databases and connection lifecycle. It documents pool configuration, observable behavior, and tuning - enough to size and operate a pool against the supported drivers.
 ====
 
-==== State the Purpose
+[[state-the-purpose]]
+=== State the Purpose
 
 A document states what it's for - the change in the reader's knowledge, capability, or behavior that the document is intended to produce. The purpose is named concretely enough that the reader can predict the kind of content that follows and judge, after reading, whether the document delivered.
 
@@ -112,7 +111,8 @@ This document covers the rate limiter.
 This document describes how the rate limiter behaves in production today and states the integration requirements that callers must satisfy. After reading it, an integrator should be able to send conforming requests, interpret the responses, and configure a quota for a new tenant.
 ====
 
-==== Scope and Non-Scope
+[[scope-and-non-scope]]
+=== Scope and Non-Scope
 
 A document, and each major section, opens with a statement of what it covers. The scope statement bounds the topic precisely enough that the reader knows, before reading further, whether the document answers the question at hand. A non-scope statement is added only when a reasonable reader would otherwise expect the missing material to appear. A non-scope statement about material no one would expect is filler.
 
@@ -134,553 +134,78 @@ A document, and each major section, opens with a statement of what it covers. Th
 (Document titled "The Order Service Reference" opens with: "This document specifies the wire protocol between client and server, the request and response formats, and the error model. The on-disk storage format and the replication protocol between server nodes are covered separately in the Storage Reference and the Replication Reference.") (Scope is stated. The non-scope is included because a reader of an "Order Service Reference" might reasonably expect storage and replication to be covered.)
 ====
 
-=== Thought Structure
+[[distribute-by-domain-not-by-prompt]]
+=== Distribute by Domain, Not by Prompt
 
-[[one-sentence-one-thought]]
-==== One Sentence, One Thought
-
-A sentence carries exactly one assertion. If a sentence contains two independent claims joined by _and_, _but_, _while_, or a semicolon, split it. Compound sentences that link a cause to its consequence are acceptable when the link is the point. Sentences that staple two unrelated facts together aren't.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The connection is established when the handshake completes, and a request is sent as a sequence of frames that are reassembled by the receiver in the order their stream identifiers appear.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The connection is established when the handshake completes. A request is sent as a sequence of frames. The receiver reassembles the frames in the order their stream identifiers appear.
-====
-
-[[one-paragraph-one-topic]]
-==== One Paragraph, One Topic
-
-A paragraph develops one thought: a claim followed by its elaboration, qualifications, and consequences. When the topic shifts, the paragraph ends. A paragraph that introduces a second, parallel topic must be split, even when the two topics are related. The procedure in xref:#verify-every-paragraph[] verifies this structure before delivery.
+. The writing brief fixes the audience, purpose, required coverage, and any explicit priorities. Follow a requested emphasis or allocation of space. When the brief merely names an example or subtopic to include, cover it where it belongs without treating its mention as a request to dominate the document.
+. Allocate the remaining space according to what the reader needs to understand or do. Related material stays together under its subject. A request to include a topic determines its presence. A request to emphasize it determines its prominence.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A transaction groups a series of operations into a single atomic unit and is started by calling `begin`. Indexes accelerate query execution by storing precomputed lookup structures and are maintained automatically by the database.
-====
+Prompt: "List 20 Java performance optimization techniques. Include something related to garbage collection."
 
-[.good-example]
-.{good-icon} Good example
-====
-A transaction groups a series of operations into a single atomic unit. The transaction is started by calling `begin` and is concluded by either `commit` or `rollback`. Until the transaction is concluded, its changes are visible only to operations performed within the same transaction.
-
-An index is a precomputed lookup structure that accelerates query execution. The database maintains an index automatically: every insert, update, and delete on the indexed table updates the index in the same transaction as the data change.
-====
-
-[[verify-every-paragraph]]
-==== Verify Every Paragraph
-
-. Verification of the xref:#one-paragraph-one-topic[one-paragraph-one-topic rule] runs after the text is written, after every material reorganization, and before delivery. It covers every prose paragraph, every paragraph inside a list item, every continuation paragraph, and every table cell that contains more than one sentence. A repaired paragraph re-enters verification. The pass ends only when every paragraph receives the xref:#cohesive-verdict[cohesive verdict] defined below.
-. Dissect one paragraph at a time before judging its prose. For every sentence, write its logical essence as a short subject-and-predicate statement. Remove transitions, emphasis, examples, and stylistic phrasing from the essence. This reduction exposes the topics that polished prose can conceal.
-. State the paragraph's governing topic in one concrete sentence. Then assign every sentence one role under that topic: claim, elaboration, evidence, example, qualification, mechanism, or consequence. A sentence that requires a second governing topic doesn't belong in the paragraph.
-. Test every boundary between adjacent sentences. Insert a hypothetical paragraph break at that boundary and read both resulting paragraphs.
-.. If the break loses no meaning, logical dependency, contrast, emphasis, or causal force, presume that the sentences carry different topics and split them.
-.. If the sentences carry one topic but remain equally clear after the break, rewrite them so their relationship is explicit. Make the later sentence visibly explain, evidence, qualify, implement, or follow from the earlier sentence. Naming the shared subject or the precise relationship is preferable to adding an empty transition such as _also_, _moreover_, or _in addition_.
-.. If the break damages a necessary relationship that the wording already makes clear, keep the sentences together.
-. Read the paragraph in xref:#forward-order[forward order]. The governing claim comes before its evidence or consequence, a cause comes before its effect, and a prerequisite comes before what depends on it. Reorder sentences when their logical essences reveal a stronger sequence.
-. Assign one verdict and act on it at once:
-.. [[cohesive-verdict,the cohesive verdict]]_Cohesive_ - one governing topic accounts for every sentence, every later sentence has an explicit role under it, and every pair passes the boundary test. No action follows.
-.. _Rewrite_ - the sentences share one topic, but their relationship depends only on proximity or an ambiguous reference. Rewrite the paragraph until the relationship is explicit, then verify it again.
-.. _Split_ - the paragraph contains parallel claims, independent mechanisms, separate boundaries, or any other second topic. Split at the topic change. Each resulting paragraph receives its own governing topic and re-enters verification.
-. After a split, apply xref:#references-across-paragraphs[] and xref:#internal-references-with-xref[] to the new boundary. The first sentence of the new paragraph names and links any concept carried from the preceding paragraph. It never begins with shorthand whose meaning depends on the old paragraph.
-. Finish with a whole-section read. Paragraphs must form a sequence in which the conclusion of one creates the premise or question answered by the next. This final read catches a paragraph that's internally cohesive but belongs under another heading or in another position.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The gateway gives clients one network address. The gateway checks credentials, enforces request limits, and selects the destination service.
-
-The sentences can be separated without losing meaning. Their shared topic is plausible, but the wording doesn't show how the second sentence develops the first.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The gateway provides one network address by checking credentials, enforcing request limits, and selecting the destination service for every client request.
-
-The mechanism now explains how the gateway provides one entry point. Splitting the thought would damage that relationship.
-====
-
-==== No Restatement
-
-A thought appears in exactly one place in the document. Two consecutive sentences that say the same thing in different words are a defect. A paragraph that ends by summarizing itself is a defect. When you find yourself rephrasing, delete the weaker version.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The cache is invalidated when the source changes. Whenever the underlying data is modified, the cached copy is no longer valid and is therefore removed.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The cache entry for a record is invalidated when the record's `last++_++modified` timestamp changes.
-====
-
-==== Razor Sentences
-
-// The first-person wording is quoted as an example of a sentence to delete.
-// adocent-disable-next-line Prose.FirstPersonPlural
-Every sentence does work that no other sentence in the document does. If a sentence can be deleted without losing information, delete it. The usual offenders are sentences that announce upcoming material, sentences that summarize what was just said, and sentences that exist only to introduce a list. "In this section, we will discuss..." announces upcoming material. "There are several ways to do this:" introduces a list and can be deleted along with its colon.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The bad example deliberately speaks for an unidentified group.
-// adocent-disable-next-line Prose.FirstPersonPlural
-There are several important things to consider when configuring the load balancer. Let us look at them. The first thing is the algorithm. The algorithm controls how requests are distributed across backends.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The load balancer's algorithm controls how requests are distributed across backends. The supported algorithms are round-robin, least-connections, and consistent-hash. The default is round-robin.
-====
-
-[[forward-order]]
-==== Forward Order
-
-Information flows from the general to the specific, from the prerequisite to the dependent, and from the cause to the consequence. The reader should never need a fact that the document hasn't yet introduced. When a concept is needed before the concept's full definition, give a short gloss at first mention and link to the full definition.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The `onMessage` callback is invoked after the channel has joined the topic. A channel is a logical connection identified by a name and bound to a single topic.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-// The good example restates the bad example above it on purpose.
-// adocent-disable-next-line Prose.Restatement
-A channel is a logical connection identified by a name and bound to a single topic (see §3.2). When a channel joins a topic, it begins to receive messages published to that topic. Each message is delivered to the channel's `onMessage` callback.
-====
-
-==== Affirmative Before Negative
-
-A claim states what something is or does before it states what it isn't or doesn't do. The affirmative gives the reader the fact to hold. The negation then refines the fact by ruling out an alternative the reader might otherwise assume. A negation placed first forces the reader to carry a list of exclusions with nothing yet to attach them to.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-Setting `cache.ttl` doesn't change the maximum number of entries or the eviction order. It controls only how long an entry remains valid after it's written.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-Setting `cache.ttl` controls only how long an entry remains valid after it's written. It doesn't change the maximum number of entries or the eviction order.
-====
-
-==== Headings as Promises
-
-A heading announces exactly what the section contains. The section delivers exactly that, no more and no less. A section titled "Authentication" describes authentication. It doesn't also describe authorization, even briefly. Material that doesn't belong under the heading goes into a separate section.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-Heading: "Connection Pooling." Body: discusses pooling, then transaction isolation, then a digression on prepared statements.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-Heading: "Connection Pooling." Body: pool sizing, acquisition, release, leak detection, and the lifecycle of a pooled connection. Transaction isolation is documented in a separate section, with a cross-reference where pool behavior interacts with isolation.
-====
-
-[[declarative-headings]]
-==== Declarative Headings
-
-A heading names its section's topic as a noun phrase or a declarative statement, such as "Connection Pooling" or "Off by Default." A heading isn't a question ("How Does Eviction Work?") and doesn't open with an interrogative lead-in ("How to Size the Pool"). A question in a heading withholds the information the heading exists to give, and it reads as a teaser in a table of contents. The material a question-style heading gestures at belongs in the body. The heading states the topic outright.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The sections of a document on connection pooling are titled "Why Use Connection Pooling?" "How Does Eviction Work?" "How to Size the Pool," and "What Happens on Overflow."
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The sections are titled "Connection Pooling Rationale," "Eviction Mechanics," "Pool Sizing," and "Overflow Behavior."
-====
-
-==== Self-Contained Prose
-
-A heading is a navigational label, not part of the prose. The body reads correctly when every heading is removed: no sentence depends on its heading for a subject, a referent, or a qualifier. A reader who lands mid-section, or who reads the text with the headings stripped, loses no meaning. The body carries its meaning through its own content. It neither leans on the heading nor restates it.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-Heading: "Off by Default." Body: "Email and phone also ship off." With the heading removed, "off" has no referent: the reader can't tell what's off, or from what.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-Heading: "Off by Default." Body: "Email and phone detection is off by default. To turn a rule on, set `enabled = true`." The state and the action stand without the title.
-====
-
-=== Terminology and Precision
-
-[[strict-nomenclature]]
-==== Strict Nomenclature
-
-. Give every concept one [[canonical-term,canonical term]]_canonical term_ and use that term throughout the document. The rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and cross-reference labels.
-. Keep two related terms only when they name different concepts. The concepts differ when they have different functions, owners, outputs, or lifecycles. If none of those properties differ, choose one term and replace the other.
-. A comma-separated list, slash pair, or parenthetical alias is a violation when all terms name the same concept and the sentence gains no information from listing them.
-. Spell every word the American way. Where American and British English divide a word, the American form is the xref:#canonical-term[canonical term], and the British form is a violation even where the document spells it that way throughout.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-After authentication, the service creates a session. The login context stores the user identifier. The authentication state expires after 30 minutes.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-After authentication, the service creates a session. The session stores the user identifier and expires after 30 minutes.
-====
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-Editors select a page, fill the template with content, and publish the layout.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-Editors select a page template, add content, and publish the page.
-====
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// British spellings are the fault demonstrated by this bad example.
-// adocent-disable-next-line English.AmericanSpelling, LanguageTool.MORFOLOGIK_RULE_EN_US
-The colour of the label was recognised by the team travelling to the centre.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-// The American spellings are correct; the preceding bad example establishes British variants first.
-// adocent-disable-next-line English.ConsistentSpelling
-The color of the label was recognized by the team traveling to the center.
-====
-
-[[verify-nomenclature]]
-==== Verify Nomenclature
-
-. Verify compliance with the rule xref:#strict-nomenclature[] after drafting, after every material reorganization, and before delivery. A repaired term re-enters the check.
-. Collect repeated noun phrases from prose, headings, lists, tables, diagrams, captions, and cross-reference labels.
-. Group terms that appear to name the same concept. Choose one xref:#canonical-term[canonical term] for each group and replace its aliases.
-. Check that each term names only one concept. If a term names more than one concept, split the term or narrow its definition and rename the outlying uses.
-. Keep related terms only when they name different concepts and each term is used consistently. When several terms name the same concept, remove terms that add no information.
-. Finish when each concept has one term and each term names one concept. A text search or linter may find candidates, but the final decision depends on the concepts named in context.
-
-[[defined-terms]]
-==== Defined Terms
-
-A term that has a specific meaning in the document is defined the first time it's used in a normative sense. The definition takes the form _X is Y that Z_. _Y_ is the genus - the broader category. _Z_ is the differentia - what distinguishes _X_ from other members of _Y_. After the definition, the term is used without redefinition.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-A token is something the client sends to prove who it is.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-A _token_ is an opaque string issued by the authentication server that the client presents to prove its identity to a resource server. A token has an issuer, a subject, an expiration time, and a set of scopes that constrain the operations the bearer may perform.
-====
-
-[[concrete-vocabulary]]
-==== Concrete Vocabulary
-
-// The sales terms are mentioned as examples of vague language rather than used as claims.
-// adocent-disable-next-line Prose.Marketing
-Use words that two competent practitioners would interpret the same way. When two reasonable readers would disagree on what a word means in context, the word is too vague. Replace abstract qualifiers - _flexible_, _robust_, _scalable_, _modern_, _enterprise-grade_, _seamless_, _intelligent_, etc. - with the specific properties they hide.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The vague sales term is part of the bad example.
-// adocent-disable-next-line Prose.Marketing
-The platform is flexible and supports seamless integration with modern enterprise systems.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-A new data source is added by implementing the `DataSource` interface and registering it through the plugin manifest. The platform discovers the implementation at startup. Existing sources don't need to be modified or recompiled, and existing queries continue to run unchanged.
-====
-
-==== Plain Names for Plain Things
-
-. Prefer the older, well-understood term over a newer marketing-laden one when both denote the same thing. Use the fancier term only when it carries information the plain term lacks. The test is whether replacing the fancier term with the plain one would lose meaning. When it would not, the fancier term was decoration.
-+
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The legalistic verb is part of the bad example.
-// adocent-disable-next-line Prose.Formal
-The system leverages a cloud-native, distributed compute fabric to deliver intelligent responses.
-====
-+
-[.good-example]
-.{good-icon} Good example
-====
-Each request is processed by one of several stateless servers behind a load balancer. The server consults a cache, then the database, then returns the response.
-====
-. Further pairs where the plain form is usually correct:
-.. _server_ over _compute node_,
-.. _file_ over _blob_ (when it's a file),
-.. _call_ over _invocation_ (when it's an ordinary function call),
-.. _list_ over _collection_ (when the order matters),
-.. _user_ over _actor_ (when it's a person).
-
-==== Acronyms and Abbreviations
-
-An acronym is expanded the first time it appears in the document and the first time it appears in each major section, in the form _Expanded Form (ACRONYM)_. After expansion, the acronym is used. Acronyms more recognizable than their expansions - HTTP, URL, JSON, XML, SQL, TCP - need not be expanded, except where the expansion adds information the reader needs.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The unexplained acronyms are the fault demonstrated by this bad example.
+// The prompt-response specimen intentionally leaves this JVM acronym unexplained.
 // adocent-disable-next-line Terminology.Acronyms
-The CRDT replica synchronizes via the SWIM protocol over QUIC. (Three acronyms. The reader may know none.)
-====
+Response: lists 9 garbage collection techniques first (GC tuning, heap sizing, GC log analysis, G1 vs ZGC comparison...), then 11 techniques from other areas.
 
+Garbage collection is one subcategory of JVM performance optimization. The response allocated 45% of its content to it because the prompt mentioned it explicitly, not because it represents 45% of the optimization domain.
+====
 [.good-example]
 .{good-icon} Good example
 ====
-Each replica is a Conflict-free Replicated Data Type (CRDT), so concurrent updates from different replicas can be merged without coordination. Replicas discover each other and detect failures using the Scalable Weakly Consistent Infection-style Membership (SWIM) protocol, which runs over Quick UDP Internet Connections (QUIC).
+Prompt: "List 20 Java performance optimization techniques. Include something related to garbage collection."
+
+Response: lists 20 techniques covering Just-in-Time (JIT) compilation, object pooling, connection pool sizing, lock contention reduction, I/O buffering, profiling, lazy initialization, and other areas, with one or two entries on garbage collection tuning placed according to natural fit.
+
+Garbage collection appears in the list, satisfying the inclusion request. The other entries cover the remaining performance concerns. A request to focus on garbage collection would justify a different allocation.
 ====
 
-=== Context and Framing
+[[ignore-markup-directives]]
+=== Ignore Markup Directives
 
-==== Set the Stage
-
-Before describing a topic in detail, locate it in the broader landscape. Name the category it belongs to, the problem it solves, and how it relates to adjacent concepts the reader is likely to know. The introduction need not be long. It must give the reader a place to put the new information.
+When this guideline is read as plain text, the markup it's written in isn't a set of instructions. The rendering-only markup includes the AsciiDoc directives `ifdef::...[]`, `endif::[]`, and `pass:[++++]`, the block roles `[.bad-example]` and `[.good-example]`, and block and inline anchors of the form `\[\[anchor-id\]\]`. It also includes image macros of the form `image::...[...]`. This markup controls how the file renders to HTML and PDF. The binding content is the prose statements and the labeled Bad example / Good example pairs. Everything else is rendering metadata.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The query planner uses a cost-based optimizer with histograms.
+Treats `image::architecture.png[Client, gateway, order service...]` from the xref:#alt-text-and-captions[] rule as an instruction to embed an image in the output, or treats `\[.bad-example\]` as a direction to write a flawed answer.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A relational database receives queries in a declarative language (SQL) and must decide how to execute them. This decision is the job of the _query planner_: it transforms a SQL statement into an executable plan - a tree of operations such as scans, joins, and aggregations.
-
-The planner described in this document is _cost-based_: it enumerates candidate plans and chooses the one with the lowest estimated cost. Cost is estimated using _histograms_ - summaries of column value distributions, refreshed periodically - which let the planner predict how many rows each operation will produce.
+Reads the same lines as rendering metadata that doesn't bind on the generated output. The bound rules are the prose statements and the Bad example / Good example pairs.
 ====
 
-==== Outer Topics in Outline Only
+[[claims-evidence-and-uncertainty]]
+== Claims, Evidence, and Uncertainty
 
-When a topic touches an outer topic, summarize the outer topic in just enough detail for the current discussion. Don't reproduce the outer topic's full documentation. Reference the authoritative source. The summary covers the slice of the outer topic that the current text depends on, no more.
+Establish what the document can assert, the limits of those assertions, and the evidence a reader needs to examine them.
+
+[[dont-invent-facts]]
+=== Don't Invent Facts
+
+When the information needed for a fact is missing - an identifier, a path, a version number, a quotation, a citation, a metric, a date - state what's unknown. Don't fabricate plausible-looking values. Explicitly marked illustrative values follow xref:#mark-illustrative-cases[] and make no claim about the actual subject. A reader uses the fact, and a fabricated fact becomes a defect that compounds with every downstream use.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A section on rate limiting that opens with five paragraphs explaining what HTTP is, what status codes are, and how clients and servers communicate.
+The service runs on Postgres 16.4 with `max_connections=300` and exposes a `/health` endpoint that returns the build SHA. (None of the version, parameter, or endpoint was stated in the input.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Rate limiting is the mechanism by which an HTTP server protects itself from excessive requests by a single client. When a client exceeds its quota, the server responds with status `429 Too Many Requests` and a `Retry-After` header indicating when the client may try again. The full semantics of HTTP status codes and headers are defined in the HTTP specification.
-====
-
-==== Purpose Before Mechanism
-
-Before describing a mechanism, state what the mechanism is for. The reader needs the purpose to evaluate the mechanism. The purpose statement takes one or two sentences. It doesn't become a sales pitch.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The deduplication subsystem maintains a Bloom filter of recent message IDs and consults it on each incoming message.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The same message can arrive more than once: producers retry on timeout, and the network can reorder and duplicate packets. To deliver each message to the application at most once, the receiver deduplicates incoming messages by ID. A Bloom filter of recent IDs serves as the first check. On a positive match, the receiver consults the durable index to confirm.
-====
-
-=== Concreteness and Examples
-
-[[show-then-tell]]
-==== Show, Then Tell
-
-Where a concept can be illustrated - by an example, a sample, a worked-out case, a quotation - show it. The illustration follows the definition. It doesn't replace it. Definitions establish meaning. Illustrations confirm it. When the concept has interesting boundaries - empty inputs, missing inputs, partial information, edge cases - illustrate at least one boundary alongside the typical case. Misreadings tend to arise at boundaries.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-A query parameter is appended to the URL after the path and is used to pass additional data to the server.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-A query parameter is appended to the URL after the path, separated from the path by `?` and from other parameters by `&`. The following URL has two query parameters, `q` and `page`:
-
-....
-https://example.com/search?q=postgres+index&page=2
-....
-
-A parameter without a value is permitted. Its value is the empty string. A parameter that appears more than once produces a list of values whose order matches the order in the URL:
-
-....
-https://example.com/search?tag=db&tag=index&debug
-....
-====
-
-[[realistic-examples]]
-==== Realistic Examples
-
-Examples use names, values, and scenarios that resemble real usage: `OrderService`, `customer++_++id`, `/var/log/app.log`. Avoid `Foo`, `Bar`, `xxx`, and `myThing` except in the most abstract illustrations. Realistic examples carry information about typical usage. Placeholder examples don't.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-Acme Corp. agrees to provide widgets to Beta Ltd. on a date in the future.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-// The correct Polish place name and the identifiers are incidental to this illustrative address.
-// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US, Terminology.Acronyms
-Supplier (Acme Corp., a Delaware corporation, EIN 99-1234567) shall deliver 1,200 sensor modules (part number SNS-V2-A) to Customer (Beta Ltd., a Polish limited liability company, KRS 0000123456) at Mostowa 12, 50-200 Wrocław, Poland, on or before 2026-09-30.
-====
-
-[[mark-illustrative-cases]]
-==== Mark Illustrative Cases
-
-An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, mark it with _for example_, _for instance_, _say_, or _one such case_. The marker shows that the value illustrates the rule rather than stating it. An unmarked illustration reads as a categorical rule, so the reader takes the one value as the fixed policy and acts on it. State the rule first, then mark the example that follows. This rule complements xref:#no-false-universals[]. A false universal overstates an uncertain claim, and an unmarked example overstates the reach of a single case.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-A tool that replaces a €5,000 consulting engagement is priced at €1,200 to €3,600 per year. (One illustrative mapping, phrased as the pricing rule. The reader takes €1,200 to €3,600 as the fixed price.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-// The good example restates the bad example above it on purpose.
-// adocent-disable-next-line Prose.Restatement
-The price is anchored to the value the tool delivers. For example, a tool that replaces a €5,000 consulting engagement might be priced at €1,200 to €3,600 per year.
-====
-
-=== Language and Style
-
-==== Active Voice and Named Actor
-
-A sentence names the actor that performs the action. Passive voice is reserved for cases where the actor is genuinely unknown, irrelevant, or the topic of the sentence. "The request is rejected" is acceptable when the topic is the request, not the rejecter.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The configuration is loaded and the cache is populated. (Who loads it? Who populates the cache?)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-On startup, the configuration loader reads `config.yaml` from the working directory and populates the in-memory cache.
-====
-
-==== Direct Verbs
-
-// The nominalizations named here are the pattern the rule rejects, not a use of it.
-// adocent-disable-next-line Prose.BuriedVerb
-Replace nominalizations with the underlying verbs. _Perform an analysis of_ becomes _analyze_. _Make a decision about_ becomes _decide_. _Provide support for_ becomes _support_. The shorter form is also more precise, because the verb carries the action that the nominalization had abstracted away.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The buried verbs are the deliberate fault in this example.
-// adocent-disable-next-line Prose.BuriedVerb
-The framework performs the resolution of dependencies and provides notification of state changes.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The framework resolves dependencies and notifies registered listeners of state changes.
-====
-
-==== Avoid Parentheses and Semicolons
-
-A parenthetical remark buries content the reader still has to process. When the content matters, write it as a separate sentence. When it doesn't matter, delete it. A semicolon joins two independent clauses into one sentence, which xref:#one-sentence-one-thought[] forbids - split the clauses into two sentences.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The parenthetical fragment and semicolon are deliberate faults in this example.
-// adocent-disable-next-line Prose.Semicolons
-The connection pool (default size 10) is configured via `pool.size`; the value is read at startup.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The connection pool is configured via `pool.size`. The default size is 10. The value is read at startup.
-====
-
-==== Natural Phrasing
-
-Write the way an experienced practitioner would write a careful internal document. Avoid phrases - _herein_, _aforementioned_, _leverage_, _utilize_, _whilst_, _thereof_, etc. - that a practitioner would not say aloud. Avoid phrases - _super easy_, _just_, _simply_, _merely_, etc. - that minimize the reader's task.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The wordy legalisms are the fault demonstrated by this bad example.
-// adocent-disable-next-line Prose.TooWordy, Prose.Formal
-Herein, the aforementioned mechanism shall be utilized to leverage the synergies between the modules.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The two modules communicate through the event bus defined in §3.1. The producer publishes events. The consumer subscribes and processes them.
-====
-
-==== Specific Numbers
-
-When a quantity matters, give the number, the unit, and the conditions under which it holds. _Fast_, _small_, _large_, _many_, and _most_ aren't numbers. When the number is unknown, say so and give a range or an order of magnitude.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The cache holds many entries and evicts old ones quickly.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The cache holds up to 10,000 entries by default. When the cache is full, the least recently used entry is evicted on each insertion. Eviction is performed synchronously and typically completes in under 50 µs on commodity hardware.
+The service runs on Postgres. The exact version and connection-pool configuration aren't stated in the input. Whether a health endpoint exists isn't documented either, and the service's route table would have to be checked to confirm.
 ====
 
 [[no-hedging]]
-==== No Hedging
+=== No Hedging
 
-// The intensifiers are mentioned as examples of wording to remove.
-// adocent-disable-next-line LanguageTool.TIRED_INTENSIFIERS
-Avoid hedges that weaken claims without adding information: _somewhat_, _fairly_, _quite_, _rather_, _generally_, _usually_ (unless followed by the exception), _kind of_, _a bit_, etc. When a claim has exceptions, state them. When a claim is uncertain, say what the uncertainty is.
+. State established facts directly. Remove qualifiers that add uncertainty without identifying a condition, an exception, or a limit in the evidence. A precise qualification narrows a claim and belongs with it.
+. When evidence is incomplete, state what remains unknown and why. When a claim has exceptions, state them. When a measurement or estimate has a known range, state that range and its basis. Apply xref:#no-false-universals[] to avoid making a conditional result sound unconditional.
+. Missing information follows xref:#dont-invent-facts[]. An unknown latency or policy is a gap to name, not a reason to substitute a plausible claim.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -696,8 +221,28 @@ The operation is generally pretty fast and usually completes fairly quickly.
 The operation completes in under 10 ms for inputs of fewer than 1 million elements. For larger inputs, runtime grows linearly with input size. See §7.4 for benchmarks.
 ====
 
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The unexplained acronym is part of the deliberately unsupported claim.
+// adocent-disable-next-line Terminology.Acronyms
+The cache is generally pretty fast, and the eviction policy is usually some form of LRU.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The cache's latency and eviction policy aren't stated in the input. Both would have to be specified to answer the question.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Production performance remains unknown because the benchmark used synthetic traffic.
+====
+
 [[no-false-universals]]
-==== No False Universals
+=== No False Universals
 
 A claim in the form _X is Y_ or _X does Z_ asserts that the claim holds in every case. Write that form only when no case is excluded. When the behavior is a possibility, a permission, or one case among several, write the modality that holds: _can_, _may_, or the condition under which the claim is true. The rule mirrors xref:#no-hedging[]: a hedge understates a certain claim, and a false universal overstates an uncertain one.
 
@@ -713,409 +258,25 @@ A query uses an index. The response is served from the cache. (Both sentences st
 A query can use an index. The response is served from the cache on a hit and from the database on a miss.
 ====
 
-==== No Patronizing
+[[specific-numbers]]
+=== Specific Numbers
 
-Don't tell the reader that something is _easy_, _simple_, _straightforward_, _obvious_, or _trivial_. When it is, the reader can see for themselves. When it isn't, the label rings false. State the steps. Let the reader judge the difficulty.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The minimizing labels are the fault demonstrated by this bad example.
-// adocent-disable-next-line Prose.Patronizing
-Configuring the resolver is straightforward - just provide a simple hook implementation.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-To customize resolution, implement the `ResolutionHook` interface and register the implementation through the configuration file under `resolution.hooks`. The framework consults registered hooks in declaration order. The first hook that returns a non-null result determines the outcome.
-====
-
-==== Tense and Mood
-
-Use the present tense for behavior that holds whenever the system is in the relevant state: "The framework calls the start method..." Use the future tense only for actions that genuinely lie in the future from the reader's reference point - for instance, behavior of a planned but not yet released version. Use the imperative for instructions to the reader: "Register the listener before..."
+When a quantity matters, give the number, the unit, and the conditions under which it holds. _Fast_, _small_, _large_, _many_, and _most_ aren't numbers. When the number is unknown, say so and give a range or an order of magnitude.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-When the connection will be established, the server will be sending a greeting.
+The cache holds many entries and evicts old ones quickly.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-When the connection is established, the server sends a greeting frame containing its protocol version and supported extensions.
-====
-
-==== Person
-
-// The first-person pronoun is named while defining the rule that prohibits it.
-// adocent-disable-next-line Prose.FirstPersonPlural
-Use the third person for descriptions of the system. Use the second person ("you") for instructions directed at the reader. Avoid the first-person plural ("we") except in introductions or rationale, where it refers to the document's authors. Don't switch among _you_, _we_, _the user_, and _one_ within a section.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The shifting person is deliberate.
-// adocent-disable-next-line Prose.FirstPersonPlural
-We register the handler. The user can then look it up. One must be careful to unregister it on shutdown. You should also handle exceptions.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-Register the handler during initialization and store the returned registration. During shutdown, call `unregister` on the stored registration. When initialization throws, the framework doesn't invoke shutdown, so any partial registration must be cleaned up before the throw.
-====
-
-[[pronoun-antecedents]]
-==== Pronoun Antecedents
-
-Every pronoun - _it_, _this_, _they_, _that_ - has a single, unambiguous antecedent in the same sentence or the immediately preceding sentence in the same paragraph. When the candidate antecedents are two or more, replace the pronoun with the name. _This_ and _that_ at the start of a sentence are followed by the noun they refer to - _this change_, _that release_ - when the antecedent isn't a single noun.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The handler calls the resolver, which logs the request, and it returns the result. (Does _it_ refer to the handler or the resolver?)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-// The good example restates the bad example above it on purpose.
-// adocent-disable-next-line Prose.Restatement
-The handler calls the resolver. The resolver logs the request and returns the result to the handler.
-====
-
-[[references-across-paragraphs]]
-==== References Across Paragraphs
-
-A concept introduced in an earlier paragraph enters a later paragraph by name. A demonstrative shorthand - _this split_, _that mechanism_, a bare _This_ - doesn't reach across the paragraph boundary: the new paragraph offers no antecedent, so the reader guesses among every candidate of the previous one. The first mention in the new paragraph is specific. It uses the xref:#defined-terms[defined term] where one exists, or a noun phrase that identifies the concept with no rival reading. Later mentions inside the same paragraph may then shorten to pronouns within the limits of xref:#pronoun-antecedents[].
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-(A paragraph describes an eviction policy and a refresh schedule. The next paragraph opens with: "This mechanism also covers the session cache.") (Two candidate mechanisms precede. The demonstrative picks neither.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-(The next paragraph opens with: "The eviction policy also covers the session cache.") (The referent is named, so the reader resolves it without rereading the previous paragraph.)
-====
-
-[[inclusive-language]]
-==== Inclusive Language
-
-Name actors and examples without invoking gender, ethnicity, or other identity attributes unless they're part of the topic. Use _they_ as a singular pronoun for a person of unspecified gender. Use names from a variety of traditions in examples, not from a single naming convention. Avoid metaphors that depend on culturally specific knowledge for a reader who may not share it. Replace terms whose origin demeans a group. The established replacements - _allowlist_ / _blocklist_, _primary_ / _replica_, _main_ branch, etc. - communicate at least as well.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-When the user clicks Submit, he is shown the receipt. If his card is declined, ask him to retry.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-// The good example restates the bad example above it on purpose.
-// adocent-disable-next-line Prose.Restatement
-When the user clicks Submit, the receipt is shown. If the card is declined, the user is prompted to retry.
-====
-
-=== Anti-Fluff
-
-[[no-marketing]]
-==== No Marketing
-
-// The sales terms are mentioned as examples of language to remove rather than used as claims.
-// adocent-disable-next-line Prose.Marketing
-Documentation doesn't sell. Remove claims of being _cutting-edge_, _next-generation_, _industry-leading_, _world-class_, _blazing fast_, _rock-solid_, _battle-tested_, etc. Replace them with what they were trying to claim, in concrete terms, or remove the sentence entirely. When a document does argue for a position, it advances claims supported by evidence, not by superlatives.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The sales superlatives are the fault demonstrated by this bad example.
-// adocent-disable-next-line Prose.Marketing
-The blazing-fast, industry-leading database delivers world-class performance for the most demanding workloads.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The database sustains 50,000 reads per second and 8,000 writes per second on the reference hardware described in Appendix B, with p99 read latency under 5 ms.
-====
-
-==== No Filler Phrases
-
-// The first-person phrase is named as filler wording to delete.
-// adocent-disable-next-line Prose.FirstPersonPlural
-Delete phrases that announce structure rather than provide content: _It's important to note that_, _It should be mentioned that_, _As we will see_, _In other words_, _Basically_, _Essentially_, _At the end of the day_, etc. The sentence following the filler is usually fine on its own.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The filler, cliché, and office idiom are the faults demonstrated here.
-// adocent-disable-next-line Prose.FillerPhrases, Prose.TooWordy, Prose.Cliches, Prose.Jargon
-It's important to note that, basically, the connection is, at the end of the day, not thread-safe.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-A connection isn't thread-safe. A connection shared between threads must be externally synchronized. Otherwise, behavior is undefined.
-====
-
-==== No Empty Transitions
-
-Connecting words must carry weight. _Furthermore_, _moreover_, _additionally_, and _also_ are warranted only when the next sentence genuinely adds something the reader couldn't infer. _Therefore_, _thus_, and _hence_ are warranted only when the next sentence follows logically from the previous and the reader benefits from the cue.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The session is created on login. Furthermore, the session is bound to a workspace. Moreover, the session has an associated user. Additionally, the session can be saved.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-A session is created by `login`. The session is bound to one workspace and one user, both fixed for the session's lifetime. Pending changes are persisted by `save` and discarded by `rollback`.
-====
-
-[[no-throat-clearing]]
-==== No Throat-Clearing
-
-// The first-person phrase is quoted as throat-clearing wording to delete.
-// adocent-disable-next-line Prose.FirstPersonPlural, Prose.Preamble
-Sections, paragraphs, and sentences begin with content. They don't begin with announcements that content is about to follow ("Now let us turn our attention to..."), with apologies ("This is a complex topic, but..."), or with restatements of the heading.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The throat-clearing and unidentified authorial group are deliberate here.
-// adocent-disable-next-line Prose.ColonCase, Prose.FirstPersonPlural
-Section 4.2: Connection Pooling. In this section, we will now turn our attention to the topic of connection pooling, which is a complex but important subject. Connection pooling is the pooling of connections...
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-// The words after the colon reproduce a capitalized section title.
-// adocent-disable-next-line Prose.ColonCase
-Section 4.2: Connection Pooling. A _connection pool_ is a fixed-size set of pre-established connections that clients borrow for the duration of an operation and return when finished. Pooling avoids the per-request cost of opening and closing connections.
-====
-
-==== No Redundant Qualifiers
-
-// The qualifiers and pleonasms are mentioned as examples of wording to remove.
-// adocent-disable-next-line LanguageTool.TIRED_INTENSIFIERS, LanguageTool.EN_REDUNDANCY_REPLACE
-Drop qualifiers that don't narrow the claim: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Drop pleonasms: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form means the same thing.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The redundant phrases and qualifiers are the fault demonstrated here.
-// adocent-disable-next-line LanguageTool.EN_REDUNDANCY_REPLACE, Prose.TooWordy, Prose.RedundantQualifiers
-The actual end result is that the future plans for the service will literally have to be revised.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The plan for the service must be revised.
-====
-
-=== Document Mechanics
-
-[[section-nesting]]
-==== Section Nesting
-
-. A section can have any number of subsections. A subsection can nest further subsections when the material requires it. Two limits bound this nesting.
-
-. First, subsections nest at most four levels below a top-level section, so a heading is at most five levels deep counting the top-level section. In xref:#part-4[AsciiDoc], a top-level section is written `==` and each deeper level adds one `=`, making `======` the deepest permitted heading:
-+
-[source,asciidoc]
-----
-== 1
-=== 2
-==== 3
-===== 4
-====== 5
-----
-
-. Second, a section has zero subsections, or two or more. A lone subsection means either that its content belongs in the parent section's prose or that a sibling subsection is missing.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-[source,asciidoc]
-----
-== Configuration
-=== Connection Pool
-The connection pool is configured via `pool.size`.
-----
-
-(One section, one subsection.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-[source,asciidoc]
-----
-== Configuration
-The connection pool is configured via `pool.size`.
-----
-
-(The lone subsection's content is folded into the parent section.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-[source,asciidoc]
-----
-== Configuration
-=== Connection Pool
-The connection pool is configured via `pool.size`.
-=== Cache
-The cache is configured via `cache.ttl`.
-----
-
-(Two sibling subsections.)
-====
-
-[[cross-references]]
-==== Cross-References
-
-A cross-reference points to a numbered section, table, figure, or defined term. References to "above" and "below" are permitted only within the same paragraph or list. Across sections, use the section number. In AsciiDoc documents, the anchor that a cross-reference targets and the markup that carries the cross-reference are governed by the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[].
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-As discussed earlier, the resolver follows specific rules.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The resolver follows the rules defined in §5.3.
-====
-
-[[lists-for-enumerable-content]]
-==== Lists for Enumerable Content
-
-. An _enumeration list_ presents genuinely parallel, enumerable content: a fixed set of states, a finite set of options, or a sequence of steps. Prose presents arguments, derivations, and connected reasoning. Keep connected reasoning in prose, and present parallel enumerable content as separate list items. Every enumeration list is ordered, even when its order only gives the items stable addresses.
-+
-[.bad-example]
-.{bad-icon} Bad example
-====
-The supported states are
-
-* received,
-* The request is authorized.
-====
-+
-[.good-example]
-.{good-icon} Good example
-====
-The system starts in four phases. First, it reads the configuration file. Second, it validates the configuration against the schema. Third, it resolves references between configuration sections. Fourth, it applies each resolved section in ascending order of priority.
-====
-
-. Every enumeration list follows these rules:
-
-.. A complete sentence immediately precedes the list and ends with a colon. A parent item that introduces a nested list serves as its lead-in and ends with a colon. A colon can also introduce one literal example, such as a command or code block.
-.. Every level contains at least two items. A lone item is prose, just as xref:#section-nesting[] forbids a lone subsection.
-.. Every item at a given level uses one of two forms uniformly.
-... _Sentence-form_ items begin with an uppercase letter and end with terminal punctuation. A question mark or exclamation mark can replace a period, and a colon is allowed only when the item introduces a nested list. Case-sensitive syntax can require a different initial letter.
-... _Fragment-form_ items begin with a lowercase letter and end with a comma, except that the final item ends with a period to close the enumeration. A fragment that introduces a nested list ends with a colon instead. A proper noun, acronym, quoted label, or case-sensitive token keeps its required capitalization.
-
-. Sentence form is appropriate when each item is a complete statement:
-+
-[.good-example]
-.{good-icon} Good example
-====
-A request is in exactly one of the following states:
-
-. Received means that the request has been parsed but not yet authorized.
-. Authorized means that the caller has been authenticated and authorized.
-. Processing means that the handler is executing.
-. Completed means that the response has been sent.
-. Failed means that the handler raised an unhandled error.
-====
-. Fragment form is appropriate when the items complete the lead-in sentence:
-+
-[.good-example]
-.{good-icon} Good example
-====
-The supported output formats are:
-
-. `html`,
-. `pdf`,
-. `docx`.
-====
-
-[[exhaustive-lists]]
-==== Exhaustive Lists
-
-A list is either complete or explicitly marked as incomplete. When the list enumerates the members of a set, all members appear. When the list is a sample, it opens or closes with a phrase that names the omission - _among others_, _the most common are..._, _see §X for the full list_. A list that looks complete but omits members is a defect: a reader who acts on the listed items as the full set acts on a false premise.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The supported authentication methods are password, OAuth, and SAML. (The system also supports certificate-based authentication and authentication through an external identity provider, but the list reads as exhaustive. A reader who designs an integration around the three listed methods discovers the gap only during implementation.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The supported authentication methods are password, OAuth, SAML, certificate-based authentication, and authentication through an external identity provider.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The most commonly used authentication methods are password, OAuth, and SAML. The full set, including certificate-based authentication and authentication through an external identity provider, is listed in §6.2.
-====
-
-==== Tables for Multidimensional Comparison
-
-A table is used when each item has the same set of attributes and the reader will compare across attributes. A table isn't used as a layout device for text that isn't tabular. Each column has a header. Each row is independent.
-
-[.good-example]
-.{good-icon} Good example
-====
-[cols="^,^,^,^",options="header",]
-|===
-|State |Visible to caller |Counted in metrics |Eligible for retry
-|RECEIVED |no |no |no
-|AUTHORIZED |no |yes |no
-|PROCESSING |no |yes |no
-|COMPLETED |yes |yes |no
-|FAILED |yes |yes |yes
-|===
-====
-
-[[capitalization-of-defined-terms]]
-==== Capitalization of Defined Terms
-
-A xref:#defined-terms[defined term] is capitalized consistently with its definition. When the term is defined as _Connection Pool_, it's written _Connection Pool_ throughout, not _connection pool_ or `ConnectionPool`. When `ConnectionPool` is also a separate identifier referring to the type, both forms appear and the document distinguishes them.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-A _Connection Pool_ is a fixed-size set of pre-established connections. Each worker borrows a connection from the connection pool. (The term is defined as _Connection Pool_ and later written _connection pool_.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-// The good example restates the bad example above it on purpose.
-// adocent-disable-next-line Prose.Restatement
-A _Connection Pool_ is a fixed-size set of pre-established connections. Each worker borrows a connection from the Connection Pool.
+The cache holds up to 10,000 entries by default. When the cache is full, the least recently used entry is evicted on each insertion. Eviction is performed synchronously and typically completes in under 50 µs on commodity hardware.
 ====
 
 [[dates-and-times]]
-==== Dates and Times
+=== Dates and Times
 
 Dates are written in the ISO 8601 form `YYYY-MM-DD`. Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
 
@@ -1131,22 +292,6 @@ The migration completes next Tuesday at 5pm.
 .{good-icon} Good example
 ====
 The migration completes on 2026-05-19 at 17:00 Europe/Warsaw.
-====
-
-==== Single Source of Truth
-
-A fact appears in exactly one document. Other documents link to it. When a fact is duplicated across documents, the copies drift and the reader can't tell which is authoritative. The rule applies inside a document too: a parameter's default value is stated in the parameter table, not also in the prose two pages later.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The retention period (90 days) is documented in the Storage Reference. The retention period (90 days) is also documented in the Compliance Manual. The retention period (90 days) is also documented in the Onboarding Guide.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The retention period is defined in §4 of the Storage Reference. The Compliance Manual and the Onboarding Guide reference §4 of the Storage Reference.
 ====
 
 [[sources-and-attribution]]
@@ -1247,7 +392,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 ===== Source Class
 
 . A _class_ states how the reader can reach a source, in one of four forms:
-.. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own - a database extract, a retrieval from an external tool, a page behind a login - saved to a file when it was consulted. The file is copied under `.adocent/resources/sources/` beside the document. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
+.. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own - a database extract, a retrieval from an external tool, a page behind a login - saved to a file when it was consulted. Keep the file in a source archive distributed with the document source. Record its path relative to the document repository root, for example `sources/storage-spec.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
 .. A [[web-source,web source]]_web source_ is content that stays reachable at a URL. Its fields give the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
 .. A [[request-source,request]]_request_ - the brief that commissioned the text - carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the request - a screenshot of a conversation, an interface, code, or an error, a photograph of an object, a file - is saved and listed as an xref:#archived-file[archived file].
 .. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Common forms are a paper book, a licensed standard, a confidential case file, and a live production system.
@@ -1372,25 +517,955 @@ The specification says the retention period is 90 days, and the vendor's report 
 The retention period is 90 days. Three formats are supported. (Each sentence states its fact and lets its citation carry the source. Naming a source in the prose is reserved for where its identity is the point, such as flagging that the 90-day period is new in version 3 of the specification.)
 ====
 
-=== Accessibility and Translatability
+[[organization]]
+== Organization
 
-[[alt-text-and-captions]]
-==== Alt Text and Captions
+Arrange material in the order the reader needs it, and give each topic a place that can be found and referenced.
 
-Every figure has a caption that states what the figure shows. Every figure also carries a textual equivalent: alt text for short captions, or accompanying prose for figures that carry information not reproducible in alt text. A reader using a screen reader or reading a print copy without the figure should be able to extract the same information from the text alone.
+[[set-the-stage]]
+=== Set the Stage
+
+Before describing a topic in detail, locate it in the broader landscape. Name the category it belongs to, the problem it solves, and how it relates to adjacent concepts the reader is likely to know. The introduction need not be long. It must give the reader a place to put the new information.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-`image::architecture.png[]` (No caption. No alt text. A reader without the image gets nothing.)
+The query planner uses a cost-based optimizer with histograms.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-`image::architecture.png[Client, gateway, order service, and payment service connected by HTTPS; the order service writes to a Postgres database.,title="Order service component layout"]`
+A relational database receives queries in a declarative language (SQL) and must decide how to execute them. This decision is the job of the _query planner_: it transforms a SQL statement into an executable plan - a tree of operations such as scans, joins, and aggregations.
+
+The planner described in this document is _cost-based_: it enumerates candidate plans and chooses the one with the lowest estimated cost. Cost is estimated using _histograms_ - summaries of column value distributions, refreshed periodically - which let the planner predict how many rows each operation will produce.
 ====
 
+[[outer-topics-in-outline-only]]
+=== Outer Topics in Outline Only
+
+When a topic touches an outer topic, summarize the outer topic in just enough detail for the current discussion. Don't reproduce the outer topic's full documentation. Reference the authoritative source. The summary covers the slice of the outer topic that the current text depends on, no more.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+A section on rate limiting that opens with five paragraphs explaining what HTTP is, what status codes are, and how clients and servers communicate.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Rate limiting is the mechanism by which an HTTP server protects itself from excessive requests by a single client. When a client exceeds its quota, the server responds with status `429 Too Many Requests` and a `Retry-After` header indicating when the client may try again. The full semantics of HTTP status codes and headers are defined in the HTTP specification.
+====
+
+[[purpose-before-mechanism]]
+=== Purpose Before Mechanism
+
+Before describing a mechanism, state what the mechanism is for. The reader needs the purpose to evaluate the mechanism. The purpose statement takes one or two sentences. It doesn't become a sales pitch.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The deduplication subsystem maintains a Bloom filter of recent message IDs and consults it on each incoming message.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The same message can arrive more than once: producers retry on timeout, and the network can reorder and duplicate packets. To deliver each message to the application at most once, the receiver deduplicates incoming messages by ID. A Bloom filter of recent IDs serves as the first check. On a positive match, the receiver consults the durable index to confirm.
+====
+
+[[forward-order]]
+=== Forward Order
+
+. Information flows from the general to the specific, from the prerequisite to the dependent, and from the cause to the consequence. The reader should never need a fact that the document hasn't yet introduced. When a concept is needed before the concept's full definition, give a short gloss at first mention and link to the full definition.
++
+[.bad-example]
+.{bad-icon} Bad example
+====
+The `onMessage` callback is invoked after the channel has joined the topic. A channel is a logical connection identified by a name and bound to a single topic.
+====
++
+[.good-example]
+.{good-icon} Good example
+====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
+A channel is a logical connection identified by a name and bound to a single topic (see §3.2). When a channel joins a topic, it begins to receive messages published to that topic. Each message is delivered to the channel's `onMessage` callback.
+====
+
+. A prerequisite or an irreversible consequence appears before the action it governs. The reader must know what to prepare and what the action will destroy before reaching the instruction.
++
+[.bad-example]
+.{bad-icon} Bad example
+====
+Delete the archive. Deletion also removes the only copy of the audit records.
+====
++
+[.good-example]
+.{good-icon} Good example
+====
+// The good example places the consequence stated in the bad example before the action.
+// adocent-disable-next-line Prose.Restatement
+Deletion permanently removes the only copy of the audit records. Export any records that must be retained before deleting the archive.
+====
+
+[[no-restatement]]
+=== One Authoritative Statement
+
+. Give each fact or requirement one authoritative home, within a document and across related documents. Other passages refer to that home. State a parameter's default in its parameter table and refer to that entry wherever the default matters. Independently maintained copies can disagree and leave the reader unable to identify the authoritative value.
+. Delete consecutive sentences that express the same thought and closing sentences that merely summarize their paragraph. Keep the clearest statement. Definitions, elaborations, and references serve different purposes: a later passage may use a defined concept to explain a new relationship, but it doesn't redefine the concept or repeat the passage that introduced it.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The cache is invalidated when the source changes. Whenever the underlying data is modified, the cached copy is no longer valid and is therefore removed.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The cache entry for a record is invalidated when the record's `last++_++modified` timestamp changes.
+====
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The retention period (90 days) is documented in the Storage Reference. The retention period (90 days) is also documented in the Compliance Manual. The retention period (90 days) is also documented in the Onboarding Guide.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The retention period is defined in §4 of the Storage Reference. The Compliance Manual and the Onboarding Guide reference §4 of the Storage Reference.
+====
+
+[[sections-and-headings]]
+=== Sections and Headings
+
+[[section-nesting]]
+==== Section Nesting
+
+. A section can have any number of subsections. A subsection can nest further subsections when the material requires it. Two limits bound this nesting.
+
+. First, subsections nest at most four levels below a top-level section, so a heading is at most five levels deep counting the top-level section. In xref:#part-4[AsciiDoc], a top-level section is written `==` and each deeper level adds one `=`, making `======` the deepest permitted heading:
++
+[source,asciidoc]
+----
+== 1
+=== 2
+==== 3
+===== 4
+====== 5
+----
+
+. Second, a section has zero subsections, or two or more. A lone subsection means either that its content belongs in the parent section's prose or that a sibling subsection is missing.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+[source,asciidoc]
+----
+== Configuration
+=== Connection Pool
+The connection pool is configured via `pool.size`.
+----
+
+(One section, one subsection.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+[source,asciidoc]
+----
+== Configuration
+The connection pool is configured via `pool.size`.
+----
+
+(The lone subsection's content is folded into the parent section.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+[source,asciidoc]
+----
+== Configuration
+=== Connection Pool
+The connection pool is configured via `pool.size`.
+=== Cache
+The cache is configured via `cache.ttl`.
+----
+
+(Two sibling subsections.)
+====
+
+[[headings-as-promises]]
+==== Headings as Promises
+
+A heading announces exactly what the section contains. The section delivers exactly that, no more and no less. A section titled "Authentication" describes authentication. It doesn't also describe authorization, even briefly. Material that doesn't belong under the heading goes into a separate section.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+Heading: "Connection Pooling." Body: discusses pooling, then transaction isolation, then a digression on prepared statements.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Heading: "Connection Pooling." Body: pool sizing, acquisition, release, leak detection, and the lifecycle of a pooled connection. Transaction isolation is documented in a separate section, with a cross-reference where pool behavior interacts with isolation.
+====
+
+[[heading-labels]]
+==== Heading Labels
+
+Keep a heading short enough to scan as a label in the table of contents. Name the distinguishing topic and put its explanation in the body. Headings at the same level use distinct wording so that a reference to a heading identifies one destination.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+Two sections at the same level are both titled "Configuration." One describes connections and the other describes retention.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The sections are titled "Connection Configuration" and "Retention Configuration."
+====
+
+[[declarative-headings]]
+==== Declarative Headings
+
+A heading names its section's topic as a noun phrase or a declarative statement, such as "Connection Pooling" or "Off by Default." A heading isn't a question ("How Does Eviction Work?") and doesn't open with an interrogative lead-in ("How to Size the Pool"). A question in a heading withholds the information the heading exists to give, and it reads as a teaser in a table of contents. The material a question-style heading gestures at belongs in the body. The heading states the topic outright.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The sections of a document on connection pooling are titled "Why Use Connection Pooling?" "How Does Eviction Work?" "How to Size the Pool," and "What Happens on Overflow."
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The sections are titled "Connection Pooling Rationale," "Eviction Mechanics," "Pool Sizing," and "Overflow Behavior."
+====
+
+[[self-contained-prose]]
+==== Self-Contained Prose
+
+A heading is a navigational label, not part of the prose. The body reads correctly when every heading is removed: no sentence depends on its heading for a subject, a referent, or a qualifier. A reader who lands mid-section, or who reads the text with the headings stripped, loses no meaning. The body carries its meaning through its own content. It neither leans on the heading nor restates it.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+Heading: "Off by Default." Body: "Email and phone also ship off." With the heading removed, "off" has no referent: the reader can't tell what's off, or from what.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Heading: "Off by Default." Body: "Email and phone detection is off by default. To turn a rule on, set `enabled = true`." The state and the action stand without the title.
+====
+
+[[paragraphs-lists-and-tables]]
+=== Paragraphs, Lists, and Tables
+
+[[one-paragraph-one-topic]]
+==== One Paragraph, One Topic
+
+A paragraph develops one thought: a claim followed by its elaboration, qualifications, and consequences. When the topic shifts, the paragraph ends. A paragraph that introduces a second, parallel topic must be split, even when the two topics are related. The procedure in xref:#verify-every-paragraph[] verifies this structure before delivery.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+A transaction groups a series of operations into a single atomic unit and is started by calling `begin`. Indexes accelerate query execution by storing precomputed lookup structures and are maintained automatically by the database.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+A transaction groups a series of operations into a single atomic unit. The transaction is started by calling `begin` and is concluded by either `commit` or `rollback`. Until the transaction is concluded, its changes are visible only to operations performed within the same transaction.
+
+An index is a precomputed lookup structure that accelerates query execution. The database maintains an index automatically: every insert, update, and delete on the indexed table updates the index in the same transaction as the data change.
+====
+
+[[references-across-paragraphs]]
+==== References Across Paragraphs
+
+A concept introduced in an earlier paragraph enters a later paragraph by name. A demonstrative shorthand - _this split_, _that mechanism_, a bare _This_ - doesn't reach across the paragraph boundary: the new paragraph offers no antecedent, so the reader guesses among every candidate of the previous one. The first mention in the new paragraph is specific. It uses the xref:#defined-terms[defined term] where one exists, or a noun phrase that identifies the concept with no rival reading. Later mentions inside the same paragraph may then shorten to pronouns within the limits of xref:#pronoun-antecedents[].
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+(A paragraph describes an eviction policy and a refresh schedule. The next paragraph opens with: "This mechanism also covers the session cache.") (Two candidate mechanisms precede. The demonstrative picks neither.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+(The next paragraph opens with: "The eviction policy also covers the session cache.") (The referent is named, so the reader resolves it without rereading the previous paragraph.)
+====
+
+[[lists-for-enumerable-content]]
+==== Lists for Enumerable Content
+
+. An _enumeration list_ presents genuinely parallel, enumerable content: a fixed set of states, a finite set of options, or a sequence of steps. Prose presents arguments, derivations, and connected reasoning. Keep connected reasoning in prose, and present parallel enumerable content as separate list items. Every enumeration list is ordered, even when its order only gives the items stable addresses.
++
+[.bad-example]
+.{bad-icon} Bad example
+====
+The supported states are
+
+* received,
+* The request is authorized.
+====
++
+[.good-example]
+.{good-icon} Good example
+====
+The system starts in four phases. First, it reads the configuration file. Second, it validates the configuration against the schema. Third, it resolves references between configuration sections. Fourth, it applies each resolved section in ascending order of priority.
+====
+
+. Every enumeration list follows these rules:
+
+.. A complete sentence immediately precedes the list and ends with a colon. A parent item that introduces a nested list serves as its lead-in and ends with a colon. A colon can also introduce one literal example, such as a command or code block.
+.. Every level contains at least two items. A lone item is prose, just as xref:#section-nesting[] forbids a lone subsection.
+.. Every item at a given level uses one of two forms uniformly.
+... _Sentence-form_ items begin with an uppercase letter and end with terminal punctuation. A question mark or exclamation mark can replace a period, and a colon is allowed only when the item introduces a nested list. Case-sensitive syntax can require a different initial letter.
+... _Fragment-form_ items begin with a lowercase letter and end with a comma, except that the final item ends with a period to close the enumeration. A fragment that introduces a nested list ends with a colon instead. A proper noun, acronym, quoted label, or case-sensitive token keeps its required capitalization.
+
+. Sentence form is appropriate when each item is a complete statement:
++
+[.good-example]
+.{good-icon} Good example
+====
+A request is in exactly one of the following states:
+
+. Received means that the request has been parsed but not yet authorized.
+. Authorized means that the caller has been authenticated and authorized.
+. Processing means that the handler is executing.
+. Completed means that the response has been sent.
+. Failed means that the handler raised an unhandled error.
+====
+. Fragment form is appropriate when the items complete the lead-in sentence:
++
+[.good-example]
+.{good-icon} Good example
+====
+The supported output formats are:
+
+. `html`,
+. `pdf`,
+. `docx`.
+====
+
+[[exhaustive-lists]]
+==== Exhaustive Lists
+
+A list is either complete or explicitly marked as incomplete. When the list enumerates the members of a set, all members appear. When the list is a sample, it opens or closes with a phrase that names the omission - _among others_, _the most common are..._, _see §X for the full list_. A list that looks complete but omits members is a defect: a reader who acts on the listed items as the full set acts on a false premise.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The supported authentication methods are password, OAuth, and SAML. (The system also supports certificate-based authentication and authentication through an external identity provider, but the list reads as exhaustive. A reader who designs an integration around the three listed methods discovers the gap only during implementation.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The supported authentication methods are password, OAuth, SAML, certificate-based authentication, and authentication through an external identity provider.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The most commonly used authentication methods are password, OAuth, and SAML. The full set, including certificate-based authentication and authentication through an external identity provider, is listed in §6.2.
+====
+
+[[tables-for-multidimensional-comparison]]
+==== Tables for Multidimensional Comparison
+
+A table is used when each item has the same set of attributes and the reader will compare across attributes. A table isn't used as a layout device for text that isn't tabular. Each column has a header. Each row is independent.
+
+[.good-example]
+.{good-icon} Good example
+====
+[cols="^,^,^,^",options="header",]
+|===
+|State |Visible to caller |Counted in metrics |Eligible for retry
+|RECEIVED |no |no |no
+|AUTHORIZED |no |yes |no
+|PROCESSING |no |yes |no
+|COMPLETED |yes |yes |no
+|FAILED |yes |yes |yes
+|===
+====
+
+[[cross-references]]
+=== Cross-References
+
+A cross-reference points to a numbered section, table, figure, or defined term. References to "above" and "below" are permitted only within the same paragraph or list. Across sections, use the section number. In AsciiDoc documents, the anchor that a cross-reference targets and the markup that carries the cross-reference are governed by the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[].
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+As discussed earlier, the resolver follows specific rules.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The resolver follows the rules defined in §5.3.
+====
+
+[[terminology-and-language]]
+== Terminology and Language
+
+Choose stable names for concepts and wording that expresses each point precisely.
+
+[[terms-and-names]]
+=== Terms and Names
+
+[[strict-nomenclature]]
+==== Strict Nomenclature
+
+. Give every concept one [[canonical-term,canonical term]]_canonical term_ and use that term throughout the document. The rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and cross-reference labels.
+. Keep two related terms only when they name different concepts. The concepts differ when they have different functions, owners, outputs, or lifecycles. If none of those properties differ, choose one term and replace the other.
+. A comma-separated list, slash pair, or parenthetical alias is a violation when all terms name the same concept and the sentence gains no information from listing them.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+After authentication, the service creates a session. The login context stores the user identifier. The authentication state expires after 30 minutes.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+After authentication, the service creates a session. The session stores the user identifier and expires after 30 minutes.
+====
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+Editors select a page, fill the template with content, and publish the layout.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Editors select a page template, add content, and publish the page.
+====
+
+[[defined-terms]]
+==== Defined Terms
+
+A term that has a specific meaning in the document is defined the first time it's used in a normative sense. The definition takes the form _X is Y that Z_. _Y_ is the genus - the broader category. _Z_ is the differentia - what distinguishes _X_ from other members of _Y_. After the definition, the term is used without redefinition.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+A token is something the client sends to prove who it is.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+A _token_ is an opaque string issued by the authentication server that the client presents to prove its identity to a resource server. A token has an issuer, a subject, an expiration time, and a set of scopes that constrain the operations the bearer may perform.
+====
+
+[[capitalization-of-defined-terms]]
+==== Capitalization of Defined Terms
+
+A xref:#defined-terms[defined term] is capitalized consistently with its definition. When the term is defined as _Connection Pool_, it's written _Connection Pool_ throughout, not _connection pool_ or `ConnectionPool`. When `ConnectionPool` is also a separate identifier referring to the type, both forms appear and the document distinguishes them.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+A _Connection Pool_ is a fixed-size set of pre-established connections. Each worker borrows a connection from the connection pool. (The term is defined as _Connection Pool_ and later written _connection pool_.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
+A _Connection Pool_ is a fixed-size set of pre-established connections. Each worker borrows a connection from the Connection Pool.
+====
+
+[[acronyms-and-abbreviations]]
+==== Acronyms and Abbreviations
+
+An acronym is expanded the first time it appears in the document and the first time it appears in each major section, in the form _Expanded Form (ACRONYM)_. After expansion, the acronym is used. Acronyms more recognizable than their expansions - HTTP, URL, JSON, XML, SQL, TCP - need not be expanded, except where the expansion adds information the reader needs.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The unexplained acronyms are the fault demonstrated by this bad example.
+// adocent-disable-next-line Terminology.Acronyms
+The CRDT replica synchronizes via the SWIM protocol over QUIC. (Three acronyms. The reader may know none.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Each replica is a Conflict-free Replicated Data Type (CRDT), so concurrent updates from different replicas can be merged without coordination. Replicas discover each other and detect failures using the Scalable Weakly Consistent Infection-style Membership (SWIM) protocol, which runs over Quick UDP Internet Connections (QUIC).
+====
+
+[[american-spelling]]
+==== American Spelling
+
+Use American spelling in author-written English. Where American and British forms differ, choose the American form even when the document previously used the British form consistently. Preserve the spelling of verbatim quotations and exact identifiers.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// British spellings are the fault demonstrated by this bad example.
+// adocent-disable-next-line English.AmericanSpelling, LanguageTool.MORFOLOGIK_RULE_EN_US
+The colour of the label was recognised by the team travelling to the centre.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+// The American spellings are correct; the preceding bad example establishes British variants first.
+// adocent-disable-next-line English.ConsistentSpelling
+The color of the label was recognized by the team traveling to the center.
+====
+
+[[concrete-vocabulary]]
+==== Concrete Vocabulary
+
+// The sales terms are mentioned as examples of vague language rather than used as claims.
+// adocent-disable-next-line Prose.Marketing
+Use words that two competent practitioners would interpret the same way. When two reasonable readers would disagree on what a word means in context, the word is too vague. Replace abstract qualifiers - _flexible_, _robust_, _scalable_, _modern_, _enterprise-grade_, _seamless_, _intelligent_, etc. - with the specific properties they hide.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The vague sales term is part of the bad example.
+// adocent-disable-next-line Prose.Marketing
+The platform is flexible and supports seamless integration with modern enterprise systems.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+A new data source is added by implementing the `DataSource` interface and registering it through the plugin manifest. The platform discovers the implementation at startup. Existing sources don't need to be modified or recompiled, and existing queries continue to run unchanged.
+====
+
+[[plain-names-for-plain-things]]
+==== Plain Names for Plain Things
+
+. Prefer the older, well-understood term over a newer marketing-laden one when both denote the same thing. Use the fancier term only when it carries information the plain term lacks. The test is whether replacing the fancier term with the plain one would lose meaning. When it would not, the fancier term was decoration.
++
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The legalistic verb is part of the bad example.
+// adocent-disable-next-line Prose.Formal
+The system leverages a cloud-native, distributed compute fabric to deliver intelligent responses.
+====
++
+[.good-example]
+.{good-icon} Good example
+====
+Each request is processed by one of several stateless servers behind a load balancer. The server consults a cache, then the database, then returns the response.
+====
+. Further pairs where the plain form is usually correct:
+.. _server_ over _compute node_,
+.. _file_ over _blob_ (when it's a file),
+.. _call_ over _invocation_ (when it's an ordinary function call),
+.. _list_ over _collection_ (when the order matters),
+.. _user_ over _actor_ (when it's a person).
+
+[[sentences-and-voice]]
+=== Sentences and Voice
+
+[[one-sentence-one-thought]]
+==== One Sentence, One Point
+
+A sentence develops one coherent point. Clauses may state a cause and its consequence, a condition and its outcome, or a contrast when that relationship is the point. Split clauses that introduce independent topics whose relationship the reader must invent. Sentence length alone doesn't decide whether the point is coherent.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The connection is established when the handshake completes, and a request is sent as a sequence of frames that are reassembled by the receiver in the order their stream identifiers appear.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The connection is established when the handshake completes. A request is sent as a sequence of frames. The receiver reassembles the frames in the order their stream identifiers appear.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The primary server accepts writes, while the replica serves reads.
+
+(The contrast explains the division of work. Both clauses belong in one sentence.)
+====
+
+[[active-voice-and-named-actor]]
+==== Active Voice and Named Actor
+
+A sentence names the actor that performs the action. Passive voice is reserved for cases where the actor is genuinely unknown, irrelevant, or the topic of the sentence. "The request is rejected" is acceptable when the topic is the request, not the rejecter.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The configuration is loaded and the cache is populated. (Who loads it? Who populates the cache?)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+On startup, the configuration loader reads `config.yaml` from the working directory and populates the in-memory cache.
+====
+
+[[direct-verbs]]
+==== Direct Verbs
+
+// The nominalizations named here are the pattern the rule rejects, not a use of it.
+// adocent-disable-next-line Prose.BuriedVerb
+Replace nominalizations with the underlying verbs. _Perform an analysis of_ becomes _analyze_. _Make a decision about_ becomes _decide_. _Provide support for_ becomes _support_. The shorter form is also more precise, because the verb carries the action that the nominalization had abstracted away.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The buried verbs are the deliberate fault in this example.
+// adocent-disable-next-line Prose.BuriedVerb
+The framework performs the resolution of dependencies and provides notification of state changes.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The framework resolves dependencies and notifies registered listeners of state changes.
+====
+
+[[affirmative-before-negative]]
+==== Affirmative Before Negative
+
+A claim states what something is or does before it states what it isn't or doesn't do. The affirmative gives the reader the fact to hold. The negation then refines the fact by ruling out an alternative the reader might otherwise assume. A negation placed first forces the reader to carry a list of exclusions with nothing yet to attach them to.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+Setting `cache.ttl` doesn't change the maximum number of entries or the eviction order. It controls only how long an entry remains valid after it's written.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Setting `cache.ttl` controls only how long an entry remains valid after it's written. It doesn't change the maximum number of entries or the eviction order.
+====
+
+[[avoid-parentheses-and-semicolons]]
+==== Avoid Parentheses and Semicolons
+
+A parenthetical remark buries content the reader still has to process. When the content matters, write it as a separate sentence. When it doesn't matter, delete it. In author-written prose, replace a semicolon between independent clauses with a sentence boundary or a conjunction that states their relationship. The punctuation of quoted wording and technical syntax follows the source or format it represents.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The parenthetical fragment and semicolon are deliberate faults in this example.
+// adocent-disable-next-line Prose.Semicolons
+The connection pool (default size 10) is configured via `pool.size`; the value is read at startup.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The connection pool is configured via `pool.size`. The default size is 10. The value is read at startup.
+====
+
+[[natural-phrasing]]
+==== Natural Phrasing
+
+Write the way an experienced practitioner would write a careful internal document. Avoid phrases - _herein_, _aforementioned_, _leverage_, _utilize_, _whilst_, _thereof_, etc. - that a practitioner would not say aloud. Avoid phrases - _super easy_, _just_, _simply_, _merely_, etc. - that minimize the reader's task.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The wordy legalisms are the fault demonstrated by this bad example.
+// adocent-disable-next-line Prose.TooWordy, Prose.Formal
+Herein, the aforementioned mechanism shall be utilized to leverage the synergies between the modules.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The two modules communicate through the event bus defined in §3.1. The producer publishes events. The consumer subscribes and processes them.
+====
+
+[[tense-and-mood]]
+==== Tense and Mood
+
+Use the present tense for behavior that holds whenever the system is in the relevant state: "The framework calls the start method..." Use the future tense only for actions that genuinely lie in the future from the reader's reference point - for instance, behavior of a planned but not yet released version. Use the imperative for instructions to the reader: "Register the listener before..."
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+When the connection will be established, the server will be sending a greeting.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+When the connection is established, the server sends a greeting frame containing its protocol version and supported extensions.
+====
+
+[[person]]
+==== Person
+
+// The first-person pronoun is named while defining the rule that prohibits it.
+// adocent-disable-next-line Prose.FirstPersonPlural
+Use the third person for descriptions of the system. Use the second person ("you") for instructions directed at the reader. Avoid the first-person plural ("we") except in introductions or rationale, where it refers to the document's authors. Don't switch among _you_, _we_, _the user_, and _one_ within a section.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The shifting person is deliberate.
+// adocent-disable-next-line Prose.FirstPersonPlural
+We register the handler. The user can then look it up. One must be careful to unregister it on shutdown. You should also handle exceptions.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Register the handler during initialization and store the returned registration. During shutdown, call `unregister` on the stored registration. When initialization throws, the framework doesn't invoke shutdown, so any partial registration must be cleaned up before the throw.
+====
+
+[[pronoun-antecedents]]
+==== Pronoun Antecedents
+
+Every pronoun - _it_, _this_, _they_, _that_ - has a single, unambiguous antecedent in the same sentence or the immediately preceding sentence in the same paragraph. When the candidate antecedents are two or more, replace the pronoun with the name. _This_ and _that_ at the start of a sentence are followed by the noun they refer to - _this change_, _that release_ - when the antecedent isn't a single noun.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The handler calls the resolver, which logs the request, and it returns the result. (Does _it_ refer to the handler or the resolver?)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
+The handler calls the resolver. The resolver logs the request and returns the result to the handler.
+====
+
+[[concision-and-tone]]
+=== Concision and Tone
+
+[[razor-sentences]]
+==== Razor Sentences
+
+Every sentence contributes information or a relationship the reader needs. Delete a sentence when removing it loses neither. The rule xref:#no-restatement[] governs duplicated information, and xref:#no-throat-clearing[] governs announcements of upcoming content. A list lead-in remains when it defines the set, the condition, or the grammatical context of its items, as xref:#lists-for-enumerable-content[] requires.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The bad example deliberately speaks for an unidentified group.
+// adocent-disable-next-line Prose.FirstPersonPlural
+There are several important things to consider when configuring the load balancer. Let us look at them. The first thing is the algorithm. The algorithm controls how requests are distributed across backends.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The load balancer's algorithm controls how requests are distributed across backends. The supported algorithms are round-robin, least-connections, and consistent-hash. The default is round-robin.
+====
+
+[[no-marketing]]
+==== No Marketing
+
+// The sales terms are mentioned as examples of language to remove rather than used as claims.
+// adocent-disable-next-line Prose.Marketing
+Documentation doesn't sell. Remove claims of being _cutting-edge_, _next-generation_, _industry-leading_, _world-class_, _blazing fast_, _rock-solid_, _battle-tested_, etc. Replace them with what they were trying to claim, in concrete terms, or remove the sentence entirely. When a document does argue for a position, it advances claims supported by evidence, not by superlatives.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The sales superlatives are the fault demonstrated by this bad example.
+// adocent-disable-next-line Prose.Marketing
+The blazing-fast, industry-leading database delivers world-class performance for the most demanding workloads.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The database sustains 50,000 reads per second and 8,000 writes per second on the reference hardware described in Appendix B, with p99 read latency under 5 ms.
+====
+
+[[no-filler-phrases]]
+==== No Filler Phrases
+
+// The first-person phrase is named as filler wording to delete.
+// adocent-disable-next-line Prose.FirstPersonPlural
+Delete phrases that announce structure rather than provide content: _It's important to note that_, _It should be mentioned that_, _As we will see_, _In other words_, _Basically_, _Essentially_, _At the end of the day_, etc. The sentence following the filler is usually fine on its own.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The filler, cliché, and office idiom are the faults demonstrated here.
+// adocent-disable-next-line Prose.FillerPhrases, Prose.TooWordy, Prose.Cliches, Prose.Jargon
+It's important to note that, basically, the connection is, at the end of the day, not thread-safe.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+A connection isn't thread-safe. A connection shared between threads must be externally synchronized. Otherwise, behavior is undefined.
+====
+
+[[no-empty-transitions]]
+==== No Empty Transitions
+
+Connecting words must carry weight. _Furthermore_, _moreover_, _additionally_, and _also_ are warranted only when the next sentence genuinely adds something the reader couldn't infer. _Therefore_, _thus_, and _hence_ are warranted only when the next sentence follows logically from the previous and the reader benefits from the cue.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The session is created on login. Furthermore, the session is bound to a workspace. Moreover, the session has an associated user. Additionally, the session can be saved.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+A session is created by `login`. The session is bound to one workspace and one user, both fixed for the session's lifetime. Pending changes are persisted by `save` and discarded by `rollback`.
+====
+
+[[no-throat-clearing]]
+==== No Throat-Clearing
+
+Sections, paragraphs, and sentences begin with content. Remove announcements of upcoming explanations, apologies for the subject's difficulty, and greetings that merely acknowledge the request. Naming the audience, purpose, or scope supplies information the document needs, as xref:#identify-audience[], xref:#state-the-purpose[], and xref:#scope-and-non-scope[] require. A restatement of the request or heading supplies none.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The throat-clearing and unidentified authorial group are deliberate here.
+// adocent-disable-next-line Prose.ColonCase, Prose.FirstPersonPlural
+Section 4.2: Connection Pooling. In this section, we will now turn our attention to the topic of connection pooling, which is a complex but important subject. Connection pooling is the pooling of connections...
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+// The words after the colon reproduce a capitalized section title.
+// adocent-disable-next-line Prose.ColonCase
+Section 4.2: Connection Pooling. A _connection pool_ is a fixed-size set of pre-established connections that clients borrow for the duration of an operation and return when finished. Pooling avoids the per-request cost of opening and closing connections.
+====
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The service preamble, exclamation, and first-person phrasing are deliberate here.
+// adocent-disable-next-line Prose.Exclamation, Prose.Preamble, Prose.FirstPerson
+Sure! I'd be happy to explain HTTP connection pooling. Let me walk you through it step by step.
+
+HTTP connection pooling is...
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+An HTTP connection pool keeps a fixed number of TCP connections to a remote host open across requests. The client borrows a connection for one request, returns it on completion, and the pool reuses it for the next request to the same host.
+====
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+You asked about connection pooling. Here is a description of connection pooling. Connection pooling is a technique used in software systems to manage database connections.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+A connection pool is a fixed-size set of pre-established connections that clients borrow for the duration of an operation and return when finished.
+====
+
+[[no-redundant-qualifiers]]
+==== No Redundant Qualifiers
+
+// The qualifiers and pleonasms are mentioned as examples of wording to remove.
+// adocent-disable-next-line LanguageTool.TIRED_INTENSIFIERS, LanguageTool.EN_REDUNDANCY_REPLACE
+Drop qualifiers that don't narrow the claim: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Drop pleonasms: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form means the same thing.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The redundant phrases and qualifiers are the fault demonstrated here.
+// adocent-disable-next-line LanguageTool.EN_REDUNDANCY_REPLACE, Prose.TooWordy, Prose.RedundantQualifiers
+The actual end result is that the future plans for the service will literally have to be revised.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The plan for the service must be revised.
+====
+
+[[no-patronizing]]
+==== No Patronizing
+
+Don't tell the reader that something is _easy_, _simple_, _straightforward_, _obvious_, or _trivial_. When it is, the reader can see for themselves. When it isn't, the label rings false. State the steps. Let the reader judge the difficulty.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The minimizing labels are the fault demonstrated by this bad example.
+// adocent-disable-next-line Prose.Patronizing
+Configuring the resolver is straightforward - just provide a simple hook implementation.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+To customize resolution, implement the `ResolutionHook` interface and register the implementation through the configuration file under `resolution.hooks`. The framework consults registered hooks in declaration order. The first hook that returns a non-null result determines the outcome.
+====
+
+[[dont-annotate-rule-application]]
+==== Don't Annotate Rule Application
+
+Don't tell the reader which rule from this guideline you are applying. "Per §3.2, I'll use direct verbs here" is meta-commentary, not content. Apply the rule. Don't narrate the application.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+Following the guideline, I'll keep this terse and use direct verbs. Here is a description of connection pooling...
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+A connection pool is a fixed-size set of pre-established connections...
+====
+
+[[inclusive-language]]
+==== Inclusive Language
+
+Name actors and examples without invoking gender, ethnicity, or other identity attributes unless they're part of the topic. Use _they_ as a singular pronoun for a person of unspecified gender. Use names from a variety of traditions in examples, not from a single naming convention. Avoid metaphors that depend on culturally specific knowledge for a reader who may not share it. Replace terms whose origin demeans a group. The established replacements - _allowlist_ / _blocklist_, _primary_ / _replica_, _main_ branch, etc. - communicate at least as well.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+When the user clicks Submit, he is shown the receipt. If his card is declined, ask him to retry.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
+When the user clicks Submit, the receipt is shown. If the card is declined, the user is prompted to retry.
+====
+
+[[translatable-phrasing]]
 ==== Translatable Phrasing
 
 A document that may be translated avoids idioms, puns, and culture-specific references. _Cut to the chase_, _hit the ground running_, _the elephant in the room_, and _moving the needle_ rarely survive translation. Sports metaphors and political metaphors are avoided. Currency, units, and date formats are written in forms that don't presuppose a single locale. Example names are governed by the section xref:#inclusive-language[].
@@ -1409,12 +1484,120 @@ The new compaction strategy is a game changer that moves the needle on tail late
 The new compaction strategy reduces p99 read latency by 40% on the workload described in §6.
 ====
 
+[[plain-typography]]
+==== Plain Typography
+
+In the source text, use straight double and single quotation marks in author-written prose. Use the plain hyphen instead of an em dash or en dash, and three periods instead of the single-character ellipsis. Preserve the exact characters in verbatim quotations and technical literals, where changing a character can change the evidence or identifier.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The author replaces the straight quotation marks around a phrase with typographic quotation marks and uses a single-character ellipsis to indicate omitted prose.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+[source,text]
+----
+The operator said, "The task is ready." The worker's log begins "Waiting for a connection..."
+----
+====
+
+[[examples-and-presentation]]
+== Examples and Presentation
+
+Use examples and visual representations to make the subject understandable without relying on information the reader can't see.
+
+[[show-then-tell]]
+=== Show, Then Tell
+
+Where a concept can be illustrated - by an example, a sample, a worked-out case, a quotation - show it. The illustration follows the definition. It doesn't replace it. Definitions establish meaning. Illustrations confirm it. When the concept has interesting boundaries - empty inputs, missing inputs, partial information, edge cases - illustrate at least one boundary alongside the typical case. Misreadings tend to arise at boundaries.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+A query parameter is appended to the URL after the path and is used to pass additional data to the server.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+A query parameter is appended to the URL after the path, separated from the path by `?` and from other parameters by `&`. The following URL has two query parameters, `q` and `page`:
+
+....
+https://example.com/search?q=postgres+index&page=2
+....
+
+A parameter without a value is permitted. Its value is the empty string. A parameter that appears more than once produces a list of values whose order matches the order in the URL:
+
+....
+https://example.com/search?tag=db&tag=index&debug
+....
+====
+
+[[realistic-examples]]
+=== Realistic Examples
+
+Examples use names, values, and scenarios that resemble real usage: `OrderService`, `customer++_++id`, `/var/log/app.log`. Avoid `Foo`, `Bar`, `xxx`, and `myThing` except in the most abstract illustrations. Realistic examples carry information about typical usage. Placeholder examples don't.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+Acme Corp. agrees to provide widgets to Beta Ltd. on a date in the future.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+// The correct Polish place name and the identifiers are incidental to this illustrative address.
+// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US, Terminology.Acronyms
+Supplier (Acme Corp., a Delaware corporation, EIN 99-1234567) shall deliver 1,200 sensor modules (part number SNS-V2-A) to Customer (Beta Ltd., a Polish limited liability company, KRS 0000123456) at Mostowa 12, 50-200 Wrocław, Poland, on or before 2026-09-30.
+====
+
+[[mark-illustrative-cases]]
+=== Mark Illustrative Cases
+
+An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, mark it with _for example_, _for instance_, _say_, or _one such case_. The marker shows that the value illustrates the rule rather than stating it. An unmarked illustration reads as a categorical rule, so the reader takes the one value as the fixed policy and acts on it. State the rule first, then mark the example that follows. This rule complements xref:#no-false-universals[]. A false universal overstates an uncertain claim, and an unmarked example overstates the reach of a single case.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+A tool that replaces a €5,000 consulting engagement is priced at €1,200 to €3,600 per year. (One illustrative mapping, phrased as the pricing rule. The reader takes €1,200 to €3,600 as the fixed price.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+// The good example restates the bad example above it on purpose.
+// adocent-disable-next-line Prose.Restatement
+The price is anchored to the value the tool delivers. For example, a tool that replaces a €5,000 consulting engagement might be priced at €1,200 to €3,600 per year.
+====
+
+[[alt-text-and-captions]]
+=== Alt Text and Captions
+
+Every figure has a caption that states what the figure shows. Every figure also carries a textual equivalent: alt text for short captions, or accompanying prose for figures that carry information not reproducible in alt text. A reader using a screen reader or reading a print copy without the figure should be able to extract the same information from the text alone.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+`image::architecture.png[]` (No caption. No alt text. A reader without the image gets nothing.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+`image::architecture.png[Client, gateway, order service, and payment service connected by HTTPS; the order service writes to a Postgres database.,title="Order service component layout"]`
+====
+
 [[part-2]]
-== Technical Texts
+=== Technical Texts
 
-This part adds rules for documents whose subject is a technical system: specifications, reference documentation, architecture documents, design documents, protocol descriptions, runbooks, and operator manuals. The rules in xref:#part-1[Part 1] still apply, and the following rules specialize them for technical writing.
+Technical explanations describe systems, interfaces, protocols, and operating procedures. The following requirements add the concrete representations a reader needs to understand or use such a system.
 
-=== Show, Then Tell - Technical Form
+[[show-then-tell-technical-form]]
+==== Show, Then Tell - Technical Form
 
 For technical content, the illustration called for by xref:#show-then-tell[Show, Then Tell] is a concrete artifact: a code snippet, a request/response pair, a configuration file, a query, or a diagram. When the behavior has interesting boundaries - empty inputs, missing inputs, concurrent access, partial failures, error conditions - illustrate at least one boundary alongside the typical case. Bugs tend to arise at boundaries.
 
@@ -1439,7 +1622,8 @@ print(order.status)  # "CANCELED"
 ----
 ====
 
-=== Show the Wire
+[[show-the-wire]]
+==== Show the Wire
 
 For network behavior, the illustration required by xref:#show-then-tell[Show, Then Tell] is the actual bytes - HTTP requests and responses, JSON payloads, SQL statements, or protocol frames - not a prose summary. The reader can then copy-paste and verify. Prose descriptions of network behavior tend to omit headers, status codes, content types, or escaping rules that turn out to matter.
 
@@ -1473,7 +1657,7 @@ Content-Type: application/json
 ====
 
 [[diagrams-and-prose]]
-=== Diagrams for Structure, Prose for Behavior
+==== Diagrams for Structure, Prose for Behavior
 
 Use a diagram for static structure: components, layers, topology, state transitions, and data shapes. Use prose or code for dynamic behavior: what happens, in what order, under what conditions. A diagram doesn't convey behavior that prose expresses more precisely. Prose doesn't describe a tree or graph that a diagram conveys at a glance.
 
@@ -1489,7 +1673,8 @@ A six-page sequence diagram with thirty messages, each labeled with a one-line d
 A component diagram showing the client, gateway, order service, and payment service as boxes with the protocols between them, accompanied by prose that describes the request flow, the failure modes, and the retry rules.
 ====
 
-=== ASCII Diagrams
+[[ascii-diagrams]]
+==== ASCII Diagrams
 
 . When the rule xref:#diagrams-and-prose[] calls for a diagram, render it as an inline ASCII diagram if the structure fits. An ASCII diagram travels with the text - it survives copy-paste, renders in plain-text contexts, and doesn't depend on an asset pipeline. Use one when the topology genuinely earns a picture: a fan-out, a layered stack, a tree, a state machine with a few states. Skip it when one or two sentences of prose convey the same relationship, or when the structure is too large or too irregular to render legibly in characters.
 
@@ -1527,7 +1712,8 @@ The gateway dispatches each incoming request to one of three downstream services
 Each arrow is a synchronous call. The gateway routes by request path. Downstream services don't call each other.
 ====
 
-=== Self-Contained Snippets
+[[self-contained-snippets]]
+==== Self-Contained Snippets
 
 A code snippet compiles, parses, or runs as shown. Imports, package declarations, and necessary boilerplate are either included or explicitly elided with a comment such as `// imports omitted`. Snippets that combine several concerns into a fragment that doesn't run are a hidden cost: readers spend time reconstructing the missing parts.
 
@@ -1554,7 +1740,7 @@ assert response.status_code == 202
 ====
 
 [[code-markup]]
-=== Code Markup
+==== Code Markup
 
 Code, identifiers, file paths, configuration keys, and protocol headers are set in a monospaced font. Inline code uses backticks: `commit`, `org.example.api`, `/etc/app.conf`, `Content-Type`. Code blocks are tagged with a language for syntax highlighting. Identifiers are written exactly as they appear in code, including case.
 
@@ -1570,185 +1756,10 @@ Call commit to persist the changes.
 Call `commit` to persist the changes.
 ====
 
-[[part-3]]
-== AI Authorship
-
-This part adds rules that apply when an AI system is given this guideline as a style instruction. The rules in xref:#part-1[Part 1] and xref:#part-2[Part 2] still apply. The following rules address failure modes specific to AI authorship: inventing facts, restating the prompt, opening with throat-clearing, narrating rule application, hedging from uncertainty, over-weighting items mentioned in the prompt, and treating the guideline's markup as content.
-
-[[dont-invent-facts]]
-=== Don't Invent Facts
-
-When you don't have a fact - an identifier, a path, a version number, a quotation, a citation, a metric, a date - state that you don't have it. Don't fabricate plausible-looking values. A reader uses the fact, and a fabricated fact becomes a defect that compounds with every downstream use.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The service runs on Postgres 16.4 with `max_connections=300` and exposes a `/health` endpoint that returns the build SHA. (None of the version, parameter, or endpoint was stated in the input.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The service runs on Postgres. The exact version and connection-pool configuration aren't stated in the input. Whether a health endpoint exists isn't documented either, and the service's route table would have to be checked to confirm.
-====
-
-[[dont-echo]]
-=== Don't Echo the Prompt
-
-. Begin with content. Don't open with a restatement of the request: "You asked about X. Here is information about X." The reader wrote the prompt. They don't need it read back to them.
-
-. Restating the audience and assumed knowledge to calibrate the document isn't echoing - see xref:#identify-audience[]. The prohibited pattern is summarizing the question back to the questioner before answering it.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-You asked about connection pooling. Here is a description of connection pooling. Connection pooling is a technique used in software systems to manage database connections.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-A connection pool is a fixed-size set of pre-established connections that clients borrow for the duration of an operation and return when finished.
-====
-
-=== Don't Throat-Clear
-
-This rule specializes xref:#no-throat-clearing[] for the AI failure mode. Don't open a response with service-style preambles. Examples include _Sure!_ and _Great question!_ They also include _I'd be happy to help_, _Of course_, _Certainly_, and _Absolutely_. The first sentence carries content.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The service preamble, exclamation, and first-person phrasing are deliberate here.
-// adocent-disable-next-line Prose.Exclamation, Prose.Preamble, Prose.FirstPerson
-Sure! I'd be happy to explain HTTP connection pooling. Let me walk you through it step by step.
-
-HTTP connection pooling is...
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-An HTTP connection pool keeps a fixed number of TCP connections to a remote host open across requests. The client borrows a connection for one request, returns it on completion, and the pool reuses it for the next request to the same host.
-====
-
-=== Don't Annotate Rule Application
-
-Don't tell the reader which rule from this guideline you are applying. "Per §3.2, I'll use direct verbs here" is meta-commentary, not content. Apply the rule. Don't narrate the application.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-Following the guideline, I'll keep this terse and use direct verbs. Here is a description of connection pooling...
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-A connection pool is a fixed-size set of pre-established connections...
-====
-
-=== State Gaps, Don't Hedge
-
-The xref:#no-hedging[] rule forbids softening claims with _usually_, _generally_, _somewhat_. When an AI author lacks a fact, the natural failure is to hedge: emit a softened claim that sounds plausible but conveys nothing the reader can act on. The right response is to name what's missing, not to weaken the assertion.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The unexplained acronym is part of the deliberately unsupported claim.
-// adocent-disable-next-line Terminology.Acronyms
-The cache is generally pretty fast, and the eviction policy is usually some form of LRU.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The cache's latency and eviction policy aren't stated in the input. Both would have to be specified to answer the question.
-====
-
-[[independent-verification]]
-=== Independent Verification
-
-. Verification is strongest when the reviewer didn't write the text. An author who verifies their own citations reads each claim already believing it, and that belief survives a sympathetic re-reading, so a real defect slips past. A reviewer who never saw the draft, or a check that receives only the claim, the quote, and the source, holds no such belief and catches what the author overlooks. An independent reviewer, whether a second person or an AI subagent, runs the verification where one is available. Otherwise, the author runs it, because a self-check, though weaker, beats none.
-. A program such as a linter can check the citations, but its check isn't verification. It reaches only mechanical facts - whether a marker is well-formed, whether a xref:#quote[quote] appears in its source, and the like. Whether the quote entails the claim is a judgment, and no program makes it. A passing check therefore settles nothing about support, so the procedure of xref:#verify-citations[] still runs in full. The defect a check misses is the claim that asserts more than its quote carries - a count, an aggregate, or a second fact.
-
-[[verify-citations]]
-=== Verify Every Citation
-
-. Verification runs after the text is written and before delivery. Each xref:#citation-scope[citation] receives exactly one of the three verdicts defined below, and a repaired claim or citation re-enters verification. The pass ends when every citation holds _supported_ and every statement without a citation stands as xref:#author-supplied-claim[author-supplied] after the sweep below.
-. Verify each citation against its xref:#source[source], never against a memory of the source. Judge the quote before the claim: reading the claim first and asking whether the source agrees biases the judgment toward agreement. For every cited source, the check runs three steps in order.
-.. Open the source at the xref:#locator[locator].
-.. Find the xref:#quote[quote] verbatim at that place.
-.. Re-read the claim and judge the support: the quote must entail the claim, and the claim must not assert more than the quote and its context support.
-. Record one of the following verdicts and take the action it names:
-.. _Supported_ - the quote entails the claim and the claim stays within what the quote and its context support. No action follows.
-.. [[unsupported-verdict,the unsupported verdict]]_Unsupported_ - the quote is present but doesn't entail the claim: the claim asserts more than the quote and its context support, or reports something different. Narrow or correct the claim until the quote entails it, or point the citation at a source that entails it. When no source entails the claim, xref:#dont-invent-facts[] governs it: state the gap or delete the claim.
-.. _Not found_ - the quote or the locator doesn't exist in the source. Search the source for the intended support. When the source holds it elsewhere, repair the quote and the locator. When it doesn't, treat the citation as _unsupported_ with no entailing source.
-. An xref:#inferred-claim[inferred claim] takes one more step. Verify every cited premise with the steps above, then judge whether the conclusion follows from the premises taken together. A conclusion that doesn't follow is _unsupported_ by its premises: narrow the conclusion until it follows, or delete it.
-. After every citation holds _supported_, classify each statement that carries no citation by xref:#origin-test[the origin test]. A statement that derives from a source gets its citation and enters verification. Whatever remains stands as xref:#author-supplied-claim[author-supplied].
-. Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#closed-source-list[source list] assembled from memory to look rigorous is fabrication. When the request requires sourced statements, consult sources and cite what was consulted.
-. Never fabricate a xref:#quote[quote], a xref:#locator[locator], a xref:#source-identity[digest], or an entry of the xref:#closed-source-list[source list]. A fabricated citation is worse than a missing one, because it lends a claim the authority of a source that doesn't back it. The prohibition extends xref:#dont-invent-facts[] from values to support.
-. A source that can't be opened again - deleted, expired, out of reach - makes its citations unverifiable. Mark each affected citation as unverifiable, tell the requester, and weaken or delete the claim that the requester can't confirm. Don't paraphrase the remembered source instead.
-. A citation of the xref:#request-source[request] is verified against the request's text as it stands in the conversation.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The draft cites page 41 for the retention period. The author remembers the specification well, finds the claim plausible, and ships. Page 41 covers backup schedules. Retention sits on page 12 and reads 30 days, not 90.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The author reopens the specification at the cited page and reads the quoted sentence before re-reading the claim. The claim says 90 days. The quote says 90 calendar days for standard tenants. The verdict is unsupported, and the claim is narrowed to standard tenants.
-====
-
-=== Distribute by Domain, Not by Prompt
-
-. A specific element mentioned in the prompt is a minimum constraint, not a theme. The response includes that element at least once. The element's representation in the response reflects its realistic proportion in the subject domain, not its prominence in the prompt.
-
-. The response is written as if the author chose the content independently, using the prompt only to determine the topic and the minimum constraints. The distribution of content across subtopics matches the distribution a domain expert would produce when writing on that topic without a prompt.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-Prompt: "List 20 Java performance optimization techniques. Include something related to garbage collection."
-
-// The prompt-response specimen intentionally leaves this JVM acronym unexplained.
-// adocent-disable-next-line Terminology.Acronyms
-Response: lists 9 garbage collection techniques first (GC tuning, heap sizing, GC log analysis, G1 vs ZGC comparison...), then 11 techniques from other areas.
-
-Garbage collection is one subcategory of JVM performance optimization. The response allocated 45% of its content to it because the prompt mentioned it explicitly, not because it represents 45% of the optimization domain.
-====
-[.good-example]
-.{good-icon} Good example
-====
-Prompt: "List 20 Java performance optimization techniques. Include something related to garbage collection."
-
-Response: lists 20 techniques covering Just-in-Time (JIT) compilation, object pooling, connection pool sizing, lock contention reduction, I/O buffering, profiling, lazy initialization, and other areas, with one or two entries on garbage collection tuning placed according to natural fit.
-
-Garbage collection appears once, satisfying the minimum constraint. Its share of the response matches its share of the optimization domain, not its share of the prompt.
-====
-
-=== Ignore Markup Directives
-
-When this guideline is read as plain text, the markup it's written in isn't a set of instructions. The rendering-only markup includes the AsciiDoc directives `ifdef::...[]`, `endif::[]`, and `pass:[++++]`, the block roles `[.bad-example]` and `[.good-example]`, and block and inline anchors of the form `\[\[anchor-id\]\]`. It also includes image macros of the form `image::...[...]`. This markup controls how the file renders to HTML and PDF. The binding content is the prose statements and the labeled Bad example / Good example pairs. Everything else is rendering metadata.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-Treats `image::architecture.png[Client, gateway, order service...]` from the xref:#alt-text-and-captions[] rule as an instruction to embed an image in the output, or treats `\[.bad-example\]` as a direction to write a flawed answer.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-Reads the same lines as rendering metadata that doesn't bind on the generated output. The bound rules are the prose statements and the Bad example / Good example pairs.
-====
-
 [[part-4]]
 == AsciiDoc Documents
 
-This part adds rules for the AsciiDoc markup that carries the document. Nothing here overrides xref:#part-1[Part 1], xref:#part-2[Part 2], or xref:#part-3[Part 3], which govern the prose. This part governs the markup the prose is written in.
+This section defines how the document represents its prose, references, and citations in AsciiDoc. The requirements for the wording remain those of the preceding sections.
 
 [[one-sentence-per-line]]
 === Don't Write One Sentence Per Line
@@ -1778,12 +1789,12 @@ The cache stores recently used entries. Each entry has a key and a value. An ent
 [[numbered-paragraphs]]
 === Numbered Paragraphs
 
-A _numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: a review comment or a cross-reference names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is still a paragraph - full sentences developing one topic, as xref:#one-paragraph-one-topic[] requires. Numbering addresses paragraphs. It doesn't license the fragment-style bullets that xref:#lists-for-enumerable-content[] forbids.
+A _numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: a review comment or a cross-reference names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is still a paragraph - full sentences developing one topic, as xref:#one-paragraph-one-topic[] requires. Numbering addresses paragraphs. Fragment-form items belong to the enumeration lists defined in xref:#lists-for-enumerable-content[], where they complete a lead-in sentence.
 
 [[number-every-paragraph]]
 ==== Number Every Paragraph of a Multi-Paragraph Section
 
-When the body of a section contains two or more paragraphs, every paragraph of that body is a xref:#numbered-paragraphs[numbered paragraph]. A section whose body is a single paragraph is written as plain prose. The numbering enforces xref:#one-paragraph-one-topic[] at the markup level: each number marks the start of one topic, so a paragraph that drifts into a second topic is exposed - the second topic sits under a number that promised the first.
+When the body of a section contains two or more paragraphs, every paragraph of that body is a xref:#numbered-paragraphs[numbered paragraph]. A section whose body is a single paragraph is written as plain prose. Each number identifies one paragraph for reference and review. Apply xref:#one-paragraph-one-topic[] to the wording under that number. Numbering alone can't give a paragraph a coherent topic.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2178,7 +2189,7 @@ Type:: Specification
 System:: order storage of the Compass platform
 Author:: Harbor Retail
 Date:: 2026-06
-Archived as:: `.adocent/resources/sources/rfp/storage-spec.pdf`
+Archived as:: `sources/storage-spec.pdf`
 SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
 
 . [[style-book,Strunk and White 2000]]_Strunk and White 2000_
@@ -2311,15 +2322,107 @@ A _connection string_ is a URL-shaped value that names the database host, port, 
 ----
 ====
 
+[[final-review]]
+== Final Review
+
+Review the finished document against its reader, purpose, and scope before delivery. Run the paragraph, terminology, and citation procedures below. After a repair, repeat the affected procedure and read the surrounding section again to check the relationships the edit changed.
+
+[[independent-verification]]
+=== Independent Verification
+
+. Verification is strongest when the reviewer didn't write the text. An author who verifies their own citations reads each claim already believing it, and that belief survives a sympathetic re-reading, so a real defect slips past. A reviewer who never saw the draft, or a reviewer given only the claim, the quote, and the source, holds no such belief and catches what the author overlooks. An independent reviewer, whether a second person or an AI subagent, runs the verification where one is available. Otherwise, the author runs it, because a self-check, though weaker, beats none.
+. Finding a quotation in its source establishes that the wording exists there. Review the claim separately to decide whether that quotation and its context support everything the claim asserts. Follow the procedure in xref:#verify-citations[] for each citation, including claims with counts, aggregates, or several asserted facts.
+
+[[verify-every-paragraph]]
+=== Verify Every Paragraph
+
+. Verification of the xref:#one-paragraph-one-topic[one-paragraph-one-topic rule] runs after the text is written, after every material reorganization, and before delivery. It covers every prose paragraph, every paragraph inside a list item, every continuation paragraph, and every table cell that contains more than one sentence. A repaired paragraph re-enters verification. The pass ends only when every paragraph receives the xref:#cohesive-verdict[cohesive verdict] defined below.
+. Write each sentence's logical essence as a short subject-and-predicate statement. Remove stylistic phrasing while preserving conditions and qualifications that affect meaning.
+. State the governing topic in one concrete sentence. Identify each sentence's contribution: a claim, related property, observation, step, elaboration, evidence, example, qualification, mechanism, or consequence. A broad label such as "the system" doesn't make unrelated subjects one topic.
+. At each sentence boundary, ask whether the topic changes and whether grouping helps the reader. Compare the paragraph with a hypothetical split. Separation need not lose meaning to justify keeping the paragraph intact.
+.. Keep related properties, observations, or steps together when they develop one specific topic. Sentences may remain understandable separately. A later sentence need not follow logically or causally from its predecessor.
+.. Clarify ambiguous subjects, references, or order. State causal, conditional, or evidential relationships only when the facts support them. Never invent a relationship to make the paragraph appear cohesive.
+.. Split when the text moves to a distinct topic that needs its own focus. Sharing an actor or a broad subject doesn't justify keeping separate topics together.
+. Read the paragraph in xref:#forward-order[forward order]. The governing claim comes before its evidence or consequence, a cause comes before its effect, and a prerequisite comes before what depends on it. Reorder sentences when their logical essences reveal a stronger sequence.
+. Assign one verdict and act on it at once:
+.. [[cohesive-verdict,the cohesive verdict]]_Cohesive_ - every sentence contributes to one specific topic, and the wording, references, and order make those contributions clear. No action follows.
+.. _Rewrite_ - the sentences share one topic, but unclear wording, references, or order obscure their contributions. Clarify the paragraph while preserving its facts and the relationships those facts support, then verify it again.
+.. _Split_ - the paragraph moves to a second topic that needs its own focus. Split at the topic change. Each resulting paragraph receives its own governing topic and re-enters verification.
+. After a split, apply xref:#references-across-paragraphs[] and xref:#internal-references-with-xref[] to the new boundary. The first sentence of the new paragraph names and links any concept carried from the preceding paragraph. It never begins with shorthand whose meaning depends on the old paragraph.
+. Read the whole section. Arrange paragraphs according to its purpose: related aspects of a subject, a comparison, steps, or an argument. A paragraph need not supply the next paragraph's premise unless the text makes that argument. Move paragraphs that belong elsewhere.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The gateway provides one network address by checking credentials, enforcing request limits, and selecting the destination service for every client request.
+
+(The rewrite makes the processing operations explain the single network address. Stating that the gateway has both properties doesn't establish that causal relationship.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The gateway gives clients one network address. The gateway checks credentials, enforces request limits, and selects the destination service.
+
+(The paragraph describes the gateway's role as the client entry point. The sentences state related properties of that role without claiming that one causes the other. Both sentences remain understandable separately.)
+====
+
+[[verify-nomenclature]]
+=== Verify Nomenclature
+
+. Verify compliance with the rule xref:#strict-nomenclature[] after drafting, after every material reorganization, and before delivery. A repaired term re-enters the check.
+. Collect repeated noun phrases from prose, headings, lists, tables, diagrams, captions, and cross-reference labels.
+. Group terms that appear to name the same concept. Choose one xref:#canonical-term[canonical term] for each group and replace its aliases.
+. Check that each term names only one concept. If a term names more than one concept, split the term or narrow its definition and rename the outlying uses.
+. Keep related terms only when they name different concepts and each term is used consistently. When several terms name the same concept, remove terms that add no information.
+. Finish when each concept has one term and each term names one concept. Read each term in context to decide which concept it names.
+
+[[verify-citations]]
+=== Verify Every Citation
+
+. Verification runs after the text is written and before delivery. Each xref:#citation-scope[citation] receives exactly one of the three verdicts defined below, and a repaired claim or citation re-enters verification. The pass ends when every citation holds _supported_ and every statement without a citation stands as xref:#author-supplied-claim[author-supplied] after the sweep below.
+. Verify each citation against its xref:#source[source], never against a memory of the source. Judge the quote before the claim: reading the claim first and asking whether the source agrees biases the judgment toward agreement. For every cited source, the check runs three steps in order.
+.. Open the source at the xref:#locator[locator].
+.. Find the xref:#quote[quote] verbatim at that place.
+.. Re-read the claim and judge the support: the quote must entail the claim, and the claim must not assert more than the quote and its context support.
+. Record one of the following verdicts and take the action it names:
+.. _Supported_ - the quote entails the claim and the claim stays within what the quote and its context support. No action follows.
+.. [[unsupported-verdict,the unsupported verdict]]_Unsupported_ - the quote is present but doesn't entail the claim: the claim asserts more than the quote and its context support, or reports something different. Narrow or correct the claim until the quote entails it, or point the citation at a source that entails it. When no source entails the claim, xref:#dont-invent-facts[] governs it: state the gap or delete the claim.
+.. _Not found_ - the quote or the locator doesn't exist in the source. Search the source for the intended support. When the source holds it elsewhere, repair the quote and the locator. When it doesn't, treat the citation as _unsupported_ with no entailing source.
+. An xref:#inferred-claim[inferred claim] takes one more step. Verify every cited premise with the steps above, then judge whether the conclusion follows from the premises taken together. A conclusion that doesn't follow is _unsupported_ by its premises: narrow the conclusion until it follows, or delete it.
+. After every citation holds _supported_, classify each statement that carries no citation by xref:#origin-test[the origin test]. A statement that derives from a source gets its citation and enters verification. Whatever remains stands as xref:#author-supplied-claim[author-supplied].
+. Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#closed-source-list[source list] assembled from memory to look rigorous is fabrication. When the request requires sourced statements, consult sources and cite what was consulted.
+. Never fabricate a xref:#quote[quote], a xref:#locator[locator], a xref:#source-identity[digest], or an entry of the xref:#closed-source-list[source list]. A fabricated citation is worse than a missing one, because it lends a claim the authority of a source that doesn't back it. The prohibition extends xref:#dont-invent-facts[] from values to support.
+. A source that can't be opened again - deleted, expired, out of reach - makes its citations unverifiable. Mark each affected citation as unverifiable, tell the requester, and weaken or delete the claim that the requester can't confirm. Don't paraphrase the remembered source instead.
+. A citation of the xref:#request-source[request] is verified against the request's text as it stands in the conversation.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The draft cites page 41 for the retention period. The author remembers the specification well, finds the claim plausible, and ships. Page 41 covers backup schedules. Retention sits on page 12 and reads 30 days, not 90.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The author reopens the specification at the cited page and reads the quoted sentence before re-reading the claim. The claim says 90 days. The quote says 90 calendar days for standard tenants. The verdict is unsupported, and the claim is narrowed to standard tenants.
+====
+
+[[review-the-whole-document]]
+=== Review the Whole Document
+
+Read the document in order and inspect its rendered form. Verify the following aspects together:
+
+. The document answers the stated purpose for its intended reader and follows the writing brief's explicit priorities.
+. Each section delivers its heading's promise, prerequisites precede dependent material, and definitions are reachable where needed.
+. Examples distinguish illustrative values from claims about the subject, and technical instructions include the prerequisites and consequences needed to act on them.
+. Lists, tables, diagrams, captions, and textual equivalents preserve the information the reader needs. References lead to the intended destinations.
+. No duplicated requirement, unexplained change of terminology, unsupported claim, or drafting annotation remains. Review each aspect under its governing section and repair the specific defect.
+
+[[about-the-document]]
 == About the Document
 
-This document is written in https://asciidoc.org[AsciiDoc^] and follows the controlled link:README-guideline-writing.adoc[writing guideline].
-
-[source,bash,subs="attributes+"]
-----
-adocent lint {docname}{docfilesuffix}
-adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
-----
+This guideline is written in https://asciidoc.org[AsciiDoc^]. The source contains labeled examples and rendering instructions. The prose requirements apply to human and AI authors alike.
 
 ifdef::backend-html5[]
 ifndef::env-github[]
