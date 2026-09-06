@@ -1098,6 +1098,8 @@ Voice and person rules check grammatical person and the terms used for people:
 |`Prose.Exclamation` |en |Exclamation point in body text
 |===
 
+`Prose.GenderedTerms` leaves _landlord_ unchanged. A landlord and a building manager are different roles, so replacing one with the other can change the meaning of a statement.
+
 [[prose-mechanics]]
 ==== Prose Mechanics
 
@@ -1139,6 +1141,7 @@ Terminology rules check the words a xref:#document[document] chooses for its con
 |===
 
 . `Terminology.Acronyms` reads an acronym as expanded once the xref:#document[document] writes its expanded form, and reads a familiar acronym as expanded from the first line.
+. Expanded wording may use lowercase or mixed case, as in _gross national income (GNI)_. The initials of the words directly before the parenthesized acronym match its three to five letters. Earlier words in the sentence don't form part of the expansion. Previously accepted capitalized forms remain accepted. The shared expansion reading also applies to the xref:#languagetool-group[LanguageTool spelling rule].
 . An acronym is familiar when the embedded corpus of familiar acronyms names it, or when the project xref:#vocabulary[vocabulary] does. The corpus holds the acronyms a reader knows better than the words they stand for, and a subject brings acronyms of its own that its readers know just as well.
 
 [[convention-group]]
@@ -1164,6 +1167,8 @@ Convention rules check the typographic form of dates, times, quantities, and quo
 |`Convention.SentenceSpacing` |any |Missing or doubled space between sentences
 |`Convention.DecimalPlaces` |any |Statistic rounded to fewer places than its claim needs
 |===
+
+`Convention.Ranges` leaves date tokens in `YYYY-MM-DD` form alone, including the date part of a timestamp. The hyphens inside a date don't express a numeric range. Forms such as _from 5-10_, _between 5-10_, and _from 2020-2025_ remain findings.
 
 [[readability-group]]
 === Readability
@@ -1611,13 +1616,7 @@ Really Simple Security
 
 == About the Document
 
-This document is written in https://asciidoc.org[AsciiDoc^] and follows the controlled link:README-guideline-writing.adoc[writing guideline].
-
-[source,bash,subs="attributes+"]
-----
-adocent lint {docname}{docfilesuffix}
-adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
-----
+This document is written in https://asciidoc.org[AsciiDoc^].
 
 ifdef::backend-html5[]
 ifndef::env-github[]

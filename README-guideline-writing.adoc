@@ -62,236 +62,178 @@ endif::[]
 | Document generated: | {localdatetime}
 |===
 
-. This guideline governs how written documents are produced. Its purpose is to make documents precise, complete, navigable, and consistent across authors and over time.
+== Abstract
+. This guideline sets requirements for [[utilitarian-non-fiction,utilitarian non-fiction]]_utilitarian non-fiction_ - prose intended to convey accurate information. It covers document abstracts, evidence, organization, wording, examples, and final review, with additional conventions for software documentation and AsciiDoc. The requirements promote precise claims, consistent terminology, and explanations that preserve meaning.
+. The guideline applies across fields, including law, science, accounting, business, marketing, technology, politics, and public administration. It covers documents whose purpose is to convey accurate information: reports, analyses, agreements, proposals, instructions, notices, product descriptions, policy papers, and other practical prose.
+. The writing rules state required properties of the text, with conditions and exceptions where stated. Review procedures give the actions used to check those properties. Each requirement has one home. Related sections refer to it and add only requirements specific to their subject.
 
-. The guideline applies to [[utilitarian-non-fiction,utilitarian non-fiction]]_utilitarian non-fiction_ - prose written to transfer accurate information from author to reader. Utilitarian non-fiction includes reference documentation, design documents, runbooks, README files, protocol descriptions, specifications, prose memos, and style guides, this guideline among them. The guideline doesn't apply to fiction, essays, memoirs, marketing copy, or transient chat.
+[[document-focus]]
+== Document Focus
 
-. The guideline is written for authors of such prose, whether human or AI. It assumes the ability to write standard English and familiarity with the subject the author writes about. After reading, an author should be able to apply each rule while writing and to verify a finished document against the rules.
+An abstract summarizes the document's subject and main points. The balance among subtopics reflects the document's purpose and explicit priorities.
 
-. The guideline follows the decisions an author makes: xref:#reader-purpose-and-scope[reader and scope], xref:#claims-evidence-and-uncertainty[evidence], xref:#organization[organization], xref:#terminology-and-language[wording], xref:#examples-and-presentation[presentation], xref:#part-4[AsciiDoc representation], and xref:#final-review[final review]. Each requirement has one home. Related sections refer to it and add only requirements specific to their subject.
+[[write-an-abstract]]
+=== Abstracts
 
-[[reader-purpose-and-scope]]
-== Reader, Purpose, and Scope
-
-Identify the reader and the work the document must help the reader complete. Apply the writing brief to those needs.
-
-[[identify-audience]]
-=== Identify the Audience
-
-. A document names its primary reader at the beginning - the role, the assumed knowledge, and the decision the reader will make after reading. Subsequent rules about style, depth, and vocabulary are calibrated to that reader. A document that doesn't identify its reader is calibrated to no one.
-
-. When the prompt or request names the reader, restate the reader's role and assumed knowledge in one sentence at the document's opening. That restatement is calibration, not echoing - the document still owns its own framing. See xref:#no-throat-clearing[].
+. A document opens with a short, self-contained abstract when its form and purpose warrant one. Reports, studies, specifications, and substantial guides can benefit from an abstract. An abstract is omitted when it would be redundant or disrupt the expected form, as in a short notice, checklist, or form.
+. An abstract states the subject, purpose, and scope. It includes the main finding, conclusion, or recommendation when the document presents one. An abstract of a specification or guide summarizes the behavior or requirements described in the body.
+. An abstract is understandable without first reading the body. It states concrete content and contains only claims supported or developed in the document. The abstract stays consistent with the body as the document changes.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The Connection Pool Reference describes the connection pool.
+This report discusses watering plants and several important considerations. The following sections explain the details.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The Connection Pool Reference is written for application engineers integrating against the database driver. It assumes familiarity with relational databases and connection lifecycle. It documents pool configuration, observable behavior, and tuning - enough to size and operate a pool against the supported drivers.
-====
-
-[[state-the-purpose]]
-=== State the Purpose
-
-A document states what it's for - the change in the reader's knowledge, capability, or behavior that the document is intended to produce. The purpose is named concretely enough that the reader can predict the kind of content that follows and judge, after reading, whether the document delivered.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-This document covers the rate limiter.
+The study compares two watering schedules for bean plants grown in the same greenhouse. After six weeks, plants watered twice a week had a greater average dry mass than plants watered once a week. The study covers one variety and one growing season.
 ====
 
 [.good-example]
-.{good-icon} Good example
+.{good-icon} Good example: short notice without an abstract
 ====
-This document describes how the rate limiter behaves in production today and states the integration requirements that callers must satisfy. After reading it, an integrator should be able to send conforming requests, interpret the responses, and configure a quota for a new tenant.
-====
-
-[[scope-and-non-scope]]
-=== Scope and Non-Scope
-
-A document, and each major section, opens with a statement of what it covers. The scope statement bounds the topic precisely enough that the reader knows, before reading further, whether the document answers the question at hand. A non-scope statement is added only when a reasonable reader would otherwise expect the missing material to appear. A non-scope statement about material no one would expect is filler.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-(Document titled "The Order Service Reference" opens directly with: "An order is a record of a customer's intent to purchase one or more items...") (No scope statement. The reader doesn't know whether the document covers the wire protocol, the storage format, the administrative interface, or all three.)
-====
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-(Document titled "The Order Service Wire Protocol" opens with: "This document covers the wire protocol of the Order Service. It doesn't cover unrelated subjects such as employee onboarding or office facilities.") (Scope is fine. The non-scope sentence addresses material no reader would have expected.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-(Document titled "The Order Service Reference" opens with: "This document specifies the wire protocol between client and server, the request and response formats, and the error model. The on-disk storage format and the replication protocol between server nodes are covered separately in the Storage Reference and the Replication Reference.") (Scope is stated. The non-scope is included because a reader of an "Order Service Reference" might reasonably expect storage and replication to be covered.)
+The town library will close at 16:00 on 2026-10-03 for maintenance.
 ====
 
 [[distribute-by-domain-not-by-prompt]]
-=== Distribute by Domain, Not by Prompt
+=== Coverage and Emphasis
 
-. The writing brief fixes the audience, purpose, required coverage, and any explicit priorities. Follow a requested emphasis or allocation of space. When the brief merely names an example or subtopic to include, cover it where it belongs without treating its mention as a request to dominate the document.
-. Allocate the remaining space according to what the reader needs to understand or do. Related material stays together under its subject. A request to include a topic determines its presence. A request to emphasize it determines its prominence.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-Prompt: "List 20 Java performance optimization techniques. Include something related to garbage collection."
-
-// The prompt-response specimen intentionally leaves this JVM acronym unexplained.
-// adocent-disable-next-line Terminology.Acronyms
-Response: lists 9 garbage collection techniques first (GC tuning, heap sizing, GC log analysis, G1 vs ZGC comparison...), then 11 techniques from other areas.
-
-Garbage collection is one subcategory of JVM performance optimization. The response allocated 45% of its content to it because the prompt mentioned it explicitly, not because it represents 45% of the optimization domain.
-====
-[.good-example]
-.{good-icon} Good example
-====
-Prompt: "List 20 Java performance optimization techniques. Include something related to garbage collection."
-
-Response: lists 20 techniques covering Just-in-Time (JIT) compilation, object pooling, connection pool sizing, lock contention reduction, I/O buffering, profiling, lazy initialization, and other areas, with one or two entries on garbage collection tuning placed according to natural fit.
-
-Garbage collection appears in the list, satisfying the inclusion request. The other entries cover the remaining performance concerns. A request to focus on garbage collection would justify a different allocation.
-====
-
-[[ignore-markup-directives]]
-=== Ignore Markup Directives
-
-When this guideline is read as plain text, the markup it's written in isn't a set of instructions. The rendering-only markup includes the AsciiDoc directives `ifdef::...[]`, `endif::[]`, and `pass:[++++]`, the block roles `[.bad-example]` and `[.good-example]`, and block and inline anchors of the form `\[\[anchor-id\]\]`. It also includes image macros of the form `image::...[...]`. This markup controls how the file renders to HTML and PDF. The binding content is the prose statements and the labeled Bad example / Good example pairs. Everything else is rendering metadata.
+. The writing brief fixes the purpose, required coverage, and any explicit priorities. The document follows the requested emphasis or allocation of space. A named example or subtopic appears where it belongs. Its mention alone gives it no priority over other content.
+. The remaining space reflects the document's purpose and the importance of each subtopic. Related material stays together under its subject. A request to include a topic determines its presence. A request to emphasize it determines its prominence.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Treats `image::architecture.png[Client, gateway, order service...]` from the xref:#alt-text-and-captions[] rule as an instruction to embed an image in the output, or treats `\[.bad-example\]` as a direction to write a flawed answer.
-====
+Prompt: "Describe ways a town can reduce road accidents. Include street lighting."
 
+The response devotes most of its space to lamp types, brightness, and installation costs. It gives one closing sentence to crossings, road layout, vehicle speeds, and maintenance.
+
+The request names lighting as one topic to include. It doesn't ask for a lighting plan.
+====
 [.good-example]
 .{good-icon} Good example
 ====
-Reads the same lines as rendering metadata that doesn't bind on the generated output. The bound rules are the prose statements and the Bad example / Good example pairs.
+The response groups measures under street layout, crossings, speed management, visibility, and maintenance. Lighting appears under visibility. Each group explains the problem it addresses and the evidence needed to choose a measure.
+
+A request specifically focused on lighting would justify a different allocation.
 ====
 
 [[claims-evidence-and-uncertainty]]
 == Claims, Evidence, and Uncertainty
 
-Establish what the document can assert, the limits of those assertions, and the evidence a reader needs to examine them.
+Claims state what the evidence supports, with their limits and the information needed to examine that support.
 
 [[dont-invent-facts]]
-=== Don't Invent Facts
+=== Factual Accuracy
 
-When the information needed for a fact is missing - an identifier, a path, a version number, a quotation, a citation, a metric, a date - state what's unknown. Don't fabricate plausible-looking values. Explicitly marked illustrative values follow xref:#mark-illustrative-cases[] and make no claim about the actual subject. A reader uses the fact, and a fabricated fact becomes a defect that compounds with every downstream use.
+Missing factual information is identified as unknown. An identifier, path, version number, quotation, citation, metric, or date is never replaced with a fabricated value. Explicitly marked illustrative values follow xref:#mark-illustrative-cases[] and make no claim about the actual subject. A reader uses the fact, and a fabricated fact becomes a defect that compounds with every downstream use.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The service runs on Postgres 16.4 with `max_connections=300` and exposes a `/health` endpoint that returns the build SHA. (None of the version, parameter, or endpoint was stated in the input.)
+The lease allows either party to end the agreement with 30 days' notice. (The supplied excerpt gives the rent and payment dates but says nothing about ending the agreement.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The service runs on Postgres. The exact version and connection-pool configuration aren't stated in the input. Whether a health endpoint exists isn't documented either, and the service's route table would have to be checked to confirm.
+The excerpt states the rent and payment dates. The terms for ending the lease aren't included, so they must be checked in the complete agreement.
 ====
 
 [[no-hedging]]
 === No Hedging
 
-. State established facts directly. Remove qualifiers that add uncertainty without identifying a condition, an exception, or a limit in the evidence. A precise qualification narrows a claim and belongs with it.
-. When evidence is incomplete, state what remains unknown and why. When a claim has exceptions, state them. When a measurement or estimate has a known range, state that range and its basis. Apply xref:#no-false-universals[] to avoid making a conditional result sound unconditional.
-. Missing information follows xref:#dont-invent-facts[]. An unknown latency or policy is a gap to name, not a reason to substitute a plausible claim.
+. Established facts are stated directly. A qualifier identifies a condition, an exception, or a limit in the evidence. A precise qualification narrows a claim and belongs with it.
+. A claim based on incomplete evidence states what remains unknown and why. Exceptions appear with the claim they limit. A measurement or estimate with a known range states that range and its basis. Conditional results follow xref:#no-false-universals[].
+. Missing information follows xref:#dont-invent-facts[]. An unknown cost or outcome is a gap to name, not a reason to substitute a plausible claim.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The hedge is the fault demonstrated by this bad example.
+// The vague qualifiers are the deliberate fault in this example.
+// adocent-disable-next-line Prose.Weasel, LanguageTool.TIRED_INTENSIFIERS
+The seedlings grew fairly well and were generally quite healthy.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Twenty-seven of the 30 seedlings survived for six weeks. Their average height increased from 4 cm to 11 cm.
+====
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The unsupported qualifier is the fault demonstrated by this bad example.
 // adocent-disable-next-line Prose.Weasel
-The operation is generally pretty fast and usually completes fairly quickly.
+The repairs should cost a fairly small amount and will probably be finished soon.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The operation completes in under 10 ms for inputs of fewer than 1 million elements. For larger inputs, runtime grows linearly with input size. See §7.4 for benchmarks.
-====
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-// The unexplained acronym is part of the deliberately unsupported claim.
-// adocent-disable-next-line Terminology.Acronyms
-The cache is generally pretty fast, and the eviction policy is usually some form of LRU.
+The contractor has inspected the roof but hasn't submitted a price or completion date.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The cache's latency and eviction policy aren't stated in the input. Both would have to be specified to answer the question.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-Production performance remains unknown because the benchmark used synthetic traffic.
+The trial used one greenhouse. Whether the same growth would occur outdoors remains unknown.
 ====
 
 [[no-false-universals]]
 === No False Universals
 
-A claim in the form _X is Y_ or _X does Z_ asserts that the claim holds in every case. Write that form only when no case is excluded. When the behavior is a possibility, a permission, or one case among several, write the modality that holds: _can_, _may_, or the condition under which the claim is true. The rule mirrors xref:#no-hedging[]: a hedge understates a certain claim, and a false universal overstates an uncertain one.
+A claim in the form _X is Y_ or _X does Z_ asserts that the claim holds in every case. That form appears only when no case is excluded. A possibility, permission, or conditional behavior carries the corresponding qualification: _can_, _may_, or the condition under which the claim is true. The rule mirrors xref:#no-hedging[]: a hedge understates a certain claim, and a false universal overstates an uncertain one.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A query uses an index. The response is served from the cache. (Both sentences state one possibility as the rule. A query may run without an index. The response comes from the cache only on a hit.)
+Tenants may sublet the premises. (The agreement permits subletting only with the landlord's written consent.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A query can use an index. The response is served from the cache on a hit and from the database on a miss.
+Under this agreement, tenants may sublet the premises only with the landlord's written consent.
 ====
 
 [[specific-numbers]]
 === Specific Numbers
 
-When a quantity matters, give the number, the unit, and the conditions under which it holds. _Fast_, _small_, _large_, _many_, and _most_ aren't numbers. When the number is unknown, say so and give a range or an order of magnitude.
+A relevant quantity carries its number, unit, and applicable conditions. _Fast_, _small_, _large_, _many_, and _most_ aren't numbers. An unknown number is identified as unknown, with a range or order of magnitude when the evidence supports one.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The cache holds many entries and evicts old ones quickly.
+Many invoices remain unpaid, and some are overdue by a long time.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The cache holds up to 10,000 entries by default. When the cache is full, the least recently used entry is evicted on each insertion. Eviction is performed synchronously and typically completes in under 50 µs on commodity hardware.
+At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,400, and each is more than 30 days overdue.
 ====
 
 [[dates-and-times]]
 === Dates and Times
 
-Dates are written in the ISO 8601 form `YYYY-MM-DD`. Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
+Dates follow the ISO 8601 form `YYYY-MM-DD`. Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 // The locale-dependent time form is the fault demonstrated by this bad example.
 // adocent-disable-next-line Convention.Clock, Convention.DateCase, Convention.DateSpacing
-The migration completes next Tuesday at 5pm.
+The public hearing begins next Tuesday at 5pm.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The migration completes on 2026-05-19 at 17:00 Europe/Warsaw.
+The public hearing begins on 2026-05-19 at 17:00 Europe/Warsaw.
 ====
 
 [[sources-and-attribution]]
@@ -311,15 +253,13 @@ A [[source,source]]_source_ is a document consulted during writing: provided wit
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The customer requires delivery by 2026-11-30 and an availability of 99.9%. Splitting the rollout into two phases would reduce the delivery risk. (The first sentence reports the customer's request for proposal and the second is an inference from it, but neither is cited, so the reader can't tell reported facts and derived conclusions from the author's own claims.)
+The council requires the park to open by 2026-11-30 within a budget of EUR 100,000. Completing the paths before planting would reduce the risk of damaging new plants. (The first sentence reports the project brief and the second draws a conclusion from the planned work, but neither identifies its source.)
 ====
 +
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example restates the bad example above it on purpose.
-// adocent-disable-next-line Prose.Restatement
-The customer requires delivery by 2026-11-30 and an availability of 99.9%. Both facts cite the request for proposal. The recommendation to split the rollout into two phases cites the same document and is marked as an inference. The remark that a phased delivery is established practice carries no citation, because it rests on the author's expertise.
+The opening date and budget cite the council's project brief. The proposed order of work is marked as an inference and cites the plan showing where paths and planting areas meet. The statement that the two activities need coordination is presented as the author's own judgment.
 ====
 
 . A xref:#reported-claim[reported claim] asserts no more than its quote states in the source's own words. A count, a total, an aggregate over several items, or a second fact composed into the same sentence is content the author synthesized, not content the source reported in that form. Such a statement is an xref:#inferred-claim[inferred claim] that cites the items it rests on, or an xref:#author-supplied-claim[author-supplied claim]. Neither class is a reported claim backed by a quote of one item, because one item can't support a claim about the whole set.
@@ -327,13 +267,13 @@ The customer requires delivery by 2026-11-30 and an availability of 99.9%. Both 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The specification defines eight endpoints. (The citation quotes the definition of one endpoint. The quote names that endpoint and says nothing about how many exist, so it can't support the count of eight.)
+The survey recorded eight bird species. (The citation quotes the description of one species. That quotation supports neither the other species nor the count.)
 ====
 +
 [.good-example]
 .{good-icon} Good example
 ====
-The count is written as an inference: _eight endpoints_ carries the _Inferred from_ prefix and cites the endpoint list it rests on. When the source states the count in its own words, the claim reports it and quotes that sentence instead.
+The count of eight is marked as an inference and cites the complete species list. If the survey itself states the total, the sentence reports that total and quotes the statement.
 ====
 
 [[closed-source-list]]
@@ -350,7 +290,7 @@ A footnote cites "the vendor's pricing sheet," but the document lists its source
 [.good-example]
 .{good-icon} Good example
 ====
-Every footnote points into the document's source list. The source list holds exactly the five sources the footnotes use: the request for proposal, the pricing workbook, a product screenshot, one web page, and the brief from the requester.
+Every footnote points into the document's source list. The source list holds exactly the five sources the footnotes use: the request for proposal, the pricing workbook, a photograph of the site, one web page, and the brief from the requester.
 ====
 
 [[source-identity]]
@@ -392,7 +332,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 ===== Source Class
 
 . A _class_ states how the reader can reach a source, in one of four forms:
-.. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own - a database extract, a retrieval from an external tool, a page behind a login - saved to a file when it was consulted. Keep the file in a source archive distributed with the document source. Record its path relative to the document repository root, for example `sources/storage-spec.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
+.. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own - a database extract, a retrieval from an external tool, a page behind a login - saved to a file when it was consulted. The file is kept in a source archive distributed with the document source. Its recorded path is relative to the document repository root, for example `sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
 .. A [[web-source,web source]]_web source_ is content that stays reachable at a URL. Its fields give the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
 .. A [[request-source,request]]_request_ - the brief that commissioned the text - carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the request - a screenshot of a conversation, an interface, code, or an error, a photograph of an object, a file - is saved and listed as an xref:#archived-file[archived file].
 .. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Common forms are a paper book, a licensed standard, a confidential case file, and a live production system.
@@ -449,7 +389,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A memo cites the `docx` draft of a services agreement for the claim that the parties agreed to a 30-day payment term. The draft proposed the term. Only the executed instrument knows whether the parties agreed to it.
+A memo cites the `docx` draft of a services agreement for the claim that the parties agreed to a 30-day payment term. The draft proposed the term. The signed agreement establishes what the parties agreed to.
 ====
 
 [.good-example]
@@ -466,13 +406,13 @@ The unit of citation is the sentence. A citation marker at the end of a sentence
 [.bad-example]
 .{bad-icon} Bad example
 ====
-One footnote at the end of a paragraph covers all four of its sentences. The third sentence is the author's own transition, but nothing distinguishes it, so the source appears to back a claim it never made.
+One footnote at the end of a paragraph appears to support all four sentences about a proposed school building. The third sentence is the author's recommendation, but nothing distinguishes it from the reported facts.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The delivery sentence lists three modules: the ingestion module rests on the request for proposal, the reporting module on the vendor's product sheet, and the export module on the pricing workbook. Each fragment carries its own marker, so every module's origin stays checkable.
+The sentence about the school's planned capacity cites the council decision. The construction cost cites the approved budget. The recommendation to complete the playground first is marked as an inference and cites the construction schedule.
 ====
 
 [[quote-and-locator]]
@@ -491,13 +431,13 @@ The delivery sentence lists three modules: the ingestion module rests on the req
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The footnote names the storage specification and nothing else. To check one claim, the reader must re-read a 214-page document. Verification that costs that much doesn't happen.
+The footnote names the annual report and nothing else. Finding the revenue figure requires searching all 214 pages.
 ====
 +
 [.good-example]
 .{good-icon} Good example
 ====
-The footnote cites the storage specification, page 12, and quotes: records are retained for 90 calendar days. The reader opens one page and compares one sentence against one claim.
+The footnote names the annual report, page 42, and quotes the line stating revenue for the year. The locator leads directly to the figure being reported.
 ====
 
 [[attribution-in-citation]]
@@ -508,90 +448,88 @@ A cited claim carries its attribution in the citation itself, so the prose state
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The specification says the retention period is 90 days, and the vendor's report lists three supported formats. (Both clauses narrate their source. The citations already attribute the claims, so naming the sources is redundant and delays each fact.)
+The survey report says that 62% of respondents use the town library, and the council minutes state that Sunday opening was approved. (The citations already identify both sources.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The retention period is 90 days. Three formats are supported. (Each sentence states its fact and lets its citation carry the source. Naming a source in the prose is reserved for where its identity is the point, such as flagging that the 90-day period is new in version 3 of the specification.)
+Of the survey respondents, 62% use the town library. Sunday opening was approved. (Each sentence carries its citation. Name the survey or decision in the prose when comparing sources or explaining a change.)
 ====
 
 [[organization]]
 == Organization
 
-Arrange material in the order the reader needs it, and give each topic a place that can be found and referenced.
+The document orders material so that each topic can be understood, found, and referenced.
 
 [[set-the-stage]]
-=== Set the Stage
+=== Context
 
-Before describing a topic in detail, locate it in the broader landscape. Name the category it belongs to, the problem it solves, and how it relates to adjacent concepts the reader is likely to know. The introduction need not be long. It must give the reader a place to put the new information.
+An introduction places its topic in context before the detailed explanation. It names the category, the problem addressed, and the relationship to adjacent concepts. Its length is limited to the context needed to understand the topic.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The query planner uses a cost-based optimizer with histograms.
+The plan introduces retention basins in three neighborhoods.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A relational database receives queries in a declarative language (SQL) and must decide how to execute them. This decision is the job of the _query planner_: it transforms a SQL statement into an executable plan - a tree of operations such as scans, joins, and aggregations.
-
-The planner described in this document is _cost-based_: it enumerates candidate plans and chooses the one with the lowest estimated cost. Cost is estimated using _histograms_ - summaries of column value distributions, refreshed periodically - which let the planner predict how many rows each operation will produce.
+A retention basin is a shallow area that temporarily holds rainwater. The town plans three basins to reduce the amount of water reaching its drains during heavy rain. The next sections describe the locations, capacity, and maintenance of each basin.
 ====
 
 [[outer-topics-in-outline-only]]
 === Outer Topics in Outline Only
 
-When a topic touches an outer topic, summarize the outer topic in just enough detail for the current discussion. Don't reproduce the outer topic's full documentation. Reference the authoritative source. The summary covers the slice of the outer topic that the current text depends on, no more.
+An explanation of a related topic covers only the material needed for the current discussion and refers to the authoritative source for the full treatment. It doesn't reproduce that source's full documentation.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A section on rate limiting that opens with five paragraphs explaining what HTTP is, what status codes are, and how clients and servers communicate.
+A report on the cost of school meals opens with five paragraphs on the history of public education.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Rate limiting is the mechanism by which an HTTP server protects itself from excessive requests by a single client. When a client exceeds its quota, the server responds with status `429 Too Many Requests` and a `Retry-After` header indicating when the client may try again. The full semantics of HTTP status codes and headers are defined in the HTTP specification.
+The report compares ingredient, staffing, and delivery costs for school meals. The education budget provides the funding limit. Its other spending categories are covered in the budget report.
 ====
 
 [[purpose-before-mechanism]]
 === Purpose Before Mechanism
 
-Before describing a mechanism, state what the mechanism is for. The reader needs the purpose to evaluate the mechanism. The purpose statement takes one or two sentences. It doesn't become a sales pitch.
+A mechanism's purpose appears before its detailed description. The purpose statement takes one or two sentences and provides the basis for evaluating the mechanism. It contains no promotional claims.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The deduplication subsystem maintains a Bloom filter of recent message IDs and consults it on each incoming message.
+The laboratory assigns each sample a number and places the same number on the container and result sheet.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The same message can arrive more than once: producers retry on timeout, and the network can reorder and duplicate packets. To deliver each message to the application at most once, the receiver deduplicates incoming messages by ID. A Bloom filter of recent IDs serves as the first check. On a positive match, the receiver consults the durable index to confirm.
+To keep each result attached to the correct sample, the laboratory assigns a sample number. The number appears on both the container and the result sheet.
 ====
 
 [[forward-order]]
 === Forward Order
 
-. Information flows from the general to the specific, from the prerequisite to the dependent, and from the cause to the consequence. The reader should never need a fact that the document hasn't yet introduced. When a concept is needed before the concept's full definition, give a short gloss at first mention and link to the full definition.
+. Information flows from the general to the specific, from the prerequisite to the dependent, and from the cause to the consequence. The reader should never need a fact that the document hasn't yet introduced. A concept needed before its full definition has a short explanation at first mention and a link to that definition.
 +
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The `onMessage` callback is invoked after the channel has joined the topic. A channel is a logical connection identified by a name and bound to a single topic.
+The notice period begins when the letter arrives. A notice period is the interval between notification that an agreement will end and the date it ends.
 ====
 +
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example restates the bad example above it on purpose.
+// The good example preserves facts from the bad example while correcting its wording or structure.
 // adocent-disable-next-line Prose.Restatement
-A channel is a logical connection identified by a name and bound to a single topic (see §3.2). When a channel joins a topic, it begins to receive messages published to that topic. Each message is delivered to the channel's `onMessage` callback.
+A notice period is the interval between notification that an agreement will end and the date it ends. Under this agreement, the notice period begins when the letter arrives.
 ====
 
 . A prerequisite or an irreversible consequence appears before the action it governs. The reader must know what to prepare and what the action will destroy before reaching the instruction.
@@ -599,45 +537,45 @@ A channel is a logical connection identified by a name and bound to a single top
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Delete the archive. Deletion also removes the only copy of the audit records.
+Destroy the paper records. They're the only copies of the signed agreements.
 ====
 +
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example places the consequence stated in the bad example before the action.
-// adocent-disable-next-line Prose.Restatement
-Deletion permanently removes the only copy of the audit records. Export any records that must be retained before deleting the archive.
+Preserve the signed agreements before destroying the paper records. Those records contain the only copies.
 ====
 
 [[no-restatement]]
 === One Authoritative Statement
 
-. Give each fact or requirement one authoritative home, within a document and across related documents. Other passages refer to that home. State a parameter's default in its parameter table and refer to that entry wherever the default matters. Independently maintained copies can disagree and leave the reader unable to identify the authoritative value.
-. Delete consecutive sentences that express the same thought and closing sentences that merely summarize their paragraph. Keep the clearest statement. Definitions, elaborations, and references serve different purposes: a later passage may use a defined concept to explain a new relationship, but it doesn't redefine the concept or repeat the passage that introduced it.
+. Each fact or requirement has one authoritative home, within a document and across related documents. Other passages refer to that home. An agreed price appears in the contract's price schedule, and other passages refer to that entry. Independently maintained copies can disagree and leave the reader unable to identify the authoritative value. The xref:#write-an-abstract[abstract] may summarize material developed in the body, and its statements must stay consistent with that material.
+. Consecutive sentences don't express the same thought, and a closing sentence adds information beyond a summary of its paragraph. Redundant versions of a statement give way to the clearest version. Definitions, elaborations, and references serve different purposes: a later passage may use a defined concept to explain a new relationship, but it doesn't redefine the concept or repeat the passage that introduced it.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The cache is invalidated when the source changes. Whenever the underlying data is modified, the cached copy is no longer valid and is therefore removed.
+The invoice is due 30 days after receipt. Payment must be made within 30 days of receiving the invoice.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The cache entry for a record is invalidated when the record's `last++_++modified` timestamp changes.
+// The good example preserves facts from the bad example while correcting its wording or structure.
+// adocent-disable-next-line Prose.Restatement
+The invoice is due 30 days after receipt.
 ====
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The retention period (90 days) is documented in the Storage Reference. The retention period (90 days) is also documented in the Compliance Manual. The retention period (90 days) is also documented in the Onboarding Guide.
+The employee handbook, payroll guide, and expense form each reproduce the daily meal allowance. The three copies are maintained separately.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The retention period is defined in §4 of the Storage Reference. The Compliance Manual and the Onboarding Guide reference §4 of the Storage Reference.
+The travel policy states the daily meal allowance. The employee handbook, payroll guide, and expense form link to that policy.
 ====
 
 [[sections-and-headings]]
@@ -666,12 +604,12 @@ The retention period is defined in §4 of the Storage Reference. The Compliance 
 ====
 [source,asciidoc]
 ----
-== Configuration
-=== Connection Pool
-The connection pool is configured via `pool.size`.
+== Park Maintenance
+=== Trees
+The maintenance team inspects trees each spring.
 ----
 
-(One section, one subsection.)
+(One section contains one subsection.)
 ====
 
 [.good-example]
@@ -679,11 +617,11 @@ The connection pool is configured via `pool.size`.
 ====
 [source,asciidoc]
 ----
-== Configuration
-The connection pool is configured via `pool.size`.
+== Park Maintenance
+The maintenance team inspects trees each spring.
 ----
 
-(The lone subsection's content is folded into the parent section.)
+(The lone subsection is folded into the parent section.)
 ====
 
 [.good-example]
@@ -691,65 +629,65 @@ The connection pool is configured via `pool.size`.
 ====
 [source,asciidoc]
 ----
-== Configuration
-=== Connection Pool
-The connection pool is configured via `pool.size`.
-=== Cache
-The cache is configured via `cache.ttl`.
+== Park Maintenance
+=== Trees
+The maintenance team inspects trees each spring.
+=== Paths
+The maintenance team repairs damaged paths before the summer season.
 ----
 
-(Two sibling subsections.)
+(Two distinct maintenance topics justify sibling subsections.)
 ====
 
 [[headings-as-promises]]
 ==== Headings as Promises
 
-A heading announces exactly what the section contains. The section delivers exactly that, no more and no less. A section titled "Authentication" describes authentication. It doesn't also describe authorization, even briefly. Material that doesn't belong under the heading goes into a separate section.
+A heading announces exactly what the section contains. The section delivers exactly that, no more and no less. A section titled "Rent Payments" describes rent payments. It doesn't also describe building repairs. Material that doesn't belong under the heading goes into a separate section.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Heading: "Connection Pooling." Body: discusses pooling, then transaction isolation, then a digression on prepared statements.
+A section titled "Rent Payments" explains payment dates, then moves to reporting a broken window and arranging repairs.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Heading: "Connection Pooling." Body: pool sizing, acquisition, release, leak detection, and the lifecycle of a pooled connection. Transaction isolation is documented in a separate section, with a cross-reference where pool behavior interacts with isolation.
+The "Rent Payments" section explains amounts, due dates, and payment methods. The "Repairs" section explains how to report damage and arrange access for repairs.
 ====
 
 [[heading-labels]]
 ==== Heading Labels
 
-Keep a heading short enough to scan as a label in the table of contents. Name the distinguishing topic and put its explanation in the body. Headings at the same level use distinct wording so that a reference to a heading identifies one destination.
+A heading is short enough to scan as a label in the table of contents. It names the distinguishing topic, and the body provides the explanation. Headings at the same level use distinct wording so that a reference to a heading identifies one destination.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Two sections at the same level are both titled "Configuration." One describes connections and the other describes retention.
+Two sections at the same level are titled "Results." One describes soil samples and the other describes household interviews.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The sections are titled "Connection Configuration" and "Retention Configuration."
+The sections are titled "Soil Sample Results" and "Household Interview Results."
 ====
 
 [[declarative-headings]]
 ==== Declarative Headings
 
-A heading names its section's topic as a noun phrase or a declarative statement, such as "Connection Pooling" or "Off by Default." A heading isn't a question ("How Does Eviction Work?") and doesn't open with an interrogative lead-in ("How to Size the Pool"). A question in a heading withholds the information the heading exists to give, and it reads as a teaser in a table of contents. The material a question-style heading gestures at belongs in the body. The heading states the topic outright.
+A heading names its section's topic as a noun phrase or a declarative statement, such as "Waste Collection" or "Collection Is Weekly." A heading isn't a question ("When's Waste Collected?") and doesn't open with an interrogative lead-in ("How to Sort Packaging"). A question in a heading withholds the information the heading exists to give, and it reads as a teaser in a table of contents. The material a question-style heading gestures at belongs in the body. The heading states the topic outright.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The sections of a document on connection pooling are titled "Why Use Connection Pooling?" "How Does Eviction Work?" "How to Size the Pool," and "What Happens on Overflow."
+The headings are "Why Recycle?" "When's Waste Collected?" and "How to Sort Packaging."
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The sections are titled "Connection Pooling Rationale," "Eviction Mechanics," "Pool Sizing," and "Overflow Behavior."
+The headings are "Recycling Benefits," "Collection Schedule," and "Packaging Categories."
 ====
 
 [[self-contained-prose]]
@@ -760,13 +698,13 @@ A heading is a navigational label, not part of the prose. The body reads correct
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Heading: "Off by Default." Body: "Email and phone also ship off." With the heading removed, "off" has no referent: the reader can't tell what's off, or from what.
+Heading: "Payment Deadline." Body: "It's 30 days after receipt." Without the heading, the sentence names neither the payment nor the item received.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Heading: "Off by Default." Body: "Email and phone detection is off by default. To turn a rule on, set `enabled = true`." The state and the action stand without the title.
+Heading: "Payment Deadline." Body: "Payment is due 30 days after the invoice is received."
 ====
 
 [[paragraphs-lists-and-tables]]
@@ -780,15 +718,17 @@ A paragraph develops one thought: a claim followed by its elaboration, qualifica
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A transaction groups a series of operations into a single atomic unit and is started by calling `begin`. Indexes accelerate query execution by storing precomputed lookup structures and are maintained automatically by the database.
+The rainfall gauge is emptied at 09:00 each day, and the rainfall is recorded in millimeters. Seeds are stored in sealed bags in a cool room.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A transaction groups a series of operations into a single atomic unit. The transaction is started by calling `begin` and is concluded by either `commit` or `rollback`. Until the transaction is concluded, its changes are visible only to operations performed within the same transaction.
+The rainfall gauge is emptied at 09:00 each day. The rainfall is recorded in millimeters.
 
-An index is a precomputed lookup structure that accelerates query execution. The database maintains an index automatically: every insert, update, and delete on the indexed table updates the index in the same transaction as the data change.
+// The good example preserves facts from the bad example while correcting its wording or structure.
+// adocent-disable-next-line Prose.Restatement
+Seeds are stored in sealed bags in a cool room.
 ====
 
 [[references-across-paragraphs]]
@@ -799,33 +739,37 @@ A concept introduced in an earlier paragraph enters a later paragraph by name. A
 [.bad-example]
 .{bad-icon} Bad example
 ====
-(A paragraph describes an eviction policy and a refresh schedule. The next paragraph opens with: "This mechanism also covers the session cache.") (Two candidate mechanisms precede. The demonstrative picks neither.)
+A paragraph describes a rental deposit and a monthly payment. The next paragraph begins: "This amount is returned when the agreement ends." The wording identifies neither amount.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-(The next paragraph opens with: "The eviction policy also covers the session cache.") (The referent is named, so the reader resolves it without rereading the previous paragraph.)
+The next paragraph begins: "The rental deposit is returned when the agreement ends." The amount is named.
 ====
 
 [[lists-for-enumerable-content]]
 ==== Lists for Enumerable Content
 
-. An _enumeration list_ presents genuinely parallel, enumerable content: a fixed set of states, a finite set of options, or a sequence of steps. Prose presents arguments, derivations, and connected reasoning. Keep connected reasoning in prose, and present parallel enumerable content as separate list items. Every enumeration list is ordered, even when its order only gives the items stable addresses.
+. An _enumeration list_ presents genuinely parallel, enumerable content: a fixed set of states, a finite set of options, or a sequence of steps. Prose presents arguments, derivations, and connected reasoning. Connected reasoning stays in prose, and parallel enumerable content appears as separate list items. Every enumeration list is ordered, even when its order only gives the items stable addresses.
 +
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The supported states are
+The application stages are
 
 * received,
-* The request is authorized.
+* The committee approves the application.
 ====
 +
 [.good-example]
 .{good-icon} Good example
 ====
-The system starts in four phases. First, it reads the configuration file. Second, it validates the configuration against the schema. Third, it resolves references between configuration sections. Fourth, it applies each resolved section in ascending order of priority.
+The committee assesses applications in three stages:
+
+. Confirm that each application is complete.
+. Score each application against the published criteria.
+. Record the decision and its reasons.
 ====
 
 . Every enumeration list follows these rules:
@@ -841,24 +785,22 @@ The system starts in four phases. First, it reads the configuration file. Second
 [.good-example]
 .{good-icon} Good example
 ====
-A request is in exactly one of the following states:
+Each application receives one of the following decisions:
 
-. Received means that the request has been parsed but not yet authorized.
-. Authorized means that the caller has been authenticated and authorized.
-. Processing means that the handler is executing.
-. Completed means that the response has been sent.
-. Failed means that the handler raised an unhandled error.
+. Approved means that funding has been granted.
+. Deferred means that the committee needs more documents before deciding.
+. Rejected means that funding has been refused.
 ====
 . Fragment form is appropriate when the items complete the lead-in sentence:
 +
 [.good-example]
 .{good-icon} Good example
 ====
-The supported output formats are:
+The workshop fee includes:
 
-. `html`,
-. `pdf`,
-. `docx`.
+. materials,
+. lunch,
+. a printed workbook.
 ====
 
 [[exhaustive-lists]]
@@ -869,19 +811,19 @@ A list is either complete or explicitly marked as incomplete. When the list enum
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The supported authentication methods are password, OAuth, and SAML. (The system also supports certificate-based authentication and authentication through an external identity provider, but the list reads as exhaustive. A reader who designs an integration around the three listed methods discovers the gap only during implementation.)
+The museum sells adult and child tickets. (It also sells family tickets, but the list appears complete.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The supported authentication methods are password, OAuth, SAML, certificate-based authentication, and authentication through an external identity provider.
+The museum sells adult, child, and family tickets.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The most commonly used authentication methods are password, OAuth, and SAML. The full set, including certificate-based authentication and authentication through an external identity provider, is listed in §6.2.
+The most frequently purchased tickets are adult and child tickets. The full price list also includes family tickets.
 ====
 
 [[tables-for-multidimensional-comparison]]
@@ -892,38 +834,38 @@ A table is used when each item has the same set of attributes and the reader wil
 [.good-example]
 .{good-icon} Good example
 ====
-[cols="^,^,^,^",options="header",]
+[cols="<2,>1,>1,>1",options="header"]
 |===
-|State |Visible to caller |Counted in metrics |Eligible for retry
-|RECEIVED |no |no |no
-|AUTHORIZED |no |yes |no
-|PROCESSING |no |yes |no
-|COMPLETED |yes |yes |no
-|FAILED |yes |yes |yes
+|Expense |Budget (EUR) |Actual (EUR) |Difference (EUR)
+|Room hire |500 |500 |0
+|Printing |300 |240 |-60
+|Transport |200 |230 |30
 |===
+
+A positive difference means spending above budget.
 ====
 
 [[cross-references]]
 === Cross-References
 
-A cross-reference points to a numbered section, table, figure, or defined term. References to "above" and "below" are permitted only within the same paragraph or list. Across sections, use the section number. In AsciiDoc documents, the anchor that a cross-reference targets and the markup that carries the cross-reference are governed by the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[].
+A cross-reference points to a numbered section, table, figure, or defined term. References to "above" and "below" are permitted only within the same paragraph or list. A reference across sections identifies the section by number. In AsciiDoc documents, the anchor that a cross-reference targets and the markup that carries the cross-reference are governed by the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[].
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-As discussed earlier, the resolver follows specific rules.
+The appeal follows the procedure discussed earlier.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The resolver follows the rules defined in §5.3.
+The appeal follows the submission procedure in §5.3.
 ====
 
 [[terminology-and-language]]
 == Terminology and Language
 
-Choose stable names for concepts and wording that expresses each point precisely.
+Concepts have stable names, and the wording expresses each point precisely.
 
 [[terms-and-names]]
 === Terms and Names
@@ -931,32 +873,32 @@ Choose stable names for concepts and wording that expresses each point precisely
 [[strict-nomenclature]]
 ==== Strict Nomenclature
 
-. Give every concept one [[canonical-term,canonical term]]_canonical term_ and use that term throughout the document. The rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and cross-reference labels.
-. Keep two related terms only when they name different concepts. The concepts differ when they have different functions, owners, outputs, or lifecycles. If none of those properties differ, choose one term and replace the other.
+. Every concept has one [[canonical-term,canonical term]]_canonical term_ used throughout the document. The rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and cross-reference labels.
+. Related terms remain distinct only when they name different concepts. Those concepts have different functions, owners, outputs, or lifecycles. Terms with none of these distinctions give way to one canonical term.
 . A comma-separated list, slash pair, or parenthetical alias is a violation when all terms name the same concept and the sentence gains no information from listing them.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-After authentication, the service creates a session. The login context stores the user identifier. The authentication state expires after 30 minutes.
+The invoice is issued on delivery. The bill states the amount due. The payment request must be paid within 30 days. (All three terms name the same document.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-After authentication, the service creates a session. The session stores the user identifier and expires after 30 minutes.
+The invoice is issued on delivery. It states the amount due and must be paid within 30 days.
 ====
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Editors select a page, fill the template with content, and publish the layout.
+The study calls the same group "participants," "respondents," and "subjects" without explaining a distinction.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Editors select a page template, add content, and publish the page.
+The study uses "participants" for everyone enrolled and "respondents" for the participants who completed the questionnaire.
 ====
 
 [[defined-terms]]
@@ -967,64 +909,64 @@ A term that has a specific meaning in the document is defined the first time it'
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A token is something the client sends to prove who it is.
+A deposit is money paid at the beginning.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A _token_ is an opaque string issued by the authentication server that the client presents to prove its identity to a resource server. A token has an issuer, a subject, an expiration time, and a set of scopes that constrain the operations the bearer may perform.
+A _rental deposit_ is a sum held by the landlord as security for the tenant's obligations under the agreement.
 ====
 
 [[capitalization-of-defined-terms]]
 ==== Capitalization of Defined Terms
 
-A xref:#defined-terms[defined term] is capitalized consistently with its definition. When the term is defined as _Connection Pool_, it's written _Connection Pool_ throughout, not _connection pool_ or `ConnectionPool`. When `ConnectionPool` is also a separate identifier referring to the type, both forms appear and the document distinguishes them.
+A xref:#defined-terms[defined term] is capitalized consistently with its definition. When the term is defined as _Approved Budget_, it's written _Approved Budget_ throughout, not _approved budget_ or `approved_budget`. When `approved_budget` is also the name of a cell range in a spreadsheet, both forms appear and the document distinguishes them.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A _Connection Pool_ is a fixed-size set of pre-established connections. Each worker borrows a connection from the connection pool. (The term is defined as _Connection Pool_ and later written _connection pool_.)
+A project's _Approved Budget_ is the spending limit authorized by its board. The finance team compares actual spending with the approved budget. (The defined term changes capitalization.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example restates the bad example above it on purpose.
+// The good example preserves facts from the bad example while correcting its wording or structure.
 // adocent-disable-next-line Prose.Restatement
-A _Connection Pool_ is a fixed-size set of pre-established connections. Each worker borrows a connection from the Connection Pool.
+A project's _Approved Budget_ is the spending limit authorized by its board. The finance team compares actual spending with the Approved Budget.
 ====
 
 [[acronyms-and-abbreviations]]
 ==== Acronyms and Abbreviations
 
-An acronym is expanded the first time it appears in the document and the first time it appears in each major section, in the form _Expanded Form (ACRONYM)_. After expansion, the acronym is used. Acronyms more recognizable than their expansions - HTTP, URL, JSON, XML, SQL, TCP - need not be expanded, except where the expansion adds information the reader needs.
+An acronym is expanded the first time it appears in the document and the first time it appears in each major section, in the form _Expanded Form (ACRONYM)_. After expansion, the acronym is used. Acronyms more recognizable than their expansions - DNA, GDP, PDF - need not be expanded, except where the expansion adds information the reader needs.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The unexplained acronyms are the fault demonstrated by this bad example.
+// The unexplained abbreviations are the deliberate fault in this example.
 // adocent-disable-next-line Terminology.Acronyms
-The CRDT replica synchronizes via the SWIM protocol over QUIC. (Three acronyms. The reader may know none.)
+The charity compares its income with GNI and reports its work with local CSOs.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Each replica is a Conflict-free Replicated Data Type (CRDT), so concurrent updates from different replicas can be merged without coordination. Replicas discover each other and detect failures using the Scalable Weakly Consistent Infection-style Membership (SWIM) protocol, which runs over Quick UDP Internet Connections (QUIC).
+The charity compares its income with gross national income (GNI), the total income earned by a country's residents. It also reports its work with civil society organizations (CSOs), such as neighborhood associations.
 ====
 
 [[american-spelling]]
 ==== American Spelling
 
-Use American spelling in author-written English. Where American and British forms differ, choose the American form even when the document previously used the British form consistently. Preserve the spelling of verbatim quotations and exact identifiers.
+Author-written English uses American spelling, including words previously spelled the British way. Verbatim quotations and exact identifiers preserve their original spelling.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 // British spellings are the fault demonstrated by this bad example.
 // adocent-disable-next-line English.AmericanSpelling, LanguageTool.MORFOLOGIK_RULE_EN_US
-The colour of the label was recognised by the team travelling to the centre.
+The colour of the label was recognised by the team travelling to the theatre.
 ====
 
 [.good-example]
@@ -1032,7 +974,7 @@ The colour of the label was recognised by the team travelling to the centre.
 ====
 // The American spellings are correct; the preceding bad example establishes British variants first.
 // adocent-disable-next-line English.ConsistentSpelling
-The color of the label was recognized by the team traveling to the center.
+The color of the label was recognized by the team traveling to the theater.
 ====
 
 [[concrete-vocabulary]]
@@ -1040,46 +982,46 @@ The color of the label was recognized by the team traveling to the center.
 
 // The sales terms are mentioned as examples of vague language rather than used as claims.
 // adocent-disable-next-line Prose.Marketing
-Use words that two competent practitioners would interpret the same way. When two reasonable readers would disagree on what a word means in context, the word is too vague. Replace abstract qualifiers - _flexible_, _robust_, _scalable_, _modern_, _enterprise-grade_, _seamless_, _intelligent_, etc. - with the specific properties they hide.
+The wording gives competent practitioners the same interpretation. When two reasonable readers would disagree on what a word means in context, the word is too vague. Specific properties take the place of abstract qualifiers such as _flexible_, _robust_, _advanced_, _modern_, _premium_, _seamless_, and _intelligent_.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The vague sales term is part of the bad example.
+// The vague sales terms are the deliberate fault in this example.
 // adocent-disable-next-line Prose.Marketing
-The platform is flexible and supports seamless integration with modern enterprise systems.
+The membership offers flexible access and a seamless experience in modern facilities.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A new data source is added by implementing the `DataSource` interface and registering it through the plugin manifest. The platform discovers the implementation at startup. Existing sources don't need to be modified or recompiled, and existing queries continue to run unchanged.
+Members can use the swimming pool from 06:00 to 22:00 every day. The monthly fee includes two exercise classes, and bookings can be canceled up to 12 hours before a class.
 ====
 
 [[plain-names-for-plain-things]]
 ==== Plain Names for Plain Things
 
-. Prefer the older, well-understood term over a newer marketing-laden one when both denote the same thing. Use the fancier term only when it carries information the plain term lacks. The test is whether replacing the fancier term with the plain one would lose meaning. When it would not, the fancier term was decoration.
+. An established, well-understood term takes precedence over a newer promotional term for the same thing. The more elaborate term is justified only when it carries information the plain term lacks. The test is whether replacing the fancier term with the plain one would lose meaning. When it would not, the fancier term was decoration.
 +
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The legalistic verb is part of the bad example.
-// adocent-disable-next-line Prose.Formal
-The system leverages a cloud-native, distributed compute fabric to deliver intelligent responses.
+// The wordy substitutes for ordinary words are deliberate here.
+// adocent-disable-next-line Prose.TooWordy
+The parties shall utilize the premises for the aforementioned commercial activities.
 ====
 +
 [.good-example]
 .{good-icon} Good example
 ====
-Each request is processed by one of several stateless servers behind a load balancer. The server consults a cache, then the database, then returns the response.
+The tenant may use the premises as a bakery, as described in clause 3.
 ====
 . Further pairs where the plain form is usually correct:
-.. _server_ over _compute node_,
-.. _file_ over _blob_ (when it's a file),
-.. _call_ over _invocation_ (when it's an ordinary function call),
-.. _list_ over _collection_ (when the order matters),
-.. _user_ over _actor_ (when it's a person).
+.. _use_ over _utilize_,
+.. _buy_ over _procure_ (when no formal procurement process is meant),
+.. _start_ over _commence_,
+.. _help_ over _facilitate_ (when help is meant),
+.. _people_ over _human resources_ (when referring to people rather than the department).
 
 [[sentences-and-voice]]
 === Sentences and Voice
@@ -1087,43 +1029,45 @@ Each request is processed by one of several stateless servers behind a load bala
 [[one-sentence-one-thought]]
 ==== One Sentence, One Point
 
-A sentence develops one coherent point. Clauses may state a cause and its consequence, a condition and its outcome, or a contrast when that relationship is the point. Split clauses that introduce independent topics whose relationship the reader must invent. Sentence length alone doesn't decide whether the point is coherent.
+A sentence develops one coherent point. Clauses may state a cause and its consequence, a condition and its outcome, or a contrast when that relationship is the point. Clauses that introduce independent topics whose relationship is unstated belong in separate sentences. Sentence length alone doesn't decide whether the point is coherent.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The connection is established when the handshake completes, and a request is sent as a sequence of frames that are reassembled by the receiver in the order their stream identifiers appear.
+The rainfall gauge recorded 18 mm during the storm, and the field station renewed its insurance policy for another year.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The connection is established when the handshake completes. A request is sent as a sequence of frames. The receiver reassembles the frames in the order their stream identifiers appear.
+The rainfall gauge recorded 18 mm during the storm.
+
+The field station renewed its insurance policy for another year.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The primary server accepts writes, while the replica serves reads.
+The northern site received 18 mm of rain, while the southern site received 6 mm.
 
-(The contrast explains the division of work. Both clauses belong in one sentence.)
+(The contrast between sites is one point.)
 ====
 
 [[active-voice-and-named-actor]]
 ==== Active Voice and Named Actor
 
-A sentence names the actor that performs the action. Passive voice is reserved for cases where the actor is genuinely unknown, irrelevant, or the topic of the sentence. "The request is rejected" is acceptable when the topic is the request, not the rejecter.
+A sentence names the actor that performs the action. Passive voice is reserved for cases where the actor is genuinely unknown, irrelevant, or the topic of the sentence. "The sample was damaged" is acceptable when the cause is unknown.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The configuration is loaded and the cache is populated. (Who loads it? Who populates the cache?)
+The invoices are checked and the payments are approved. (Who performs each action?)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-On startup, the configuration loader reads `config.yaml` from the working directory and populates the in-memory cache.
+The bookkeeper checks the invoices. The finance director approves the payments.
 ====
 
 [[direct-verbs]]
@@ -1131,20 +1075,20 @@ On startup, the configuration loader reads `config.yaml` from the working direct
 
 // The nominalizations named here are the pattern the rule rejects, not a use of it.
 // adocent-disable-next-line Prose.BuriedVerb
-Replace nominalizations with the underlying verbs. _Perform an analysis of_ becomes _analyze_. _Make a decision about_ becomes _decide_. _Provide support for_ becomes _support_. The shorter form is also more precise, because the verb carries the action that the nominalization had abstracted away.
+Direct verbs take the place of nominalizations. _Perform an analysis of_ becomes _analyze_. _Make a decision about_ becomes _decide_. _Provide support for_ becomes _support_. The shorter form is also more precise, because the verb carries the action that the nominalization had abstracted away.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 // The buried verbs are the deliberate fault in this example.
-// adocent-disable-next-line Prose.BuriedVerb
-The framework performs the resolution of dependencies and provides notification of state changes.
+// adocent-disable-next-line Prose.BuriedVerb, Prose.TooWordy
+The committee performs an assessment of the bids and makes a decision about the award.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The framework resolves dependencies and notifies registered listeners of state changes.
+The committee assesses the bids and decides which bidder receives the contract.
 ====
 
 [[affirmative-before-negative]]
@@ -1155,68 +1099,72 @@ A claim states what something is or does before it states what it isn't or doesn
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Setting `cache.ttl` doesn't change the maximum number of entries or the eviction order. It controls only how long an entry remains valid after it's written.
+The grant doesn't cover wages or travel. It pays for laboratory equipment.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Setting `cache.ttl` controls only how long an entry remains valid after it's written. It doesn't change the maximum number of entries or the eviction order.
+The grant pays for laboratory equipment. It doesn't cover wages or travel.
 ====
 
 [[avoid-parentheses-and-semicolons]]
-==== Avoid Parentheses and Semicolons
+==== Parentheses and Semicolons
 
-A parenthetical remark buries content the reader still has to process. When the content matters, write it as a separate sentence. When it doesn't matter, delete it. In author-written prose, replace a semicolon between independent clauses with a sentence boundary or a conjunction that states their relationship. The punctuation of quoted wording and technical syntax follows the source or format it represents.
+A parenthetical remark buries content the reader still has to process. Relevant parenthetical content belongs in a separate sentence. Irrelevant content is omitted. Independent clauses in author-written prose are separated by a sentence boundary or joined by a conjunction that states their relationship. The punctuation of quoted wording and technical syntax follows the source or format it represents.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The parenthetical fragment and semicolon are deliberate faults in this example.
+// The parenthetical price and semicolon are deliberate here.
 // adocent-disable-next-line Prose.Semicolons
-The connection pool (default size 10) is configured via `pool.size`; the value is read at startup.
+The annual membership (EUR 60) includes entry to exhibitions; workshops cost extra.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The connection pool is configured via `pool.size`. The default size is 10. The value is read at startup.
+Annual membership costs EUR 60 and includes entry to exhibitions. Workshops cost extra.
 ====
 
 [[natural-phrasing]]
 ==== Natural Phrasing
 
-Write the way an experienced practitioner would write a careful internal document. Avoid phrases - _herein_, _aforementioned_, _leverage_, _utilize_, _whilst_, _thereof_, etc. - that a practitioner would not say aloud. Avoid phrases - _super easy_, _just_, _simply_, _merely_, etc. - that minimize the reader's task.
+// The listed expressions are language specimens, not descriptions of objects.
+// adocent-disable-next-line Readability.ConcreteVocabulary
+The wording follows the natural phrasing of a careful practitioner. It excludes stilted expressions such as _herein_, _aforementioned_, _leverage_, _utilize_, _whilst_, and _thereof_. It also excludes expressions such as _super easy_, _just_, _simply_, and _merely_ that minimize the reader's task.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The wordy legalisms are the fault demonstrated by this bad example.
-// adocent-disable-next-line Prose.TooWordy, Prose.Formal
-Herein, the aforementioned mechanism shall be utilized to leverage the synergies between the modules.
+// The wordy legalisms are the deliberate fault in this example.
+// adocent-disable-next-line Prose.TooWordy
+Herein, the aforementioned findings shall be utilized to inform the subsequent allocation of resources.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The two modules communicate through the event bus defined in §3.1. The producer publishes events. The consumer subscribes and processes them.
+The council will use these survey findings to decide how much to spend on each park.
 ====
 
 [[tense-and-mood]]
 ==== Tense and Mood
 
-Use the present tense for behavior that holds whenever the system is in the relevant state: "The framework calls the start method..." Use the future tense only for actions that genuinely lie in the future from the reader's reference point - for instance, behavior of a planned but not yet released version. Use the imperative for instructions to the reader: "Register the listener before..."
+Current conditions and recurring processes take the present tense: "The shop opens at 09:00." Completed events take the past tense: "The study measured rainfall during May." Planned events take the future tense: "The council will review the proposal in June." Instructions take the imperative: "Sign the application before submitting it."
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-When the connection will be established, the server will be sending a greeting.
+The team collected the samples yesterday and measures them this morning. (Both activities were completed before the report was written.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-When the connection is established, the server sends a greeting frame containing its protocol version and supported extensions.
+// The good example preserves facts from the bad example while correcting its wording or structure.
+// adocent-disable-next-line Prose.Restatement
+The team collected the samples yesterday and measured them this morning.
 ====
 
 [[person]]
@@ -1224,39 +1172,37 @@ When the connection is established, the server sends a greeting frame containing
 
 // The first-person pronoun is named while defining the rule that prohibits it.
 // adocent-disable-next-line Prose.FirstPersonPlural
-Use the third person for descriptions of the system. Use the second person ("you") for instructions directed at the reader. Avoid the first-person plural ("we") except in introductions or rationale, where it refers to the document's authors. Don't switch among _you_, _we_, _the user_, and _one_ within a section.
+Descriptions of events, organizations, and processes take the third person. Instructions directed at the reader take the second person ("you"). The first-person plural ("we") appears only in introductions or rationale, where it identifies the document's authors. A section doesn't alternate among _you_, _we_, _the applicant_, and _one_.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The shifting person is deliberate.
+// The shifting grammatical person is deliberate.
 // adocent-disable-next-line Prose.FirstPersonPlural
-We register the handler. The user can then look it up. One must be careful to unregister it on shutdown. You should also handle exceptions.
+We attach the receipts. The applicant then signs the form. One must keep a copy, and you send the original to the office.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Register the handler during initialization and store the returned registration. During shutdown, call `unregister` on the stored registration. When initialization throws, the framework doesn't invoke shutdown, so any partial registration must be cleaned up before the throw.
+Attach the receipts, sign the form, and keep a copy. Send the original to the office.
 ====
 
 [[pronoun-antecedents]]
 ==== Pronoun Antecedents
 
-Every pronoun - _it_, _this_, _they_, _that_ - has a single, unambiguous antecedent in the same sentence or the immediately preceding sentence in the same paragraph. When the candidate antecedents are two or more, replace the pronoun with the name. _This_ and _that_ at the start of a sentence are followed by the noun they refer to - _this change_, _that release_ - when the antecedent isn't a single noun.
+Every pronoun - _it_, _this_, _they_, _that_ - has a single, unambiguous antecedent in the same sentence or the immediately preceding sentence in the same paragraph. An ambiguous pronoun gives way to the intended name. _This_ and _that_ at the start of a sentence are followed by the noun they refer to - _this change_, _that release_ - when the antecedent isn't a single noun.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The handler calls the resolver, which logs the request, and it returns the result. (Does _it_ refer to the handler or the resolver?)
+The tenant spoke to the landlord after he inspected the roof. (Who inspected it?)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example restates the bad example above it on purpose.
-// adocent-disable-next-line Prose.Restatement
-The handler calls the resolver. The resolver logs the request and returns the result to the handler.
+The landlord inspected the roof. The tenant then spoke to the landlord.
 ====
 
 [[concision-and-tone]]
@@ -1265,41 +1211,41 @@ The handler calls the resolver. The resolver logs the request and returns the re
 [[razor-sentences]]
 ==== Razor Sentences
 
-Every sentence contributes information or a relationship the reader needs. Delete a sentence when removing it loses neither. The rule xref:#no-restatement[] governs duplicated information, and xref:#no-throat-clearing[] governs announcements of upcoming content. A list lead-in remains when it defines the set, the condition, or the grammatical context of its items, as xref:#lists-for-enumerable-content[] requires.
+Every sentence contributes information or a relationship the reader needs. A sentence that contributes neither is omitted. The rule xref:#no-restatement[] governs duplicated information, and xref:#no-throat-clearing[] governs announcements of upcoming content. A list lead-in remains when it defines the set, the condition, or the grammatical context of its items, as xref:#lists-for-enumerable-content[] requires.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The bad example deliberately speaks for an unidentified group.
+// The empty authorial lead-in is the deliberate fault in this example.
 // adocent-disable-next-line Prose.FirstPersonPlural
-There are several important things to consider when configuring the load balancer. Let us look at them. The first thing is the algorithm. The algorithm controls how requests are distributed across backends.
+There are several important things to consider when reporting advertising costs. Let us look at them. The first thing is the total amount spent. The campaign cost EUR 12,000.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The load balancer's algorithm controls how requests are distributed across backends. The supported algorithms are round-robin, least-connections, and consistent-hash. The default is round-robin.
+The campaign cost EUR 12,000: EUR 8,000 for advertising space and EUR 4,000 for design and printing.
 ====
 
 [[no-marketing]]
-==== No Marketing
+==== No Promotional Hype
 
 // The sales terms are mentioned as examples of language to remove rather than used as claims.
 // adocent-disable-next-line Prose.Marketing
-Documentation doesn't sell. Remove claims of being _cutting-edge_, _next-generation_, _industry-leading_, _world-class_, _blazing fast_, _rock-solid_, _battle-tested_, etc. Replace them with what they were trying to claim, in concrete terms, or remove the sentence entirely. When a document does argue for a position, it advances claims supported by evidence, not by superlatives.
+Marketing materials, business proposals, political arguments, and other informative prose support their claims with concrete facts. Concrete descriptions take the place of claims such as _cutting-edge_, _next-generation_, _industry-leading_, _world-class_, _blazing fast_, _rock-solid_, and _battle-tested_. A sentence with no concrete claim to make is omitted. When a document does argue for a position, it advances claims supported by evidence, not by superlatives.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The sales superlatives are the fault demonstrated by this bad example.
+// The unsupported sales superlatives are the deliberate fault in this example.
 // adocent-disable-next-line Prose.Marketing
-The blazing-fast, industry-leading database delivers world-class performance for the most demanding workloads.
+The industry-leading water bottle delivers world-class durability for every adventure.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The database sustains 50,000 reads per second and 8,000 writes per second on the reference hardware described in Appendix B, with p99 read latency under 5 ms.
+The bottle holds 750 ml, weighs 280 g, and has a replaceable screw cap. The product sheet lists the material as stainless steel.
 ====
 
 [[no-filler-phrases]]
@@ -1307,20 +1253,20 @@ The database sustains 50,000 reads per second and 8,000 writes per second on the
 
 // The first-person phrase is named as filler wording to delete.
 // adocent-disable-next-line Prose.FirstPersonPlural
-Delete phrases that announce structure rather than provide content: _It's important to note that_, _It should be mentioned that_, _As we will see_, _In other words_, _Basically_, _Essentially_, _At the end of the day_, etc. The sentence following the filler is usually fine on its own.
+The prose excludes phrases that announce structure without providing content: _It's important to note that_, _It should be mentioned that_, _As we will see_, _In other words_, _Basically_, _Essentially_, _At the end of the day_, etc. The sentence following the filler is usually fine on its own.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The filler, cliché, and office idiom are the faults demonstrated here.
+// The filler phrases are the deliberate fault in this example.
 // adocent-disable-next-line Prose.FillerPhrases, Prose.TooWordy, Prose.Cliches, Prose.Jargon
-It's important to note that, basically, the connection is, at the end of the day, not thread-safe.
+It's important to note that, basically, the museum is, at the end of the day, closed on Mondays.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A connection isn't thread-safe. A connection shared between threads must be externally synchronized. Otherwise, behavior is undefined.
+The museum is closed on Mondays.
 ====
 
 [[no-empty-transitions]]
@@ -1331,138 +1277,132 @@ Connecting words must carry weight. _Furthermore_, _moreover_, _additionally_, a
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The session is created on login. Furthermore, the session is bound to a workspace. Moreover, the session has an associated user. Additionally, the session can be saved.
+The consultation opens on 2026-04-01. Furthermore, comments can be sent by post. Moreover, comments can be submitted online. Additionally, the consultation closes on 2026-04-30.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A session is created by `login`. The session is bound to one workspace and one user, both fixed for the session's lifetime. Pending changes are persisted by `save` and discarded by `rollback`.
+The consultation runs from 2026-04-01 to 2026-04-30. Comments can be sent by post or submitted online.
 ====
 
 [[no-throat-clearing]]
 ==== No Throat-Clearing
 
-Sections, paragraphs, and sentences begin with content. Remove announcements of upcoming explanations, apologies for the subject's difficulty, and greetings that merely acknowledge the request. Naming the audience, purpose, or scope supplies information the document needs, as xref:#identify-audience[], xref:#state-the-purpose[], and xref:#scope-and-non-scope[] require. A restatement of the request or heading supplies none.
+Sections, paragraphs, and sentences begin with content. Openings contain no announcements of upcoming explanations, apologies for the subject's difficulty, or greetings that merely acknowledge the request. An opening xref:#write-an-abstract[abstract], when appropriate, states the document's substance. A restatement of the request or heading supplies no new information.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The throat-clearing and unidentified authorial group are deliberate here.
-// adocent-disable-next-line Prose.ColonCase, Prose.FirstPersonPlural
-Section 4.2: Connection Pooling. In this section, we will now turn our attention to the topic of connection pooling, which is a complex but important subject. Connection pooling is the pooling of connections...
+// The empty authorial announcement is deliberate.
+// adocent-disable-next-line Prose.FirstPersonPlural
+In this section, we will now turn our attention to the important subject of venue costs.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-// The words after the colon reproduce a capitalized section title.
-// adocent-disable-next-line Prose.ColonCase
-Section 4.2: Connection Pooling. A _connection pool_ is a fixed-size set of pre-established connections that clients borrow for the duration of an operation and return when finished. Pooling avoids the per-request cost of opening and closing connections.
+The venue costs EUR 500 per day, including chairs and cleaning.
 ====
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The service preamble, exclamation, and first-person phrasing are deliberate here.
+// The service preamble, exclamation, and first-person phrasing are deliberate.
 // adocent-disable-next-line Prose.Exclamation, Prose.Preamble, Prose.FirstPerson
-Sure! I'd be happy to explain HTTP connection pooling. Let me walk you through it step by step.
-
-HTTP connection pooling is...
+Sure! I'd be happy to explain the difference between revenue and profit. Let me walk you through it.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-An HTTP connection pool keeps a fixed number of TCP connections to a remote host open across requests. The client borrows a connection for one request, returns it on completion, and the pool reuses it for the next request to the same host.
+Revenue is the income from sales. Profit is the amount left after expenses are deducted.
 ====
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-You asked about connection pooling. Here is a description of connection pooling. Connection pooling is a technique used in software systems to manage database connections.
+You asked about the proposed bus route. Here is a description of the proposed bus route.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A connection pool is a fixed-size set of pre-established connections that clients borrow for the duration of an operation and return when finished.
+The proposed route connects the railway station, hospital, and town center. Buses would run every 20 minutes.
 ====
 
 [[no-redundant-qualifiers]]
 ==== No Redundant Qualifiers
 
 // The qualifiers and pleonasms are mentioned as examples of wording to remove.
-// adocent-disable-next-line LanguageTool.TIRED_INTENSIFIERS, LanguageTool.EN_REDUNDANCY_REPLACE
-Drop qualifiers that don't narrow the claim: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Drop pleonasms: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form means the same thing.
+// adocent-disable-next-line LanguageTool.TIRED_INTENSIFIERS, LanguageTool.EN_REDUNDANCY_REPLACE, Readability.ConcreteVocabulary
+Qualifiers that don't narrow the claim are omitted: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Pleonasms are omitted: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form means the same thing.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The redundant phrases and qualifiers are the fault demonstrated here.
+// The redundant phrases and qualifiers are deliberate here.
 // adocent-disable-next-line LanguageTool.EN_REDUNDANCY_REPLACE, Prose.TooWordy, Prose.RedundantQualifiers
-The actual end result is that the future plans for the service will literally have to be revised.
+The actual end result is that the future plans for the exhibition will literally have to be revised.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The plan for the service must be revised.
+The plan for the exhibition must be revised.
 ====
 
 [[no-patronizing]]
 ==== No Patronizing
 
-Don't tell the reader that something is _easy_, _simple_, _straightforward_, _obvious_, or _trivial_. When it is, the reader can see for themselves. When it isn't, the label rings false. State the steps. Let the reader judge the difficulty.
+A task carries no label such as _easy_, _simple_, _straightforward_, _obvious_, or _trivial_. Its steps provide the information needed to judge its difficulty.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The minimizing labels are the fault demonstrated by this bad example.
+// The minimizing labels are the deliberate fault in this example.
 // adocent-disable-next-line Prose.Patronizing
-Configuring the resolver is straightforward - just provide a simple hook implementation.
+Returning the parcel is straightforward - just follow the simple process.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-To customize resolution, implement the `ResolutionHook` interface and register the implementation through the configuration file under `resolution.hooks`. The framework consults registered hooks in declaration order. The first hook that returns a non-null result determines the outcome.
+Place the return form inside the parcel. Attach the prepaid label and take the parcel to a collection point.
 ====
 
 [[dont-annotate-rule-application]]
-==== Don't Annotate Rule Application
+==== Editorial Commentary
 
-Don't tell the reader which rule from this guideline you are applying. "Per §3.2, I'll use direct verbs here" is meta-commentary, not content. Apply the rule. Don't narrate the application.
+The document contains no commentary about applying this guideline. A statement such as "Per §3.2, I'll use direct verbs here" describes the editing process and adds nothing to the subject.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Following the guideline, I'll keep this terse and use direct verbs. Here is a description of connection pooling...
+Following the guideline, I'll use direct verbs and keep this concise. Here is a description of the proposed opening hours...
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A connection pool is a fixed-size set of pre-established connections...
+The proposal extends library opening hours to 20:00 on weekdays.
 ====
 
 [[inclusive-language]]
 ==== Inclusive Language
 
-Name actors and examples without invoking gender, ethnicity, or other identity attributes unless they're part of the topic. Use _they_ as a singular pronoun for a person of unspecified gender. Use names from a variety of traditions in examples, not from a single naming convention. Avoid metaphors that depend on culturally specific knowledge for a reader who may not share it. Replace terms whose origin demeans a group. The established replacements - _allowlist_ / _blocklist_, _primary_ / _replica_, _main_ branch, etc. - communicate at least as well.
+Actors and examples carry no gender, ethnicity, or other identity attributes unless those attributes belong to the topic. A person of unspecified gender takes the singular pronoun _they_. Example names come from a variety of traditions. The prose avoids metaphors that depend on culturally specific knowledge its readers may not share. Terms name the actual work or position without demeaning a group: _chair_ names the person leading a meeting, and _staffing_ describes assigning people to work.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-When the user clicks Submit, he is shown the receipt. If his card is declined, ask him to retry.
+Each volunteer receives his badge at the entrance. He must return it before leaving.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example restates the bad example above it on purpose.
-// adocent-disable-next-line Prose.Restatement
-When the user clicks Submit, the receipt is shown. If the card is declined, the user is prompted to retry.
+Each volunteer receives a badge at the entrance and returns it before leaving.
 ====
 
 [[translatable-phrasing]]
@@ -1473,26 +1413,26 @@ A document that may be translated avoids idioms, puns, and culture-specific refe
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The marketing idiom is part of the untranslatable bad example.
+// The promotional idiom is the deliberate fault in this example.
 // adocent-disable-next-line Prose.Marketing
-The new compaction strategy is a game changer that moves the needle on tail latency.
+The new delivery schedule is a game changer that moves the needle on customer service.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The new compaction strategy reduces p99 read latency by 40% on the workload described in §6.
+The new schedule adds a Saturday delivery and extends the weekday delivery window to 20:00.
 ====
 
 [[plain-typography]]
 ==== Plain Typography
 
-In the source text, use straight double and single quotation marks in author-written prose. Use the plain hyphen instead of an em dash or en dash, and three periods instead of the single-character ellipsis. Preserve the exact characters in verbatim quotations and technical literals, where changing a character can change the evidence or identifier.
+Author-written source prose uses straight double and single quotation marks, plain hyphens, and three periods for an ellipsis. Verbatim quotations and technical literals preserve their exact characters, because a changed character can alter the evidence or identifier.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The author replaces the straight quotation marks around a phrase with typographic quotation marks and uses a single-character ellipsis to indicate omitted prose.
+The author replaces straight quotation marks with typographic quotation marks and uses a single-character ellipsis to mark an omission.
 ====
 
 [.good-example]
@@ -1500,78 +1440,68 @@ The author replaces the straight quotation marks around a phrase with typographi
 ====
 [source,text]
 ----
-The operator said, "The task is ready." The worker's log begins "Waiting for a connection..."
+The invitation reads "Doors open at 18:00." The evening's program begins with "Welcome..."
 ----
 ====
 
 [[examples-and-presentation]]
 == Examples and Presentation
 
-Use examples and visual representations to make the subject understandable without relying on information the reader can't see.
+Examples and visual representations explain the subject without relying on information absent from the document.
 
 [[show-then-tell]]
-=== Show, Then Tell
+=== Definitions and Illustrations
 
-Where a concept can be illustrated - by an example, a sample, a worked-out case, a quotation - show it. The illustration follows the definition. It doesn't replace it. Definitions establish meaning. Illustrations confirm it. When the concept has interesting boundaries - empty inputs, missing inputs, partial information, edge cases - illustrate at least one boundary alongside the typical case. Misreadings tend to arise at boundaries.
+A concept that admits an illustration has an example, sample, worked case, or quotation. The illustration follows the definition. It doesn't replace it. Definitions establish meaning. Illustrations confirm it. When the concept has interesting boundaries - an empty set, a missing measurement, a partial payment, an exception - the illustration includes at least one boundary alongside the typical case. Misreadings tend to arise at boundaries.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A query parameter is appended to the URL after the path and is used to pass additional data to the server.
+An average is calculated from the observations.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A query parameter is appended to the URL after the path, separated from the path by `?` and from other parameters by `&`. The following URL has two query parameters, `q` and `page`:
+The average is the sum of the observations divided by their number. For rainfall measurements of 3 mm, 4 mm, and 5 mm, the average is 4 mm: (3 + 4 + 5) / 3.
 
-....
-https://example.com/search?q=postgres+index&page=2
-....
-
-A parameter without a value is permitted. Its value is the empty string. A parameter that appears more than once produces a list of values whose order matches the order in the URL:
-
-....
-https://example.com/search?tag=db&tag=index&debug
-....
+A missing measurement isn't a zero. If the third measurement is missing, the average of the two recorded measurements is 3.5 mm: (3 + 4) / 2.
 ====
 
 [[realistic-examples]]
 === Realistic Examples
 
-Examples use names, values, and scenarios that resemble real usage: `OrderService`, `customer++_++id`, `/var/log/app.log`. Avoid `Foo`, `Bar`, `xxx`, and `myThing` except in the most abstract illustrations. Realistic examples carry information about typical usage. Placeholder examples don't.
+Examples use recognizable situations and plausible details: an invoice for printing, a rainfall measurement, a delivery agreement, or a council decision. Concrete names and values take the place of empty placeholders such as "Company X" and "some amount" when those details explain the point. Examples reflect the range of fields the document covers and explain any specialist term needed to understand them. Realistic examples carry information about typical usage. Placeholder examples don't.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Acme Corp. agrees to provide widgets to Beta Ltd. on a date in the future.
+// The vague and wordy placeholders are the fault demonstrated by this bad example.
+// adocent-disable-next-line LanguageTool.EN_REDUNDANCY_REPLACE, Prose.TooWordy
+Company X will deliver some items to Company Y at a later date.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-// The correct Polish place name and the identifiers are incidental to this illustrative address.
-// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US, Terminology.Acronyms
-Supplier (Acme Corp., a Delaware corporation, EIN 99-1234567) shall deliver 1,200 sensor modules (part number SNS-V2-A) to Customer (Beta Ltd., a Polish limited liability company, KRS 0000123456) at Mostowa 12, 50-200 Wrocław, Poland, on or before 2026-09-30.
+Harbor Printing will deliver 500 copies of the exhibition catalog to Riverside Museum by 2026-09-30. Each copy will have 48 pages and a card cover.
 ====
 
 [[mark-illustrative-cases]]
-=== Mark Illustrative Cases
+=== Illustrative Cases
 
-An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, mark it with _for example_, _for instance_, _say_, or _one such case_. The marker shows that the value illustrates the rule rather than stating it. An unmarked illustration reads as a categorical rule, so the reader takes the one value as the fixed policy and acts on it. State the rule first, then mark the example that follows. This rule complements xref:#no-false-universals[]. A false universal overstates an uncertain claim, and an unmarked example overstates the reach of a single case.
+An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, it carries a marker such as _for example_, _for instance_, _say_, or _one such case_. The marker shows that the value illustrates the rule rather than stating it. An unmarked illustration reads as a categorical rule, so the reader takes the one value as the fixed policy and acts on it. The rule precedes the marked example. This rule complements xref:#no-false-universals[]. A false universal overstates an uncertain claim, and an unmarked example overstates the reach of a single case.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A tool that replaces a €5,000 consulting engagement is priced at €1,200 to €3,600 per year. (One illustrative mapping, phrased as the pricing rule. The reader takes €1,200 to €3,600 as the fixed price.)
+A shop spends EUR 2,000 a month on advertising. (A single illustrative budget is presented as the amount every shop spends.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example restates the bad example above it on purpose.
-// adocent-disable-next-line Prose.Restatement
-The price is anchored to the value the tool delivers. For example, a tool that replaces a €5,000 consulting engagement might be priced at €1,200 to €3,600 per year.
+Advertising budgets depend on the campaign and the shop's finances. For example, a shop might allocate EUR 2,000 to a month-long campaign.
 ====
 
 [[alt-text-and-captions]]
@@ -1582,24 +1512,24 @@ Every figure has a caption that states what the figure shows. Every figure also 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-`image::architecture.png[]` (No caption. No alt text. A reader without the image gets nothing.)
+`image::monthly-sales.png[]` (The chart has no caption or text describing its figures.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-`image::architecture.png[Client, gateway, order service, and payment service connected by HTTPS; the order service writes to a Postgres database.,title="Order service component layout"]`
+`image::monthly-sales.png[Sales were EUR 10,000 in January, EUR 12,000 in February, and EUR 9,000 in March.,title="Monthly sales in the first quarter"]`
 ====
 
 [[part-2]]
-=== Technical Texts
+=== Software Documentation
 
-Technical explanations describe systems, interfaces, protocols, and operating procedures. The following requirements add the concrete representations a reader needs to understand or use such a system.
+This section covers software interfaces, network protocols, code examples, and related operating procedures. Its specialized requirements apply when the document describes those subjects.
 
 [[show-then-tell-technical-form]]
-==== Show, Then Tell - Technical Form
+==== Software Examples
 
-For technical content, the illustration called for by xref:#show-then-tell[Show, Then Tell] is a concrete artifact: a code snippet, a request/response pair, a configuration file, a query, or a diagram. When the behavior has interesting boundaries - empty inputs, missing inputs, concurrent access, partial failures, error conditions - illustrate at least one boundary alongside the typical case. Bugs tend to arise at boundaries.
+For software content, the illustration called for by xref:#show-then-tell[Definitions and Illustrations] is a concrete artifact: a code snippet, a request/response pair, a configuration file, a query, or a diagram. When the behavior has interesting boundaries - empty inputs, missing inputs, concurrent access, partial failures, error conditions - the illustration includes at least one boundary alongside the typical case. Bugs tend to arise at boundaries.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1623,9 +1553,9 @@ print(order.status)  # "CANCELED"
 ====
 
 [[show-the-wire]]
-==== Show the Wire
+==== Protocol Examples
 
-For network behavior, the illustration required by xref:#show-then-tell[Show, Then Tell] is the actual bytes - HTTP requests and responses, JSON payloads, SQL statements, or protocol frames - not a prose summary. The reader can then copy-paste and verify. Prose descriptions of network behavior tend to omit headers, status codes, content types, or escaping rules that turn out to matter.
+For network behavior, the illustration required by xref:#show-then-tell[Definitions and Illustrations] is the actual bytes - HTTP requests and responses, JSON payloads, SQL statements, or protocol frames - not a prose summary. The reader can then copy-paste and verify. Prose descriptions of network behavior tend to omit headers, status codes, content types, or escaping rules that turn out to matter.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1659,7 +1589,7 @@ Content-Type: application/json
 [[diagrams-and-prose]]
 ==== Diagrams for Structure, Prose for Behavior
 
-Use a diagram for static structure: components, layers, topology, state transitions, and data shapes. Use prose or code for dynamic behavior: what happens, in what order, under what conditions. A diagram doesn't convey behavior that prose expresses more precisely. Prose doesn't describe a tree or graph that a diagram conveys at a glance.
+Diagrams represent static structure: components, layers, topology, state transitions, and data shapes. Prose or code describes dynamic behavior: what happens, in what order, under what conditions. A diagram doesn't convey behavior that prose expresses more precisely. Prose doesn't describe a tree or graph that a diagram conveys at a glance.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1676,7 +1606,7 @@ A component diagram showing the client, gateway, order service, and payment serv
 [[ascii-diagrams]]
 ==== ASCII Diagrams
 
-. When the rule xref:#diagrams-and-prose[] calls for a diagram, render it as an inline ASCII diagram if the structure fits. An ASCII diagram travels with the text - it survives copy-paste, renders in plain-text contexts, and doesn't depend on an asset pipeline. Use one when the topology genuinely earns a picture: a fan-out, a layered stack, a tree, a state machine with a few states. Skip it when one or two sentences of prose convey the same relationship, or when the structure is too large or too irregular to render legibly in characters.
+. A diagram called for by xref:#diagrams-and-prose[] takes inline ASCII form when the structure fits. An ASCII diagram travels with the text - it survives copy-paste, renders in plain-text contexts, and doesn't depend on an asset pipeline. An ASCII diagram is warranted when the topology benefits from a picture: a fan-out, a layered stack, a tree, a state machine with a few states. Prose takes its place when one or two sentences convey the same relationship. A structure too large or irregular for legible characters uses another diagram form.
 
 . A clean ASCII diagram has aligned components, consistent connectors, and labels that name each component. Boxes are drawn with one consistent set of characters throughout the document. Each arrow points in one direction and connects two named components. A diagram that forces the reader to count spaces or trace ambiguous connections is worse than the prose it replaced. Verbatim content, whether a diagram or a code listing, starts at the first column: the block supplies a left inset, and a shared indent baked into the content doubles it.
 
@@ -1762,18 +1692,18 @@ Call `commit` to persist the changes.
 This section defines how the document represents its prose, references, and citations in AsciiDoc. The requirements for the wording remain those of the preceding sections.
 
 [[one-sentence-per-line]]
-=== Don't Write One Sentence Per Line
+=== Source Line Breaks
 
-Write each paragraph as continuous prose. Don't start a new source line for every sentence. AsciiDoc joins consecutive non-blank lines into one paragraph, so a per-sentence line break produces no change in the rendered output. The source reads as a list of fragments instead of a paragraph. A sentence edit no longer aligns with the unit a reader thinks in.
+Each paragraph is written as continuous prose. Sentence boundaries don't determine source-line breaks. AsciiDoc joins consecutive non-blank lines into one paragraph, so a per-sentence line break produces no change in the rendered output. The source reads as a list of fragments instead of a paragraph. A sentence edit no longer aligns with the unit a reader thinks in.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 [source,asciidoc]
 ----
-The cache stores recently used entries.
-Each entry has a key and a value.
-An entry is evicted when the cache is full.
+The clinic records each appointment.
+A reminder is sent the day before the appointment.
+Cancellations are recorded separately.
 ----
 ====
 
@@ -1782,7 +1712,7 @@ An entry is evicted when the cache is full.
 ====
 [source,asciidoc]
 ----
-The cache stores recently used entries. Each entry has a key and a value. An entry is evicted when the cache is full.
+The clinic records each appointment. A reminder is sent the day before the appointment. Cancellations are recorded separately.
 ----
 ====
 
@@ -1792,25 +1722,25 @@ The cache stores recently used entries. Each entry has a key and a value. An ent
 A _numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: a review comment or a cross-reference names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is still a paragraph - full sentences developing one topic, as xref:#one-paragraph-one-topic[] requires. Numbering addresses paragraphs. Fragment-form items belong to the enumeration lists defined in xref:#lists-for-enumerable-content[], where they complete a lead-in sentence.
 
 [[number-every-paragraph]]
-==== Number Every Paragraph of a Multi-Paragraph Section
+==== Paragraph Numbering
 
-When the body of a section contains two or more paragraphs, every paragraph of that body is a xref:#numbered-paragraphs[numbered paragraph]. A section whose body is a single paragraph is written as plain prose. Each number identifies one paragraph for reference and review. Apply xref:#one-paragraph-one-topic[] to the wording under that number. Numbering alone can't give a paragraph a coherent topic.
+When the body of a section contains two or more paragraphs, every paragraph of that body is a xref:#numbered-paragraphs[numbered paragraph]. A section whose body is a single paragraph is written as plain prose. Each number identifies one paragraph for reference and review. The wording under each number follows xref:#one-paragraph-one-topic[]. Numbering alone can't give a paragraph a coherent topic.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 [source,asciidoc]
 ----
-== Eviction
+== Deliveries
 
-A cache entry is evicted when its TTL expires. Eviction runs synchronously on each insertion.
+Orders received by noon are packed the same day. Later orders are packed the next working day.
 
-The eviction order is least-recently-used. The order is tracked per shard.
+Parcels travel by the carrier named on the order confirmation.
 
-Evicted entries are counted in the `cache_evictions_total` metric.
+Damaged parcels are recorded in the delivery log.
 ----
 
-(Three paragraphs, none addressable. A reviewer pointing at the second one has to describe its position.)
+(Three paragraphs have no stable numbers for reference.)
 ====
 
 [.good-example]
@@ -1818,11 +1748,11 @@ Evicted entries are counted in the `cache_evictions_total` metric.
 ====
 [source,asciidoc]
 ----
-== Eviction
+== Deliveries
 
-. A cache entry is evicted when its TTL expires. Eviction runs synchronously on each insertion.
-. The eviction order is least-recently-used. The order is tracked per shard.
-. Evicted entries are counted in the `cache_evictions_total` metric.
+. Orders received by noon are packed the same day. Later orders are packed the next working day.
+. Parcels travel by the carrier named on the order confirmation.
+. Damaged parcels are recorded in the delivery log.
 ----
 ====
 
@@ -1831,12 +1761,12 @@ Evicted entries are counted in the `cache_evictions_total` metric.
 ====
 [source,asciidoc]
 ----
-== Eviction
+== Deliveries
 
-A cache entry is evicted when its TTL expires. The eviction order is least-recently-used.
+Orders received by noon are packed the same day. Later orders are packed the next working day.
 ----
 
-(A single-paragraph body stays plain prose. A lone number would have nothing to be ordered against.)
+(A single paragraph needs no number.)
 ====
 
 [[numbering-depth]]
@@ -1860,12 +1790,12 @@ A cache entry is evicted when its TTL expires. The eviction order is least-recen
 ====
 [source,asciidoc]
 ----
-.... The client retries a failed request.
-..... The retry delay doubles on each attempt.
-*** The delay is capped at 30 seconds.
+.... The archive groups records by year.
+..... Signed agreements are kept separately from drafts.
+*** Each agreement carries its reference number.
 ----
 
-(Five dots exceed the four-dot ladder, and `++***++` exceeds the two-asterisk ladder. After `++....++` come `++*++` and `++**++`, and nothing comes after `++**++`.)
+(Five dots and three asterisks exceed the permitted marker depths.)
 ====
 
 [.good-example]
@@ -1873,28 +1803,28 @@ A cache entry is evicted when its TTL expires. The eviction order is least-recen
 ====
 [source,asciidoc]
 ----
-.... The client retries a failed request.
-* The retry delay doubles on each attempt.
-* The delay is capped at 30 seconds.
+.... The archive groups records by year.
+* Signed agreements are kept separately from drafts.
+* Each agreement carries its reference number.
 ----
 ====
 
 [[no-lone-numbered-paragraph]]
 ==== No Lone Numbered Paragraph
 
-At every nesting level, a xref:#numbered-paragraphs[numbered paragraph] has at least one sibling at the same level under the same parent. A level holds zero items or two or more. A lone item means the numbering does no work because nothing at that level can be ordered against it. Fold the item's content into the parent paragraph's text or a continuation per xref:#continuation-content[], or supply the missing sibling. The rule mirrors xref:#section-nesting[], which forbids a lone subsection for the same reason.
+At every nesting level, a xref:#numbered-paragraphs[numbered paragraph] has at least one sibling at the same level under the same parent. A level holds zero items or two or more. A lone item means the numbering does no work because nothing at that level can be ordered against it. The item's content belongs in the parent paragraph or a continuation under xref:#continuation-content[] unless another item justifies the nested level. The rule mirrors xref:#section-nesting[], which forbids a lone subsection for the same reason.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 [source,asciidoc]
 ----
-. The pool validates a connection before lending it.
-.. The validation query is `SELECT 1`.
-. The pool replaces a connection that fails validation.
+. The laboratory labels each sample before storage.
+.. The label states the collection date.
+. Samples with unreadable labels are set aside.
 ----
 
-(The `..` item has no sibling. It elaborates its parent rather than enumerating anything.)
+(The nested item has no sibling.)
 ====
 
 [.good-example]
@@ -1902,8 +1832,8 @@ At every nesting level, a xref:#numbered-paragraphs[numbered paragraph] has at l
 ====
 [source,asciidoc]
 ----
-. The pool validates a connection before lending it. The validation query is `SELECT 1`.
-. The pool replaces a connection that fails validation.
+. The laboratory labels each sample before storage. The label states the collection date.
+. Samples with unreadable labels are set aside.
 ----
 
 (The lone item is folded into its parent.)
@@ -1914,13 +1844,13 @@ At every nesting level, a xref:#numbered-paragraphs[numbered paragraph] has at l
 ====
 [source,asciidoc]
 ----
-. The pool validates a connection before lending it.
-.. The validation query is `SELECT 1`.
-.. A validation that exceeds 250 ms counts as a failure.
-. The pool replaces a connection that fails validation.
+. The laboratory labels each sample before storage.
+.. The label states the collection date.
+.. The label names the collection site.
+. Samples with unreadable labels are set aside.
 ----
 
-(The missing sibling is supplied, so the nested level now enumerates two facts about validation.)
+(The nested items now list two distinct label fields.)
 ====
 
 [[paragraph-headers]]
@@ -1933,9 +1863,9 @@ A xref:#numbered-paragraphs[numbered paragraph] may open with a _paragraph heade
 ====
 [source,asciidoc]
 ----
-. *Cache Invalidation Rules*
+. *Payment Approval Rules*
 +
-The cache removes an entry when the source record changes.
+The finance director approves payments above EUR 5,000.
 ----
 ====
 
@@ -1944,9 +1874,9 @@ The cache removes an entry when the source record changes.
 ====
 [source,asciidoc]
 ----
-. *Cache invalidation rules*
+. *Payment approval rules*
 +
-The cache removes an entry when the source record changes.
+The finance director approves payments above EUR 5,000.
 ----
 ====
 
@@ -1955,18 +1885,18 @@ The cache removes an entry when the source record changes.
 ====
 [source,asciidoc]
 ----
-== Dispatcher
+== Exhibition Arrangements
 
-. The dispatcher is an Apache HTTP module placed in front of the rendering instances.
-. *Security*
+. The exhibition runs from 2026-06-01 to 2026-06-30.
+. *Admission*
 +
-The dispatcher filters incoming requests and forwards only those that match the configured allowlist of paths and methods. A request outside the allowlist is rejected with status `404`. The allowlist is defined in `dispatcher/filters.any` and is deployed with the application code.
-. *Caching*
+Tickets are sold at the entrance. Each ticket covers one visit, and admission ends 30 minutes before closing. Group visits must be booked in advance.
+. *Loans*
 +
-The dispatcher stores rendered pages on disk. On a cache miss, the request is forwarded to a rendering instance and the response is stored before being returned. A publish event invalidates the affected paths.
+The museum records each borrowed object when it arrives. The record names its owner, describes its condition, and gives the agreed return date.
 ----
 
-(The first paragraph is short and needs no header. The other two are long, and the headers let the reader locate the security and caching material without reading both paragraphs.)
+(The short opening needs no paragraph header. The two longer paragraphs cover distinct arrangements.)
 ====
 
 [.bad-example]
@@ -1974,13 +1904,13 @@ The dispatcher stores rendered pages on disk. On a cache miss, the request is fo
 ====
 [source,asciidoc]
 ----
-== Defaults
+== Meeting Times
 
-. *Default pool size* The default pool size is 10.
-. *Default timeout* The default timeout is 30 seconds.
+. *Opening time* The meeting begins at 09:00.
+. *Closing time* The meeting ends at 12:00.
 ----
 
-(Each header restates the one sentence it precedes, under a heading that already names the topic. The headers add bold without adding information.)
+(The headers repeat the short statements.)
 ====
 
 [.good-example]
@@ -1988,10 +1918,10 @@ The dispatcher stores rendered pages on disk. On a cache miss, the request is fo
 ====
 [source,asciidoc]
 ----
-== Defaults
+== Meeting Times
 
-. The default pool size is 10.
-. The default timeout is 30 seconds.
+. The meeting begins at 09:00.
+. The meeting ends at 12:00.
 ----
 ====
 
@@ -2004,20 +1934,21 @@ The dispatcher stores rendered pages on disk. On a cache miss, the request is fo
 .{good-icon} Good example
 ====
 [source,asciidoc]
-------
-. The pool is configured via `pool.size`:
-+
-[source,yaml]
 ----
-pool:
-  size: 25
-----
+. The monthly report compares spending with the budget:
 +
-The value is read once at startup. A change requires a restart.
-. A connection that fails validation is evicted and replaced.
-------
+[cols="<2,>1,>1",options="header"]
+|===
+|Expense |Budget (EUR) |Actual (EUR)
+|Printing |300 |240
+|Transport |200 |230
+|===
++
+A difference is calculated as actual spending minus the budget.
+. The treasurer signs the report before circulation.
+----
 
-(The listing and the follow-up paragraph elaborate the configuration item, so both attach to it with `+`. The eviction fact starts a new topic and takes its own number.)
+(The table and its explanation belong to the comparison. Signing the report is a separate topic.)
 ====
 +
 [.bad-example]
@@ -2025,12 +1956,12 @@ The value is read once at startup. A change requires a restart.
 ====
 [source,asciidoc]
 ----
-. The pool is configured via `pool.size`.
+. The report states total spending for the month.
 +
-The cache is configured via `cache.ttl`.
+The meeting room holds 40 people.
 ----
 
-(The attached paragraph starts a new topic. The cache isn't an elaboration of the pool's configuration, so the paragraph takes its own number.)
+(Room capacity is a separate topic and needs its own paragraph.)
 ====
 // adocent-disable-next-line Prose.RedundantQualifiers
 . A continuation paragraph followed by deeper-level xref:#numbered-paragraphs[numbered paragraphs] needs one more `{plus}` line between the paragraph and the first deeper item. That `{plus}` ends the continuation paragraph and attaches the deeper items to the same parent. Without it, the renderer doesn't recognize the deeper item's marker: it joins the marker and the item's text into the continuation paragraph as plain text and renders the item's own `{plus}` lines literally. A following item at the same level needs no such `{plus}` - its marker ends the continuation paragraph on its own.
@@ -2040,16 +1971,14 @@ The cache is configured via `cache.ttl`.
 ====
 [source,asciidoc]
 ----
-. The pool validates a connection before lending it:
+. The clerk checks each application before registration:
 +
-Validation runs on every lease, not only on creation.
-.. The validation query is `SELECT 1`.
-.. A validation that exceeds 250 ms counts as a failure.
+The same checks apply to paper and online applications.
+.. The applicant has signed the form.
+.. The applicant has supplied a contact address.
 ----
 
-// The consecutive dots quote literal AsciiDoc list markers.
-// adocent-disable-next-line LanguageTool.DOUBLE_PUNCTUATION
-(The `..` markers directly follow the continuation paragraph. The renderer outputs one paragraph reading "Validation runs on every lease, not only on creation. .. The validation query is `SELECT 1`. .. A validation that exceeds 250 ms counts as a failure.")
+(The deeper list markers are swallowed into the continuation paragraph because its closing continuation marker is missing.)
 ====
 +
 [.good-example]
@@ -2057,23 +1986,23 @@ Validation runs on every lease, not only on creation.
 ====
 [source,asciidoc]
 ----
-. The pool validates a connection before lending it:
+. The clerk checks each application before registration:
 +
-Validation runs on every lease, not only on creation.
+The same checks apply to paper and online applications.
 +
-.. The validation query is `SELECT 1`.
-.. A validation that exceeds 250 ms counts as a failure.
+.. The applicant has signed the form.
+.. The applicant has supplied a contact address.
 ----
 ====
 
 [[explicit-anchors]]
 === Explicit Anchors
 
-. A part of the text that a cross-reference targets carries an explicit anchor: a block anchor `+[[kebab-case-id]]+` on the line directly above a heading, or an inline anchor of the same form placed directly on text inside a block. The anchor sits on the narrowest span that alone defines the referenced concept. To choose that span, apply the following tests from narrowest to broadest and stop at the first that holds:
-.. A single word defines the concept. Anchor that word.
-.. One sentence or one list item defines it. Anchor that sentence or item.
-.. One paragraph defines it. Anchor that paragraph.
-.. Only the section as a whole defines it. Anchor the section with a block anchor on the line above its heading.
+. A part of the text that a cross-reference targets carries an explicit anchor: a block anchor `+[[kebab-case-id]]+` on the line directly above a heading, or an inline anchor of the same form placed directly on text inside a block. The anchor sits on the narrowest span that alone defines the referenced concept. The narrowest applicable case below determines that span:
+.. A single word defines the concept, and the anchor sits on that word.
+.. One sentence or one list item defines the concept, and the anchor sits on that sentence or item.
+.. One paragraph defines the concept, and the anchor sits on that paragraph.
+.. Only the section as a whole defines the concept, and a block anchor sits directly above its heading.
 . An anchor ID is a lowercase kebab-case name in the document's language, and it names the content, not the content's position. An explicit ID survives retitling. An auto-generated ID is derived from the heading text, so renaming the heading silently breaks every reference to it.
 +
 [.bad-example]
@@ -2081,14 +2010,14 @@ Validation runs on every lease, not only on creation.
 ====
 [source,asciidoc]
 ----
-== Configuration
+== Rental Agreement
 
-The defaults are listed in <<_connection_pool>>.
+The payment dates are listed in <<_rent_payments>>.
 
-=== Connection Pool
+=== Rent Payments
 ----
 
-(The reference targets the auto-generated ID. Renaming the heading to "Pooling" breaks the reference.)
+(The automatically generated target changes when the heading changes.)
 ====
 +
 [.good-example]
@@ -2096,35 +2025,35 @@ The defaults are listed in <<_connection_pool>>.
 ====
 [source,asciidoc]
 ----
-== Configuration
+== Rental Agreement
 
-The defaults are listed in the section xref:#connection-pool[].
+The payment dates are listed in the section xref:#rent-payments[].
 
-[[connection-pool]]
-=== Connection Pool
+[[rent-payments]]
+=== Rent Payments
 
-A [[lease]]_lease_ is the exclusive right to use one pooled connection for the duration of an operation. [[pool-size-default]]The default pool size is 10.
+A [[rental-deposit]]_rental deposit_ is a sum held as security for the tenant's obligations. [[deposit-amount]]The deposit under this agreement is EUR 1,000.
 ----
 
-(The section keeps its ID under any title. The anchors sit on the most specific defining parts: the section for the pool, the word for the lease, the statement for the default size.)
+(The section, defined term, and amount each have an explicit target.)
 ====
 
 [[internal-references-with-xref]]
 === Internal References with `xref`
 
-. In each paragraph that uses a concept defined elsewhere in the document, at least the first use links to the definition. Later uses in the same paragraph may stay plain. The link is written with the `xref` macro against the definition's explicit anchor. The empty-bracket form `+xref:#connection-pool[]+` is used only for a section target: it renders the target's title and stays correct when the title changes. A non-section target always carries reader-facing link text inside the brackets. A section reference carries custom link text only when the title doesn't fit the grammar of the sentence.
+. In each paragraph that uses a concept defined elsewhere in the document, at least the first use links to the definition. Later uses in the same paragraph may stay plain. The link is written with the `xref` macro against the definition's explicit anchor. The empty-bracket form `+xref:#rent-payments[]+` is used only for a section target: it renders the target's title and stays correct when the title changes. A non-section target always carries reader-facing link text inside the brackets. A section reference carries custom link text only when the title doesn't fit the grammar of the sentence.
 . When a reference points to a section and the rendered title alone would leave the grammar or the meaning of the sentence unclear, the reference is preceded by a qualifier such as _the section_ or _the chapter_. xref:#cross-references[] governs the wording around the reference. This rule governs when a reference is due and the markup that carries it.
-. [[no-section-heading-self-references,no section-heading self-references]]A cross-reference never targets the heading of the current section, defined as the section begun by the nearest preceding heading. The reader is already inside that section, so the link provides no navigation and falsely suggests another destination. Write the current section's name as plain text. The prohibition applies only to the current section's heading. A concept or another anchor defined within the same section remains subject to the paragraph-level linking rule: in each paragraph that uses it, at least the first use links to the precise definition.
+. [[no-section-heading-self-references,no section-heading self-references]]A cross-reference never targets the heading of the current section, defined as the section begun by the nearest preceding heading. The reader is already inside that section, so the link provides no navigation and falsely suggests another destination. The current section's name appears as plain text. The prohibition applies only to the current section's heading. A concept or another anchor defined within the same section remains subject to the paragraph-level linking rule: in each paragraph that uses it, at least the first use links to the precise definition.
 +
 [.bad-example]
 .{bad-icon} Bad example
 ====
 [source,asciidoc]
 ----
-Each handler holds a lease on a pooled connection. Pool sizing is described in the section "Connection Pool" above. Defaults are listed in xref:#connection-pool[].
+The tenant pays a rental deposit. Payment dates are described in "Rent Payments" above. The dates are listed in xref:#rent-payments[].
 ----
 
-(The term _lease_ is defined elsewhere in the document but isn't linked to its definition. The first section reference is plain text: it doesn't link, and it breaks when the section moves or is retitled. The last reference links, but it renders as "listed in Connection Pool" - without a qualifier the meaning of the sentence is unclear.)
+(The defined term isn't linked. One section reference is plain text, and the empty-bracket reference lacks a qualifier to fit the sentence.)
 ====
 +
 [.good-example]
@@ -2132,10 +2061,10 @@ Each handler holds a lease on a pooled connection. Pool sizing is described in t
 ====
 [source,asciidoc]
 ----
-Each handler holds a xref:#lease[lease] on a pooled connection. Pool sizing is described in the section xref:#connection-pool[]. Size the pool according to the xref:#connection-pool[sizing rules].
+The tenant pays a xref:#rental-deposit[rental deposit]. Payment dates are described in the section xref:#rent-payments[]. Pay the rent according to the xref:#rent-payments[payment schedule].
 ----
 
-(The defined term links to its definition. The empty-bracket form inherits the target's title, and the qualifier _the section_ keeps the meaning of the sentence clear. The last reference supplies custom text because the sentence needs a different inflection.)
+(The term links to its definition. The section title and custom link text fit their sentences.)
 ====
 . [[anchor-reference-text]]The empty-bracket form is reserved for a section target, which supplies its title consistently. For any other anchor - on a paragraph, a list item, a word, or a bibliography entry - renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. Every reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
 +
@@ -2144,12 +2073,12 @@ Each handler holds a xref:#lease[lease] on a pooled connection. Pool sizing is d
 ====
 [source,asciidoc]
 ----
-[[retention-schedule,the retention schedule]]The retention schedule keeps records for 90 days.
+[[submission-date,the submission date]]The submission date is 2026-05-15.
 
-The purge job applies xref:#retention-schedule[].
+The application must arrive by xref:#submission-date[].
 ----
 
-(The anchor sits on a paragraph, so the IDE preview renders its declared fallback visibly bracketed: "The purge job applies [the retention schedule].")
+(The target is a statement, so an empty-bracket reference can render its fallback text with unwanted brackets.)
 ====
 +
 [.good-example]
@@ -2157,12 +2086,12 @@ The purge job applies xref:#retention-schedule[].
 ====
 [source,asciidoc]
 ----
-[[retention-schedule,the retention schedule]]The retention schedule keeps records for 90 days.
+[[submission-date,the submission date]]The submission date is 2026-05-15.
 
-The purge job applies xref:#retention-schedule[the retention schedule].
+The application must arrive by xref:#submission-date[the submission date].
 ----
 
-(The reference supplies reader-facing text explicitly, so it renders as "The purge job applies the retention schedule.")
+(The reference states its link text explicitly.)
 ====
 
 [[bibliography-markup]]
@@ -2182,14 +2111,13 @@ The purge job applies xref:#retention-schedule[the retention schedule].
 [[sources]]
 == Sources
 
-. [[storage-spec,Storage Spec v2.3]]_Storage Spec v2.3_
+. [[delivery-agreement,Catalog Printing Agreement]]_Catalog Printing Agreement_
 [horizontal.source-fields]
-Title:: Storage Specification v2.3
-Type:: Specification
-System:: order storage of the Compass platform
-Author:: Harbor Retail
-Date:: 2026-06
-Archived as:: `sources/storage-spec.pdf`
+Type:: Contract
+Parties:: Harbor Printing and Riverside Museum
+Concluded on:: 2026-06-15
+Status:: final, signed 2026-06-15
+Archived as:: `sources/delivery-agreement.pdf`
 SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
 
 . [[style-book,Strunk and White 2000]]_Strunk and White 2000_
@@ -2209,12 +2137,10 @@ Not archived:: paper book
 ====
 [source,asciidoc]
 ----
-* [[[storage-spec]]] The specification the customer sent at some point. SHA-256: abc.
+* [[[delivery-agreement]]] The agreement sent at some point. SHA-256: abc.
 ----
 
-// The lowercase word names a raw identifier rather than the abbreviation "ID."
-// adocent-disable-next-line LanguageTool.ID_CASING
-(The anchor uses the triple-bracket form and declares no reference label, so references render a bracketed raw id instead of a readable name. The fields sit inline instead of one per line, so no field can be resolved or checked. No class fields, no type, no usable digest: the exact artifact behind the citations can't be recovered.)
+(The entry has no readable reference label, complete fields, or usable digest.)
 ====
 
 [[citation-footnotes]]
@@ -2224,11 +2150,11 @@ Not archived:: paper book
 +
 [source,asciidoc]
 ----
-The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: "+records are retained for 90 calendar days+".]
+The supplier will deliver 500 catalogs by 2026-09-30.footnote:delivery[<<delivery-agreement>>, clause 2: "+deliver 500 catalogs by 2026-09-30+".]
 
-The rule covers every tenant.footnote:retention[]
+The delivery deadline is 2026-09-30.footnote:delivery[]
 
-Two phases lower the delivery risk.footnote:phasing[Inferred from: <<storage-spec>>, p. 4: "+phase one comprises modules A and B+"; <<brief>>: "+we cannot absorb a big-bang rollout+".]
+The first delivery provides half the hall's seating capacity.footnote:capacity[Inferred from: <<delivery-agreement>>, clause 3: "+the first delivery contains 50 chairs+"; <<venue-plan>>, p. 2: "+the hall holds 100 chairs+".]
 ----
 
 . [[footnote-reuse,the footnote reuse]]The empty-bracket form re-cites an earlier footnote under the same number, so a paragraph derived from one source repeats its citation per sentence without repeating the text. The prefix `Inferred from:` marks the claim classes of xref:#claim-classes[]: with it the footnote cites the premises of an xref:#inferred-claim[inference], without it the footnote backs a xref:#reported-claim[reported claim].
@@ -2241,10 +2167,10 @@ Two phases lower the delivery risk.footnote:phasing[Inferred from: <<storage-spe
 ====
 [source,asciidoc]
 ----
-The retention period is 90 days.footnote:[see the specification]
+The supplier will deliver 500 catalogs.footnote:[see the agreement]
 ----
 
-(The footnote gestures at a source without citing one: no bibliography reference, no locator, no quote. The claim stays unattributed and unverifiable.)
+(The footnote gives no bibliography reference, locator, or quotation.)
 ====
 
 [[footnote-punctuation]]
@@ -2257,7 +2183,7 @@ The text of a footnote ends with a period. The rule covers every footnote alike:
 ====
 [source,asciidoc]
 ----
-The limit is 5 GB.footnote:[Set by the storage tier]
+The hall holds 100 people.footnote:[Including the speakers]
 ----
 ====
 
@@ -2266,9 +2192,9 @@ The limit is 5 GB.footnote:[Set by the storage tier]
 ====
 [source,asciidoc]
 ----
-The limit is 5 GB.footnote:[Set by the storage tier.]
+The hall holds 100 people.footnote:[Including the speakers.]
 
-The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: "+records are retained for 90 calendar days+".]
+The supplier will deliver 500 catalogs by 2026-09-30.footnote:delivery[<<delivery-agreement>>, clause 2: "+deliver 500 catalogs by 2026-09-30+".]
 ----
 ====
 
@@ -2282,7 +2208,7 @@ An external link wraps the phrase that the linked source substantiates, so the s
 ====
 [source,asciidoc]
 ----
-The upload limit is documented here: https://docs.example.com/assets/limits.
+The collection times are listed here: https://council.example.com/waste/schedule.
 ----
 ====
 
@@ -2291,10 +2217,10 @@ The upload limit is documented here: https://docs.example.com/assets/limits.
 ====
 [source,asciidoc]
 ----
-The service https://docs.example.com/assets/limits[accepts uploads of up to 5 GB per file^].
+The council https://council.example.com/waste/schedule[collects household waste every Tuesday^].
 ----
 
-(The linked phrase is the claim the source substantiates. The sentence keeps its meaning without the markup.)
+(The link text carries the information about the collection schedule.)
 ====
 
 [[inline-formatting-semantics]]
@@ -2307,10 +2233,10 @@ Each inline mark has one role. A monospaced span marks technical literals - path
 ====
 [source,asciidoc]
 ----
-The *connection string* is stored in _config.yaml_ under the key *db.url*.
+The *approved budget* is stored in _budget.csv_ under the heading *Approved Budget*.
 ----
 
-(Bold in body text - twice - and italics for a path. Emphasis belongs to italics, and paths belong to monospaced spans.)
+(The term is unnecessarily bold, and the filename is italicized.)
 ====
 
 [.good-example]
@@ -2318,14 +2244,14 @@ The *connection string* is stored in _config.yaml_ under the key *db.url*.
 ====
 [source,asciidoc]
 ----
-A _connection string_ is a URL-shaped value that names the database host, port, and schema. The connection string is stored in `config.yaml` under the key `db.url`. The value follows the _JDBC_ URL convention.
+The _approved budget_ is the spending limit authorized by the board. The figures are stored in `budget.csv` under the column heading `Approved Budget`.
 ----
 ====
 
 [[final-review]]
 == Final Review
 
-Review the finished document against its reader, purpose, and scope before delivery. Run the paragraph, terminology, and citation procedures below. After a repair, repeat the affected procedure and read the surrounding section again to check the relationships the edit changed.
+Review the finished document against its purpose and scope before delivery. If the document has an abstract, check that it accurately summarizes the final content. Run the paragraph, terminology, and citation procedures below. After a repair, repeat the affected procedure and read the surrounding section again to check the relationships the edit changed.
 
 [[independent-verification]]
 === Independent Verification
@@ -2337,8 +2263,8 @@ Review the finished document against its reader, purpose, and scope before deliv
 === Verify Every Paragraph
 
 . Verification of the xref:#one-paragraph-one-topic[one-paragraph-one-topic rule] runs after the text is written, after every material reorganization, and before delivery. It covers every prose paragraph, every paragraph inside a list item, every continuation paragraph, and every table cell that contains more than one sentence. A repaired paragraph re-enters verification. The pass ends only when every paragraph receives the xref:#cohesive-verdict[cohesive verdict] defined below.
-. Write each sentence's logical essence as a short subject-and-predicate statement. Remove stylistic phrasing while preserving conditions and qualifications that affect meaning.
-. State the governing topic in one concrete sentence. Identify each sentence's contribution: a claim, related property, observation, step, elaboration, evidence, example, qualification, mechanism, or consequence. A broad label such as "the system" doesn't make unrelated subjects one topic.
+. Write each sentence's logical essence as a short subject-and-predicate statement. Keep facts and their limits, including dates, amounts, and exceptions.
+. State the governing topic in one concrete sentence. Identify each sentence's contribution: a claim, related property, observation, step, elaboration, evidence, example, qualification, mechanism, or consequence. A broad label such as "the project" doesn't make unrelated subjects one topic.
 . At each sentence boundary, ask whether the topic changes and whether grouping helps the reader. Compare the paragraph with a hypothetical split. Separation need not lose meaning to justify keeping the paragraph intact.
 .. Keep related properties, observations, or steps together when they develop one specific topic. Sentences may remain understandable separately. A later sentence need not follow logically or causally from its predecessor.
 .. Clarify ambiguous subjects, references, or order. State causal, conditional, or evidential relationships only when the facts support them. Never invent a relationship to make the paragraph appear cohesive.
@@ -2354,17 +2280,17 @@ Review the finished document against its reader, purpose, and scope before deliv
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The gateway provides one network address by checking credentials, enforcing request limits, and selecting the destination service for every client request.
+The library is open six days a week because it lends books, provides study desks, and hosts community meetings.
 
-(The rewrite makes the processing operations explain the single network address. Stating that the gateway has both properties doesn't establish that causal relationship.)
+(The listed activities don't establish the reason for the opening schedule.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The gateway gives clients one network address. The gateway checks credentials, enforces request limits, and selects the destination service.
+The library is open six days a week. It lends books, provides study desks, and hosts community meetings.
 
-(The paragraph describes the gateway's role as the client entry point. The sentences state related properties of that role without claiming that one causes the other. Both sentences remain understandable separately.)
+(The paragraph describes the library's services without inventing a cause for its opening schedule.)
 ====
 
 [[verify-nomenclature]]
@@ -2399,13 +2325,13 @@ The gateway gives clients one network address. The gateway checks credentials, e
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The draft cites page 41 for the retention period. The author remembers the specification well, finds the claim plausible, and ships. Page 41 covers backup schedules. Retention sits on page 12 and reads 30 days, not 90.
+The draft cites page 41 of the accounts for equipment spending of EUR 90,000. The author remembers that amount and accepts the citation. Page 41 lists planned purchases. The recorded expenditure is on page 12 and is EUR 30,000.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The author reopens the specification at the cited page and reads the quoted sentence before re-reading the claim. The claim says 90 days. The quote says 90 calendar days for standard tenants. The verdict is unsupported, and the claim is narrowed to standard tenants.
+The author opens the accounts and checks the recorded expenditure before reviewing the claim. The record gives EUR 30,000 for laboratory equipment. The claim is corrected to that amount and category, and its citation points to the expenditure record.
 ====
 
 [[review-the-whole-document]]
@@ -2413,7 +2339,7 @@ The author reopens the specification at the cited page and reads the quoted sent
 
 Read the document in order and inspect its rendered form. Verify the following aspects together:
 
-. The document answers the stated purpose for its intended reader and follows the writing brief's explicit priorities.
+. The document fulfills its stated purpose and follows the writing brief's explicit priorities. Any abstract accurately states the subject and scope, including the main finding, conclusion, or recommendation when the document presents one.
 . Each section delivers its heading's promise, prerequisites precede dependent material, and definitions are reachable where needed.
 . Examples distinguish illustrative values from claims about the subject, and technical instructions include the prerequisites and consequences needed to act on them.
 . Lists, tables, diagrams, captions, and textual equivalents preserve the information the reader needs. References lead to the intended destinations.
@@ -2422,7 +2348,7 @@ Read the document in order and inspect its rendered form. Verify the following a
 [[about-the-document]]
 == About the Document
 
-This guideline is written in https://asciidoc.org[AsciiDoc^]. The source contains labeled examples and rendering instructions. The prose requirements apply to human and AI authors alike.
+This document is written in https://asciidoc.org[AsciiDoc^].
 
 ifdef::backend-html5[]
 ifndef::env-github[]

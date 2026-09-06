@@ -14,3 +14,12 @@ ONNX
 [Dd]emonym
 [Dd]emonyms
 [Mm]eridiem
+
+# Currency code used in the accounting and business examples.
+EUR
+
+# Familiar science abbreviation named in the acronym convention.
+DNA
+
+# Familiar economics abbreviation named in the acronym convention.
+GDP

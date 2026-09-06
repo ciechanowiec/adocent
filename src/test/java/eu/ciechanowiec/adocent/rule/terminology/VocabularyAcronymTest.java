@@ -64,13 +64,46 @@ class VocabularyAcronymTest {
         );
     }
 
-    @SneakyThrows
+    @Test
+    void acceptsALowercaseExpansionBeforeTheNextUse(@TempDir Path workspace) {
+        assertEquals(
+            List.of(),
+            new Acronyms(NOTHING).findings(
+                document(workspace, "The report states gross national income (GNI). GNI increased.")
+            )
+        );
+    }
+
+    @Test
+    void stillReportsAUseBeforeALaterLowercaseExpansion(@TempDir Path workspace) {
+        assertEquals(
+            List.of(3),
+            new Acronyms(NOTHING).findings(
+                document(workspace, "GNI increased.\n\nThe report states gross national income (GNI).")
+            ).stream().map(finding -> finding.span().startLine()).toList()
+        );
+    }
+
+    @Test
+    void reportsParenthesesThatDoNotExpandTheAcronym(@TempDir Path workspace) {
+        assertEquals(
+            List.of(OBJECTION.formatted("GNI")),
+            new Acronyms(NOTHING).findings(document(workspace, "The value is (GNI)."))
+                .stream().map(Finding::message).toList()
+        );
+    }
+
     private static List<String> raised(Path workspace, String acronym, Vocabulary vocabulary) {
+        return new Acronyms(vocabulary).findings(
+            document(workspace, "The calendar covers %s racing.".formatted(acronym))
+        ).stream().map(Finding::message).toList();
+    }
+
+    @SneakyThrows
+    private static Document document(Path workspace, String prose) {
         Path written = workspace.resolve(FILE);
-        Files.writeString(written, "= Notes%n%nThe calendar covers %s racing.%n".formatted(acronym));
+        Files.writeString(written, "= Notes%n%n%s%n".formatted(prose));
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document
-            = new DocumentParse(repository, repository.required(written), Language.ENGLISH).model();
-        return new Acronyms(vocabulary).findings(document).stream().map(Finding::message).toList();
+        return new DocumentParse(repository, repository.required(written), Language.ENGLISH).model();
     }
 }

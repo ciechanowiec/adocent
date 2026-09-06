@@ -45,13 +45,7 @@ document:
   about: |-
     == About the Document
 
-    This document is written in https://asciidoc.org[AsciiDoc^] and follows the controlled link:README-guideline-writing.adoc[writing guideline].
-
-    [source,bash,subs="attributes+"]
-    ----
-    adocent lint {docname}{docfilesuffix}
-    adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
-    ----
+    This document is written in https://asciidoc.org[AsciiDoc^].
   htmlFooter: |-
     ifdef::backend-html5[]
     ifndef::env-github[]

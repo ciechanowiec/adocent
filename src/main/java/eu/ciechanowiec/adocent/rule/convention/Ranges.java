@@ -10,6 +10,10 @@ import java.util.regex.Pattern;
 
 /**
  * Objects to a range of numbers introduced by a word the dash between them already carries.
+ *
+ * <p>A date has two internal hyphens, neither of which replaces a word introducing an interval.
+ * The date-shaped token is excluded before matching a range so that its year and month cannot be
+ * mistaken for the endpoints. A timestamp keeps the same date prefix.
  */
 record Ranges() implements BuiltInCheck {
 
@@ -19,7 +23,7 @@ record Ranges() implements BuiltInCheck {
      * leaves a capitalized one alone.
      */
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile("(?:from|between)\\s\\d+\\s?-\\s?\\d+"),
+        Pattern.compile("(?:from|between)\\s(?!\\d{4}-\\d{2}-\\d{2}(?!\\d))\\d+\\s?-\\s?\\d+"),
         "'%s' introduces a range with a word the dash already carries"
     );
 

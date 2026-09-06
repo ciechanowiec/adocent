@@ -48,6 +48,15 @@ class AcronymSpellingTest {
         assertTrue(raised.stream().anyMatch(finding -> SPELLING.equals(finding.rule())));
     }
 
+    @Test
+    void acceptsAnAcronymExpandedInLowercaseWording(@TempDir Path workspace) {
+        List<LanguageToolFinding> raised = new LanguageToolCheck(
+            parsed(workspace, "= Title%n%nThe quiet uniform input channel (QUIC) receives a request.%n"),
+            NOTHING
+        ).raised();
+        assertTrue(raised.stream().noneMatch(finding -> SPELLING.equals(finding.rule())));
+    }
+
     @SneakyThrows
     private static Document parsed(Path workspace, String prose) {
         Path input = workspace.resolve("README.adoc");

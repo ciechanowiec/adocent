@@ -35,7 +35,6 @@ woman scientist[s]?=scientist(s)
 work(?:m[ae]n|wom[ae]n)=worker(s)
 chair(?:m[ae]n|wom[ae]n)=chair(s)
 congress(?:m[ae]n|wom[ae]n)=member(s) of congress
-landlord=building manager
 men and girls=men and women
 homosexual man=gay man
 homosexual men=gay men
