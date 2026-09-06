@@ -44,6 +44,11 @@ record ExtractedText(Path file, RecognitionCache cache) {
     /**
      * Reads the text of the archived source.
      *
+     * <p>A slide archive is read directly from its slide and presenter-note entries. Hashing the
+     * entire archive first would read its images and media as well, although no recognition result
+     * is cached for this format. The quote gathering already reads each source once per run and
+     * shares its result across the quote rules, so it needs no second cache here.
+     *
      * <p>The reading is made outside the remembering rather than inside it, because a map that
      * remembers holds the entry being filled while the filling runs, and reading one source is the
      * slowest thing a rule does. Two sources whose entries fall together would otherwise be read one
@@ -54,6 +59,9 @@ record ExtractedText(Path file, RecognitionCache cache) {
      * @return the text and the way it was read
      */
     ReadText read() {
+        if (ArchiveKind.of(this.file()) == ArchiveKind.SLIDES) {
+            return this.attempted();
+        }
         ArchiveState state = ArchiveState.of(this.file());
         return Optional.ofNullable(READ.get(state)).orElseGet(() -> this.remembered(state));
     }
