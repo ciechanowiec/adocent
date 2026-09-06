@@ -69,7 +69,7 @@ final class NominalHead {
         boolean read = RULES.contains(match.getRule().getId());
         boolean phrase = nominal(match) && introduced(tokensBefore(match));
         boolean spare = !standing || predicated(match);
-        return !read || !phrase || !spare;
+        return !(read && phrase && spare);
     }
 
     /*

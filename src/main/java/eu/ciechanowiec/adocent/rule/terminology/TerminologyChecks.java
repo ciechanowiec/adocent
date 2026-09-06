@@ -1,7 +1,9 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.DeclaredVocabulary;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
@@ -19,6 +21,15 @@ import java.util.List;
 public record TerminologyChecks(Vocabulary vocabulary) {
 
     private static final String GROUP = "Terminology";
+
+    /**
+     * Makes terminology checks with only the vocabulary the project itself declares.
+     *
+     * @param repository the project whose familiar acronyms the terminology rules read
+     */
+    public TerminologyChecks(ProjectRepository repository) {
+        this(new DeclaredVocabulary(repository).declared());
+    }
 
     /**
      * Gives every rule of the group.

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedTokenReadings;
@@ -24,6 +25,8 @@ final class PossessiveIts {
 
     private static final String OWN = "own";
 
+    private static final String FIRST_PATTERN = "ITS_TO_IT_S[1]";
+
     /**
      * Keeps a match unless the analyzed token after {@code its} proves the possessive reading.
      *
@@ -31,8 +34,30 @@ final class PossessiveIts {
      * @return whether the match remains a finding
      */
     static boolean keeps(RuleMatch match) {
-        return !RULE.equals(match.getRule().getId())
-            || next(match).map(token -> contractionPossible(match, token)).orElse(true);
+        if (!RULE.equals(match.getRule().getId())) {
+            return true;
+        }
+        boolean contractible = next(match).map(token -> contractionPossible(match, token)).orElse(true);
+        return !prepositional(match) && contractible;
+    }
+
+    /*
+     * A preposition takes a noun phrase, and a past participle can modify its head: in its named
+     * notice zone. No contraction of it is or it has can occupy that prepositional object.
+     */
+    private static boolean prepositional(RuleMatch match) {
+        List<AnalyzedTokenReadings> tokens = Optional.ofNullable(match.getSentence()).stream()
+            .flatMap(sentence -> Arrays.stream(sentence.getTokensWithoutWhitespace())).toList();
+        List<AnalyzedTokenReadings> after = tokens.stream()
+            .filter(token -> token.getStartPos() >= match.getToPos()).toList();
+        boolean governed = tokens.stream().filter(token -> token.getEndPos() <= match.getFromPos())
+            .toList().reversed().stream().findFirst().filter(token -> token.hasPosTag("IN")).isPresent();
+        return FIRST_PATTERN.equals(match.getRule().getFullId()) && governed && modifiedNoun(after);
+    }
+
+    private static boolean modifiedNoun(List<AnalyzedTokenReadings> after) {
+        return after.size() > 1 && after.getFirst().hasPosTag("VBN")
+            && after.get(1).hasPosTagStartingWith("NN");
     }
 
     private static boolean contractionPossible(RuleMatch match, AnalyzedTokenReadings token) {

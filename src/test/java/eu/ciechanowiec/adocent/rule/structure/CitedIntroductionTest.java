@@ -46,7 +46,9 @@ class CitedIntroductionTest {
 
     @Test
     void reportsAnOpeningParagraphWhoseCitationStandsWhereTheMarkShould(@TempDir Path workspace) {
-        assertEquals(List.of(OBJECTION), raised(workspace, "The specification names two modules" + CITATION));
+        assertEquals(
+            List.of(OBJECTION), raised(workspace, "The specification names two modules%s".formatted(CITATION))
+        );
     }
 
     @SneakyThrows

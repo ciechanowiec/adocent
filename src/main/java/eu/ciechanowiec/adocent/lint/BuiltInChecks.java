@@ -15,7 +15,6 @@ import eu.ciechanowiec.adocent.rule.readability.ReadabilityChecks;
 import eu.ciechanowiec.adocent.rule.source.SourceChecks;
 import eu.ciechanowiec.adocent.rule.structure.StructureChecks;
 import eu.ciechanowiec.adocent.rule.terminology.TerminologyChecks;
-import eu.ciechanowiec.adocent.vocabulary.DeclaredVocabulary;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.function.Predicate;
@@ -113,7 +112,7 @@ public record BuiltInChecks(
     private List<BuiltInCheck> aboutTheWords() {
         return Stream.of(
             new ProseChecks(this.vocabulary()).all(),
-            new TerminologyChecks(new DeclaredVocabulary(this.repository()).declared()).all(),
+            new TerminologyChecks(this.repository()).all(),
             new ConventionChecks().all(),
             new ReadabilityChecks(this.configuration()).all(),
             new EnglishChecks(this.vocabulary()).all(),
