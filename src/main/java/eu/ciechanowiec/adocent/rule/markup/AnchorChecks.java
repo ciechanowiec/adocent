@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Every markup rule about an anchor or a reference to one.
  *
- * <p>The batch exists so that no one type has to name twenty-eight rules.
+ * <p>The batch exists so that no one type has to name twenty-nine rules.
  */
 record AnchorChecks() {
 
@@ -23,7 +23,8 @@ record AnchorChecks() {
             new XrefTargets(),
             new InternalReferences(),
             new SelfReference(),
-            new AnchorReferenceText()
+            new AnchorReferenceText(),
+            new SectionReferenceQualifier()
         );
     }
 }

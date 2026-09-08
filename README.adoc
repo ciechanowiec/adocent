@@ -586,51 +586,51 @@ convert: <24>
     referenceDocument: .adocent/resources/conversion/reference.docx <29>
 ....
 
-<1> `version` names the release of the xref:#adocent-jar[_adocent_ JAR] the file was written against. A run reading a configuration file that declares another version returns `2`. See xref:#version-reporting[].
+<1> `version` names the release of the xref:#adocent-jar[_adocent_ JAR] the file was written against. A run reading a configuration file that declares another version returns `2`. See the section xref:#version-reporting[].
 
-<2> `defaultLanguage` sets the xref:#document-language[document language] for a filename that doesn't end in `.pl.adoc`. See xref:#language-overrides[].
+<2> `defaultLanguage` sets the xref:#document-language[document language] for a filename that doesn't end in `.pl.adoc`. See the section xref:#language-overrides[].
 
-<3> The top-level `document` entry holds xref:#required-document-fragment[required document fragments] shared by English and Polish xref:#document[documents]. See xref:#required-document-fragments[].
+<3> The top-level `document` entry holds xref:#required-document-fragment[required document fragments] shared by English and Polish xref:#document[documents]. See the section xref:#required-document-fragments[].
 
-<4> `document.header` gives the required declarations at the start of a xref:#document[document]. See xref:#required-document-fragments[].
+<4> `document.header` gives the required declarations at the start of a xref:#document[document]. See the section xref:#required-document-fragments[].
 
-<5> `document.htmlPreamble` gives the required HTML preamble after the configured header and a separating blank line. See xref:#required-document-fragments[].
+<5> `document.htmlPreamble` gives the required HTML preamble after the configured header and a separating blank line. See the section xref:#required-document-fragments[].
 
-<6> `document.about` gives the required final level-one section of a xref:#document[document]. See xref:#required-document-fragments[].
+<6> `document.about` gives the required final level-one section of a xref:#document[document]. See the section xref:#required-document-fragments[].
 
-<7> `document.htmlFooter` gives the required HTML footer at the end of a xref:#document[document]. See xref:#required-document-fragments[].
+<7> `document.htmlFooter` gives the required HTML footer at the end of a xref:#document[document]. See the section xref:#required-document-fragments[].
 
-<8> `languages` holds values that apply to one xref:#document-language[document language]. See xref:#language-overrides[].
+<8> `languages` holds values that apply to one xref:#document-language[document language]. See the section xref:#language-overrides[].
 
-<9> `languages.en` holds values for an English xref:#document[document]. See xref:#language-overrides[].
+<9> `languages.en` holds values for an English xref:#document[document]. See the section xref:#language-overrides[].
 
-<10> `languages.en.rules` holds xref:#rule[rule] states and settings for an English xref:#document[document]. See xref:#rule-settings[].
+<10> `languages.en.rules` holds xref:#rule[rule] states and settings for an English xref:#document[document]. See the section xref:#rule-settings[].
 
-<11> `LanguageTool.EN_A_VS_AN` turns off one xref:#languagetool-group[LanguageTool rule] for English. See xref:#rule-settings[].
+<11> `LanguageTool.EN_A_VS_AN` turns off one xref:#languagetool-group[LanguageTool rule] for English. See the section xref:#rule-settings[].
 
-<12> `languages.pl` holds values for a Polish xref:#document[document]. See xref:#language-overrides[].
+<12> `languages.pl` holds values for a Polish xref:#document[document]. See the section xref:#language-overrides[].
 
-<13> `languages.pl.document` holds Polish xref:#required-document-fragment[required document fragments]. See xref:#language-overrides[].
+<13> `languages.pl.document` holds Polish xref:#required-document-fragment[required document fragments]. See the section xref:#language-overrides[].
 
-<14> `languages.pl.document.about` replaces the shared `document.about` xref:#required-document-fragment[required document fragment] for Polish. See xref:#required-document-fragments[].
+<14> `languages.pl.document.about` replaces the shared `document.about` xref:#required-document-fragment[required document fragment] for Polish. See the section xref:#required-document-fragments[].
 
-<15> `languages.pl.rules` holds xref:#rule[rule] states and settings for a Polish xref:#document[document]. See xref:#rule-settings[].
+<15> `languages.pl.rules` holds xref:#rule[rule] states and settings for a Polish xref:#document[document]. See the section xref:#rule-settings[].
 
-<16> `Structure.HeadingPunctuation` turns on the xref:#structure-group[heading-punctuation rule] for Polish. See xref:#rule-settings[].
+<16> `Structure.HeadingPunctuation` turns on the xref:#structure-group[heading-punctuation rule] for Polish. See the section xref:#rule-settings[].
 
-<17> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] for Polish and holds the rule settings. See xref:#rule-settings[].
+<17> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] for Polish and holds the rule settings. See the section xref:#rule-settings[].
 
 <18> `maxWords` sets the Polish sentence-length xref:#numeric-settings[numeric setting] to `30`.
 
-<19> The top-level `rules` entry holds xref:#rule[rule] states and settings shared by English and Polish xref:#document[documents]. See xref:#rule-settings[].
+<19> The top-level `rules` entry holds xref:#rule[rule] states and settings shared by English and Polish xref:#document[documents]. See the section xref:#rule-settings[].
 
-<20> `Structure.HeadingPunctuation` turns off the xref:#structure-group[heading-punctuation rule] in the shared configuration. See xref:#rule-settings[].
+<20> `Structure.HeadingPunctuation` turns off the xref:#structure-group[heading-punctuation rule] in the shared configuration. See the section xref:#rule-settings[].
 
-<21> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] in the shared setup and holds the rule settings. See xref:#rule-settings[].
+<21> `Readability.SentenceLength` turns on the xref:#readability-group[sentence-length rule] in the shared setup and holds the rule settings. See the section xref:#rule-settings[].
 
 <22> `maxWords` sets the shared sentence-length xref:#numeric-settings[numeric setting] to `35`.
 
-<23> `LanguageTool.category.STYLE` turns off the xref:#languagetool-group[LanguageTool `STYLE` category] in the shared configuration. See xref:#rule-settings[].
+<23> `LanguageTool.category.STYLE` turns off the xref:#languagetool-group[LanguageTool `STYLE` category] in the shared configuration. See the section xref:#rule-settings[].
 
 <24> `convert` groups the optional values used by xref:#converting[conversion].
 
@@ -788,7 +788,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 .. `<RuleID>:` followed by an indented settings mapping enables the xref:#rule[rule] and assigns the values in that mapping.
 . When an entry supplies no value for a setting, the omitted setting follows the xref:#configuration-resolution-sequence[configuration resolution sequence] independently of whether the entry enables or disables the named xref:#rule[rule].
 . If `languages.pl.rules` in the example used `Readability.SentenceLength: on` instead of a settings mapping, the xref:#rule[rule] would remain enabled and `maxWords` would be `35`. Without the top-level value, `maxWords` would be `45`.
-. Only the xref:#rule[rules] listed under xref:#numeric-settings[] accept a settings mapping, and each listed rule currently declares exactly one setting. A rule's mapping must assign the declared setting, so an empty mapping is invalid.
+. Only the xref:#rule[rules] listed under xref:#numeric-settings[numeric settings] accept a settings mapping, and each listed rule currently declares exactly one setting. A rule's mapping must assign the declared setting, so an empty mapping is invalid.
 . A xref:#rule[rule] that declares no setting takes only `on` or `off`, and so does every xref:#custom-rule[custom rule], because a xref:#rule-descriptor[rule descriptor] declares no setting. A xref:#languagetool-group[LanguageTool category] also takes only `on` or `off`.
 . A key under `rules` is either a xref:#rule-identity[rule ID] or `LanguageTool.category.<NAME>`. The eleven xref:#rule-identity[built-in groups] have no such switch of their own, so a built-in rule is turned on and off one rule at a time.
 . An entry that names one xref:#rule[rule] takes precedence over a xref:#languagetool-group[LanguageTool category] entry that covers that rule.
@@ -969,7 +969,13 @@ Anchor and reference rules keep every cross-reference pointed at an explicit anc
 |`Markup.InternalReferences` |any |Bare angle-bracket reference where the `xref` macro is due
 |`Markup.SelfReference` |any |Cross-reference to the heading of the section containing the reference
 |`Markup.AnchorReferenceText` |any |Empty-bracket `xref` to a non-section anchor
+|`Markup.SectionReferenceQualifier` |en |Empty-bracket section reference in prose missing a section qualifier or carrying qualifiers on both sides
 |===
+
+. `Markup.SectionReferenceQualifier` checks empty `xref:#id[]` references to resolved, explicitly anchored sections in the current document and its included files. In running English prose, a reference has `section`, `chapter`, or `appendix` directly before or after it, with ordinary emphasis and capitalization permitted. A qualifier on both sides produces one finding at the reference. A missing qualifier produces one finding there too, unless the displayed title already identifies the destination.
+. A displayed title identifies its destination when it begins with `Section` or `Chapter` followed by a numeric, letter, or Roman numeral identifier, or with `Appendix` alone, followed by an identifier, or followed by punctuation introducing its title. Explicit anchor reference text takes precedence over the heading. A topic heading such as _Section Boundaries_ supplies no such identifier.
+. Adjacent references joined by commas, `and`, or `or` may share `sections`, `chapters`, or `appendices` before or after the group. Source-line wrapping doesn't break the group. Paragraph, list-item, and table-cell boundaries break the group. Intervening prose also ends the group. A shared qualifier remains valid when titles within the group already identify their destinations.
+. The rule excludes headings and navigation entries consisting only of references and their separators. It checks references embedded in paragraph, list-item, and table-cell prose. Custom link text, including whitespace-only bracket contents, cross-document references, and code examples remain outside its scope. Existing rules retain ownership of unresolved targets, generated anchors, non-section fallback text, and self-references. The wording follows the guideline's xref:README-guideline-writing.adoc#section-reference-qualifiers[section-reference guidance].
 
 [[footnote-markup]]
 ==== Footnotes
@@ -1308,7 +1314,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 . `LanguageTool.ARTICLE_MISSING`, `LanguageTool.ARTICLE_UNNECESSARY`, `LanguageTool.COMMA_BEFORE_AND`, `LanguageTool.COMMA_WHICH`, `LanguageTool.HYPHEN_TO_EM_OR_COMMA`, `LanguageTool.SINGULAR_THAT_WHICH_WHO_AGREEMENT`, and `LanguageTool.USELESS_THAT` are off because each objects to sound documentation more often than it finds a defect in one. `ARTICLE_MISSING` objects to a bare noun its tagger holds countable, including a mass noun, a noun already determined by a possessive, and the bare noun a fixed expression such as _per year_ requires. `ARTICLE_UNNECESSARY` objects to the article before a noun its dictionary holds uncountable, which a xref:#document[document] naming that noun as one thing among several of its kind writes on purpose. `COMMA_BEFORE_AND` asks for a comma before a conjunction joining two clauses and reads a conjunction joining two objects of one verb as though it joined two clauses. `COMMA_WHICH` reads _which_ opening an indirect question after _tell_ as a relative pronoun and asks for a comma that would make the question ungrammatical. `HYPHEN_TO_EM_OR_COMMA` objects to a plain hyphen used as punctuation and recommends an em dash that xref:#markup-group[`Markup.NoDashes`] forbids, even though the typography contract names the hyphen as the plain replacement for that dash. `SINGULAR_THAT_WHICH_WHO_AGREEMENT` reads ordinary wording such as _to choose that span_ as a singular subject followed by a relative clause, mistakes the noun _span_ for a verb, and asks for agreement where no relative clause exists. `USELESS_THAT` asks for the removal of a relative pronoun telling a reader where a clause begins, and asks for it even where the pronoun is the subject of its own clause and can't be removed at all.
 . `LanguageTool.A_INFINITIVE` is off for the same reason. It objects to an article before a word its dictionary holds to be a verb, and a xref:#document[document] naming an operation as a thing writes `a write`, `a read`, and `a build` as the nouns that trade makes of them.
 . `LanguageTool.E_PRIME_LOOSE` and `LanguageTool.E_PRIME_STRICT` are off for the same reason. Both ask an author to write without the verb `to be`, and a xref:#document[document] that defines a term states the term with it, so the two of them object to every definition a specification is made of.
-. `LanguageTool.READABILITY_RULE_DIFFICULT` and `LanguageTool.READABILITY_RULE_SIMPLE` are off for the same reason. Both score a paragraph by a reading ease that weighs the syllables of a word far more heavily than the words of a sentence. A paragraph of ordinary length therefore fails on the vocabulary a xref:#document[document] needs to name the subject it treats. The xref:#readability-group[`Readability`] group measures the same property against the cap xref:#numeric-settings[] states.
+. `LanguageTool.READABILITY_RULE_DIFFICULT` and `LanguageTool.READABILITY_RULE_SIMPLE` are off for the same reason. Both score a paragraph by a reading ease that weighs the syllables of a word far more heavily than the words of a sentence. A paragraph of ordinary length therefore fails on the vocabulary a xref:#document[document] needs to name the subject it treats. The xref:#readability-group[`Readability`] group measures the same property against the cap stated under xref:#numeric-settings[numeric settings].
 . `LanguageTool.EN_PLAIN_ENGLISH_REPLACE` is off for the same reason. It objects to a phrase its table calls wordy, and that table reads precise wording as filler: `relative to` naming a position, the `number of` of a stated average, and the `as a whole` naming what a measurement covers. The xref:#prose-group[`Prose`] group carries the entries of that table that state a defect, so what the rule adds beyond them is the objections it gets wrong.
 . LanguageTool reads the headings of the xref:#document[document] and the reference text its anchors declare as well as its body prose.
 . `LanguageTool.EN_UNPAIRED_BRACKETS` and `LanguageTool.EN_UNPAIRED_QUOTES` judge all sentences of one paragraph, heading, or label together. A sentence-level finding is omitted when the round, square, and curly brackets are correctly nested or the straight double quotation marks are paired across that complete prose.

@@ -1,0 +1,6 @@
+= Agreement
+
+See the section xref:#payment-dates[].
+
+[[payment-dates]]
+== Payment Dates

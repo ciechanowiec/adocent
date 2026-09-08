@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Every markup rule about a footnote and where it attaches.
  *
- * <p>The batch exists so that no one type has to name twenty-eight rules.
+ * <p>The batch exists so that no one type has to name twenty-nine rules.
  */
 record FootnoteChecks() {
 

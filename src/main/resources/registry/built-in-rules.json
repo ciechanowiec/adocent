@@ -279,6 +279,17 @@
     "failingExample": "[[retention-schedule,the retention schedule]]The retention schedule keeps records for ninety days.\n\nThe purge job applies xref:#retention-schedule[]."
   },
   {
+    "id": "Markup.SectionReferenceQualifier",
+    "group": "Markup",
+    "name": "SectionReferenceQualifier",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Empty-bracket section reference in prose missing a section qualifier or carrying qualifiers on both sides",
+    "rationale": "A section title needs a clear place in the sentence; a shared qualifier or concise link text keeps references readable.",
+    "reference": "README-guideline-writing.adoc#section-reference-qualifiers",
+    "failingExample": "= Agreement\n\nThe dates appear in xref:#payment-dates[].\n\n[[payment-dates]]\n== Payment Dates\n"
+  },
+  {
     "id": "Markup.FootnotePunctuation",
     "group": "Markup",
     "name": "FootnotePunctuation",

@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
  * from what it judges. A rule about notation reads the lines as their author wrote them, because the
  * notation is exactly what the author-written wording view blanks out. A rule about the characters
  * of the wording reads that view instead. Asking for both here rather than assembling them in each
- * rule is what keeps twenty-eight rules reading one document the same way.
+ * rule is what keeps twenty-nine rules reading one document the same way.
  *
  * @param document the parsed document to read
  */

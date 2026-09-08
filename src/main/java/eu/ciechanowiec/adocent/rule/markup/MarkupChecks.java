@@ -11,7 +11,7 @@ import java.util.stream.Stream;
  * document with all of them or with the subset the configuration leaves enabled. They are assembled
  * in five batches, one for anchors and references, one for footnotes, one for inline marks, one for
  * links and images, and one for whole blocks and banned characters, so that no one type has to name
- * twenty-eight others. No markup rule reads a numeric setting, so none of them is given the
+ * twenty-nine others. No markup rule reads a numeric setting, so none of them is given the
  * configuration to read one from.
  */
 public record MarkupChecks() {
