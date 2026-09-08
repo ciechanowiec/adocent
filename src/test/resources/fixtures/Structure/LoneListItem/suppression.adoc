@@ -4,3 +4,11 @@
 
 // adocent-disable-next-line Structure.LoneListItem
 * The only item
+
+== Written Inside a Table Cell
+
+|===
+a|
+// adocent-disable-next-line Structure.LoneListItem
+* The only item in the cell
+|===

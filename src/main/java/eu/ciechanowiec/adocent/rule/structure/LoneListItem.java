@@ -18,6 +18,11 @@ import java.util.List;
  * continuation attached to it. The rule is the list counterpart of the one that forbids a lone
  * subsection, and it applies at every level of both ladders.
  *
+ * <p>A list written inside a table cell is a list of the same kind, so the rule reads it too. The
+ * lines of a table carry the markup of a whole row at once, so a cell that carries markup of its own
+ * is walked as a document of its own and every cell is counted apart from the others: a marker
+ * written in one cell opens no level in the cell beside it.
+ *
  * <p>The bibliography is a ledger rather than an enumeration, and a document resting on one source
  * legitimately lists one entry. Its entries carry no author-written wording, so they never open a
  * level here and never close one either.
@@ -31,19 +36,27 @@ record LoneListItem() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        List<StructureLine> lines = new StructureReading(document).lines();
+        Collection<ListLevel> lone = new ArrayList<>();
+        new StructureReading(document).readings().forEach(lines -> walked(lines, lone));
+        return lone.stream().map(LoneListItem::finding).toList();
+    }
+
+    /*
+     * One walk of one document, which is the document itself as readily as a cell of a table in it.
+     * A level opened inside a cell closes at the end of that cell, so an item written in one cell is
+     * never counted against the level a cell beside it opened.
+     */
+    private static void walked(List<StructureLine> lines, Collection<ListLevel> lone) {
         Deque<Deque<ListLevel>> contexts = new ArrayDeque<>();
         contexts.push(new ArrayDeque<>());
-        Collection<Finding> raised = new ArrayList<>();
         int nesting = 0;
         for (int at = 0; at < lines.size(); at += 1) {
             StructureLine line = lines.get(at);
             nesting = entered(contexts, nesting, line.nesting());
-            nesting = exited(contexts, raised, nesting, line.nesting());
-            read(lines, at, contexts.getFirst(), raised);
+            nesting = exited(contexts, lone, nesting, line.nesting());
+            read(lines, at, contexts.getFirst(), lone);
         }
-        closeAll(contexts, raised);
-        return List.copyOf(raised);
+        closeAll(contexts, lone);
     }
 
     private static int entered(Deque<Deque<ListLevel>> contexts, int nesting, int target) {
@@ -56,70 +69,46 @@ record LoneListItem() implements BuiltInCheck {
     }
 
     private static int exited(
-        Deque<Deque<ListLevel>> contexts, Collection<Finding> raised, int nesting, int target
+        Deque<Deque<ListLevel>> contexts, Collection<ListLevel> lone, int nesting, int target
     ) {
         int current = nesting;
         while (current > target) {
-            close(contexts.pop(), raised);
+            close(contexts.pop(), lone);
             current -= 1;
         }
         return current;
     }
 
     private static void closeAll(
-        Deque<Deque<ListLevel>> contexts, Collection<Finding> raised
+        Deque<Deque<ListLevel>> contexts, Collection<ListLevel> lone
     ) {
         while (!contexts.isEmpty()) {
-            close(contexts.pop(), raised);
+            close(contexts.pop(), lone);
         }
     }
 
-    private static void close(Deque<ListLevel> open, Collection<Finding> raised) {
-        closed(open, raised, open.size());
+    private static void close(Deque<ListLevel> open, Collection<ListLevel> lone) {
+        ListLevel.closed(open, lone, open.size());
     }
 
     private static void read(
-        List<StructureLine> lines, int at, Deque<ListLevel> open, Collection<Finding> raised
+        List<StructureLine> lines, int at, Deque<ListLevel> open, Collection<ListLevel> lone
     ) {
         StructureLine line = lines.get(at);
         if (!line.markup()) {
             return;
         }
         new ListMarker(line).written().ifPresentOrElse(
-            marker -> counted(open, raised, marker, line),
-            () -> ended(lines, at, open, raised)
+            marker -> ListLevel.counted(open, lone, marker, line.written()),
+            () -> ended(lines, at, open, lone)
         );
     }
 
     private static void ended(
-        List<StructureLine> lines, int at, Deque<ListLevel> open, Collection<Finding> raised
+        List<StructureLine> lines, int at, Deque<ListLevel> open, Collection<ListLevel> lone
     ) {
         if (ends(lines, at)) {
-            closed(open, raised, open.size());
-        }
-    }
-
-    private static void counted(
-        Deque<ListLevel> open, Collection<Finding> raised, String marker, StructureLine line
-    ) {
-        if (open.stream().anyMatch(level -> level.marker().equals(marker))) {
-            closed(open, raised, deeper(open, marker));
-            open.push(open.pop().more());
-        } else {
-            open.push(ListLevel.opened(marker, line));
-        }
-    }
-
-    private static int deeper(Collection<ListLevel> open, String marker) {
-        return (int) open.stream().takeWhile(level -> !level.marker().equals(marker)).count();
-    }
-
-    private static void closed(Deque<ListLevel> open, Collection<Finding> raised, int levels) {
-        for (int closing = 0; closing < levels; closing += 1) {
-            ListLevel level = open.pop();
-            if (level.lone()) {
-                raised.add(finding(level));
-            }
+            close(open, lone);
         }
     }
 
@@ -137,7 +126,7 @@ record LoneListItem() implements BuiltInCheck {
 
     private static Finding finding(ListLevel level) {
         return Finding.at(
-            level.first().written(),
+            level.first(),
             ("Single-item list: the `%s` list has one item where a list needs two or more, so write "
                 + "the item as prose").formatted(level.marker())
         );

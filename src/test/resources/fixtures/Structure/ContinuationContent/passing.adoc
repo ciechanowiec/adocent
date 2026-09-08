@@ -25,3 +25,12 @@ An example block attached to the item.
 ====
 +
 .. A nested item under the block
+
+== Delta
+
+. The parent item
++
+The continuation paragraph.
+
+.. The nested item the blank line above attaches to the same parent
+.. The second nested item

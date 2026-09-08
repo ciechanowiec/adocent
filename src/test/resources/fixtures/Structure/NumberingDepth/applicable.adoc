@@ -9,3 +9,10 @@
 == Written Example
 
 ..... The fifth ordered level
+
+== Written Inside a Table Cell
+
+|===
+a|
+..... The fifth ordered level
+|===

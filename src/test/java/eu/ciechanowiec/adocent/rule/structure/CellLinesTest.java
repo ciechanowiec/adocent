@@ -1,0 +1,212 @@
+package eu.ciechanowiec.adocent.rule.structure;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * What a table cell is read as, where the fixtures never take one.
+ *
+ * <p>The fixtures of the group write one table and one list in it, which is enough to prove that a
+ * cell is read at all. What a cell can hold besides is read here: the cell beside it, whose items
+ * are none of its own, the continuation attached under an item, which is no second item, the prose
+ * of its own that ends a list, and a level nested inside another.
+ *
+ * <p>Which cells are read at all is read here too. A cell carries markup of its own only when its
+ * lines are its own, so a cell sharing a line with the cell beside it and a cell opening its content
+ * on the line of its own specifier are left to the reading that skips a table row, while a comment
+ * written between a specifier and the content below it changes nothing.
+ */
+class CellLinesTest {
+
+    private static final String ORDERED
+        = "Single-item list: the `.` list has one item where a list needs two or more, so write the "
+            + "item as prose";
+
+    private static final String DEEP
+        = "Ordered list nested 5 levels, beyond the dot ladder limit of `....`";
+
+    private static final String NESTED
+        = "Single-item list: the `..` list has one item where a list needs two or more, so write "
+            + "the item as prose";
+
+    @Test
+    void countsTheItemsOfOneCellApartFromThoseOfTheCellBesideIt(@TempDir Path root) {
+        assertEquals(
+            List.of(ORDERED, ORDERED),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    |===
+                    a|
+                    . the only item here
+                    a|
+                    . the only item there
+                    |===
+                    """,
+                new LoneListItem()
+            )
+        );
+    }
+
+    @Test
+    void countsAContinuationAttachedUnderAnItemAsNoItemOfItsOwn(@TempDir Path root) {
+        assertEquals(
+            List.of(ORDERED),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    |===
+                    a|
+                    . the only item of the cell
+                    +
+                    the paragraph attached under it.
+                    |===
+                    """,
+                new LoneListItem()
+            )
+        );
+    }
+
+    @Test
+    void endsAListOfACellAtTheProseWrittenOfItsOwnBelowIt(@TempDir Path root) {
+        assertEquals(
+            List.of(ORDERED, ORDERED),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    |===
+                    a|
+                    . the only item above the prose
+
+                    the prose of its own.
+
+                    . the only item below the prose
+                    |===
+                    """,
+                new LoneListItem()
+            )
+        );
+    }
+
+    @Test
+    void countsALevelNestedInsideACellApartFromTheLevelAroundIt(@TempDir Path root) {
+        assertEquals(
+            List.of(NESTED),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    |===
+                    a|
+                    . the first item,
+                    .. the only item nested under it,
+                    . the second item.
+                    |===
+                    """,
+                new LoneListItem()
+            )
+        );
+    }
+
+    @Test
+    void countsNoListInACellThatWritesPlainTextAlone(@TempDir Path root) {
+        assertEquals(
+            List.of(),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    |===
+                    |the text of one cell
+                    |the text of the cell beside it
+                    |===
+                    """,
+                new LoneListItem()
+            )
+        );
+    }
+
+    @Test
+    void readsNoMarkupOfACellThatOpensItsContentOnTheLineOfItsOwnSpecifier(@TempDir Path root) {
+        assertEquals(
+            List.of(),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    |===
+                    a|..... the fifth level on the line of the specifier
+                    ..... the fifth level below it
+                    |===
+                    """,
+                new NumberingDepth()
+            )
+        );
+    }
+
+    @Test
+    void readsNoMarkupOfACellTheDocumentWritesAsPlainText(@TempDir Path root) {
+        assertEquals(
+            List.of(),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    |===
+                    |..... the fifth level of a cell that parses no markup
+                    |===
+                    """,
+                new NumberingDepth()
+            )
+        );
+    }
+
+    @Test
+    void readsTheMarkupOfACellWrittenUnderACommentOfItsOwn(@TempDir Path root) {
+        assertEquals(
+            List.of(DEEP),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    |===
+                    a|
+                    // The comment the parse drops before it places the cell
+                    ..... the fifth level below the comment
+                    |===
+                    """,
+                new NumberingDepth()
+            )
+        );
+    }
+
+    @Test
+    void readsABlockNestedInsideACellAsABlockOfItsOwn(@TempDir Path root) {
+        assertEquals(
+            List.of(ORDERED),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    |===
+                    a|
+                    . the first item of the cell,
+                    . the second item of the cell.
+                    +
+                    ====
+                    . the only item of the block attached to it
+                    ====
+                    |===
+                    """,
+                new LoneListItem()
+            )
+        );
+    }
+}

@@ -15,3 +15,13 @@ A paragraph of prose.
 
 +
 An attached block of prose.
+
+== Written Inside a Table Cell
+
+|===
+a|
+A paragraph of prose.
+
++
+An attached block of prose.
+|===

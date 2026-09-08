@@ -6,5 +6,13 @@
     "line": 6,
     "column": 1,
     "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Structure.GluedListItem",
+    "message": "Prose is glued to the list item above it with no blank line between them, so the renderer reads the prose as part of that item instead of as a paragraph",
+    "line": 13,
+    "column": 1,
+    "severity": "error"
   }
 ]

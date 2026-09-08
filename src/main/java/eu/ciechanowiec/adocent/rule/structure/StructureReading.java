@@ -4,6 +4,8 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -37,6 +39,26 @@ record StructureReading(Document document) {
      */
     List<StructureLine> lines() {
         return new StructureSource(this.document()).lines();
+    }
+
+    /**
+     * Gives everything a rule about markup walks: the document, and every table cell of it.
+     *
+     * <p>A rule that reads the markup of a line finds none inside a table, because one line of a
+     * table carries the markup of every cell of a row at once. A cell that carries markup of its own
+     * is therefore handed back as a document of its own, after the document it stands in, so that a
+     * rule walks a cell the way it walks the document around it and counts neither against the
+     * other.
+     *
+     * @return the lines of the document, followed by the lines of each such cell in the order the
+     *         cells are written
+     */
+    List<List<StructureLine>> readings() {
+        List<StructureLine> written = this.lines();
+        Collection<List<StructureLine>> found = new ArrayList<>();
+        found.add(written);
+        found.addAll(new CellLines(this.document(), written).all());
+        return List.copyOf(found);
     }
 
     /**

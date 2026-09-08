@@ -15,3 +15,10 @@
 ====
 * The only item inside the block
 ====
+
+== Written Inside a Table Cell
+
+|===
+a|
+* The only item written in a cell
+|===

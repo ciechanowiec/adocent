@@ -6,7 +6,6 @@
 . The parent item
 +
 The continuation paragraph.
-
 .. The nested item
 ----
 
@@ -15,5 +14,14 @@ The continuation paragraph.
 . The parent item
 +
 The continuation paragraph.
-
 .. The nested item
+
+== Written Inside a Table Cell
+
+|===
+a|
+. The parent item
++
+The continuation paragraph.
+.. The nested item
+|===

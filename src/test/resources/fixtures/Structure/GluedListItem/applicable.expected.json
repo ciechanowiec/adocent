@@ -6,5 +6,13 @@
     "line": 14,
     "column": 1,
     "severity": "error"
+  },
+  {
+    "path": "applicable.adoc",
+    "rule": "Structure.GluedListItem",
+    "message": "List item is glued to the paragraph above it with no blank line between them, so the list opens no continuations and any `+` under it renders as literal text",
+    "line": 22,
+    "column": 1,
+    "severity": "error"
   }
 ]

@@ -28,7 +28,8 @@ record NumberingDepth() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new StructureReading(document).lines().stream()
+        return new StructureReading(document).readings().stream()
+            .flatMap(List::stream)
             .filter(StructureLine::markup)
             .map(NumberingDepth::finding)
             .flatMap(Optional::stream)

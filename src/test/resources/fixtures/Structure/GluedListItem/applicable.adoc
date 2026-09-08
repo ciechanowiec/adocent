@@ -13,3 +13,12 @@ The steps are:
 The steps are:
 . The first step
 . The second step
+
+== Written Inside a Table Cell
+
+|===
+a|
+The steps are:
+. The first step
+. The second step
+|===

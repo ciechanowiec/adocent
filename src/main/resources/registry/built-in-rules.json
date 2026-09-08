@@ -76,8 +76,8 @@
     "name": "GluedListItem",
     "languages": "any",
     "severity": "error",
-    "summary": "List marker on the line directly below a prose line",
-    "rationale": "A list marker on the line directly below prose joins that prose instead of opening a list, so a continuation under it renders as literal text.",
+    "summary": "List marker or prose written on the line directly below the other",
+    "rationale": "A list marker on the line directly below prose joins that prose instead of opening a list, and prose on the line directly below an item is read as part of that item instead of as a paragraph.",
     "reference": "README-guideline-writing.adoc#continuation-content",
     "failingExample": "The steps are:\n. The first step\n. The second step"
   },
@@ -90,7 +90,7 @@
     "summary": "Nested list item that the renderer swallows into the continuation paragraph above the nested item",
     "rationale": "A deeper list written after a continuation paragraph needs an attachment of its own, and without one the renderer swallows its marker into the paragraph above.",
     "reference": "README-guideline-writing.adoc#continuation-content",
-    "failingExample": ". The parent item\n+\nThe continuation paragraph.\n\n.. The nested item"
+    "failingExample": ". The parent item\n+\nThe continuation paragraph.\n.. The nested item"
   },
   {
     "id": "Structure.SectionBodyLength",

@@ -79,11 +79,17 @@ record MarkupTree(ProseContext context, StructuralNode root, List<Anchor> anchor
     /**
      * Gives every table cell.
      *
+     * <p>A cell written as AsciiDoc holds blocks of its own, and each of them names the cell it was
+     * written in, so the cells are read from the paragraphs and each of them is given once.
+     *
      * @param paragraphs the paragraphs the tree was read into
      * @return the cells, in the order they are written
      */
     List<TableCell> cells(Collection<Paragraph> paragraphs) {
-        return paragraphs.stream().flatMap(paragraph -> paragraph.cell().stream()).toList();
+        return paragraphs.stream()
+            .flatMap(paragraph -> paragraph.cell().stream())
+            .distinct()
+            .toList();
     }
 
     private List<StructuralNode> nodes() {

@@ -26,11 +26,22 @@ record OrphanContinuation() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        List<StructureLine> lines = new StructureReading(document).lines();
+        List<List<StructureLine>> readings = new StructureReading(document).readings();
+        SwallowedMarkup swallowed = SwallowedMarkup.of(document, readings.getFirst());
+        return readings.stream().flatMap(lines -> over(lines, swallowed).stream()).toList();
+    }
+
+    /*
+     * One reading of one document, which is the document itself as readily as a cell of a table in
+     * it. A marker is reported only where the parse shows the renderer read it as text, so a marker
+     * that attached a block is left alone however far above it the item stands.
+     */
+    private static List<Finding> over(List<StructureLine> lines, SwallowedMarkup swallowed) {
         return IntStream.range(0, lines.size())
             .filter(at -> lines.get(at).markup())
             .filter(at -> CONTINUATION.equals(lines.get(at).token()))
             .filter(at -> !opened(lines, at))
+            .filter(at -> swallowed.literal(lines.get(at)))
             .mapToObj(at -> finding(lines.get(at)))
             .toList();
     }

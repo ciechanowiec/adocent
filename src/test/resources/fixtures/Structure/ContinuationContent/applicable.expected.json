@@ -3,7 +3,15 @@
     "path": "applicable.adoc",
     "rule": "Structure.ContinuationContent",
     "message": "Deeper list follows a continuation paragraph without the required `+` attachment, so its marker renders as literal text",
-    "line": 19,
+    "line": 17,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.adoc",
+    "rule": "Structure.ContinuationContent",
+    "message": "Deeper list follows a continuation paragraph without the required `+` attachment, so its marker renders as literal text",
+    "line": 26,
     "column": 1,
     "severity": "error"
   }

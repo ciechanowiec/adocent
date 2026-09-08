@@ -5,5 +5,4 @@
 . The parent item
 +
 The continuation paragraph.
-
 .. The nested item

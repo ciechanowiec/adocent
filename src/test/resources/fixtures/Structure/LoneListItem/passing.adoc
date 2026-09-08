@@ -21,3 +21,15 @@ The second example.
 ====
 
 . The second item follows the examples.
+
+== Written Inside Table Cells
+
+|===
+a|
+* The first item written in a cell
+* The second item written in a cell
+
+a|
+* The only item of the cell beside it
+* The item that keeps it company
+|===
