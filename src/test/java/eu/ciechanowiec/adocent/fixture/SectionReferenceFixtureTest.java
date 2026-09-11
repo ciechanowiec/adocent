@@ -21,7 +21,7 @@ class SectionReferenceFixtureTest {
 
     private static List<RuleFixture> fixtures() {
         return RuleFixture.all("Markup").stream()
-            .filter(fixture -> fixture.ruleName().equals("SectionReferenceQualifier"))
+            .filter(fixture -> "SectionReferenceQualifier".equals(fixture.ruleName()))
             .toList();
     }
 }

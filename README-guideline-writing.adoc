@@ -70,8 +70,6 @@ endif::[]
 [[document-focus]]
 == Document Focus
 
-An abstract summarizes the document's subject and main points. The document gives the most detail to its main topics and less to supporting topics, unless the request specifies a different emphasis.
-
 [[write-an-abstract]]
 === Self-Contained Abstracts Where Appropriate
 
@@ -94,30 +92,30 @@ The study compares two watering schedules for bean plants grown in the same gree
 [.good-example]
 .{good-icon} Good example: short notice without an abstract
 ====
-The town library will close at 16:00 on 2026-10-03 for maintenance.
+The town library will close at 16:00 on 3 October 2026 for maintenance.
 ====
 
 [[distribute-by-domain-not-by-prompt]]
-=== Distribution by Domain, Not by Prompt
+=== Distribution by Domain, Not by Writing Instructions
 
-. The document covers the requested subject as a whole. A topic mentioned in the request doesn't crowd out other topics of equal importance. The amount of detail follows each topic's importance to the subject.
-. An explicit request to focus on a topic or give it more space takes priority. A request merely to include that topic doesn't. Related material stays together, even when the request mentions it in several places.
+. The document covers all important aspects of its subject, even when the instructions for writing it mention only some of them. The amount of detail given to each aspect reflects its importance, not merely its mention in those instructions.
+. An explicit instruction to focus on one aspect or give it more space takes priority. Related material stays together, even when the writing instructions mention it in several places.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Prompt: "Describe ways a town can reduce road accidents. Include street lighting."
+Writing instructions: "Describe ways a town can reduce road accidents. Include street lighting."
 
-The response devotes most of its space to lamp types, brightness, and installation costs. It gives one closing sentence to crossings, road layout, vehicle speeds, and maintenance.
+The document devotes most of its space to lamp types, brightness, and installation costs. It gives one closing sentence to crossings, road layout, vehicle speeds, and maintenance.
 
-The request names lighting as one topic to include. It doesn't ask for a lighting plan.
+The writing instructions ask for ways to reduce road accidents, with lighting included. They don't ask for a lighting plan.
 ====
 [.good-example]
 .{good-icon} Good example
 ====
-The response groups measures under street layout, crossings, speed management, visibility, and maintenance. Lighting appears under visibility. Each group explains the problem it addresses and the evidence needed to choose a measure.
+The document groups measures under street layout, crossings, speed management, visibility, and maintenance. Lighting appears under visibility. Each group explains the problem it addresses and the evidence needed to choose a measure.
 
-A request specifically focused on lighting would justify a different allocation.
+Writing instructions specifically focused on lighting would justify giving lighting most of the space.
 ====
 
 [[claims-evidence-and-uncertainty]]
@@ -126,9 +124,9 @@ A request specifically focused on lighting would justify a different allocation.
 The document makes no claim beyond what the available information supports. Citations identify the sources behind claims so that those sources can be found and checked.
 
 [[dont-invent-facts]]
-=== No Invented Facts or Hidden Gaps
+=== No Invented Facts
 
-Missing factual information is identified as unknown. An identifier, path, version number, quotation, citation, metric, or date is never replaced with a fabricated value. Explicitly marked illustrative values follow xref:#mark-illustrative-cases[the rules for illustrative cases] and make no claim about the actual subject. A reader uses the fact, and a fabricated fact becomes a defect that compounds with every downstream use.
+Missing factual information is identified as unknown. An identifier, path, version number, quotation, citation, metric, or date is never replaced with a fabricated value. Explicitly marked illustrative values follow xref:#mark-illustrative-cases[the rules for illustrative cases] and make no claim about the actual subject.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -146,8 +144,7 @@ The excerpt states the rent and payment dates. The terms for ending the lease ar
 === Known Facts Stated Directly, Uncertainty Explained
 
 . Established facts are stated directly. Vague words that weaken a claim without explaining its limits are omitted.
-. An uncertain claim states what's unknown and why. xref:#no-false-universals[Conditions and exceptions] appear with the claims they limit. A measurement or estimate gives its range and the evidence for that range when both are known.
-. The xref:#dont-invent-facts[prohibition on invented facts] applies to missing information. An unknown cost or outcome is a gap to name, not a reason to substitute a plausible claim.
+. An uncertain claim states what's unknown and why. A measurement or estimate gives its range and the evidence for that range when both are known.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -184,9 +181,9 @@ The trial used one greenhouse. Whether the same growth would occur outdoors rema
 ====
 
 [[no-false-universals]]
-=== Conditions and Exceptions Stated with Claims
+=== Universal Wording Only for Claims Without Exceptions
 
-A claim says which cases it covers. Words such as _can_ and _may_ express a possibility or permission. Any conditions that limit the statement appear with it. An uncertain or conditional claim doesn't read as a fact that holds in every case.
+A claim that reads as universal holds in every case it covers. If it holds only under certain conditions or has exceptions, those limits appear in the claim.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -198,6 +195,18 @@ Tenants may sublet the premises. (The agreement permits subletting only with the
 .{good-icon} Good example
 ====
 Under this agreement, tenants may sublet the premises only with the landlord's written consent.
+====
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+Admission to the museum is free. (Special exhibitions have an admission fee.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Admission to the museum is free except for special exhibitions.
 ====
 
 [[specific-numbers]]
@@ -218,22 +227,24 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 ====
 
 [[dates-and-times]]
-=== ISO Dates, Times with Explicit Time Zones
+=== Dates with Named Months, Times with Explicit Zones
 
-Dates follow the ISO 8601 form `YYYY-MM-DD`. Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
+. Full dates in English prose use the day, full month name, and four-digit year: _31 August 2028_. The day has no leading zero or ordinal suffix. Headings, captions, tables, and bibliography fields use the same format. A date known only to the month or year appears as _August 2028_ or _2028_.
+. Quotations, exact source titles, identifiers, and machine-readable data preserve their original or required date format, including ISO dates where applicable.
+. Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The locale-dependent time form is the fault demonstrated by this bad example.
+// The numeric date and inconsistent time form are deliberate faults.
 // adocent-disable-next-line Convention.Clock, Convention.DateCase, Convention.DateSpacing
-The public hearing begins next Tuesday at 5pm.
+The public hearing begins on 2026-05-19 at 5pm.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The public hearing begins on 2026-05-19 at 17:00 Europe/Warsaw.
+The public hearing begins on 19 May 2026 at 17:00 Europe/Warsaw.
 ====
 
 [[sources-and-attribution]]
@@ -253,7 +264,7 @@ A [[source,source]]_source_ is a document consulted during writing: provided wit
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The council requires the park to open by 2026-11-30 within a budget of EUR 100,000. Completing the paths before planting would reduce the risk of damaging new plants. (The first sentence reports the project brief and the second draws a conclusion from the planned work, but neither identifies its source.)
+The council requires the park to open by 30 November 2026 within a budget of EUR 100,000. Completing the paths before planting would reduce the risk of damaging new plants. (The first sentence reports the project brief and the second draws a conclusion from the planned work, but neither identifies its source.)
 ====
 +
 [.good-example]
@@ -325,7 +336,7 @@ The numbers come from the pricing spreadsheet the customer sent. (Which file, wh
 [.good-example]
 .{good-icon} Good example
 ====
-The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner` - the customer's procurement office. `Date` - 2026-05-20. `Archived as` - the repository path. `SHA-256` - the digest of the archived bytes.
+The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner` - the customer's procurement office. `Date` - 20 May 2026. `Archived as` - the repository path. `SHA-256` - the digest of the archived bytes.
 ====
 
 [[source-class]]
@@ -382,7 +393,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 [[source-status]]
 ===== Draft and Final Sources Distinguished
 
-. A _status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - executed, published, sent, in force. Free elaboration follows the word - _draft v3 of 2026-07-15_, _final, executed 2026-07-30_. An entry of the xref:#source-types[Contract type] states its status always. Other entries state it whenever the standing is contestable.
+. A _status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - executed, published, sent, in force. Free elaboration follows the word - _draft v3 of 15 July 2026_, _final, executed 30 July 2026_. An entry of the xref:#source-types[Contract type] states its status always. Other entries state it whenever the standing is contestable.
 
 . A draft shows what was proposed. It doesn't establish what was agreed, released, or enacted. Those statements require the final source. A claim that treats a draft as final receives xref:#unsupported-verdict[the unsupported verdict]. The source's draft or final status is part of the xref:#quote-and-locator[citation support check].
 
@@ -395,7 +406,7 @@ A memo cites the `docx` draft of a services agreement for the claim that the par
 [.good-example]
 .{good-icon} Good example
 ====
-The entry for the signed PDF carries `Status` - final, executed 2026-07-30. The memo cites it for the agreed term, and cites the draft entry only for the drafting history.
+The entry for the signed PDF carries `Status` - final, executed 30 July 2026. The memo cites it for the agreed term, and cites the draft entry only for the drafting history.
 ====
 
 [[citation-scope]]
@@ -499,7 +510,7 @@ The report compares ingredient, staffing, and delivery costs for school meals. T
 [[purpose-before-mechanism]]
 === Purpose Before Mechanism
 
-A mechanism's purpose appears before its detailed description. The purpose statement takes one or two sentences and provides the basis for evaluating the mechanism. It contains no promotional claims.
+A mechanism's purpose appears before its detailed description. The purpose statement takes one or two sentences and provides the basis for evaluating the mechanism.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -693,7 +704,7 @@ The headings are "Recycling Benefits," "Collection Schedule," and "Packaging Cat
 [[self-contained-prose]]
 ==== Prose Understandable Without Its Headings
 
-A heading is a navigational label, not part of the prose. The body reads correctly when every heading is removed: no sentence depends on its heading for a subject, a referent, or a qualifier. A reader who lands mid-section, or who reads the text with the headings stripped, loses no meaning. The body carries its meaning through its own content. It neither leans on the heading nor restates it.
+A heading is a navigational label, not part of the prose. The body reads correctly when every heading is removed: no sentence depends on its heading for a subject, a referent, or a qualifier. The body doesn't restate the heading.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1139,7 +1150,7 @@ Annual membership costs EUR 60 and includes entry to exhibitions. Workshops cost
 
 // The listed expressions are language specimens, not descriptions of objects.
 // adocent-disable-next-line Readability.ConcreteVocabulary
-The wording follows the natural phrasing of a careful practitioner. It excludes stilted expressions such as _herein_, _aforementioned_, _leverage_, _utilize_, _whilst_, and _thereof_. It also excludes expressions such as _super easy_, _just_, _simply_, and _merely_ that minimize the reader's task.
+The wording follows the natural phrasing of a careful practitioner. It excludes stilted expressions such as _herein_, _aforementioned_, _leverage_, _utilize_, _whilst_, and _thereof_.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1284,13 +1295,13 @@ A transition word explains a real connection between statements. Words such as _
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The consultation opens on 2026-04-01. Furthermore, comments can be sent by post. Moreover, comments can be submitted online. Additionally, the consultation closes on 2026-04-30.
+The consultation opens on 1 April 2026. Furthermore, comments can be sent by post. Moreover, comments can be submitted online. Additionally, the consultation closes on 30 April 2026.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The consultation runs from 2026-04-01 to 2026-04-30. Comments can be sent by post or submitted online.
+The consultation runs from 1 to 30 April 2026. Comments can be sent by post or submitted online.
 ====
 
 [[no-throat-clearing]]
@@ -1362,7 +1373,7 @@ The plan for the exhibition must be revised.
 [[no-patronizing]]
 ==== No Claims That a Task Is Easy
 
-A task carries no label such as _easy_, _simple_, _straightforward_, _obvious_, or _trivial_. Its steps provide the information needed to judge its difficulty.
+A task carries no label such as _easy_, _simple_, _straightforward_, _obvious_, or _trivial_. Expressions such as _just_, _simply_, and _merely_ are omitted when they minimize the reader's task. Its steps provide the information needed to judge its difficulty.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1491,13 +1502,13 @@ Company X will deliver some items to Company Y at a later date.
 [.good-example]
 .{good-icon} Good example
 ====
-Harbor Printing will deliver 500 copies of the exhibition catalog to Riverside Museum by 2026-09-30. Each copy will have 48 pages and a card cover.
+Harbor Printing will deliver 500 copies of the exhibition catalog to Riverside Museum by 30 September 2026. Each copy will have 48 pages and a card cover.
 ====
 
 [[mark-illustrative-cases]]
 === Illustrative Figures and Scenarios Labeled as Examples
 
-An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, it carries a marker such as _for example_, _for instance_, _say_, or _one such case_. The marker shows that the value illustrates the rule rather than stating it. An unmarked illustration reads as a categorical rule, so the reader takes the one value as the fixed policy and acts on it. The rule precedes the marked example. This rule complements the xref:#no-false-universals[requirement to state conditions and exceptions]. A false universal overstates an uncertain claim, and an unmarked example overstates the reach of a single case.
+An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, it carries a marker such as _for example_, _for instance_, _say_, or _one such case_. The marker shows that the value illustrates the rule rather than stating it. An unmarked illustration can read as a xref:#no-false-universals[universal claim], so the reader may mistake one example for a fixed policy. The rule precedes the marked example.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1536,7 +1547,7 @@ This section covers software interfaces, network protocols, code examples, and r
 [[show-then-tell-technical-form]]
 ==== Concrete Software Examples with Boundary Cases
 
-For software content, the illustration called for by xref:#show-then-tell[the example requirement] is a concrete artifact: a code snippet, a request/response pair, a configuration file, a query, or a diagram. When the behavior has interesting boundaries - empty inputs, missing inputs, concurrent access, partial failures, error conditions - the illustration includes at least one boundary alongside the typical case. Bugs tend to arise at boundaries.
+For software content, the illustration called for by xref:#show-then-tell[the example requirement] is a concrete artifact: a code snippet, a request/response pair, a configuration file, a query, or a diagram. Relevant software boundaries include empty inputs, missing inputs, concurrent access, partial failures, and error conditions.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1731,7 +1742,7 @@ A _numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so
 [[number-every-paragraph]]
 ==== Numbered Paragraphs in Sections with Multiple Paragraphs
 
-When the body of a section contains two or more paragraphs, every paragraph of that body is a xref:#numbered-paragraphs[numbered paragraph]. A section whose body is a single paragraph is written as plain prose. Each number identifies one paragraph for reference and review. The wording under each number follows the xref:#one-paragraph-one-topic[single-topic rule]. Numbering alone can't give a paragraph a coherent topic.
+When the body of a section contains two or more paragraphs, every paragraph of that body is a xref:#numbered-paragraphs[numbered paragraph]. A section whose body is a single paragraph is written as plain prose.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1894,7 +1905,7 @@ The finance director approves payments above EUR 5,000.
 ----
 == Exhibition Arrangements
 
-. The exhibition runs from 2026-06-01 to 2026-06-30.
+. The exhibition runs from 1 to 30 June 2026.
 . *Admission*
 +
 Tickets are sold at the entrance. Each ticket covers one visit, and admission ends 30 minutes before closing. Group visits must be booked in advance.
@@ -2048,7 +2059,7 @@ A [[rental-deposit]]_rental deposit_ is a sum held as security for the tenant's 
 [[internal-references-with-xref]]
 === Reused Concepts Linked per Paragraph with `xref`
 
-. In each paragraph that uses a concept defined elsewhere in the document, at least the first use links to the definition. Later uses in the same paragraph may stay plain. The link is written with the `xref` macro against the definition's explicit anchor. The empty-bracket form `+xref:#rent-payments[]+` is used only for a section target: it renders the target's title and stays correct when the title changes. A non-section target always carries reader-facing link text inside the brackets. The xref:#section-reference-qualifiers[section-reference guidance] governs section qualifiers and the choice between a full title and concise link text.
+. In each paragraph that uses a concept defined elsewhere in the document, at least the first use links to the definition. Later uses in the same paragraph may stay plain. The link is written with the `xref` macro against the definition's explicit anchor. The xref:#section-reference-qualifiers[section-reference guidance] governs section qualifiers and the choice between a full title and concise link text.
 . [[no-section-heading-self-references,no section-heading self-references]]A cross-reference never targets the heading of the current section, defined as the section begun by the nearest preceding heading. The reader is already inside that section, so the link provides no navigation and falsely suggests another destination. The current section's name appears as plain text. The prohibition applies only to the current section's heading. A concept or another anchor defined within the same section remains subject to the paragraph-level linking rule: in each paragraph that uses it, at least the first use links to the precise definition.
 +
 [.bad-example]
@@ -2072,14 +2083,14 @@ The tenant pays a xref:#rental-deposit[rental deposit]. Payment dates are descri
 
 (The term links to its definition. The section title has an identifying word, and the concise link text fits its sentence.)
 ====
-. [[anchor-reference-text]]The empty-bracket form is reserved for a section target, which supplies its title consistently. For any other anchor - on a paragraph, a list item, a word, or a bibliography entry - renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. Every reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
+. [[anchor-reference-text]]The empty-bracket form `+xref:#rent-payments[]+` is reserved for a section target, which supplies its title consistently. The reference stays correct when the title changes. For any other anchor - on a paragraph, a list item, a word, or a bibliography entry - renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. Every reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
 +
 [.bad-example]
 .{bad-icon} Bad example
 ====
 [source,asciidoc]
 ----
-[[submission-date,the submission date]]The submission date is 2026-05-15.
+[[submission-date,the submission date]]The submission date is 15 May 2026.
 
 The application must arrive by xref:#submission-date[].
 ----
@@ -2092,7 +2103,7 @@ The application must arrive by xref:#submission-date[].
 ====
 [source,asciidoc]
 ----
-[[submission-date,the submission date]]The submission date is 2026-05-15.
+[[submission-date,the submission date]]The submission date is 15 May 2026.
 
 The application must arrive by xref:#submission-date[the submission date].
 ----
@@ -2121,8 +2132,8 @@ The application must arrive by xref:#submission-date[the submission date].
 [horizontal.source-fields]
 Type:: Contract
 Parties:: Harbor Printing and Riverside Museum
-Concluded on:: 2026-06-15
-Status:: final, signed 2026-06-15
+Concluded on:: 15 June 2026
+Status:: final, signed 15 June 2026
 Archived as:: `sources/delivery-agreement.pdf`
 SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
 
@@ -2156,9 +2167,9 @@ Not archived:: paper book
 +
 [source,asciidoc]
 ----
-The supplier will deliver 500 catalogs by 2026-09-30.footnote:delivery[<<delivery-agreement>>, clause 2: "+deliver 500 catalogs by 2026-09-30+".]
+The supplier will deliver 500 catalogs by 30 September 2026.footnote:delivery[<<delivery-agreement>>, clause 2: "+deliver 500 catalogs by 2026-09-30+".]
 
-The delivery deadline is 2026-09-30.footnote:delivery[]
+The delivery deadline is 30 September 2026.footnote:delivery[]
 
 The first delivery provides half the hall's seating capacity.footnote:capacity[Inferred from: <<delivery-agreement>>, clause 3: "+the first delivery contains 50 chairs+"; <<venue-plan>>, p. 2: "+the hall holds 100 chairs+".]
 ----
@@ -2200,7 +2211,7 @@ The hall holds 100 people.footnote:[Including the speakers]
 ----
 The hall holds 100 people.footnote:[Including the speakers.]
 
-The supplier will deliver 500 catalogs by 2026-09-30.footnote:delivery[<<delivery-agreement>>, clause 2: "+deliver 500 catalogs by 2026-09-30+".]
+The supplier will deliver 500 catalogs by 30 September 2026.footnote:delivery[<<delivery-agreement>>, clause 2: "+deliver 500 catalogs by 2026-09-30+".]
 ----
 ====
 
@@ -2324,7 +2335,6 @@ The library is open six days a week. It lends books, provides study desks, and h
 . An xref:#inferred-claim[inferred claim] takes one more step. Verify every cited premise with the steps above, then judge whether the conclusion follows from the premises taken together. A conclusion that doesn't follow is _unsupported_ by its premises: narrow the conclusion until it follows, or delete it.
 . After every citation holds _supported_, classify each statement that carries no citation by xref:#origin-test[the origin test]. A statement that derives from a source gets its citation and enters verification. Whatever remains stands as xref:#author-supplied-claim[author-supplied].
 . Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#closed-source-list[source list] assembled from memory to look rigorous is fabrication. When the request requires sourced statements, consult sources and cite what was consulted.
-. Never fabricate a xref:#quote[quote], a xref:#locator[locator], a xref:#source-identity[digest], or an entry of the xref:#closed-source-list[source list]. A fabricated citation is worse than a missing one, because it lends a claim the authority of a source that doesn't back it. The prohibition extends the xref:#dont-invent-facts[prohibition on invented facts] from values to support.
 . A source that can't be opened again - deleted, expired, out of reach - makes its citations unverifiable. Mark each affected citation as unverifiable, tell the requester, and weaken or delete the claim that the requester can't confirm. Don't paraphrase the remembered source instead.
 . A citation of the xref:#request-source[request] is verified against the request's text as it stands in the conversation.
 

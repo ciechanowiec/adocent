@@ -36,6 +36,14 @@ Airness governs all of the following domains:
   instruction files; editor and Git configuration; and an unchanged committable tree during verification. The editor
   configuration is held against the files a commit would carry, so what git is configured to ignore is passed over
   rather than reported: build output and a tool's scratch are not content this style governs.
+  Ignored files selected as Java or resource inputs are different: Maven can consume them locally
+  while a checkout omits them. The per-module `build-inputs` preflight rejects that mismatch at
+  `validate`, `process-resources` and `process-test-resources`, using Maven's roots and file filters.
+  Track an intended repository input, including a vendored distribution file hidden by an ignore
+  pattern, or generate it beneath a reactor project's configured Maven build directory. Generated
+  inputs there and ordinary non-ignored new files remain valid. No project allowlist is provided,
+  and report-only mode does not excuse a preflight failure. Arbitrary custom-tool file reads are
+  outside this check, so it does not establish general provenance for everything a build can read.
 - **Source:** formatting, imports, modernization recipes, compilation with retained formal parameter names,
   nullness, static analysis, documentation
   comments, source comments, typography, banned substitutes, banned generated members, and cycles among the
@@ -99,7 +107,10 @@ Airness governs all of the following domains:
   lets what is pulled change without the repository changing. There is no setting that widens or narrows the list.
 - **Artifacts:** the finished JAR contains no unsafe or duplicate paths, development or source files, test-only output,
   machine-local repository paths, or recognizable secret material, and its manifest declares the versioned classes the
-  archive ships and the restricted native access the classes of the module reach for.
+  archive ships and the restricted native access the classes of the module reach for. Production and test output
+  are recognized both at the archive root and under Spring Boot's `BOOT-INF/classes/`; diagnostics retain the
+  packaged path. An executable JAR declaring `Enable-Native-Access` must give it exactly `ALL-UNNAMED`, even
+  when no restricted call is detected, because the launcher refuses every other value before application startup.
 - **Tests and evidence:** test execution, test integrity and determinism, a default timeout on every test, a
   shuffled execution order under a declared seed, an assertion in every test, assertions that literals alone cannot
   settle, production-to-test boundaries, per-class line and branch coverage, current-build coverage evidence, and
@@ -113,7 +124,11 @@ Airness governs all of the following domains:
   unconditional wiring and the profiles active in the test, not a profile the test never activated. A view name a
   handler hands back is read against the markup the module ships, because nothing compiles that string and the template
   behind it is found only when a request is answered, so a template renamed or moved leaves every handler that named it
-  compiling and failing on the first request that reaches it. An explicit argument list on a view name selecting a
+  compiling and failing on the first request that reaches it. String view names are read from mapped controller
+  methods and from exception handlers in controllers or controller advice. Response-body annotations apply to the
+  class or method they mark, so a body-returning sibling cannot exempt an HTML handler. Model-attribute methods and
+  ordinary helpers do not declare string view names. An explicit `ModelAndView` names a view independently of those
+  string-return rules. An explicit argument list on a view name selecting a
   declared fragment is read against the list that fragment declares; a bare selector carries no list and is left alone.
   The name is read where it is written plainly, which is a
   constant as readily as a literal. A name a handler builds is passed over, and so is a string returned by anything
@@ -392,3 +407,9 @@ puts it in front of the scan, so one kept elsewhere is never read and the settin
 rule in it names the advisory it excuses, says in its `notes` why this project cannot reach the vulnerability, and
 carries a `YYYY-MM-DD` date. A rule that suppresses nothing fails the build, like every other exclusion that reaches
 nothing.
+
+Each exception names non-empty literal `cve` or `vulnerabilityName` values. Advisory-name regexes,
+product (`cpe`) and weakness (`cwe`) selectors, and CVSS score thresholds are refused, even beside a
+named advisory. Dependency selectors (`packageUrl`, `gav`, `filePath` and `sha1`) remain available,
+including their supported regex forms, and a dependency selector is not mandatory. Entries in groups
+and entries using namespace prefixes are checked too. Each entry carries its own explanation and date.
