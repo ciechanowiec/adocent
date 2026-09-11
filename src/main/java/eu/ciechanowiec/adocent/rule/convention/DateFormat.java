@@ -2,34 +2,18 @@ package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.wording.BannedWording;
+import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import java.util.List;
-import java.util.regex.Pattern;
+import java.util.Optional;
 
 /**
- * Objects to a date written in anything but the year, month and day form of the standard.
+ * Requires named-month dates in the document's language.
  */
 record DateFormat() implements BuiltInCheck {
-
-    /*
-     * Three forms are read as defects: a date written as three numbers separated by periods or
-     * slashes, a date written as a day, a month name and a year, and the month, day and year form
-     * that is ordinarily offered in their place. The guideline allows none of the three, because it
-     * fixes the form of a date as the one the international standard writes.
-     */
-    private static final String MONTHS = "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May"
-        + "|June?|July?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?";
-
-    private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile(
-            "(?i)\\d{1,2}[./]\\d{1,2}[./]\\d{4}"
-                + "|\\d{1,2} (?:" + MONTHS + ") \\d{4}"
-                + "|(?:" + MONTHS + ") \\d{1,2}, \\d{4}"
-        ),
-        "'%s' writes a date outside the year, month and day form of the standard"
-    );
 
     @Override
     public RuleId id() {
@@ -38,6 +22,26 @@ record DateFormat() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return SWEEP.found(document);
+        if (document.source().count() == 0) {
+            return List.of();
+        }
+        SourceFragment wording = new DateWording(document).fragment();
+        return DateNotation.defects(wording.raw(), document.language()).stream()
+            .map(
+                match -> new Finding(
+                    wording.spanOf(match.start(), match.end()),
+                    "'%s' uses a date form outside the %s convention; use '%s', '%s', or a four-digit year as appropriate"
+                        .formatted(
+                            match.group().replaceAll("\\s+", " "),
+                            document.language() == Language.POLISH ? "Polish" : "English",
+                            DateNotation.fullExample(document.language()), DateNotation.monthExample(
+                                document.language()
+                            )
+                        ),
+                    Optional.empty()
+                )
+            )
+            .distinct()
+            .toList();
     }
 }

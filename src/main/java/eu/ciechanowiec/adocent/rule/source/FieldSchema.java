@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.SourceField;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
@@ -48,7 +49,8 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
             .stream()
             .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
         Collection<String> required = schema.required().stream().map(SchemaField::key).toList();
-        return reading.written(written).stream().flatMap(field -> shaped(field, shapes, required));
+        return SourceDateFields.fields(reading.document(), written).stream()
+            .flatMap(field -> shaped(field, shapes, required, reading.document().language()));
     }
 
     /*
@@ -56,23 +58,25 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
      * because the lookup that says whether it is named is the same lookup that gives the shape.
      */
     private static Stream<Finding> shaped(
-        SourceField field, Map<String, FieldShape> shapes, Collection<String> required
+        SourceField field, Map<String, FieldShape> shapes, Collection<String> required, Language language
     ) {
         return Optional.ofNullable(shapes.get(field.key()))
-            .flatMap(shape -> finding(field, shape, required))
+            .flatMap(shape -> finding(field, shape, required, language))
             .stream();
     }
 
-    private static Optional<Finding> finding(SourceField field, FieldShape shape, Collection<String> required) {
+    private static Optional<Finding> finding(
+        SourceField field, FieldShape shape, Collection<String> required, Language language
+    ) {
         if (GAP.equals(field.value())) {
             return stated(field, required);
         }
-        return shape.fits(field.value())
+        return shape.fits(field.value(), language)
             ? Optional.empty()
             : Optional.of(
                 Finding.at(
                     field.line(),
-                    "The \"%s\" value \"%s\" is not %s".formatted(field.key(), field.value(), shape.expected())
+                    "The \"%s\" value \"%s\" is not %s".formatted(field.key(), field.value(), shape.expected(language))
                 )
             );
     }

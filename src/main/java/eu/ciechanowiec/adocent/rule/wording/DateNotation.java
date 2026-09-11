@@ -1,0 +1,156 @@
+package eu.ciechanowiec.adocent.rule.wording;
+
+import eu.ciechanowiec.adocent.api.Language;
+import java.util.List;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+
+/**
+ * Named-month date notation shared by prose and typed bibliography fields.
+ *
+ * <p>Recognition is deliberately broader than acceptance: a recognizable numeric or abbreviated
+ * date receives one finding, while a number that carries no date shape is left alone. This is a
+ * notation check, not a calendar or historical-accuracy check.
+ */
+public record DateNotation() {
+
+    private static final String MONTH = "January|February|March|April|May|June|July|August"
+        + "|September|October|November|December";
+
+    private static final String RECOGNIZED_MONTH = "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May"
+        + "|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?";
+
+    private static final String POLISH_DAY_MONTH = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca"
+        + "|sierpnia|września|października|listopada|grudnia";
+
+    private static final String POLISH_MONTH = "styczeń|luty|marzec|kwiecień|maj|czerwiec|lipiec"
+        + "|sierpień|wrzesień|październik|listopad|grudzień"
+        + "|styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu"
+        + "|styczniem|marcem|kwietniem|majem|czerwcem|lipcem|sierpniem|wrześniem|październikiem|listopadem|grudniem"
+        + "|styczniowi|lutemu|marcowi|kwietniowi|majowi|czerwcowi|lipcowi|sierpniowi|wrześniowi|październikowi|listopadowi|grudniowi"
+        + "|" + POLISH_DAY_MONTH;
+
+    private static final String POLISH_RECOGNIZED_MONTH = POLISH_MONTH
+        + "|sty|stycz|lut|mar|kw|kwi|maj|cze|czerw|lip|sie|sierp|wrz|paź|paźdz|lis|list|gru|grudz";
+
+    private static final String GAP = "(?:[ \\t]+|[ \\t]*\\n[ \\t]*)";
+
+    private static final String DAY = "(?:[1-9]|[12][0-9]|3[01])";
+
+    private static final String FULL = DAY + GAP + "(?:" + MONTH + ")" + GAP + "[0-9]{4}";
+
+    private static final Pattern FULL_DATE = Pattern.compile(FULL);
+
+    private static final Pattern PARTIAL_DATE = Pattern.compile(
+        "(?:" + FULL + "|(?:" + MONTH + ")" + GAP + "[0-9]{4}|[0-9]{4})"
+    );
+
+    private static final Pattern MOMENT = Pattern.compile(
+        FULL + " \\d{2}:\\d{2}(?::\\d{2})?(?: ?(?:Z|UTC|[+-]\\d{2}:?\\d{2}|[A-Za-z_]+/[A-Za-z_]+))?"
+    );
+
+    private static final String POLISH_YEAR = "[0-9]{4}(?:[ \\t]+(?:r\\.|roku))?";
+
+    private static final String POLISH_FULL = DAY + GAP + "(?:" + POLISH_DAY_MONTH + ")" + GAP + POLISH_YEAR;
+
+    private static final Pattern POLISH_FULL_DATE = Pattern.compile(POLISH_FULL);
+
+    private static final Pattern POLISH_PARTIAL_DATE = Pattern.compile(
+        "(?:" + POLISH_FULL + "|(?iu:" + POLISH_MONTH + ")" + GAP + POLISH_YEAR + "|" + POLISH_YEAR + ")"
+    );
+
+    private static final Pattern POLISH_MOMENT = Pattern.compile(
+        POLISH_FULL + " \\d{2}:\\d{2}(?::\\d{2})?(?: ?(?:Z|UTC|[+-]\\d{2}:?\\d{2}|[A-Za-z_]+/[A-Za-z_]+))?"
+    );
+
+    private static final String ANY_MONTH = RECOGNIZED_MONTH + "|" + POLISH_RECOGNIZED_MONTH;
+
+    private static final String DAY_MONTH = ANY_MONTH + "|(?-i:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)";
+
+    private static final String GIVEN_DAY = "\\d{1,2}(?:st|nd|rd|th|\\.)?";
+
+    private static final String GIVEN_YEAR = "(?:\\d{4}|\\d{2})";
+
+    private static final Pattern ENGLISH_CANDIDATE = candidate(RECOGNIZED_MONTH);
+
+    private static final Pattern POLISH_CANDIDATE = candidate(ANY_MONTH);
+
+    /* A Polish abbreviation such as "list" must not turn an English price list into a date. */
+    private static Pattern candidate(String partialMonth) {
+        return Pattern.compile(
+            "(?iuU)(?<![\\p{Alnum}/.-])(?<![\\p{Alnum}]_)(?:"
+                + "\\d{4}-\\d{2}-\\d{2}|\\d{4}-(?:0[1-9]|1[0-2])"
+                + "|\\d{1,2}[./-]\\d{1,2}[./-]\\d{4}|\\d{4}[./]\\d{1,2}[./]\\d{1,2}"
+                + "|\\d{1,2}/\\d{1,2}/\\d{2}"
+                + "|" + GIVEN_DAY + GAP + "(?:" + DAY_MONTH + ")\\.?[,]?" + GAP + GIVEN_YEAR
+                + "|(?:" + partialMonth + ")\\.?" + GAP + GIVEN_DAY + ",?" + GAP + GIVEN_YEAR
+                + "|(?:" + partialMonth + ")\\.?" + GAP + GIVEN_YEAR
+                + ")(?!_[\\p{Alnum}])(?:(?![\\p{Alnum}]|\\.[A-Za-z]|[/-])|(?=T\\d{2}:))"
+        );
+    }
+
+    /**
+     * Accepts the full date form in the document's language.
+     *
+     * @param value    the value to check
+     * @param language the document's language
+     * @return whether the full value uses that form
+     */
+    public static boolean full(CharSequence value, Language language) {
+        return (language == Language.POLISH ? POLISH_FULL_DATE : FULL_DATE).matcher(value).matches();
+    }
+
+    /**
+     * Accepts a full date, month and year, or year alone.
+     *
+     * @param value    the value to check
+     * @param language the document's language
+     * @return whether the full value uses one of those forms
+     */
+    public static boolean partial(CharSequence value, Language language) {
+        return (language == Language.POLISH ? POLISH_PARTIAL_DATE : PARTIAL_DATE).matcher(value).matches();
+    }
+
+    /**
+     * Accepts a named-month date and the existing bibliography time notation.
+     *
+     * @param value    the value to check
+     * @param language the document's language
+     * @return whether the full value is a date and time
+     */
+    public static boolean moment(CharSequence value, Language language) {
+        return (language == Language.POLISH ? POLISH_MOMENT : MOMENT).matcher(value).matches();
+    }
+
+    /**
+     * Gives a full-date example in the document's language.
+     *
+     * @param language the document's language
+     * @return a correctly written full date
+     */
+    public static String fullExample(Language language) {
+        return language == Language.POLISH ? "31 sierpnia 2028" : "31 August 2028";
+    }
+
+    /**
+     * Gives a month-and-year example in the document's language.
+     *
+     * @param language the document's language
+     * @return a correctly written month and year
+     */
+    public static String monthExample(Language language) {
+        return language == Language.POLISH ? "sierpień 2028" : "August 2028";
+    }
+
+    /**
+     * Finds recognizable dates outside the convention of the document's language.
+     *
+     * @param wording  the text to read
+     * @param language the document's language
+     * @return source matches for the offending dates
+     */
+    public static List<MatchResult> defects(CharSequence wording, Language language) {
+        Pattern candidate = language == Language.POLISH ? POLISH_CANDIDATE : ENGLISH_CANDIDATE;
+        return candidate.matcher(wording).results().filter(match -> !partial(match.group(), language)).toList();
+    }
+}

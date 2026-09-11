@@ -2,7 +2,7 @@
   {
     "path": "applicable.adoc",
     "rule": "Convention.DateFormat",
-    "message": "'19 May 2026' writes a date outside the year, month and day form of the standard",
+    "message": "'2026-05-19' uses a date form outside the English convention; use '31 August 2028', 'August 2028', or a four-digit year as appropriate",
     "line": 7,
     "column": 28,
     "severity": "error"

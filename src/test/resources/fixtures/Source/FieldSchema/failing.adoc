@@ -12,5 +12,5 @@ Type:: Web page
 Site:: unknown
 Status:: final
 URL:: https://example.invalid/retention
-Accessed:: 12 March 2024
+Accessed:: 2024-03-12
 Access:: unknown

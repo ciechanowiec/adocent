@@ -1,0 +1,71 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.document.EntryBlock;
+import eu.ciechanowiec.adocent.document.SourceField;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+/**
+ * Source fields whose dates are typed values or author-written descriptions.
+ *
+ * <p>The schema decides ownership. Exact titles and identifiers retain their spelling; prose in
+ * other text fields follows the document's date convention. Typed date fields are checked only by
+ * the field-schema rule.
+ */
+public record SourceDateFields() {
+
+    private static final Set<String> EXACT = Set.of(
+        "Title", "Type", "Identifier", "Number", "Entry number", "Version", "ISBN", "DOI",
+        "Commit", "Branch", "Host and path", "Ticket number"
+    );
+
+    /**
+     * Reads an entry at its position in the expanded source, including entries from included files.
+     *
+     * @param document the document holding the entry
+     * @param entry    the entry to read
+     * @return the fields, with their original file and line positions
+     */
+    public static List<SourceField> fields(Document document, BibliographyEntry entry) {
+        Set<String> seen = new HashSet<>();
+        return IntStream.rangeClosed(1, document.source().count())
+            .filter(index -> document.source().at(index).path().equals(entry.span().path()))
+            .filter(index -> document.source().at(index).number() == entry.span().startLine())
+            .findFirst().stream()
+            .mapToObj(index -> new EntryBlock(document.source(), index))
+            .flatMap(block -> block.fields().stream())
+            .filter(field -> seen.add(field.key()))
+            .toList();
+    }
+
+    /**
+     * Gives the free-text source lines whose authored dates the prose date rule checks.
+     *
+     * @param document the document to read
+     * @return the original lines, without typed date fields or exact identifiers
+     */
+    public static Set<SourceLine> prose(Document document) {
+        return document.markup().bibliography().stream()
+            .flatMap(entry -> prose(document, entry).stream())
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static List<SourceLine> prose(Document document, BibliographyEntry entry) {
+        Map<String, FieldShape> shapes = new EntrySchema(entry).ordered().orElseGet(List::of).stream()
+            .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
+        return fields(document, entry).stream()
+            .filter(field -> !EXACT.contains(field.key()))
+            .filter(
+                field -> shapes.get(field.key()) == FieldShape.TEXT || shapes.get(field.key()) == FieldShape.STANDING
+            )
+            .map(SourceField::line)
+            .toList();
+    }
+}

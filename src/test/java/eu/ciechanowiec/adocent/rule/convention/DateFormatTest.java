@@ -1,0 +1,153 @@
+package eu.ciechanowiec.adocent.rule.convention;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class DateFormatTest {
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The exhibition opens on 31 August 2028.", "The exhibition opens in August 2028.",
+            "The exhibition opens in 2028.", "The price list 2028 shows the rates.",
+            "Versions 7.4.25 and 2.3.15 are available.",
+            "Read release_2028-08-31 and 2028-08-31_export.",
+            "[quote]\nThe exhibition opens on 2028-08-31.",
+            "[quote]\n--\nThe exhibition opens on 2028-08-31.\n\nIt closes later.\n--",
+            "The exhibition runs from 1 to 30 August 2028.",
+            "The exhibition runs from 31 August to 2 September 2028.",
+            "The exhibition opens on 31\nAugust 2028.", "The exhibition opens on 31 August\n2028.",
+            "See `2028-08-31`, +2028-08-31+, and https://example.invalid/2028-08-31.",
+            "Read 2028-08-31.csv and report-2028-08-31.txt.",
+            "The record states the date.footnote:date[<<source>>, p. 1: \"+due on 2028-08-31+\".]",
+            "[quote]\n____\nThe exhibition opens on 2028-08-31.\n____",
+            "----\nThe exhibition opens on 2028-08-31.\n----",
+            "....\n2028-08-31\n....", ":release-date: 2028-08-31",
+            "// The exhibition opens on 2028-08-31.", "The samples measured 5.2 and 12.7 mm."
+        }
+    )
+    void acceptsNamedMonthsAndPreservesLiteralContexts(String text, @TempDir Path workspace) {
+        assertEquals(List.of(), findings(workspace, text, Language.ENGLISH), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "2028-08-31", "_2028-08-31_", "*2028-08-31*", "__2028-08-31__", "_31 Aug 2028_", "2028-08", "31/08/2028",
+            "08/31/2028", "31.08.2028", "2028/08/31",
+            "31 Aug 2028", "31 Aug. 2028", "31 August 28", "August 31, 2028", "August 31 2028",
+            "31st August 2028", "01 August 2028", "31 august 2028", "Aug 2028", "August 28",
+            "01\nAugust 2028", "31\nAug 2028", "2028-08-31T17:00:00Z"
+        }
+    )
+    void reportsOneFindingForEachNonconformingDate(String date, @TempDir Path workspace) {
+        assertEquals(1, findings(workspace, "The exhibition opens on " + date + ".", Language.ENGLISH).size(), date);
+    }
+
+    @Test
+    void ignoresQuoteDirectivesShownInsideListings(@TempDir Path workspace) {
+        assertEquals(
+            1, findings(
+                workspace,
+                "----\n[quote]\n----\nThe exhibition opens on 2028-08-31.", Language.ENGLISH
+            ).size()
+        );
+    }
+
+    @Test
+    void checksHeadingsCaptionsAndCells(@TempDir Path workspace) {
+        assertEquals(3, findings(workspace, """
+            == Events on 2028-08-31
+
+            .Attendance on 2028-08-31
+            |===
+            |Day |2028-08-31
+            |===
+            """, Language.ENGLISH).size());
+    }
+
+    @Test
+    void leavesTypedFieldsToTheirOwnerAndPreservesTitles(@TempDir Path workspace) {
+        assertEquals(2, findings(workspace, """
+            The _Report of 2028-08-31_ describes the findings.
+
+            [[sources]]
+            == Sources
+
+            . [[report,Report of 2028-08-31]]_Report of 2028-08-31_
+            [horizontal.source-fields]
+            Title:: Report of 2028-08-31
+            Type:: Report
+            Date:: 2028-08-31
+            Status:: final, published 2028-08-31
+            Period covered:: from 2028-08-01 to 31 August 2028
+            Not archived:: paper copy
+            """, Language.ENGLISH).size());
+    }
+
+    @Test
+    @SneakyThrows
+    void preservesLocationsInIncludedFiles(@TempDir Path workspace) {
+        Files.writeString(workspace.resolve("detail.adoc"), "The exhibition opens on\n31 Aug 2028.\n");
+        Finding found = findings(workspace, "include::detail.adoc[]", Language.ENGLISH).getFirst();
+        assertEquals("detail.adoc", found.span().path().getFileName().toString());
+        assertEquals(2, found.span().startLine());
+        assertEquals(1, found.span().startColumn());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Termin przypada na 17 stycznia 2028.", "Termin przypada na 17 lutego 2028.",
+            "Termin przypada na 17 marca 2028.", "Termin przypada na 17 kwietnia 2028.",
+            "Termin przypada na 17 maja 2028.", "Termin przypada na 17 czerwca 2028.",
+            "Termin przypada na 17 lipca 2028.", "Termin przypada na 17 sierpnia 2028.",
+            "Termin przypada na 17 września 2028.", "Termin przypada na 17 października 2028.",
+            "Termin przypada na 17 listopada 2028.", "Termin przypada na 17 grudnia 2028.",
+            "Termin przypada na 31 sierpnia 2028 r.", "Termin przypada na 31 sierpnia 2028 roku.",
+            "W sierpniu 2028 muzeum będzie zamknięte.", "Przed sierpniem 2028 muzeum będzie otwarte.",
+            "Od sierpnia 2028 zmieni się cena.", "Plan na sierpień 2028 jest gotowy.",
+            "Plan obejmuje 2027 i 2028.", "Termin: od 1 do 30 sierpnia 2028.",
+            "Termin: od 31 sierpnia do 2 września 2028.", "Termin: 31\nsierpnia 2028.",
+            "Dane: `2028-08-31`, https://example.invalid/2028-08-31.",
+            "[quote]\n____\nTermin: 2028-08-31.\n____", "== Sierpień 2028"
+        }
+    )
+    void acceptsPolishMonthNamesAndGrammar(String text, @TempDir Path workspace) {
+        assertEquals(List.of(), findings(workspace, text, Language.POLISH), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "2028-08-31", "2028-08", "31.08.2028", "31/08/2028", "31 sierpień 2028",
+            "31 Sierpnia 2028", "31 sierpnia 28", "01 sierpnia 2028", "31 VIII 2028",
+            "31 sie 2028", "31 August 2028", "31. sierpnia 2028", "sierpień 31, 2028"
+        }
+    )
+    void rejectsNonconformingPolishDates(String date, @TempDir Path workspace) {
+        assertEquals(1, findings(workspace, "Termin: " + date + ".", Language.POLISH).size(), date);
+    }
+
+    @SneakyThrows
+    private static List<Finding> findings(Path workspace, String text, Language language) {
+        Path file = workspace.resolve("dates.adoc");
+        Files.writeString(file, "= Dates\n\n" + text + "\n");
+        ProjectRepository repository = new ProjectRepository(workspace);
+        Document document = new DocumentParse(repository, repository.required(file), language).model();
+        return new DateFormat().findings(document);
+    }
+}

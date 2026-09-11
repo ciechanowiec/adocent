@@ -1054,10 +1054,10 @@
     "name": "DateFormat",
     "languages": "any",
     "severity": "error",
-    "summary": "Date outside the year, month, and day form of the international standard",
-    "rationale": "A date written as numbers alone means one day to a reader who orders them by day and another to a reader who orders them by month, so a date takes the one form the international standard fixes.",
+    "summary": "Date outside the notation required for the document's language",
+    "rationale": "Dates name the month in the document's language so readers recognize it immediately, while exact source text and literal data retain their required notation.",
     "reference": "README-guideline-writing.adoc#dates-and-times",
-    "failingExample": "The migration completes on 19 May 2026."
+    "failingExample": "The exhibition opens on 2028-08-31."
   },
   {
     "id": "Convention.Clock",

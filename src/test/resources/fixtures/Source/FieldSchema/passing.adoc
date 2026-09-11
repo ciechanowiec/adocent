@@ -10,7 +10,7 @@ Every field is written in the form its schema states, and the one gap left is a 
 Title:: Storage of customer records
 Type:: Specification
 System:: unknown
-Date:: 2026-01-15
+Date:: 15 January 2026
 Status:: final
 Archived as:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
@@ -22,4 +22,4 @@ Type:: Web page
 Site:: Records platform handbook
 Status:: final
 URL:: https://example.invalid/retention
-Accessed:: 2026-03-12
+Accessed:: 12 March 2026

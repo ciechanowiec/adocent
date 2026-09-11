@@ -7,12 +7,12 @@ The example below is markup on display rather than a bibliography of this docume
 [horizontal.source-fields]
 Type:: Web page
 URL:: https://example.invalid/retention
-Accessed:: 12 March 2024
+Accessed:: 2024-03-12
 ----
 
 // . [[retention-page,Retention Page]]_Retention Page_
 
-The date of the reading is written as `Accessed:: 12 March 2024` under the entry of the page.
+The date of the reading is written as `Accessed:: 2024-03-12` under the entry of the page.
 
 [[sources]]
 == Sources
@@ -23,4 +23,4 @@ Title:: Retention of customer records
 Type:: Web page
 Status:: final
 URL:: https://example.invalid/retention
-Accessed:: 12 March 2024
+Accessed:: 2024-03-12

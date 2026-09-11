@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import java.util.regex.Pattern;
 
 /**
@@ -20,12 +22,12 @@ enum FieldShape {
     /**
      * A full date.
      */
-    DATE("\\d{4}-\\d{2}-\\d{2}", "an ISO date written YYYY-MM-DD"),
+    DATE("", "a named-month date"),
 
     /**
      * A date whose precision follows what the source itself states.
      */
-    PARTIAL_DATE("\\d{4}(?:-\\d{2}(?:-\\d{2})?)?", "an ISO date written YYYY, YYYY-MM or YYYY-MM-DD"),
+    PARTIAL_DATE("", "a named-month date, month and year, or year"),
 
     /**
      * A year on its own.
@@ -66,11 +68,7 @@ enum FieldShape {
     /**
      * A date and the time of day on it.
      */
-    MOMENT(
-        "\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}(?::\\d{2})?"
-            + "(?: ?(?:Z|UTC|[+-]\\d{2}:?\\d{2}|[A-Za-z_]+/[A-Za-z_]+))?",
-        "an ISO date and time written YYYY-MM-DD HH:MM, with the time zone optional"
-    );
+    MOMENT("", "a named-month date and time");
 
     private final Pattern written;
 
@@ -84,19 +82,34 @@ enum FieldShape {
     /**
      * Says whether a value is written in this shape.
      *
-     * @param value the value to read
+     * @param value    the value to read
+     * @param language the document's language
      * @return whether the whole value matches the shape
      */
-    boolean fits(CharSequence value) {
-        return this.written.matcher(value).matches();
+    boolean fits(CharSequence value, Language language) {
+        return switch (this) {
+            case DATE -> DateNotation.full(value, language);
+            case PARTIAL_DATE -> DateNotation.partial(value, language);
+            case MOMENT -> DateNotation.moment(value, language);
+            default -> this.written.matcher(value).matches();
+        };
     }
 
     /**
      * Says what the shape asks a value to be.
      *
+     * @param language the document's language
      * @return the wording a finding names the shape with
      */
-    String expected() {
-        return this.expected;
+    String expected(Language language) {
+        return switch (this) {
+            case DATE -> "a date written as day, full month name and four-digit year, such as "
+                + DateNotation.fullExample(language);
+            case PARTIAL_DATE -> "a date written as %s, %s or a four-digit year"
+                .formatted(DateNotation.fullExample(language), DateNotation.monthExample(language));
+            case MOMENT -> "a named-month date and time, such as %s 17:00, with the time zone optional"
+                .formatted(DateNotation.fullExample(language));
+            default -> this.expected;
+        };
     }
 }

@@ -229,7 +229,7 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 [[dates-and-times]]
 === Dates with Named Months, Times with Explicit Zones
 
-. Full dates in English prose use the day, full month name, and four-digit year: _31 August 2028_. The day has no leading zero or ordinal suffix. Headings, captions, tables, and bibliography fields use the same format. A date known only to the month or year appears as _August 2028_ or _2028_.
+. Full dates in prose use the day, full month name in the document's language, and four-digit year. Examples are `31 August 2028` and `31 sierpnia 2028`. Month names follow the spelling and grammar of that language. The day has no leading zero or ordinal suffix. Headings, captions, tables, and bibliography fields use the same format. A date known only to the month or year appears as `August 2028`, `sierpień 2028`, or `2028`.
 . Quotations, exact source titles, identifiers, and machine-readable data preserve their original or required date format, including ISO dates where applicable.
 . Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
 
@@ -237,7 +237,7 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 .{bad-icon} Bad example
 ====
 // The numeric date and inconsistent time form are deliberate faults.
-// adocent-disable-next-line Convention.Clock, Convention.DateCase, Convention.DateSpacing
+// adocent-disable-next-line Convention.DateFormat, Convention.Clock, Convention.DateCase, Convention.DateSpacing
 The public hearing begins on 2026-05-19 at 5pm.
 ====
 
