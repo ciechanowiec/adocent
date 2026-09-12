@@ -257,16 +257,16 @@ A [[source,source]]_source_ is a document consulted during writing: provided wit
 [[claim-classes]]
 ==== Reported Claims, Inferences, and Author-Supplied Claims
 
-. [[origin-test,the origin test]]A claim belongs to exactly one of three classes, based on where its content comes from. The author's confidence doesn't determine the class. A [[reported-claim,reported claim]]_reported claim_ is a statement that restates what a xref:#source[source] says. An [[inferred-claim,inferred claim]]_inferred claim_ is a conclusion that the author derives from one or more sources. An [[author-supplied-claim,author-supplied claim]]_author-supplied claim_ is a statement the author makes on their own authority, without a source: own expertise or common knowledge.
+. [[origin-test,the origin test]]A claim belongs to exactly one of three classes, based on where its content comes from. The author's confidence doesn't determine the class. A [[reported-claim,reported claim]]_reported claim_ is a statement that restates what a xref:#source[source] says. An [[inferred-claim,inferred claim]]_inferred claim_ is a conclusion that the author derives from one or more sources. An [[author-supplied-claim,author-supplied claim]]_author-supplied claim_ is a statement the author makes on their own authority without drawing on a source, for example from expertise, common knowledge, or firsthand observation.
 
-. A xref:#reported-claim[reported claim] cites every source it restates. An xref:#inferred-claim[inferred claim] cites every source it draws on and is marked as an inference. A claim that rests on three sources, for example, cites all three. An xref:#author-supplied-claim[author-supplied claim] carries no citation. Every statement derived from a source carries a citation. Every statement without a citation must stand as author-supplied. A document containing only author-supplied statements - a style guide written from expertise, for example - carries no citations and no source list.
+. A xref:#reported-claim[reported claim] cites every source it restates. An xref:#inferred-claim[inferred claim] cites every source it draws on and is marked as an inference. A claim that rests on three sources, for example, cites all three. An xref:#author-supplied-claim[author-supplied claim] carries no citation. Every claim derived from a source carries a citation. Every claim without a citation must stand as author-supplied. A document containing only author-supplied claims - a style guide written from expertise, for example - carries no citations and no source list.
 
 +
 .Claim classes and their citation duties
 ....
 +-----------------------+  +-----------------------+  +-----------------------+
-| reports source        |  | derives a conclusion  |  | own expertise or      |
-| content               |  | from sources          |  | common knowledge      |
+| reports source        |  | derives a conclusion  |  | originates with       |
+| content               |  | from sources          |  | author, no source     |
 +-----------+-----------+  +-----------+-----------+  +-----------+-----------+
             |                          |                          |
             v                          v                          v
@@ -290,9 +290,9 @@ The council requires the park to open by 30 November 2026 within a budget of EUR
 The opening date and budget cite the council's project specification. The proposed order of work is marked as an inference and cites the plan showing where paths and planting areas meet. The statement that the two activities need coordination is presented as the author's own judgment.
 ====
 
-. An instruction in the xref:#request-source[writing request] can shape the document without becoming a claim in it. Following a length limit or giving a topic more space needs no citation. Claims based on the writing request follow the same citation rules as claims based on other xref:#source[sources].
+. An instruction in the xref:#request-source[writing request] can shape the document without becoming a claim in it. Following a length limit or giving a topic more space needs no citation. Claims that report or draw conclusions from information in the writing request follow the same citation rules as claims based on other xref:#source[sources].
 +
-.Instructions followed and claims based on a writing request
+.Examples of following a writing request and using its information
 ....
                            +-----------------------+
                            | writing request       |
@@ -302,7 +302,7 @@ The opening date and budget cite the council's project specification. The propos
             |                          |                          |
             v                          v                          v
 +-----------+-----------+  +-----------+-----------+  +-----------+-----------+
-| instruction followed  |  | content reported      |  | conclusion derived    |
+| instruction followed  |  | information reported  |  | conclusion derived    |
 | not stated as a claim |  | reported claim        |  | inferred claim        |
 | no citation           |  | cite writing request  |  | cite writing request  |
 |                       |  |                       |  | mark as an inference  |
@@ -329,6 +329,23 @@ The survey recorded eight bird species. (The citation quotes the description of 
 .{good-icon} Good example
 ====
 The count of eight is marked as an inference and cites the complete species list. If the survey itself states the total, the sentence reports that total and quotes the statement.
+====
+
+[[proposals-and-reports]]
+==== Proposals, Instructions, Decisions, and Commitments Distinguished from Reports
+
+A document can introduce a proposal, give an instruction, or express an authorized decision or commitment. Such wording needs no citation. A statement reporting an existing proposal, instruction, decision, or commitment follows the citation rules. Factual claims and inferences used to justify what the document proposes or establishes follow those rules too.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+A report states that the council approved Sunday opening without citing the decision.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+In the proposal, "We propose opening the library on Sundays" introduces a proposal and needs no citation. In the report, "The council approved Sunday opening" reports an existing decision and cites it. If the proposal uses survey findings to justify Sunday opening, those findings carry their citations.
 ====
 
 [[closed-source-list]]
@@ -2407,7 +2424,7 @@ The library is open six days a week. It lends books, provides study desks, and h
 [[verify-citations]]
 === Every Citation Checked Against Its Source
 
-. Verification runs after the text is written and before delivery. Each xref:#citation-scope[citation] receives exactly one of the three verdicts defined below, and a repaired claim or citation re-enters verification. The pass ends when every citation holds _supported_ and every statement without a citation stands as xref:#author-supplied-claim[author-supplied] after the sweep below.
+. Verification runs after the text is written and before delivery. Each xref:#citation-scope[citation] receives exactly one of the three verdicts defined below, and a repaired claim or citation re-enters verification. The pass ends when every citation holds _supported_ and every claim without a citation stands as xref:#author-supplied-claim[author-supplied] after the sweep below.
 . Verify each citation against its xref:#source[source], never against a memory of the source. Judge the quote before the claim: reading the claim first and asking whether the source agrees biases the judgment toward agreement. For every cited source, the check runs three steps in order.
 .. Open the source at the xref:#locator[locator].
 .. Find the xref:#quote[quote] verbatim at that place.
@@ -2417,7 +2434,7 @@ The library is open six days a week. It lends books, provides study desks, and h
 .. [[unsupported-verdict,the unsupported verdict]]_Unsupported_ - the quote is present but doesn't entail the claim: the claim asserts more than the quote and its context support, or reports something different. Narrow or correct the claim until the quote entails it, or point the citation at a source that entails it. When no source entails the claim, the xref:#dont-invent-facts[prohibition on invented facts] applies: state the gap or delete the claim.
 .. _Not found_ - the quote or the locator doesn't exist in the source. Search the source for the intended support. When the source holds it elsewhere, repair the quote and the locator. When it doesn't, treat the citation as _unsupported_ with no entailing source.
 . An xref:#inferred-claim[inferred claim] takes one more step. Verify every cited premise with the steps above, then judge whether the conclusion follows from the premises taken together. A conclusion that doesn't follow is _unsupported_ by its premises: narrow the conclusion until it follows, or delete it.
-. After every citation holds _supported_, classify each statement that carries no citation by xref:#origin-test[the origin test]. A statement that derives from a source gets its citation and enters verification. Whatever remains stands as xref:#author-supplied-claim[author-supplied].
+. After every citation holds _supported_, review statements without citations. Distinguish xref:#proposals-and-reports[proposals, instructions, decisions, and commitments introduced by the document] from reports about them. Classify each uncited claim by xref:#origin-test[the origin test]. A claim that derives from a source gets its citation and enters verification. Remaining uncited claims stand as xref:#author-supplied-claim[author-supplied].
 . Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#closed-source-list[source list] assembled from memory to look rigorous is fabrication. When the xref:#request-source[writing request] requires citations, consult sources and cite what was consulted.
 . A source that can't be opened again - for example, deleted, expired, or out of reach - makes its citations unverifiable. Mark each affected citation as unverifiable, tell the requester, and weaken or delete the claim that the requester can't confirm. Don't paraphrase the remembered source instead.
 . A citation of the xref:#request-source[writing request] is verified against its original text.
