@@ -128,7 +128,7 @@ The document makes no claim beyond what the available information supports. Cita
 [[dont-invent-facts]]
 === No Invented Facts
 
-Missing factual information is identified as unknown. An identifier, path, version number, quotation, citation, metric, or date is never replaced with a fabricated value. Explicitly marked illustrative values follow xref:#mark-illustrative-cases[the rules for illustrative cases] and make no claim about the actual subject.
+Missing factual information is identified as unknown. Factual details, such as identifiers, paths, version numbers, quotations, citations, metrics, and dates, are never replaced with fabricated values. Explicitly marked illustrative values follow xref:#mark-illustrative-cases[the rules for illustrative cases] and make no claim about the actual subject.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -214,7 +214,7 @@ Admission to the museum is free except for special exhibitions.
 [[specific-numbers]]
 === Quantities with Numbers, Units, and Conditions
 
-A quantity is stated with a number and unit, together with any conditions that affect it. _Fast_, _small_, _large_, _many_, and _most_ aren't numbers. If the exact figure is unknown, the document says so. A range or rough estimate is given only when the evidence supports it.
+A quantity is stated with a number and unit, together with any conditions that affect it. Words such as _fast_, _small_, _large_, _many_, and _most_ aren't numbers. If the exact figure is unknown, the document says so. A range or rough estimate is given only when the evidence supports it.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -231,7 +231,7 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 [[dates-and-times]]
 === Dates with Named Months, Times with Explicit Zones
 
-. Full dates in prose use the day, full month name in the document's language, and four-digit year. Examples are `31 August 2028` and `31 sierpnia 2028`. Month names follow the spelling and grammar of that language. The day has no leading zero or ordinal suffix. Headings, captions, tables, and bibliography fields use the same format. A date known only to the month or year appears as `August 2028`, `sierpień 2028`, or `2028`.
+. Full dates in prose use the day, full month name in the document's language, and four-digit year. Examples are `31 August 2028` and `31 sierpnia 2028`. Month names follow the spelling and grammar of that language. The day has no leading zero or ordinal suffix. Headings, captions, tables, and bibliography fields use the same format. A date known only to the month or year appears, for example, as `August 2028`, `sierpień 2028`, or `2028`.
 . Quotations, exact source titles, identifiers, and machine-readable data preserve their original or required date format, including ISO dates where applicable.
 . Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
 
@@ -351,7 +351,7 @@ Every footnote points into the document's source list. The source list holds exa
 [[source-identity]]
 ==== Details That Identify the Exact Source
 
-. Every listed source is identified precisely enough that the reader can obtain the exact artifact the author used - not a similar one, not a later revision. The identity is stated in named fields of four groups. `Title` is common to every source and names it: the document's own title, the standard's name, a one-line description of an image. The three remaining groups are dimensions with one subsection each: the xref:#source-class[class] states how the reader can reach the source, the xref:#source-types[type] names the kind of artifact, and the xref:#source-status[status] states the artifact's standing.
+. Every listed source is identified precisely enough that the reader can obtain the exact artifact the author used - not a similar one, not a later revision. The identity is stated in named fields of four groups. `Title` is common to every source and names it. For example, it may contain a document's title, a standard's name, or a one-line description of an image. The three remaining groups are dimensions with one subsection each: the xref:#source-class[class] states how the reader can reach the source, the xref:#source-types[type] names the kind of artifact, and the xref:#source-status[status] states the artifact's standing.
 +
 ....
                   +--------------+
@@ -369,7 +369,7 @@ Every footnote points into the document's source list. The source list holds exa
 +-----------+ +-----------+ +-----------+ +-----------+
 ....
 
-. An entry states its `Title`, every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value _unknown_, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts: archiving, accessing sources, and receiving the xref:#request-source[writing request].
+. An entry states its `Title`, every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value _unknown_, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts, such as archiving, accessing sources, and receiving the xref:#request-source[writing request].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -387,10 +387,10 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 ===== Access and Archive Details for Each Source
 
 . A _class_ states how the reader can reach a source, in one of four forms:
-.. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own - a database extract, a retrieval from an external tool, a page behind a login - saved to a file when it was consulted. The file is kept in a source archive distributed with the document source. Its recorded path is relative to the document repository root, for example `sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
+.. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own, saved to a file when it was consulted. Examples include a database extract, a retrieval from an external tool, and a page behind a login. The file is kept in a source archive distributed with the document source. Its recorded path is relative to the document repository root, for example `sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
 .. A [[web-source,web source]]_web source_ is content that stays reachable at a URL. Its fields give the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
-.. A xref:#request-source[writing request] carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the writing request - a screenshot of a conversation, an interface, code, or an error, a photograph of an object, a file - is saved and listed as an xref:#archived-file[archived file].
-.. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Common forms are a paper book, a licensed standard, a confidential case file, and a live production system.
+.. A xref:#request-source[writing request] carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the writing request - for example, a screenshot of a conversation, an interface, code, or an error, a photograph of an object, or a file - is saved and listed as an xref:#archived-file[archived file].
+.. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Examples include a paper book, a licensed standard, a confidential case file, and a live production system.
 . When the document is committed to version control, its xref:#archived-file[archived files] are committed with it. A committed file can't change without a trace, so the entry's digest keeps matching the file the author cited.
 
 [[source-types]]
@@ -425,7 +425,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 |===
 . An `Email` entry names its `Sender` by address, and prefixes a display name when the source carries one. Its `Sent on` field records the date and the exact time the message was sent, so two messages of the same day stay distinguishable.
 . An _Other_ entry describes the source in `Description` and gives the best available date or version, so the fallback can't produce an identity-free entry.
-. The boundaries that recur resolve as follows:
+. Some recurring boundaries resolve as follows:
 .. _Email_ or _Correspondence_ - delivered by email, or through any other channel,
 .. _Report_ or _Specification_ - describes findings, or prescribes a system,
 .. _Report_ or _Publication_ - internal or commissioned, or published in an edited venue,
@@ -437,7 +437,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 [[source-status]]
 ===== Draft and Final Sources Distinguished
 
-. A _status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - executed, published, sent, in force. Free elaboration follows the word - _draft v3 of 15 July 2026_, _final, executed 30 July 2026_. An entry of the xref:#source-types[Contract type] states its status always. Other entries state it whenever the standing is contestable.
+. A _status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - for example, executed, published, sent, or in force. Free elaboration follows the word, for example _draft v3 of 15 July 2026_ or _final, executed 30 July 2026_. An entry of the xref:#source-types[Contract type] states its status always. Other entries state it whenever the standing is contestable.
 
 . A draft shows what was proposed. It doesn't establish what was agreed, released, or enacted. Those statements require the final source. A claim that treats a draft as final receives xref:#unsupported-verdict[the unsupported verdict]. The source's draft or final status is part of the xref:#quote-and-locator[citation support check].
 
@@ -485,7 +485,7 @@ The sentence about the school's planned capacity cites the council decision. The
 ==== Exact Quotes and Precise Source Locations
 
 . Every source cited by a claim carries a verbatim quote and a locator. The [[quote,quote]]_quote_ is the source's exact wording that the claim rests on. The quoted words and their context must support every part of the claim. The [[locator,locator]]_locator_ is the most specific address the source's format offers. A fixed-layout source can use a stable section number or name, a page, or both. A section locator is desirable when it takes the reader closer to the quoted text than the page alone, and the page can accompany it when the combination makes retrieval faster. The most common forms are the following:
-.. a section name or number, a page, or both for a fixed layout - a PDF or a printed book,
+.. a section name or number, a page, or both for a fixed layout, such as a PDF or a printed book,
 .. a section name or number for an editable document,
 .. a sheet and row for a workbook,
 .. a file and line for code,
@@ -632,7 +632,7 @@ Preserve the signed agreements before destroying the paper records. Those record
 [[no-restatement]]
 === One Authoritative Home for Each Fact or Rule
 
-. Each fact or requirement has one authoritative home, within a document and across related documents. Other passages refer to that home. An agreed price appears in the contract's price schedule, and other passages refer to that entry. Independently maintained copies can disagree and leave the reader unable to identify the authoritative value. The xref:#write-an-abstract[abstract] may summarize material developed in the body, and its statements must stay consistent with that material.
+. Each fact or requirement has one authoritative home, within a document and across related documents. Other passages refer to that home. For example, an agreed price appears in the contract's price schedule, and other passages refer to that entry. Independently maintained copies can disagree and leave the reader unable to identify the authoritative value. The xref:#write-an-abstract[abstract] may summarize material developed in the body, and its statements must stay consistent with that material.
 . The same point isn't repeated in consecutive sentences or summarized again at the end of its paragraph. Only the clearest version remains. A later passage may add facts or explanations about a defined concept, but it doesn't repeat the definition.
 
 [.bad-example]
@@ -725,7 +725,7 @@ The maintenance team repairs damaged paths before the summer season.
 [[headings-as-promises]]
 ==== Headings Match Their Sections
 
-A heading announces exactly what the section contains. The section delivers exactly that, no more and no less. A section titled "Rent Payments" describes rent payments. It doesn't also describe building repairs. Material that doesn't belong under the heading goes into a separate section.
+A heading announces exactly what the section contains. The section delivers exactly that, no more and no less. For example, a section titled "Rent Payments" describes rent payments. It doesn't also describe building repairs. Material that doesn't belong under the heading goes into a separate section.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -796,7 +796,7 @@ Heading: "Payment Deadline." Body: "Payment is due 30 days after the invoice is 
 [[one-paragraph-one-topic]]
 ==== One Paragraph, One Topic
 
-A paragraph develops one thought: a claim followed by its elaboration, qualifications, and consequences. When the topic shifts, the paragraph ends. A paragraph that introduces a second, parallel topic must be split, even when the two topics are related. The xref:#verify-every-paragraph[paragraph-review procedure] verifies this structure before delivery.
+A paragraph develops one thought, for example a claim followed by its elaboration, qualifications, and consequences. When the topic shifts, the paragraph ends. A paragraph that introduces a second, parallel topic must be split, even when the two topics are related. The xref:#verify-every-paragraph[paragraph-review procedure] verifies this structure before delivery.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -817,7 +817,7 @@ Seeds are stored in sealed bags in a cool room.
 [[references-across-paragraphs]]
 ==== Each Paragraph Names the Concepts It Reuses
 
-A concept introduced in an earlier paragraph enters a later paragraph by name. A demonstrative shorthand - _this split_, _that mechanism_, a bare _This_ - doesn't reach across the paragraph boundary: the new paragraph offers no antecedent, so the reader guesses among every candidate of the previous one. The first mention in the new paragraph is specific. It uses the xref:#defined-terms[defined term] where one exists, or a noun phrase that identifies the concept with no rival reading. Later mentions inside the same paragraph may then shorten to pronouns within the xref:#pronoun-antecedents[limits on pronoun use].
+A concept introduced in an earlier paragraph enters a later paragraph by name. A demonstrative shorthand, such as _this split_, _that mechanism_, or a bare _This_, doesn't reach across the paragraph boundary: the new paragraph offers no antecedent, so the reader guesses among every candidate of the previous one. The first mention in the new paragraph is specific. It uses the xref:#defined-terms[defined term] where one exists, or a noun phrase that identifies the concept with no rival reading. Later mentions inside the same paragraph may then shorten to pronouns within the xref:#pronoun-antecedents[limits on pronoun use].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -834,7 +834,7 @@ The next paragraph begins: "The rental deposit is returned when the agreement en
 [[lists-for-enumerable-content]]
 ==== Ordered Lists for Sets of Items and Steps
 
-. An _enumeration list_ presents genuinely parallel, enumerable content: a fixed set of states, a finite set of options, or a sequence of steps. Prose presents arguments, derivations, and connected reasoning. Connected reasoning stays in prose, and parallel enumerable content appears as separate list items. Every enumeration list is ordered, even when its order only gives the items stable addresses.
+. An _enumeration list_ presents genuinely parallel, enumerable content, such as a fixed set of states, a finite set of options, or a sequence of steps. Prose presents arguments, derivations, and connected reasoning. Connected reasoning stays in prose, and parallel enumerable content appears as separate list items. Every enumeration list is ordered, even when its order only gives the items stable addresses.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -1011,7 +1011,7 @@ A _rental deposit_ is a sum held by the landlord as security for the tenant's ob
 [[capitalization-of-defined-terms]]
 ==== Consistent Capitalization of Defined Terms
 
-A xref:#defined-terms[defined term] is capitalized consistently with its definition. When the term is defined as _Approved Budget_, it's written _Approved Budget_ throughout, not _approved budget_ or `approved_budget`. When `approved_budget` is also the name of a cell range in a spreadsheet, both forms appear and the document distinguishes them.
+A xref:#defined-terms[defined term] is capitalized consistently with its definition. For example, when the term is defined as _Approved Budget_, it's written _Approved Budget_ throughout, not _approved budget_ or `approved_budget`. When `approved_budget` is also the name of a cell range in a spreadsheet, both forms appear and the document distinguishes them.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1030,7 +1030,7 @@ A project's _Approved Budget_ is the spending limit authorized by its board. The
 [[acronyms-and-abbreviations]]
 ==== Unfamiliar Acronyms Expanded at First Use
 
-An acronym is expanded the first time it appears in the document and the first time it appears in each major section, in the form _Expanded Form (ACRONYM)_. After expansion, the acronym is used. Acronyms more recognizable than their expansions - DNA, GDP, PDF - need not be expanded, except where the expansion adds information the reader needs.
+An acronym is expanded the first time it appears in the document and the first time it appears in each major section, in the form _Expanded Form (ACRONYM)_. After expansion, the acronym is used. Acronyms more recognizable than their expansions, such as DNA, GDP, and PDF, need not be expanded, except where the expansion adds information the reader needs.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1072,7 +1072,7 @@ The color of the label was recognized by the team traveling to the theater.
 
 // The sales terms are mentioned as examples of vague language rather than used as claims.
 // adocent-disable-next-line Prose.Marketing
-The wording is specific enough to have one clear meaning in context. It describes what something does or provides, rather than calling it _flexible_, _robust_, _advanced_, _modern_, _premium_, _seamless_, or _intelligent_ without explanation.
+The wording is specific enough to have one clear meaning in context. It describes what something does or provides, rather than using vague labels such as _flexible_, _robust_, _advanced_, _modern_, _premium_, _seamless_, or _intelligent_ without explanation.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1106,7 +1106,7 @@ The parties shall utilize the premises for the aforementioned commercial activit
 ====
 The tenant may use the premises as a bakery, as described in clause 3.
 ====
-. Further pairs where the plain form is usually correct:
+. Further examples of pairs where the plain form is usually correct:
 .. _use_ over _utilize_,
 .. _buy_ over _procure_ (when no formal procurement process is meant),
 .. _start_ over _commence_,
@@ -1146,7 +1146,7 @@ The northern site received 18 mm of rain, while the southern site received 6 mm.
 [[active-voice-and-named-actor]]
 ==== Active Voice and Named Actor
 
-A sentence names the actor that performs the action. Passive voice is reserved for cases where the actor is genuinely unknown, irrelevant, or the topic of the sentence. "The sample was damaged" is acceptable when the cause is unknown.
+A sentence names the actor that performs the action. Passive voice is reserved for cases where the actor is genuinely unknown, irrelevant, or the topic of the sentence. For example, "The sample was damaged" is acceptable when the cause is unknown.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1165,7 +1165,7 @@ The bookkeeper checks the invoices. The finance director approves the payments.
 
 // The nominalizations named here are the pattern the rule rejects, not a use of it.
 // adocent-disable-next-line Prose.BuriedVerb
-Actions are expressed with direct verbs instead of longer phrases built from nouns. _Perform an analysis of_ becomes _analyze_. _Make a decision about_ becomes _decide_. _Provide support for_ becomes _support_.
+Actions are expressed with direct verbs instead of longer phrases built from nouns. For example, _perform an analysis of_ becomes _analyze_. _Make a decision about_ becomes _decide_. _Provide support for_ becomes _support_.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1241,7 +1241,7 @@ The council will use these survey findings to decide how much to spend on each p
 [[tense-and-mood]]
 ==== Event Times Reflected in Tense
 
-Current conditions and recurring processes are described in the present tense: "The shop opens at 09:00." Completed events are described in the past tense: "The study measured rainfall during May." Planned events are described in the future tense: "The council will review the proposal in June." Instructions take the imperative: "Sign the application before submitting it."
+Current conditions and recurring processes are described in the present tense, for example "The shop opens at 09:00." Completed events are described in the past tense, for example "The study measured rainfall during May." Planned events are described in the future tense, for example "The council will review the proposal in June." Instructions take the imperative, for example "Sign the application before submitting it."
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1262,7 +1262,7 @@ The team collected the samples yesterday and measured them this morning.
 
 // The first-person pronoun is named while defining the rule that prohibits it.
 // adocent-disable-next-line Prose.FirstPersonPlural
-Descriptions of events, organizations, and processes take the third person. Instructions directed at the reader take the second person ("you"). The first-person plural ("we") appears only in introductions or rationale, where it identifies the document's authors. A section doesn't alternate among _you_, _we_, _the applicant_, and _one_.
+Descriptions of events, organizations, and processes take the third person. Instructions directed at the reader take the second person, such as _you_. The first-person plural, such as _we_, appears only in introductions or rationale, where it identifies the document's authors. A section doesn't alternate among forms such as _you_, _we_, _the applicant_, and _one_.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1281,7 +1281,7 @@ Attach the receipts, sign the form, and keep a copy. Send the original to the of
 [[pronoun-antecedents]]
 ==== Pronouns with One Clear Reference
 
-Every pronoun - _it_, _this_, _they_, _that_ - has a single, unambiguous antecedent in the same sentence or the immediately preceding sentence in the same paragraph. The text names the person or thing whenever a pronoun would be ambiguous. _This_ and _that_ at the start of a sentence are followed by the noun they refer to - _this change_, _that release_ - when the antecedent isn't a single noun.
+Every pronoun, such as _it_, _this_, _they_, or _that_, has a single, unambiguous antecedent in the same sentence or the immediately preceding sentence in the same paragraph. The text names the person or thing whenever a pronoun would be ambiguous. _This_ and _that_ at the start of a sentence are followed by the noun they refer to - for example, _this change_ or _that release_ - when the antecedent isn't a single noun.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1481,7 +1481,7 @@ The proposal extends library opening hours to 20:00 on weekdays.
 [[inclusive-language]]
 ==== People Described Without Irrelevant Identity Labels
 
-Actors and examples carry no gender, ethnicity, or other identity attributes unless those attributes belong to the topic. A person of unspecified gender takes the singular pronoun _they_. Example names come from a variety of traditions. The prose avoids metaphors that depend on culturally specific knowledge its readers may not share. Terms name the actual work or position without demeaning a group: _chair_ names the person leading a meeting, and _staffing_ describes assigning people to work.
+Actors and examples carry no gender, ethnicity, or other identity attributes unless those attributes belong to the topic. A person of unspecified gender takes the singular pronoun _they_. Example names come from a variety of traditions. The prose avoids metaphors that depend on culturally specific knowledge its readers may not share. Terms name the actual work or position without demeaning a group. For example, _chair_ names the person leading a meeting, and _staffing_ describes assigning people to work.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1498,7 +1498,7 @@ Each volunteer receives a badge at the entrance and returns it before leaving.
 [[translatable-phrasing]]
 ==== Translatable Phrasing Without Idioms or Puns
 
-A document that may be translated avoids idioms, puns, and culture-specific references. _Cut to the chase_, _hit the ground running_, _the elephant in the room_, and _moving the needle_ rarely survive translation. Sports metaphors and political metaphors are avoided. Currency, units, and date formats are written in forms that don't presuppose a single locale. Example names are governed by the section xref:#inclusive-language[].
+A document that may be translated avoids idioms, puns, and culture-specific references. Expressions such as _cut to the chase_, _hit the ground running_, _the elephant in the room_, and _moving the needle_ rarely survive translation. Sports metaphors and political metaphors are avoided. Currency, units, and date formats are written in forms that don't presuppose a single locale. Example names are governed by the section xref:#inclusive-language[].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1542,7 +1542,7 @@ Examples and visual representations explain the subject without relying on infor
 [[show-then-tell]]
 === Definitions Followed by Examples
 
-A concept that can be illustrated has an example, sample, worked case, or quotation. The definition or instruction is understandable before the example. The example shows how it applies. When the concept has interesting boundaries - an empty set, a missing measurement, a partial payment, an exception - the illustration includes at least one boundary alongside the typical case. Misreadings tend to arise at boundaries.
+A concept that can be illustrated has an example, sample, worked case, or quotation. The definition or instruction is understandable before the example. The example shows how it applies. When the concept has interesting boundaries, such as an empty set, a missing measurement, a partial payment, or an exception, the illustration includes at least one boundary alongside the typical case. Misreadings tend to arise at boundaries.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1561,7 +1561,7 @@ A missing measurement isn't a zero. If the third measurement is missing, the ave
 [[realistic-examples]]
 === Realistic Examples from the Fields Covered
 
-Examples use recognizable situations and plausible details: an invoice for printing, a rainfall measurement, a delivery agreement, or a council decision. Concrete names and values take the place of empty placeholders such as "Company X" and "some amount" when those details explain the point. Examples reflect the range of fields the document covers and explain any specialist term needed to understand them. Realistic examples carry information about typical usage. Placeholder examples don't.
+Examples use recognizable situations and plausible details, such as an invoice for printing, a rainfall measurement, a delivery agreement, or a council decision. Concrete names and values take the place of empty placeholders such as "Company X" and "some amount" when those details explain the point. Examples reflect the range of fields the document covers and explain any specialist term needed to understand them. Realistic examples carry information about typical usage. Placeholder examples don't.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1578,9 +1578,9 @@ Harbor Printing will deliver 500 copies of the exhibition catalog to Riverside M
 ====
 
 [[mark-illustrative-cases]]
-=== Illustrative Figures and Scenarios Labeled as Examples
+=== Examples Labeled Without Implying All Cases Are Covered
 
-An illustrative value, figure, or scenario is marked as illustrative. When a single number or case stands in for a range of possibilities the author hasn't enumerated, it carries a marker such as _for example_, _for instance_, _say_, or _one such case_. The marker shows that the value illustrates the rule rather than stating it. An unmarked illustration can read as a xref:#no-false-universals[universal claim], so the reader may mistake one example for a fixed policy. The rule precedes the marked example.
+An illustrative value, figure, or scenario carries an example label such as _for example_, _for instance_, or _one possible case_. The label shows that the case illustrates the rule and that other cases may exist. Giving several examples doesn't imply that they cover every possible case. The rule precedes its labeled examples.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1592,6 +1592,18 @@ A shop spends EUR 2,000 a month on advertising. (A single illustrative budget is
 .{good-icon} Good example
 ====
 Advertising budgets depend on the campaign and the shop's finances. For example, a shop might allocate EUR 2,000 to a month-long campaign.
+====
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+Poor plant growth is caused by too little water or too little light. (Two possible causes are presented as if they were the only ones.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+Poor plant growth has different causes. For example, a plant may get too little water or too little light.
 ====
 
 [[alt-text-and-captions]]
@@ -1619,7 +1631,7 @@ This section covers software interfaces, network protocols, code examples, and r
 [[show-then-tell-technical-form]]
 ==== Concrete Software Examples with Boundary Cases
 
-For software content, the illustration called for by xref:#show-then-tell[the example requirement] is a concrete artifact: a code snippet, a request/response pair, a configuration file, a query, or a diagram. Relevant software boundaries include empty inputs, missing inputs, concurrent access, partial failures, and error conditions.
+For software content, the illustration called for by xref:#show-then-tell[the example requirement] is a concrete artifact, such as a code snippet, a request/response pair, a configuration file, a query, or a diagram. Examples of software boundaries include empty inputs, missing inputs, concurrent access, partial failures, and error conditions.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1645,7 +1657,7 @@ print(order.status)  # "CANCELED"
 [[show-the-wire]]
 ==== Complete Protocol Messages, Not Prose Summaries
 
-For network behavior, the illustration required by xref:#show-then-tell[the example requirement] is the actual bytes - HTTP requests and responses, JSON payloads, SQL statements, or protocol frames - not a prose summary. The reader can then copy-paste and verify. Prose descriptions of network behavior tend to omit headers, status codes, content types, or escaping rules that turn out to matter.
+For network behavior, the illustration required by xref:#show-then-tell[the example requirement] is the actual bytes - for example, HTTP requests and responses, JSON payloads, SQL statements, or protocol frames - not a prose summary. The reader can then copy-paste and verify. Prose descriptions of network behavior tend to omit details such as headers, status codes, content types, or escaping rules that turn out to matter.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1679,7 +1691,7 @@ Content-Type: application/json
 [[diagrams-and-prose]]
 ==== Diagrams for Structure, Prose for Behavior
 
-Diagrams represent static structure: components, layers, topology, state transitions, and data shapes. Prose or code describes dynamic behavior: what happens, in what order, under what conditions. A diagram doesn't convey behavior that prose expresses more precisely. Prose doesn't describe a tree or graph that a diagram conveys at a glance.
+Diagrams represent static structure, such as components, layers, topology, state transitions, and data shapes. Prose or code describes dynamic behavior: what happens, in what order, under what conditions. A diagram doesn't convey behavior that prose expresses more precisely. Prose doesn't describe a tree or graph that a diagram conveys at a glance.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1696,7 +1708,7 @@ A component diagram showing the client, gateway, order service, and payment serv
 [[ascii-diagrams]]
 ==== Aligned, Labeled ASCII Diagrams Where Useful
 
-. A diagram called for by the xref:#diagrams-and-prose[guidance on visual explanations] takes inline ASCII form when the structure fits. An ASCII diagram travels with the text - it survives copy-paste, renders in plain-text contexts, and doesn't depend on an asset pipeline. An ASCII diagram is warranted when the topology benefits from a picture: a fan-out, a layered stack, a tree, a state machine with a few states. Prose takes its place when one or two sentences convey the same relationship. A structure too large or irregular for legible characters uses another diagram form.
+. A diagram called for by the xref:#diagrams-and-prose[guidance on visual explanations] takes inline ASCII form when the structure fits. An ASCII diagram travels with the text - it survives copy-paste, renders in plain-text contexts, and doesn't depend on an asset pipeline. An ASCII diagram is warranted when the topology benefits from a picture, for example with a fan-out, a layered stack, a tree, or a state machine with a few states. Prose takes its place when one or two sentences convey the same relationship. A structure too large or irregular for legible characters uses another diagram form.
 
 . A clean ASCII diagram has aligned components, consistent connectors, and labels that name each component. Boxes are drawn with one consistent set of characters throughout the document. Each arrow points in one direction and connects two named components. A diagram that forces the reader to count spaces or trace ambiguous connections is worse than the prose it replaced. Verbatim content, whether a diagram or a code listing, starts at the first column: the block supplies a left inset, and a shared indent baked into the content doubles it.
 
@@ -1762,7 +1774,7 @@ assert response.status_code == 202
 [[code-markup]]
 ==== Code and Identifiers in Monospaced Type
 
-Code, identifiers, file paths, configuration keys, and protocol headers are set in a monospaced font. Inline code uses backticks: `commit`, `org.example.api`, `/etc/app.conf`, `Content-Type`. Code blocks are tagged with a language for syntax highlighting. Identifiers are written exactly as they appear in code, including case.
+Technical literals, such as code, identifiers, file paths, configuration keys, and protocol headers, are set in a monospaced font. Inline code uses backticks, for example `commit`, `org.example.api`, `/etc/app.conf`, or `Content-Type`. Code blocks are tagged with a language for syntax highlighting. Identifiers are written exactly as they appear in code, including case.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1809,7 +1821,7 @@ The clinic records each appointment. A reminder is sent the day before the appoi
 [[numbered-paragraphs]]
 === Numbered Paragraphs
 
-A _numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: a review comment or a cross-reference names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is still a paragraph - full sentences developing one topic, as the xref:#one-paragraph-one-topic[single-topic rule] requires. Numbering addresses paragraphs. Fragment-form items belong to the xref:#lists-for-enumerable-content[enumeration lists], where they complete a lead-in sentence.
+A _numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: for example, a review comment or a cross-reference names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is still a paragraph - full sentences developing one topic, as the xref:#one-paragraph-one-topic[single-topic rule] requires. Numbering addresses paragraphs. Fragment-form items belong to the xref:#lists-for-enumerable-content[enumeration lists], where they complete a lead-in sentence.
 
 [[number-every-paragraph]]
 ==== Numbered Paragraphs in Sections with Multiple Paragraphs
@@ -1946,7 +1958,7 @@ At every nesting level, a xref:#numbered-paragraphs[numbered paragraph] has at l
 [[paragraph-headers]]
 ==== Optional Paragraph Headers in Bold Sentence Case
 
-A xref:#numbered-paragraphs[numbered paragraph] may open with a _paragraph header_ - a bold phrase that names the paragraph's topic. The header stands alone on the item's line. The paragraph's text follows as a continuation under the xref:#continuation-content[continuation rule] or as nested numbered paragraphs. A paragraph header uses sentence case: the first word and any proper nouns, acronyms, or identifiers are capitalized, while ordinary words that follow remain lowercase. It never uses title case and never ends with a period. A header is due when it helps the reader scan: the paragraph is long and holds several sentences, or the item heads a group of nested items whose shared topic needs a name. A header is omitted when it adds nothing: a paragraph of one or two sentences whose topic is already stated by the section heading doesn't restate that topic in bold. A paragraph header is the one place where bold appears in body text - see the xref:#inline-formatting-semantics[inline-formatting rules].
+A xref:#numbered-paragraphs[numbered paragraph] may open with a _paragraph header_ - a bold phrase that names the paragraph's topic. The header stands alone on the item's line. The paragraph's text follows as a continuation under the xref:#continuation-content[continuation rule] or as nested numbered paragraphs. A paragraph header uses sentence case: the first word and any proper nouns, acronyms, or identifiers are capitalized, while ordinary words that follow remain lowercase. It never uses title case and never ends with a period. A header is due when it helps the reader scan, for example when the paragraph is long and holds several sentences or the item heads a group of nested items whose shared topic needs a name. A header is omitted when it adds nothing: for example, a paragraph of one or two sentences whose topic is already stated by the section heading doesn't restate that topic in bold. A paragraph header is the one place where bold appears in body text - see the xref:#inline-formatting-semantics[inline-formatting rules].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2018,7 +2030,7 @@ The museum records each borrowed object when it arrives. The record names its ow
 [[continuation-content]]
 ==== List Continuations for Content on the Same Topic
 
-. Content whose meaning is strongly bound to the preceding xref:#numbered-paragraphs[numbered paragraph] is attached to that paragraph with a list continuation - a line holding a single `+` - instead of being numbered. The attached block can be a paragraph that elaborates the item, a code listing, an image, a table, or an admonition. The continuation signals that the item's topic continues. Content that starts a new topic isn't attached - it takes its own number.
+. Content whose meaning is strongly bound to the preceding xref:#numbered-paragraphs[numbered paragraph] is attached to that paragraph with a list continuation - a line holding a single `+` - instead of being numbered. Examples of attached blocks include a paragraph that elaborates the item, a code listing, an image, a table, or an admonition. The continuation signals that the item's topic continues. Content that starts a new topic isn't attached - it takes its own number.
 +
 [.good-example]
 .{good-icon} Good example
@@ -2188,9 +2200,9 @@ The application must arrive by xref:#submission-date[the submission date].
 
 . The xref:#closed-source-list[closed source list] is written as a bibliography: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#explicit-anchors[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
-. The _reference label_ is the short name that every angle-bracket citation to the entry renders, so a citation needs no custom link text. A label reads meaningfully on its own - an author and a year, a short title, a standard's number - and is unique among the entries and different from the ID. The item line carries the label alone, in italics.
+. The _reference label_ is the short name that every angle-bracket citation to the entry renders, so a citation needs no custom link text. A label reads meaningfully on its own and is unique among the entries and different from the ID. Examples include an author and a year, a short title, or a standard's number. The item line carries the label alone, in italics.
 
-. The entry's fields follow the item line, one per line, each written as a `Key::` marker and its value, opened by the attribute line `[horizontal.source-fields]` that renders the record small and two-columned. The keys and their order come from the xref:#source-identity[source-identity dimensions]: `Title` first, then `Type` and the type's fields under the xref:#source-types[source-type rules], then the xref:#source-status[status] field, then the class fields. `Title` is omitted when the label already gives the title. Literal values - the archive path, the digest - stay monospaced.
+. The entry's fields follow the item line, one per line, each written as a `Key::` marker and its value, opened by the attribute line `[horizontal.source-fields]` that renders the record small and two-columned. The keys and their order come from the xref:#source-identity[source-identity dimensions]: `Title` first, then `Type` and the type's fields under the xref:#source-types[source-type rules], then the xref:#source-status[status] field, then the class fields. `Title` is omitted when the label already gives the title. Literal values, such as the archive path and the digest, stay monospaced.
 
 [.good-example]
 .{good-icon} Good example
@@ -2315,7 +2327,7 @@ The council https://council.example.com/waste/schedule[collects household waste 
 [[inline-formatting-semantics]]
 === Distinct Uses for Italics, Bold, and Monospaced Text
 
-Each inline mark has one role. A monospaced span marks technical literals - paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, identifiers - as the xref:#code-markup[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold appears in headings, where the renderer applies it, and in xref:#paragraph-headers[paragraph headers]. Elsewhere, bold isn't written in body text - a word that needs emphasis in a paragraph is italicized.
+Each inline mark has one role. A monospaced span marks technical literals, such as paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, or identifiers, as the xref:#code-markup[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold appears in headings, where the renderer applies it, and in xref:#paragraph-headers[paragraph headers]. Elsewhere, bold isn't written in body text - a word that needs emphasis in a paragraph is italicized.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2353,7 +2365,7 @@ Review the finished document against its purpose and scope before delivery. If t
 
 . Verification of the xref:#one-paragraph-one-topic[one-paragraph-one-topic rule] runs after the text is written, after every material reorganization, and before delivery. It covers every prose paragraph, every paragraph inside a list item, every continuation paragraph, and every table cell that contains more than one sentence. A repaired paragraph re-enters verification. The pass ends only when every paragraph receives the xref:#cohesive-verdict[cohesive verdict] defined below.
 . Write each sentence's main point in a short sentence. Keep its facts and limits, including dates, amounts, and exceptions.
-. Name the paragraph's topic in one sentence. Identify what each sentence adds: a fact, explanation, observation, step, evidence, example, limit, cause, or consequence. A broad label such as "the project" doesn't make unrelated subjects one topic.
+. Name the paragraph's topic in one sentence. Identify what each sentence adds, such as a fact, explanation, observation, step, evidence, example, limit, cause, or consequence. A broad label such as "the project" doesn't make unrelated subjects one topic.
 . At each sentence boundary, ask whether the topic changes and whether grouping helps the reader. Compare the paragraph with a hypothetical split. Separation need not lose meaning to justify keeping the paragraph intact.
 .. Keep related properties, observations, or steps together when they develop one specific topic. Sentences may remain understandable separately. A later sentence need not follow logically or causally from its predecessor.
 .. Clarify ambiguous subjects, references, or order. State causal, conditional, or evidential relationships only when the facts support them. Never invent a relationship to make the paragraph appear cohesive.
@@ -2364,7 +2376,7 @@ Review the finished document against its purpose and scope before delivery. If t
 .. _Rewrite_ - the sentences share one topic, but unclear wording, references, or order obscure their contributions. Clarify the paragraph while preserving its facts and the relationships those facts support, then verify it again.
 .. _Split_ - the paragraph moves to a second topic that needs its own focus. Split at the topic change. Each resulting paragraph receives its own governing topic and re-enters verification.
 . After a split, apply the xref:#references-across-paragraphs[naming requirements] and xref:#internal-references-with-xref[linking requirements] to the new boundary. The first sentence of the new paragraph names and links any concept carried from the preceding paragraph. It never begins with shorthand whose meaning depends on the old paragraph.
-. Read the whole section. Arrange paragraphs according to its purpose: related aspects of a subject, a comparison, steps, or an argument. A paragraph need not supply the next paragraph's premise unless the text makes that argument. Move paragraphs that belong elsewhere.
+. Read the whole section. Arrange paragraphs to suit the section's purpose, such as comparing options, describing related aspects of a subject, presenting steps, or developing an argument. A paragraph need not supply the next paragraph's premise unless the text makes that argument. Move paragraphs that belong elsewhere.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2407,7 +2419,7 @@ The library is open six days a week. It lends books, provides study desks, and h
 . An xref:#inferred-claim[inferred claim] takes one more step. Verify every cited premise with the steps above, then judge whether the conclusion follows from the premises taken together. A conclusion that doesn't follow is _unsupported_ by its premises: narrow the conclusion until it follows, or delete it.
 . After every citation holds _supported_, classify each statement that carries no citation by xref:#origin-test[the origin test]. A statement that derives from a source gets its citation and enters verification. Whatever remains stands as xref:#author-supplied-claim[author-supplied].
 . Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#closed-source-list[source list] assembled from memory to look rigorous is fabrication. When the xref:#request-source[writing request] requires citations, consult sources and cite what was consulted.
-. A source that can't be opened again - deleted, expired, out of reach - makes its citations unverifiable. Mark each affected citation as unverifiable, tell the requester, and weaken or delete the claim that the requester can't confirm. Don't paraphrase the remembered source instead.
+. A source that can't be opened again - for example, deleted, expired, or out of reach - makes its citations unverifiable. Mark each affected citation as unverifiable, tell the requester, and weaken or delete the claim that the requester can't confirm. Don't paraphrase the remembered source instead.
 . A citation of the xref:#request-source[writing request] is verified against its original text.
 
 [.bad-example]
