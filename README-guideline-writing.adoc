@@ -403,7 +403,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 [[source-class]]
 ===== Access and Archive Details for Each Source
 
-. A _class_ states how the reader can reach a source, in one of four forms:
+. A _class_ states how the reader can reach a source. Each of the four classes requires different access or archive details.
 .. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own, saved to a file when it was consulted. Examples include a database extract, a retrieval from an external tool, and a page behind a login. The file is kept in a source archive distributed with the document source. Its recorded path is relative to the document repository root, for example `sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
 .. A [[web-source,web source]]_web source_ is content that stays reachable at a URL. Its fields give the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
 .. A xref:#request-source[writing request] carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the writing request - for example, a screenshot of a conversation, an interface, code, or an error, a photograph of an object, or a file - is saved and listed as an xref:#archived-file[archived file].
@@ -443,13 +443,13 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 . An `Email` entry names its `Sender` by address, and prefixes a display name when the source carries one. Its `Sent on` field records the date and the exact time the message was sent, so two messages of the same day stay distinguishable.
 . An _Other_ entry describes the source in `Description` and gives the best available date or version, so the fallback can't produce an identity-free entry.
 . Some recurring boundaries resolve as follows:
-.. _Email_ or _Correspondence_ - delivered by email, or through any other channel,
-.. _Report_ or _Specification_ - describes findings, or prescribes a system,
-.. _Report_ or _Publication_ - internal or commissioned, or published in an edited venue,
-.. _Contract_ or _Correspondence_ - executed by the parties, or sent by one,
-.. _Image_ or _System output_ - pixels, or text: a screenshot of an error is an Image, the copied error text is System output,
-.. _Minutes_ or _Recording_ - the written record, or the media file of the same meeting,
-.. _System output_ or _Publication_ for a dataset - extracted by the author, or published with its own identifier.
+.. delivery by email for _Email_, or delivery through another channel for _Correspondence_,
+.. findings for _Report_, or system requirements for _Specification_,
+.. internal or commissioned work for _Report_, or work published in an edited venue for _Publication_,
+.. an agreement executed by the parties for _Contract_, or a message sent by one for _Correspondence_,
+.. pixels, such as a screenshot, for _Image_, or text, such as a copied error message, for _System output_,
+.. the written record for _Minutes_, or the media file of the same meeting for _Recording_,
+.. a dataset extracted by the author for _System output_, or one published with its own identifier for _Publication_.
 
 [[source-status]]
 ===== Draft and Final Sources Distinguished
@@ -849,49 +849,21 @@ The next paragraph begins: "The rental deposit is returned when the agreement en
 ====
 
 [[lists-for-enumerable-content]]
-==== Ordered Lists for Sets of Items and Steps
+==== Genuine Lists of Parallel, Lowercase Fragments
 
-. An _enumeration list_ presents genuinely parallel, enumerable content, such as a fixed set of states, a finite set of options, or a sequence of steps. Prose presents arguments, derivations, and connected reasoning. Connected reasoning stays in prose, and parallel enumerable content appears as separate list items. Every enumeration list is ordered, even when its order only gives the items stable addresses.
+. A [[genuine-list,a genuine list]]_genuine list_ presents a set through parallel fragments. Examples of sets include application statuses, available services, and required documents. Each item names a member of the set without forming a complete sentence. The xref:#numbering-depth[nesting level] determines whether the items use numbering or bullets.
 +
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The application stages are
+The workshop fee includes:
 
-* received,
-* The committee approves the application.
+. participants receive materials,
+. participants receive lunch,
+. participants receive a printed workbook.
+
+(Lowercase openings and commas don't turn these complete statements into fragments.)
 ====
-+
-[.good-example]
-.{good-icon} Good example
-====
-The committee assesses applications in three stages:
-
-. Confirm that each application is complete.
-. Score each application against the published criteria.
-. Record the decision and its reasons.
-====
-
-. Every enumeration list follows these rules:
-
-.. A complete sentence immediately precedes the list and ends with a colon. A parent item that introduces a nested list serves as its lead-in and ends with a colon. A colon can also introduce one literal example, such as a command or code block.
-.. Every level contains at least two items. A lone item is prose, just as the xref:#section-nesting[section-nesting rule] forbids a lone subsection.
-.. Every item at a given level uses one of two forms uniformly.
-... _Sentence-form_ items begin with an uppercase letter and end with terminal punctuation. A question mark or exclamation mark can replace a period, and a colon is allowed only when the item introduces a nested list. Case-sensitive syntax can require a different initial letter.
-... _Fragment-form_ items begin with a lowercase letter and end with a comma, except that the final item ends with a period to close the enumeration. A fragment that introduces a nested list ends with a colon instead. A proper noun, acronym, quoted label, or case-sensitive token keeps its required capitalization.
-
-. Sentence form is appropriate when each item is a complete statement:
-+
-[.good-example]
-.{good-icon} Good example
-====
-Each application receives one of the following decisions:
-
-. Approved means that funding has been granted.
-. Deferred means that the committee needs more documents before deciding.
-. Rejected means that funding has been refused.
-====
-. Fragment form is appropriate when the items complete the lead-in sentence:
 +
 [.good-example]
 .{good-icon} Good example
@@ -902,6 +874,10 @@ The workshop fee includes:
 . lunch,
 . a printed workbook.
 ====
+
+. A sentence or phrase immediately introduces the genuine list and ends with a colon. The introduction identifies the set or supplies the grammatical beginning that each item completes. A table cell may use a concise label. A parent item introducing a nested genuine list serves as its introduction and ends with a colon.
+. Each item begins with a lowercase letter and ends with a comma, except that the final item ends with a period. An item introducing a nested genuine list ends with a colon instead. A proper noun, acronym, quoted label, or case-sensitive token keeps its required capitalization.
+. Every level contains at least two items. A lone item's content is written in prose, just as the xref:#section-nesting[section-nesting rule] forbids a lone subsection.
 
 [[exhaustive-lists]]
 ==== Complete Lists or Clearly Marked Samples
@@ -1123,7 +1099,7 @@ The parties shall utilize the premises for the aforementioned commercial activit
 ====
 The tenant may use the premises as a bakery, as described in clause 3.
 ====
-. Further examples of pairs where the plain form is usually correct:
+. The following pairs illustrate further cases where the plain form is usually correct:
 .. _use_ over _utilize_,
 .. _buy_ over _procure_ (when no formal procurement process is meant),
 .. _start_ over _commence_,
@@ -1838,12 +1814,12 @@ The clinic records each appointment. A reminder is sent the day before the appoi
 [[numbered-paragraphs]]
 === Numbered Paragraphs
 
-A _numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: for example, a review comment or a cross-reference names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is still a paragraph - full sentences developing one topic, as the xref:#one-paragraph-one-topic[single-topic rule] requires. Numbering addresses paragraphs. Fragment-form items belong to the xref:#lists-for-enumerable-content[enumeration lists], where they complete a lead-in sentence.
+A _numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: for example, a review comment or a cross-reference names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is ordinary prose, with full sentences developing one topic under the xref:#one-paragraph-one-topic[single-topic rule]. Its sentences use normal capitalization and punctuation. Numbering doesn't make the paragraph a xref:#genuine-list[genuine list].
 
 [[number-every-paragraph]]
 ==== Numbered Paragraphs in Sections with Multiple Paragraphs
 
-When the body of a section contains two or more paragraphs, every paragraph of that body is a xref:#numbered-paragraphs[numbered paragraph]. A section whose body is a single paragraph is written as plain prose.
+When the body of a section contains two or more paragraphs, its paragraphs are xref:#numbered-paragraphs[numbered paragraphs]. One opening paragraph may remain unnumbered when it introduces their shared purpose, scope, or conditions. That introduction ends with a period. A section whose body is a single paragraph is written as plain prose.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1889,9 +1865,9 @@ Orders received by noon are packed the same day. Later orders are packed the nex
 ====
 
 [[numbering-depth]]
-==== Paragraph Numbering Limited to Six Levels
+==== Paragraph and List Numbering Limited to Six Levels
 
-. xref:#numbered-paragraphs[Numbered paragraphs] nest at most six levels. The first four levels are ordered-list markers written with dots - `.`, `..`, `++...++`, `++....++`. The fifth and sixth levels are unordered-list markers - `++*++`, `++**++`. The renderer shows the fifth and sixth levels as bullets instead of numbers, and the other rules of this section apply to them all the same. Nothing nests below `++**++`:
+. xref:#numbered-paragraphs[Numbered paragraphs] and xref:#genuine-list[genuine lists] share one hierarchy of at most six levels. The first four levels are ordered-list markers written with dots - `.`, `..`, `++...++`, `++....++`. The fifth and sixth levels are unordered-list markers - `++*++`, `++**++`. The renderer shows the fifth and sixth levels as bullets instead of numbers, and the other rules of this section apply to them all the same. Nothing nests below `++**++`:
 +
 [source,asciidoc]
 ----
@@ -2090,7 +2066,7 @@ The meeting room holds 40 people.
 ====
 [source,asciidoc]
 ----
-. The clerk checks each application before registration:
+. The clerk checks each application before registration.
 +
 The same checks apply to paper and online applications.
 .. The applicant has signed the form.
@@ -2105,7 +2081,7 @@ The same checks apply to paper and online applications.
 ====
 [source,asciidoc]
 ----
-. The clerk checks each application before registration:
+. The clerk checks each application before registration.
 +
 The same checks apply to paper and online applications.
 +
@@ -2117,7 +2093,7 @@ The same checks apply to paper and online applications.
 [[explicit-anchors]]
 === Explicit Anchors on the Most Precise Targets
 
-. A part of the text that a cross-reference targets carries an explicit anchor: a block anchor `+[[kebab-case-id]]+` on the line directly above a heading, or an inline anchor of the same form placed directly on text inside a block. The anchor sits on the narrowest span that alone defines the referenced concept. The narrowest applicable case below determines that span:
+. A part of the text that a cross-reference targets carries an explicit anchor: a block anchor `+[[kebab-case-id]]+` on the line directly above a heading, or an inline anchor of the same form placed directly on text inside a block. The anchor sits on the narrowest span that alone defines the referenced concept. The narrowest applicable case below determines that span.
 .. A single word defines the concept, and the anchor sits on that word.
 .. One sentence or one list item defines the concept, and the anchor sits on that sentence or item.
 .. One paragraph defines the concept, and the anchor sits on that paragraph.
@@ -2388,10 +2364,10 @@ Review the finished document against its purpose and scope before delivery. If t
 .. Clarify ambiguous subjects, references, or order. State causal, conditional, or evidential relationships only when the facts support them. Never invent a relationship to make the paragraph appear cohesive.
 .. Split when the text moves to a distinct topic that needs its own focus. Sharing an actor or a broad subject doesn't justify keeping separate topics together.
 . Read the paragraph in xref:#forward-order[forward order]. The governing claim comes before its evidence or consequence, a cause comes before its effect, and a prerequisite comes before what depends on it. Reorder sentences when their logical essences reveal a stronger sequence.
-. Assign one verdict and act on it at once:
-.. [[cohesive-verdict,the cohesive verdict]]_Cohesive_ - every sentence contributes to one specific topic, and the wording, references, and order make those contributions clear. No action follows.
-.. _Rewrite_ - the sentences share one topic, but unclear wording, references, or order obscure their contributions. Clarify the paragraph while preserving its facts and the relationships those facts support, then verify it again.
-.. _Split_ - the paragraph moves to a second topic that needs its own focus. Split at the topic change. Each resulting paragraph receives its own governing topic and re-enters verification.
+. Assign one verdict and act on it at once.
+.. [[cohesive-verdict,the cohesive verdict]]_Cohesive_ means that every sentence contributes to one specific topic, and the wording, references, and order make those contributions clear. No action follows.
+.. _Rewrite_ means that the sentences share one topic, but unclear wording, references, or order obscure their contributions. Clarify the paragraph while preserving its facts and the relationships those facts support, then verify it again.
+.. _Split_ means that the paragraph moves to a second topic that needs its own focus. Split at the topic change. Each resulting paragraph receives its own governing topic and re-enters verification.
 . After a split, apply the xref:#references-across-paragraphs[naming requirements] and xref:#internal-references-with-xref[linking requirements] to the new boundary. The first sentence of the new paragraph names and links any concept carried from the preceding paragraph. It never begins with shorthand whose meaning depends on the old paragraph.
 . Read the whole section. Arrange paragraphs to suit the section's purpose, such as comparing options, describing related aspects of a subject, presenting steps, or developing an argument. A paragraph need not supply the next paragraph's premise unless the text makes that argument. Move paragraphs that belong elsewhere.
 
@@ -2429,10 +2405,10 @@ The library is open six days a week. It lends books, provides study desks, and h
 .. Open the source at the xref:#locator[locator].
 .. Find the xref:#quote[quote] verbatim at that place.
 .. Re-read the claim and judge the support: the quote must entail the claim, and the claim must not assert more than the quote and its context support.
-. Record one of the following verdicts and take the action it names:
-.. _Supported_ - the quote entails the claim and the claim stays within what the quote and its context support. No action follows.
-.. [[unsupported-verdict,the unsupported verdict]]_Unsupported_ - the quote is present but doesn't entail the claim: the claim asserts more than the quote and its context support, or reports something different. Narrow or correct the claim until the quote entails it, or point the citation at a source that entails it. When no source entails the claim, the xref:#dont-invent-facts[prohibition on invented facts] applies: state the gap or delete the claim.
-.. _Not found_ - the quote or the locator doesn't exist in the source. Search the source for the intended support. When the source holds it elsewhere, repair the quote and the locator. When it doesn't, treat the citation as _unsupported_ with no entailing source.
+. Record one of the three verdicts and take the action it specifies.
+.. _Supported_ means that the quote entails the claim and the claim stays within what the quote and its context support. No action follows.
+.. [[unsupported-verdict,the unsupported verdict]]_Unsupported_ means that the quote is present but doesn't entail the claim: the claim asserts more than the quote and its context support, or reports something different. Narrow or correct the claim until the quote entails it, or point the citation at a source that entails it. When no source entails the claim, the xref:#dont-invent-facts[prohibition on invented facts] applies: state the gap or delete the claim.
+.. _Not found_ means that the quote or the locator doesn't exist in the source. Search the source for the intended support. When the source holds it elsewhere, repair the quote and the locator. When it doesn't, treat the citation as _unsupported_ with no entailing source.
 . An xref:#inferred-claim[inferred claim] takes one more step. Verify every cited premise with the steps above, then judge whether the conclusion follows from the premises taken together. A conclusion that doesn't follow is _unsupported_ by its premises: narrow the conclusion until it follows, or delete it.
 . After every citation holds _supported_, review statements without citations. Distinguish xref:#proposals-and-reports[proposals, instructions, decisions, and commitments introduced by the document] from reports about them. Classify each uncited claim by xref:#origin-test[the origin test]. A claim that derives from a source gets its citation and enters verification. Remaining uncited claims stand as xref:#author-supplied-claim[author-supplied].
 . Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#closed-source-list[source list] assembled from memory to look rigorous is fabrication. When the xref:#request-source[writing request] requires citations, consult sources and cite what was consulted.
@@ -2454,7 +2430,7 @@ The author opens the accounts and checks the recorded expenditure before reviewi
 [[review-the-whole-document]]
 === Review of the Whole Document
 
-Read the document in order and inspect its rendered form. Verify the following aspects together:
+Read the document in order and inspect its rendered form. Review the content, organization, and presentation together so that a change to one doesn't leave the others inconsistent.
 
 . The document fulfills its stated purpose and follows the xref:#request-source[writing request's] explicit priorities. Any abstract accurately states the subject and scope, including the main finding, conclusion, or recommendation when the document presents one.
 . Each section delivers its heading's promise, prerequisites precede dependent material, and definitions are reachable where needed.
