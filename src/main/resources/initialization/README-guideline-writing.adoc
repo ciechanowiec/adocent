@@ -70,6 +70,8 @@ endif::[]
 [[document-focus]]
 == Document Focus
 
+A [[request-source,writing request]]_writing request_ is an instruction to produce a document.
+
 [[write-an-abstract]]
 === Self-Contained Abstracts Where Appropriate
 
@@ -96,26 +98,26 @@ The town library will close at 16:00 on 3 October 2026 for maintenance.
 ====
 
 [[distribute-by-domain-not-by-prompt]]
-=== Distribution by Domain, Not by Writing Instructions
+=== Distribution by Domain, Not by Writing Request
 
-. The document covers all important aspects of its subject, even when the instructions for writing it mention only some of them. The amount of detail given to each aspect reflects its importance, not merely its mention in those instructions.
-. An explicit instruction to focus on one aspect or give it more space takes priority. Related material stays together, even when the writing instructions mention it in several places.
+. The document covers all important aspects of its subject, even when the xref:#request-source[writing request] mentions only some of them. The amount of detail given to each aspect reflects its importance, not merely its mention in the writing request.
+. An explicit instruction in the xref:#request-source[writing request] to focus on one aspect or give it more space takes priority. Related material stays together, even when the writing request mentions it in several places.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Writing instructions: "Describe ways a town can reduce road accidents. Include street lighting."
+xref:#request-source[Writing request]: "Describe ways a town can reduce road accidents. Include street lighting."
 
 The document devotes most of its space to lamp types, brightness, and installation costs. It gives one closing sentence to crossings, road layout, vehicle speeds, and maintenance.
 
-The writing instructions ask for ways to reduce road accidents, with lighting included. They don't ask for a lighting plan.
+The xref:#request-source[writing request] asks for ways to reduce road accidents, with lighting included. It doesn't ask for a lighting plan.
 ====
 [.good-example]
 .{good-icon} Good example
 ====
 The document groups measures under street layout, crossings, speed management, visibility, and maintenance. Lighting appears under visibility. Each group explains the problem it addresses and the evidence needed to choose a measure.
 
-Writing instructions specifically focused on lighting would justify giving lighting most of the space.
+A xref:#request-source[writing request] specifically focused on lighting would justify giving lighting most of the space.
 ====
 
 [[claims-evidence-and-uncertainty]]
@@ -250,30 +252,72 @@ The public hearing begins on 19 May 2026 at 17:00 Europe/Warsaw.
 [[sources-and-attribution]]
 === Sources and Attribution
 
-A [[source,source]]_source_ is a document consulted during writing: provided with the request, or found and read while researching it.
+A [[source,source]]_source_ is a document consulted during writing: provided with the xref:#request-source[writing request], or found and read while researching the document's subject.
 
 [[claim-classes]]
 ==== Reported Claims, Inferences, and Author-Supplied Claims
 
-. A statement that draws on xref:#source[sources] belongs to exactly one of three classes, and the class fixes its citation duty. A [[reported-claim,reported claim]]_reported claim_ is a statement that restates what a source says. An [[inferred-claim,inferred claim]]_inferred claim_ is a conclusion that the author derives from one or more sources. An [[author-supplied-claim,author-supplied claim]]_author-supplied claim_ is a statement the author makes on their own authority, without a source: own expertise or common knowledge.
+. [[origin-test,the origin test]]A claim belongs to exactly one of three classes, based on where its content comes from. The author's confidence doesn't determine the class. A [[reported-claim,reported claim]]_reported claim_ is a statement that restates what a xref:#source[source] says. An [[inferred-claim,inferred claim]]_inferred claim_ is a conclusion that the author derives from one or more sources. An [[author-supplied-claim,author-supplied claim]]_author-supplied claim_ is a statement the author makes on their own authority, without a source: own expertise or common knowledge.
 
 . A xref:#reported-claim[reported claim] cites every source it restates. An xref:#inferred-claim[inferred claim] cites every source it draws on and is marked as an inference. A claim that rests on three sources, for example, cites all three. An xref:#author-supplied-claim[author-supplied claim] carries no citation. Every statement derived from a source carries a citation. Every statement without a citation must stand as author-supplied. A document containing only author-supplied statements - a style guide written from expertise, for example - carries no citations and no source list.
 
-. The xref:#request-source[request] that commissioned the text falls on both sides of the citation duty. A statement that reports what the request says is a xref:#reported-claim[reported claim] and cites the request. An instruction the author merely follows - a length cap, a topic to emphasize - shapes the text without being asserted in it, so there is nothing to cite. [[origin-test,the origin test]]The test is origin, not confidence: a particular that exists only because the request states it - a date, a volume, a constraint specific to the requester - is reported and cites the request. A statement that any competent author could make without the request is xref:#author-supplied-claim[author-supplied].
++
+.Claim classes and their citation duties
+....
++-----------------------+  +-----------------------+  +-----------------------+
+| reports source        |  | derives a conclusion  |  | own expertise or      |
+| content               |  | from sources          |  | common knowledge      |
++-----------+-----------+  +-----------+-----------+  +-----------+-----------+
+            |                          |                          |
+            v                          v                          v
++-----------+-----------+  +-----------+-----------+  +-----------+-----------+
+| reported claim        |  | inferred claim        |  | author-supplied claim |
+| cite its sources      |  | cite its sources      |  | no citation           |
+|                       |  | mark as an inference  |  |                       |
++-----------------------+  +-----------------------+  +-----------------------+
+....
+
 +
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The council requires the park to open by 30 November 2026 within a budget of EUR 100,000. Completing the paths before planting would reduce the risk of damaging new plants. (The first sentence reports the project brief and the second draws a conclusion from the planned work, but neither identifies its source.)
+The council requires the park to open by 30 November 2026 within a budget of EUR 100,000. Completing the paths before planting would reduce the risk of damaging new plants. (The first sentence reports the project specification and the second draws a conclusion from the planned work, but neither identifies its source.)
 ====
 +
 [.good-example]
 .{good-icon} Good example
 ====
-The opening date and budget cite the council's project brief. The proposed order of work is marked as an inference and cites the plan showing where paths and planting areas meet. The statement that the two activities need coordination is presented as the author's own judgment.
+The opening date and budget cite the council's project specification. The proposed order of work is marked as an inference and cites the plan showing where paths and planting areas meet. The statement that the two activities need coordination is presented as the author's own judgment.
 ====
 
-. A xref:#reported-claim[reported claim] asserts no more than its quote states in the source's own words. A count, a total, an aggregate over several items, or a second fact composed into the same sentence is content the author synthesized, not content the source reported in that form. Such a statement is an xref:#inferred-claim[inferred claim] that cites the items it rests on, or an xref:#author-supplied-claim[author-supplied claim]. Neither class is a reported claim backed by a quote of one item, because one item can't support a claim about the whole set.
+. An instruction in the xref:#request-source[writing request] can shape the document without becoming a claim in it. Following a length limit or giving a topic more space needs no citation. Claims based on the writing request follow the same citation rules as claims based on other xref:#source[sources].
++
+.Instructions followed and claims based on a writing request
+....
+                           +-----------------------+
+                           | writing request       |
+                           +-----------+-----------+
+                                       |
+            +--------------------------+--------------------------+
+            |                          |                          |
+            v                          v                          v
++-----------+-----------+  +-----------+-----------+  +-----------+-----------+
+| instruction followed  |  | content reported      |  | conclusion derived    |
+| not stated as a claim |  | reported claim        |  | inferred claim        |
+| no citation           |  | cite writing request  |  | cite writing request  |
+|                       |  |                       |  | mark as an inference  |
++-----------------------+  +-----------------------+  +-----------------------+
+....
++
+[.good-example]
+.{good-icon} Good example
+====
+The xref:#request-source[writing request] says: "+Write an event notice under 200 words. We expect 40 guests. Each of the four tables seats ten people.+"
+
+The notice follows the word limit without mentioning it. It reports the expected 40 guests and cites the xref:#request-source[writing request]. It marks the calculated capacity of 40 seats as an xref:#inferred-claim[inference] and cites the writing request for the table and seat counts.
+====
+
+. A xref:#reported-claim[reported claim] asserts no more than its quote states in the source's own words. A count, total, or other conclusion that the author derives from source material is an xref:#inferred-claim[inferred claim] unless the source already states it. A quote describing one item can't support a claim about the whole set.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -290,7 +334,7 @@ The count of eight is marked as an inference and cites the complete species list
 [[closed-source-list]]
 ==== All Cited Sources Listed, No Unused Entries
 
-A document that cites sources ends with a list of them - in AsciiDoc, the bibliography that a xref:#bibliography-markup[dedicated section] defines. The list is closed in both directions. Every citation in the text resolves to a listed source. Every listed source is cited at least once, so a source that no statement rests on is removed from the list. The xref:#request-source[request] that commissioned the text - the brief from the requester - is a citable source like any other.
+A document that cites sources ends with a list of them - in AsciiDoc, the bibliography that a xref:#bibliography-markup[dedicated section] defines. The list is closed in both directions. Every citation in the text resolves to a listed source. Every listed source is cited at least once, so a source that no statement rests on is removed from the list. The xref:#request-source[writing request] is a citable source like any other.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -301,7 +345,7 @@ A footnote cites "the vendor's pricing sheet," but the document lists its source
 [.good-example]
 .{good-icon} Good example
 ====
-Every footnote points into the document's source list. The source list holds exactly the five sources the footnotes use: the request for proposal, the pricing workbook, a photograph of the site, one web page, and the brief from the requester.
+Every footnote points into the document's source list. The source list holds exactly the five sources the footnotes use: the request for proposal, the pricing workbook, a photograph of the site, one web page, and the xref:#request-source[writing request].
 ====
 
 [[source-identity]]
@@ -325,7 +369,7 @@ Every footnote points into the document's source list. The source list holds exa
 +-----------+ +-----------+ +-----------+ +-----------+
 ....
 
-. An entry states its `Title`, every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value _unknown_, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts: the archiving, the access, the request.
+. An entry states its `Title`, every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value _unknown_, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts: archiving, accessing sources, and receiving the xref:#request-source[writing request].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -345,7 +389,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 . A _class_ states how the reader can reach a source, in one of four forms:
 .. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own - a database extract, a retrieval from an external tool, a page behind a login - saved to a file when it was consulted. The file is kept in a source archive distributed with the document source. Its recorded path is relative to the document repository root, for example `sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
 .. A [[web-source,web source]]_web source_ is content that stays reachable at a URL. Its fields give the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
-.. A [[request-source,request]]_request_ - the brief that commissioned the text - carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the request - a screenshot of a conversation, an interface, code, or an error, a photograph of an object, a file - is saved and listed as an xref:#archived-file[archived file].
+.. A xref:#request-source[writing request] carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the writing request - a screenshot of a conversation, an interface, code, or an error, a photograph of an object, a file - is saved and listed as an xref:#archived-file[archived file].
 .. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Common forms are a paper book, a licensed standard, a confidential case file, and a live production system.
 . When the document is committed to version control, its xref:#archived-file[archived files] are committed with it. A committed file can't change without a trace, so the entry's digest keeps matching the file the author cited.
 
@@ -414,6 +458,17 @@ The entry for the signed PDF carries `Status` - final, executed 30 July 2026. Th
 
 The unit of citation is the sentence. A citation marker at the end of a sentence covers exactly that sentence. A marker placed inside a sentence covers the text from the previous marker in the same sentence - or from the sentence start - up to itself. The marker sits on exactly the text its source supports. When the fragments of one sentence rest on different sources, each fragment carries its own marker. When one sentence rests on several sources jointly, one marker cites them all. A paragraph derived from a single source repeats one shared citation on every sentence - in AsciiDoc, through xref:#footnote-reuse[footnote reuse] - and a sentence that lacks a citation therefore stays visibly bare.
 
+.Citation markers on individual sentences
+....
+one paragraph                       source list
++---------------------------+       +------------------+
+| reported claim [1]        +------>| source entry A   |
+| reported claim [1]        +------>|                  |
+| author-supplied claim     |       +------------------+
++---------------------------+
+....
+
+
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -438,6 +493,23 @@ The sentence about the school's planned capacity cites the council decision. The
 .. a timestamp for a recording,
 .. a described region for an image.
 . The quote is omitted only where no wording exists to quote - a visual fact cited from an image. The locator then carries the reference alone. When a claim cites several sources, each source keeps its own quote and locator.
++
+.Source reference, locator, and quote
+....
+                           +-----------------------+
+                           | citation for a source |
+                           +-----------+-----------+
+                                       |
+            +--------------------------+--------------------------+
+            |                          |                          |
+            v                          v                          v
++-----------+-----------+  +-----------+-----------+  +-----------+-----------+
+| source reference      |  | locator               |  | quote                 |
+| identifies the entry  |  | identifies the place  |  | exact source words    |
+|                       |  |                       |  | unless none exist     |
+|                       |  |                       |  | to quote              |
++-----------------------+  +-----------------------+  +-----------------------+
+....
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -1307,7 +1379,7 @@ The consultation runs from 1 to 30 April 2026. Comments can be sent by post or s
 [[no-throat-clearing]]
 ==== Openings with Content, Not Empty Announcements
 
-Sections, paragraphs, and sentences begin with content. Openings contain no announcements of upcoming explanations, apologies for the subject's difficulty, or greetings that merely acknowledge the request. An opening xref:#write-an-abstract[abstract], when appropriate, states the document's substance. A restatement of the request or heading supplies no new information.
+Sections, paragraphs, and sentences begin with content. Openings contain no announcements of upcoming explanations, apologies for the subject's difficulty, or greetings that merely acknowledge the xref:#request-source[writing request]. An opening xref:#write-an-abstract[abstract], when appropriate, states the document's substance. A restatement of the writing request or heading supplies no new information.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2334,9 +2406,9 @@ The library is open six days a week. It lends books, provides study desks, and h
 .. _Not found_ - the quote or the locator doesn't exist in the source. Search the source for the intended support. When the source holds it elsewhere, repair the quote and the locator. When it doesn't, treat the citation as _unsupported_ with no entailing source.
 . An xref:#inferred-claim[inferred claim] takes one more step. Verify every cited premise with the steps above, then judge whether the conclusion follows from the premises taken together. A conclusion that doesn't follow is _unsupported_ by its premises: narrow the conclusion until it follows, or delete it.
 . After every citation holds _supported_, classify each statement that carries no citation by xref:#origin-test[the origin test]. A statement that derives from a source gets its citation and enters verification. Whatever remains stands as xref:#author-supplied-claim[author-supplied].
-. Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#closed-source-list[source list] assembled from memory to look rigorous is fabrication. When the request requires sourced statements, consult sources and cite what was consulted.
+. Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#closed-source-list[source list] assembled from memory to look rigorous is fabrication. When the xref:#request-source[writing request] requires citations, consult sources and cite what was consulted.
 . A source that can't be opened again - deleted, expired, out of reach - makes its citations unverifiable. Mark each affected citation as unverifiable, tell the requester, and weaken or delete the claim that the requester can't confirm. Don't paraphrase the remembered source instead.
-. A citation of the xref:#request-source[request] is verified against the request's text as it stands in the conversation.
+. A citation of the xref:#request-source[writing request] is verified against its original text.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2355,7 +2427,7 @@ The author opens the accounts and checks the recorded expenditure before reviewi
 
 Read the document in order and inspect its rendered form. Verify the following aspects together:
 
-. The document fulfills its stated purpose and follows the writing brief's explicit priorities. Any abstract accurately states the subject and scope, including the main finding, conclusion, or recommendation when the document presents one.
+. The document fulfills its stated purpose and follows the xref:#request-source[writing request's] explicit priorities. Any abstract accurately states the subject and scope, including the main finding, conclusion, or recommendation when the document presents one.
 . Each section delivers its heading's promise, prerequisites precede dependent material, and definitions are reachable where needed.
 . Examples distinguish illustrative values from claims about the subject, and technical instructions include the prerequisites and consequences needed to act on them.
 . Lists, tables, diagrams, captions, and textual equivalents preserve the information the reader needs. References lead to the intended destinations.

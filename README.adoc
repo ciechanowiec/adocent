@@ -1499,7 +1499,7 @@ public final class PartyNaming implements Rule {
 |`Reference` |Target anchor ID, link text, and whether the target resolves
 |`Footnote` |Footnote ID, body, reuse status, and cited bibliography entries
 |`BibliographyEntry` |Anchor, label, fields, source class, source type, and status
-|`SourceClass` |Archived file, web source, request, source that can't be archived, or unclassified
+|`SourceClass` |Archived file, web source, writing request, source that can't be archived, or unclassified
 |`DocumentSource` |Expanded source lines, their count, the text they form, and the span of a stretch of one line
 |`SourceLine` |Path, one-based line number, and text of one expanded line
 |`DocumentElement` |The source span of anything a xref:#finding[finding] can be raised against
