@@ -54,7 +54,8 @@ record SectionReferenceText(String written, AnchorText titles, Set<String> secti
     List<MatchResult> defects() {
         String masked = LITERAL.matcher(this.written()).replaceAll(match -> "#".repeat(match.group().length()));
         List<MatchResult> references = REFERENCE.matcher(masked).results().toList();
-        if (NAVIGATION.matcher(REFERENCE.matcher(masked).replaceAll("")).matches()) {
+        String navigation = REFERENCE.matcher(masked).replaceAll("");
+        if (NAVIGATION.matcher(navigation).matches()) {
             return List.of();
         }
         List<MatchResult> defects = new ArrayList<>();
@@ -84,7 +85,13 @@ record SectionReferenceText(String written, AnchorText titles, Set<String> secti
             .map(SectionReferenceText::plain)
             .map(title -> IDENTIFIED.matcher(title.strip()).find())
             .orElse(false);
-        return (preceding && following) || (!preceding && !following && !identified);
+        return invalid(preceding, following, identified);
+    }
+
+    private static boolean invalid(boolean preceding, boolean following, boolean identified) {
+        boolean duplicated = preceding && following;
+        boolean missing = !preceding && !following && !identified;
+        return duplicated || missing;
     }
 
     private static int last(String text, List<MatchResult> references, int first) {

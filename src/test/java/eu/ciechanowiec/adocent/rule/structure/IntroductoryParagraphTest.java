@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class IntroductoryParagraphTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {".", "!", "?"})
+    @ValueSource(strings = ".")
     void acceptsOneTerminatedOpeningBeforeNumberedParagraphs(
         String termination, @TempDir Path workspace
     ) {
@@ -25,6 +25,17 @@ class IntroductoryParagraphTest {
                 workspace,
                 "This paragraph introduces the numbered paragraphs%s".formatted(termination)
                     + "%n%n. The first numbered paragraph.%n%n. The second numbered paragraph."
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"!", "?"})
+    void rejectsAnOpeningWithoutTheRequiredPeriod(String mark, @TempDir Path workspace) {
+        assertEquals(
+            List.of(5), findings(
+                workspace,
+                "An opening paragraph%s%%n%%n. First paragraph.%%n%%n. Second paragraph.".formatted(mark)
             )
         );
     }

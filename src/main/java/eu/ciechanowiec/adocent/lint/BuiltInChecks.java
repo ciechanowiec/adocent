@@ -101,7 +101,7 @@ public record BuiltInChecks(
      */
     private List<BuiltInCheck> aboutTheDocument() {
         return Stream.of(
-            new StructureChecks(this.configuration()).all(),
+            new StructureChecks(this.configuration(), this.vocabulary()).all(),
             new MarkupChecks().all(),
             new DiagramChecks().all(),
             new CitationChecks().all(),

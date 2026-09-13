@@ -1,0 +1,15 @@
+= Title
+
+== Included Services
+
+The fee includes:
+
+. Materials,
+. lunch,
+
+== Explanations
+
+The terms include:
+
+. delivery. The carrier collects the parcel.
+. insurance.

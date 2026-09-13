@@ -3,8 +3,11 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -28,12 +31,35 @@ record NumberingDepth() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new StructureReading(document).readings().stream()
+        Map<SourceSpan, Finding> found = new LinkedHashMap<>();
+        new StructureReading(document).readings().stream()
             .flatMap(List::stream)
             .filter(StructureLine::markup)
             .map(NumberingDepth::finding)
             .flatMap(Optional::stream)
-            .toList();
+            .forEach(finding -> found.put(finding.span(), finding));
+        new ListRuns(document).all().stream()
+            .filter(run -> !run.marker().equals(expected(run.depth())))
+            .flatMap(
+                run -> run.items().stream().map(
+                    item -> Finding.at(
+                        item, "List nesting level %d requires marker '%s', not '%s'".formatted(
+                            run.depth(), expected(run.depth()), run.marker()
+                        )
+                    )
+                )
+            )
+            .filter(
+                finding -> found.keySet().stream().noneMatch(
+                    span -> LinePlace.opening(span).equals(LinePlace.opening(finding.span()))
+                )
+            )
+            .forEach(finding -> found.put(finding.span(), finding));
+        return List.copyOf(found.values());
+    }
+
+    private static String expected(int depth) {
+        return depth <= DOTS ? ".".repeat(depth) : "*".repeat(depth - DOTS);
     }
 
     private static Optional<Finding> finding(StructureLine line) {

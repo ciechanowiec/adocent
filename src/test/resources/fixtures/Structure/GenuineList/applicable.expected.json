@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Structure.GenuineList",
+    "message": "Genuine list: write the common opening word 'Materials' in lowercase",
+    "line": 27,
+    "column": 3,
+    "severity": "error"
+  }
+]

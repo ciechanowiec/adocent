@@ -26,7 +26,7 @@ class CitedIntroductionTest {
         = "footnote:named[<<the-source>>, section 2: \"+the quoted wording+\".]";
 
     private static final String OBJECTION
-        = "Plain paragraph in a section body of 2 paragraphs, where only one terminated opening "
+        = "Plain paragraph in a section body of 2 paragraphs, where only one period-ended opening "
             + "paragraph followed by numbered paragraphs may remain plain";
 
     @Test

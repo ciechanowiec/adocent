@@ -2,6 +2,15 @@
 
 == Alpha
 
-.... The fourth ordered level
-
-** The second unordered level
+. First level
+.. Second level
+... Third level
+.... Fourth level
+* Fifth level
+** Sixth level
+** Another sixth level
+* Another fifth level
+.... Another fourth level
+... Another third level
+.. Another second level
+. Another first level

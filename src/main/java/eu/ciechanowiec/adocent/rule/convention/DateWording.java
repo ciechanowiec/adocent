@@ -4,11 +4,10 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.QuotationLines;
 import eu.ciechanowiec.adocent.document.SourceFragment;
-import eu.ciechanowiec.adocent.document.VerbatimRegions;
 import eu.ciechanowiec.adocent.rule.source.SourceDateFields;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
@@ -30,11 +29,14 @@ record DateWording(Document document) {
         DocumentSource original = this.document().source();
         DocumentSource masked = new AuthorWording(original).masked();
         Set<SourceLine> fields = SourceDateFields.prose(this.document());
-        Set<Integer> quotes = quotations(original);
+        Set<Integer> quotes = new QuotationLines(original).lines();
         List<String> titles = this.titles();
         DocumentSource wording = new DocumentSource(
             IntStream.rangeClosed(1, original.count())
-                .mapToObj(index -> line(original.at(index), masked.at(index), fields, quotes.contains(index), titles))
+                .mapToObj(
+                    index -> quotes.contains(index) ? blank(original.at(index))
+                        : line(original.at(index), masked.at(index), fields, titles)
+                )
                 .toList()
         );
         return new SourceFragment(wording, 1, 1, wording.count(), wording.at(wording.count()).text().length());
@@ -53,40 +55,17 @@ record DateWording(Document document) {
             .toList();
     }
 
-    /*
-     * A quote may use an underscore fence, an open block, or a single paragraph. These exclusions
-     * belong to the date rule; other wording rules retain their existing view of quoted prose.
-     */
-    private static Set<Integer> quotations(DocumentSource source) {
-        Set<Integer> quoted = new HashSet<>(new VerbatimRegions(source, Set.of('_')).lines());
-        Set<Integer> literals = new VerbatimRegions(source).lines();
-        for (int index = 1; index < source.count(); index += 1) {
-            if (!literals.contains(index) && source.at(index).text().strip().matches("\\[quote(?:,.*)?]")) {
-                int first = index + 1;
-                String delimiter = source.at(first).text().strip();
-                boolean fenced = delimiter.equals("--") || delimiter.matches("_{4,}");
-                int start = fenced ? first + 1 : first;
-                for (int line = start; line <= source.count(); line += 1) {
-                    String lineText = source.at(line).text().strip();
-                    if (fenced ? lineText.equals(delimiter) : lineText.isEmpty()) {
-                        break;
-                    }
-                    quoted.add(line);
-                }
-            }
-        }
-        return Set.copyOf(quoted);
+    private static SourceLine blank(SourceLine original) {
+        return new SourceLine(original.path(), original.number(), " ".repeat(original.text().length()));
     }
 
     private static SourceLine line(
-        SourceLine original, SourceLine masked, Set<SourceLine> fields, boolean quote, List<String> titles
+        SourceLine original, SourceLine masked, Set<SourceLine> fields, List<String> titles
     ) {
-        String text = fields.contains(original)
-            ? new AuthorWording(new DocumentSource(List.of(original))).masked().at(1).text()
-            : masked.text();
-        if (quote) {
-            text = " ".repeat(text.length());
-        }
+        SourceLine selected = fields.contains(original)
+            ? new AuthorWording(new DocumentSource(List.of(original))).masked().at(1)
+            : masked;
+        String text = selected.text();
         for (String title : titles) {
             text = text.replace(title, " ".repeat(title.length()));
         }

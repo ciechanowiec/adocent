@@ -1,0 +1,28 @@
+= Title
+
+== Quoted Source
+
+[quote]
+____
+The fee includes:
+
+. Materials.
+. Lunch.
+____
+
+== Literal Example
+
+[source,asciidoc]
+----
+The fee includes:
+
+. Materials.
+. Lunch.
+----
+
+== Written List
+
+The fee includes:
+
+. Materials,
+. lunch.

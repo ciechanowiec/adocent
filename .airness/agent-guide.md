@@ -115,6 +115,18 @@ Airness governs all of the following domains:
   shuffled execution order under a declared seed, an assertion in every test, assertions that literals alone cannot
   settle, production-to-test boundaries, per-class line and branch coverage, current-build coverage evidence, and
   current-build evidence that a framework-assembled production application reached ready.
+- **Thymeleaf message keys in Spring Boot applications:** literal `#{key}` references in production HTML
+  `th:*` and `data-th-*` processing attributes must resolve through the message source used by the application's
+  template engine during its existing startup tests. Bare or quoted keys may contain ASCII letters, digits, dots,
+  underscores and hyphens, with optional arguments. The lookup checks the base messages with `Locale.ROOT`;
+  message parity continues to own translation completeness. Computed keys, quoted examples, fragment declarations,
+  inline text and JavaScript, and application-code lookups are outside this check. Assessment covers a single standard
+  Spring template engine with a standard classpath HTML resolver and a parentless `ResourceBundleMessageSource` whose
+  base bundles are available, including dependency bundles, or an empty parentless `DelegatingMessageSource`.
+  Custom engines, resolvers, message sources and external templates are explicitly reported as unassessed.
+  Current-build evidence binds the production application and reference inventory to the startup test run;
+  missing or stale evidence and missing keys fail verification, and a passing context cannot erase another
+  supported context's failure. Evidence records keys and source locations, never translated values.
 - **Spring Boot, for a project inheriting `airness-parent-spring-boot` alone:** the constructs the container accepts and
   then does not honour, covering proxy semantics, bean wiring, transactions, persistence mapping, the web layer,
   security configuration, asynchrony and scheduling, and test context handling; the runtime settings an
@@ -143,8 +155,15 @@ Airness governs all of the following domains:
   together with every auto-configuration on the classpath and no source states it. A name nothing is declared under, and
   a method the bean it names does not answer to, both parse and both compile and neither is resolved until a caller
   arrives, so the guard raises instead of deciding and the method behind it answers nobody rather than refusing them. A
-  handler therefore annotates the source, name and requiredness of every request value; a string repository query binds
-  only named `@Param` values; and a bound model or application request part states validation. Feature annotations are
+  handler therefore annotates the source, name and requiredness of each individual request value.
+  Spring's whole-request `@RequestParam Map` and `MultiValueMap` forms deliberately omit the name,
+  and their resolver ignores individual-value requiredness and defaults. Airness recognizes the
+  standard library interfaces through qualified names or unshadowed explicit imports, with an
+  omitted name or an empty string literal. An ambiguous inherited or local name, a wrapper, an
+  array, a custom subtype or a name supplied by a constant retains the ordinary checks. This
+  exception does not validate the map's contents: the application still validates the fields it
+  needs. A string repository query binds only named `@Param` values, and a bound model or
+  application request part states validation. Feature annotations are
   paired with the production annotation that enables them, and an asynchronous or scheduled method names the
   infrastructure that runs it. Cache destinations, configuration-property namespaces, transaction-bound event phases,
   pagination defaults and test SQL are written rather than inherited from framework defaults. A listener that runs after
@@ -211,6 +230,25 @@ Airness governs all of the following domains:
   rather than a caller, and is rendered by nothing, so it is reported where it was declared; a fragment merely mentioned
   anywhere, tests included, is left alone, which trades a dead fragment somebody happened to name for never accusing one
   a handler reaches by a name it builds.
+- **Spring MVC streaming timeouts:** registered production handlers returning `StreamingResponseBody`
+  directly or inside `ResponseEntity` require a production timeout declaration and an effective MVC
+  timeout choice in the existing ready-context tests. Declare `spring.mvc.async.request-timeout` in
+  loaded production configuration, optionally through a deployment placeholder, or call
+  `setDefaultTimeout` on the supplied argument of a straight-line `configureAsyncSupport` callback
+  in an active named production `WebMvcConfigurer`. Ordinary fluent calls are supported. Airness
+  sets no duration: finite deadlines and explicit no-deadline values are application decisions.
+  Test-only settings, inactive beans and calls on a different object do not establish production
+  policy. Conditional, delegated, anonymous or otherwise unverifiable callbacks and custom MVC
+  dispatch that cannot be assessed fail the check. The supported runtime is standard Spring Boot
+  MVC or `@EnableWebMvc`, with the standard request adapter and streaming return-value handling.
+  The listener inspects this setup without invoking application handlers or replaying callbacks.
+  Input fingerprints and the Maven invocation bind the assessment to production sources and copied
+  configuration. Missing, stale, malformed and unsupported evidence fail, and a passing context
+  cannot erase another context's failure. Assessment covers tested ready contexts and registered
+  handlers, not inactive deployment profiles. Plain Java, non-MVC applications and contexts without
+  production streaming handlers require no timeout policy. The Spring parent prepares inputs at
+  `process-classes` and enforces `spring-streaming-timeouts` at `prepare-package`; neither goal adds
+  a runtime dependency to the application archive.
 - **Spring Boot configuration keys:** every key a settings file declares is read against the
   `spring-configuration-metadata.json` that the dependencies on the compile classpath publish about themselves. A key
   those suppliers no longer bind, a key they still bind and have deprecated, and a key that no declared group accounts
@@ -230,6 +268,14 @@ Airness governs all of the following domains:
 - **Repository assurance:** secret scanning, Qodana analysis, the ceiling on how many suppressions the repository
   holds, complete Git history, commit-message policy, commit typography, linear history, and history-wide
   compliance.
+- **Scripts and infrastructure:** Extended verification runs ShellCheck over supported shell entry points and their
+  sourced repository libraries. The declared shell determines the dialect. Default findings and the compatible
+  optional checks are errors. Checkov reads supported infrastructure and CI inputs through their own framework,
+  so application settings and analyzer configuration are not treated as cloud templates. The fleet policy keeps
+  security requirements and omits requirements for a particular deployment architecture, availability target,
+  commercial security service, or signing product. A CLI container needs no health endpoint. A release workflow
+  may declare manual inputs. Both checks run before Qodana.
+  Missing tools, unreadable inputs, incomplete reports and parsing failures fail verification.
 
 Do not treat a domain omitted from one command's output as ungoverned. The parent POM, bundled configurations, and
 Airness goals together define the executable contract.
@@ -356,6 +402,10 @@ it is published, only a fresh history satisfies the rule.
   suppression-ceiling finding by removing a suppression, and never by trying to raise the ceiling.
 - There is no setting that turns a check off. If a check is wrong for the project, that is an Airness bug to be
   fixed in Airness, not a local override.
+- ShellCheck and Checkov accept no project-owned suppression or replacement configuration. Their image pins
+  and policy are carried in the installed Airness artifacts, so even a command-line image override cannot replace
+  them. A ShellCheck source hint must identify the actual repository import, never an empty substitute. Report a
+  false finding to Airness.
 - For a source suppression, put `@SuppressWarnings` and a non-empty `@Justification` on the same declaration and use
   the analyzer's exact rule ID. For a tool without source suppressions, use its Airness-owned configuration or
   baseline mechanism and keep the reason beside the entry.

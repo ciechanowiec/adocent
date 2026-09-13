@@ -80,7 +80,7 @@ record CellLines(Document document, List<StructureLine> lines) {
     }
 
     private Optional<List<StructureLine>> read(TableCell cell) {
-        return Optional.of(this.within(cell.span()))
+        return Optional.of(this.within(cell))
             .filter(_ -> cell.span().startColumn() == FIRST_COLUMN)
             .filter(written -> !written.isEmpty())
             .filter(written -> written.stream().allMatch(StructureLine::inTable))
@@ -91,11 +91,17 @@ record CellLines(Document document, List<StructureLine> lines) {
     /*
      * The lines of the cell, found by the file and the line each of them was written at rather than
      * by counting from the start of the expansion, because an included file contributes lines whose
-     * numbers begin again at one.
+     * numbers begin again at one. The parsed paragraph locations extend a cell span that the parser
+     * shortened by dropping comments from its source text.
      */
-    private List<StructureLine> within(SourceSpan span) {
+    private List<StructureLine> within(TableCell cell) {
+        SourceSpan span = cell.span();
+        int last = this.document().body().paragraphs().stream()
+            .filter(paragraph -> paragraph.cell().filter(cell::equals).isPresent())
+            .mapToInt(paragraph -> paragraph.span().endLine())
+            .max().orElse(span.endLine());
         return this.lines().stream()
-            .filter(line -> covers(line, span.path(), span.startLine(), span.endLine()))
+            .filter(line -> covers(line, span.path(), span.startLine(), Math.max(last, span.endLine())))
             .toList();
     }
 

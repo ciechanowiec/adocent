@@ -27,11 +27,12 @@ public record DateNotation() {
         + "|sierpień|wrzesień|październik|listopad|grudzień"
         + "|styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrześniu|październiku|listopadzie|grudniu"
         + "|styczniem|marcem|kwietniem|majem|czerwcem|lipcem|sierpniem|wrześniem|październikiem|listopadem|grudniem"
-        + "|styczniowi|lutemu|marcowi|kwietniowi|majowi|czerwcowi|lipcowi|sierpniowi|wrześniowi|październikowi|listopadowi|grudniowi"
+        + "|styczniowi|lutemu|marcowi|kwietniowi|majowi|czerwcowi|lipcowi"
+        + "|sierpniowi|wrześniowi|październikowi|listopadowi|grudniowi"
         + "|" + POLISH_DAY_MONTH;
 
     private static final String POLISH_RECOGNIZED_MONTH = POLISH_MONTH
-        + "|sty|stycz|lut|mar|kw|kwi|maj|cze|czerw|lip|sie|sierp|wrz|paź|paźdz|lis|list|gru|grudz";
+        + "|sty|stycz|lut|mar|kw|kwi|cze|czerw|lip|sie|sierp|wrz|paź|paźdz|lis|list|gru|grudz";
 
     private static final String GAP = "(?:[ \\t]+|[ \\t]*\\n[ \\t]*)";
 
@@ -78,14 +79,14 @@ public record DateNotation() {
     /* A Polish abbreviation such as "list" must not turn an English price list into a date. */
     private static Pattern candidate(String partialMonth) {
         return Pattern.compile(
-            "(?iuU)(?<![\\p{Alnum}/.-])(?<![\\p{Alnum}]_)(?:"
+            "(?iuU)(?<![\\p{Alnum}/.-])(?<!\\p{Alnum}_)(?:"
                 + "\\d{4}-\\d{2}-\\d{2}|\\d{4}-(?:0[1-9]|1[0-2])"
                 + "|\\d{1,2}[./-]\\d{1,2}[./-]\\d{4}|\\d{4}[./]\\d{1,2}[./]\\d{1,2}"
                 + "|\\d{1,2}/\\d{1,2}/\\d{2}"
-                + "|" + GIVEN_DAY + GAP + "(?:" + DAY_MONTH + ")\\.?[,]?" + GAP + GIVEN_YEAR
+                + "|" + GIVEN_DAY + GAP + "(?:" + DAY_MONTH + ")\\.?,?" + GAP + GIVEN_YEAR
                 + "|(?:" + partialMonth + ")\\.?" + GAP + GIVEN_DAY + ",?" + GAP + GIVEN_YEAR
                 + "|(?:" + partialMonth + ")\\.?" + GAP + GIVEN_YEAR
-                + ")(?!_[\\p{Alnum}])(?:(?![\\p{Alnum}]|\\.[A-Za-z]|[/-])|(?=T\\d{2}:))"
+                + ")(?!_\\p{Alnum})(?:(?!\\p{Alnum}|\\.[A-Za-z]|[/-])|(?=T\\d{2}:))"
         );
     }
 

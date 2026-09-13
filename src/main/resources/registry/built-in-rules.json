@@ -43,10 +43,21 @@
     "name": "NumberingDepth",
     "languages": "any",
     "severity": "error",
-    "summary": "List marker below the six-level ladder of four dots and two asterisks",
+    "summary": "List marker inconsistent with the six-level ladder of four dots and two asterisks",
     "rationale": "The ladder stops at four dots and two asterisks, and a deeper marker reaches the reader as literal punctuation instead of a list item.",
     "reference": "README-guideline-writing.adoc#numbering-depth",
     "failingExample": "..... The fifth ordered level"
+  },
+  {
+    "id": "Structure.GenuineList",
+    "group": "Structure",
+    "name": "GenuineList",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Fragment-list introductions, item punctuation, clear sentence blocks, and common-word capitalization",
+    "rationale": "Fragment lists enumerate a set while numbered paragraphs develop prose. Their introductions and item formatting make the distinction visible.",
+    "reference": "README-guideline-writing.adoc#lists-for-enumerable-content",
+    "failingExample": "The fee includes:\n\n. materials. These are supplied on arrival.\n. lunch."
   },
   {
     "id": "Structure.LoneListItem",

@@ -30,7 +30,8 @@ record DateFormat() implements BuiltInCheck {
             .map(
                 match -> new Finding(
                     wording.spanOf(match.start(), match.end()),
-                    "'%s' uses a date form outside the %s convention; use '%s', '%s', or a four-digit year as appropriate"
+                    ("'%s' uses a date form outside the %s convention; "
+                        + "use '%s', '%s', or a four-digit year as appropriate")
                         .formatted(
                             match.group().replaceAll("\\s+", " "),
                             document.language() == Language.POLISH ? "Polish" : "English",

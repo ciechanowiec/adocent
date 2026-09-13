@@ -22,8 +22,8 @@
 # deliberately late enough that a launcher that cannot run is a failure this script undoes rather
 # than something the reader discovers later.
 #
-# Two paths outside $HOME/.local/bin are written, both of them for shell completion: the script
-# itself, under $HOME/.local/share/adocent, and one block between two marker lines in the startup
+# Two paths outside ${HOME}/.local/bin are written, both of them for shell completion: the script
+# itself, under ${HOME}/.local/share/adocent, and one block between two marker lines in the startup
 # file of this account's shell. Nothing else is touched. No elevated permission is asked for, nothing
 # outside the markers is read or changed, and PATH is left alone: a directory missing from it is
 # reported for the reader to act on rather than repaired behind their back.
@@ -59,12 +59,12 @@ java_feature() {
 # Refuses an unusable Java before anything is read or written. Every later step depends on it: a
 # source build compiles for Java 25, and the installed launcher does nothing but start a JVM.
 require_java() {
-    command -v java >/dev/null 2>&1 || fail "adocent needs Java $REQUIRED_JAVA, and no java is on PATH"
+    command -v java >/dev/null 2>&1 || fail "adocent needs Java ${REQUIRED_JAVA}, and no java is on PATH"
     offered="$(java_feature)"
-    [ -n "$offered" ] || fail "adocent needs Java $REQUIRED_JAVA, and the java on PATH reports no version"
-    [ "$offered" = "$REQUIRED_JAVA" ] ||
-        fail "adocent needs Java $REQUIRED_JAVA, and the java on PATH is Java $offered"
-    report "Java $offered is on PATH"
+    [ -n "${offered}" ] || fail "adocent needs Java ${REQUIRED_JAVA}, and the java on PATH reports no version"
+    [ "${offered}" = "${REQUIRED_JAVA}" ] ||
+        fail "adocent needs Java ${REQUIRED_JAVA}, and the java on PATH is Java ${offered}"
+    report "Java ${offered} is on PATH"
 }
 
 require_tool() {
@@ -80,13 +80,6 @@ require_docker() {
     docker info >/dev/null 2>&1 ||
         fail 'adocent needs a running Docker daemon this account may reach, and reached none'
     report 'A Docker daemon is reachable'
-}
-
-# Whether this runs from a checkout of the adocent source repository. The script is read from a pipe
-# as often as from a file, so the answer comes from the directory the reader stands in rather than
-# from a path this script could claim for itself.
-in_source_repository() {
-    [ -f pom.xml ] && [ -f install.sh ] && grep -q '<artifactId>adocent</artifactId>' pom.xml
 }
 
 # The image carries the JAR, and the JAR names the image, which is one order rather than a circle:
@@ -107,12 +100,12 @@ jar_from_source_repository() {
     report 'Resolving the Java libraries the runtime image carries'
     mvn --batch-mode --no-transfer-progress -Pimage dependency:copy-dependencies
     report 'Building the runtime image this source repository installs against'
-    docker build --tag "$LOCAL_IMAGE_TAG" .
-    image="$(docker image inspect --format '{{.Id}}' "$LOCAL_IMAGE_TAG")"
-    printf '%s' "$image" | grep -Eq '^sha256:[0-9a-f]{64}$' ||
-        fail "Docker reported $image for the runtime image it built, which names no image"
-    report "Pinning the JAR to the runtime image $image"
-    mvn --batch-mode --no-transfer-progress package -DskipTests "-Dadocent.runtime.image=$image"
+    docker build --tag "${LOCAL_IMAGE_TAG}" .
+    image="$(docker image inspect --format '{{.Id}}' "${LOCAL_IMAGE_TAG}")"
+    printf '%s' "${image}" | grep -Eq '^sha256:[0-9a-f]{64}$' ||
+        fail "Docker reported ${image} for the runtime image it built, which names no image"
+    report "Pinning the JAR to the runtime image ${image}"
+    mvn --batch-mode --no-transfer-progress package -DskipTests "-Dadocent.runtime.image=${image}"
     report 'Installing the JAR this source repository builds'
     cp target/adocent.jar "$1"
 }
@@ -138,13 +131,13 @@ jar_from_latest_release() {
     command -v sha256sum >/dev/null 2>&1 ||
         require_tool shasum 'check the digest of the downloaded adocent JAR'
     report 'Downloading the adocent JAR of the latest GitHub Release'
-    curl --proto '=https' --tlsv1.2 -fsSL --output "$1" "$RELEASE_JAR_URL"
-    recorded="$(curl --proto '=https' --tlsv1.2 -fsSL "$RELEASE_DIGEST_URL" |
+    curl --proto '=https' --tlsv1.2 -fsSL --output "$1" "${RELEASE_JAR_URL}"
+    recorded="$(curl --proto '=https' --tlsv1.2 -fsSL "${RELEASE_DIGEST_URL}" |
         sed -n 's/^\([0-9a-f]\{64\}\).*/\1/p')"
-    [ -n "$recorded" ] || fail 'The latest GitHub Release records no digest for the adocent JAR'
+    [ -n "${recorded}" ] || fail 'The latest GitHub Release records no digest for the adocent JAR'
     downloaded="$(file_digest "$1")"
-    [ "$downloaded" = "$recorded" ] ||
-        fail "The downloaded adocent JAR has digest $downloaded, and the release records $recorded"
+    [ "${downloaded}" = "${recorded}" ] ||
+        fail "The downloaded adocent JAR has digest ${downloaded}, and the release records ${recorded}"
     report 'The downloaded JAR carries the digest the release records'
 }
 
@@ -154,7 +147,7 @@ launcher_at() {
     cat > "$1" <<'LAUNCHER'
 #!/bin/sh
 # The adocent launcher, written by the adocent installer.
-exec java -jar "$HOME/.local/bin/adocent.jar" "$@"
+exec java -jar "${HOME}/.local/bin/adocent.jar" "$@"
 LAUNCHER
     chmod 755 "$1"
 }
@@ -162,13 +155,13 @@ LAUNCHER
 # Builds both files beside where they will live, so that putting them in place is a rename on one
 # filesystem and never a copy that another process could catch halfway through.
 stage() {
-    if in_source_repository; then
+    if [ -f pom.xml ] && [ -f install.sh ] && grep -q '<artifactId>adocent</artifactId>' pom.xml; then
         require_docker
-        jar_from_source_repository "$STAGED_JAR"
+        jar_from_source_repository "${STAGED_JAR}"
     else
-        jar_from_latest_release "$STAGED_JAR"
+        jar_from_latest_release "${STAGED_JAR}"
     fi
-    launcher_at "$STAGED_LAUNCHER"
+    launcher_at "${STAGED_LAUNCHER}"
 }
 
 # Moves the prior pair aside and the staged pair in. Each of the four renames records that it
@@ -176,24 +169,18 @@ stage() {
 # back. A record set before its rename would have a failed first rename claim a backup that does not
 # exist, and undoing that claim deletes the very files this script exists to keep.
 replace() {
-    if [ -e "$JAR" ]; then
-        mv "$JAR" "$BACKUP_JAR"
+    if [ -e "${JAR}" ]; then
+        mv "${JAR}" "${BACKUP_JAR}"
         JAR_BACKED='yes'
     fi
-    if [ -e "$LAUNCHER" ]; then
-        mv "$LAUNCHER" "$BACKUP_LAUNCHER"
+    if [ -e "${LAUNCHER}" ]; then
+        mv "${LAUNCHER}" "${BACKUP_LAUNCHER}"
         LAUNCHER_BACKED='yes'
     fi
-    mv "$STAGED_JAR" "$JAR"
+    mv "${STAGED_JAR}" "${JAR}"
     JAR_PLACED='yes'
-    mv "$STAGED_LAUNCHER" "$LAUNCHER"
+    mv "${STAGED_LAUNCHER}" "${LAUNCHER}"
     LAUNCHER_PLACED='yes'
-}
-
-# Whether any rename of the replacement happened, and so whether there is anything to undo.
-replaced() {
-    [ "$JAR_BACKED" = 'yes' ] || [ "$LAUNCHER_BACKED" = 'yes' ] ||
-        [ "$JAR_PLACED" = 'yes' ] || [ "$LAUNCHER_PLACED" = 'yes' ]
 }
 
 # Puts the account back where it was. Each half is undone from what was recorded of it: what this run
@@ -202,22 +189,25 @@ replaced() {
 # no adocent before is left with none, which is that account's prior state just as much as a restored
 # pair is another account's.
 restore() {
-    [ "$JAR_PLACED" = 'no' ] || rm -f "$JAR"
-    [ "$JAR_BACKED" = 'no' ] || mv "$BACKUP_JAR" "$JAR"
-    [ "$LAUNCHER_PLACED" = 'no' ] || rm -f "$LAUNCHER"
-    [ "$LAUNCHER_BACKED" = 'no' ] || mv "$BACKUP_LAUNCHER" "$LAUNCHER"
+    [ "${JAR_PLACED}" = 'no' ] || rm -f "${JAR}"
+    [ "${JAR_BACKED}" = 'no' ] || mv "${BACKUP_JAR}" "${JAR}"
+    [ "${LAUNCHER_PLACED}" = 'no' ] || rm -f "${LAUNCHER}"
+    [ "${LAUNCHER_BACKED}" = 'no' ] || mv "${BACKUP_LAUNCHER}" "${LAUNCHER}"
 }
 
 # Runs on every exit, successful or not. Only a run that got as far as replacing anything has anything
 # to undo, so a Java-version, download, build, or staging failure leaves the prior pair untouched
 # rather than restored, and reaches the same end by not having started.
 cleanup() {
-    if [ "$INSTALLED" = 'no' ] && replaced; then
+    if [ "${INSTALLED}" = 'no' ] && {
+        [ "${JAR_BACKED}" = 'yes' ] || [ "${LAUNCHER_BACKED}" = 'yes' ] ||
+            [ "${JAR_PLACED}" = 'yes' ] || [ "${LAUNCHER_PLACED}" = 'yes' ]
+    }; then
         restore
         printf '%s\n' 'The prior adocent JAR and launcher were put back.' >&2
     fi
-    rm -f "$STAGED_JAR" "$STAGED_LAUNCHER" "$BACKUP_JAR" "$BACKUP_LAUNCHER"
-    [ -z "$STAGED_STARTUP" ] || rm -f "$STAGED_STARTUP"
+    rm -f "${STAGED_JAR}" "${STAGED_LAUNCHER}" "${BACKUP_JAR}" "${BACKUP_LAUNCHER}"
+    [ -z "${STAGED_STARTUP}" ] || rm -f "${STAGED_STARTUP}"
 }
 
 # Asks the launcher that was just installed for the version it reports. A launcher that cannot start
@@ -228,11 +218,11 @@ cleanup() {
 # launcher starts, the JAR answers, and the image the JAR would cross into is one it has.
 verify() {
     report 'Verifying the installation'
-    reported="$("$LAUNCHER" --version)" || fail 'The installed adocent launcher did not run'
-    named="$(printf '%s\n' "$reported" | sed -n '2p')"
-    [ -n "$named" ] ||
+    reported="$("${LAUNCHER}" --version)" || fail 'The installed adocent launcher did not run'
+    named="$(printf '%s\n' "${reported}" | sed -n '2p')"
+    [ -n "${named}" ] ||
         fail 'The installed adocent JAR names no runtime image and can run no container command'
-    report "The installed adocent runs the runtime image $named"
+    report "The installed adocent runs the runtime image ${named}"
 }
 
 # The completion script is generated by the JAR that was just installed rather than written out here,
@@ -241,12 +231,13 @@ verify() {
 # redirection empties the file before adocent runs, so the empty file is taken away again rather than
 # left for a shell to read.
 write_completion() {
-    mkdir -p "$SHARE_DIR"
-    if "$LAUNCHER" completion > "$COMPLETION" 2>/dev/null && [ -s "$COMPLETION" ]; then
-        return 0
+    COMPLETION_WRITTEN='no'
+    mkdir -p "${SHARE_DIR}" || return 0
+    if "${LAUNCHER}" completion > "${COMPLETION}" 2>/dev/null && [ -s "${COMPLETION}" ]; then
+        COMPLETION_WRITTEN='yes'
+    else
+        rm -f "${COMPLETION}" || :
     fi
-    rm -f "$COMPLETION"
-    return 1
 }
 
 # The startup file of the shell this account runs. A shell nothing here recognizes is given the file
@@ -254,13 +245,13 @@ write_completion() {
 startup_file() {
     case "${SHELL:-}" in
         */zsh)
-            printf '%s' "$HOME/.zshrc"
+            printf '%s' "${HOME}/.zshrc"
             ;;
         */bash)
-            printf '%s' "$HOME/.bashrc"
+            printf '%s' "${HOME}/.bashrc"
             ;;
         *)
-            printf '%s' "$HOME/.profile"
+            printf '%s' "${HOME}/.profile"
             ;;
     esac
 }
@@ -272,64 +263,68 @@ startup_file() {
 # The script is written for bash. A zsh shell reads it after bashcompinit, which is what the block
 # arranges before sourcing it, and which is why one script serves both shells.
 enable_completion() {
+    COMPLETION_ENABLED='no'
     STARTUP="$(startup_file)"
-    : >> "$STARTUP"
-    if grep -qF "$BLOCK_START" "$STARTUP"; then
-        STAGED_STARTUP="$STARTUP.adocent.staged.$$"
-        sed "/$BLOCK_START/,/$BLOCK_END/d" "$STARTUP" > "$STAGED_STARTUP"
-        mv "$STAGED_STARTUP" "$STARTUP"
+    printf '' >> "${STARTUP}" || return 0
+    if grep -qF "${BLOCK_START}" "${STARTUP}"; then
+        STAGED_STARTUP="${STARTUP}.adocent.staged.$$"
+        sed "/${BLOCK_START}/,/${BLOCK_END}/d" "${STARTUP}" > "${STAGED_STARTUP}" || return 0
+        mv "${STAGED_STARTUP}" "${STARTUP}" || return 0
     fi
-    cat >> "$STARTUP" <<'BLOCK'
+    cat >> "${STARTUP}" <<'BLOCK' || return 0
 # >>> adocent >>>
 # Written by the adocent installer. Remove this block and the two marker lines around it to undo.
-if [ -f "$HOME/.local/share/adocent/adocent_completion" ]; then
+if [ -f "${HOME}/.local/share/adocent/adocent_completion" ]; then
     if [ -n "${ZSH_VERSION:-}" ]; then
         autoload -U +X bashcompinit 2>/dev/null && bashcompinit 2>/dev/null
     fi
-    . "$HOME/.local/share/adocent/adocent_completion"
+    . "${HOME}/.local/share/adocent/adocent_completion"
 fi
 # <<< adocent <<<
 BLOCK
+    COMPLETION_ENABLED='yes'
 }
 
 # Arranges completion without ever failing the install. The JAR and the launcher are in place and
 # have answered for themselves by now, so whatever part of completion did not happen is reported as
-# that one thing rather than undoing everything that did. Both halves are asked as conditions, which
-# is what keeps a failure inside either of them from ending this script.
+# that one thing rather than undoing everything that did. Each helper records its outcome and
+# handles its own failures, so optional work never disables error handling in a called function.
 complete_in_shell() {
-    if ! write_completion; then
+    write_completion
+    if [ "${COMPLETION_WRITTEN}" = 'no' ]; then
         report 'The installed adocent wrote no completion script, so completion was skipped'
         return 0
     fi
-    if enable_completion; then
-        report "Shell completion is written to $COMPLETION and read from $STARTUP"
+    enable_completion
+    if [ "${COMPLETION_ENABLED}" = 'yes' ]; then
+        report "Shell completion is written to ${COMPLETION} and read from ${STARTUP}"
     else
-        report "Shell completion is written to $COMPLETION, and no startup file was changed"
+        report "Shell completion is written to ${COMPLETION}, and no startup file was changed"
     fi
 }
 
 path_guidance() {
     case ":${PATH:-}:" in
-        *":$BIN_DIR:"*)
+        *":${BIN_DIR}:"*)
             ;;
         *)
-            report "$BIN_DIR is not on PATH. Put it there with:"
-            report 'export PATH="$HOME/.local/bin:$PATH"'
+            report "${BIN_DIR} is not on PATH. Put it there with:"
+            report "export PATH=\"\$HOME/.local/bin:\$PATH\""
             ;;
     esac
 }
 
 main() {
     [ -n "${HOME:-}" ] || fail 'adocent installs for one account, and HOME names none'
-    BIN_DIR="$HOME/.local/bin"
-    JAR="$BIN_DIR/adocent.jar"
-    LAUNCHER="$BIN_DIR/adocent"
-    STAGED_JAR="$BIN_DIR/.adocent.jar.staged.$$"
-    STAGED_LAUNCHER="$BIN_DIR/.adocent.staged.$$"
-    BACKUP_JAR="$BIN_DIR/.adocent.jar.prior.$$"
-    BACKUP_LAUNCHER="$BIN_DIR/.adocent.prior.$$"
-    SHARE_DIR="$HOME/.local/share/adocent"
-    COMPLETION="$SHARE_DIR/adocent_completion"
+    BIN_DIR="${HOME}/.local/bin"
+    JAR="${BIN_DIR}/adocent.jar"
+    LAUNCHER="${BIN_DIR}/adocent"
+    STAGED_JAR="${BIN_DIR}/.adocent.jar.staged.$$"
+    STAGED_LAUNCHER="${BIN_DIR}/.adocent.staged.$$"
+    BACKUP_JAR="${BIN_DIR}/.adocent.jar.prior.$$"
+    BACKUP_LAUNCHER="${BIN_DIR}/.adocent.prior.$$"
+    SHARE_DIR="${HOME}/.local/share/adocent"
+    COMPLETION="${SHARE_DIR}/adocent_completion"
     BLOCK_START='# >>> adocent >>>'
     BLOCK_END='# <<< adocent <<<'
     STARTUP=''
@@ -344,12 +339,12 @@ main() {
     trap 'exit 143' TERM
     trap 'exit 129' HUP
     require_java
-    mkdir -p "$BIN_DIR"
+    mkdir -p "${BIN_DIR}"
     stage
     replace
     verify
     INSTALLED='yes'
-    report "adocent is installed at $LAUNCHER"
+    report "adocent is installed at ${LAUNCHER}"
     complete_in_shell
     path_guidance
 }

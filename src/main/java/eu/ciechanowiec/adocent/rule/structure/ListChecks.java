@@ -1,12 +1,15 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
  * The structure rules about lists, the paragraphs around them, and the blocks attached to them.
+ *
+ * @param vocabulary the spellings whose capitalization belongs to the document
  */
-record ListChecks() {
+record ListChecks(Vocabulary vocabulary) {
 
     /**
      * Gives every rule of the group.
@@ -17,6 +20,7 @@ record ListChecks() {
         return List.of(
             new NumberedParagraphs(),
             new NumberingDepth(),
+            new GenuineList(this.vocabulary()),
             new LoneListItem(),
             new OrphanContinuation(),
             new GluedListItem(),

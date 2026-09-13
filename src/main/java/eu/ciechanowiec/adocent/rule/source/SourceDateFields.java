@@ -15,7 +15,7 @@ import java.util.stream.IntStream;
 /**
  * Source fields whose dates are typed values or author-written descriptions.
  *
- * <p>The schema decides ownership. Exact titles and identifiers retain their spelling; prose in
+ * <p>The schema decides ownership. Exact titles and identifiers retain their spelling. Prose in
  * other text fields follows the document's date convention. Typed date fields are checked only by
  * the field-schema rule.
  */

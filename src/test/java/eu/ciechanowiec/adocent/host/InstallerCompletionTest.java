@@ -99,6 +99,58 @@ class InstallerCompletionTest {
         assertFalse(Files.exists(sandbox.home().resolve(STARTUP)), "a startup file was written");
     }
 
+    @Test
+    @SneakyThrows
+    void keepsTheInstallWhenCompletionStorageCannotBeCreated(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        Path directory = Files.createDirectories(sandbox.home().resolve(".local"));
+        Path occupied = Files.writeString(directory.resolve("share"), SAID);
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertEquals(SAID, Files.readString(occupied));
+        assertTrue(outcome.output().contains("completion was skipped"), outcome.output());
+        assertFalse(Files.exists(sandbox.home().resolve(STARTUP)));
+    }
+
+    @Test
+    @SneakyThrows
+    void keepsTheInstallWhenTheStartupPathIsADirectory(@TempDir Path root) {
+        InstallerSandbox sandbox = InstallerSandbox.in(root);
+        RecordingProgram.java(sandbox.tools(), BANNER, 0);
+        RecordingProgram.curl(sandbox.tools(), RELEASE_JAR);
+        Path occupied = Files.createDirectories(sandbox.home().resolve(STARTUP));
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertTrue(Files.isDirectory(occupied));
+        assertTrue(outcome.output().contains("no startup file was changed"), outcome.output());
+    }
+
+    @Test
+    @SneakyThrows
+    void preservesTheStartupFileWhenRemovingTheOldBlockFails(@TempDir Path root) {
+        InstallerSandbox sandbox = installedIn(root);
+        Path startup = sandbox.home().resolve(STARTUP);
+        String original = SAID + Files.readString(startup);
+        Files.writeString(startup, original);
+        Path sed = sandbox.tools().resolve("sed");
+        String forwarding = Files.readString(sed);
+        String refusal = """
+            if [ "$1" = '/# >>> adocent >>>/,/# <<< adocent <<</d' ]; then
+                exit 1
+            fi
+            """;
+        Files.writeString(sed, forwarding.replace("#!/bin/sh\n", "#!/bin/sh\n" + refusal));
+        InstallerOutcome outcome = sandbox.install(sandbox.elsewhere());
+        assertTrue(outcome.completed(), outcome.diagnostics());
+        assertEquals(RELEASE_JAR, Files.readString(sandbox.jar()));
+        assertEquals(original, Files.readString(startup));
+        assertTrue(outcome.output().contains("no startup file was changed"), outcome.output());
+    }
+
     /*
      * A reader whose shell reads one startup file is given the block in that file rather than in the
      * file another shell would have read, since a block written where nothing reads it is a

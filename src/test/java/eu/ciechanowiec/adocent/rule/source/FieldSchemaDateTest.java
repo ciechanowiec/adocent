@@ -16,9 +16,39 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class FieldSchemaDateTest {
+
+    private static final String REPORT = "Report";
+
+    @ParameterizedTest
+    @CsvSource({"Report, Date, 2028-08", "Email, Sent on, 2028-08-31T17:00", "Email, Sender, broken"})
+    @SneakyThrows
+    void explainsTheRequiredFieldShape(String type, String field, String value, @TempDir Path workspace) {
+        String fields = fields(type, field, value);
+        Path file = workspace.resolve("fields.adoc");
+        Files.writeString(
+            file, "= Fields\n\n[[sources]]\n== Sources\n\n"
+                + ". [[record,Record]]_Record_\n[horizontal.source-fields]\nType:: " + type
+                + "\n" + fields + "\nNot archived:: paper copy\n"
+        );
+        ProjectRepository repository = new ProjectRepository(workspace);
+        Document document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        List<Finding> found = new FieldSchema(repository).findings(document);
+        assertEquals(1, found.size());
+        assertTrue(found.getFirst().message().contains("Sender".equals(field) ? "an email address" : "31 August 2028"));
+    }
+
+    private static String fields(String type, String field, String value) {
+        if (REPORT.equals(type)) {
+            return "Date:: " + value;
+        }
+        String sender = "Sender".equals(field) ? value : "sender@example.invalid";
+        String sent = "Sent on".equals(field) ? value : "31 August 2028 17:00";
+        return "Sender:: " + sender + "\nSent on:: " + sent;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"31 August 2028", "1 January 2028", "29 February 2028"})
@@ -79,16 +109,19 @@ class FieldSchemaDateTest {
     @Test
     @SneakyThrows
     void checksAnIncludedFieldAtItsOriginalLine(@TempDir Path workspace) {
-        Files.writeString(workspace.resolve("references.adoc"), """
-            [[sources]]
-            == Sources
+        Files.writeString(
+            workspace.resolve("references.adoc"),
+            """
+                [[sources]]
+                == Sources
 
-            . [[notice,Exhibition Notice]]_Exhibition Notice_
-            [horizontal.source-fields]
-            Type:: Web page
-            URL:: https://example.invalid/notice
-            Accessed:: 2028-08-31
-            """);
+                . [[notice,Exhibition Notice]]_Exhibition Notice_
+                [horizontal.source-fields]
+                Type:: Web page
+                URL:: https://example.invalid/notice
+                Accessed:: 2028-08-31
+                """
+        );
         Path input = workspace.resolve("dates.adoc");
         Files.writeString(input, "= Dates\n\nThe museum publishes a notice.\n\ninclude::references.adoc[]\n");
         ProjectRepository repository = new ProjectRepository(workspace);

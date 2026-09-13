@@ -322,6 +322,7 @@
         "Structure.LoneSubsection",
         "Structure.NumberedParagraphs",
         "Structure.NumberingDepth",
+        "Structure.GenuineList",
         "Structure.LoneListItem",
         "Structure.OrphanContinuation",
         "Structure.GluedListItem",

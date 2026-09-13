@@ -39,7 +39,7 @@ record SectionReferenceQualifier() implements BuiltInCheck {
             .flatMap(SectionReferenceQualifier::within)
             .distinct()
             .flatMap(paragraph -> fragment(document, paragraph.span()).stream())
-            .flatMap(fragment -> findings(fragment, titles, sections))
+            .flatMap(fragment -> inFragment(fragment, titles, sections))
             .filter(finding -> !self.contains(finding.span()))
             .distinct()
             .toList();
@@ -66,7 +66,7 @@ record SectionReferenceQualifier() implements BuiltInCheck {
             .findFirst();
     }
 
-    private static Stream<Finding> findings(SourceFragment fragment, AnchorText titles, Set<String> sections) {
+    private static Stream<Finding> inFragment(SourceFragment fragment, AnchorText titles, Set<String> sections) {
         return new SectionReferenceText(fragment.raw(), titles, sections).defects().stream()
             .map(
                 reference -> new Finding(

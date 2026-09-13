@@ -1,0 +1,16 @@
+= Title
+
+== Included Services
+
+The fee includes:
+
+. materials,
+. English translations,
+. lunch.
+
+== Numbered Prose
+
+The terms govern delivery.
+
+. The supplier prepares the parcel.
+. The carrier delivers it.

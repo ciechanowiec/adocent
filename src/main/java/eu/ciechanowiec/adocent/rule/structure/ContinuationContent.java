@@ -32,9 +32,7 @@ record ContinuationContent() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        List<List<StructureLine>> readings = new StructureReading(document).readings();
-        SwallowedMarkup swallowed = SwallowedMarkup.of(document, readings.getFirst());
-        return readings.stream().flatMap(lines -> over(lines, swallowed).stream()).toList();
+        return new StructureReading(document).parsedLists(ContinuationContent::over);
     }
 
     /*

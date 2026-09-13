@@ -781,7 +781,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 [[rule-settings]]
 ==== Rule Settings
 
-. A xref:#rule[rule] entry under `rules` has three forms:
+. A xref:#rule[rule] entry under `rules` has three forms, each determining whether the rule runs and which settings it supplies.
 +
 .. `<RuleID>: on` enables the xref:#rule[rule] and supplies no setting value.
 .. `<RuleID>: off` disables the xref:#rule[rule].
@@ -875,17 +875,15 @@ Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` fo
 === Rule Coverage and Findings
 
 . xref:#adocent[_adocent_] parses the AsciiDoc source before any xref:#rule[rule] runs, so a rule reads the parts of the xref:#document[document] rather than raw lines.
-. xref:#rule[Rules] use the following input scopes:
+. xref:#rule[Rules] select the parts of a document relevant to their checks.
 +
-.. _Body prose._ A _body-prose rule_ reads the running text of the xref:#document[document]. Running text comprises:
+.. _Body prose._ A _body-prose rule_ reads the running text of the xref:#document[document]. A cell written as AsciiDoc holds blocks of its own, and each block is one piece of running text placed at its own line, still read as text in a table cell. Running text comprises:
 +
 ... paragraphs,
 ... text written directly in a list item,
 ... admonitions written inline,
 ... block titles,
 ... text in table cells.
-+
-A cell written as AsciiDoc holds blocks of its own, and each block is one piece of running text placed at its own line, still read as text in a table cell.
 .. _Headings._ A xref:#rule[heading rule] reads headings.
 .. _Whole document._ A xref:#rule[rule] that measures the xref:#document[document] as a whole, such as a rule with a xref:#numeric-settings[numeric setting], reads each piece of text once.
 .. _Structure._ A xref:#rule[structure rule] may read markup that body-prose rules leave out.
@@ -909,15 +907,16 @@ A cell written as AsciiDoc holds blocks of its own, and each block is one piece 
 [[structure-group]]
 === Structure
 
-. Structure rules check relationships among the elements of a xref:#document[document].
-+
+Structure rules check relationships among the elements of a xref:#document[document].
+
 [cols="<2,^1,<4",options="header"]
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`Structure.SectionNesting` |any |Heading nested more than five levels deep
 |`Structure.LoneSubsection` |any |Section holding exactly one subsection
 |`Structure.NumberedParagraphs` |any |Plain paragraph in a section body that holds two or more paragraphs
-|`Structure.NumberingDepth` |any |List marker below the six-level ladder of four dots and two asterisks
+|`Structure.NumberingDepth` |any |List marker inconsistent with the six-level ladder of four dots and two asterisks
+|`Structure.GenuineList` |any |Fragment-list introductions, item punctuation, clear sentence blocks, and common-word capitalization
 |`Structure.LoneListItem` |any |List level holding exactly one item
 |`Structure.OrphanContinuation` |any |Continuation marker with no list item open above the marker
 |`Structure.GluedListItem` |any |List marker or prose written on the line directly below the other
@@ -932,8 +931,18 @@ A cell written as AsciiDoc holds blocks of its own, and each block is one piece 
 |`Structure.AboutSection` |any |Placement and content of the `document.about` xref:#required-document-fragment[required document fragment]
 |`Structure.HTMLFooter` |any |Placement and content of the `document.htmlFooter` xref:#required-document-fragment[required document fragment]
 |===
-. `Structure.NumberedParagraphs` permits one plain paragraph at the beginning of a section body when that paragraph ends in `.`, `!`, or `?` and every paragraph after it is numbered. The mark is read in the author-written wording of the paragraph, so a citation footnote written after it doesn't hide it. A second plain paragraph, a plain paragraph later in the body, and an unterminated opening paragraph remain findings. Separately, a plain sentence ending in `:` may directly introduce the numbered paragraph that follows it.
+[[structure-list-rules]]
+==== List Form and Numbering
+
+. `Structure.NumberedParagraphs` permits one plain paragraph at the beginning of a section body when the paragraph ends with a period and all later paragraphs are numbered. The mark is read in the author-written wording of the paragraph, so a citation footnote written after it doesn't hide it. A second plain paragraph, a plain paragraph later in the body, and an opening paragraph without a period remain findings. A plain sentence or phrase ending in a colon may introduce a genuine list, whose form `Structure.GenuineList` checks.
+. `Structure.GenuineList` reads parsed sibling groups introduced by a colon, and groups with a nonfinal item ending in a comma. The latter are checked even when their introduction is missing. Each group needs an introduction ending with a colon. Nonfinal fragments end with commas and the final fragment ends with a period. An item introducing a nested list ends with a colon.
+. Multiple sentences or attached explanatory paragraphs produce a `Structure.GenuineList` finding recommending fragment wording or numbered prose after an introduction ending with a period. Sentence boundaries use the document language's tokenizer and exclude citation contents, quoted labels, and literal tokens. Quotation blocks, literal blocks, bibliography entries, and callouts aren't genuine lists for this rule. A table cell uses the standalone-cell scope described below.
+. The capitalization part of `Structure.GenuineList` reads English and Polish dictionary entries. It reports a capitalized common opening word only when the lowercase spelling is recognized and no proper-name reading applies. Acronyms, case-sensitive tokens, quoted labels, vocabulary-fixed spellings, and unknown or ambiguous names are retained. The rule doesn't prove grammatical fragment form, semantic parallelism, or set completeness. Lowercase complete statements with fragment punctuation may therefore pass. Those requirements remain subject to the xref:README-guideline-writing.adoc#lists-for-enumerable-content[writing guideline's list rule].
+. `Structure.NumberingDepth` counts list nesting independently of section headings. Numbered paragraphs and genuine lists share the marker sequence `.`, `..`, `...`, `....`, `++*++`, `++**++`. Each example block and standalone table cell starts its own list context. A skipped level, a marker inconsistent with its position, or a seventh level is a finding.
 . _Lists written in a table cell._ The xref:#rule[rules] about lists read the lists written inside a table cell as well as those written in the body of the xref:#document[document]. One line of a table carries the markup of every cell of a row at once, so a cell written as AsciiDoc is read as a xref:#document[document] of its own, and every cell is counted apart from the others. A marker written in one cell opens no list level in the cell beside it, so a cell that writes one item states a single-item list however many items the surrounding cells write. A cell sharing a line with the cell beside it, and a cell whose content opens on the line its own specifier is written on, are read as a table row rather than as a cell of their own.
+[[structure-markup-rules]]
+==== Parsed Markup, Headings, and Document Fragments
+
 . _Markup the renderer swallows._ `Structure.OrphanContinuation`, `Structure.GluedListItem`, and `Structure.ContinuationContent` are about markup that Asciidoctor silently reads as text. Each of them reports a line only where the parsed xref:#document[document] shows that it did: a marker the parse opened no list item at and read into the text of a paragraph begun above it, or a continuation marker the parse began a paragraph at. A deeper list written under a continuation paragraph with a blank line between them is attached to the same parent and is no xref:#finding[finding], while the same list written without that blank line is one. The lines of a verse block are read as the text the block shows rather than as markup.
 . `Structure.GluedListItem` reads both directions of one mistake, because a blank line is what separates a list from the surrounding prose at either end. A marker written on the line directly below prose opens no list, and prose written on the line directly below a list item is read as part of that item rather than as the paragraph it was written as. Prose continuing a sentence the item's own line began is a wrapped item rather than absorbed prose, so the second reading names a line that opens a sentence of its own.
 . `Structure.DuplicateHeading` compares trimmed heading content after attribute expansion, inline-markup removal, and whitespace collapsing. Case remains significant. Every match after the first receives a xref:#finding[finding].
@@ -1093,8 +1102,8 @@ Precision rules catch a word whose sense the sentence can't support:
 [[voice-and-person]]
 ==== Voice and Person
 
-Voice and person rules check grammatical person and the terms used for people:
-
+. Voice and person rules check grammatical person and the terms used for people.
++
 [cols="<2,^1,<4",options="header"]
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
@@ -1107,12 +1116,12 @@ Voice and person rules check grammatical person and the terms used for people:
 |`Prose.Exclamation` |en |Exclamation point in body text
 |===
 
-`Prose.GenderedTerms` leaves _landlord_ unchanged. A landlord and a building manager are different roles, so replacing one with the other can change the meaning of a statement.
+. `Prose.GenderedTerms` leaves _landlord_ unchanged. A landlord and a building manager are different roles, so replacing one with the other can change the meaning of a statement.
 
 [[prose-mechanics]]
 ==== Prose Mechanics
 
-Prose-mechanics rules cover punctuation inside a sentence and the way a sentence opens. A rule about the way a sentence opens leaves a table cell, a heading, and a list item without the shape of a sentence alone:
+Prose-mechanics rules cover punctuation inside a sentence and the way a sentence opens. A rule about the way a sentence opens leaves a table cell, a heading, and a list item without the shape of a sentence alone.
 
 [cols="<2,^1,<4",options="header"]
 |===
@@ -1529,14 +1538,14 @@ A [[vocabulary,vocabulary]]_vocabulary_ is the set of terms that a xref:#documen
 |===
 . xref:#adocent[_adocent_] always loads every `.txt` file under `embedded/vocabulary/neutral/` and every `.txt` file under the directory for the xref:#document-language[document language]. The xref:#configuration-file[configuration file] can't select or exclude an embedded vocabulary file.
 . A single-word xref:#vocabulary[vocabulary] entry written in one case fixes the case of the term the entry names. An entry opening with a bracketed first letter accepts both cases and fixes neither.
-. A multiword xref:#vocabulary[vocabulary] entry declares an exact name or article-and-name phrase. Its complete phrase is case-sensitive and matches only at word boundaries. A xref:#prose-group[`Prose`] finding whose complete span lies inside that phrase is omitted. A xref:#languagetool-group[LanguageTool] spelling finding inside that phrase is also omitted. A `LanguageTool.EN_A_VS_AN` finding inside an exact article-and-name phrase is omitted, and so is a `LanguageTool.TIRED_INTENSIFIERS` finding inside an exact name, together with a finding of xref:#english-group[`English.AmericanSpelling`] there, whose spelling the owner of the name settles. A component written outside the complete phrase, a partial phrase, and a phrase written in another case remain checked. No other rule is affected.
-. Membership in the single-word xref:#vocabulary[vocabulary] affects the xref:#languagetool-group[LanguageTool spelling rule] and no other xref:#rule[rule]. Membership in the single-word project xref:#vocabulary[vocabulary] alone also affects xref:#terminology-group[`Terminology.Acronyms`], because a term the internal vocabulary carries was chosen to be spelled one way rather than to stand for something. The case a single-word entry fixes affects xref:#english-group[`English.HeadingTitleCase`], xref:#polish-group[`Polish.HeadingSentenceCase`], and xref:#prose-group[`Prose.ColonCase`], and no other rule. Each of those three reads a word written in the case the vocabulary fixes as a name that carries its own case rather than as a word whose case the rule judges.
+. A multiword xref:#vocabulary[vocabulary] entry declares an exact name or article-and-name phrase. Its complete phrase is case-sensitive and matches only at word boundaries. A xref:#prose-group[`Prose`] finding whose complete span lies inside that phrase is omitted. A xref:#languagetool-group[LanguageTool] spelling finding inside that phrase is also omitted. A `LanguageTool.EN_A_VS_AN` finding inside an exact article-and-name phrase is omitted, and so is a `LanguageTool.TIRED_INTENSIFIERS` finding inside an exact name, together with a finding of xref:#english-group[`English.AmericanSpelling`] there, whose spelling the owner of the name settles. A component written outside the complete phrase, a partial phrase, and a phrase written in another case remain checked. The capitalization check in `Structure.GenuineList` also preserves a matched exact name. No other rule is affected.
+. Membership in the single-word xref:#vocabulary[vocabulary] affects the xref:#languagetool-group[LanguageTool spelling rule] and no other xref:#rule[rule]. Membership in the single-word project xref:#vocabulary[vocabulary] alone also affects xref:#terminology-group[`Terminology.Acronyms`], because a term the internal vocabulary carries was chosen to be spelled one way rather than to stand for something. The case a single-word entry fixes affects xref:#english-group[`English.HeadingTitleCase`], xref:#polish-group[`Polish.HeadingSentenceCase`], xref:#prose-group[`Prose.ColonCase`], and `Structure.GenuineList`, and no other rule. Each of those four reads a word written in the case the vocabulary fixes as a name that carries its own case rather than as a word whose case the rule judges.
 . xref:#initialization[`init`] creates the project xref:#vocabulary[vocabulary] file empty.
 
 [[vocabulary-file-syntax]]
 === Vocabulary File Syntax
 
-. xref:#vocabulary[Vocabulary] files contain one single-word term or one exact multiword name or article-and-name phrase per line:
+. xref:#vocabulary[Vocabulary] files contain one single-word term or one exact multiword name or article-and-name phrase per line. Whitespace, empty lines, comments, and duplicate entries are handled before the vocabulary is used.
 +
 .. Leading and trailing whitespace is removed.
 .. An empty line is ignored.

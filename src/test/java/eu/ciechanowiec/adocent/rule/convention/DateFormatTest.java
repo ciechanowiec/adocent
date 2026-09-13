@@ -18,6 +18,57 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class DateFormatTest {
 
+    @Test
+    @SneakyThrows
+    void acceptsAnEmptyDocument(@TempDir Path workspace) {
+        Path file = workspace.resolve("empty.adoc");
+        Files.writeString(file, "");
+        ProjectRepository repository = new ProjectRepository(workspace);
+        Document document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        assertEquals(List.of(), new DateFormat().findings(document));
+    }
+
+    @Test
+    void preservesTitlesBeginningWithADate(@TempDir Path workspace) {
+        assertEquals(
+            List.of(), findings(
+                workspace,
+                """
+                    The 2028-08-31 Notice accompanies the 2028-08-31 Detailed Notice.
+
+                    [[sources]]
+                    == Sources
+
+                    . [[notice,2028-08-31 Notice]]_2028-08-31 Notice_
+                    [horizontal.source-fields]
+                    Title:: 2028-08-31 Detailed Notice
+                    Type:: Report
+                    Not archived:: paper copy
+                    """, Language.ENGLISH
+            )
+        );
+    }
+
+    @Test
+    void doesNotExemptProseDatesBecauseATitleContainsOnlyADate(@TempDir Path workspace) {
+        assertEquals(
+            1, findings(
+                workspace,
+                """
+                    The exhibition opens on 2028-08-31.
+
+                    [[sources]]
+                    == Sources
+
+                    . [[notice,2028-08-31]]_2028-08-31_
+                    [horizontal.source-fields]
+                    Type:: Report
+                    Not archived:: paper copy
+                    """, Language.ENGLISH
+            ).size()
+        );
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = {
@@ -69,33 +120,43 @@ class DateFormatTest {
 
     @Test
     void checksHeadingsCaptionsAndCells(@TempDir Path workspace) {
-        assertEquals(3, findings(workspace, """
-            == Events on 2028-08-31
+        assertEquals(
+            3, findings(
+                workspace,
+                """
+                    == Events on 2028-08-31
 
-            .Attendance on 2028-08-31
-            |===
-            |Day |2028-08-31
-            |===
-            """, Language.ENGLISH).size());
+                    .Attendance on 2028-08-31
+                    |===
+                    |Day |2028-08-31
+                    |===
+                    """, Language.ENGLISH
+            ).size()
+        );
     }
 
     @Test
     void leavesTypedFieldsToTheirOwnerAndPreservesTitles(@TempDir Path workspace) {
-        assertEquals(2, findings(workspace, """
-            The _Report of 2028-08-31_ describes the findings.
+        assertEquals(
+            2, findings(
+                workspace,
+                """
+                    The _Report of 2028-08-31_ describes the findings.
 
-            [[sources]]
-            == Sources
+                    [[sources]]
+                    == Sources
 
-            . [[report,Report of 2028-08-31]]_Report of 2028-08-31_
-            [horizontal.source-fields]
-            Title:: Report of 2028-08-31
-            Type:: Report
-            Date:: 2028-08-31
-            Status:: final, published 2028-08-31
-            Period covered:: from 2028-08-01 to 31 August 2028
-            Not archived:: paper copy
-            """, Language.ENGLISH).size());
+                    . [[report,Report of 2028-08-31]]_Report of 2028-08-31_
+                    [horizontal.source-fields]
+                    Title:: Report of 2028-08-31
+                    Type:: Report
+                    Date:: 2028-08-31
+                    Status:: final, published 2028-08-31
+                    Period covered:: from 2028-08-01 to 31 August 2028
+                    Not archived:: paper copy
+                    """, Language.ENGLISH
+            ).size()
+        );
     }
 
     @Test

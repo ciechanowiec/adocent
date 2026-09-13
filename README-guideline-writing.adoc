@@ -345,6 +345,8 @@ A report states that the council approved Sunday opening without citing the deci
 [.good-example]
 .{good-icon} Good example
 ====
+// The quotation illustrates a proposal's wording rather than the guideline's authors speaking.
+// adocent-disable-next-line Prose.FirstPersonPlural
 In the proposal, "We propose opening the library on Sundays" introduces a proposal and needs no citation. In the report, "The council approved Sunday opening" reports an existing decision and cites it. If the proposal uses survey findings to justify Sunday opening, those findings carry their citations.
 ====
 
@@ -1253,8 +1255,6 @@ The team collected the samples yesterday and measured them this morning.
 [[person]]
 ==== Consistent Grammatical Person Within Each Section
 
-// The first-person pronoun is named while defining the rule that prohibits it.
-// adocent-disable-next-line Prose.FirstPersonPlural
 Descriptions of events, organizations, and processes take the third person. Instructions directed at the reader take the second person, such as _you_. The first-person plural, such as _we_, appears only in introductions or rationale, where it identifies the document's authors. A section doesn't alternate among forms such as _you_, _we_, _the applicant_, and _one_.
 
 [.bad-example]

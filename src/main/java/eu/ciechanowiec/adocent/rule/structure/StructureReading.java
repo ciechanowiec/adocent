@@ -2,11 +2,13 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.BiFunction;
 
 /**
  * One document as every structure rule reads it.
@@ -14,7 +16,7 @@ import java.util.List;
  * <p>A structure rule needs the same three readings of a document: the lines as their author wrote
  * them, the same lines with everything that is not author-written wording blanked out, and the
  * headings the two readings agree on. Asking for them here rather than assembling them in each rule
- * is what keeps seventeen rules reading one document the same way.
+ * is what keeps eighteen rules reading one document the same way.
  *
  * @param document the parsed document to read
  */
@@ -59,6 +61,18 @@ record StructureReading(Document document) {
         found.add(written);
         found.addAll(new CellLines(this.document(), written).all());
         return List.copyOf(found);
+    }
+
+    /**
+     * Runs a list check against each source context and the parser's interpretation of its markers.
+     *
+     * @param check the check that distinguishes its own defects within one context
+     * @return findings from the document body and its independently read table cells
+     */
+    List<Finding> parsedLists(BiFunction<List<StructureLine>, SwallowedMarkup, List<Finding>> check) {
+        List<List<StructureLine>> contexts = this.readings();
+        SwallowedMarkup swallowed = SwallowedMarkup.of(this.document(), contexts.getFirst());
+        return contexts.stream().flatMap(lines -> check.apply(lines, swallowed).stream()).toList();
     }
 
     /**
