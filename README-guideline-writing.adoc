@@ -399,14 +399,14 @@ The numbers come from the pricing spreadsheet the customer sent. (Which file, wh
 [.good-example]
 .{good-icon} Good example
 ====
-The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner` - the customer's procurement office. `Date` - 20 May 2026. `Archived as` - the repository path. `SHA-256` - the digest of the archived bytes.
+The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner` - the customer's procurement office. `Date` - 20 May 2026. `Archived as` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - the digest of the archived bytes.
 ====
 
 [[source-class]]
 ===== Access and Archive Details for Each Source
 
 . A _class_ states how the reader can reach a source. Each of the four classes requires different access or archive details.
-.. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own, saved to a file when it was consulted. Examples include a database extract, a retrieval from an external tool, and a page behind a login. The file is kept in a source archive distributed with the document source. Its recorded path is relative to the document repository root, for example `sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
+.. An [[archived-file,archived file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own, saved to a file when it was consulted. Examples include a database extract, a retrieval from an external tool, and a page behind a login. The file is kept under `.adocent/resources/sources/` in the document repository and distributed with the document source. Its recorded path is relative to the document repository root, for example `.adocent/resources/sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
 .. A [[web-source,web source]]_web source_ is content that stays reachable at a URL. Its fields give the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
 .. A xref:#request-source[writing request] carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the writing request - for example, a screenshot of a conversation, an interface, code, or an error, a photograph of an object, or a file - is saved and listed as an xref:#archived-file[archived file].
 .. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Examples include a paper book, a licensed standard, a confidential case file, and a live production system.
@@ -444,14 +444,6 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 |===
 . An `Email` entry names its `Sender` by address, and prefixes a display name when the source carries one. Its `Sent on` field records the date and the exact time the message was sent, so two messages of the same day stay distinguishable.
 . An _Other_ entry describes the source in `Description` and gives the best available date or version, so the fallback can't produce an identity-free entry.
-. Some recurring boundaries resolve as follows:
-.. delivery by email for _Email_, or delivery through another channel for _Correspondence_,
-.. findings for _Report_, or system requirements for _Specification_,
-.. internal or commissioned work for _Report_, or work published in an edited venue for _Publication_,
-.. an agreement executed by the parties for _Contract_, or a message sent by one for _Correspondence_,
-.. pixels, such as a screenshot, for _Image_, or text, such as a copied error message, for _System output_,
-.. the written record for _Minutes_, or the media file of the same meeting for _Recording_,
-.. a dataset extracted by the author for _System output_, or one published with its own identifier for _Publication_.
 
 [[source-status]]
 ===== Draft and Final Sources Distinguished
@@ -2211,7 +2203,7 @@ Type:: Contract
 Parties:: Harbor Printing and Riverside Museum
 Concluded on:: 15 June 2026
 Status:: final, signed 15 June 2026
-Archived as:: `sources/delivery-agreement.pdf`
+Archived as:: `.adocent/resources/sources/delivery-agreement.pdf`
 SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
 
 . [[style-book,Strunk and White 2000]]_Strunk and White 2000_
