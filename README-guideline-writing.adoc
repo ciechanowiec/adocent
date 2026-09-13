@@ -82,7 +82,7 @@ A [[request-source,writing request]]_writing request_ is an instruction to produ
 [.bad-example]
 .{bad-icon} Bad example
 ====
-This report discusses watering plants and several important considerations. The following sections explain the details.
+This report discusses watering plants and several important considerations. The following sections compare watering bean plants once and twice a week in the same greenhouse. They explain that, after six weeks, the plants watered twice a week had a greater average dry mass. They also explain that the study covers one variety and one growing season.
 ====
 
 [.good-example]
@@ -154,6 +154,8 @@ The excerpt states the rent and payment dates. The terms for ending the lease ar
 // The vague qualifiers are the deliberate fault in this example.
 // adocent-disable-next-line Prose.Weasel, LanguageTool.TIRED_INTENSIFIERS
 The seedlings grew fairly well and were generally quite healthy.
+
+(The supplied trial record shows that 27 of 30 seedlings survived for six weeks and that their average height increased from 4 cm to 11 cm.)
 ====
 
 [.good-example]
@@ -168,6 +170,8 @@ Twenty-seven of the 30 seedlings survived for six weeks. Their average height in
 // The unsupported qualifier is the fault demonstrated by this bad example.
 // adocent-disable-next-line Prose.Weasel
 The repairs should cost a fairly small amount and will probably be finished soon.
+
+(The supplied correspondence records a roof inspection by the contractor but contains no price or completion date.)
 ====
 
 [.good-example]
@@ -220,6 +224,8 @@ A quantity is stated with a number and unit, together with any conditions that a
 .{bad-icon} Bad example
 ====
 Many invoices remain unpaid, and some are overdue by a long time.
+
+(The supplied month-end record lists 120 invoices, of which 18 remain unpaid. Those 18 total EUR 8,400 and are each more than 30 days overdue.)
 ====
 
 [.good-example]
@@ -241,6 +247,8 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 // The numeric date and inconsistent time form are deliberate faults.
 // adocent-disable-next-line Convention.DateFormat, Convention.Clock, Convention.DateCase, Convention.DateSpacing
 The public hearing begins on 2026-05-19 at 5pm.
+
+(The supplied notice identifies the timezone as Europe/Warsaw.)
 ====
 
 [.good-example]
@@ -364,7 +372,7 @@ A footnote cites "the vendor's pricing sheet," but the document lists its source
 [.good-example]
 .{good-icon} Good example
 ====
-Every footnote points into the document's source list. The source list holds exactly the five sources the footnotes use: the request for proposal, the pricing workbook, a photograph of the site, one web page, and the xref:#request-source[writing request].
+The footnote points to a source-list entry that identifies the vendor's pricing workbook and its version. The three reports that no statement cites are omitted from the source list.
 ====
 
 [[source-identity]]
@@ -394,6 +402,8 @@ Every footnote points into the document's source list. The source list holds exa
 .{bad-icon} Bad example
 ====
 The numbers come from the pricing spreadsheet the customer sent. (Which file, which version, sent when, stored where? The claim can't be re-checked against the artifact the author used.)
+
+(The supplied workbook is titled _2026 Pricing Sheet_, names the customer's procurement office as owner, and is dated 20 May 2026. The author has archived it at `.adocent/resources/sources/pricing-sheet.xlsx` and calculated its digest.)
 ====
 
 [.good-example]
@@ -456,6 +466,8 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 .{bad-icon} Bad example
 ====
 A memo cites the `docx` draft of a services agreement for the claim that the parties agreed to a 30-day payment term. The draft proposed the term. The signed agreement establishes what the parties agreed to.
+
+(The supplied signed PDF records execution on 30 July 2026.)
 ====
 
 [.good-example]
@@ -483,7 +495,7 @@ one paragraph                       source list
 [.bad-example]
 .{bad-icon} Bad example
 ====
-One footnote at the end of a paragraph appears to support all four sentences about a proposed school building. The third sentence is the author's recommendation, but nothing distinguishes it from the reported facts.
+One footnote at the end of a paragraph appears to support all three sentences about a proposed school building. The first reports planned capacity from the council decision. The second reports construction cost from the approved budget. The third recommends completing the playground first based on the construction schedule, but nothing distinguishes that inference from the reported facts.
 ====
 
 [.good-example]
@@ -531,7 +543,7 @@ The footnote names the annual report and nothing else. Finding the revenue figur
 [.good-example]
 .{good-icon} Good example
 ====
-The footnote names the annual report, page 42, and quotes the line stating revenue for the year. The locator leads directly to the figure being reported.
+The footnote names the annual report and the page containing the revenue entry, then quotes that entry. The locator leads directly to the figure being reported.
 ====
 
 [[attribution-in-citation]]
@@ -565,12 +577,14 @@ Before the details, the document explains what the topic is, why it matters, and
 .{bad-icon} Bad example
 ====
 The plan introduces retention basins in three neighborhoods.
+
+(The supplied plan describes shallow areas that temporarily hold rainwater to reduce the amount reaching town drains during heavy rain. It specifies each basin's location, capacity, and maintenance.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-A retention basin is a shallow area that temporarily holds rainwater. The town plans three basins to reduce the amount of water reaching its drains during heavy rain. The next sections describe the locations, capacity, and maintenance of each basin.
+A retention basin is a shallow area that temporarily holds rainwater. The town plans basins in three neighborhoods to reduce the amount of water reaching its drains during heavy rain. The next sections describe the locations, capacity, and maintenance of each basin.
 ====
 
 [[outer-topics-in-outline-only]]
@@ -581,7 +595,7 @@ An explanation of a related topic covers only the material needed for the curren
 [.bad-example]
 .{bad-icon} Bad example
 ====
-A report on the cost of school meals opens with five paragraphs on the history of public education.
+A report comparing ingredient, staffing, and delivery costs for school meals opens with five paragraphs on the history of public education. The education budget sets the funding limit, but the report also reproduces its unrelated spending categories.
 ====
 
 [.good-example]
@@ -598,7 +612,7 @@ A mechanism's purpose appears before its detailed description. The purpose state
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The laboratory assigns each sample a number and places the same number on the container and result sheet.
+The laboratory assigns each sample a number and places the same number on the container and result sheet. This keeps each result attached to the correct sample.
 ====
 
 [.good-example]
@@ -631,7 +645,7 @@ A notice period is the interval between notification that an agreement will end 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Destroy the paper records. They're the only copies of the signed agreements.
+Destroy the paper records after preserving the signed agreements. They're the only copies of the signed agreements.
 ====
 +
 [.good-example]
@@ -730,7 +744,7 @@ The maintenance team inspects trees each spring.
 The maintenance team repairs damaged paths before the summer season.
 ----
 
-(Two distinct maintenance topics justify sibling subsections.)
+(Separate case: the supplied maintenance plan also states that the team repairs damaged paths before summer. Those two maintenance topics justify sibling subsections.)
 ====
 
 [[headings-as-promises]]
@@ -747,7 +761,7 @@ A section titled "Rent Payments" explains payment dates, then moves to reporting
 [.good-example]
 .{good-icon} Good example
 ====
-The "Rent Payments" section explains amounts, due dates, and payment methods. The "Repairs" section explains how to report damage and arrange access for repairs.
+The "Rent Payments" section explains payment dates. The "Repairs" section explains how to report a broken window and arrange repairs.
 ====
 
 [[heading-labels]]
@@ -781,7 +795,7 @@ The headings are "Why Recycle?" "When's Waste Collected?" and "How to Sort Packa
 [.good-example]
 .{good-icon} Good example
 ====
-The headings are "Recycling Benefits," "Collection Schedule," and "Packaging Categories."
+The headings are "Recycling Benefits," "Collection Schedule," and "Packaging Sorting."
 ====
 
 [[self-contained-prose]]
@@ -793,6 +807,8 @@ A heading is a navigational label, not part of the prose. The body reads correct
 .{bad-icon} Bad example
 ====
 Heading: "Payment Deadline." Body: "It's 30 days after receipt." Without the heading, the sentence names neither the payment nor the item received.
+
+(The supplied payment terms measure the deadline from receipt of the invoice.)
 ====
 
 [.good-example]
@@ -834,6 +850,8 @@ Seeds are stored in sealed bags in a cool room.
 .{bad-icon} Bad example
 ====
 A paragraph describes a rental deposit and a monthly payment. The next paragraph begins: "This amount is returned when the agreement ends." The wording identifies neither amount.
+
+(The supplied agreement identifies the rental deposit as the amount returned.)
 ====
 
 [.good-example]
@@ -893,7 +911,7 @@ The museum sells adult, child, and family tickets.
 [.good-example]
 .{good-icon} Good example
 ====
-The most frequently purchased tickets are adult and child tickets. The full price list also includes family tickets.
+For example, the museum sells adult and child tickets. The full price list also includes family tickets.
 ====
 
 [[tables-for-multidimensional-comparison]]
@@ -975,7 +993,7 @@ The study calls the same group "participants," "respondents," and "subjects" wit
 [.good-example]
 .{good-icon} Good example
 ====
-The study uses "participants" for everyone enrolled and "respondents" for the participants who completed the questionnaire.
+The study calls the group "participants" throughout.
 ====
 
 [[defined-terms]]
@@ -987,6 +1005,8 @@ A [[defined-term,defined term]]_defined term_ has a meaning fixed by the documen
 .{bad-icon} Bad example
 ====
 A deposit is money paid at the beginning.
+
+(The supplied agreement describes a rental deposit held by the landlord as security for the tenant's obligations.)
 ====
 
 [.good-example]
@@ -1067,6 +1087,8 @@ The wording is specific enough to have one clear meaning in context. It describe
 // The vague sales terms are the deliberate fault in this example.
 // adocent-disable-next-line Prose.Marketing
 The membership offers flexible access and a seamless experience in modern facilities.
+
+(The supplied membership terms allow swimming-pool use from 06:00 to 22:00 every day, include two exercise classes in the monthly fee, and permit cancellations up to 12 hours before a class.)
 ====
 
 [.good-example]
@@ -1091,7 +1113,7 @@ The parties shall utilize the premises for the aforementioned commercial activit
 [.good-example]
 .{good-icon} Good example
 ====
-The tenant may use the premises as a bakery, as described in clause 3.
+The parties must use the premises for the previously specified commercial activities.
 ====
 . The following pairs illustrate further cases where the plain form is usually correct:
 .. _use_ over _utilize_,
@@ -1139,6 +1161,8 @@ A sentence names the actor that performs the action. Passive voice is reserved f
 .{bad-icon} Bad example
 ====
 The invoices are checked and the payments are approved. (Who performs each action?)
+
+(The supplied procedure assigns invoice checks to the bookkeeper and payment approval to the finance director.)
 ====
 
 [.good-example]
@@ -1222,7 +1246,7 @@ Herein, the aforementioned findings shall be utilized to inform the subsequent a
 [.good-example]
 .{good-icon} Good example
 ====
-The council will use these survey findings to decide how much to spend on each park.
+The findings will guide the later allocation of resources.
 ====
 
 [[tense-and-mood]]
@@ -1255,6 +1279,8 @@ Descriptions of events, organizations, and processes take the third person. Inst
 // The shifting grammatical person is deliberate.
 // adocent-disable-next-line Prose.FirstPersonPlural
 We attach the receipts. The applicant then signs the form. One must keep a copy, and you send the original to the office.
+
+(All four steps are instructions for the applicant.)
 ====
 
 [.good-example]
@@ -1272,6 +1298,8 @@ Attach the receipts, sign the form, and keep a copy. Send the original to the of
 .{bad-icon} Bad example
 ====
 The tenant spoke to the landlord after he inspected the roof. (Who inspected it?)
+
+(The supplied inspection record names the landlord as the inspector.)
 ====
 
 [.good-example]
@@ -1299,7 +1327,7 @@ There are several important things to consider when reporting advertising costs.
 [.good-example]
 .{good-icon} Good example
 ====
-The campaign cost EUR 12,000: EUR 8,000 for advertising space and EUR 4,000 for design and printing.
+The campaign cost EUR 12,000.
 ====
 
 [[no-marketing]]
@@ -1315,6 +1343,8 @@ Marketing materials, business proposals, political arguments, and other informat
 // The unsupported sales superlatives are the deliberate fault in this example.
 // adocent-disable-next-line Prose.Marketing
 The industry-leading water bottle delivers world-class durability for every adventure.
+
+(The supplied product sheet gives a capacity of 750 ml, a weight of 280 g, a replaceable screw cap, and stainless-steel construction. It provides no comparative durability evidence.)
 ====
 
 [.good-example]
@@ -1371,12 +1401,14 @@ The consultation runs from 1 to 30 April 2026. Comments can be sent by post or s
 ====
 // The empty authorial announcement is deliberate.
 // adocent-disable-next-line Prose.FirstPersonPlural
-In this section, we will now turn our attention to the important subject of venue costs.
+In this section, we will now turn our attention to the important subject of venue costs. The venue costs EUR 500 per day, including chairs and cleaning.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
+// The good example preserves facts from the bad example while correcting its wording or structure.
+// adocent-disable-next-line Prose.Restatement
 The venue costs EUR 500 per day, including chairs and cleaning.
 ====
 
@@ -1397,7 +1429,7 @@ Revenue is the income from sales. Profit is the amount left after expenses are d
 [.bad-example]
 .{bad-icon} Bad example
 ====
-You asked about the proposed bus route. Here is a description of the proposed bus route.
+You asked about the proposed bus route. Here is a description of the proposed bus route. It would connect the railway station, hospital, and town center, with buses every 20 minutes.
 ====
 
 [.good-example]
@@ -1437,7 +1469,7 @@ A task carries no label such as _easy_, _simple_, _straightforward_, _obvious_, 
 ====
 // The minimizing labels are the deliberate fault in this example.
 // adocent-disable-next-line Prose.Patronizing
-Returning the parcel is straightforward - just follow the simple process.
+Returning the parcel is straightforward - just follow the simple process. Place the return form inside the parcel, attach the prepaid label, and take the parcel to a collection point.
 ====
 
 [.good-example]
@@ -1454,12 +1486,14 @@ The document contains no commentary about applying this guideline. A statement s
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Following the guideline, I'll use direct verbs and keep this concise. Here is a description of the proposed opening hours...
+Following the guideline, I'll use direct verbs and keep this concise. Here is a description of the proposed opening hours. The proposal extends library opening hours to 20:00 on weekdays.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
+// The good example preserves facts from the bad example while correcting its wording or structure.
+// adocent-disable-next-line Prose.Restatement
 The proposal extends library opening hours to 20:00 on weekdays.
 ====
 
@@ -1490,7 +1524,7 @@ A document that may be translated avoids idioms, puns, and culture-specific refe
 ====
 // The promotional idiom is the deliberate fault in this example.
 // adocent-disable-next-line Prose.Marketing
-The new delivery schedule is a game changer that moves the needle on customer service.
+The new delivery schedule is a game changer that moves the needle on customer service. It adds a Saturday delivery and extends the weekday delivery window to 20:00.
 ====
 
 [.good-example]
@@ -1554,6 +1588,8 @@ Examples use recognizable situations and plausible details, such as an invoice f
 // The vague and wordy placeholders are the fault demonstrated by this bad example.
 // adocent-disable-next-line LanguageTool.EN_REDUNDANCY_REPLACE, Prose.TooWordy
 Company X will deliver some items to Company Y at a later date.
+
+(The supplied order names Harbor Printing as supplier and Riverside Museum as recipient. It specifies 500 exhibition catalogs by 30 September 2026, each with 48 pages and a card cover.)
 ====
 
 [.good-example]
@@ -1599,7 +1635,7 @@ Every figure has a caption that states what the figure shows. Every figure also 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-`image::monthly-sales.png[]` (The chart has no caption or text describing its figures.)
+`image::monthly-sales.png[]` (The chart has no caption or text describing its figures. It plots sales of EUR 10,000 in January, EUR 12,000 in February, and EUR 9,000 in March.)
 ====
 
 [.good-example]
@@ -1623,9 +1659,12 @@ For software content, the illustration called for by xref:#illustration-requirem
 ====
 [source,python]
 ----
-result = foo.do_thing(bar, baz)
-print(result.stuff)
+result = order_service.find_by_number(order_number)
+order_service.cancel(result, reason=cancellation_reason)
+print(result.status)
 ----
+
+(The supplied API example uses order number `ORD-2026-00471` and cancellation reason `customer_request`. It shows the resulting status as `CANCELED`.)
 ====
 
 [.good-example]
@@ -1653,6 +1692,8 @@ The client sends a POST request with the order data and receives the created ord
 [.good-example]
 .{good-icon} Good example
 ====
+The supplied API documentation includes the following request and response:
+
 [source,http]
 ----
 POST /api/orders HTTP/1.1
@@ -1687,7 +1728,7 @@ A six-page sequence diagram with thirty messages, each labeled with a one-line d
 [.good-example]
 .{good-icon} Good example
 ====
-A component diagram showing the client, gateway, order service, and payment service as boxes with the protocols between them, accompanied by prose that describes the request flow, the failure modes, and the retry rules.
+A component diagram shows the participants and connections established by the supplied sequence diagram. Accompanying prose preserves the sequence's message order and any stated conditions and outcomes.
 ====
 
 [[ascii-diagrams]]
@@ -1722,11 +1763,11 @@ The gateway dispatches each incoming request to one of three downstream services
       |               |               |
       v               v               v
 +-----------+   +-----------+   +-----------+
-|   index   |   |    db     |   |   redis   |
+|   index   |   |    db     |   | kv store  |
 +-----------+   +-----------+   +-----------+
 ....
 
-Each arrow is a synchronous call. The gateway routes by request path. Downstream services don't call each other.
+Each arrow connects a caller to the system it calls. The gateway routes by request path. The search index is inverted, and the catalog database is relational.
 ====
 
 [[self-contained-snippets]]
@@ -1746,6 +1787,8 @@ client.send(payload)
 [.good-example]
 .{good-icon} Good example
 ====
+The supplied API example provides the client setup, payload, and expected response status:
+
 [source,python]
 ----
 # imports omitted
@@ -1853,7 +1896,7 @@ Damaged parcels are recorded in the delivery log.
 Orders received by noon are packed the same day. Later orders are packed the next working day.
 ----
 
-(A single paragraph needs no number.)
+(Separate case: the section covers packing times alone. A single paragraph needs no number.)
 ====
 
 [[numbering-depth]]
@@ -1937,7 +1980,7 @@ At every nesting level, a xref:#numbered-paragraph[numbered paragraph] has at le
 . Samples with unreadable labels are set aside.
 ----
 
-(The nested items now list two distinct label fields.)
+(Separate case: the supplied labeling procedure also requires the collection site on the label. The nested items now list two distinct label fields.)
 ====
 
 [[paragraph-headers]]
@@ -2102,6 +2145,10 @@ The same checks apply to paper and online applications.
 Payment terms are described in <<_rent_payments>>.
 
 === Rent Payments
+
+Rent is due on the first day of each month.
+
+A _rental deposit_ is a sum held as security for the tenant's obligations. The deposit under this agreement is EUR 1,000.
 ----
 
 (The automatically generated target changes when the heading changes.)
@@ -2149,10 +2196,10 @@ The tenant pays a rental deposit. Payment terms are described in "Rent Payments"
 ====
 [source,asciidoc]
 ----
-The tenant pays a xref:#rental-deposit[rental deposit]. Payment terms are described in the section xref:#rent-payments[]. Pay the rent according to the xref:#rent-payment-schedule[payment schedule].
+The tenant pays a xref:#rental-deposit[rental deposit]. Payment terms are described in the section xref:#rent-payments[].
 ----
 
-(The term links to its definition. The section title has an identifying word, and the concise link text fits its sentence.)
+(The term links to its definition. The section title has an identifying word. The repeated statement about the payment terms is omitted.)
 ====
 . The empty-bracket form `+xref:#rent-payments[]+` is reserved for a section target, which supplies its title consistently. The reference stays correct when the title changes. For any other anchor - on a paragraph, a list item, a word, or a bibliography entry - renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. [[anchor-reference-text,the non-section-reference rule]]Every reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
 +
@@ -2296,7 +2343,7 @@ An external link wraps the phrase that the linked source substantiates, so the s
 ====
 [source,asciidoc]
 ----
-The collection times are listed here: https://council.example.com/waste/schedule.
+The council collects household waste every Tuesday. The collection times are listed here: https://council.example.com/waste/schedule.
 ----
 ====
 
@@ -2332,7 +2379,7 @@ The *approved budget* is stored in _budget.csv_ under the heading *Approved Budg
 ====
 [source,asciidoc]
 ----
-The _approved budget_ is the spending limit authorized by the board. The figures are stored in `budget.csv` under the column heading `Approved Budget`.
+The _approved budget_ is stored in `budget.csv` under the heading _Approved Budget_.
 ----
 ====
 
@@ -2418,7 +2465,7 @@ The draft cites page 41 of the accounts for equipment spending of EUR 90,000. Th
 [.good-example]
 .{good-icon} Good example
 ====
-The author opens the accounts and checks the recorded expenditure before reviewing the claim. The record gives EUR 30,000 for laboratory equipment. The claim is corrected to that amount and category, and its citation points to the expenditure record.
+The author opens the accounts and checks the recorded expenditure before reviewing the claim. The record gives EUR 30,000 for equipment. The claim is corrected to that amount and category, and its citation points to the expenditure record.
 ====
 
 [[review-the-whole-document]]
