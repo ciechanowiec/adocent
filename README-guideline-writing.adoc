@@ -593,15 +593,17 @@ A retention basin is a shallow area that temporarily holds rainwater. The town p
 An explanation of a related topic covers only the material needed for the current discussion and refers to the authoritative source for the full treatment. It doesn't reproduce that source's full documentation.
 
 [.bad-example]
-.{bad-icon} Bad example
+.{bad-icon} Bad example: school-meal cost comparison
 ====
-A report comparing ingredient, staffing, and delivery costs for school meals opens with five paragraphs on the history of public education. The education budget sets the funding limit, but the report also reproduces its unrelated spending categories.
+The annual spending limit for school meals is EUR 120,000, as stated in the _Spending by Program_ section of the _Education Budget_. The budget also allocates EUR 40,000 to textbooks and EUR 60,000 to sports equipment. Of the textbook allocation, EUR 25,000 is for primary schools and EUR 15,000 for secondary schools.
 ====
 
 [.good-example]
-.{good-icon} Good example
+.{good-icon} Good example: school-meal cost comparison
 ====
-The report compares ingredient, staffing, and delivery costs for school meals. The education budget provides the funding limit. Its other spending categories are covered in the budget report.
+// The good example keeps the relevant budget limit and source reference while omitting unrelated allocations.
+// adocent-disable-next-line Prose.Restatement
+The annual spending limit for school meals is EUR 120,000, as stated in the _Spending by Program_ section of the _Education Budget_.
 ====
 
 [[purpose-before-mechanism]]
@@ -624,14 +626,14 @@ To keep each result attached to the correct sample, the laboratory assigns a sam
 [[forward-order]]
 === Definitions Before Use, Prerequisites Before Actions
 
-. [[forward-order-rule,forward order]]Information flows from the general to the specific, from the prerequisite to the dependent, and from the cause to the consequence. The reader should never need a fact that the document hasn't yet introduced. A concept needed before its full definition has a short explanation at first mention and a link to that definition.
-+
+[[forward-order-rule,forward order]]Information flows from the general to the specific, from the prerequisite to the dependent, and from the cause to the consequence. The reader should never need a fact that the document hasn't yet introduced. A concept needed before its full definition has a short explanation at first mention and a link to that definition.
+
 [.bad-example]
 .{bad-icon} Bad example
 ====
 The notice period begins when the letter arrives. A notice period is the interval between notification that an agreement will end and the date it ends.
 ====
-+
+
 [.good-example]
 .{good-icon} Good example
 ====
@@ -640,25 +642,11 @@ The notice period begins when the letter arrives. A notice period is the interva
 A notice period is the interval between notification that an agreement will end and the date it ends. Under this agreement, the notice period begins when the letter arrives.
 ====
 
-. A prerequisite or an irreversible consequence appears before the action it governs. The reader must know what to prepare and what the action will destroy before reaching the instruction.
-+
-[.bad-example]
-.{bad-icon} Bad example
-====
-Destroy the paper records after preserving the signed agreements. They're the only copies of the signed agreements.
-====
-+
-[.good-example]
-.{good-icon} Good example
-====
-Preserve the signed agreements before destroying the paper records. Those records contain the only copies.
-====
-
 [[no-restatement]]
 === One Authoritative Home for Each Fact or Rule
 
 . Each fact or requirement has one authoritative home, within a document and across related documents. Other passages refer to that home. For example, an agreed price appears in the contract's price schedule, and other passages refer to that entry. Independently maintained copies can disagree and leave the reader unable to identify the authoritative value. The xref:#abstract-content[abstract] may summarize material developed in the body, and its statements must stay consistent with that material.
-. The same point isn't repeated in consecutive sentences or summarized again at the end of its paragraph. Only the clearest version remains. A later passage may add facts or explanations about a defined concept, but it doesn't repeat the definition.
+. The same point isn't repeated in consecutive sentences or summarized again at the end of its paragraph. A later passage may add facts or explanations about a defined concept, but it doesn't repeat the definition.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1942,7 +1930,7 @@ Orders received by noon are packed the same day. Later orders are packed the nex
 [[no-lone-numbered-paragraph]]
 ==== At Least Two Items per Numbering Level
 
-At every nesting level, a xref:#numbered-paragraph[numbered paragraph] has at least one sibling at the same level under the same parent. A level holds zero items or two or more. A lone item means the numbering does no work because nothing at that level can be ordered against it. A single item's content is merged into its parent paragraph or attached with a continuation under the xref:#continuation-attachment[continuation rule]. A nested level remains only when there are at least two relevant items. The rule mirrors the xref:#no-lone-subsection[rule against lone subsections].
+At every nesting level, a xref:#numbered-paragraph[numbered paragraph] has at least one sibling at the same level under the same parent. A level holds zero items or two or more. A lone item means the numbering does no work because nothing at that level can be ordered against it. A single item's content is merged into its parent paragraph or attached with a continuation under the xref:#continuation-attachment[continuation rule]. A nested level remains only when there are at least two relevant items.
 
 [.bad-example]
 .{bad-icon} Bad example
