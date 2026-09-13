@@ -924,7 +924,7 @@
     "severity": "error",
     "summary": "Paragraph opening with a demonstrative that stands in for an unnamed concept",
     "rationale": "A demonstrative shorthand does not reach across a paragraph boundary, because the new paragraph offers no antecedent and the reader guesses among every candidate of the paragraph before it.",
-    "reference": "README-guideline-writing.adoc#references-across-paragraphs",
+    "reference": "README-guideline-writing.adoc#paragraph-concept-names",
     "failingExample": "The pool evicts an entry when the record changes.\n\nThis mechanism also covers the session cache."
   },
   {

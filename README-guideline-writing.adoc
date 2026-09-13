@@ -566,7 +566,7 @@ Of the survey respondents, 62% use the town library. Sunday opening was approved
 [[organization]]
 == Organization
 
-The document orders material so that each topic can be understood, found, and referenced.
+The document presents its subject as a coherent whole, with related material grouped so that each topic can be understood, found, and referenced.
 
 [[set-the-stage]]
 === Topic Introduction Before the Details
@@ -678,11 +678,56 @@ The travel policy states the daily meal allowance. The employee handbook, payrol
 === Sections and Headings
 
 [[section-nesting]]
-==== Five Section Levels at Most, No Lone Subsections
+==== Subtopics Under Parent Topics, Five Levels at Most, No Lone Subsections
 
-. A section can have any number of subsections. A subsection can nest further subsections when the material requires it. Two limits bound this nesting.
+. [[logical-section-nesting,logical section nesting]]Section nesting reflects the relationships between topics. A subsection develops a distinct part of its parent topic, and sibling subsections cover parallel parts. Subtopics that need their own explanation or need to be found separately have their own sections under that parent. They aren't placed beside their parent merely to keep the outline flat. A new level is omitted when it only repeats the parent's topic or separates a detail that belongs in the parent's prose.
++
+[.bad-example]
+.{bad-icon} Bad example: flattened topic groups
+====
+[source,asciidoc]
+----
+== Park Maintenance
+== Tree Inspections
+== Tree Pruning
+== Path Repairs
+== Path Cleaning
+----
+====
++
+[.bad-example]
+.{bad-icon} Bad example: unnecessary levels
+====
+[source,asciidoc]
+----
+== Park Maintenance
+=== Maintenance Activities
+==== Work Areas
+===== Trees
+====== Inspections
+====== Pruning
+===== Paths
+====== Repairs
+====== Cleaning
+----
+====
++
+[.good-example]
+.{good-icon} Good example: the same activities grouped by topic
+====
+[source,asciidoc]
+----
+== Park Maintenance
+=== Trees
+==== Inspections
+==== Pruning
+=== Paths
+==== Repairs
+==== Cleaning
+----
+====
 
-. First, subsections nest at most four levels below a top-level section, so a heading is at most five levels deep counting the top-level section. In AsciiDoc, a top-level section is written `==` and each deeper level adds one `=`, making `======` the deepest permitted heading:
+. Subsections nest at most four levels below a top-level section, so a heading is at most five levels deep counting the top-level section. Further divisions beyond that limit use paragraphs or lists within the section they belong to. In AsciiDoc, a top-level section is written `==` and each deeper level adds one `=`, making `======` the deepest permitted heading:
 +
 [source,asciidoc]
 ----
@@ -693,8 +738,8 @@ The travel policy states the daily meal allowance. The employee handbook, payrol
 ====== 5
 ----
 
-. [[no-lone-subsection,the rule against lone subsections]]Second, a section has zero subsections, or two or more. A lone subsection means either that its content belongs in the parent section's prose or that a sibling subsection is missing.
-
+. [[no-lone-subsection,the rule against lone subsections]]A section has zero subsections, or two or more. A lone subsection is folded into its parent's prose, or a sibling is added when its topic is needed to cover the subject.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -707,7 +752,7 @@ The maintenance team inspects trees each spring.
 
 (One section contains one subsection.)
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -719,7 +764,7 @@ The maintenance team inspects trees each spring.
 
 (The lone subsection is folded into the parent section.)
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -827,25 +872,6 @@ The rainfall gauge is emptied at 09:00 each day. The rainfall is recorded in mil
 // The good example preserves facts from the bad example while correcting its wording or structure.
 // adocent-disable-next-line Prose.Restatement
 Seeds are stored in sealed bags in a cool room.
-====
-
-[[references-across-paragraphs]]
-==== Each Paragraph Names the Concepts It Reuses
-
-[[paragraph-concept-names,the paragraph naming rule]]A concept introduced in an earlier paragraph enters a later paragraph by name. A demonstrative shorthand, such as _this split_, _that mechanism_, or a bare _This_, doesn't reach across the paragraph boundary: the new paragraph offers no antecedent, so the reader guesses among every candidate of the previous one. The first mention in the new paragraph is specific. It uses the xref:#defined-term[defined term] where one exists, or a noun phrase that identifies the concept with no rival reading. Later mentions inside the same paragraph may then shorten to pronouns within the xref:#pronoun-reference-rule[limits on pronoun use].
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-A paragraph describes a rental deposit and a monthly payment. The next paragraph begins: "This amount is returned when the agreement ends." The wording identifies neither amount.
-
-(The supplied agreement identifies the rental deposit as the amount returned.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The next paragraph begins: "The rental deposit is returned when the agreement ends." The amount is named.
 ====
 
 [[lists-for-enumerable-content]]
@@ -1278,10 +1304,34 @@ Attach the receipts, sign the form, and keep a copy. Send the original to the of
 ====
 
 [[pronoun-antecedents]]
-==== Pronouns with One Clear Reference
+==== Pronouns and Shorthand with One Clear Reference
 
-[[pronoun-reference-rule,the pronoun-reference rule]]Every pronoun, such as _it_, _this_, _they_, or _that_, has a single, unambiguous antecedent in the same sentence or the immediately preceding sentence in the same paragraph. The text names the person or thing whenever a pronoun would be ambiguous. _This_ and _that_ at the start of a sentence are followed by the noun they refer to - for example, _this change_ or _that release_ - when the antecedent isn't a single noun.
+. [[paragraph-concept-names,the paragraph naming rule]]The first reference to something from an earlier paragraph uses its name: for example, _the rental deposit_ rather than _this amount_ or _it_.
++
+[.bad-example]
+.{bad-icon} Bad example
+====
+The tenant pays a rental deposit and monthly rent.
 
+// The paragraph deliberately refers back without naming the amount.
+// adocent-disable-next-line Prose.ParagraphDemonstrative
+This amount is returned when the agreement ends.
+
+(The supplied agreement identifies the rental deposit as the amount returned.)
+====
++
+[.good-example]
+.{good-icon} Good example
+====
+// The first paragraph keeps the same facts; the correction names the amount in the second paragraph.
+// adocent-disable-next-line Prose.Restatement
+The tenant pays a rental deposit and monthly rent.
+
+The rental deposit is returned when the agreement ends.
+====
+
+. [[pronoun-reference-rule,the pronoun-reference rule]]Within a paragraph, a pronoun or shorthand phrase has one clear reference in the same sentence or the immediately preceding sentence. The name is repeated when the reference would otherwise be ambiguous.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -1289,12 +1339,14 @@ The tenant spoke to the landlord after he inspected the roof. (Who inspected it?
 
 (The supplied inspection record names the landlord as the inspector.)
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
 The landlord inspected the roof. The tenant then spoke to the landlord.
 ====
+
+. At the start of a sentence, _this_ or _that_ is followed by a noun when it refers to an idea rather than a single noun: for example, _this change_ rather than _This_.
 
 [[concision-and-tone]]
 === Concision and Tone
@@ -2397,7 +2449,7 @@ Review the finished document against its purpose and scope before delivery. If t
 .. [[cohesive-verdict,the cohesive verdict]]_Cohesive_ means that every sentence contributes to one specific topic, and the wording, references, and order make those contributions clear. No action follows.
 .. _Rewrite_ means that the sentences share one topic, but unclear wording, references, or order obscure their contributions. Clarify the paragraph while preserving its facts and the relationships those facts support, then verify it again.
 .. _Split_ means that the paragraph moves to a second topic that needs its own focus. Split at the topic change. Each resulting paragraph receives its own governing topic and re-enters verification.
-. After a split, apply the xref:#paragraph-concept-names[naming requirements] and xref:#reused-concept-links[linking requirements] to the new boundary. The first sentence of the new paragraph names and links any concept carried from the preceding paragraph. It never begins with shorthand whose meaning depends on the old paragraph.
+. After a split, check the first mention of each reused concept in each new paragraph against the xref:#paragraph-concept-names[rule for references to earlier paragraphs] and xref:#reused-concept-links[linking requirements].
 . Read the whole section. Arrange paragraphs to suit the section's purpose, such as comparing options, describing related aspects of a subject, presenting steps, or developing an argument. A paragraph need not supply the next paragraph's premise unless the text makes that argument. Move paragraphs that belong elsewhere.
 
 [.bad-example]
@@ -2462,6 +2514,7 @@ The author opens the accounts and checks the recorded expenditure before reviewi
 Read the document in order and inspect its rendered form. Review the content, organization, and presentation together so that a change to one doesn't leave the others inconsistent.
 
 . The document fulfills its stated purpose and follows the xref:#request-source[writing request's] explicit priorities. Any abstract accurately states the subject and scope, including the main finding, conclusion, or recommendation when the document presents one.
+. Review the table of contents for missing topic groups and unnecessary levels, using the xref:#logical-section-nesting[section-nesting principle].
 . Each section delivers its heading's promise, prerequisites precede dependent material, and definitions are reachable where needed.
 . Examples distinguish illustrative values from claims about the subject, and technical instructions include the prerequisites and consequences needed to act on them.
 . Lists, tables, diagrams, captions, and textual equivalents preserve the information the reader needs. References lead to the intended destinations.
