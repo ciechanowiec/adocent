@@ -361,19 +361,21 @@ In the proposal, "We propose opening the library on Sundays" introduces a propos
 [[closed-source-list]]
 ==== All Cited Sources Listed, No Unused Entries
 
-A document that cites sources ends with a [[source-list,source list]]_source list_ - in AsciiDoc, the bibliography that a xref:#bibliography-markup[dedicated section] defines. The list is closed in both directions. Every citation in the text resolves to a listed source. Every listed source is cited at least once, so a source that no statement rests on is removed from the list. The xref:#request-source[writing request] is a citable source like any other.
-
+. A document that cites sources ends with a [[source-list,source list]]_source list_. The list is closed in both directions. Every citation in the text resolves to a listed source. Every listed source is cited at least once, so a source that no statement rests on is removed from the list. The xref:#request-source[writing request] is a citable source like any other.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
 A footnote cites "the vendor's pricing sheet," but the document lists its sources nowhere, so the reader can't tell which file, which version, or which vendor. A closing "Further reading" section names three reports that no statement cites.
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
 The footnote points to a source-list entry that identifies the vendor's pricing workbook and its version. The three reports that no statement cites are omitted from the source list.
 ====
+
+. In AsciiDoc, the xref:#source-list[source list] follows the xref:#bibliography-markup[bibliography conventions].
 
 [[source-identity]]
 ==== Details That Identify the Exact Source
@@ -479,7 +481,7 @@ The entry for the signed PDF carries `Status` - final, executed 30 July 2026. Th
 [[citation-scope]]
 ==== Citations on Each Sentence Drawn from Sources
 
-The unit of citation is the sentence. A citation marker at the end of a sentence covers exactly that sentence. A marker placed inside a sentence covers the text from the previous marker in the same sentence - or from the sentence start - up to itself. The marker sits on exactly the text its source supports. When the fragments of one sentence rest on different sources, each fragment carries its own marker. When one sentence rests on several sources jointly, one marker cites them all. A paragraph derived from a single source repeats one shared citation on every sentence - in AsciiDoc, through xref:#footnote-reuse[footnote reuse] - and a sentence that lacks a citation therefore stays visibly bare.
+The unit of citation is the sentence. A citation marker at the end of a sentence covers exactly that sentence. A marker placed inside a sentence covers the text from the previous marker in the same sentence - or from the sentence start - up to itself. The marker sits on exactly the text its source supports. When the fragments of one sentence rest on different sources, each fragment carries its own marker. When one sentence rests on several sources jointly, one marker cites them all. A paragraph derived from a single source repeats one shared citation on every sentence, and a sentence that lacks a citation therefore stays visibly bare.
 
 .Citation markers on individual sentences
 ....
@@ -490,7 +492,6 @@ one paragraph                       source list
 | author-supplied claim     |       +------------------+
 +---------------------------+
 ....
-
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -727,7 +728,9 @@ The travel policy states the daily meal allowance. The employee handbook, payrol
 ----
 ====
 
-. Subsections nest at most four levels below a top-level section, so a heading is at most five levels deep counting the top-level section. Further divisions beyond that limit use paragraphs or lists within the section they belong to. In AsciiDoc, a top-level section is written `==` and each deeper level adds one `=`, making `======` the deepest permitted heading:
+. Subsections nest at most four levels below a top-level section, so a heading is at most five levels deep counting the top-level section. Further divisions beyond that limit use paragraphs or lists within the section they belong to.
++
+In AsciiDoc, a top-level section is written `==` and each deeper level adds one `=`, making `======` the deepest permitted heading:
 +
 [source,asciidoc]
 ----
@@ -877,7 +880,7 @@ Seeds are stored in sealed bags in a cool room.
 [[lists-for-enumerable-content]]
 ==== Genuine Lists of Parallel, Lowercase Fragments
 
-. A [[genuine-list,a genuine list]]_genuine list_ presents a set through parallel fragments. Examples of sets include application statuses, available services, and required documents. Each item names a member of the set without forming a complete sentence. The xref:#numbering-hierarchy[nesting level] determines whether the items use numbering or bullets.
+. A [[genuine-list,a genuine list]]_genuine list_ presents a set through parallel fragments. Examples of sets include application statuses, available services, and required documents. Each item names a member of the set without forming a complete sentence.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -904,6 +907,7 @@ The workshop fee includes:
 . [[list-introductions,list introductions]]A sentence or phrase immediately introduces the genuine list and ends with a colon. The introduction identifies the set or supplies the grammatical beginning that each item completes. A table cell may use a concise label. A parent item introducing a nested genuine list serves as its introduction and ends with a colon.
 . Each item begins with a lowercase letter and ends with a comma, except that the final item ends with a period. An item introducing a nested genuine list ends with a colon instead. A proper noun, acronym, quoted label, or case-sensitive token keeps its required capitalization.
 . Every level contains at least two items. A lone item's content is written in prose. The rule mirrors the xref:#no-lone-subsection[rule against lone subsections].
+. For AsciiDoc list markers, see the xref:#numbering-hierarchy[numbering hierarchy].
 
 [[exhaustive-lists]]
 ==== Complete Lists or Clearly Marked Samples
