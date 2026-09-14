@@ -869,7 +869,7 @@
     "severity": "error",
     "summary": "Semicolon joining two independent clauses",
     "rationale": "A semicolon hides the boundary between two statements, so a reader scanning for sentences passes over one of them.",
-    "reference": "README-guideline-writing.adoc#avoid-parentheses-and-semicolons",
+    "reference": "README-guideline-writing.adoc#no-semicolons",
     "failingExample": "The pool grows; the queue drains."
   },
   {

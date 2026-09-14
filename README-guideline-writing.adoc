@@ -988,7 +988,7 @@ Concepts have stable names, and the wording expresses each point precisely.
 [[strict-nomenclature]]
 ==== One Name per Concept Throughout the Document
 
-. Every concept has one [[canonical-term,canonical term]]_canonical term_ used throughout the document. The rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and xref:#cross-reference[cross-reference] labels.
+. Every concept has one [[canonical-term,canonical term]]_canonical term_ used throughout the document. For example, the rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and xref:#cross-reference[cross-reference] labels.
 . Two names are kept only when they refer to different things. Different uses, owners, results, or lifecycles can justify different names. Two terms that name the same concept are replaced with one.
 . A comma-separated list, slash pair, or parenthetical alias is a violation when all terms name the same concept and the sentence gains no information from listing them.
 
@@ -1076,7 +1076,7 @@ The charity compares its income with gross national income (GNI), the total inco
 [[american-spelling]]
 ==== American Spelling
 
-Author-written English uses American spelling, including words previously spelled the British way. Verbatim quotations and exact identifiers preserve their original spelling.
+Author-written English uses American spelling. Verbatim quotations and exact identifiers preserve their original spelling.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1148,7 +1148,7 @@ The parties must use the premises for the previously specified commercial activi
 [[one-sentence-one-thought]]
 ==== One Sentence, One Point
 
-A sentence develops one coherent point. Clauses may state a cause and its consequence, a condition and its outcome, or a contrast when that relationship is the point. Clauses that introduce independent topics whose relationship is unstated belong in separate sentences. Sentence length alone doesn't decide whether the point is coherent.
+A sentence develops one coherent point. Clauses may state a cause and its consequence, a condition and its outcome, or a contrast when that relationship is the point. Clauses that introduce independent topics whose relationship is unstated belong in separate sentences.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1229,23 +1229,54 @@ The grant doesn't cover wages or travel. It pays for laboratory equipment.
 The grant pays for laboratory equipment. It doesn't cover wages or travel.
 ====
 
-[[avoid-parentheses-and-semicolons]]
-==== Separate Sentences Instead of Parentheses and Semicolons
+[[avoid-parentheses]]
+==== Separate Sentences Instead of Parentheses
 
-Information in parentheses is written as a separate sentence if it matters and omitted if it doesn't. Two complete statements are written as separate sentences or joined by a word that explains their relationship, rather than by a semicolon. Quotations and technical notation keep the punctuation their source or format requires.
+Information in parentheses is written as a separate sentence if it matters and omitted if it doesn't. Quotations and technical notation keep the parentheses their source or format requires.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The parenthetical price and semicolon are deliberate here.
-// adocent-disable-next-line Prose.Semicolons
-The annual membership (EUR 60) includes entry to exhibitions; workshops cost extra.
+The annual membership (EUR 60) includes entry to exhibitions.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Annual membership costs EUR 60 and includes entry to exhibitions. Workshops cost extra.
+Annual membership costs EUR 60. It includes entry to exhibitions.
+====
+
+[[no-semicolons]]
+==== No Semicolons
+
+Author-written prose contains no semicolons. Statements are written as separate sentences or joined by a word that explains their relationship.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The semicolon between statements is the deliberate fault.
+// adocent-disable-next-line Prose.Semicolons
+The annual membership includes entry to exhibitions; workshops cost extra.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The annual membership includes entry to exhibitions. Workshops cost extra.
+====
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// Semicolons are prohibited between list items as well as between statements.
+// adocent-disable-next-line Prose.Semicolons
+The grant covers seeds; tools; and irrigation equipment.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The grant covers seeds, tools, and irrigation equipment.
 ====
 
 [[natural-phrasing]]
