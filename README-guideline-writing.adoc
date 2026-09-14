@@ -975,7 +975,7 @@ The appeal follows the submission procedure in §5.3.
 
 . In running English prose, a xref:#cross-reference[cross-reference] that displays a section title has _section_ or _appendix_ before or after it, whichever fits the target. The identifying word appears on one side, not both: _the section Payment Dates_ or _the Payment Dates section_. A group may share a plural: _the sections Payment Dates and Late Payments_. A title that already identifies the target, such as _Section 2_ or _Appendix A_, needs no added word. A list containing only cross-references, such as a table of contents, can show section titles without adding _section_ or _appendix_.
 
-. A xref:#cross-reference[cross-reference] uses concise link text when the full title makes the sentence harder to read. The link text names the relevant subject and fits the surrounding sentence. For example, _Follow the payment schedule_ can carry a cross-reference to a section titled _Payment Dates and Methods_. The heading remains informative in the table of contents. The link text fits the passage where it appears.
+. A xref:#cross-reference[cross-reference] uses concise link text when the full title makes the sentence harder to read. The link text identifies the target and fits the surrounding sentence. For example, _Follow the payment schedule_ can carry a cross-reference to a section titled _Payment Dates and Methods_. The heading remains informative in the table of contents. The link text fits the passage where it appears.
 
 [[terminology-and-language]]
 == Terminology and Language
@@ -989,7 +989,7 @@ Concepts have stable names, and the wording expresses each point precisely.
 ==== One Name per Concept Throughout the Document
 
 . Every concept has one [[canonical-term,canonical term]]_canonical term_ used throughout the document. For example, the rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and xref:#cross-reference[cross-reference] labels.
-. Two names are kept only when they refer to different things. Different uses, owners, results, or lifecycles can justify different names. Two terms that name the same concept are replaced with one.
+. Two names are kept only when they refer to different concepts. Different uses, owners, results, or lifecycles can justify different names. Two terms that name the same concept are replaced with one.
 . A comma-separated list, slash pair, or parenthetical alias is a violation when all terms name the same concept and the sentence gains no information from listing them.
 
 [.bad-example]
@@ -1019,7 +1019,7 @@ The study calls the group "participants" throughout.
 [[defined-terms]]
 ==== Special Meanings Defined at First Use
 
-A [[defined-term,defined term]]_defined term_ has a meaning fixed by the document. Its definition appears at the first use of that meaning. The definition says what kind of thing the term names and what distinguishes it from other things of that kind: _X is Y that Z_. Later uses keep the same meaning.
+A [[defined-term,defined term]]_defined term_ has a meaning fixed by the document. Its definition appears at the first use of that meaning. The definition says what kind of concept the term names and what distinguishes that concept from others of the same kind: _X is Y that Z_. Later uses keep the same meaning.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1099,7 +1099,7 @@ The color of the label was recognized by the team traveling to the theater.
 
 // The sales terms are mentioned as examples of vague language rather than used as claims.
 // adocent-disable-next-line Prose.Marketing
-The wording is specific enough to have one clear meaning in context. It describes what something does or provides, rather than using vague labels such as _flexible_, _robust_, _advanced_, _modern_, _premium_, _seamless_, or _intelligent_ without explanation.
+The wording is specific enough to have one clear meaning in context. It describes what a concept does or provides, rather than using vague labels such as _flexible_, _robust_, _advanced_, _modern_, _premium_, _seamless_, or _intelligent_ without explanation.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1118,9 +1118,9 @@ Members can use the swimming pool from 06:00 to 22:00 every day. The monthly fee
 ====
 
 [[plain-names-for-plain-things]]
-==== Plain Names for Plain Things
+==== Plain Terms Instead of Elaborate Synonyms
 
-. The document uses the established, plain term when it means the same thing as a more elaborate term. A different term is justified only when it expresses a real difference in meaning.
+. The document uses the established, plain term when it has the same meaning as a more elaborate term. A different term is justified only when it expresses a real difference in meaning.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -1215,7 +1215,7 @@ The committee assesses the bids and decides which bidder receives the contract.
 [[affirmative-before-negative]]
 ==== Affirmative Before Negative
 
-A claim states what something is or does before it states what it isn't or doesn't do. The affirmative gives the reader the fact to hold. The negation then refines the fact by ruling out an alternative the reader might otherwise assume. A negation placed first forces the reader to carry a list of exclusions with nothing yet to attach them to.
+A claim states what a concept is or does before it states what it isn't or doesn't do. The affirmative gives the reader the fact to hold. The negation then refines the fact by ruling out an alternative the reader might otherwise assume. A negation placed first forces the reader to carry a list of exclusions with nothing yet to attach them to.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1320,10 +1320,11 @@ The team collected the samples yesterday and measured them this morning.
 ====
 
 [[person]]
-==== Consistent Grammatical Person Within Each Section
+==== Third-Person Descriptions, Direct Instructions, and First Person for Authors
 
-Descriptions of events, organizations, and processes take the third person. Instructions directed at the reader take the second person, such as _you_. The first-person plural, such as _we_, appears only in introductions or rationale, where it identifies the document's authors. A section doesn't alternate among forms such as _you_, _we_, _the applicant_, and _one_.
-
+. Descriptions use the third person by default, for example _The committee reviews applications_.
+. Instructions address the reader as _you_ or use direct commands, such as _Sign the form_.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -1333,17 +1334,19 @@ We attach the receipts. The applicant then signs the form. One must keep a copy,
 
 (All four steps are instructions for the applicant.)
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
 Attach the receipts, sign the form, and keep a copy. Send the original to the office.
 ====
 
+. The authors may use first-person pronouns only when identifying their involvement matters to the meaning.
+
 [[pronoun-antecedents]]
 ==== Pronouns and Shorthand with One Clear Reference
 
-. [[paragraph-concept-names,the paragraph naming rule]]The first reference to something from an earlier paragraph uses its name: for example, _the rental deposit_ rather than _this amount_ or _it_.
+. [[paragraph-concept-names,the paragraph naming rule]]When a new paragraph mentions a concept already discussed in an earlier paragraph, the first mention repeats the name instead of using a pronoun or shorthand.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -1367,7 +1370,7 @@ The tenant pays a rental deposit and monthly rent.
 The rental deposit is returned when the agreement ends.
 ====
 
-. [[pronoun-reference-rule,the pronoun-reference rule]]Within a paragraph, a pronoun or shorthand phrase has one clear reference in the same sentence or the immediately preceding sentence. The name is repeated when the reference would otherwise be ambiguous.
+. [[pronoun-reference-rule,the pronoun-reference rule]]Within a paragraph, a pronoun or shorthand has one clear reference in the same sentence or the immediately preceding sentence. The name is repeated when the reference would otherwise be ambiguous.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -1382,8 +1385,22 @@ The tenant spoke to the landlord after he inspected the roof. (Who inspected it?
 ====
 The landlord inspected the roof. The tenant then spoke to the landlord.
 ====
++
+[.bad-example]
+.{bad-icon} Bad example
+====
+The library proposes longer opening hours and lower fees. This idea takes priority.
 
-. At the start of a sentence, _this_ or _that_ is followed by a noun when it refers to an idea rather than a single noun: for example, _this change_ rather than _This_.
+(The supplied proposal identifies lower fees as the priority.)
+====
++
+[.good-example]
+.{good-icon} Good example
+====
+// The good example preserves both proposals and names the priority identified in the supplied proposal.
+// adocent-disable-next-line Prose.Restatement
+The library proposes longer opening hours and lower fees. Lower fees take priority.
+====
 
 [[concision-and-tone]]
 === Concision and Tone
@@ -1520,7 +1537,7 @@ The proposed route connects the railway station, hospital, and town center. Buse
 
 // The qualifiers and pleonasms are mentioned as examples of wording to remove.
 // adocent-disable-next-line LanguageTool.TIRED_INTENSIFIERS, LanguageTool.EN_REDUNDANCY_REPLACE, Readability.ConcreteVocabulary
-Qualifiers that don't narrow the claim are omitted: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Pleonasms are omitted: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form means the same thing.
+Qualifiers that don't narrow the claim are omitted: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Pleonasms are omitted: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form has the same meaning.
 
 [.bad-example]
 .{bad-icon} Bad example
