@@ -1,5 +1,5 @@
 [.text-justify]
-= Writing Guideline
+= Writing Guideline for Utilitarian Non-Fiction
 :reproducible:
 :doctype: article
 :author: Herman Ciechanowiec
@@ -1408,7 +1408,7 @@ The library proposes longer opening hours and lower fees. Lower fees take priori
 [[razor-sentences]]
 ==== No Unnecessary Sentences
 
-Every sentence contributes information or a relationship the reader needs. A sentence that contributes neither is omitted. The xref:#no-restatement[rule against restatement] governs duplicated information, and the xref:#content-first-openings[rule against throat-clearing] governs announcements of upcoming content. A list lead-in remains when it defines the set, the condition, or the grammatical context of its items, as the xref:#list-introductions[list guidance] requires.
+A sentence is omitted if removing it loses no necessary information and leaves the text clear.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1424,12 +1424,19 @@ There are several important things to consider when reporting advertising costs.
 The campaign cost EUR 12,000.
 ====
 
-[[no-marketing]]
-==== No Promotional Hype
+[.good-example]
+.{good-icon} Good example: a useful xref:#list-introductions[list introduction]
+====
+The fee includes:
 
-// The sales terms are mentioned as examples of language to remove rather than used as claims.
-// adocent-disable-next-line Prose.Marketing
-Marketing materials, business proposals, political arguments, and other informative prose support their claims with concrete facts. Concrete descriptions take the place of claims such as _cutting-edge_, _next-generation_, _industry-leading_, _world-class_, _blazing fast_, _rock-solid_, and _battle-tested_. A sentence with no concrete claim to make is omitted. When a document does argue for a position, it advances claims supported by evidence, not by superlatives.
+. course materials,
+. the examination.
+====
+
+[[no-marketing]]
+==== Specific Information Instead of Promotional Labels
+
+The prose does not use promotional labels to make a concept sound impressive. It states what the concept does, how it performs, or what results it achieves.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1594,7 +1601,7 @@ The proposal extends library opening hours to 20:00 on weekdays.
 [[inclusive-language]]
 ==== People Described Without Irrelevant Identity Labels
 
-Actors and examples carry no gender, ethnicity, or other identity attributes unless those attributes belong to the topic. A person of unspecified gender takes the singular pronoun _they_. [[example-name-variety,the rule for example names]]Example names come from a variety of traditions. The prose avoids metaphors that depend on culturally specific knowledge its readers may not share. Terms name the actual work or position without demeaning a group. For example, _chair_ names the person leading a meeting, and _staffing_ describes assigning people to work.
+Actors and examples carry no gender, ethnicity, or other identity attributes unless those attributes belong to the topic. A person of unspecified gender takes the singular pronoun _they_. [[example-name-variety,the rule for example names]]Example names come from a variety of traditions. Terms name the actual work or position without demeaning a group. For example, _chair_ names the person leading a meeting, and _staffing_ describes assigning people to work.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1608,23 +1615,46 @@ Each volunteer receives his badge at the entrance. He must return it before leav
 Each volunteer receives a badge at the entrance and returns it before leaving.
 ====
 
-[[translatable-phrasing]]
-==== Translatable Phrasing Without Idioms or Puns
+[[literal-wording]]
+==== Literal Wording Instead of Figurative Expressions
 
-A document that may be translated avoids idioms, puns, and culture-specific references. Expressions such as _cut to the chase_, _hit the ground running_, _the elephant in the room_, and _moving the needle_ rarely survive translation. Sports metaphors and political metaphors are avoided. Currency, units, and date formats are written in forms that don't presuppose a single locale. Example names follow xref:#example-name-variety[the requirement to draw from different traditions].
+Author-written prose uses literal wording. Metaphors, figurative idioms, and wordplay are omitted. Established field terms may be used in their precise technical sense, even if their origin is figurative.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The promotional idiom is the deliberate fault in this example.
-// adocent-disable-next-line Prose.Marketing
-The new delivery schedule is a game changer that moves the needle on customer service. It adds a Saturday delivery and extends the weekday delivery window to 20:00.
+The committee struck out with its first funding application.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The new schedule adds a Saturday delivery and extends the weekday delivery window to 20:00.
+The committee received no funding from its first application.
+====
+
+[.good-example]
+.{good-icon} Good example: an established field term
+====
+The cash flow forecast lists expected receipts and payments by month.
+====
+
+[[translatable-phrasing]]
+==== Translatable Phrasing Without Local Assumptions
+
+A document that may be translated avoids culture-specific references. Currency, units, and date formats are written in forms that don't presuppose a single locale. Example names follow xref:#example-name-variety[the requirement to draw from different traditions].
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The fee is $100.
+
+(The supplied price list specifies Canadian dollars.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The fee is 100 Canadian dollars.
 ====
 
 [[plain-typography]]
@@ -1641,10 +1671,8 @@ The author replaces straight quotation marks with typographic quotation marks an
 [.good-example]
 .{good-icon} Good example
 ====
-[source,text]
-----
+[subs="specialcharacters"]
 The invitation reads "Doors open at 18:00." The evening's program begins with "Welcome..."
-----
 ====
 
 [[examples-and-presentation]]
