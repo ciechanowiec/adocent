@@ -679,7 +679,7 @@ The travel policy states the daily meal allowance. The employee handbook, payrol
 === Sections and Headings
 
 [[section-nesting]]
-==== Subtopics Under Parent Topics, Five Levels at Most, No Lone Subsections
+==== Logical Nesting Within Five Levels, No Lone Subsections
 
 . [[logical-section-nesting,logical section nesting]]Section nesting reflects the relationships between topics. A subsection develops a distinct part of its parent topic, and sibling subsections cover parallel parts. Subtopics that need their own explanation or need to be found separately have their own sections under that parent. They aren't placed beside their parent merely to keep the outline flat. A new level is omitted when it only repeats the parent's topic or separates a detail that belongs in the parent's prose.
 +
@@ -714,7 +714,7 @@ The travel policy states the daily meal allowance. The employee handbook, payrol
 ====
 +
 [.good-example]
-.{good-icon} Good example: the same activities grouped by topic
+.{good-icon} Good example: parent topics and subtopics
 ====
 [source,asciidoc]
 ----
@@ -952,7 +952,7 @@ A positive difference means spending above budget.
 ====
 
 [[cross-references]]
-=== Cross-References to Named or Numbered Targets
+=== Named or Numbered Targets for Cross-References
 
 . [[general-cross-reference-requirements,general cross-reference requirements]]In every document format, a [[cross-reference,cross-reference]]_cross-reference_ targets another document or a specific part of a document, such as a section, table, figure, or defined term. A cross-reference across sections identifies its target by number, title, or concise descriptive wording. The words _above_ and _below_ are permitted only when the target is in the same paragraph or list.
 +
@@ -1099,7 +1099,7 @@ The color of the label was recognized by the team traveling to the theater.
 
 // The sales terms are mentioned as examples of vague language rather than used as claims.
 // adocent-disable-next-line Prose.Marketing
-The wording is specific enough to have one clear meaning in context. It describes what a concept does or provides, rather than using vague labels such as _flexible_, _robust_, _advanced_, _modern_, _premium_, _seamless_, or _intelligent_ without explanation.
+The wording is specific enough to have one clear meaning in context. It describes what a concept does or what it provides, rather than using vague labels such as _flexible_, _robust_, _advanced_, _modern_, _premium_, _seamless_, or _intelligent_ without explanation.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1276,6 +1276,8 @@ The grant covers seeds; tools; and irrigation equipment.
 [.good-example]
 .{good-icon} Good example
 ====
+// The good example preserves the list and changes only its punctuation.
+// adocent-disable-next-line Prose.Restatement
 The grant covers seeds, tools, and irrigation equipment.
 ====
 
@@ -1320,7 +1322,7 @@ The team collected the samples yesterday and measured them this morning.
 ====
 
 [[person]]
-==== Third-Person Descriptions, Direct Instructions, and First Person for Authors
+==== Third-Person Descriptions, Direct Instructions, and Author Pronouns
 
 . Descriptions use the third person by default, for example _The committee reviews applications_.
 . Instructions address the reader as _you_ or use direct commands, such as _Sign the form_.
@@ -1436,7 +1438,7 @@ The fee includes:
 [[no-marketing]]
 ==== Specific Information Instead of Promotional Labels
 
-The prose does not use promotional labels to make a concept sound impressive. It states what the concept does, how it performs, or what results it achieves.
+The prose doesn't use promotional labels to make a concept sound impressive. It states what the concept does, how it performs, or what results it achieves.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1681,16 +1683,18 @@ The invitation reads "Doors open at 18:00." The evening's program begins with "W
 Examples and visual representations explain the subject without relying on information absent from the document.
 
 [[show-then-tell]]
-=== Definitions Followed by Examples
+=== Explanations Before Examples
 
-[[illustration-requirement,the example requirement]]A concept that can be illustrated has an example, sample, worked case, or quotation. The definition or instruction is understandable before the example. The example shows how it applies. When the concept has interesting boundaries, such as an empty set, a missing measurement, a partial payment, or an exception, the illustration includes at least one boundary alongside the typical case. Misreadings tend to arise at boundaries.
+. [[illustration-requirement,the example requirement]]A concept that can be illustrated has an example. The explanation of the concept comes first and is understandable without the example.
 
+. When a concept has important boundary cases, the examples include a typical case and at least one boundary case.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
 An average is calculated from the observations.
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -1702,7 +1706,7 @@ A missing measurement isn't a zero. If the third measurement is missing, the ave
 [[realistic-examples]]
 === Realistic Examples from the Fields Covered
 
-Examples use recognizable situations and plausible details, such as an invoice for printing, a rainfall measurement, a delivery agreement, or a council decision. Concrete names and values take the place of empty placeholders such as "Company X" and "some amount" when those details explain the point. Examples reflect the range of fields the document covers and explain any specialist term needed to understand them. Realistic examples carry information about typical usage. Placeholder examples don't.
+Examples use recognizable situations and plausible details, such as an invoice for printing, a rainfall measurement, a delivery agreement, or a council decision. Concrete names and values take the place of empty placeholders such as "Company X" and "some amount" when those details explain the point. Examples reflect the range of fields the document covers. Realistic examples carry information about typical usage. Placeholder examples don't.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1723,7 +1727,7 @@ Harbor Printing will deliver 500 copies of the exhibition catalog to Riverside M
 [[mark-illustrative-cases]]
 === Examples Labeled Without Implying All Cases Are Covered
 
-[[illustrative-case-labeling,the illustrative-case labeling rule]]An illustrative value, figure, or scenario carries an example label such as _for example_, _for instance_, or _one possible case_. The label shows that the case illustrates the rule and that other cases may exist. Giving several examples doesn't imply that they cover every possible case. The rule precedes its labeled examples.
+[[illustrative-case-labeling,the illustrative-case labeling rule]]An illustrative value, figure, or scenario carries an example label such as _for example_, _for instance_, or _one possible case_. The label shows that the case illustrates the concept and that other cases may exist. Giving several examples doesn't imply that they cover every possible case.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1774,7 +1778,7 @@ This section covers software interfaces, network protocols, code examples, and r
 [[show-then-tell-technical-form]]
 ==== Concrete Software Examples with Boundary Cases
 
-For software content, the illustration called for by xref:#illustration-requirement[the example requirement] is a concrete artifact, such as a code snippet, a request/response pair, a configuration file, a query, or a diagram. Examples of software boundaries include empty inputs, missing inputs, concurrent access, partial failures, and error conditions.
+Software content satisfies the xref:#illustration-requirement[example requirement] with a concrete artifact, such as a code snippet, a request/response pair, a configuration file, a query, or a diagram. Examples of software boundary cases include empty inputs, missing inputs, concurrent access, partial failures, and error conditions.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1803,7 +1807,7 @@ print(order.status)  # "CANCELED"
 [[show-the-wire]]
 ==== Complete Protocol Messages, Not Prose Summaries
 
-For network behavior, the illustration required by xref:#illustration-requirement[the example requirement] is the actual bytes - for example, HTTP requests and responses, JSON payloads, SQL statements, or protocol frames - not a prose summary. The reader can then copy-paste and verify. Prose descriptions of network behavior tend to omit details such as headers, status codes, content types, or escaping rules that turn out to matter.
+Descriptions of network behavior satisfy the xref:#illustration-requirement[example requirement] with actual bytes - for example, HTTP requests and responses, JSON payloads, SQL statements, or protocol frames - rather than a prose summary. The reader can then copy-paste and verify. Prose descriptions of network behavior tend to omit details such as headers, status codes, content types, or escaping rules that turn out to matter.
 
 [.bad-example]
 .{bad-icon} Bad example
