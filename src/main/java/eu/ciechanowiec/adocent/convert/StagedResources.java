@@ -25,9 +25,13 @@ record StagedResources() {
 
     private static final String FONT = "NotoEmoji-Regular.ttf";
 
+    private static final String KOREAN = "NotoSansKR-Regular-subset.ttf";
+
+    private static final String HEBREW = "NotoSansHebrew-Regular-subset.ttf";
+
     private static final String REFERENCE = "reference.docx";
 
-    private static final List<String> NAMES = List.of(THEME, STYLE, FONT, REFERENCE);
+    private static final List<String> NAMES = List.of(THEME, STYLE, FONT, KOREAN, HEBREW, REFERENCE);
 
     private static final Path DIRECTORY = staged();
 

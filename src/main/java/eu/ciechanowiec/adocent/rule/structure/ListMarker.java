@@ -10,25 +10,24 @@ import java.util.regex.Pattern;
  * <p>A marker is always followed by whitespace and then by something, which is what separates a
  * marker from the two constructs that read like one: a block title, written {@code .Title} with no
  * space, and a bold span, written {@code *word*} with no space either. The rank a marker carries is
- * the position of the marker on the six-level ladder of the writing guideline, four dot levels
- * followed by two asterisk levels, so a deeper marker always carries a higher rank than a shallower
- * one whichever of the two ladders each of them is written on.
+ * the number of dots in an ordered marker. Other forms are recognized so that invalid list syntax
+ * still opens a boundary, but they have no rank in the ordered hierarchy.
  *
  * @param line the line to read the marker of
  */
 record ListMarker(StructureLine line) {
 
-    private static final Pattern ORDERED = Pattern.compile("^(\\.+)\\s+\\S");
+    private static final Pattern ORDERED = Pattern.compile("^[ \\t]*(\\.+)\\s+\\S");
 
-    private static final Pattern UNORDERED = Pattern.compile("^(\\*+)\\s+\\S");
+    private static final Pattern UNORDERED = Pattern.compile("^[ \\t]*(\\*+|-)\\s+\\S");
+
+    private static final Pattern EXPLICIT = Pattern.compile("^[ \\t]*(\\d+\\.|[a-zA-Z]\\.|[IVXivx]+\\))\\s+\\S");
 
     /*
      * A labeled list item is written as a term followed by two colons. The term is reluctant so that
      * the first pair of colons on the line ends it rather than the last.
      */
     private static final Pattern LABELED = Pattern.compile("^\\s*\\S.*?::(\\s|$)");
-
-    private static final int DOTS = 4;
 
     /**
      * Gives the dots of an ordered marker.
@@ -40,9 +39,9 @@ record ListMarker(StructureLine line) {
     }
 
     /**
-     * Gives the asterisks of an unordered marker.
+     * Gives the asterisks or hyphen of an unordered marker.
      *
-     * @return the asterisks the line opens an unordered item with, or an empty result when it opens
+     * @return the marker the line opens an unordered item with, or an empty result when it opens
      *         none
      */
     Optional<String> unordered() {
@@ -50,23 +49,30 @@ record ListMarker(StructureLine line) {
     }
 
     /**
-     * Gives the marker of the line, whichever ladder it is written on.
+     * Gives an explicit numeral or letter used instead of dots.
+     *
+     * @return the explicit marker, or an empty result when the line opens none
+     */
+    Optional<String> explicit() {
+        return marker(EXPLICIT, this.line());
+    }
+
+    /**
+     * Gives the marker of the line, including forms the guideline prohibits.
      *
      * @return the marker the line opens an item with, or an empty result when it opens none
      */
     Optional<String> written() {
-        return this.ordered().or(this::unordered);
+        return this.ordered().or(this::unordered).or(this::explicit);
     }
 
     /**
-     * Gives the position of the marker on the six-level ladder of the writing guideline.
+     * Gives the position of a dot marker in the ordered hierarchy.
      *
      * @return the rank of the marker, or an empty result when the line opens no item
      */
     Optional<Integer> rank() {
-        return this.ordered()
-            .map(String::length)
-            .or(() -> this.unordered().map(marker -> DOTS + marker.length()));
+        return this.ordered().map(String::length);
     }
 
     /**

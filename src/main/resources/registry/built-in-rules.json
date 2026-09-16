@@ -43,10 +43,10 @@
     "name": "NumberingDepth",
     "languages": "any",
     "severity": "error",
-    "summary": "List marker inconsistent with the six-level ladder of four dots and two asterisks",
-    "rationale": "The ladder stops at four dots and two asterisks, and a deeper marker reaches the reader as literal punctuation instead of a list item.",
+    "summary": "List marker inconsistent with seven ordered levels and one dot per level",
+    "rationale": "Seven ordered levels keep each item identifiable without allowing unbounded nesting. Unordered markers and explicit numbering depart from the shared source notation.",
     "reference": "README-guideline-writing.adoc#numbering-depth",
-    "failingExample": "..... The fifth ordered level"
+    "failingExample": "........ The eighth ordered level"
   },
   {
     "id": "Structure.GenuineList",

@@ -267,7 +267,12 @@ embedded/                                  <1>
     ├── basic.yml                          <16>
     ├── common-style.rb                    <17>
     ├── NotoEmoji-Regular.ttf              <18>
-    └── reference.docx                     <19>
+    ├── reference.docx                     <19>
+    ├── NotoSansKR-Regular-subset.ttf       <20>
+    ├── NotoSansHebrew-Regular-subset.ttf   <21>
+    ├── NotoSansKR-OFL.txt                  <22>
+    ├── NotoSansHebrew-OFL.txt              <23>
+    └── marker-fonts.txt                    <24>
 ----
 <1> root directory for xref:#embedded-resource[embedded resources]
 <2> directory containing vocabulary files
@@ -288,6 +293,11 @@ embedded/                                  <1>
 <17> PDF styling extension loaded into the PDF backend
 <18> emoji font
 <19> default DOCX reference document
+<20> Korean consonant marker font
+<21> Hebrew numeral marker font
+<22> Korean marker font licence
+<23> Hebrew marker font licence
+<24> marker font sources and subset preparation
 
 [[commands]]
 == Commands
@@ -347,6 +357,8 @@ embedded/                                  <1>
 . `convert` writes each output file beside the input file of the xref:#document[document]. The output filename replaces only the final `.adoc` suffix of the input filename, so `README.pl.adoc` becomes `README.pl.pdf`.
 . Each xref:#output-format[output format] that finishes replaces its output file in one atomic step. When one output format fails, the existing output file for that format remains unchanged. Output files written by formats that already finished remain in place.
 . `convert` applies no xref:#rule[rule] of the xref:#effective-registry[effective registry].
+. Ordered list levels one through seven use uppercase Latin letters, uppercase Roman numerals, lowercase Greek letters, lowercase Roman numerals, Korean consonants, Hebrew numerals, and Han digits, respectively. HTML uses the shared document stylesheets. PDF and DOCX use the bundled conversion resources. The three new styles correspond to `korean-consonant`, `hebrew`, and `cjk-decimal` in the https://www.w3.org/TR/predefined-counter-styles/[W3C counter definitions^]. Their markers end with a period.
+. PDF embeds the missing Korean and Hebrew marker glyphs from the bundled fallback fonts. DOCX retains native numbering for the other levels but writes each fifth-level Korean label during export, because Word's native Korean counter repeats after fourteen items. The text remains editable. After inserting, deleting, or reordering fifth-level items, regenerate the DOCX from the AsciiDoc source to update those labels. The office application's support for the remaining numbering formats determines how it renders them.
 . When the run succeeds, `convert` writes the xref:#command-report[report] naming each output file it wrote and the size of that file.
 
 [[effective-registry-queries]]
@@ -915,7 +927,7 @@ Structure rules check relationships among the elements of a xref:#document[docum
 |`Structure.SectionNesting` |any |Heading nested more than five levels deep
 |`Structure.LoneSubsection` |any |Section holding exactly one subsection
 |`Structure.NumberedParagraphs` |any |Plain paragraph in a section body that holds two or more paragraphs
-|`Structure.NumberingDepth` |any |List marker inconsistent with the six-level ladder of four dots and two asterisks
+|`Structure.NumberingDepth` |any |List marker inconsistent with seven ordered levels and one dot per level
 |`Structure.GenuineList` |any |Fragment-list introductions, item punctuation, clear sentence blocks, and common-word capitalization
 |`Structure.LoneListItem` |any |List level holding exactly one item
 |`Structure.OrphanContinuation` |any |Continuation marker with no list item open above the marker
@@ -938,7 +950,7 @@ Structure rules check relationships among the elements of a xref:#document[docum
 . `Structure.GenuineList` reads parsed sibling groups introduced by a colon, and groups with a nonfinal item ending in a comma. The latter are checked even when their introduction is missing. Each group needs an introduction ending with a colon. Nonfinal fragments end with commas and the final fragment ends with a period. An item introducing a nested list ends with a colon.
 . Multiple sentences or attached explanatory paragraphs produce a `Structure.GenuineList` finding recommending fragment wording or numbered prose after an introduction ending with a period. Sentence boundaries use the document language's tokenizer and exclude citation contents, quoted labels, and literal tokens. Quotation blocks, literal blocks, bibliography entries, and callouts aren't genuine lists for this rule. A table cell uses the standalone-cell scope described below.
 . The capitalization part of `Structure.GenuineList` reads English and Polish dictionary entries. It reports a capitalized common opening word only when the lowercase spelling is recognized and no proper-name reading applies. Acronyms, case-sensitive tokens, quoted labels, vocabulary-fixed spellings, and unknown or ambiguous names are retained. The rule doesn't prove grammatical fragment form, semantic parallelism, or set completeness. Lowercase complete statements with fragment punctuation may therefore pass. Those requirements remain subject to the xref:README-guideline-writing.adoc#lists-for-enumerable-content[writing guideline's list rule].
-. `Structure.NumberingDepth` counts list nesting independently of section headings. Numbered paragraphs and genuine lists share the marker sequence `.`, `..`, `...`, `....`, `++*++`, `++**++`. Each example block and standalone table cell starts its own list context. A skipped level, a marker inconsistent with its position, or a seventh level is a finding.
+. `Structure.NumberingDepth` counts list nesting independently of section headings. Numbered paragraphs and genuine lists share seven ordered levels, with one dot per nesting level, from `.` through `.......`. Asterisk and hyphen list markers, including unordered checklists, are prohibited at every level. Explicit numeric and alphabetic list markers are prohibited too. Each example block and standalone table cell starts its own list context. A skipped level, a marker inconsistent with its position, or an eighth level is a finding. Literal blocks and description-list fields are outside this rule.
 . _Lists written in a table cell._ The xref:#rule[rules] about lists read the lists written inside a table cell as well as those written in the body of the xref:#document[document]. One line of a table carries the markup of every cell of a row at once, so a cell written as AsciiDoc is read as a xref:#document[document] of its own, and every cell is counted apart from the others. A marker written in one cell opens no list level in the cell beside it, so a cell that writes one item states a single-item list however many items the surrounding cells write. A cell sharing a line with the cell beside it, and a cell whose content opens on the line its own specifier is written on, are read as a table row rather than as a cell of their own.
 [[structure-markup-rules]]
 ==== Parsed Markup, Headings, and Document Fragments

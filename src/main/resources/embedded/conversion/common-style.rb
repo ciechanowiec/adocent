@@ -4,7 +4,8 @@ require 'asciidoctor-pdf'
 Asciidoctor::Extensions.register do
   treeprocessor do
     process do |document|
-      styles = ['upperalpha', 'upperroman', 'lowergreek', 'lowerroman']
+      styles = ['upperalpha', 'upperroman', 'lowergreek', 'lowerroman',
+                'korean-consonant', 'hebrew', 'cjk-decimal']
       walk = lambda do |node, depth|
         node.blocks.each do |block|
           # A dlist's blocks are [terms, description] Array pairs, not nodes.
@@ -28,8 +29,9 @@ Asciidoctor::Extensions.register do
           # keeps its left alignment: justifying a label that wraps spreads
           # its words across the column.
           if block.context == :table
-            (block.rows.body + block.rows.foot).each do |row|
+            (block.rows.head + block.rows.body + block.rows.foot).each do |row|
               row.each do |cell|
+                walk.call(cell.inner_document, depth) if cell.inner_document
                 next if cell.style == :header
                 next unless (cell.attr 'halign') == 'left'
                 cell.set_attr 'halign', 'justify'
@@ -50,6 +52,94 @@ Asciidoctor::Extensions.register do
     end
   end
 end
+
+# The three added schemes follow the W3C ready-made counter definitions.
+# Each counter keeps its ordinal so starts, reversed lists, and multi-character
+# markers use the same progression as the browser's CSS counters.
+class AdocentListNumeral
+  KOREAN = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'.chars.freeze
+  HAN = '〇一二三四五六七八九'.chars.freeze
+  HEBREW = [
+    [10000, 'י׳'], [9000, 'ט׳'], [8000, 'ח׳'], [7000, 'ז׳'], [6000, 'ו׳'],
+    [5000, 'ה׳'], [4000, 'ד׳'], [3000, 'ג׳'], [2000, 'ב׳'], [1000, 'א׳'],
+    [400, 'ת'], [300, 'ש'], [200, 'ר'], [100, 'ק'], [90, 'צ'], [80, 'פ'],
+    [70, 'ע'], [60, 'ס'], [50, 'נ'], [40, 'מ'], [30, 'ל'], [20, 'כ'],
+    [19, 'יט'], [18, 'יח'], [17, 'יז'], [16, 'טז'], [15, 'טו'], [10, 'י'],
+    [9, 'ט'], [8, 'ח'], [7, 'ז'], [6, 'ו'], [5, 'ה'], [4, 'ד'], [3, 'ג'],
+    [2, 'ב'], [1, 'א'],
+  ].map(&:freeze).freeze
+
+  def initialize style, ordinal
+    @style = style
+    @ordinal = ordinal
+  end
+
+  def next
+    self.class.new @style, @ordinal + 1
+  end
+
+  def pred
+    self.class.new @style, @ordinal - 1
+  end
+
+  # Prawn paints this marker on a left-to-right line. Reverse only the Hebrew
+  # glyph run; the paragraph and the trailing period retain their direction.
+  def to_s
+    result = text
+    @style == 'hebrew' && @ordinal.between?(1, 10999) ? result.reverse : result
+  end
+
+  def text
+    case @style
+    when 'korean-consonant'
+      korean
+    when 'hebrew'
+      hebrew
+    when 'cjk-decimal'
+      @ordinal < 0 ? @ordinal.to_s : @ordinal.to_s.chars.map { |digit| HAN[digit.to_i] }.join
+    end
+  end
+
+  private
+
+  def korean
+    return @ordinal.to_s if @ordinal < 1
+    remaining = @ordinal
+    symbols = []
+    while remaining > 0
+      remaining, digit = (remaining - 1).divmod KOREAN.length
+      symbols.unshift KOREAN[digit]
+    end
+    symbols.join
+  end
+
+  def hebrew
+    return @ordinal.to_s unless @ordinal.between? 1, 10999
+    remaining = @ordinal
+    HEBREW.map do |value, symbol|
+      count, remaining = remaining.divmod value
+      symbol * count
+    end.join
+  end
+end
+
+module AdocentOrderedMarkers
+  STYLES = ['korean-consonant', 'hebrew', 'cjk-decimal'].freeze
+
+  def convert_olist node
+    return super unless STYLES.include? node.style
+    add_dest_for_block node if node.id
+    start = (node.attr 'start') || ((node.option? 'reversed') ? node.items.size : 1)
+    @list_numerals << AdocentListNumeral.new(node.style, start.to_i)
+    begin
+      convert_list node
+    ensure
+      @list_numerals.pop
+    end
+  end
+end
+
+Asciidoctor::PDF::Converter.prepend AdocentOrderedMarkers
 
 module ExampleBlockRoleColors
   ROLE_COLORS = {

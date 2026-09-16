@@ -1,0 +1,24 @@
+Marker fallback fonts
+
+These static regular subsets supply only the characters used by the Korean
+and Hebrew list counters. The existing M+ fallback supplies the Han digits.
+The source fonts use the SIL Open Font License 1.1; the licence files retain
+their original copyright notices.
+
+Preparation: FontTools 4.61.1; instantiate all variable axes at their default
+values except wght=400, then subset to the characters listed below plus U+0020
+and U+002E. Disable timestamp recalculation and retain original name records.
+
+NotoSansKR-Regular-subset.ttf
+Source: https://github.com/google/fonts/blob/b38c5c93af322c45f633e17ac440ec1e6c94d489/ofl/notosanskr/NotoSansKR[wght].ttf
+Source SHA-256: 194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252
+Characters: U+0020, U+002E, U+3131, U+3134, U+3137, U+3139, U+3141, U+3142, U+3145, U+3147, U+3148, U+314A, U+314B, U+314C, U+314D, U+314E
+Licence: NotoSansKR-OFL.txt
+Subset SHA-256: 86fc40572c1a017c1d782ca90d841f2127781f730d045b8afe1ccf61b5ff71ab
+
+NotoSansHebrew-Regular-subset.ttf
+Source: https://github.com/google/fonts/blob/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/notosanshebrew/NotoSansHebrew[wdth,wght].ttf
+Source SHA-256: 7ef36a2c3593758cdb622e1bdef4f84523e92fbc3ccc667438dd80ff54c2de88
+Characters: U+0020, U+002E, U+05D0, U+05D1, U+05D2, U+05D3, U+05D4, U+05D5, U+05D6, U+05D7, U+05D8, U+05D9, U+05DB, U+05DC, U+05DE, U+05E0, U+05E1, U+05E2, U+05E4, U+05E6, U+05E7, U+05E8, U+05E9, U+05EA, U+05F3
+Licence: NotoSansHebrew-OFL.txt
+Subset SHA-256: 9d43907459cfcac38429848fa9c449f28c176734b4c0b796a101baf64f7f06c1

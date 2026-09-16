@@ -27,7 +27,7 @@ class CellLinesTest {
             + "item as prose";
 
     private static final String DEEP
-        = "Ordered list nested 5 levels, beyond the dot ladder limit of `....`";
+        = "Ordered list marker has 8 dots; at most seven ordered levels are permitted";
 
     private static final String NESTED
         = "Single-item list: the `..` list has one item where a list needs two or more, so write "
@@ -142,8 +142,8 @@ class CellLinesTest {
                     = Title
 
                     |===
-                    a|..... the fifth level on the line of the specifier
-                    ..... the fifth level below it
+                    a|........ the eighth level on the line of the specifier
+                    ........ the eighth level below it
                     |===
                     """,
                 new NumberingDepth()
@@ -160,7 +160,7 @@ class CellLinesTest {
                     = Title
 
                     |===
-                    |..... the fifth level of a cell that parses no markup
+                    |........ the eighth level of a cell that parses no markup
                     |===
                     """,
                 new NumberingDepth()
@@ -179,7 +179,7 @@ class CellLinesTest {
                     |===
                     a|
                     // The comment the parse drops before it places the cell
-                    ..... the fifth level below the comment
+                    ........ the eighth level below the comment
                     |===
                     """,
                 new NumberingDepth()

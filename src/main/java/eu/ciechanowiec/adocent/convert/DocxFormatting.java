@@ -36,9 +36,10 @@ record DocxFormatting(Path target) {
      */
     void applied() {
         NumberingPart part = new NumberingPart();
-        DocxArchive numbered = corrected(
+        DocxArchive unified = corrected(
             DocxArchive.read(this.target()), part.name(), new NumberingCorrections().all()
         );
+        DocxArchive numbered = new FixedKoreanLabels().applied(unified);
         String numbering = numbered.text(part.name());
         List<PartTransform> body = new DocumentCorrections().all(
             NumberingLevels.in(numbering),

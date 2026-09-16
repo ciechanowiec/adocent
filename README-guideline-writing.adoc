@@ -1685,7 +1685,7 @@ Examples and visual representations explain the subject without relying on infor
 [[show-then-tell]]
 === Explanations Before Examples
 
-. [[illustration-requirement,the example requirement]]A concept that can be illustrated has an example. The explanation of the concept comes first and is understandable without the example.
+. [[illustration-requirement,the example requirement]]A concept that can be illustrated has an example. The explanation comes before the example and makes sense on its own.
 
 . When a concept has important boundary cases, the examples include a typical case and at least one boundary case.
 +
@@ -1761,7 +1761,7 @@ Poor plant growth has different causes. For example, a plant may get too little 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The museum director supervises the collections manager, the education manager, and the visitor services manager. The collections manager supervises the conservator. The education manager supervises the workshop coordinator. The visitor services manager supervises the reception team.
+The museum director supervises the head of collections, the education manager, and the head of visitor services. The head of collections supervises the conservator. The education manager supervises the workshop coordinator. The head of visitor services supervises the reception team.
 ====
 +
 [.good-example]
@@ -1776,7 +1776,7 @@ The museum director supervises the collections manager, the education manager, a
               |                              |                              |
               v                              v                              v
 +--------------------------+   +--------------------------+   +--------------------------+
-|   collections manager    |   |    education manager     |   | visitor services manager |
+|   head of collections    |   |    education manager     |   | head of visitor services |
 +-------------+------------+   +-------------+------------+   +-------------+------------+
               |                              |                              |
               v                              v                              v
@@ -1968,7 +1968,7 @@ The clinic records each appointment. A reminder is sent the day before the appoi
 [[verbatim-block-format]]
 === Verbatim Blocks Without Shared Indentation
 
-[[verbatim-block-indentation,the block-indentation rule]]Verbatim blocks, such as diagrams and code listings, have no indentation shared by every nonblank line. The block's formatting supplies the left spacing. Indentation inside the block is kept where the code or diagram requires it.
+[[verbatim-block-indentation,the block-indentation rule]]Verbatim blocks, such as diagrams and code listings, have no indentation shared by every line with text. The block's formatting supplies the left spacing. Indentation inside the block is kept where the code or diagram requires it.
 
 [.bad-example]
 .{bad-icon} Bad example

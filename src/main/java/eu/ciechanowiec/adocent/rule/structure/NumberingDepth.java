@@ -11,18 +11,15 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Rejects a list marker written below the six-level ladder of the writing guideline.
+ * Requires one through seven ordered levels, with one dot per nesting level.
  *
- * <p>The ladder is four ordered levels written with dots and two unordered levels written with
- * asterisks, and nothing nests below the second asterisk level. Material that seems to need a
- * seventh level is restructured instead: the top of the subtree becomes a subsection, or the levels
- * that carry no real hierarchy are flattened.
+ * <p>Raw markers expose prohibited notation, including markers the renderer swallowed into prose.
+ * Parsed sibling groups establish actual nesting, so a marker cannot skip a level or use fewer dots
+ * than its position requires. The two readings report at most one finding on an item.
  */
 record NumberingDepth() implements BuiltInCheck {
 
-    private static final int DOTS = 4;
-
-    private static final int STARS = 2;
+    private static final int DEPTH = 7;
 
     @Override
     public RuleId id() {
@@ -59,32 +56,35 @@ record NumberingDepth() implements BuiltInCheck {
     }
 
     private static String expected(int depth) {
-        return depth <= DOTS ? ".".repeat(depth) : "*".repeat(depth - DOTS);
+        return ".".repeat(depth);
     }
 
     private static Optional<Finding> finding(StructureLine line) {
         ListMarker marker = new ListMarker(line);
         return marker.ordered()
-            .filter(dots -> dots.length() > DOTS)
+            .filter(dots -> dots.length() > DEPTH)
             .map(
-                dots -> raised(
-                    line, "Ordered list nested %d levels, beyond the dot ladder limit "
-                        + "of `....`", dots.length()
+                dots -> Finding.at(
+                    line.written(),
+                    "Ordered list marker has %d dots; at most seven ordered levels are permitted"
+                        .formatted(dots.length())
                 )
             )
             .or(
                 () -> marker.unordered()
-                    .filter(stars -> stars.length() > STARS)
                     .map(
-                        stars -> raised(
-                            line, "Unordered list nested %d levels, beyond the star "
-                                + "ladder limit of `**`", stars.length()
+                        _ -> Finding.at(
+                            line.written(), "Unordered lists are prohibited; use one dot per ordered nesting level"
                         )
                     )
+            )
+            .or(
+                () -> marker.explicit().map(
+                    _ -> Finding.at(
+                        line.written(),
+                        "Explicit list numbers and letters are prohibited; use one dot per nesting level"
+                    )
+                )
             );
-    }
-
-    private static Finding raised(StructureLine line, String message, int levels) {
-        return Finding.at(line.written(), message.formatted(levels));
     }
 }

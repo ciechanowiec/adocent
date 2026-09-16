@@ -2,7 +2,7 @@
   {
     "path": "failing.adoc",
     "rule": "Structure.NumberingDepth",
-    "message": "Ordered list nested 5 levels, beyond the dot ladder limit of `....`",
+    "message": "Ordered list marker has 8 dots; at most seven ordered levels are permitted",
     "line": 5,
     "column": 1,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.adoc",
     "rule": "Structure.NumberingDepth",
-    "message": "Unordered list nested 3 levels, beyond the star ladder limit of `**`",
+    "message": "Unordered lists are prohibited; use one dot per ordered nesting level",
     "line": 7,
     "column": 1,
     "severity": "error"

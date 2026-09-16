@@ -32,12 +32,20 @@ class StyledEngineTest {
         . First
         .. Inner
         ... Deeper
+        .... Fourth
+        ..... Fifth
+        ...... Sixth
+        ....... Seventh
         . Second
         """;
 
-    private static final List<String> RESTYLED = List.of("upperalpha", "upperroman", "lowergreek");
+    private static final List<String> RESTYLED = List.of(
+        "upperalpha", "upperroman", "lowergreek", "lowerroman", "korean-consonant", "hebrew", "cjk-decimal"
+    );
 
-    private static final List<String> PLAIN = List.of("arabic", "loweralpha", "lowerroman");
+    private static final List<String> PLAIN = List.of(
+        "arabic", "loweralpha", "lowerroman", "upperalpha", "upperroman", "arabic", "arabic"
+    );
 
     @Test
     void restylesEveryOrderedListByHowDeeplyThatListIsNested() {
@@ -52,14 +60,25 @@ class StyledEngineTest {
         );
     }
 
+    @Test
+    void restylesListsInsideATableCell() {
+        String table = "= Title\n\n[cols=\"a\"]\n|===\n|\n"
+            + NESTED.substring(NESTED.indexOf(". First")) + "|===\n";
+        assertEquals(RESTYLED, styles(new StyledEngine().engine(), table));
+    }
+
     /*
      * The style every ordered list of the nested document is marked with, outermost list first.
      * A rendering carrying no ordered list at all is answered with the rendering itself, so a run
      * that reads nothing reports what it read instead of quietly agreeing with an empty expectation.
      */
     private static List<String> styles(AsciidoctorEngine engine) {
+        return styles(engine, NESTED);
+    }
+
+    private static List<String> styles(AsciidoctorEngine engine, String source) {
         String rendered = engine.converted(
-            NESTED, Options.builder().safe(SafeMode.UNSAFE).standalone(false).build()
+            source, Options.builder().safe(SafeMode.UNSAFE).standalone(false).build()
         );
         Matcher marked = Pattern.compile("<ol class=\"([^\"]+)\"").matcher(rendered);
         List<String> found = new ArrayList<>();

@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * The one nine-level ordered-list definition every ordered list of a converted DOCX is numbered by.
+ * The seven-level ordered-list definition every ordered list of a converted DOCX is numbered by.
  *
  * <p>The converter writes each nesting depth of an ordered list as a definition of its own, so a word
  * processor treats the depths as unrelated lists and picks a scheme of its own for a level an author
@@ -33,6 +33,11 @@ record OrderedLevels() {
      */
     static final String NSID = "170cd2e0";
 
+    /**
+     * The Korean level's zero-based index in Word's numbering definitions.
+     */
+    static final int KOREAN_LEVEL = 4;
+
     private static final String ROMAN = "<w:numFmt w:val=\"lowerRoman\" />";
 
     private static final String GREEK
@@ -42,10 +47,11 @@ record OrderedLevels() {
 
     private static final List<String> FORMATS = List.of(
         "<w:numFmt w:val=\"upperLetter\" />", "<w:numFmt w:val=\"upperRoman\" />", GREEK,
-        ROMAN, ROMAN, ROMAN, ROMAN, ROMAN, ROMAN
+        ROMAN, "<w:numFmt w:val=\"chosung\" />", "<w:numFmt w:val=\"hebrew1\" />",
+        "<w:numFmt w:val=\"ideographDigital\" />"
     );
 
-    private static final List<Integer> GUTTERS = List.of(540, 900, 360, 900, 900, 900, 900, 900, 900);
+    private static final List<Integer> GUTTERS = List.of(540, 900, 360, 900, 900, 900, 900);
 
     private static final List<Integer> TEXT_LEFT = ladder();
 
@@ -72,6 +78,16 @@ record OrderedLevels() {
      */
     static String definition() {
         return ABSTRACT_NUM;
+    }
+
+    /**
+     * Writes a Korean item with its exact exported label instead of a native counter placeholder.
+     *
+     * @param label the Korean symbols identifying the item
+     * @return the complete level override, including its marker and text columns
+     */
+    static String koreanLevel(String label) {
+        return level(KOREAN_LEVEL).replace("%" + (KOREAN_LEVEL + 1) + ".", label + ".");
     }
 
     private static List<Integer> ladder() {

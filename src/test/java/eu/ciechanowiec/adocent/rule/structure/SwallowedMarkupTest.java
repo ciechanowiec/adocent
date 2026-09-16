@@ -275,10 +275,10 @@ class SwallowedMarkupTest {
                 """
                     = Title
 
-                    * The parent item written on the star ladder
+                    .. The parent item written at the second level
                     +
                     The continuation paragraph.
-                    . A marker of the dot ladder above it
+                    . A marker of the first level
                     """,
                 new ContinuationContent()
             )

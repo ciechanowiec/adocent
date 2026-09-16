@@ -2,20 +2,22 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * The six-level hierarchy counted within each actual list context.
+ * The seven-level ordered hierarchy counted within each actual list context.
  */
 class NumberingHierarchyTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"*", "..", "...", "**"})
+    @ValueSource(strings = {"..", "...", "....", ".....", "......", "......."})
     void rejectsSkippedOpeningLevels(String marker, @TempDir Path root) {
         assertEquals(
             2, new StructureWorkspace(root).raised(
@@ -35,10 +37,12 @@ class NumberingHierarchyTest {
                     .. Two.
                     ... Three.
                     .... Four.
-                    * five,
-                    ** six,
-                    ** another six.
-                    * another five.
+                    ..... Five.
+                    ...... Six.
+                    ....... Seven.
+                    ....... Another seven.
+                    ...... Another six.
+                    ..... Another five.
                     .... Another four.
                     ... Another three.
                     .. Another two.
@@ -64,6 +68,118 @@ class NumberingHierarchyTest {
                     . Another paragraph.
                     """, new NumberingDepth()
             )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"*", "**", "***", "-", "* [ ]", "- [x]"})
+    void rejectsUnorderedItemsAtEveryPosition(String marker, @TempDir Path root) {
+        assertEquals(
+            List.of(
+                "Unordered lists are prohibited; use one dot per ordered nesting level",
+                "Unordered lists are prohibited; use one dot per ordered nesting level"
+            ),
+            new StructureWorkspace(root).raised(
+                "= Title\n\n. Parent.\n" + marker + " first\n" + marker + " second\n. Sibling.\n",
+                new NumberingDepth()
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"1.", "a.", "A.", "i)", "I)"})
+    void rejectsExplicitOrderedMarkers(String marker, @TempDir Path root) {
+        assertEquals(
+            List.of("Explicit list numbers and letters are prohibited; use one dot per nesting level"),
+            new StructureWorkspace(root).raised("= Title\n\n" + marker + " Item.\n", new NumberingDepth())
+        );
+    }
+
+    @Test
+    void reportsAnEighthLevelOnlyOnce(@TempDir Path root) {
+        assertEquals(
+            List.of("Ordered list marker has 8 dots; at most seven ordered levels are permitted"),
+            new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    . One.
+                    .. Two.
+                    ... Three.
+                    .... Four.
+                    ..... Five.
+                    ...... Six.
+                    ....... Seven.
+                    ........ Eight.
+                    """,
+                new NumberingDepth()
+            )
+        );
+    }
+
+    @Test
+    void rejectsADotMarkerThatSkipsAnIntermediateLevel(@TempDir Path root) {
+        assertEquals(
+            List.of("List nesting level 2 requires marker '..', not '....'"),
+            new StructureWorkspace(root).raised("= Title\n\n. One.\n.... Four.\n", new NumberingDepth())
+        );
+    }
+
+    @Test
+    void recognizesIndentedOrderedMarkers(@TempDir Path root) {
+        assertEquals(
+            List.of(), new StructureWorkspace(root).raised(
+                "= Title\n\n. Parent.\n  .. Child.\n  .. Other child.\n. Sibling.\n", new NumberingDepth()
+            )
+        );
+    }
+
+    @Test
+    void leavesLiteralMarkersAndDescriptionFieldsAlone(@TempDir Path root) {
+        assertEquals(
+            List.of(), new StructureWorkspace(root).raised(
+                """
+                    = Title
+
+                    .Code sample
+                    ----
+                    * literal
+                    - literal
+                    1. literal
+                    ........ literal
+                    ----
+
+                    Name:: Value.
+                    Other name:: Another value.
+                    """, new NumberingDepth()
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {5, 6, 7})
+    void retainsContinuationChecksAtDeepOrderedLevels(int depth, @TempDir Path root) {
+        assertEquals(
+            List.of(
+                "Deeper list follows a continuation paragraph without the required `+` attachment, so "
+                    + "its marker renders as literal text"
+            ),
+            new StructureWorkspace(root).raised(
+                "= Title\n\n" + ".".repeat(depth - 1) + " Parent.\n+\nAn attached explanation.\n"
+                    + ".".repeat(depth) + " Child.\n", new ContinuationContent()
+            )
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void reportsUnorderedItemsAtTheirIncludedSourceLines(@TempDir Path root) {
+        Files.writeString(root.resolve("nested.adoc"), "* First item.\n* Second item.\n");
+        assertEquals(
+            List.of("nested.adoc:1", "nested.adoc:2"),
+            new NumberingDepth().findings(
+                new StructureWorkspace(root).parsed("= Title\n\ninclude::nested.adoc[]\n")
+            ).stream().map(finding -> finding.span().path() + ":" + finding.span().startLine()).toList()
         );
     }
 }

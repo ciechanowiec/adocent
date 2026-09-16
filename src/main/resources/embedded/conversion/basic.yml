@@ -7,7 +7,17 @@ font:
       bold: NotoEmoji-Regular.ttf
       italic: NotoEmoji-Regular.ttf
       bold_italic: NotoEmoji-Regular.ttf
-  fallbacks: [M+ 1p Fallback, Noto Emoji Full, Noto Emoji]
+    Noto Sans KR Markers:
+      normal: NotoSansKR-Regular-subset.ttf
+      bold: NotoSansKR-Regular-subset.ttf
+      italic: NotoSansKR-Regular-subset.ttf
+      bold_italic: NotoSansKR-Regular-subset.ttf
+    Noto Sans Hebrew Markers:
+      normal: NotoSansHebrew-Regular-subset.ttf
+      bold: NotoSansHebrew-Regular-subset.ttf
+      italic: NotoSansHebrew-Regular-subset.ttf
+      bold_italic: NotoSansHebrew-Regular-subset.ttf
+  fallbacks: [M+ 1p Fallback, Noto Sans KR Markers, Noto Sans Hebrew Markers, Noto Emoji Full, Noto Emoji]
 image:
   align: center
   caption:
