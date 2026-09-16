@@ -1996,7 +1996,7 @@ total = sum(amounts)
 [[numbered-paragraphs]]
 === Numbered Paragraphs
 
-A [[numbered-paragraph,numbered paragraph]]_numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: for example, a review comment or a xref:#cross-reference[cross-reference] names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is ordinary prose, with full sentences developing one topic under the xref:#single-topic-rule[single-topic rule]. Its sentences use normal capitalization and punctuation. Numbering a paragraph doesn't make it an item in a xref:#genuine-list[genuine list].
+A [[numbered-paragraph,numbered paragraph]]_numbered paragraph_ is a paragraph written as an item of an AsciiDoc ordered list, so that the renderer prefixes it with a number or letter. Numbering makes each paragraph an addressable unit: for example, a review comment or a xref:#cross-reference[cross-reference] names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is ordinary prose, with full sentences developing one topic under the xref:#single-topic-rule[single-topic rule]. Its sentences use normal capitalization and punctuation. Numbering a paragraph doesn't make it an item in a xref:#genuine-list[genuine list].
 
 [[number-every-paragraph]]
 ==== Numbered Paragraphs in Sections with Multiple Paragraphs
@@ -2047,9 +2047,11 @@ Orders received by noon are packed the same day. Later orders are packed the nex
 ====
 
 [[numbering-depth]]
-==== Paragraph and List Numbering Limited to Six Levels
+==== Paragraph and List Numbering Within Seven Levels
 
-. [[numbering-hierarchy,the numbering hierarchy]]xref:#numbered-paragraph[Numbered paragraphs] and xref:#genuine-list[genuine lists] share one hierarchy of at most six levels. The first four levels are ordered-list markers written with dots - `.`, `..`, `++...++`, `++....++`. The fifth and sixth levels are unordered-list markers - `++*++`, `++**++`. The renderer shows the fifth and sixth levels as bullets instead of numbers, and the other rules of this section apply to them all the same. Nothing nests below `++**++`:
+. [[numbering-hierarchy,the numbering hierarchy]]xref:#numbered-paragraph[Numbered paragraphs] and xref:#genuine-list[genuine lists] share one hierarchy of at most seven levels. Every level uses ordered markers.
++
+In AsciiDoc source, an item's marker has one dot for each nesting level:
 +
 [source,asciidoc]
 ----
@@ -2057,33 +2059,36 @@ Orders received by noon are packed the same day. Later orders are packed the nex
 .. 2
 ... 3
 .... 4
-* 5
-** 6
+..... 5
+...... 6
+....... 7
 ----
-. Material that seems to need a seventh level doesn't get one. The subtree is restructured instead: the top of the subtree is promoted to a subsection heading under the xref:#section-nesting[section-nesting rule], or intermediate levels that don't carry real hierarchy are flattened.
-
+. Material that would require an eighth level is restructured. The top of the subtree becomes a subsection heading under the xref:#section-nesting[section-nesting rule], or intermediate levels that don't carry real hierarchy are removed.
++
 [.bad-example]
-.{bad-icon} Bad example
+.{bad-icon} Bad example: an eighth level
 ====
 [source,asciidoc]
 ----
-.... The archive groups records by year.
-..... Signed agreements are kept separately from drafts.
-*** Each agreement carries its reference number.
+...... The archive groups records by year.
+....... Signed agreements are kept separately from drafts.
+........ Each agreement carries its reference number.
 ----
 
-(Five dots and three asterisks exceed the permitted marker depths.)
+(The excerpt begins at level six. The last item introduces a prohibited eighth level.)
 ====
-
++
 [.good-example]
-.{good-icon} Good example
+.{good-icon} Good example: two items at level seven
 ====
 [source,asciidoc]
 ----
-.... The archive groups records by year.
-* Signed agreements are kept separately from drafts.
-* Each agreement carries its reference number.
+...... The archive groups records by year.
+....... Signed agreements are kept separately from drafts.
+....... Each agreement carries its reference number.
 ----
+
+(The excerpt begins at level six. Both requirements appear at level seven.)
 ====
 
 [[no-lone-numbered-paragraph]]
