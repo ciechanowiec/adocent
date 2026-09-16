@@ -1753,6 +1753,44 @@ Poor plant growth is caused by too little water or too little light. (Two possib
 Poor plant growth has different causes. For example, a plant may get too little water or too little light.
 ====
 
+[[diagrams-and-prose]]
+=== Diagrams for Clearer Explanations
+
+. [[visual-explanation-rule,the visual-explanation rule]]The document uses diagrams when they make relationships clearer than prose. It describes behavior in prose, stating what happens, in what order, and under what conditions.
++
+[.bad-example]
+.{bad-icon} Bad example
+====
+The museum director supervises the collections manager, the education manager, and the visitor services manager. The collections manager supervises the conservator. The education manager supervises the workshop coordinator. The visitor services manager supervises the reception team.
+====
++
+[.good-example]
+.{good-icon} Good example: museum supervision
+====
+....
+                               +--------------------------+
+                               |     museum director      |
+                               +-------------+------------+
+                                             |
+              +------------------------------+------------------------------+
+              |                              |                              |
+              v                              v                              v
++--------------------------+   +--------------------------+   +--------------------------+
+|   collections manager    |   |    education manager     |   | visitor services manager |
++-------------+------------+   +-------------+------------+   +-------------+------------+
+              |                              |                              |
+              v                              v                              v
++--------------------------+   +--------------------------+   +--------------------------+
+|       conservator        |   |   workshop coordinator   |   |      reception team      |
++--------------------------+   +--------------------------+   +--------------------------+
+....
+
+Each arrow points from a supervisor to the role they supervise.
+====
+
+. Every diagram uses ASCII.
+. [[ascii-diagrams,the ASCII diagram requirements]]Every diagram labels its elements and uses consistent connectors. Each arrow has one direction and connects two named elements. ASCII diagrams align boxes, labels, and connectors and use one consistent set of box characters.
+
 [[alt-text-and-captions]]
 === Figures Explained by Captions and Text Alternatives
 
@@ -1840,62 +1878,6 @@ Content-Type: application/json
 ----
 ====
 
-[[diagrams-and-prose]]
-==== Diagrams for Structure, Prose for Behavior
-
-[[visual-explanation-rule,the visual-explanation rule]]Diagrams represent static structure, such as components, layers, topology, state transitions, and data shapes. Prose or code describes dynamic behavior: what happens, in what order, under what conditions. A diagram doesn't convey behavior that prose expresses more precisely. Prose doesn't describe a tree or graph that a diagram conveys at a glance.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-A six-page sequence diagram with thirty messages, each labeled with a one-line description, and no accompanying prose.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-A component diagram shows the participants and connections established by the supplied sequence diagram. Accompanying prose preserves the sequence's message order and any stated conditions and outcomes.
-====
-
-[[ascii-diagrams]]
-==== Aligned, Labeled ASCII Diagrams Where Useful
-
-. A diagram called for by the xref:#visual-explanation-rule[guidance on visual explanations] takes inline ASCII form when the structure fits. An ASCII diagram travels with the text - it survives copy-paste, renders in plain-text contexts, and doesn't depend on an asset pipeline. An ASCII diagram is warranted when the topology benefits from a picture, for example with a fan-out, a layered stack, a tree, or a state machine with a few states. Prose takes its place when one or two sentences convey the same relationship. A structure too large or irregular for legible characters uses another diagram form.
-
-. A clean ASCII diagram has aligned components, consistent connectors, and labels that name each component. Boxes are drawn with one consistent set of characters throughout the document. Each arrow points in one direction and connects two named components. A diagram that forces the reader to count spaces or trace ambiguous connections is worse than the prose it replaced. Verbatim content, whether a diagram or a code listing, starts at the first column: the block supplies a left inset, and a shared indent baked into the content doubles it.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The gateway dispatches each incoming request to one of three downstream services - the search service, the catalog service, or the cart service - based on the request path. The search service queries an inverted index. The catalog service queries a relational database. The cart service queries a key-value store.
-
-(The topology is a fan-out, and the reader has to assemble it from sequential prose. A diagram would show it at a glance.)
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-....
-                +-----------+
-                |  gateway  |
-                +-----+-----+
-                      |
-      +---------------+---------------+
-      |               |               |
-      v               v               v
-+-----------+   +-----------+   +-----------+
-|  search   |   |  catalog  |   |   cart    |
-+-----+-----+   +-----+-----+   +-----+-----+
-      |               |               |
-      v               v               v
-+-----------+   +-----------+   +-----------+
-|   index   |   |    db     |   | kv store  |
-+-----------+   +-----------+   +-----------+
-....
-
-Each arrow connects a caller to the system it calls. The gateway routes by request path. The search index is inverted, and the catalog database is relational.
-====
-
 [[self-contained-snippets]]
 ==== Code Snippets That Work as Shown
 
@@ -1928,18 +1910,29 @@ assert response.status_code == 202
 [[code-markup]]
 ==== Code and Identifiers in Monospaced Type
 
-[[technical-literal-formatting,the code-formatting rule]]Technical literals, such as code, identifiers, file paths, configuration keys, and protocol headers, are set in a monospaced font. Inline code uses backticks, for example `commit`, `org.example.api`, `/etc/app.conf`, or `Content-Type`. Code blocks are tagged with a language for syntax highlighting. Identifiers are written exactly as they appear in code, including case.
-
+. [[technical-literal-formatting,the code-formatting rule]]Technical literals, such as code, identifiers, file paths, configuration keys, and protocol headers, are set in a monospaced font. Identifiers are written exactly as they appear in code, including case.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
 Call commit to persist the changes.
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
 Call `commit` to persist the changes.
+====
+
+. In AsciiDoc source, inline code is enclosed in backticks. Code blocks are tagged with a language for syntax highlighting.
++
+[.good-example]
+.{good-icon} Good example: AsciiDoc source
+====
+[source,asciidoc]
+----
+Call `commit` to persist the changes.
+----
 ====
 
 [[part-4]]
@@ -1972,10 +1965,38 @@ The clinic records each appointment. A reminder is sent the day before the appoi
 ----
 ====
 
+[[verbatim-block-format]]
+=== Verbatim Blocks Without Shared Indentation
+
+[[verbatim-block-indentation,the block-indentation rule]]Verbatim blocks, such as diagrams and code listings, have no indentation shared by every nonblank line. The block's formatting supplies the left spacing. Indentation inside the block is kept where the code or diagram requires it.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// The indentation shared by all lines is the deliberate fault.
+// adocent-disable Markup.VerbatimFlushLeft
+[source,python]
+----
+    amounts = [20, 30]
+    total = sum(amounts)
+----
+// adocent-enable Markup.VerbatimFlushLeft
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+[source,python]
+----
+amounts = [20, 30]
+total = sum(amounts)
+----
+====
+
 [[numbered-paragraphs]]
 === Numbered Paragraphs
 
-A [[numbered-paragraph,numbered paragraph]]_numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: for example, a review comment or a xref:#cross-reference[cross-reference] names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is ordinary prose, with full sentences developing one topic under the xref:#single-topic-rule[single-topic rule]. Its sentences use normal capitalization and punctuation. Numbering doesn't make the paragraph a xref:#genuine-list[genuine list].
+A [[numbered-paragraph,numbered paragraph]]_numbered paragraph_ is a paragraph written as an item of an AsciiDoc list, so that the renderer prefixes it with a number, a letter, or - at the deepest levels - a bullet. Numbering makes each paragraph an addressable unit: for example, a review comment or a xref:#cross-reference[cross-reference] names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is ordinary prose, with full sentences developing one topic under the xref:#single-topic-rule[single-topic rule]. Its sentences use normal capitalization and punctuation. Numbering a paragraph doesn't make it an item in a xref:#genuine-list[genuine list].
 
 [[number-every-paragraph]]
 ==== Numbered Paragraphs in Sections with Multiple Paragraphs

@@ -451,7 +451,7 @@
     "severity": "error",
     "summary": "Verbatim block whose shallowest line is indented",
     "rationale": "The stylesheet already insets a verbatim block, so spaces baked into every line inset it a second time and the content sits off-center inside its own frame.",
-    "reference": "README-guideline-writing.adoc#ascii-diagrams",
+    "reference": "README-guideline-writing.adoc#verbatim-block-indentation",
     "failingExample": "----\n    pool.acquire()\n----"
   },
   {
