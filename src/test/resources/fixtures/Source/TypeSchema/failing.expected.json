@@ -38,5 +38,13 @@
     "line": 29,
     "column": 1,
     "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Source.TypeSchema",
+    "message": "Every source entry requires a \"Title\" field, even when its reference label gives the title",
+    "line": 33,
+    "column": 1,
+    "severity": "error"
   }
 ]

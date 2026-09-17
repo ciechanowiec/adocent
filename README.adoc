@@ -1273,7 +1273,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`Source.FieldSchema` |any |Field value outside the shape required by the field key
-|`Source.TypeSchema` |any |Bibliography entry missing a field required by the entry type, or naming a type outside the source-type catalog
+|`Source.TypeSchema` |any |Bibliography entry with a missing or blank title, missing required fields, or a type outside the source-type catalog
 |`Source.ClassSchema` |any |Bibliography entry mixing the fields of two source classes
 |`Source.StatusRequired` |any |Bibliography entry of a type that requires a status, with no status stated
 |`Source.FileExists` |any |Path of an archived source resolving to no file in `.adocent/resources/sources/`
@@ -1284,6 +1284,8 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 |`Source.GitPinnedDraft` |any |Archived source not tracked by Git or carrying uncommitted bytes while Git doesn't track the xref:#document[document's input file] or that file has uncommitted bytes
 |`Source.DraftPinned` |any |Claim about a settled fact resting on a bibliography entry marked as a draft
 |===
+
+. `Source.TypeSchema` requires a nonblank `Title` field on every bibliography entry, even when the reference label gives the same title. The requirement applies to all source classes, including writing requests, and is checked even when the entry's class or type is invalid or missing. `Title` remains the first field. The value `unknown` follows the existing convention for a required value the author cannot establish. `Citation.BibliographyFormat` accepts a title that matches the reference label.
 
 . `Source.FieldSchema` uses the document's language for date fields. Full-date fields require _31 August 2028_ in English or `31 sierpnia 2028` in Polish. Fields allowing partial dates also accept a full month name and year, or a year alone. Date-and-time fields require a named-month date followed by a space and the existing time notation, for example _31 August 2028 17:00 Europe/Warsaw_. The existing optional seconds and timezone forms remain accepted. The Polish date-and-time form is `31 sierpnia 2028 17:00 Europe/Warsaw`. Requirements for missing values, `unknown`, field order, and non-date values remain unchanged.
 

@@ -87,10 +87,9 @@ class EntryFormTest {
     }
 
     @Test
-    void objectsToATitleRepeatingTheLabelAndToAFieldWrittenTwice(@TempDir Path root) {
+    void objectsOnlyToTheRepeatedFieldWhenTheTitleMatchesTheLabel(@TempDir Path root) {
         assertEquals(
             List.of(
-                "The title repeats the reference label, which already gives it",
                 "The field \"Type\" is written twice in one entry"
             ),
             raised(

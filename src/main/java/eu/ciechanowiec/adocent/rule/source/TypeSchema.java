@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Rejects an entry whose fields are not the fields its type has.
+ * Requires a title on every entry and checks the fields its type and class define.
  *
  * <p>The type catalog is closed, and each type fixes both which fields an entry of that kind always
  * carries and the order they are written in. A type outside the catalog leaves the artifact
@@ -33,12 +33,29 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
     @Override
     public List<Finding> findings(Document document) {
         SourceReading reading = new SourceReading(document, this.repository());
-        return reading.entries().stream().flatMap(entry -> entry(reading, entry).stream()).toList();
+        return reading.entries().stream()
+            .flatMap(entry -> Stream.concat(title(reading, entry), entry(reading, entry).stream()))
+            .toList();
+    }
+
+    private static Stream<Finding> title(SourceReading reading, BibliographyEntry entry) {
+        String key = EntrySchema.TITLE.key();
+        if (!entry.fields().containsKey(key)) {
+            return Stream.of(
+                Finding.at(
+                    entry, "Every source entry requires a \"Title\" field, even when its "
+                        + "reference label gives the title"
+                )
+            );
+        }
+        return entry.fields().get(key).isBlank()
+            ? Stream.of(reading.found(entry, key, "The \"Title\" field must not be blank"))
+            : Stream.empty();
     }
 
     /*
      * An entry whose fields name no class or two is left to the class rule, because the fields of an
-     * entry follow from its class as much as from its type and nothing here would be reliable.
+     * entry follow from its class as much as from its type. The title is checked independently.
      */
     private static List<Finding> entry(SourceReading reading, BibliographyEntry written) {
         EntrySchema schema = new EntrySchema(written);
@@ -115,6 +132,7 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
         return new EntrySchema(entry).required()
             .stream()
             .filter(ordered::contains)
+            .filter(field -> !EntrySchema.TITLE.equals(field))
             .filter(field -> !entry.fields().containsKey(field.key()))
             .map(
                 field -> Finding.at(

@@ -7,7 +7,7 @@ Every entry states a type the catalog carries and writes the fields that type an
 
 . [[storage-spec,Storage Specification]]_Storage Specification_
 [horizontal.source-fields]
-Title:: Storage of customer records
+Title:: Storage Specification
 Type:: Specification
 System:: Records platform
 Author:: Herman Ciechanowiec

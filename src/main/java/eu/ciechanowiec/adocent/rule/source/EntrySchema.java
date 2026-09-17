@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 record EntrySchema(BibliographyEntry entry) {
 
     /**
-     * The field every entry may carry, whatever it is.
+     * The field every entry carries, whatever its type or class.
      */
     static final SchemaField TITLE = new SchemaField("Title", FieldShape.TEXT);
 
@@ -66,19 +66,21 @@ record EntrySchema(BibliographyEntry entry) {
     /**
      * Gives the fields the entry always carries.
      *
-     * @return the fields the type and the class of the entry both require
+     * @return the title followed by the fields the type and class require
      */
     List<SchemaField> required() {
-        return this.reachable()
-            .map(
-                reached -> Stream.concat(
-                    reached.kind() == SourceClass.REQUEST
-                        ? Stream.empty()
-                        : this.kind().stream().flatMap(type -> type.required().stream()),
-                    reached.required().stream()
-                ).toList()
-            )
-            .orElseGet(List::of);
+        return Stream.concat(
+            Stream.of(TITLE), this.reachable()
+                .map(
+                    reached -> Stream.concat(
+                        reached.kind() == SourceClass.REQUEST
+                            ? Stream.empty()
+                            : this.kind().stream().flatMap(type -> type.required().stream()),
+                        reached.required().stream()
+                    ).toList()
+                )
+                .orElseGet(List::of).stream()
+        ).toList();
     }
 
     /**

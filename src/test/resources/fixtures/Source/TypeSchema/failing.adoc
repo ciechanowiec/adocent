@@ -29,3 +29,8 @@ Author:: Herman Ciechanowiec
 Publisher:: Records platform press
 Archived as:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[annual-report,Annual Report]]_Annual Report_
+[horizontal.source-fields]
+Request of:: 17 September 2026
+By:: Museum director

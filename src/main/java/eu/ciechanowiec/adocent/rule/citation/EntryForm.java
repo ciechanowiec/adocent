@@ -33,8 +33,6 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
 
     private static final Pattern KEBAB = Pattern.compile("[a-z0-9]+(?:-[a-z0-9]+)*");
 
-    private static final String TITLE = "Title";
-
     /**
      * Gives everything the entry departs from the written form of an entry in.
      *
@@ -111,7 +109,8 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
         return this.block()
             .fields()
             .stream()
-            .flatMap(field -> seen.add(field.key()) ? this.titled(field) : Stream.of(this.repeated(field)));
+            .filter(field -> !seen.add(field.key()))
+            .map(this::repeated);
     }
 
     private Finding repeated(SourceField field) {
@@ -119,18 +118,6 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
             field.line(),
             "The field \"%s\" is written twice in one entry".formatted(field.key())
         );
-    }
-
-    private Stream<Finding> titled(SourceField field) {
-        return Stream.of(field)
-            .filter(written -> TITLE.equals(written.key()))
-            .filter(written -> written.value().equals(this.entry().label()))
-            .map(
-                written -> Finding.at(
-                    written.line(),
-                    "The title repeats the reference label, which already gives it"
-                )
-            );
     }
 
     private EntryBlock block() {

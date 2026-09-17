@@ -380,7 +380,7 @@ The footnote points to an entry in the source list that identifies the vendor's 
 [[source-identity]]
 ==== Details That Identify the Exact Source
 
-. Every listed source is identified precisely enough that the reader can obtain the exact artifact the author used - not a similar one, not a later revision. [[source-identity-dimensions]]The identity is stated in named fields of four groups. `Title` is common to every source and names it. For example, it may contain a document's title, a standard's name, or a one-line description of an image. The three remaining groups are dimensions with one subsection each: the xref:#source-class-definition[class] states how the reader can reach the source, the xref:#source-type[type] names the kind of artifact, and the xref:#source-status-definition[status] states the artifact's standing.
+. Every listed source is identified precisely enough that the reader can obtain the exact artifact the author used - not a similar one, not a later revision. [[source-identity-dimensions]]The identity is stated in named fields of four groups. [[source-title]]`Title` is common to every source and names it. For example, it may contain a document's title, a standard's name, or a one-line description of an image. The three remaining groups are dimensions with one subsection each: the xref:#source-class-definition[class] states how the reader can reach the source, the xref:#source-type[type] names the kind of artifact, and the xref:#source-status-definition[status] states the artifact's standing.
 +
 ....
                   +--------------+
@@ -398,7 +398,7 @@ The footnote points to an entry in the source list that identifies the vendor's 
 +-----------+ +-----------+ +-----------+ +-----------+
 ....
 
-. An entry states its `Title`, every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value _unknown_, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts, such as archiving, accessing sources, and receiving the xref:#request-source[writing request].
+. An entry states its xref:#source-title[`Title`], every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value _unknown_, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts, such as archiving, accessing sources, and receiving the xref:#request-source[writing request].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -419,7 +419,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 
 . A [[source-class-definition]]_class_ states how the reader can reach a source. Each of the four classes requires different access or archive details.
 .. An [[archived-file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own, saved to a file when it was consulted. Examples include a database extract, a retrieval from an external tool, and a page behind a login. The file is kept under `.adocent/resources/sources/` in the document repository and distributed with the document source. Its recorded path is relative to the document repository root, for example `.adocent/resources/sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
-.. A [[web-source]]_web source_ is content that stays reachable at a URL. Its fields give the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
+.. A [[web-source]]_web source_ is content that stays reachable at a URL. Its fields give [[source-url]]the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
 .. A xref:#request-source[writing request] carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the writing request - for example, a screenshot of a conversation, an interface, code, or an error, a photograph of an object, or a file - is saved and listed as an xref:#archived-file[archived file].
 .. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Examples include a paper book, a licensed standard, a confidential case file, and a live production system.
 . When the document is committed to version control, its xref:#archived-file[archived files] are committed with it. A committed file can't change without a trace, so the entry's digest keeps matching the file the author cited.
@@ -2290,7 +2290,7 @@ The same checks apply to paper and online applications.
 [.good-example]
 .{good-icon} Good example
 ====
-In `+[[annual-report,Annual Report 2026]]+`, `annual-report` is the anchor ID and _Annual Report 2026_ is the xref:#reference-label[reference label]. A citation written as `+<<annual-report>>+` displays _Annual Report 2026_.
+In `+[[annual-report,Riverside Museum Annual Report 2026]]+`, `annual-report` is the anchor ID and _Riverside Museum Annual Report 2026_ is the xref:#reference-label[reference label]. A citation written as `+<<annual-report>>+` displays _Riverside Museum Annual Report 2026_.
 ====
 . [[anchor-labels]]Section anchors and ordinary non-section anchors contain only the anchor ID, for example `+[[payment-dates]]+`. Only entries in the xref:#source-list[source list] include xref:#reference-label[reference labels], as specified by the xref:#bibliography-markup[source list formatting rules].
 +
@@ -2363,7 +2363,7 @@ A [[rental-deposit]]_rental deposit_ is a sum held as security for the tenant's 
 ====
 
 [[internal-references-with-xref]]
-=== Cross-References to Definitions in Each Paragraph
+=== Definition Cross-References in Each Paragraph
 
 . [[reused-concept-links]]When a paragraph uses a concept defined elsewhere in the document, the first mention of that concept carries a xref:#cross-reference[cross-reference] to its definition. The cross-reference uses `xref` and the definition's explicit anchor. Later mentions in the same paragraph may remain unlinked.
 +
@@ -2424,9 +2424,40 @@ The application must arrive by xref:#submission-date[the submission date].
 
 . The xref:#source-list[source list] is the document's final section, titled _Sources_, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a xref:#reference-label[reference label], in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
-. The xref:#reference-label[reference label] is short, meaningful on its own, unique among the entries, and different from the anchor ID. Examples include an author and a year, a short title, or a standard's number. The item line carries the reference label alone, in italics.
+. The xref:#reference-label[reference label] gives enough context to recognize the source and stays readable when repeated in citations. It includes identifying details, such as the source's subject, author or organization, and year, without reproducing the full entry. The reference label is unique among the entries and different from the anchor ID. The item line carries the reference label alone, in italics.
++
+[.bad-example]
+.{bad-icon} Bad example: too vague
+====
+The source is labeled _Handbook_.
 
-. The entry's fields follow the item line, one per line, each written as a `Key::` marker and its value, opened by the attribute line `[horizontal.source-fields]` that renders the record small and two-columned. The keys and their order come from the xref:#source-identity-dimensions[source-identity dimensions]: `Title` first, then `Type` and the type's fields under the xref:#source-types[source-type rules], then the xref:#source-status-definition[status] field, then the class fields. `Title` is omitted when the xref:#reference-label[reference label] already gives the title. Literal values, such as the archive path and the digest, stay monospaced.
+(The xref:#reference-label[reference label] doesn't identify the organization or work.)
+====
++
+[.bad-example]
+.{bad-icon} Bad example: too detailed
+====
+The source is labeled _Riverside Museum Visitor Handbook, Fourth Edition, Published by the Museum Council in 2026, With Entry Prices, Opening Hours, and Exhibition Descriptions_.
+
+(The xref:#reference-label[reference label] is cumbersome when repeated in citations.)
+====
++
+[.good-example]
+.{good-icon} Good example
+====
+The source is labeled _Riverside Museum Visitor Handbook, 2026_.
+
+(The xref:#reference-label[reference label] identifies the organization, subject, and year.)
+====
+
+. The entry's fields follow the item line, one per line, each written as a `Key::` marker and its value, opened by the attribute line `[horizontal.source-fields]` that renders the record small and two-columned. Literal values, such as the archive path and the digest, stay monospaced.
+
+. The entry lists its fields in this order:
+.. xref:#source-title[`Title`],
+.. xref:#source-type[`Type`],
+.. the xref:#source-types[fields for the source's type], in their listed order,
+.. the xref:#source-status-definition[`Status`] field,
+.. the xref:#source-class[class fields], in their listed order.
 
 [.good-example]
 .{good-icon} Good example
@@ -2436,8 +2467,9 @@ The application must arrive by xref:#submission-date[the submission date].
 [[sources]]
 == Sources
 
-. [[delivery-agreement,Catalog Printing Agreement]]_Catalog Printing Agreement_
+. [[delivery-agreement,Harbor Printing Catalog Agreement, 2026]]_Harbor Printing Catalog Agreement, 2026_
 [horizontal.source-fields]
+Title:: Catalog Printing Agreement
 Type:: Contract
 Parties:: Harbor Printing and Riverside Museum
 Concluded on:: 15 June 2026
@@ -2445,14 +2477,13 @@ Status:: final, signed 15 June 2026
 Archived as:: `.adocent/resources/sources/delivery-agreement.pdf`
 SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
 
-. [[style-book,Strunk and White 2000]]_Strunk and White 2000_
+. [[visitor-handbook,Riverside Museum Visitor Handbook, 2026]]_Riverside Museum Visitor Handbook, 2026_
 [horizontal.source-fields]
-Title:: The Elements of Style
+Title:: Riverside Museum Visitor Handbook, 2026
 Type:: Publication
-Authors:: Strunk, White
-Year:: 2000
+Authors:: Museum Council
+Year:: 2026
 Edition:: 4th
-ISBN:: 978-0-205-30902-3
 Not archived:: paper book
 ----
 ====
@@ -2471,7 +2502,9 @@ Not archived:: paper book
 [[citation-footnotes]]
 === Citation Footnotes with Source, Location, and Quote
 
-. A [[citation-footnote]]_citation footnote_ is a footnote whose body opens with a reference to an entry in the xref:#source-list[source list] and attaches a claim to its sources. Each angle-bracket citation displays the entry's xref:#reference-label[reference label]. One item carries one source: the reference, then after a comma the xref:#locator[locator], then after a colon the xref:#quote[quote]. Several items are separated with a semicolon and a space:
+. A [[citation-footnote]]_citation footnote_ identifies the sources that support a claim. It contains one source item for each cited source.
+
+. Each source item starts with a reference to an entry in the xref:#source-list[source list]. The reference uses double angle brackets around the entry's anchor ID, for example `+<<delivery-agreement>>+`, and displays the entry's xref:#reference-label[reference label]. The xref:#locator[locator] follows the reference after a comma and a space. The xref:#quote[quote] follows the locator after a colon and a space. A semicolon and a space separate source items:
 +
 [source,asciidoc]
 ----
@@ -2483,32 +2516,53 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 ----
 
 . [[footnote-reuse]]The empty-bracket form re-cites an earlier footnote under the same number, so a paragraph derived from one source repeats its citation per sentence without repeating the text. The prefix `Inferred from:` distinguishes the xref:#origin-test[claim classes]: with it the footnote cites the premises of an xref:#inferred-claim[inference], without it the footnote backs a xref:#reported-claim[reported claim].
-. The xref:#quote[quote] is written between paired delimiters: a quotation mark, a plus sign, the quoted wording, a plus sign, a quotation mark. Each mark carries a duty. Quotation marks show the source's wording as a quotation in the body font. Plus signs keep the bytes exact - no substitution rewrites dashes or symbols - and the quote can therefore be searched in the xref:#archived-file[archived source] byte for byte. Evidence, not the author's prose, stands between them, so the rules that govern the author's language don't reach the quote. A `]` inside the quote is escaped as `\]`, which otherwise would end the footnote.
+
+. The xref:#quote[quote] is enclosed in quotation marks, with a plus sign immediately inside each quotation mark. The quotation marks remain visible, and the quote uses the body font. The plus signs prevent AsciiDoc substitutions from changing the quoted wording.
+
+. The xref:#quote[quote] retains the source's wording even when that wording doesn't follow the document's language rules.
+
+. A closing square bracket inside a xref:#quote[quote] is written as `\]`. An unescaped `]` would end the footnote.
+
 . A footnote whose body doesn't open with a reference to an entry in the xref:#source-list[source list] is an ordinary footnote, and no rule of this section restricts it.
-. An external link doesn't replace a citation. A statement that rests on a web source cites its entry in the xref:#source-list[source list], and the address lives in that entry's `URL` field.
+. A claim based on a xref:#web-source[web source] uses a xref:#citation-footnote[citation footnote] to cite the source's entry in the xref:#source-list[source list]. The entry gives the web address in its xref:#source-url[`URL`] field. A direct link to the web source doesn't replace the citation footnote.
 +
 [.bad-example]
 .{bad-icon} Bad example
 ====
 [source,asciidoc]
 ----
-The supplier will deliver 500 catalogs.footnote:[see the agreement]
+The museum https://museum.example.com/visit[opens at 10:00^].
 ----
 
-(The footnote doesn't identify an entry in the xref:#source-list[source list] or supply a locator or quotation.)
+(The link opens the web page but provides no xref:#citation-footnote[citation footnote].)
+====
++
+[.good-example]
+.{good-icon} Good example
+====
+[source,asciidoc]
+----
+The museum opens at 10:00.footnote:opening-hours[<<visitor-information>>, Opening hours: "+The museum opens at 10:00.+".]
+----
+
+(The `visitor-information` entry in the xref:#source-list[source list] records `https://museum.example.com/visit` in its xref:#source-url[`URL`] field.)
 ====
 
 [[footnote-punctuation]]
-=== Periods at the End of Footnotes
+=== Periods for Citation Footnotes, Sentence Punctuation for Ordinary Footnotes
 
-The text of a footnote ends with a period. The rule covers every footnote alike: an ordinary footnote closes its sentence, and a xref:#citation-footnote[citation footnote] closes with a period after its last source item. A footnote without terminal punctuation reads as truncated, and mixed footnote punctuation across one document reads as noise. A reuse of the form `+footnote:id[]+` carries no text of its own, so nothing is there to close.
+A xref:#citation-footnote[citation footnote] ends with a period after its last source item. An ordinary footnote ends with the punctuation its final sentence requires: a period, question mark, or exclamation mark. Reusing a footnote with `+footnote:id[]+` adds no new text, so no punctuation is added inside the brackets.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 [source,asciidoc]
 ----
-The hall holds 100 people.footnote:[Including the speakers]
+The hall holds 100 people.footnote:[The count includes the speakers]
+
+The estimate includes delivery.footnote:[Does the estimate include installation.]
+
+The supplier will deliver 500 catalogs by 30 September 2026.footnote:delivery[<<delivery-agreement>>, clause 2: "+deliver 500 catalogs by 2026-09-30+"]
 ----
 ====
 
@@ -2517,9 +2571,13 @@ The hall holds 100 people.footnote:[Including the speakers]
 ====
 [source,asciidoc]
 ----
-The hall holds 100 people.footnote:[Including the speakers.]
+The hall holds 100 people.footnote:[The count includes the speakers.]
+
+The estimate includes delivery.footnote:[Does the estimate include installation?]
 
 The supplier will deliver 500 catalogs by 30 September 2026.footnote:delivery[<<delivery-agreement>>, clause 2: "+deliver 500 catalogs by 2026-09-30+".]
+
+The delivery deadline is 30 September 2026.footnote:delivery[]
 ----
 ====
 

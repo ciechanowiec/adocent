@@ -5,7 +5,6 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceClass;
-import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourceField;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
@@ -13,8 +12,6 @@ import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import eu.ciechanowiec.adocent.rule.citation.CitedItem;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -89,12 +86,7 @@ record SourceReading(Document document, ProjectRepository repository) {
      * @return the fields, in the order they are written
      */
     List<SourceField> written(BibliographyEntry entry) {
-        Collection<String> seen = new HashSet<>();
-        return new EntryBlock(this.document().source(), entry.span().startLine())
-            .fields()
-            .stream()
-            .filter(field -> seen.add(field.key()))
-            .toList();
+        return SourceDateFields.fields(this.document(), entry);
     }
 
     /**

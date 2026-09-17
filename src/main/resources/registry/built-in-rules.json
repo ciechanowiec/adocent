@@ -1496,9 +1496,9 @@
     "name": "TypeSchema",
     "languages": "any",
     "severity": "error",
-    "summary": "Bibliography entry missing a field required by the entry type, or naming a type outside the source-type catalog",
-    "rationale": "The type catalog is closed and each type fixes the fields that are constitutional for it, so a type outside the catalog or an entry missing such a field leaves the artifact undescribed.",
-    "reference": "README-guideline-writing.adoc#source-types",
+    "summary": "Bibliography entry with a missing or blank title, missing required fields, or a type outside the source-type catalog",
+    "rationale": "Every source entry states its title explicitly, even when the reference label gives the title. The closed type catalog and source class determine the remaining fields and their order.",
+    "reference": "README-guideline-writing.adoc#source-identity",
     "failingExample": "Type:: Screenshot"
   },
   {

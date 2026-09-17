@@ -11,7 +11,7 @@ The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p.
 
 . [[storage-spec,Storage Specification]]_Storage Specification_
 [horizontal.source-fields]
-Title:: Storage of customer records
+Title:: Storage Specification
 Type:: Specification
 System:: Records platform
 Status:: final
