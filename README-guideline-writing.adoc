@@ -237,7 +237,7 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 [[dates-and-times]]
 === Dates with Named Months, Times with Explicit Zones
 
-. Full dates in prose use the day, full month name in the document's language, and four-digit year. Examples are `31 August 2028` and `31 sierpnia 2028`. Month names follow the spelling and grammar of that language. The day has no leading zero or ordinal suffix. Headings, captions, tables, and bibliography fields use the same format. A date known only to the month or year appears, for example, as `August 2028`, `sierpień 2028`, or `2028`.
+. Full dates in prose use the day, full month name in the document's language, and four-digit year. Examples are `31 August 2028` and `31 sierpnia 2028`. Month names follow the spelling and grammar of that language. The day has no leading zero or ordinal suffix. Headings, captions, tables, and fields in the xref:#source-list[source list] use the same format. A date known only to the month or year appears, for example, as `August 2028`, `sierpień 2028`, or `2028`.
 . Quotations, exact source titles, identifiers, and machine-readable data preserve their original or required date format, including ISO dates where applicable.
 . Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
 
@@ -372,10 +372,10 @@ A footnote cites "the vendor's pricing sheet," but the document lists its source
 [.good-example]
 .{good-icon} Good example
 ====
-The footnote points to a source-list entry that identifies the vendor's pricing workbook and its version. The three reports that no statement cites are omitted from the source list.
+The footnote points to an entry in the source list that identifies the vendor's pricing workbook and its version. The three reports that no statement cites are omitted from the source list.
 ====
 
-. In AsciiDoc, the xref:#source-list[source list] follows the xref:#bibliography-markup[bibliography conventions].
+. In AsciiDoc, the xref:#source-list[source list] follows the xref:#bibliography-markup[source list formatting rules].
 
 [[source-identity]]
 ==== Details That Identify the Exact Source
@@ -2285,7 +2285,7 @@ The same checks apply to paper and online applications.
 .. One sentence or one list item defines the concept, and the anchor sits on that sentence or item.
 .. One paragraph defines the concept, and the anchor sits on that paragraph.
 .. Only the section as a whole defines the concept, and a block anchor sits directly above its heading.
-. [[anchor-labels]]Section anchors and ordinary non-section anchors contain only the anchor ID, for example `+[[payment-dates]]+`. Only xref:#bibliography[bibliography] entries include reference labels, as specified by the xref:#bibliography-markup[bibliography rule].
+. [[anchor-labels]]Section anchors and ordinary non-section anchors contain only the anchor ID, for example `+[[payment-dates]]+`. Only entries in the xref:#source-list[source list] include reference labels, as specified by the xref:#bibliography-markup[source list formatting rules].
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2356,20 +2356,19 @@ A [[rental-deposit]]_rental deposit_ is a sum held as security for the tenant's 
 ====
 
 [[internal-references-with-xref]]
-=== Reused Concepts Cross-Referenced per Paragraph with `xref`
+=== Cross-References to Definitions in Each Paragraph
 
-. [[reused-concept-links]]In each paragraph that uses a concept defined elsewhere in the document, at least the first use carries a xref:#cross-reference[cross-reference] to the definition. Later uses in the same paragraph may stay plain. The cross-reference uses the `xref` macro and targets the definition's explicit anchor. The xref:#section-reference-qualifiers[section-title requirements] govern qualifiers and the choice between a full title and concise link text.
-. [[no-section-heading-self-references]]A xref:#cross-reference[cross-reference] never targets the heading of the current section, defined as the section begun by the nearest preceding heading. The reader is already inside that section, so the cross-reference provides no navigation and falsely suggests another target. The prohibition applies only to the current section's heading. A concept or another anchor defined within the same section still follows the xref:#reused-concept-links[requirements for cross-references on reused concepts].
+. [[reused-concept-links]]When a paragraph uses a concept defined elsewhere in the document, the first mention of that concept carries a xref:#cross-reference[cross-reference] to its definition. The cross-reference uses `xref` and the definition's explicit anchor. Later mentions in the same paragraph may remain unlinked.
 +
 [.bad-example]
 .{bad-icon} Bad example
 ====
 [source,asciidoc]
 ----
-The tenant pays a rental deposit. Payment terms are described in "Rent Payments" above. The terms are listed in xref:#rent-payments[].
+The tenant pays a rental deposit.
 ----
 
-(The defined term has no xref:#cross-reference[cross-reference]. One cross-reference to a section is plain text, and the empty-bracket cross-reference lacks a qualifier to fit the sentence.)
+(The rental deposit is defined elsewhere, but its first mention here has no xref:#cross-reference[cross-reference].)
 ====
 +
 [.good-example]
@@ -2377,12 +2376,15 @@ The tenant pays a rental deposit. Payment terms are described in "Rent Payments"
 ====
 [source,asciidoc]
 ----
-The tenant pays a xref:#rental-deposit[rental deposit]. Payment terms are described in the section xref:#rent-payments[].
+The tenant pays a xref:#rental-deposit[rental deposit].
 ----
 
-(The xref:#cross-reference[cross-reference] for the term targets its definition. The section title has an identifying word. The repeated statement about the payment terms is omitted.)
+(The first mention of the rental deposit carries a xref:#cross-reference[cross-reference] to its definition.)
 ====
-. A xref:#cross-reference[cross-reference] to a section may use empty brackets, for example `+xref:#rent-payments[]+`, to display the section's title. [[anchor-reference-text]]A cross-reference to any other anchor, including a bibliography entry, includes explicit link text inside the `xref` brackets. Link text can't consist of whitespace alone. Bibliography citations follow the xref:#citation-footnotes[citation-footnote conventions].
+
+. [[no-section-heading-self-references]]A xref:#cross-reference[cross-reference] never targets the current section's heading. Cross-references to definitions and other anchors within that section are allowed.
+
+. A xref:#cross-reference[cross-reference] to a section may use empty brackets, for example `+xref:#rent-payments[]+`, to display the section's title. [[anchor-reference-text]]A cross-reference to any other anchor, including an entry in the xref:#source-list[source list], includes explicit link text inside the `xref` brackets. Link text can't consist of whitespace alone. Citations follow the xref:#citation-footnotes[citation-footnote conventions].
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2411,9 +2413,9 @@ The application must arrive by xref:#submission-date[the submission date].
 ====
 
 [[bibliography-markup]]
-=== A Final Bibliography with Every Cited Source
+=== Source List Entries with Anchors and Fields
 
-. The xref:#source-list[closed source list] is written as a [[bibliography]]_bibliography_: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
+. The xref:#source-list[source list] is the document's final section, titled _Sources_, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a reference label, in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
 . The _reference label_ is the short name that every angle-bracket citation to the entry renders, so a citation needs no custom link text. A label reads meaningfully on its own and is unique among the entries and different from the ID. Examples include an author and a year, a short title, or a standard's number. The item line carries the label alone, in italics.
 
@@ -2462,7 +2464,7 @@ Not archived:: paper book
 [[citation-footnotes]]
 === Citation Footnotes with Source, Location, and Quote
 
-. A [[citation-footnote]]_citation footnote_ is a footnote whose body opens with a reference to an entry of the xref:#bibliography[bibliography] and attaches a claim to its sources. One item carries one source: the reference, then after a comma the xref:#locator[locator], then after a colon the xref:#quote[quote]. Several items are separated with a semicolon and a space:
+. A [[citation-footnote]]_citation footnote_ is a footnote whose body opens with a reference to an entry in the xref:#source-list[source list] and attaches a claim to its sources. One item carries one source: the reference, then after a comma the xref:#locator[locator], then after a colon the xref:#quote[quote]. Several items are separated with a semicolon and a space:
 +
 [source,asciidoc]
 ----
@@ -2475,8 +2477,8 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 
 . [[footnote-reuse]]The empty-bracket form re-cites an earlier footnote under the same number, so a paragraph derived from one source repeats its citation per sentence without repeating the text. The prefix `Inferred from:` distinguishes the xref:#origin-test[claim classes]: with it the footnote cites the premises of an xref:#inferred-claim[inference], without it the footnote backs a xref:#reported-claim[reported claim].
 . The xref:#quote[quote] is written between paired delimiters: a quotation mark, a plus sign, the quoted wording, a plus sign, a quotation mark. Each mark carries a duty. Quotation marks show the source's wording as a quotation in the body font. Plus signs keep the bytes exact - no substitution rewrites dashes or symbols - and the quote can therefore be searched in the xref:#archived-file[archived source] byte for byte. Evidence, not the author's prose, stands between them, so the rules that govern the author's language don't reach the quote. A `]` inside the quote is escaped as `\]`, which otherwise would end the footnote.
-. A footnote whose body doesn't open with a reference to the xref:#bibliography[bibliography] is an ordinary footnote, and no rule of this section restricts it.
-. An external link doesn't replace a citation. A statement that rests on a web source cites the source's bibliography entry, and the address lives in that entry's `URL` field.
+. A footnote whose body doesn't open with a reference to an entry in the xref:#source-list[source list] is an ordinary footnote, and no rule of this section restricts it.
+. An external link doesn't replace a citation. A statement that rests on a web source cites its entry in the xref:#source-list[source list], and the address lives in that entry's `URL` field.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2486,7 +2488,7 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 The supplier will deliver 500 catalogs.footnote:[see the agreement]
 ----
 
-(The footnote gives no bibliography reference, locator, or quotation.)
+(The footnote doesn't identify an entry in the xref:#source-list[source list] or supply a locator or quotation.)
 ====
 
 [[footnote-punctuation]]
