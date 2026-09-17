@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Rejects an empty-bracket reference to a non-section anchor.
+ * Requires explicit nonblank text for non-section references and rejects blank links.
  *
  * <p>A section supplies its title consistently. For every other anchor, the fallback is the reference
  * text the anchor declares, or the raw identifier when it declares none, and renderers disagree about
@@ -34,20 +34,21 @@ record AnchorReferenceText() implements BuiltInCheck {
         Set<String> sections = SectionAnchors.of(lines).ids();
         return new MarkupReferences(lines).all()
             .stream()
-            .filter(ReferenceMark::empty)
             .filter(reference -> declared.contains(reference.target()))
-            .filter(reference -> !sections.contains(reference.target()))
+            .filter(reference -> missingText(reference, sections))
             .map(AnchorReferenceText::finding)
             .toList();
     }
 
+    private static boolean missingText(ReferenceMark reference, Set<String> sections) {
+        boolean missing = reference.empty() && !sections.contains(reference.target());
+        return reference.blank() || missing;
+    }
+
     private static Finding finding(ReferenceMark reference) {
-        return new Finding(
-            reference.span(),
-            "Empty-bracket reference to non-section anchor '%s' can "
-                .formatted(reference.target())
-                + "render as bracketed technical text; supply explicit link text",
-            Optional.empty()
-        );
+        String message = reference.blank()
+            ? "Cross-reference to '%s' has whitespace-only link text; supply text or use [] for a section title"
+            : "Cross-reference to non-section anchor '%s' requires explicit link text inside the brackets";
+        return new Finding(reference.span(), message.formatted(reference.target()), Optional.empty());
     }
 }

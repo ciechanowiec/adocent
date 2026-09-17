@@ -75,7 +75,7 @@
             where the managed entries reading them are stated below.
         -->
         <jackson2.version>2.18.9</jackson2.version>
-        <opennlp.version>2.5.11</opennlp.version>
+        <opennlp.version>2.5.12</opennlp.version>
         <!--
             The runtime that executes the recognition models inside the Java process. The image
             supplies it beside the other provided libraries, and its one archive carries the native

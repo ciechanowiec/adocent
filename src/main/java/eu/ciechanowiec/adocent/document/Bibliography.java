@@ -34,7 +34,7 @@ import java.util.stream.Stream;
 record Bibliography(DocumentSource source, List<Anchor> anchors) {
 
     private static final Pattern ENTRY = Pattern.compile(
-        "^\\.\\s*\\[\\[([\\p{Alnum}_][\\p{Alnum}_:.-]*),\\s*([^]]*)]]\\s*_?(.*?)_?\\s*$"
+        "^\\.\\s*\\[\\[([\\p{Alnum}_][\\p{Alnum}_:.-]*)(?:,\\s*([^]]*))?]]\\s*_?(.*?)_?\\s*$"
     );
 
     private static final List<Map.Entry<SourceClass, List<String>>> CLASSES = List.of(
@@ -89,7 +89,10 @@ record Bibliography(DocumentSource source, List<Anchor> anchors) {
         Set<Integer> verbatim = new VerbatimRegions(this.source()).lines();
         return new SourcesSection(this.source())
             .heading()
-            .map(heading -> IntStream.rangeClosed(heading.number() + 1, this.source().count()))
+            .map(
+                heading -> IntStream.range(this.source().lines().indexOf(heading) + 1, this.source().count())
+                    .map(index -> index + 1)
+            )
             .orElseGet(IntStream::empty)
             .boxed()
             .filter(number -> !verbatim.contains(number))
@@ -106,7 +109,7 @@ record Bibliography(DocumentSource source, List<Anchor> anchors) {
         Map<String, String> fields = this.fields(number);
         return new BibliographyEntry(
             this.anchor(head.group(1), number),
-            head.group(2).strip(),
+            Optional.ofNullable(head.group(2)).map(String::strip).orElse(""),
             fields,
             classOf(fields.keySet()),
             Optional.ofNullable(fields.get("Type")),

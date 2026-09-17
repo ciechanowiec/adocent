@@ -2,3 +2,12 @@
 
 [[connection-pool]]
 == Connection pool
+
+[[term]]A defined term.
+
+[[sources]]
+== Sources
+
+. [[report,Annual Report]]_Annual Report_
+[horizontal.source-fields]
+Type:: Report

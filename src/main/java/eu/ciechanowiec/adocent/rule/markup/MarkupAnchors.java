@@ -24,9 +24,11 @@ record MarkupAnchors(List<MarkupLine> lines) {
      * The negative lookarounds keep a bibliography anchor `[[[id]]]` from half-matching as a block
      * anchor whose identifier opens with a stray bracket. The citation rules own the triple form.
      */
-    private static final Pattern BLOCK = Pattern.compile("(?<!\\[)\\[\\[(?!\\[)([^],]+)(,)?");
+    private static final Pattern BLOCK = Pattern.compile("(?<![\\[\\\\])\\[\\[(?!\\[)([^],]+)(,)?");
 
-    private static final Pattern INLINE = Pattern.compile("\\[#([\\p{Alnum}_-]+)(,)?");
+    private static final Pattern INLINE = Pattern.compile("(?<!\\\\)\\[#([\\p{Alnum}_-]+)(,)?");
+
+    private static final Pattern MACRO = Pattern.compile("(?<![\\w\\\\])anchor:([\\p{Alnum}_-]+)\\[([^]\\n]*)]");
 
     private static final Pattern STANDALONE = Pattern.compile(
         "^\\s*(?:\\[\\[(?!\\[)[^]]+]]|\\[#[\\p{Alnum}_-]+])\\s*$"
@@ -69,8 +71,8 @@ record MarkupAnchors(List<MarkupLine> lines) {
      * @return the anchors written on it, in the order they are written
      */
     static Stream<AnchorMark> on(MarkupLine line) {
-        String masked = line.codeMasked();
-        return Stream.of(BLOCK, INLINE)
+        String masked = line.markupMasked();
+        return Stream.of(BLOCK, INLINE, MACRO)
             .flatMap(pattern -> pattern.matcher(masked).results())
             .map(match -> mark(line, match));
     }

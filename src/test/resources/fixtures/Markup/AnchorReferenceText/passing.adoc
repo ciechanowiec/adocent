@@ -1,6 +1,6 @@
 = Title
 
-[[retention-schedule,the retention schedule]]The schedule keeps records for ninety days.
+[[retention-schedule]]The schedule keeps records for ninety days.
 
 The purge job applies xref:#retention-schedule[the retention schedule].
 

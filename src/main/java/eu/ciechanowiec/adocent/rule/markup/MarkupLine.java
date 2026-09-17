@@ -26,6 +26,10 @@ record MarkupLine(SourceLine written, MarkupBlock block, boolean inTable, boolea
 
     private static final Pattern QUOTED_PASSTHROUGH = Pattern.compile("\"\\+.*?\\+\"");
 
+    private static final Pattern PASSTHROUGH_SPAN = Pattern.compile(
+        "(?<![\\w\\\\])\\+{3}.*?\\+{3}|(?<![\\w\\\\+])\\+(?!\\+)[^+\\n]+\\+(?![\\w+])"
+    );
+
     private static final Pattern HEADING = Pattern.compile("^(=+)\\s+\\S");
 
     /**
@@ -84,6 +88,15 @@ record MarkupLine(SourceLine written, MarkupBlock block, boolean inTable, boolea
      */
     static String codeMasked(String text) {
         return blanked(blanked(text, CODE_SPAN), QUOTED_PASSTHROUGH);
+    }
+
+    /**
+     * Masks inline literal notation without moving the surrounding markup's source columns.
+     *
+     * @return the line with code and passthrough spans replaced by spaces
+     */
+    String markupMasked() {
+        return blanked(this.codeMasked(), PASSTHROUGH_SPAN);
     }
 
     /**

@@ -229,8 +229,8 @@
     "name": "AnchorFormat",
     "languages": "any",
     "severity": "error",
-    "summary": "Anchor ID outside lowercase kebab-case",
-    "rationale": "One identifier convention lets a reference be written from memory, while an identifier that mixes cases and separators has to be looked up every time it is used.",
+    "summary": "Noncanonical anchor notation or reference label outside a bibliography entry",
+    "rationale": "Ordinary and section anchors identify their targets without default labels; only bibliography entries declare the labels their citations display.",
     "reference": "README-guideline-writing.adoc#explicit-anchors",
     "failingExample": "[[Connection_Pool]]"
   },
@@ -284,10 +284,10 @@
     "name": "AnchorReferenceText",
     "languages": "any",
     "severity": "error",
-    "summary": "Empty-bracket xref to a non-section anchor",
-    "rationale": "Only a section supplies portable natural empty-bracket link text; some renderers show every other anchor's fallback as bracketed technical text.",
+    "summary": "Missing non-section link text or whitespace-only local link text",
+    "rationale": "A section supplies its title when brackets are empty; every other target needs explicit wording, and whitespace alone displays no usable link.",
     "reference": "README-guideline-writing.adoc#anchor-reference-text",
-    "failingExample": "[[retention-schedule,the retention schedule]]The retention schedule keeps records for ninety days.\n\nThe purge job applies xref:#retention-schedule[]."
+    "failingExample": "[[retention-schedule]]The retention schedule keeps records for ninety days.\n\nThe purge job applies xref:#retention-schedule[]."
   },
   {
     "id": "Markup.SectionReferenceQualifier",

@@ -3,3 +3,7 @@
 // adocent-disable-next-line Markup.AnchorFormat
 [#connection-pool]
 == Connection pool
+
+// The labeled anchor demonstrates a suppressed format defect.
+// adocent-disable-next-line Markup.AnchorFormat
+[[ordinary,Ordinary Definition]]A definition.

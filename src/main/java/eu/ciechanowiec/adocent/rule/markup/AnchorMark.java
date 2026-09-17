@@ -30,11 +30,11 @@ record AnchorMark(MarkupLine line, int column, String declared, boolean labeled)
     }
 
     /**
-     * Says whether the anchor uses the block ID attribute notation.
+     * Says whether the anchor uses notation other than the required double brackets.
      *
      * @return whether the anchor does not open with two square brackets
      */
-    boolean attributeForm() {
+    boolean noncanonicalForm() {
         return !this.line().codeMasked().startsWith(CANONICAL_OPENING, this.column() - 1);
     }
 

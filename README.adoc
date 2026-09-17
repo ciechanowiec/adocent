@@ -52,9 +52,9 @@ This specification is a draft. xref:#adocent[_adocent_] hasn't been released, an
 [[distribution-and-execution]]
 == Distribution and Execution
 
-. The [[host,host]]_host_ is the operating-system environment in which a user invokes the xref:#adocent[_adocent_] launcher.
-. The [[adocent-jar,adocent JAR]]_adocent_ JAR is the self-contained executable published as `adocent.jar`.
-. The [[runtime-image,runtime image]]_runtime image_ is the container image that supplies the tools the xref:#adocent-jar[_adocent_ JAR] calls.
+. The [[host]]_host_ is the operating-system environment in which a user invokes the xref:#adocent[_adocent_] launcher.
+. The [[adocent-jar]]_adocent_ JAR is the self-contained executable published as `adocent.jar`.
+. The [[runtime-image]]_runtime image_ is the container image that supplies the tools the xref:#adocent-jar[_adocent_ JAR] calls.
 
 [[installation]]
 === Installation
@@ -73,7 +73,7 @@ curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/ciechano
 . Every GitHub Release publishes `adocent.jar.sha256`, which records the SHA-256 digest of the `adocent.jar` published beside it. The installer downloading from a GitHub Release reads that record and installs nothing when the downloaded xref:#adocent-jar[_adocent_ JAR] has another digest.
 . The installer atomically writes the xref:#adocent-jar[_adocent_ JAR] and an executable launcher to `$HOME/.local/bin/`, without elevated permission. The launcher forwards all arguments and streams to `java -jar "$HOME/.local/bin/adocent.jar"`. If `$HOME/.local/bin` isn't on `PATH`, the installer writes the required `export` command.
 . A Java-version, Docker-availability, download, build, staging, or replacement failure restores the prior xref:#adocent-jar[_adocent_ JAR] and launcher.
-. After the xref:#adocent-jar[_adocent_ JAR] answers for itself, the installer writes the xref:#shell-completion[completion script] to `$HOME/.local/share/adocent/adocent_completion` and adds the [[completion-block,completion block]]_completion block_ to one shell startup file. Those two paths are the only ones the installer writes outside `$HOME/.local/bin/`.
+. After the xref:#adocent-jar[_adocent_ JAR] answers for itself, the installer writes the xref:#shell-completion[completion script] to `$HOME/.local/share/adocent/adocent_completion` and adds the [[completion-block]]_completion block_ to one shell startup file. Those two paths are the only ones the installer writes outside `$HOME/.local/bin/`.
 . The xref:#completion-block[completion block] is the region between the `# >>> adocent >>>` and `# <<< adocent <<<` marker lines. The installer replaces the region those markers delimit rather than appending a second one, so installing again leaves one block.
 . The startup file is `$HOME/.zshrc` for a `zsh` account, `$HOME/.bashrc` for a `bash` account, and `$HOME/.profile` otherwise. The installer creates the file when the account has none and changes no other line of it.
 . Remove the xref:#shell-completion[completion] by deleting the `$HOME/.local/share/adocent/` directory and the xref:#completion-block[completion block] with the two marker lines around it.
@@ -109,9 +109,9 @@ adocent init
 |Grammar and spelling |LanguageTool engine and models
 |PDF rendering |PDF fonts
 |===
-. An [[external-tool,external tool]]_external tool_ is a component of the xref:#runtime-image[runtime image] that xref:#adocent[_adocent_] calls as a separate program: Pandoc, `pdftotext`, `pdftoppm`, and Git. _adocent_ ends a call to an xref:#external-tool[external tool] that hasn't finished within five minutes and reads it as a call that returned no answer. A xref:#linting[`lint`] run reports whatever the missing answer leaves it able to report, and a xref:#converting[`convert`] run that needed the answer returns `2`.
-. The [[recognition-models,recognition models]]_recognition models_ are the PP-OCRv6 small text detection and text recognition models that the xref:#runtime-image[runtime image] carries and that xref:#adocent[_adocent_] loads into its own process. The runtime image and the build name the directory that holds them, and neither the xref:#configuration-file[configuration file] nor an environment variable can point a run elsewhere. A run that needs the recognition models and finds them missing or different from the digests the build recorded returns `2`.
-. The [[embedding-model,embedding model]]_embedding model_ is the all-MiniLM-L6-v2 sentence embedding model, in its 8-bit integer ONNX form and with its WordPiece vocabulary, that the xref:#runtime-image[runtime image] carries beside the xref:#recognition-models[recognition models] and that xref:#adocent[_adocent_] loads into its own process. The directory that holds the recognition models holds the embedding model too, and the same property names it. A run that needs the embedding model and finds it or its vocabulary missing or different from the digests the build recorded returns `2`.
+. An [[external-tool]]_external tool_ is a component of the xref:#runtime-image[runtime image] that xref:#adocent[_adocent_] calls as a separate program: Pandoc, `pdftotext`, `pdftoppm`, and Git. _adocent_ ends a call to an xref:#external-tool[external tool] that hasn't finished within five minutes and reads it as a call that returned no answer. A xref:#linting[`lint`] run reports whatever the missing answer leaves it able to report, and a xref:#converting[`convert`] run that needed the answer returns `2`.
+. The [[recognition-models]]_recognition models_ are the PP-OCRv6 small text detection and text recognition models that the xref:#runtime-image[runtime image] carries and that xref:#adocent[_adocent_] loads into its own process. The runtime image and the build name the directory that holds them, and neither the xref:#configuration-file[configuration file] nor an environment variable can point a run elsewhere. A run that needs the recognition models and finds them missing or different from the digests the build recorded returns `2`.
+. The [[embedding-model]]_embedding model_ is the all-MiniLM-L6-v2 sentence embedding model, in its 8-bit integer ONNX form and with its WordPiece vocabulary, that the xref:#runtime-image[runtime image] carries beside the xref:#recognition-models[recognition models] and that xref:#adocent[_adocent_] loads into its own process. The directory that holds the recognition models holds the embedding model too, and the same property names it. A run that needs the embedding model and finds it or its vocabulary missing or different from the digests the build recorded returns `2`.
 . The immutable reference to the xref:#runtime-image[runtime image] is compiled into the xref:#adocent-jar[_adocent_ JAR] in one of the two following forms:
 +
 [cols="<2,<3,<2",options="header"]
@@ -126,7 +126,7 @@ adocent init
 [[container-start]]
 === Container Start
 
-. A [[container-command,a container command]]_container command_ is a xref:#commands[public command] that xref:#adocent[_adocent_] runs inside the xref:#runtime-image[runtime image] rather than on the xref:#host[host].
+. A [[container-command]]_container command_ is a xref:#commands[public command] that xref:#adocent[_adocent_] runs inside the xref:#runtime-image[runtime image] rather than on the xref:#host[host].
 . For a xref:#container-command[container command], the xref:#adocent-jar[_adocent_ JAR] finds the xref:#project-repository-root[project repository root] on the xref:#host[host] and calls Docker directly, without a command shell. The Docker invocation does the following:
 +
 .. mounts the xref:#project-repository[project repository] read-write at `/workspace`,
@@ -143,22 +143,22 @@ adocent init
 [[resources]]
 == Resources
 
-. The [[project-repository,project repository]]_project repository_ is the directory tree that xref:#adocent[_adocent_] uses for a set of xref:#document[documents] and the configuration that governs the document set.
+. The [[project-repository]]_project repository_ is the directory tree that xref:#adocent[_adocent_] uses for a set of xref:#document[documents] and the configuration that governs the document set.
 . A xref:#project-repository[project repository] must be managed by Git.
-. The [[project-repository-root,project repository root]]_project repository root_ is the top directory of the xref:#project-repository[project repository].
-. [[project-path-safety,project path safety]]_Project path safety_ requires every path that xref:#adocent[_adocent_] reads or writes to stay inside the xref:#project-repository[project repository] and contain no symbolic link.
+. The [[project-repository-root]]_project repository root_ is the top directory of the xref:#project-repository[project repository].
+. [[project-path-safety]]_Project path safety_ requires every path that xref:#adocent[_adocent_] reads or writes to stay inside the xref:#project-repository[project repository] and contain no symbolic link.
 . A failed path verification stops the xref:#commands[public command] and returns `2`. This verification prevents a symbolic link from redirecting access across the boundary of the xref:#project-repository[project repository].
 
 [[project-files]]
 === Project Files
 
-. A [[controlled-file,a controlled file]]_controlled file_ is a file marked `controlled` in the layout below, whose content xref:#adocent[_adocent_] fixes.
+. A [[controlled-file]]_controlled file_ is a file marked `controlled` in the layout below, whose content xref:#adocent[_adocent_] fixes.
 . Every xref:#initialization[`init` run] overwrites a xref:#controlled-file[controlled file] in one atomic step with the current xref:#initialization-resource[initialization resource], so a hand edit to a controlled file doesn't survive the next run.
-. An [[initialized-file,an initialized file]]_initialized file_ is a file marked `initialized` in the layout, which xref:#initialization[`init`] writes only when the target path doesn't exist, so the xref:#project-repository[project repository] keeps later edits.
+. An [[initialized-file]]_initialized file_ is a file marked `initialized` in the layout, which xref:#initialization[`init`] writes only when the target path doesn't exist, so the xref:#project-repository[project repository] keeps later edits.
 . The xref:#configuration-file[configuration file] and `.adocent/vocabulary.txt` are xref:#initialized-file[initialized files].
-. A [[foreign-file,a foreign file]]_foreign file_ is any other file under `.adocent/`.
+. A [[foreign-file]]_foreign file_ is any other file under `.adocent/`.
 . The xref:#project-repository[project repository] owns every xref:#foreign-file[foreign file], and xref:#initialization[`init`] neither writes nor deletes a foreign file.
-. The [[cache-directory,cache directory]]_cache directory_ is `.adocent/cache/`, where xref:#linting[`lint`] keeps what a later run can reuse. Every file under it is a xref:#foreign-file[foreign file] that `lint` writes. The first write creates the directory together with a `.gitignore` in it containing the line `*`, so Git tracks nothing under the cache directory and the root `.gitignore` of the project repository stays untouched. The project repository may delete the cache directory at any time, and no xref:#finding[finding] depends on its presence.
+. The [[cache-directory]]_cache directory_ is `.adocent/cache/`, where xref:#linting[`lint`] keeps what a later run can reuse. Every file under it is a xref:#foreign-file[foreign file] that `lint` writes. The first write creates the directory together with a `.gitignore` in it containing the line `*`, so Git tracks nothing under the cache directory and the root `.gitignore` of the project repository stays untouched. The project repository may delete the cache directory at any time, and no xref:#finding[finding] depends on its presence.
 . The xref:#project-repository[project repository] layout is:
 +
 [source,text]
@@ -217,8 +217,8 @@ adocent init
 [[jar-resources]]
 === JAR Resources
 
-. An [[initialization-resource,an initialization resource]]_initialization resource_ is a file under `initialization/` inside the xref:#adocent-jar[_adocent_ JAR] that xref:#initialization[`init`] copies into the xref:#project-repository[project repository].
-. An [[embedded-resource,an embedded resource]]_embedded resource_ is a file under `embedded/` inside the xref:#adocent-jar[_adocent_ JAR] that a xref:#rule[rule] or xref:#converting[conversion] reads.
+. An [[initialization-resource]]_initialization resource_ is a file under `initialization/` inside the xref:#adocent-jar[_adocent_ JAR] that xref:#initialization[`init`] copies into the xref:#project-repository[project repository].
+. An [[embedded-resource]]_embedded resource_ is a file under `embedded/` inside the xref:#adocent-jar[_adocent_ JAR] that a xref:#rule[rule] or xref:#converting[conversion] reads.
 
 ==== Initialization Resources
 
@@ -335,16 +335,16 @@ embedded/                                  <1>
 [[linting]]
 === Linting
 
-. A [[document,document]]_document_ is the complete AsciiDoc unit that `lint` or xref:#converting[`convert`] processes from one `.adoc` input path, including content incorporated through `include::`.
+. A [[document]]_document_ is the complete AsciiDoc unit that `lint` or xref:#converting[`convert`] processes from one `.adoc` input path, including content incorporated through `include::`.
 . `adocent lint <path>` accepts exactly one input path that names a xref:#document[document].
 . A missing path, an additional path, a directory, or a path whose filename doesn't end in `.adoc` stops the run.
 . xref:#adocent[_adocent_] runs the xref:#effective-registry[effective registry] over the xref:#document[document].
 . Before linting, xref:#adocent[_adocent_] verifies that the input belongs to a xref:#project-repository[project repository] and applies xref:#project-path-safety[project path safety] to the input.
 . `lint` accepts one specific option, `--json`, which selects the form of the output as the section xref:#command-output[] defines. The xref:#effective-configuration[effective configuration] alone determines the enabled rules and the settings used by each enabled rule, and `--json` changes neither.
-. A [[finding,finding]]_finding_ is one xref:#rule[rule's] complaint about one place in the AsciiDoc source.
+. A [[finding]]_finding_ is one xref:#rule[rule's] complaint about one place in the AsciiDoc source.
 . Every xref:#finding[finding] carries the xref:#rule-severity[rule severity] of the rule that raised the finding.
 . When a xref:#finding[finding] refers to a source line from an xref:#included-file[included file], the finding reports the included file's path, line, and column.
-. An [[included-file,included file]]_included file_ is an AsciiDoc file whose content a xref:#document[document] incorporates through an `include::`.
+. An [[included-file]]_included file_ is an AsciiDoc file whose content a xref:#document[document] incorporates through an `include::`.
 . `lint` expands every `include::` and checks each xref:#included-file[included file] as part of the xref:#document[document].
 
 [[converting]]
@@ -352,7 +352,7 @@ embedded/                                  <1>
 
 . `adocent convert <path> --to <format>...` uses the xref:#linting[input-path contract] of `lint`.
 . xref:#adocent[_adocent_] applies xref:#project-path-safety[project path safety] to every xref:#included-file[included file] and image. `convert` rejects a remote `include::` or image URL.
-. An [[output-format,output format]]_output format_ is one of the three values accepted by the required, repeatable `--to` option, whose short form is `-t`: `html`, `pdf`, or `docx`.
+. An [[output-format]]_output format_ is one of the three values accepted by the required, repeatable `--to` option, whose short form is `-t`: `html`, `pdf`, or `docx`.
 . Naming the same xref:#output-format[output format] twice changes nothing.
 . `convert` writes each output file beside the input file of the xref:#document[document]. The output filename replaces only the final `.adoc` suffix of the input filename, so `README.pl.adoc` becomes `README.pl.pdf`.
 . Each xref:#output-format[output format] that finishes replaces its output file in one atomic step. When one output format fails, the existing output file for that format remains unchanged. Output files written by formats that already finished remain in place.
@@ -419,7 +419,7 @@ Every xref:#commands[public command] uses one scheme:
 
 == Configuration File
 
-. The [[configuration-file,configuration file]]_configuration file_ is `.adocent/adocent.yaml`.
+. The [[configuration-file]]_configuration file_ is `.adocent/adocent.yaml`.
 . The xref:#configuration-file[configuration file] provides project-specific settings. The configuration file is the only place where a xref:#project-repository[project repository] changes how xref:#adocent[_adocent_] behaves, and _adocent_ reads settings from no other file.
 . Every xref:#project-repository[project repository] has a xref:#configuration-file[configuration file]. A run that performs xref:#configuration-validation[configuration validation] and finds no configuration file returns `2`.
 . The top-level `version` key of the xref:#configuration-file[configuration file] declares the xref:#adocent-jar[_adocent_ JAR] version the configuration file is written for. The key is required.
@@ -427,10 +427,10 @@ Every xref:#commands[public command] uses one scheme:
 [[configuration-resolution-and-validation]]
 === Configuration Resolution and Validation
 
-. [[configuration-resolution,configuration resolution]]_Configuration resolution_ is the process of determining the configuration values that apply to one xref:#document[document]. The [[effective-configuration,effective configuration]]_effective configuration_ is the complete set of values selected by that process and used by xref:#adocent[_adocent_] for the document.
+. [[configuration-resolution]]_Configuration resolution_ is the process of determining the configuration values that apply to one xref:#document[document]. The [[effective-configuration]]_effective configuration_ is the complete set of values selected by that process and used by xref:#adocent[_adocent_] for the document.
 . The xref:#effective-configuration[effective configuration] contains three kinds of value: every xref:#required-document-fragment[required document fragment], whether each xref:#rule[rule] is on or off, and every xref:#rule-settings[rule setting].
-. [[configuration-validation,configuration validation]]_Configuration validation_ is the process of checking that the xref:#configuration-file[configuration file] can be applied safely and unambiguously.
-. The [[configuration-schema,configuration schema]]_configuration schema_ is the xref:#controlled-file[controlled file] `.adocent/adocent.schema.json`. The configuration schema defines the xref:#configuration-file-structure[configuration file structure].
+. [[configuration-validation]]_Configuration validation_ is the process of checking that the xref:#configuration-file[configuration file] can be applied safely and unambiguously.
+. The [[configuration-schema]]_configuration schema_ is the xref:#controlled-file[controlled file] `.adocent/adocent.schema.json`. The configuration schema defines the xref:#configuration-file-structure[configuration file structure].
 . The following diagram shows how the xref:#configuration-file[configuration file], xref:#configuration-validation[configuration validation], and xref:#configuration-resolution[configuration resolution] produce the xref:#effective-configuration[effective configuration]:
 +
 ....
@@ -659,7 +659,7 @@ convert: <24>
 [[required-document-fragments]]
 ==== Required Document Fragments
 
-. A [[required-document-fragment,required document fragment]]_required document fragment_ is exact AsciiDoc source text that must appear at a fixed position in every xref:#document[document].
+. A [[required-document-fragment]]_required document fragment_ is exact AsciiDoc source text that must appear at a fixed position in every xref:#document[document].
 . xref:#adocent[_adocent_] never inserts or repairs a xref:#required-document-fragment[required document fragment].
 . *Placement*
 +
@@ -739,7 +739,7 @@ Each `document` value is a nonempty YAML literal block scalar written with `|-`.
 [[language-overrides]]
 ==== Language-Specific Configuration
 
-. The [[document-language,document language]]_document language_ is `pl` when the input filename of a xref:#document[document] ends in `.pl.adoc` and the value of `defaultLanguage` for every other document.
+. The [[document-language]]_document language_ is `pl` when the input filename of a xref:#document[document] ends in `.pl.adoc` and the value of `defaultLanguage` for every other document.
 . The built-in value of `defaultLanguage` is `en`.
 . The top-level `document` and `rules` entries provide settings shared by English and Polish xref:#document[documents]. Values under `languages.en` apply only to a document whose xref:#document-language[document language] is `en`. Values under `languages.pl` apply only when that document language is `pl`.
 . An xref:#included-file[included file] inherits the xref:#document-language[document language] and xref:#effective-configuration[effective configuration] of the xref:#document[document] that includes the file.
@@ -804,8 +804,8 @@ xref:#configuration-validation[Configuration validation] applies the following c
 . A xref:#rule[rule] that declares no setting takes only `on` or `off`, and so does every xref:#custom-rule[custom rule], because a xref:#rule-descriptor[rule descriptor] declares no setting. A xref:#languagetool-group[LanguageTool category] also takes only `on` or `off`.
 . A key under `rules` is either a xref:#rule-identity[rule ID] or `LanguageTool.category.<NAME>`. The eleven xref:#rule-identity[built-in groups] have no such switch of their own, so a built-in rule is turned on and off one rule at a time.
 . An entry that names one xref:#rule[rule] takes precedence over a xref:#languagetool-group[LanguageTool category] entry that covers that rule.
-. [[unknown-rule-id-configuration,unknown rule IDs in the configuration file]]An unknown xref:#rule-identity[rule ID] stops the run regardless of the unknown rule ID's location in the xref:#configuration-file[configuration file]. xref:#adocent[_adocent_] checks a LanguageTool xref:#rule-identity[rule ID] against the LanguageTool version embedded in the xref:#adocent-jar[_adocent_ JAR].
-. [[numeric-settings,numeric settings]]Every numeric setting is a positive integer.
+. [[unknown-rule-id-configuration]]An unknown xref:#rule-identity[rule ID] stops the run regardless of the unknown rule ID's location in the xref:#configuration-file[configuration file]. xref:#adocent[_adocent_] checks a LanguageTool xref:#rule-identity[rule ID] against the LanguageTool version embedded in the xref:#adocent-jar[_adocent_ JAR].
+. [[numeric-settings]]Every numeric setting is a positive integer.
 . A xref:#rule[rule] rejects a setting name that the rule doesn't declare, so a misspelled setting name stops the run instead of passing unnoticed.
 . The default xref:#numeric-settings[numeric settings] are the following:
 +
@@ -827,8 +827,8 @@ xref:#configuration-validation[Configuration validation] applies the following c
 [[rules]]
 == Rules
 
-. A [[rule,rule]]_rule_ is one named check that xref:#adocent[_adocent_] can run against a xref:#document[document].
-. The [[effective-registry,effective registry]]_effective registry_ is the set of xref:#rule[rules] available to one xref:#linting[lint run].
+. A [[rule]]_rule_ is one named check that xref:#adocent[_adocent_] can run against a xref:#document[document].
+. The [[effective-registry]]_effective registry_ is the set of xref:#rule[rules] available to one xref:#linting[lint run].
 . The xref:#effective-registry[effective registry] contains the eleven built-in groups, the xref:#languagetool-group[`LanguageTool` group], and the xref:#custom-rules[`Project` group] that xref:#adocent[_adocent_] compiles from the xref:#project-repository[project repository].
 
 [[rule-identity]]
@@ -859,7 +859,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 [[rule-severity-and-suppressions]]
 === Rule Severity and Suppressions
 
-. A [[rule-severity,rule severity]]_rule severity_ is `error` or `warning`.
+. A [[rule-severity]]_rule severity_ is `error` or `warning`.
 . An `error` xref:#rule-severity[rule severity] identifies a mechanically established defect and makes xref:#linting[`lint`] return `1`.
 . A `warning` xref:#rule-severity[rule severity] identifies a condition worth reporting that doesn't mechanically establish a defect.
 . Warning xref:#finding[findings] cover evidence that needs a reader, unfinished Git state, and recommended improvements.
@@ -910,7 +910,7 @@ Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` fo
 .. bibliography entries, except the free-text fields checked by `Convention.DateFormat`,
 .. citation locators,
 .. the quoted wording inside a citation.
-. _Wording a reference shows._ The wording a cross-reference shows a reader is the wording written inside its brackets. An empty-bracket cross-reference is admitted only for a section target, where it shows the section heading consistently. For every other target, renderers disagree about whether to surround the target's fallback wording with square brackets. That fallback is the reference text its anchor declares, or the raw identifier when it declares none. `Markup.AnchorReferenceText` therefore requires explicit link text for every non-section target. A xref:#rule[rule] that judges the author's own wording reads the supplied wording in place of the macro. A cross-reference that no anchor at hand supplies wording for is read as no wording rather than as the markup it's written with. An anchor written inline renders nothing at the place it's written at, so such a rule reads the reference text it declares apart from the sentence the anchor stands in rather than inside that sentence.
+. _Wording a reference shows._ The wording a cross-reference shows a reader is the wording written inside its brackets. An empty-bracket cross-reference is admitted only for a section target, where it shows the section heading consistently. `Markup.AnchorReferenceText` requires explicit link text for every non-section target and rejects whitespace-only link text for any resolved local target. Only bibliography entries may declare reference labels; section anchors and ordinary anchors carry their identifiers alone. A xref:#rule[rule] that judges the author's own wording reads the supplied wording in place of the macro. A cross-reference that no anchor at hand supplies wording for is read as no wording rather than as the markup it's written with. An anchor written inline renders nothing at the place it's written at, so such a rule reads the reference text it declares apart from the sentence the anchor stands in rather than inside that sentence.
 . _Sentence shape._ Text written directly in a list item or in a table cell continues the wording that introduces it rather than standing as a sentence of its own. Such text opens in lowercase, ends without a period as readily as not, and leans on the wording above it for a subject it never states. A heading names what stands below it rather than stating a sentence, and states no sentence shape of its own for the same reason. A xref:#rule[rule] that judges how a sentence opens, how it ends, or the subject a sentence states doesn't read such text or a heading. A paragraph attached below the line of a list item stands as a sentence of its own, so every xref:#rule[rule] reads it. Text written directly in a list item that opens with a capital letter and ends with a termination mark also stands as a sentence of its own, which is how a numbered paragraph is written, and every rule reads it.
 . _Sentence boundaries around footnotes._ Before finding sentence boundaries, xref:#adocent[_adocent_] replaces every complete footnote macro with the same number of spaces. Sentence text and source spans still come from the unmodified source. A termination mark directly before one or more attached footnotes therefore ends the sentence, the attached footnotes remain inside that sentence's source span, and punctuation inside a footnote doesn't create a sentence boundary.
 . _Included files and parser findings._ xref:#adocent[_adocent_] applies xref:#project-path-safety[project path safety] to every xref:#included-file[included file] before Asciidoctor parses the included file. The xref:#document[document] preserves the original AsciiDoc source location of every line. A missing included file and each Asciidoctor warning produce one xref:#finding[finding].
@@ -987,17 +987,19 @@ Anchor and reference rules keep every cross-reference pointed at an explicit anc
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`Markup.ExplicitAnchors` |any |Reference to an anchor the renderer generated from a heading
-|`Markup.AnchorFormat` |any |Anchor outside the `[[lowercase-kebab-case]]` form
+|`Markup.AnchorFormat` |any |Noncanonical anchor form or reference label outside a bibliography entry
 |`Markup.AnchorInCodeSpan` |any |Anchor or footnote macro written inside a monospaced span
 |`Markup.XrefTargets` |any |Cross-reference to an anchor the xref:#document[document] doesn't declare
 |`Markup.InternalReferences` |any |Bare angle-bracket reference where the `xref` macro is due
 |`Markup.SelfReference` |any |Cross-reference to the heading of the section containing the reference
-|`Markup.AnchorReferenceText` |any |Empty-bracket `xref` to a non-section anchor
+|`Markup.AnchorReferenceText` |any |Missing non-section link text or whitespace-only local link text
 |`Markup.SectionReferenceQualifier` |en |Empty-bracket section reference in prose missing a section qualifier or carrying qualifiers on both sides
 |===
 
+. `Markup.AnchorFormat` requires section anchors and ordinary non-section anchors to use `[[id]]`, without a reference label. Only an entry in the bibliography may use `[[id,Reference Label]]`. The exception is tied to the entry's source location, so reusing its ID elsewhere grants no exception. Anchor macros and block ID attributes remain noncanonical. A `reftext` block attribute cannot supply a label instead.
+. `Markup.AnchorReferenceText` checks resolved local `xref` targets in the document and its included files, with or without `#` before the ID. A section target accepts empty brackets or explicit link text. Every non-section target, including a bibliography entry, needs explicit link text. Whitespace-only link text is invalid for either target kind. References to separate documents remain outside this rule. Bibliography citations retain the angle-bracket form and use the entry's reference label.
 . `Markup.SectionReferenceQualifier` checks empty `xref:#id[]` references to resolved, explicitly anchored sections in the current document and its included files. In running English prose, a reference has `section`, `chapter`, or `appendix` directly before or after it, with ordinary emphasis and capitalization permitted. A qualifier on both sides produces one finding at the reference. A missing qualifier produces one finding there too, unless the displayed title already identifies the destination.
-. A displayed title identifies its destination when it begins with `Section` or `Chapter` followed by a numeric, letter, or Roman numeral identifier, or with `Appendix` alone, followed by an identifier, or followed by punctuation introducing its title. Explicit anchor reference text takes precedence over the heading. A topic heading such as _Section Boundaries_ supplies no such identifier.
+. A displayed title identifies its destination when it begins with `Section` or `Chapter` followed by a numeric, letter, or Roman numeral identifier, or with `Appendix` alone, followed by an identifier, or followed by punctuation introducing its title. A topic heading such as _Section Boundaries_ supplies no such identifier.
 . Adjacent references joined by commas, `and`, or `or` may share `sections`, `chapters`, or `appendices` before or after the group. Source-line wrapping doesn't break the group. Paragraph, list-item, and table-cell boundaries break the group. Intervening prose also ends the group. A shared qualifier remains valid when titles within the group already identify their destinations.
 . The rule excludes headings and navigation entries consisting only of references and their separators. It checks references embedded in paragraph, list-item, and table-cell prose. Custom link text, including whitespace-only bracket contents, cross-document references, and code examples remain outside its scope. Existing rules retain ownership of unresolved targets, generated anchors, non-section fallback text, and self-references. The wording follows the guideline's xref:README-guideline-writing.adoc#section-reference-qualifiers[section-reference guidance].
 
@@ -1255,6 +1257,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 |`Citation.UnrenderedQuote` |any |Plus sign of a citation quote showing up in the rendered text
 |===
 
+. `Citation.BibliographyFormat` requires a nonblank reference label on every bibliography entry, including an entry written with no comma after its anchor ID. An omitted label, an empty label, and a whitespace-only label are findings. Existing requirements for distinct labels, italicized item text, and source fields still apply.
 . `Citation.InferencePrefix` reports a cited claim segment that contains an inference signal absent from every quote cited by that segment, unless the citation footnote begins with `Inferred from:`. The closed inference-signal catalog consists of spelled or numeric counts, universal quantifiers, aggregate terms, and superlatives in English or Polish. The rule reports the first inference signal in the claim segment. `Citation.Overreach` may report the same segment as a warning because it identifies possible unsupported scope rather than the missing inference classification.
 . For this rule, a numeral is a numeric-count signal only when it is written as a complete integer outside a date, time, version, identifier, or decimal. Grouping separators don't change the integer's identity. Neither does whitespace between an integer and the byte-unit abbreviation `KB`, `MB`, `GB`, or `TB`. A spelled count inside a hyphenated compound isn't a count signal. A four-digit year closing a name, as in _Lakeside Games 2026_, is part of the name rather than a count, so it states no figure a quote has to carry. A year no name closes remains a count.
 . The claim a citation footnote is attached to begins at the marker before it, at the start of the sentence it stands in, or at the start of the table cell carrying it, whichever is latest. The cells of a row are written on one line, so a marker in one cell states nothing about the figures another cell of that row carries.
@@ -1299,7 +1302,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 |`.png`, `.jpg`, `.jpeg`, `.tif`, `.tiff`, `.bmp`, `.gif`, `.webp` |Text the xref:#recognition-models[recognition models] read from a copy of the image laid on a white background and resampled so that its longer side measures 2000 pixels. An image the runtime can't decode yields no text
 |Any other suffix |The file decoded as Unicode Transformation Format (UTF) 8-bit text
 |===
-. The [[recognition-cache,recognition cache]]_recognition cache_ is `.adocent/cache/recognition/<models>/<digest>` under the xref:#cache-directory[cache directory]. When the xref:#recognition-models[recognition models] read the text of an archived source, `lint` writes the recognized text as UTF-8 to the entry whose `<digest>` is the SHA-256 digest of the bytes of the source, in the directory whose `<models>` is the SHA-256 digest of the concatenated digests of the text detection model and the text recognition model followed by the xref:#adocent-jar[_adocent_ JAR] version. An empty entry records that the models recognized no text. Before reading an archived source through the recognition models, `lint` reads the entry those bytes, models, and version name, and uses its text instead of running the models. Text read without the recognition models isn't cached. An entry that can't be written or read changes no xref:#finding[finding]: the source is recognized as it would be without the cache.
+. The [[recognition-cache]]_recognition cache_ is `.adocent/cache/recognition/<models>/<digest>` under the xref:#cache-directory[cache directory]. When the xref:#recognition-models[recognition models] read the text of an archived source, `lint` writes the recognized text as UTF-8 to the entry whose `<digest>` is the SHA-256 digest of the bytes of the source, in the directory whose `<models>` is the SHA-256 digest of the concatenated digests of the text detection model and the text recognition model followed by the xref:#adocent-jar[_adocent_ JAR] version. An empty entry records that the models recognized no text. Before reading an archived source through the recognition models, `lint` reads the entry those bytes, models, and version name, and uses its text instead of running the models. Text read without the recognition models isn't cached. An entry that can't be written or read changes no xref:#finding[finding]: the source is recognized as it would be without the cache.
 . The quote check collapses every run of whitespace in the citation quote and the extracted text to one space, then performs a case-sensitive substring search. When the xref:#recognition-models[recognition models] read the text, the quote check instead removes every whitespace character from the citation quote and from the recognized text before the search, because the models predict the spaces between words rather than measure them. The extraction outcome selects the `Source` rule that reports a missing or unverifiable quote. `Source.QuoteUnverifiable` and `Source.QuoteOcr` tell the author to verify the source by eye. `Source.QuoteOcr` covers a rendered PDF the same way it covers an image.
 . A multipart mail boundary is matched with the case in which its `Content-Type` header declares it. Before the exact substring search, the quote check reads `\]` as `]`, because the backslash belongs to the citation markup that keeps the bracket from closing its footnote and isn't part of the quoted source wording. No other quote character is changed.
 . `Source.GitPinned` and `Source.GitPinnedDraft` share one check. The two xref:#rule[rules] let a draft report unfinished pinning without allowing a committed xref:#document[document] to pass with source bytes that Git doesn't pin.
@@ -1404,8 +1407,8 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 == Suppression
 
 . This section defines how an author records an accepted xref:#finding[finding] in the AsciiDoc xref:#document[document] where the finding occurs.
-. A [[suppression,a suppression]]_suppression_ is a local instruction to omit xref:#finding[findings] from named xref:#rule[rules] at covered lines.
-. A [[suppression-directive,a suppression directive]]_suppression directive_ is a full-line AsciiDoc comment that creates a xref:#suppression[suppression].
+. A [[suppression]]_suppression_ is a local instruction to omit xref:#finding[findings] from named xref:#rule[rules] at covered lines.
+. A [[suppression-directive]]_suppression directive_ is a full-line AsciiDoc comment that creates a xref:#suppression[suppression].
 
 [[suppression-directive-syntax]]
 === Suppression Directive Syntax
@@ -1438,7 +1441,7 @@ Deliberately bad prose, spanning as many paragraphs as the example needs.
 [[custom-rules]]
 == Custom Rules
 
-A [[custom-rule,a custom rule]]_custom rule_ is a Java class that the xref:#project-repository[project repository] keeps under `.adocent/rules/` and that xref:#adocent[_adocent_] compiles inside the xref:#runtime-image[runtime image] on every run.
+A [[custom-rule]]_custom rule_ is a Java class that the xref:#project-repository[project repository] keeps under `.adocent/rules/` and that xref:#adocent[_adocent_] compiles inside the xref:#runtime-image[runtime image] on every run.
 
 [[custom-rule-api]]
 === The Custom Rule API
@@ -1482,7 +1485,7 @@ public final class PartyNaming implements Rule {
     }
 }
 ----
-. A [[rule-descriptor,rule descriptor]]_rule descriptor_ is the `RuleDescriptor` value that a xref:#custom-rule[custom rule] returns from `descriptor()`.
+. A [[rule-descriptor]]_rule descriptor_ is the `RuleDescriptor` value that a xref:#custom-rule[custom rule] returns from `descriptor()`.
 . A xref:#rule-descriptor[rule descriptor] declares:
 +
 .. xref:#rule-identity[rule ID],
@@ -1534,7 +1537,7 @@ public final class PartyNaming implements Rule {
 
 == Vocabulary
 
-A [[vocabulary,vocabulary]]_vocabulary_ is the set of terms that a xref:#document[document] declares as its own.
+A [[vocabulary]]_vocabulary_ is the set of terms that a xref:#document[document] declares as its own.
 
 [[vocabulary-assembly]]
 === Vocabulary Assembly
@@ -1586,9 +1589,9 @@ Really Simple Security
 == Command Output
 
 . xref:#adocent[_adocent_] writes successful command output to standard output and operational diagnostics to standard error.
-. A [[command-report,command report]]_command report_ is the form of command output written for a person to read. A [[machine-answer,machine answer]]_machine answer_ is the form written for a program to read, and it's JSON.
+. A [[command-report]]_command report_ is the form of command output written for a person to read. A [[machine-answer]]_machine answer_ is the form written for a program to read, and it's JSON.
 . xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] write the xref:#command-report[command report], and write the xref:#machine-answer[machine answer] instead when `--json` is written. Both forms state the same run, and `--json` selects between them and changes nothing else. xref:#converting[`convert`] writes the xref:#command-report[command report] and accepts no such option, because a conversion produces files rather than an answer.
-. The [[success-mark,success mark]]_success mark_ is a heavy check mark followed by one space. xref:#initialization[`init`] and xref:#rule-authoring[`rule create`] write their sentence unchanged, preceded by the xref:#success-mark[success mark]. xref:#version-reporting[`adocent --version`], xref:#rule-authoring[`adocent rule api`], and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
+. The [[success-mark]]_success mark_ is a heavy check mark followed by one space. xref:#initialization[`init`] and xref:#rule-authoring[`rule create`] write their sentence unchanged, preceded by the xref:#success-mark[success mark]. xref:#version-reporting[`adocent --version`], xref:#rule-authoring[`adocent rule api`], and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
 . A xref:#command-report[command report] of xref:#linting[`lint`] writes each xref:#finding[finding] on two lines, grouped under the path of the file the finding was raised against. The first line states the line and the column, the xref:#rule-severity[rule severity], and the xref:#rule-identity[rule ID]. The second line states the message.
 . A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], the summary of xref:#effective-registry-queries[`rules`] counts the rules and the rules a xref:#linting[lint run] executes, and the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats]. Every summary states how long the run took.
 . A xref:#command-report[command report] carries no field that the xref:#machine-answer[machine answer] of the same run doesn't carry.

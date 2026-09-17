@@ -30,5 +30,21 @@
     "line": 12,
     "column": 1,
     "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Only bibliography entries may declare reference labels; use '[[labeled-section]]' for this anchor",
+    "line": 15,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Only bibliography entries may declare reference labels; use '[[ordinary]]' for this anchor",
+    "line": 18,
+    "column": 1,
+    "severity": "error"
   }
 ]

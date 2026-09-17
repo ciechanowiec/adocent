@@ -11,3 +11,8 @@
 
 [#attribute-anchor]
 == Attribute anchor
+
+[[labeled-section,Named Section]]
+== Named Section
+
+[[ordinary,Ordinary Definition]]A definition.

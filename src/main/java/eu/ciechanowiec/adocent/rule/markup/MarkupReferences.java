@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import java.util.List;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -15,11 +16,9 @@ import java.util.stream.Stream;
  */
 record MarkupReferences(List<MarkupLine> lines) {
 
-    private static final Pattern MACRO = Pattern.compile("xref:#([\\p{Alnum}_-]+)");
+    private static final Pattern MACRO = Pattern.compile("(?<![\\w\\\\])xref:#?([\\p{Alnum}_-]+)\\[([^]\\n]*)]");
 
-    private static final Pattern ANGLE = Pattern.compile("<<([\\p{Alnum}_-]+)");
-
-    private static final String EMPTY = "[]";
+    private static final Pattern ANGLE = Pattern.compile("(?<!\\\\)<<([\\p{Alnum}_-]+)");
 
     /**
      * Copies the lines so that the references stay the references of the document they were read from.
@@ -49,18 +48,21 @@ record MarkupReferences(List<MarkupLine> lines) {
      * @return the references written on it, in the order they are written
      */
     static Stream<ReferenceMark> on(MarkupLine line) {
-        String masked = line.codeMasked();
+        String masked = line.markupMasked();
         return Stream.concat(
             MACRO.matcher(masked)
                 .results()
-                .map(
-                    match -> new ReferenceMark(
-                        line, match.start() + 1, match.group(1), true, masked.startsWith(EMPTY, match.end())
-                    )
-                ),
+                .map(match -> macro(line, match)),
             ANGLE.matcher(masked)
                 .results()
-                .map(match -> new ReferenceMark(line, match.start() + 1, match.group(1), false, false))
+                .map(match -> new ReferenceMark(line, match.start() + 1, match.group(1), false, ""))
+        );
+    }
+
+    private static ReferenceMark macro(MarkupLine line, MatchResult match) {
+        return new ReferenceMark(
+            line, match.start() + 1, match.group(1), true,
+            line.text().substring(match.start(2), match.end(2))
         );
     }
 }

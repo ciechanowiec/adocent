@@ -2,10 +2,15 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.api.Finding;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Every way one bibliography entry can depart from the written form of an entry.
@@ -36,11 +41,12 @@ class EntryFormTest {
         );
     }
 
-    @Test
-    void objectsToAnEntryThatDeclaresNoReferenceLabel(@TempDir Path root) {
+    @ParameterizedTest
+    @ValueSource(strings = {"[[storage-spec]]", "[[storage-spec,]]", "[[storage-spec, ]]"})
+    void objectsToAnEntryThatDeclaresNoReferenceLabel(String anchor, @TempDir Path root) {
         assertEquals(
             List.of("The bibliography entry declares no reference label"),
-            raised(root, ". [[storage-spec,]]_Storage Specification_\n" + FIELDS)
+            raised(root, ". " + anchor + "_Storage Specification_\n" + FIELDS)
         );
     }
 
@@ -98,6 +104,30 @@ class EntryFormTest {
                     """
             )
         );
+    }
+
+    @Test
+    @SneakyThrows
+    void acceptsAnEntryWhoseFieldsAreInAnIncludedFile(@TempDir Path root) {
+        Files.writeString(
+            root.resolve("entry.adoc"), ". [[storage-spec,Storage Specification]]_Storage Specification_\n" + FIELDS
+        );
+        assertEquals(List.of(), raised(root, "include::entry.adoc[]"));
+    }
+
+    @Test
+    @SneakyThrows
+    void reportsAMissingIncludedLabelAtItsOriginalLine(@TempDir Path root) {
+        Files.writeString(root.resolve("entry.adoc"), ". [[storage-spec]]_Storage Specification_\n" + FIELDS);
+        List<Finding> findings = new BibliographyFormat().findings(
+            new CitationWorkspace(root).parsed(CitationWorkspace.around(OPENED + "include::entry.adoc[]"))
+        );
+        assertEquals(
+            List.of("The bibliography entry declares no reference label"),
+            findings.stream().map(Finding::message).toList()
+        );
+        assertEquals(Path.of("entry.adoc"), findings.getFirst().span().path());
+        assertEquals(1, findings.getFirst().span().startLine());
     }
 
     private static List<String> raised(Path root, String entry) {

@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -133,7 +134,19 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
     }
 
     private EntryBlock block() {
-        return new EntryBlock(this.source(), this.entry().span().startLine());
+        return new EntryBlock(this.source(), this.number());
+    }
+
+    /*
+     * The entry's span names its original file and line. Field reading needs its position in the
+     * expanded source instead, because an included file's first line need not be the document's first.
+     */
+    private int number() {
+        List<SourceLine> lines = this.source().lines();
+        return IntStream.range(0, lines.size())
+            .filter(index -> lines.get(index).span().equals(this.entry().span()))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("Bibliography entry has no matching source line")) + 1;
     }
 
     /*
@@ -141,7 +154,7 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
      * in italics and nothing else.
      */
     private String item() {
-        SourceLine line = this.source().at(this.entry().span().startLine());
+        SourceLine line = this.source().at(this.number());
         String text = line.text().strip();
         int closed = text.indexOf("]]");
         return Optional.of(closed)
