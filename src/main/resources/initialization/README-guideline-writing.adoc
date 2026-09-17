@@ -988,7 +988,7 @@ Concepts have stable names, and the wording expresses each point precisely.
 [[strict-nomenclature]]
 ==== One Name per Concept Throughout the Document
 
-. Every concept has one [[canonical-term]]_canonical term_ used throughout the document. For example, the rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and xref:#cross-reference[cross-reference] labels.
+. Every concept has one [[canonical-term]]_canonical term_ used throughout the document. For example, the rule covers deliverables, actors, operations, states, boundaries, and units across prose, headings, lists, tables, diagrams, captions, and xref:#cross-reference[cross-reference] link text.
 . Two names are kept only when they refer to different concepts. Different uses, owners, results, or lifecycles can justify different names. Two terms that name the same concept are replaced with one.
 . A comma-separated list, slash pair, or parenthetical alias is a violation when all terms name the same concept and the sentence gains no information from listing them.
 
@@ -2285,7 +2285,14 @@ The same checks apply to paper and online applications.
 .. One sentence or one list item defines the concept, and the anchor sits on that sentence or item.
 .. One paragraph defines the concept, and the anchor sits on that paragraph.
 .. Only the section as a whole defines the concept, and a block anchor sits directly above its heading.
-. [[anchor-labels]]Section anchors and ordinary non-section anchors contain only the anchor ID, for example `+[[payment-dates]]+`. Only entries in the xref:#source-list[source list] include reference labels, as specified by the xref:#bibliography-markup[source list formatting rules].
+. A [[reference-label]]_reference label_ is the default text assigned to an anchor for a citation or xref:#cross-reference[cross-reference] that supplies no link text.
++
+[.good-example]
+.{good-icon} Good example
+====
+In `+[[annual-report,Annual Report 2026]]+`, `annual-report` is the anchor ID and _Annual Report 2026_ is the xref:#reference-label[reference label]. A citation written as `+<<annual-report>>+` displays _Annual Report 2026_.
+====
+. [[anchor-labels]]Section anchors and ordinary non-section anchors contain only the anchor ID, for example `+[[payment-dates]]+`. Only entries in the xref:#source-list[source list] include xref:#reference-label[reference labels], as specified by the xref:#bibliography-markup[source list formatting rules].
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2298,7 +2305,7 @@ The same checks apply to paper and online applications.
 [[payment-date,the payment date]]Rent is due on the first day of each month.
 ----
 
-(The section anchor and the ordinary non-section anchor both declare prohibited reference labels.)
+(The section anchor and the ordinary non-section anchor both declare prohibited xref:#reference-label[reference labels].)
 ====
 +
 [.good-example]
@@ -2415,11 +2422,11 @@ The application must arrive by xref:#submission-date[the submission date].
 [[bibliography-markup]]
 === Source List Entries with Anchors and Fields
 
-. The xref:#source-list[source list] is the document's final section, titled _Sources_, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a reference label, in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
+. The xref:#source-list[source list] is the document's final section, titled _Sources_, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a xref:#reference-label[reference label], in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
-. The _reference label_ is the short name that every angle-bracket citation to the entry renders, so a citation needs no custom link text. A label reads meaningfully on its own and is unique among the entries and different from the ID. Examples include an author and a year, a short title, or a standard's number. The item line carries the label alone, in italics.
+. The xref:#reference-label[reference label] is short, meaningful on its own, unique among the entries, and different from the anchor ID. Examples include an author and a year, a short title, or a standard's number. The item line carries the reference label alone, in italics.
 
-. The entry's fields follow the item line, one per line, each written as a `Key::` marker and its value, opened by the attribute line `[horizontal.source-fields]` that renders the record small and two-columned. The keys and their order come from the xref:#source-identity-dimensions[source-identity dimensions]: `Title` first, then `Type` and the type's fields under the xref:#source-types[source-type rules], then the xref:#source-status-definition[status] field, then the class fields. `Title` is omitted when the label already gives the title. Literal values, such as the archive path and the digest, stay monospaced.
+. The entry's fields follow the item line, one per line, each written as a `Key::` marker and its value, opened by the attribute line `[horizontal.source-fields]` that renders the record small and two-columned. The keys and their order come from the xref:#source-identity-dimensions[source-identity dimensions]: `Title` first, then `Type` and the type's fields under the xref:#source-types[source-type rules], then the xref:#source-status-definition[status] field, then the class fields. `Title` is omitted when the xref:#reference-label[reference label] already gives the title. Literal values, such as the archive path and the digest, stay monospaced.
 
 [.good-example]
 .{good-icon} Good example
@@ -2458,13 +2465,13 @@ Not archived:: paper book
 * [[[delivery-agreement]]] The agreement sent at some point. SHA-256: abc.
 ----
 
-(The entry has no readable reference label, complete fields, or usable digest.)
+(The entry has no readable xref:#reference-label[reference label], complete fields, or usable digest.)
 ====
 
 [[citation-footnotes]]
 === Citation Footnotes with Source, Location, and Quote
 
-. A [[citation-footnote]]_citation footnote_ is a footnote whose body opens with a reference to an entry in the xref:#source-list[source list] and attaches a claim to its sources. One item carries one source: the reference, then after a comma the xref:#locator[locator], then after a colon the xref:#quote[quote]. Several items are separated with a semicolon and a space:
+. A [[citation-footnote]]_citation footnote_ is a footnote whose body opens with a reference to an entry in the xref:#source-list[source list] and attaches a claim to its sources. Each angle-bracket citation displays the entry's xref:#reference-label[reference label]. One item carries one source: the reference, then after a comma the xref:#locator[locator], then after a colon the xref:#quote[quote]. Several items are separated with a semicolon and a space:
 +
 [source,asciidoc]
 ----
@@ -2615,7 +2622,7 @@ The library is open six days a week. It lends books, provides study desks, and h
 === Review of Terminology Consistency
 
 . Verify compliance with the xref:#strict-nomenclature[nomenclature rule] after drafting, after every material reorganization, and before delivery. A repaired term re-enters the check.
-. Collect repeated noun phrases from prose, headings, lists, tables, diagrams, captions, and xref:#cross-reference[cross-reference] labels.
+. Collect repeated noun phrases from prose, headings, lists, tables, diagrams, captions, and xref:#cross-reference[cross-reference] link text.
 . Group terms that appear to name the same concept. Choose one xref:#canonical-term[canonical term] for each group and replace its aliases.
 . Check that each term names only one concept. If a term names more than one concept, split the term or narrow its definition and rename the outlying uses.
 . Keep related terms only when they name different concepts and each term is used consistently. When several terms name the same concept, remove terms that add no information.
