@@ -68,7 +68,7 @@ endif::[]
 . The writing rules describe what the document must contain and how it must be written.
 
 [[document-focus]]
-== Document Focus
+== Abstracts and Subject Coverage
 
 A [[request-source,writing request]]_writing request_ is an instruction to produce a document.
 
@@ -263,7 +263,7 @@ The public hearing begins on 19 May 2026 at 17:00 Europe/Warsaw.
 A [[source,source]]_source_ is a document consulted during writing: provided with the xref:#request-source[writing request], or found and read while researching the document's subject.
 
 [[claim-classes]]
-==== Reported Claims, Inferences, and Author-Supplied Claims
+==== Citations Only for Reported Claims and Inferences
 
 . [[origin-test,the origin test]]A claim belongs to exactly one of three classes, based on where its content comes from. The author's confidence doesn't determine the class. A [[reported-claim,reported claim]]_reported claim_ is a statement that restates what a xref:#source[source] says. An [[inferred-claim,inferred claim]]_inferred claim_ is a conclusion that the author derives from one or more sources. An [[author-supplied-claim,author-supplied claim]]_author-supplied claim_ is a statement the author makes on their own authority without drawing on a source, for example from expertise, common knowledge, or firsthand observation.
 
@@ -359,7 +359,7 @@ In the proposal, "We propose opening the library on Sundays" introduces a propos
 ====
 
 [[closed-source-list]]
-==== All Cited Sources Listed, No Unused Entries
+==== Source Lists with All and Only Cited Sources
 
 . A document that cites sources ends with a [[source-list,source list]]_source list_. The list is closed in both directions. Every citation in the text resolves to a listed source. Every listed source is cited at least once, so a source that no statement rests on is removed from the list. The xref:#request-source[writing request] is a citable source like any other.
 +
@@ -425,7 +425,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 . When the document is committed to version control, its xref:#archived-file[archived files] are committed with it. A committed file can't change without a trace, so the entry's digest keeps matching the file the author cited.
 
 [[source-types]]
-===== Required Details for Each Kind of Source
+===== Required and Optional Details for Each Source Type
 
 . A [[source-type,type]]_type_ names what kind of artifact a source is and fixes the fields that describe it. The catalog below is closed, and a source that fits no listed type takes _Other_.
 . A required field records a property that every source of that type has. For example, every email has a sender and every image depicts something. Other fields are optional and appear when their values are known.
@@ -644,9 +644,9 @@ A notice period is the interval between notification that an agreement will end 
 ====
 
 [[no-restatement]]
-=== One Authoritative Home for Each Fact or Rule
+=== One Authoritative Location for Each Fact or Rule
 
-. Each fact or requirement has one authoritative home, within a document and across related documents. Other passages carry a xref:#cross-reference[cross-reference] to that home. For example, an agreed price appears in the contract's price schedule, and other passages carry cross-references to that entry. Independently maintained copies can disagree and leave the reader unable to identify the authoritative value. The xref:#abstract-content[abstract] may summarize material developed in the body, and its statements must stay consistent with that material.
+. Each fact or requirement has one authoritative location, within a document and across related documents. Other passages carry a xref:#cross-reference[cross-reference] to that location. For example, an agreed price appears in the contract's price schedule, and other passages carry cross-references to that entry. Independently maintained copies can disagree and leave the reader unable to identify the authoritative value. The xref:#abstract-content[abstract] may summarize material developed in the body, and its statements must stay consistent with that material.
 . The same point isn't repeated in consecutive sentences or summarized again at the end of its paragraph. A later passage may add facts or explanations about a defined concept, but it doesn't repeat the definition.
 
 [.bad-example]
@@ -784,7 +784,7 @@ The maintenance team repairs damaged paths before the summer season.
 ====
 
 [[headings-as-promises]]
-==== Headings Match Their Sections
+==== Headings That Match Their Section Content
 
 A heading announces exactly what the section contains. The section delivers exactly that, no more and no less. For example, a section titled "Rent Payments" describes rent payments. It doesn't also describe building repairs. Material that doesn't belong under the heading goes into a separate section.
 
@@ -801,9 +801,9 @@ The "Rent Payments" section explains payment dates. The "Repairs" section explai
 ====
 
 [[heading-labels]]
-==== Short, Distinct Headings
+==== Short, Distinct, Self-Explanatory Headings
 
-A heading is short enough to scan as a label in the table of contents. It names the distinguishing topic, and the body provides the explanation. Headings at the same level use distinct wording so that a xref:#cross-reference[cross-reference] to a heading identifies one target.
+A heading is short enough to scan as a label in the table of contents. It names the distinguishing topic, and the body provides the explanation. The table of contents gives a clear overview of the document without requiring the section text. Headings at the same level use distinct wording so that a xref:#cross-reference[cross-reference] to a heading identifies one target.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -818,20 +818,20 @@ The sections are titled "Soil Sample Results" and "Household Interview Results."
 ====
 
 [[declarative-headings]]
-==== Headings State Topics Instead of Asking Questions
+==== Headings as Noun Phrases, Not Questions
 
-A heading names its section's topic as a noun phrase or a declarative statement, such as "Waste Collection" or "Collection Is Weekly." A heading isn't a question ("When's Waste Collected?") and doesn't open with an interrogative lead-in ("How to Sort Packaging"). A question in a heading withholds the information the heading exists to give, and it reads as a teaser in a table of contents. The material a question-style heading gestures at belongs in the body. The heading states the topic outright.
+A heading names its section's topic as a noun phrase, such as "Waste Collection" or "Weekly Waste Collection." A heading isn't a question ("When's Waste Collected?") and doesn't open with an interrogative lead-in ("How to Sort Packaging"). A question in a heading withholds the information the heading exists to give, and it reads as a teaser in a table of contents. The material a question-style heading gestures at belongs in the body. The heading states the topic outright.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The headings are "Why Recycle?" "When's Waste Collected?" and "How to Sort Packaging."
+The headings are _Why Recycle?_, _Collection Is Weekly_, and _How to Sort Packaging_.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The headings are "Recycling Benefits," "Collection Schedule," and "Packaging Sorting."
+The headings are _Recycling Benefits_, _Weekly Waste Collection_, and _Packaging Sorting_.
 ====
 
 [[self-contained-prose]]
@@ -857,7 +857,7 @@ Heading: "Payment Deadline." Body: "Payment is due 30 days after the invoice is 
 === Paragraphs, Lists, and Tables
 
 [[one-paragraph-one-topic]]
-==== One Paragraph, One Topic
+==== One Topic per Paragraph
 
 [[single-topic-rule,the single-topic rule]]A paragraph develops one thought, for example a claim followed by its elaboration, qualifications, and consequences. When the topic shifts, the paragraph ends. A paragraph that introduces a second, parallel topic must be split, even when the two topics are related. The xref:#verify-every-paragraph[paragraph-review procedure] verifies this structure before delivery.
 
@@ -971,7 +971,7 @@ The appeal follows the submission procedure in §5.3.
 . In AsciiDoc documents, a xref:#cross-reference[cross-reference] follows the xref:#general-cross-reference-requirements[general requirements]. For targets within the document, the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[] add requirements for the target's anchor and the cross-reference markup.
 
 [[section-reference-qualifiers]]
-=== Section Titles Identified as Sections
+=== Section Labels Beside Titles in English Cross-References
 
 . In running English prose, a xref:#cross-reference[cross-reference] that displays a section title has _section_ or _appendix_ before or after it, whichever fits the target. The identifying word appears on one side, not both: _the section Payment Dates_ or _the Payment Dates section_. A group may share a plural: _the sections Payment Dates and Late Payments_. A title that already identifies the target, such as _Section 2_ or _Appendix A_, needs no added word. A list containing only cross-references, such as a table of contents, can show section titles without adding _section_ or _appendix_.
 
@@ -1074,7 +1074,7 @@ The charity compares its income with gross national income (GNI), the total inco
 ====
 
 [[american-spelling]]
-==== American Spelling
+==== American Spelling in English Prose
 
 Author-written English uses American spelling. Verbatim quotations and exact identifiers preserve their original spelling.
 
@@ -1146,7 +1146,7 @@ The parties must use the premises for the previously specified commercial activi
 === Sentences and Voice
 
 [[one-sentence-one-thought]]
-==== One Sentence, One Point
+==== One Point per Sentence
 
 A sentence develops one coherent point. Clauses may state a cause and its consequence, a condition and its outcome, or a contrast when that relationship is the point. Clauses that introduce independent topics whose relationship is unstated belong in separate sentences.
 
@@ -1173,7 +1173,7 @@ The northern site received 18 mm of rain, while the southern site received 6 mm.
 ====
 
 [[active-voice-and-named-actor]]
-==== Active Voice and Named Actor
+==== Active Voice with Named Actors
 
 A sentence names the actor that performs the action. Passive voice is reserved for cases where the actor is genuinely unknown, irrelevant, or the topic of the sentence. For example, "The sample was damaged" is acceptable when the cause is unknown.
 
@@ -1213,7 +1213,7 @@ The committee assesses the bids and decides which bidder receives the contract.
 ====
 
 [[affirmative-before-negative]]
-==== Affirmative Before Negative
+==== Affirmative Statements Before Negative Statements
 
 A claim states what a concept is or does before it states what it isn't or doesn't do. The affirmative gives the reader the fact to hold. The negation then refines the fact by ruling out an alternative the reader might otherwise assume. A negation placed first forces the reader to carry a list of exclusions with nothing yet to attach them to.
 
@@ -1247,7 +1247,7 @@ Annual membership costs EUR 60. It includes entry to exhibitions.
 ====
 
 [[no-semicolons]]
-==== No Semicolons
+==== No Semicolons in Author-Written Prose
 
 Author-written prose contains no semicolons. Statements are written as separate sentences or joined by a word that explains their relationship.
 
@@ -1303,7 +1303,7 @@ The findings will guide the later allocation of resources.
 ====
 
 [[tense-and-mood]]
-==== Event Times Reflected in Tense
+==== Verb Tenses That Match Event Times
 
 Current conditions and recurring processes are described in the present tense, for example "The shop opens at 09:00." Completed events are described in the past tense, for example "The study measured rainfall during May." Planned events are described in the future tense, for example "The council will review the proposal in June." Instructions take the imperative, for example "Sign the application before submitting it."
 
@@ -1322,7 +1322,7 @@ The team collected the samples yesterday and measured them this morning.
 ====
 
 [[person]]
-==== Third-Person Descriptions, Direct Instructions, and Author Pronouns
+==== Third-Person Descriptions, Direct Instructions, Limited Author Pronouns
 
 . Descriptions use the third person by default, for example _The committee reviews applications_.
 . Instructions address the reader as _you_ or use direct commands, such as _Sign the form_.
@@ -1346,7 +1346,7 @@ Attach the receipts, sign the form, and keep a copy. Send the original to the of
 . The authors may use first-person pronouns only when identifying their involvement matters to the meaning.
 
 [[pronoun-antecedents]]
-==== Pronouns and Shorthand with One Clear Reference
+==== Concept Names per Paragraph, Unambiguous Pronouns and Shorthand
 
 . [[paragraph-concept-names,the paragraph naming rule]]When a new paragraph mentions a concept already discussed in an earlier paragraph, the first mention repeats the name instead of using a pronoun or shorthand.
 +
@@ -1582,7 +1582,7 @@ Place the return form inside the parcel. Attach the prepaid label and take the p
 ====
 
 [[dont-annotate-rule-application]]
-==== No Commentary on Rule Application
+==== No Commentary on Applying This Guideline
 
 The document contains no commentary about applying this guideline. A statement such as "Per §3.2, I'll use direct verbs here" describes the editing process and adds nothing to the subject.
 
@@ -1754,7 +1754,7 @@ Poor plant growth has different causes. For example, a plant may get too little 
 ====
 
 [[diagrams-and-prose]]
-=== Diagrams for Clearer Explanations
+=== ASCII Diagrams for Relationships, Prose for Behavior
 
 . [[visual-explanation-rule,the visual-explanation rule]]The document uses diagrams when they make relationships clearer than prose. It describes behavior in prose, stating what happens, in what order, and under what conditions.
 +
@@ -1792,7 +1792,7 @@ Each arrow points from a supervisor to the role they supervise.
 . [[ascii-diagrams,the ASCII diagram requirements]]Every diagram labels its elements and uses consistent connectors. Each arrow has one direction and connects two named elements. ASCII diagrams align boxes, labels, and connectors and use one consistent set of box characters.
 
 [[alt-text-and-captions]]
-=== Figures Explained by Captions and Text Alternatives
+=== Captions and Text Alternatives for Every Figure
 
 Every figure has a caption that states what the figure shows. Every figure also carries a textual equivalent: alt text for short captions, or accompanying prose for figures that carry information not reproducible in alt text. A reader using a screen reader or reading a print copy without the figure should be able to extract the same information from the text alone.
 
@@ -1936,7 +1936,7 @@ Call `commit` to persist the changes.
 ====
 
 [[part-4]]
-== AsciiDoc Documents
+== AsciiDoc Markup and Formatting
 
 This section defines how the document represents its prose, xref:#cross-reference[cross-references], and citations in AsciiDoc. The requirements for the wording remain those of the preceding sections.
 
@@ -1994,7 +1994,7 @@ total = sum(amounts)
 ====
 
 [[numbered-paragraphs]]
-=== Numbered Paragraphs
+=== Paragraph Numbering and List Nesting
 
 A [[numbered-paragraph,numbered paragraph]]_numbered paragraph_ is a paragraph written as an item of an AsciiDoc ordered list, so that the renderer prefixes it with a number or letter. Numbering makes each paragraph an addressable unit: for example, a review comment or a xref:#cross-reference[cross-reference] names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is ordinary prose, with full sentences developing one topic under the xref:#single-topic-rule[single-topic rule]. Its sentences use normal capitalization and punctuation. Numbering a paragraph doesn't make it an item in a xref:#genuine-list[genuine list].
 
@@ -2047,7 +2047,7 @@ Orders received by noon are packed the same day. Later orders are packed the nex
 ====
 
 [[numbering-depth]]
-==== Paragraph and List Numbering Within Seven Levels
+==== Paragraph and List Numbering Within Seven Ordered Levels
 
 . [[numbering-hierarchy,the numbering hierarchy]]xref:#numbered-paragraph[Numbered paragraphs] and xref:#genuine-list[genuine lists] share one hierarchy of at most seven levels. Every level uses ordered markers.
 +
@@ -2382,7 +2382,7 @@ The application must arrive by xref:#submission-date[the submission date].
 ====
 
 [[bibliography-markup]]
-=== A Final Bibliography Identifying Every Cited Source
+=== A Final Bibliography with Every Cited Source
 
 . The xref:#source-list[closed source list] is written as a [[bibliography,bibliography]]_bibliography_: the last section of the document, titled _Sources_, with the block anchor `+[[sources]]+` on the line above its heading. No section follows the bibliography, and the only markup that does is the HTML footer the document closes with, so the bibliography stands directly above that footer and ends a document that carries none. Each source is one ordered-list item that opens with an anchor of the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
@@ -2486,7 +2486,7 @@ The supplier will deliver 500 catalogs by 30 September 2026.footnote:delivery[<<
 ====
 
 [[link-text-carries-the-claim]]
-=== Link Text Carries the Claim
+=== External Links on the Claims They Support
 
 An external link wraps the phrase that the linked source substantiates, so the sentence keeps its meaning when the markup is stripped. Link text such as _here_ or _this page_, and a bare URL pasted mid-sentence, carries no information about the target. A link that leads the reader away from the document ends with `^`, which opens the target in a new tab.
 
@@ -2547,7 +2547,7 @@ Review the finished document against its purpose and scope before delivery. If t
 . Finding a quotation in its source establishes that the wording exists there. Review the claim separately to decide whether that quotation and its context support everything the claim asserts. Follow the xref:#verify-citations[citation-review procedure] for each citation, including claims with counts, aggregates, or several asserted facts.
 
 [[verify-every-paragraph]]
-=== Every Paragraph Reviewed for Topic and Connections
+=== Review of Each Paragraph's Topic and Connections
 
 . Verification of the xref:#single-topic-rule[one-paragraph-one-topic rule] runs after the text is written, after every material reorganization, and before delivery. It covers every prose paragraph, every paragraph inside a list item, every continuation paragraph, and every table cell that contains more than one sentence. A repaired paragraph re-enters verification. The pass ends only when every paragraph receives the xref:#cohesive-verdict[cohesive verdict] defined below.
 . Write each sentence's main point in a short sentence. Keep its facts and limits, including dates, amounts, and exceptions.
@@ -2591,7 +2591,7 @@ The library is open six days a week. It lends books, provides study desks, and h
 . Finish when each concept has one term and each term names one concept. Read each term in context to decide which concept it names.
 
 [[verify-citations]]
-=== Every Citation Checked Against Its Source
+=== Review of Every Citation Against Its Source
 
 . Verification runs after the text is written and before delivery. Each xref:#citation[citation] receives exactly one of the three verdicts defined below, and a repaired claim or citation re-enters verification. The pass ends when every citation holds _supported_ and every claim without a citation stands as xref:#author-supplied-claim[author-supplied] after the sweep below.
 . Verify each citation against its xref:#source[source], never against a memory of the source. Judge the quote before the claim: reading the claim first and asking whether the source agrees biases the judgment toward agreement. For every cited source, the check runs three steps in order.
@@ -2621,7 +2621,7 @@ The author opens the accounts and checks the recorded expenditure before reviewi
 ====
 
 [[review-the-whole-document]]
-=== Review of the Whole Document
+=== Review of Document Content, Organization, and Presentation
 
 Read the document in order and inspect its rendered form. Review the content, organization, and presentation together so that a change to one doesn't leave the others inconsistent.
 
