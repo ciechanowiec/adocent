@@ -2094,7 +2094,7 @@ In AsciiDoc source, an item's marker has one dot for each nesting level:
 [[no-lone-numbered-paragraph]]
 ==== At Least Two Items per Numbering Level
 
-At every nesting level, a xref:#numbered-paragraph[numbered paragraph] has at least one sibling at the same level under the same parent. A level holds zero items or two or more. A lone item means the numbering does no work because nothing at that level can be ordered against it. A single item's content is merged into its parent paragraph or attached with a continuation under the xref:#continuation-attachment[continuation rule]. A nested level remains only when there are at least two relevant items.
+At every nesting level, a xref:#numbered-paragraph[numbered paragraph] has at least one sibling at the same level under the same parent. A level holds zero items or two or more. A lone item means the numbering does no work because nothing at that level can be ordered against it. Content is reorganized to avoid numbering levels with only one item.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2330,7 +2330,7 @@ A [[rental-deposit]]_rental deposit_ is a sum held as security for the tenant's 
 === Reused Concepts Cross-Referenced per Paragraph with `xref`
 
 . [[reused-concept-links,the cross-reference requirements]]In each paragraph that uses a concept defined elsewhere in the document, at least the first use carries a xref:#cross-reference[cross-reference] to the definition. Later uses in the same paragraph may stay plain. The cross-reference uses the `xref` macro and targets the definition's explicit anchor. The xref:#section-reference-qualifiers[section-title requirements] govern qualifiers and the choice between a full title and concise link text.
-. [[no-section-heading-self-references,no section-heading self-references]]A xref:#cross-reference[cross-reference] never targets the heading of the current section, defined as the section begun by the nearest preceding heading. The reader is already inside that section, so the cross-reference provides no navigation and falsely suggests another target. The current section's name appears as plain text. The prohibition applies only to the current section's heading. A concept or another anchor defined within the same section still follows the xref:#reused-concept-links[requirements for cross-references on reused concepts].
+. [[no-section-heading-self-references,no section-heading self-references]]A xref:#cross-reference[cross-reference] never targets the heading of the current section, defined as the section begun by the nearest preceding heading. The reader is already inside that section, so the cross-reference provides no navigation and falsely suggests another target. The prohibition applies only to the current section's heading. A concept or another anchor defined within the same section still follows the xref:#reused-concept-links[requirements for cross-references on reused concepts].
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2353,7 +2353,7 @@ The tenant pays a xref:#rental-deposit[rental deposit]. Payment terms are descri
 
 (The xref:#cross-reference[cross-reference] for the term targets its definition. The section title has an identifying word. The repeated statement about the payment terms is omitted.)
 ====
-. The empty-bracket form `+xref:#rent-payments[]+` is reserved for a section target, which supplies its title consistently. The xref:#cross-reference[cross-reference] stays correct when the title changes. For any other anchor - on a paragraph, a list item, a word, or a bibliography entry - renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. [[anchor-reference-text,the non-section-reference rule]]Every cross-reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
+. The empty-bracket form of `xref`, for example `+xref:#rent-payments[]+`, is reserved for a section target, which supplies its title consistently. The xref:#cross-reference[cross-reference] stays correct when the title changes. For a non-section anchor, such as one on a paragraph, list item, word, or bibliography entry, renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. [[anchor-reference-text,the non-section-reference rule]]Every cross-reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
 +
 [.bad-example]
 .{bad-icon} Bad example
