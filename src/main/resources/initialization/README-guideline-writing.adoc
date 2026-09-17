@@ -2353,7 +2353,7 @@ The tenant pays a xref:#rental-deposit[rental deposit]. Payment terms are descri
 
 (The xref:#cross-reference[cross-reference] for the term targets its definition. The section title has an identifying word. The repeated statement about the payment terms is omitted.)
 ====
-. The empty-bracket form of `xref`, for example `+xref:#rent-payments[]+`, is reserved for a section target, which supplies its title consistently. The xref:#cross-reference[cross-reference] stays correct when the title changes. For a non-section anchor, such as one on a paragraph, list item, word, or bibliography entry, renderers disagree about whether to surround the fallback text with square brackets. The fallback is the reference text declared in `+[[anchor-id,reference text]]+`, or the raw anchor ID when the anchor declares none. The IDE preview can therefore turn either fallback into technical notation in prose. [[anchor-reference-text,the non-section-reference rule]]Every cross-reference to a non-section anchor supplies reader-facing link text inside the `xref` brackets so that the rendering stays stable.
+. A xref:#cross-reference[cross-reference] to a section may use empty brackets, for example `+xref:#rent-payments[]+`, to display the section's title. [[anchor-reference-text,the non-section-reference rule]]A cross-reference to any other anchor includes explicit link text inside the `xref` brackets.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2365,7 +2365,7 @@ The tenant pays a xref:#rental-deposit[rental deposit]. Payment terms are descri
 The application must arrive by xref:#submission-date[].
 ----
 
-(The target is a statement, so an empty-bracket xref:#cross-reference[cross-reference] can render its fallback text with unwanted brackets.)
+(The target is a statement, so the xref:#cross-reference[cross-reference] needs explicit link text.)
 ====
 +
 [.good-example]
