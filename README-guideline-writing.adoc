@@ -2584,8 +2584,8 @@ The delivery deadline is 30 September 2026.footnote:delivery[]
 [[link-text-carries-the-claim]]
 === External Links on the Claims They Support
 
-An external link wraps the phrase that the linked source substantiates, so the sentence keeps its meaning when the markup is stripped. Link text such as _here_ or _this page_, and a bare URL pasted mid-sentence, carries no information about the target. A link that leads the reader away from the document ends with `^`, which opens the target in a new tab.
-
+. An external link wraps the phrase that the linked source substantiates, so the sentence keeps its meaning when the markup is stripped. Link text such as _here_ or _this page_, and a bare URL pasted mid-sentence, carries no information about the target.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -2594,7 +2594,7 @@ An external link wraps the phrase that the linked source substantiates, so the s
 The council collects household waste every Tuesday. The collection times are listed here: https://council.example.com/waste/schedule.
 ----
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
@@ -2606,10 +2606,12 @@ The council https://council.example.com/waste/schedule[collects household waste 
 (The link text carries the information about the collection schedule.)
 ====
 
+. A link that leads the reader away from the document ends with `^`, which opens the target in a new tab.
+
 [[inline-formatting-semantics]]
 === Distinct Uses for Italics, Bold, and Monospaced Text
 
-[[inline-markup-roles]]Each inline mark has one role. A monospaced span marks technical literals, such as paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, or identifiers, as the xref:#technical-literal-formatting[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold appears in headings, where the renderer applies it, and in xref:#paragraph-header[paragraph headers]. Elsewhere, bold isn't written in body text - a word that needs emphasis in a paragraph is italicized.
+[[inline-markup-roles]]Each inline mark has one role. A monospaced span marks technical literals, such as paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, or identifiers, as the xref:#technical-literal-formatting[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold is used only for xref:#paragraph-header[paragraph headers].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2619,7 +2621,7 @@ The council https://council.example.com/waste/schedule[collects household waste 
 The *approved budget* is stored in _budget.csv_ under the heading *Approved Budget*.
 ----
 
-(The term is unnecessarily bold, and the filename is italicized.)
+(The term and heading name are bold, although neither is a xref:#paragraph-header[paragraph header]. The filename is italicized instead of monospaced.)
 ====
 
 [.good-example]
@@ -2634,13 +2636,12 @@ The _approved budget_ is stored in `budget.csv` under the heading _Approved Budg
 [[final-review]]
 == Final Review
 
-Review the finished document against its purpose and scope before delivery. If the document has an abstract, check that it accurately summarizes the final content. Run the paragraph, terminology, and citation procedures below. After a repair, repeat the affected procedure and read the surrounding section again to check the relationships the edit changed.
+Before delivery, read the finished document in its rendered form and complete the final review below. Individual procedures also apply at the other stages specified in their sections. After a correction, recheck the affected passages and any content that depends on them.
 
 [[independent-verification]]
 === Independent Review When Available
 
-. Verification is strongest when the reviewer didn't write the text. An author who verifies their own citations reads each claim already believing it, and that belief survives a sympathetic re-reading, so a real defect slips past. A reviewer who never saw the draft, or a reviewer given only the claim, the quote, and the source, holds no such belief and catches what the author overlooks. An independent reviewer, whether a second person or an AI subagent, runs the verification where one is available. Otherwise, the author runs it, because a self-check, though weaker, beats none.
-. Finding a quotation in its source establishes that the wording exists there. Review the claim separately to decide whether that quotation and its context support everything the claim asserts. Follow the xref:#verify-citations[citation-review procedure] for each citation, including claims with counts, aggregates, or several asserted facts.
+Verification is strongest when the reviewer didn't write the text. An author who verifies their own citations reads each claim already believing it, and that belief survives a sympathetic re-reading, so a real defect slips past. A reviewer who never saw the draft, or a reviewer given only the claim, the quote, and the source, holds no such belief and catches what the author overlooks. An independent reviewer, whether a second person or an AI subagent, runs the verification where one is available. Otherwise, the author runs it, because a self-check, though weaker, beats none.
 
 [[verify-every-paragraph]]
 === Review of Each Paragraph's Topic and Connections
@@ -2717,16 +2718,9 @@ The author opens the accounts and checks the recorded expenditure before reviewi
 ====
 
 [[review-the-whole-document]]
-=== Review of Document Content, Organization, and Presentation
+=== Review of Purpose and Coverage
 
-Read the document in order and inspect its rendered form. Review the content, organization, and presentation together so that a change to one doesn't leave the others inconsistent.
-
-. The document fulfills its stated purpose and follows the xref:#request-source[writing request's] explicit priorities. Any abstract accurately states the subject and scope, including the main finding, conclusion, or recommendation when the document presents one.
-. Review the table of contents for missing topic groups and unnecessary levels, using the xref:#logical-section-nesting[section-nesting principle].
-. Each section delivers its heading's promise, prerequisites precede dependent material, and definitions are reachable where needed.
-. Examples distinguish illustrative values from claims about the subject, and technical instructions include the prerequisites and consequences needed to act on them.
-. Lists, tables, diagrams, captions, and textual equivalents preserve the information the reader needs. xref:#cross-reference[Cross-references] target the intended material.
-. No duplicated requirement, unexplained change of terminology, unsupported claim, or drafting annotation remains. Review each aspect under its governing section and repair the specific defect.
+Compare the finished document with its purpose and the xref:#request-source[writing request]. Identify material omissions and unnecessary digressions under the xref:#distribute-by-domain-not-by-prompt[coverage rule].
 
 [[about-the-document]]
 == About the Document
