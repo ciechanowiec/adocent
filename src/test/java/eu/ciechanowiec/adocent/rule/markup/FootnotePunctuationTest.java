@@ -1,0 +1,182 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * Citation records and ordinary sentences have different valid endings.
+ */
+class FootnotePunctuationTest {
+
+    private static final String ORDINARY
+        = "Ordinary footnote text must end with a period, question mark, or exclamation mark";
+
+    private static final String CITATION
+        = "Citation footnote text must end with a period after its last source item";
+
+    private static final String OPENING_QUOTE = Character.toString(0x201C);
+
+    private static final String CLOSING_QUOTE = Character.toString(0x201D);
+
+    private static final String OPENING_GUILLEMET = Character.toString(0x00AB);
+
+    private static final String CLOSING_GUILLEMET = Character.toString(0x00BB);
+
+    @ParameterizedTest
+    @MethodSource("quotedSentences")
+    void acceptsPunctuationBeforeClosingQuotationMarks(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, macro(body), Language.ENGLISH));
+    }
+
+    private static List<String> quotedSentences() {
+        return List.of(
+            "The clerk asked %sIs the hall open?%s".formatted(OPENING_QUOTE, CLOSING_QUOTE),
+            "The clerk wrote %sReady!%s".formatted(OPENING_GUILLEMET, CLOSING_GUILLEMET)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The count includes the speakers.", "Does the count include the speakers?", "Keep the exit clear!",
+            "The count includes the speakers.   ", "The clerk asked, \"Is the hall open?\"",
+            "The clerk wrote 'Ready.'",
+            "_Is the hall open?_", "*Keep the exit clear!*",
+            "**Keep the exit clear!**", "The command prints `Ready.`", "\"+Keep the exit clear!+\"",
+            "Read https://example.invalid/visit[the opening hours.]",
+            "Read https://example.invalid/visit[the opening hours.^]",
+            "See xref:details[the answer?]", "The label is [ready.\\]",
+            "See <<policy>>?", "Inferred from: published observations?"
+        }
+    )
+    void acceptsOrdinarySentenceEndings(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, macro(body), Language.ENGLISH));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The count includes the speakers", "The count includes the speakers,",
+            "The count includes the speakers:", "The count includes the speakers;",
+            "Is the hall open? The notice does not say", "The clerk asked, \"Is the hall open\"",
+            "_Is the hall open_", "Read https://example.invalid/visit[the opening hours]",
+            "The label is [ready\\]", " ", "\t"
+        }
+    )
+    void rejectsUnfinishedOrdinaryText(String body, @TempDir Path root) {
+        assertEquals(
+            List.of(ORDINARY),
+            findings(root, macro(body), Language.ENGLISH).stream().map(Finding::message).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "<<report>>, p. 2: \"+The hall holds 100 people.+\".",
+            "  <<report>>, p. 2: \"+The hall holds 100 people.+\". ",
+            "Inferred from: <<report>>, p. 2: \"+The hall holds 100 people.+\".",
+            "Inferred from:  <<report>>, p. 2: \"+Is the hall open?+\"; <<notice>>, p. 1: \"+Yes!+\".",
+            "<<floor-plan>>, Figure 2.",
+            "<<report>>, p. 2: \"+The label reads [open\\].+\"."
+        }
+    )
+    void acceptsOnlyThePeriodAfterTheFinalSourceItem(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, macro(body), Language.ENGLISH));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "<<report>>, p. 2: \"+The hall holds 100 people.+\"",
+            "<<report>>, p. 2: \"+The hall holds 100 people.+\"?",
+            "<<report>>, p. 2: \"+The hall holds 100 people.+\"!",
+            "Inferred from: <<report>>, p. 2: \"+The hall holds 100 people.+\"",
+            "Inferred from: <<report>>, p. 2: \"+Is the hall open?+\"; <<notice>>, p. 1: \"+Yes!+\"",
+            "<<missing-source>>, Figure 2?",
+            "<<report>>, p. 2: \"+The label reads [open\\].+\""
+        }
+    )
+    void rejectsCitationsWithoutTheirFinalPeriod(String body, @TempDir Path root) {
+        assertEquals(
+            List.of(CITATION),
+            findings(root, macro(body), Language.ENGLISH).stream().map(Finding::message).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void appliesTheSameDistinctionInBothLanguages(Language language, @TempDir Path root) {
+        String prose = """
+            The count is stated.footnote:[Czy liczba obejmuje mówców?]
+            The exit is marked.footnote:[Nie blokuj wyjścia!]
+            The count is stated.footnote:[Does the count include the speakers?]
+            The exit is marked.footnote:[Keep the exit clear!]
+            The count is cited.footnote:[<<report>>, p. 2: "+The hall holds 100 people.+"?]
+            The count is cited.footnote:[<<report>>, s. 2: "+Sala mieści 100 osób.+"?]
+            """;
+        assertEquals(
+            List.of(CITATION, CITATION),
+            findings(root, prose, language).stream().map(Finding::message).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The same note applies.footnote:earlier[]",
+            "The note is unfinished.footnote:[No closing bracket",
+            "// The note is an example.footnote:[No ending]",
+            "`footnote:[No ending]`",
+            "----\nThe note is an example.footnote:[No ending]\n----",
+            "....\nThe note is an example.footnote:[No ending]\n...."
+        }
+    )
+    void preservesExclusions(String prose, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, prose, Language.ENGLISH));
+    }
+
+    @Test
+    @SneakyThrows
+    void reportsBothIncludedMacrosAtTheirOriginalColumns(@TempDir Path root) {
+        String prose = "A claim.footnote:[Missing ending] Another claim.footnote:[<<report>>, p. 2?]";
+        Path included = Path.of("notes.adoc");
+        Files.writeString(root.resolve(included), prose + "\n");
+        List<Finding> found = findings(root, "include::notes.adoc[]", Language.ENGLISH);
+        assertEquals(List.of(ORDINARY, CITATION), found.stream().map(Finding::message).toList());
+        assertEquals(included, found.getFirst().span().path());
+        assertEquals(included, found.getLast().span().path());
+        assertEquals(1, found.getFirst().span().startLine());
+        assertEquals(1, found.getLast().span().startLine());
+        assertEquals(prose.indexOf("footnote:") + 1, found.getFirst().span().startColumn());
+        assertEquals(prose.lastIndexOf("footnote:") + 1, found.getLast().span().startColumn());
+    }
+
+    private static String macro(String body) {
+        return "The notice explains the decision.footnote:[" + body + "]";
+    }
+
+    @SneakyThrows
+    private static List<Finding> findings(Path root, String prose, Language language) {
+        Path input = root.resolve("document.adoc");
+        Files.writeString(input, "= Footnote Examples\n\n" + prose + "\n");
+        ProjectRepository repository = new ProjectRepository(root);
+        Document document = new DocumentParse(repository, repository.required(input), language).model();
+        return new FootnotePunctuation().findings(document);
+    }
+}

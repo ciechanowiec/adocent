@@ -5,3 +5,9 @@ The pool is sized by hand.footnote:[The default is thirty connections.]
 The same note applies to the lease.footnote:pool[]
 
 The report was never closed.footnote:[The default is thirty
+
+The pool is sized by hand.footnote:[Does the count include spare connections?]
+
+The pool is sized by hand.footnote:[Keep one connection available!]
+
+The pool is sized by hand.footnote:[<<report>>, p. 2: "+Thirty connections.+".]

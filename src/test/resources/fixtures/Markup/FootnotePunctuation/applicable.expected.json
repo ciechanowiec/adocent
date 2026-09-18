@@ -2,7 +2,7 @@
   {
     "path": "applicable.adoc",
     "rule": "Markup.FootnotePunctuation",
-    "message": "Footnote text ends without a period, where a footnote is read as a statement of its own",
+    "message": "Ordinary footnote text must end with a period, question mark, or exclamation mark",
     "line": 9,
     "column": 27,
     "severity": "error"

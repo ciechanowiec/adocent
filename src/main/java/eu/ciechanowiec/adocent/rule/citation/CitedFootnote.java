@@ -70,7 +70,17 @@ public record CitedFootnote(
      * @return whether the body opens with a reference to the bibliography
      */
     boolean citation() {
-        return this.payload().startsWith(REFERENCE);
+        return citation(this.body());
+    }
+
+    /**
+     * Classifies a footnote body using the same convention as the citation rules.
+     *
+     * @param body the text between the footnote brackets
+     * @return whether a source reference opens the body after any inference prefix
+     */
+    public static boolean citation(String body) {
+        return payload(body).startsWith(REFERENCE);
     }
 
     /**
@@ -88,7 +98,7 @@ public record CitedFootnote(
      * @return the items, in the order they are written
      */
     public List<CitedItem> items() {
-        String read = this.payload();
+        String read = payload(this.body());
         int offset = this.bodyStart() + this.body().indexOf(read);
         List<String> written = List.of(SEPARATOR.split(read, -1));
         return IntStream.range(0, written.size())
@@ -136,8 +146,8 @@ public record CitedFootnote(
      * The body without the inference prefix and without the period that closes the last item, which
      * is what leaves the source items themselves and nothing else.
      */
-    private String payload() {
-        String read = this.body().strip();
+    private static String payload(String body) {
+        String read = body.strip();
         String bare = read.startsWith(INFERENCE) ? read.substring(INFERENCE.length()).strip() : read;
         return bare.endsWith(PERIOD) ? bare.substring(0, bare.length() - 1).stripTrailing() : bare;
     }

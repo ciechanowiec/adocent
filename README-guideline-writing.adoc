@@ -2549,7 +2549,7 @@ The museum opens at 10:00.footnote:opening-hours[<<visitor-information>>, Openin
 ====
 
 [[footnote-punctuation]]
-=== Periods for Citation Footnotes, Sentence Punctuation for Ordinary Footnotes
+=== Periods for Citation Footnotes, Sentence Punctuation Otherwise
 
 A xref:#citation-footnote[citation footnote] ends with a period after its last source item. An ordinary footnote ends with the punctuation its final sentence requires: a period, question mark, or exclamation mark. Reusing a footnote with `+footnote:id[]+` adds no new text, so no punctuation is added inside the brackets.
 

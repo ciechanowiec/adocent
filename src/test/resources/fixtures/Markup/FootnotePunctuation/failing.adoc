@@ -1,3 +1,5 @@
 = Title
 
 The pool is sized by hand.footnote:[The default is thirty connections]
+
+The pool is sized by hand.footnote:[<<report>>, p. 2: "+Thirty connections.+"]

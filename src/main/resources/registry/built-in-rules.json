@@ -306,8 +306,8 @@
     "name": "FootnotePunctuation",
     "languages": "any",
     "severity": "error",
-    "summary": "Footnote text ending without a period",
-    "rationale": "A footnote is read at the foot of the page, away from the sentence it hangs off, so it is read as a statement of its own and closes like one.",
+    "summary": "Citation footnote without a final period, or ordinary footnote without final sentence punctuation",
+    "rationale": "A citation ends its source record with a period. Ordinary footnotes preserve the punctuation of statements, questions, and exclamations.",
     "reference": "README-guideline-writing.adoc#footnote-punctuation",
     "failingExample": "The pool is sized by hand.footnote:[The default is thirty connections]"
   },

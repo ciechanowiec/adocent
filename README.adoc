@@ -1011,11 +1011,14 @@ Footnote rules check the shape of a footnote and the place where the footnote at
 [cols="<2,^1,<4",options="header"]
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
-|`Markup.FootnotePunctuation` |any |Footnote text ending without a period
+|`Markup.FootnotePunctuation` |any |Citation footnote without a final period, or ordinary footnote without final sentence punctuation
 |`Markup.FootnoteBoundary` |any |Footnote macro placed directly after a monospaced span
 |`Markup.FootnoteBareBracket` |any |Closing bracket left unescaped inside a footnote body
 |`Markup.AutolinkBoundary` |any |A monospaced URL joined to following macro text, allowing the automatic link to consume that macro
 |===
+
+. `Markup.FootnotePunctuation` requires a period after the last source item of a citation footnote. A period inside the quoted source text doesn't replace that final period. An ordinary footnote may end with a period, question mark, or exclamation mark. Closing quotation marks, closing brackets, and inline-formatting delimiters may follow that punctuation. Trailing whitespace is ignored. The rule checks the ending, not whether the sentence is grammatically a question or an exclamation.
+. Citation classification follows the citation rules: a body beginning with `<<` is a citation, after the optional `Inferred from:` prefix. The classification doesn't depend on whether the source reference resolves. Empty footnote reuses and macros without a closing bracket remain exempt. A whitespace-only body is a finding. Literal examples and inline code remain outside the rule. The same punctuation requirements apply to English and Polish.
 
 [[inline-formatting]]
 ==== Inline Formatting
