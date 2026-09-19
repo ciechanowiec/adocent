@@ -2636,30 +2636,51 @@ The _approved budget_ is stored in `budget.csv` under the heading _Approved Budg
 [[final-review]]
 == Final Review
 
-Before delivery, read the finished document in its rendered form and complete the final review below. Individual procedures also apply at the other stages specified in their sections. After a correction, recheck the affected passages and any content that depends on them.
+Before delivery, read the finished document in its rendered form and run the three review procedures of this section in the order in which they appear.
+
+. Each procedure depends on the results of the ones before it. The xref:#verify-citations[citation review] settles what the document may claim, the xref:#verify-every-paragraph[paragraph review] arranges the sentences that remain, and the xref:#verify-nomenclature[terminology review] passes over the wording that the first two produce.
+. Run each procedure during writing as well, whenever the material it checks has changed. The final review is the last run of a procedure, not its first.
+. After a correction, repeat the checks the correction affects, on the changed passage and on the content that depends on it. A procedure ends when its checks find nothing left to correct.
 
 [[independent-verification]]
 === Independent Review When Available
 
 Verification is strongest when the reviewer didn't write the text. An author who verifies their own citations reads each claim already believing it, and that belief survives a sympathetic re-reading, so a real defect slips past. A reviewer who never saw the draft, or a reviewer given only the claim, the quote, and the source, holds no such belief and catches what the author overlooks. An independent reviewer, whether a second person or an AI subagent, runs the verification where one is available. Otherwise, the author runs it, because a self-check, though weaker, beats none.
 
+[[verify-citations]]
+=== Review of Every Citation Against Its Source
+
+. Take the xref:#citation[citations] one at a time and apply the next four steps to each. The last step then looks for claims that carry no citation.
+. Open the cited xref:#source[source] at its xref:#locator[locator], and for a xref:#citation[citation] of the xref:#request-source[writing request] open the original request. Never work from a memory of the source. Where a source can't be consulted, tell the requester and restore access or cite another source that supports the claim. Where the claim stays unverifiable, state the gap or remove the claim.
+. Find the xref:#quote[quote] word for word and read what surrounds it. For a visual fact, inspect the region the xref:#locator[locator] identifies. Where the wording or the location isn't there, search the rest of the xref:#source[source] for the intended support. Repair the quote and the locator where that support stands elsewhere in the source.
+. [[citation-support-check]]Compare the claim with the evidence found.
+.. A xref:#reported-claim[reported claim] holds when the evidence and its context support every part of it.
+.. An xref:#inferred-claim[inferred claim] holds when the evidence supports each premise and the conclusion follows from those premises together.
+. Keep a xref:#citation[citation] whose claim holds. [[unsupported-verdict]]A citation whose claim fails either check receives the _unsupported_ verdict. Narrow or correct the claim until the evidence supports it, or cite a xref:#source[source] that does. Where no source supports the claim, state the gap or remove the claim under the xref:#no-invented-facts[prohibition on invented facts]. A removed claim takes its citation with it.
+. Classify every statement that carries no xref:#citation[citation] by the xref:#origin-test[origin test] and the xref:#introduced-and-reported-statements[distinction between introducing and reporting]. Cite each xref:#reported-claim[reported claim] and xref:#inferred-claim[inferred claim] found, then verify the new xref:#citation[citation] by the steps above.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+The draft cites page 41 of the accounts for equipment spending of EUR 90,000. The author remembers that amount and accepts the citation. Page 41 lists planned purchases. The recorded expenditure is on page 12 and is EUR 30,000.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The author opens the accounts and checks the recorded expenditure before reviewing the claim. The record gives EUR 30,000 for equipment. The claim is corrected to that amount and category, and its citation points to the expenditure record.
+====
+
 [[verify-every-paragraph]]
 === Review of Each Paragraph's Topic and Connections
 
-. Verification of the xref:#single-topic-rule[one-paragraph-one-topic rule] runs after the text is written, after every material reorganization, and before delivery. It covers every prose paragraph, every paragraph inside a list item, every continuation paragraph, and every table cell that contains more than one sentence. A repaired paragraph re-enters verification. The pass ends only when every paragraph receives the xref:#cohesive-verdict[cohesive verdict] defined below.
-. Write each sentence's main point in a short sentence. Keep its facts and limits, including dates, amounts, and exceptions.
-. Name the paragraph's topic in one sentence. Identify what each sentence adds, such as a fact, explanation, observation, step, evidence, example, limit, cause, or consequence. A broad label such as "the project" doesn't make unrelated subjects one topic.
-. At each sentence boundary, ask whether the topic changes and whether grouping helps the reader. Compare the paragraph with a hypothetical split. Separation need not lose meaning to justify keeping the paragraph intact.
-.. Keep related properties, observations, or steps together when they develop one specific topic. Sentences may remain understandable separately. A later sentence need not follow logically or causally from its predecessor.
-.. Clarify ambiguous subjects, references, or order. State causal, conditional, or evidential relationships only when the facts support them. Never invent a relationship to make the paragraph appear cohesive.
-.. Split when the text moves to a distinct topic that needs its own focus. Sharing an actor or a broad subject doesn't justify keeping separate topics together.
-. Read the paragraph in xref:#forward-order-rule[forward order]. The governing claim comes before its evidence or consequence, a cause comes before its effect, and a prerequisite comes before what depends on it. Reorder sentences when their logical essences reveal a stronger sequence.
-. Assign one verdict and act on it at once.
-.. [[cohesive-verdict]]_Cohesive_ means that every sentence contributes to one specific topic, and the wording, references, and order make those contributions clear. No action follows.
-.. _Rewrite_ means that the sentences share one topic, but unclear wording, references, or order obscure their contributions. Clarify the paragraph while preserving its facts and the relationships those facts support, then verify it again.
-.. _Split_ means that the paragraph moves to a second topic that needs its own focus. Split at the topic change. Each resulting paragraph receives its own governing topic and re-enters verification.
-. After a split, check the first mention of each reused concept in each new paragraph against the xref:#paragraph-concept-names[rule for naming concepts from earlier paragraphs] and xref:#reused-concept-links[cross-reference requirements].
-. Read the whole section. Arrange paragraphs to suit the section's purpose, such as comparing options, describing related aspects of a subject, presenting steps, or developing an argument. A paragraph need not supply the next paragraph's premise unless the text makes that argument. Move paragraphs that belong elsewhere.
+. Check each paragraph against the xref:#single-topic-rule[one-paragraph-one-topic rule] by the steps below, and check each table cell of more than one sentence the same way.
+. [[paragraph-topic-check]]State the paragraph's topic in one sentence and read each sentence against it.
+. [[sentence-contribution-check]]Remove or move each sentence that doesn't develop the paragraph's topic.
+.. Remove a sentence that contributes nothing to the document.
+.. Move a sentence that contributes to the document into the paragraph whose topic it develops, or into a new paragraph where no paragraph covers it.
+. Test the causes, conditions, and other connections the paragraph states against the facts. Correct or remove a connection the facts don't support, and leave those facts as they stand.
+. [[sentence-order-check]]Order the sentences under the xref:#forward-order-rule[ordering rule]. Put the governing claim before its evidence and consequences, a cause before its effect, and a prerequisite before what depends on it.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2680,47 +2701,10 @@ The library is open six days a week. It lends books, provides study desks, and h
 [[verify-nomenclature]]
 === Review of Terminology Consistency
 
-. Verify compliance with the xref:#strict-nomenclature[nomenclature rule] after drafting, after every material reorganization, and before delivery. A repaired term re-enters the check.
-. Collect repeated noun phrases from prose, headings, lists, tables, diagrams, captions, and xref:#cross-reference[cross-reference] link text.
-. Group terms that appear to name the same concept. Choose one xref:#canonical-term[canonical term] for each group and replace its aliases.
-. Check that each term names only one concept. If a term names more than one concept, split the term or narrow its definition and rename the outlying uses.
-. Keep related terms only when they name different concepts and each term is used consistently. When several terms name the same concept, remove terms that add no information.
-. Finish when each concept has one term and each term names one concept. Read each term in context to decide which concept it names.
-
-[[verify-citations]]
-=== Review of Every Citation Against Its Source
-
-. Verification runs after the text is written and before delivery. Each xref:#citation[citation] receives exactly one of the three verdicts defined below, and a repaired claim or citation re-enters verification. The pass ends when every citation holds _supported_ and every claim without a citation stands as xref:#author-supplied-claim[author-supplied] after the sweep below.
-. Verify each citation against its xref:#source[source], never against a memory of the source. Judge the quote before the claim: reading the claim first and asking whether the source agrees biases the judgment toward agreement. For every cited source, the check runs three steps in order.
-.. Open the source at the xref:#locator[locator].
-.. Find the xref:#quote[quote] verbatim at that place.
-.. [[citation-support-check]]Re-read the claim and judge the support: the quote must entail the claim, and the claim must not assert more than the quote and its context support.
-. Record one of the three verdicts and take the action it specifies.
-.. _Supported_ means that the quote entails the claim and the claim stays within what the quote and its context support. No action follows.
-.. [[unsupported-verdict]]_Unsupported_ means that the quote is present but doesn't entail the claim: the claim asserts more than the quote and its context support, or reports something different. Narrow or correct the claim until the quote entails it, or point the citation at a source that entails it. When no source entails the claim, the xref:#no-invented-facts[prohibition on invented facts] applies: state the gap or delete the claim.
-.. _Not found_ means that the quote or the locator doesn't exist in the source. Search the source for the intended support. When the source holds it elsewhere, repair the quote and the locator. When it doesn't, treat the citation as _unsupported_ with no entailing source.
-. An xref:#inferred-claim[inferred claim] takes one more step. Verify every cited premise with the steps above, then judge whether the conclusion follows from the premises taken together. A conclusion that doesn't follow is _unsupported_ by its premises: narrow the conclusion until it follows, or delete it.
-. After every citation holds _supported_, review statements without citations. Distinguish xref:#introduced-and-reported-statements[proposals, instructions, decisions, and commitments introduced by the document] from reports about them. Classify each uncited claim by xref:#origin-test[the origin test]. A claim that derives from a source gets its citation and enters verification. Remaining uncited claims stand as xref:#author-supplied-claim[author-supplied].
-. Knowledge from training is the author's expertise. It yields xref:#author-supplied-claim[author-supplied claims], never citations, and a xref:#source-list[source list] assembled from memory to look rigorous is fabrication. When the xref:#request-source[writing request] requires citations, consult sources and cite what was consulted.
-. A source that can't be opened again - for example, deleted, expired, or out of reach - makes its citations unverifiable. Mark each affected citation as unverifiable, tell the requester, and weaken or delete the claim that the requester can't confirm. Don't paraphrase the remembered source instead.
-. A citation of the xref:#request-source[writing request] is verified against its original text.
-
-[.bad-example]
-.{bad-icon} Bad example
-====
-The draft cites page 41 of the accounts for equipment spending of EUR 90,000. The author remembers that amount and accepts the citation. Page 41 lists planned purchases. The recorded expenditure is on page 12 and is EUR 30,000.
-====
-
-[.good-example]
-.{good-icon} Good example
-====
-The author opens the accounts and checks the recorded expenditure before reviewing the claim. The record gives EUR 30,000 for equipment. The claim is corrected to that amount and category, and its citation points to the expenditure record.
-====
-
-[[review-the-whole-document]]
-=== Review of Purpose and Coverage
-
-Compare the finished document with its purpose and the xref:#request-source[writing request]. Identify material omissions and unnecessary digressions under the xref:#distribute-by-domain-not-by-prompt[coverage rule].
+. Collect the terms the document uses, in prose, headings, lists, tables, diagrams, captions, and xref:#cross-reference[cross-reference] link text, under the xref:#strict-nomenclature[nomenclature rule]. Read each use in its context to establish which concept it names.
+. Give each concept its own xref:#canonical-term[canonical term] where one term names several concepts, and update the uses that change. Settle this before the next step, because a term naming several concepts can't be matched against other terms.
+. Compare the terms that appear to name one concept. Choose one xref:#canonical-term[canonical term] and replace the others where the uses confirm that the terms do name one concept. Keep the terms apart where they name related but distinct concepts.
+. Search the document for each replaced term and update the uses that still name the same concept. Re-read the edited passages to confirm that the replacements keep their meaning.
 
 [[about-the-document]]
 == About the Document
