@@ -17,8 +17,6 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class SourceOwnershipFormatTest {
 
-    private static final int DETACHED_BY = 11;
-
     private static final String CONTROL = """
         [[sources]]
         == Sources
@@ -49,13 +47,13 @@ class SourceOwnershipFormatTest {
     }
 
     @Test
-    void rejectsADetachedRecordAtTheItemAndUnownedFields(@TempDir Path root) {
+    void rejectsADetachedRecordAtTheItemAndItsOwnFirstTerm(@TempDir Path root) {
         assertEquals(List.of(), findings(root, CONTROL));
         List<Finding> found = findings(
             root, CONTROL.replace("[horizontal.source-fields]", "\n//\n\n[horizontal.source-fields]")
         );
         assertEquals(
-            List.of(4, 4, 9, 10, DETACHED_BY), found.stream().map(finding -> finding.span().startLine()).sorted()
+            List.of(4, 4, 9), found.stream().map(finding -> finding.span().startLine()).sorted()
                 .toList()
         );
         assertEquals(
@@ -88,6 +86,27 @@ class SourceOwnershipFormatTest {
         assertEquals(1, found.size());
         assertEquals(PHYSICAL, found.getFirst().message());
         assertEquals(6, found.getFirst().span().startLine());
+        assertEquals(List.of(), findings(root, CONTROL));
+    }
+
+    @Test
+    void rejectsAnUncitedOuterUnorderedRecordAndRetainsItsIndependentPlacementFinding(@TempDir Path root) {
+        String section = "[[sources]]\n== Sources\n\n";
+        String ordered = CONTROL.replace(section, "") + "\n" + section;
+        String unordered = ordered.replace(". [[", "* [[");
+        String placement = "The source record is outside the canonical Sources section";
+        List<Finding> found = findings(root, unordered);
+        assertEquals(List.of(1, 1), found.stream().map(finding -> finding.span().startLine()).toList());
+        assertEquals(
+            List.of(
+                "The explicit source record requires an outer ordered item opening with \"[[id,Reference Label]]\"",
+                placement
+            ), found.stream().map(Finding::message).toList()
+        );
+        assertEquals(List.of(), findings(root, unordered.replace("[horizontal.source-fields]", "[horizontal]")));
+        List<Finding> restored = findings(root, ordered);
+        assertEquals(List.of(placement), restored.stream().map(Finding::message).toList());
+        assertEquals(List.of(1), restored.stream().map(finding -> finding.span().startLine()).toList());
         assertEquals(List.of(), findings(root, CONTROL));
     }
 

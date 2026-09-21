@@ -5,9 +5,6 @@ import eu.ciechanowiec.adocent.document.AnchorDeclaration;
 import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.EntryBlock;
-import eu.ciechanowiec.adocent.document.SourceField;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -28,7 +25,10 @@ record EntryForm(BibliographyItem entry) {
      * @return the findings, in the order the parts they object to are written
      */
     List<Finding> findings() {
-        return Stream.of(this.anchored(), this.labeled(), this.opened(), this.owned(), this.fielded(), this.divided())
+        return Stream.of(
+            this.anchored(), this.labeled(), this.opened(), this.owned(), new SourceFieldForm(this.block()).findings()
+                .stream()
+        )
             .flatMap(found -> found)
             .toList();
     }
@@ -120,32 +120,6 @@ record EntryForm(BibliographyItem entry) {
                     "The source fields are not one description list attached directly to this outer ordered item"
                 )
             );
-    }
-
-    private Stream<Finding> divided() {
-        return this.block().divided().stream().map(
-            line -> Finding.at(
-                line,
-                "Each source field and its value must occupy one physical source line "
-                    + "without shared or attached content"
-            )
-        );
-    }
-
-    private Stream<Finding> fielded() {
-        Collection<String> seen = new HashSet<>();
-        return this.block()
-            .fields()
-            .stream()
-            .filter(field -> !seen.add(field.key()))
-            .map(this::repeated);
-    }
-
-    private Finding repeated(SourceField field) {
-        return Finding.at(
-            field.line(),
-            "The field \"%s\" is written twice in one entry".formatted(field.key())
-        );
     }
 
     private EntryBlock block() {

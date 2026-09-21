@@ -50,7 +50,8 @@ record BibliographyFormat() implements BuiltInCheck {
             marked(section),
             section.trailing().stream().map(BibliographyFormat::trailing),
             section.foreign().stream().map(BibliographyFormat::foreign),
-            entries(document)
+            entries(document),
+            new SourceRecordForm(document).findings().stream()
         )
             .flatMap(found -> found)
             .toList();

@@ -1,0 +1,54 @@
+package eu.ciechanowiec.adocent.rule.citation;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.SourceRecord;
+import eu.ciechanowiec.adocent.document.BibliographyItem;
+import eu.ciechanowiec.adocent.document.BibliographyItems;
+import eu.ciechanowiec.adocent.document.EntryBlock;
+import eu.ciechanowiec.adocent.document.SourcesSection;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+/**
+ * Structural duties of explicit records that need no resolving declaration.
+ *
+ * @param document the document retaining native source-record facts
+ */
+record SourceRecordForm(Document document) {
+
+    /**
+     * Reports missing entry headers and placement outside the existing canonical section.
+     *
+     * @return findings without inventing entry identities
+     */
+    List<Finding> findings() {
+        Set<Integer> items = new BibliographyItems(this.document()).all().stream()
+            .map(BibliographyItem::position).collect(Collectors.toUnmodifiableSet());
+        return Stream.concat(
+            this.document().reading().sourceRecords().stream().flatMap(List::stream)
+                .filter(sourceRecord -> !items.contains(sourceRecord.position())).flatMap(this::orphan),
+            new SourcesSection(this.document()).misplaced().stream().map(
+                position -> Finding.at(
+                    this.document().source().at(position), "The source record is outside the canonical Sources section"
+                )
+            )
+        ).toList();
+    }
+
+    private Stream<Finding> orphan(SourceRecord sourceRecord) {
+        EntryBlock block = new EntryBlock(this.document().source(), sourceRecord.position(), Optional.of(sourceRecord));
+        return Stream.concat(
+            Stream.of(
+                Finding.at(
+                    this.document().source().at(sourceRecord.position()),
+                    "The explicit source record requires an outer ordered item opening with \"[[id,Reference Label]]\""
+                )
+            ),
+            new SourceFieldForm(block).findings().stream()
+        );
+    }
+}

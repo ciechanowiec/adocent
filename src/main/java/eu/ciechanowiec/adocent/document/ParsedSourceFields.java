@@ -15,8 +15,8 @@ import org.asciidoctor.ast.ListItem;
  * Actual description-list content, retained independently of physical cursor certainty.
  *
  * @param source the expanded sources
- * @param list   the directly owned native description list
- * @param extent the proved outer item's source extent
+ * @param list   the native source description list
+ * @param extent the proved source-record extent
  */
 record ParsedSourceFields(DocumentSource source, DescriptionList list, SourceRecordLines extent) {
 

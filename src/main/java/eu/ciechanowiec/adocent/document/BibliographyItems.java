@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceRecord;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Source-item occurrences belonging to the recognized or recovered outer bibliography.
@@ -48,8 +49,11 @@ public record BibliographyItems(DocumentSource source, Optional<List<SourceRecor
      * @return the items in expanded encounter order
      */
     public List<BibliographyItem> all() {
-        return new SourcesSection(this.source()).itemPositions().stream()
-            .flatMap(position -> BibliographyItem.at(this.source(), position).stream()).map(this::owned).toList();
+        return Stream.concat(
+            new SourcesSection(this.source(), this.ownership()).itemPositions().stream(),
+            this.ownership().stream().flatMap(List::stream).map(SourceRecord::position)
+        ).distinct().sorted().flatMap(position -> BibliographyItem.at(this.source(), position).stream())
+            .map(this::owned).toList();
     }
 
     /**

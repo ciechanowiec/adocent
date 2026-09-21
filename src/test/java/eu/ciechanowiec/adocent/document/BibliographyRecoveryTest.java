@@ -106,7 +106,6 @@ class BibliographyRecoveryTest {
     @ValueSource(
         strings = {"Author supplied prose.", "Text.footnote:note[Ordinary detail.]", "== Sources\n\nExplanatory prose.",
             ". [[term]]A definition.\nKey:: Value\n",
-            ". [[term]]A definition.\n[horizontal.source-fields]\nKey:: Value\n",
             "[quote]\n. [[term]]A definition.\n[horizontal.source-fields]\nTitle:: Value\n"}
     )
     void leavesUncorroboratedProseOutsideTheBibliography(String text, @TempDir Path root) {
@@ -124,7 +123,8 @@ class BibliographyRecoveryTest {
                 + "\n== Later\n\n" + ENTRY.replace(RECORD, "later")
         );
         assertEquals(
-            List.of(RECORD), document.markup().bibliography().stream().map(entry -> entry.anchor().id()).toList()
+            List.of(RECORD, "later"), document.markup().bibliography().stream().map(entry -> entry.anchor().id())
+                .toList()
         );
         String wording = new AuthorWording(document.source()).text();
         assertTrue(wording.contains("Key:: Value"), wording);
@@ -136,10 +136,11 @@ class BibliographyRecoveryTest {
     }
 
     @Test
-    void keepsCanonicalSectionPrecedenceWithoutMaskingEarlierRecords(@TempDir Path root) {
+    void keepsSourceOnlyPrecedenceWhileNativeRecordsRemainRecognized(@TempDir Path root) {
         Document document = read(root, ENTRY.replace(RECORD, "earlier") + "\n" + SECTION + ENTRY);
         assertEquals(
-            List.of(RECORD), document.markup().bibliography().stream().map(entry -> entry.anchor().id()).toList()
+            List.of("earlier", RECORD), document.markup().bibliography().stream().map(entry -> entry.anchor().id())
+                .toList()
         );
         assertTrue(new AuthorWording(document.source()).text().contains("Title:: Record"));
     }

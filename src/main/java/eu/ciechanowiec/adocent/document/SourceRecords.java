@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.SourceRecord;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.asciidoctor.ast.ContentNode;
 import org.asciidoctor.ast.Cursor;
 import org.asciidoctor.ast.DescriptionList;
@@ -21,15 +22,22 @@ record SourceRecords(DocumentSource source, StructuralNode root) {
 
     private static final Set<String> OUTER = Set.of("document", "section", "preamble");
 
+    private static final Set<String> LISTS = Set.of("olist", "ulist");
+
     /**
-     * Binds candidates to actual outer ordered items without finding new candidates in the tree.
+     * Discovers explicit native records and binds written candidates without borrowing adjacent fields.
      *
-     * @return one ownership fact per recognized candidate
+     * @return one ownership fact per candidate or explicit outer description list
      */
     List<SourceRecord> all() {
         List<StructuralNode> nodes = new NodeTree(this.root()).all();
-        return new BibliographyItems(this.source()).all().stream()
-            .map(item -> new SourceRecord(item.position(), this.fields(item.position(), nodes))).toList();
+        Set<Integer> outer = Set.copyOf(new SourcesSection(this.source()).writtenPositions());
+        return Stream.concat(
+            new BibliographyItems(this.source()).all().stream().map(BibliographyItem::position),
+            nodes.stream().filter(DescriptionList.class::isInstance).map(DescriptionList.class::cast)
+                .filter(list -> list.hasRole("source-fields")).flatMap(SourceRecords::owner)
+                .flatMap(node -> position(node).stream()).filter(outer::contains)
+        ).distinct().sorted().map(position -> new SourceRecord(position, this.fields(position, nodes))).toList();
     }
 
     private Optional<SourceFields> fields(int position, List<StructuralNode> nodes) {
@@ -37,8 +45,17 @@ record SourceRecords(DocumentSource source, StructuralNode root) {
             .filter(node -> position(node).filter(found -> found == position).isPresent()).toList();
         int end = nodes.stream().filter(SourceRecords::boundary).flatMap(node -> position(node).stream())
             .filter(found -> found > position).mapToInt(Integer::intValue).min().orElse(this.source().count() + 1);
-        return items.size() == 1 ? this.fields(items.getFirst(), new SourceRecordLines(this.source(), position, end))
-            : Optional.empty();
+        if (items.size() == 1) {
+            return this.fields(items.getFirst(), new SourceRecordLines(this.source(), position, end));
+        }
+        return nodes.stream().filter(DescriptionList.class::isInstance).map(DescriptionList.class::cast)
+            .filter(list -> list.hasRole("source-fields") && outerParent(list))
+            .filter(list -> position(list).filter(found -> found == position).isPresent()).findFirst()
+            .map(
+                list -> new ParsedSourceFields(
+                    this.source(), list, new SourceRecordLines(this.source(), position - 1, end)
+                ).read()
+            );
     }
 
     private Optional<SourceFields> fields(StructuralNode item, SourceRecordLines lines) {
@@ -49,13 +66,24 @@ record SourceRecords(DocumentSource source, StructuralNode root) {
     }
 
     private static boolean boundary(ContentNode node) {
-        return outerItem(node) || Optional.ofNullable(node.getParent())
-            .filter(parent -> OUTER.contains(parent.getContext())).isPresent();
+        return outerItem(node) || outerParent(node);
+    }
+
+    private static Stream<StructuralNode> owner(DescriptionList list) {
+        if (outerParent(list)) {
+            return Stream.of(list);
+        }
+        return Optional.ofNullable(list.getParent()).filter(SourceRecords::outerItem)
+            .filter(StructuralNode.class::isInstance).map(StructuralNode.class::cast).stream();
+    }
+
+    private static boolean outerParent(ContentNode node) {
+        return Optional.ofNullable(node.getParent()).filter(parent -> OUTER.contains(parent.getContext())).isPresent();
     }
 
     private static boolean outerItem(ContentNode node) {
         return NodeTree.asItem(node).isPresent() && Optional.ofNullable(node.getParent())
-            .filter(parent -> "olist".equals(parent.getContext()))
+            .filter(parent -> LISTS.contains(parent.getContext()))
             .flatMap(parent -> Optional.ofNullable(parent.getParent()))
             .filter(parent -> OUTER.contains(parent.getContext())).isPresent();
     }

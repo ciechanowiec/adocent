@@ -98,17 +98,17 @@ class BibliographyFormatTest {
 
     @ParameterizedTest
     @ValueSource(strings = {". [[[record", ". [[record"})
-    void keepsOnlyOwnedMalformedHeadersOutOfForeignLines(String header, @TempDir Path root) {
+    void usesExplicitNativeRecordsWithoutInventingMalformedDeclarations(String header, @TempDir Path root) {
         String valid = SECTION + ENTRY;
         assertEquals(List.of(), raised(root, valid));
         String changed = valid.replace(". [[record,Record]]_Record_", header);
         String message = header.contains("[[[")
-            ? "The line inside the bibliography is neither an entry item nor a field of one"
+            ? "The explicit source record requires an outer ordered item opening with \"[[id,Reference Label]]\""
             : "The bibliography entry does not declare a valid one-line anchor";
         Document document = new CitationWorkspace(root).parsed(CitationWorkspace.around(changed));
         List<Finding> findings = new BibliographyFormat().findings(document);
         assertEquals(
-            header.contains("[[[") ? List.of(8, 10, UNOWNED_REQUEST, UNOWNED_BY) : List.of(8),
+            List.of(8),
             findings.stream().map(finding -> finding.span().startLine()).toList()
         );
         assertEquals(List.of(message), findings.stream().map(Finding::message).distinct().toList());
@@ -118,7 +118,28 @@ class BibliographyFormatTest {
         );
         assertEquals(List.of(1), findings.stream().map(finding -> finding.span().startColumn()).distinct().toList());
         assertEquals(List.of(), document.markup().bibliography());
+        assertEquals(
+            3, document.reading().sourceRecords().orElseThrow().getFirst().fields().orElseThrow().values().size()
+        );
         assertEquals(List.of(), raised(root, valid));
+    }
+
+    @Test
+    void keepsUnrecognizedTripleHeadersAndUnmarkedFieldsForeign(@TempDir Path root) {
+        String text = (SECTION + ENTRY).replace(". [[record,Record]]_Record_", ". [[[record")
+            .replace("[horizontal.source-fields]", "[horizontal]");
+        Document document = new CitationWorkspace(root).parsed(CitationWorkspace.around(text));
+        List<Finding> findings = new BibliographyFormat().findings(document);
+        assertEquals(
+            List.of(8, 10, UNOWNED_REQUEST, UNOWNED_BY),
+            findings.stream().map(finding -> finding.span().startLine()).toList()
+        );
+        assertEquals(
+            List.of("The line inside the bibliography is neither an entry item nor a field of one"),
+            findings.stream().map(Finding::message).distinct().toList()
+        );
+        assertEquals(List.of(), document.reading().sourceRecords().orElseThrow());
+        assertEquals(List.of(), document.markup().bibliography());
     }
 
     @ParameterizedTest

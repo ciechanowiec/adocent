@@ -1,13 +1,16 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.api.SourceRecord;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The bibliography section, identified by its canonical marker or explicit source records.
@@ -17,8 +20,9 @@ import java.util.stream.IntStream;
  * entries from that place rather than from the shape of an entry line is what keeps an ordinary
  * numbered item apart from a bibliography entry, because an item that opens with an anchor and
  * repeats the anchor's reference text as its own opening words is a shape body prose writes too.
- * When the section marker is broken, the explicit source-fields role and its first Title field
- * corroborate an item instead. A heading or a numbered declaration alone supplies no such evidence.
+ * An explicit native source-fields record also establishes bibliography evidence independently of
+ * its item declaration and fields. Source-only recovery instead requires the consecutive declaration,
+ * role and first Title field. A heading or numbered declaration alone supplies no such evidence.
  *
  * <p>The reading skips what the document does not write as its own markup: a verbatim block, which
  * is where the guideline shows the very markup a bibliography rule objects to, a comment, and a
@@ -26,9 +30,10 @@ import java.util.stream.IntStream;
  * footer written under it, which is the one thing the guideline lets follow the sources and which
  * a reading that stopped only at the end of the file would take for entries of them.
  *
- * @param source the expanded sources to read the bibliography section of
+ * @param source    the expanded sources to read the bibliography section of
+ * @param ownership native records, absent for a source-only reading
  */
-public record SourcesSection(DocumentSource source) {
+public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>> ownership) {
 
     /**
      * The anchor that marks the bibliography section.
@@ -40,6 +45,31 @@ public record SourcesSection(DocumentSource source) {
     private static final String TITLE = "Sources";
 
     private static final int TITLE_OFFSET = 2;
+
+    /**
+     * Keeps assessed source-record occurrences immutable.
+     */
+    public SourcesSection {
+        ownership = ownership.map(List::copyOf);
+    }
+
+    /**
+     * Retains source-only section reading.
+     *
+     * @param source the expanded document
+     */
+    public SourcesSection(DocumentSource source) {
+        this(source, Optional.empty());
+    }
+
+    /**
+     * Includes explicit records discovered by the document's existing parse.
+     *
+     * @param document the assembled document
+     */
+    public SourcesSection(Document document) {
+        this(document.source(), document.reading().sourceRecords());
+    }
 
     /**
      * Reads the title a heading line is written with.
@@ -139,7 +169,8 @@ public record SourcesSection(DocumentSource source) {
         Optional<Integer> anchor = this.anchorIn(written);
         Optional<Integer> heading = this.headingIn(written);
         if (anchor.isPresent() && heading.isPresent()) {
-            return written.stream().filter(position -> position > heading.orElseThrow()).toList();
+            return written.stream().filter(position -> position > heading.orElseThrow())
+                .takeWhile(position -> title(this.source().at(position)).isEmpty()).toList();
         }
         List<Integer> records = this.recordsIn(written);
         return anchor.or(() -> heading).or(() -> records.stream().findFirst().map(position -> position - 1))
@@ -151,7 +182,12 @@ public record SourcesSection(DocumentSource source) {
             .orElseGet(List::of);
     }
 
-    private List<Integer> writtenPositions() {
+    /**
+     * Gives outer markup positions without conflating repeated original locations.
+     *
+     * @return expanded positions outside displayed and quoted contexts
+     */
+    List<Integer> writtenPositions() {
         List<SourceContext> contexts = new SourceContexts(this.source()).lines();
         Set<Integer> quotations = new QuotationLines(this.source()).lines();
         return IntStream.rangeClosed(1, this.source().count())
@@ -188,15 +224,35 @@ public record SourcesSection(DocumentSource source) {
 
     private List<Integer> recordsIn(List<Integer> written) {
         Set<Integer> outer = Set.copyOf(written);
-        return written.stream()
+        Stream<Integer> writtenRecords = written.stream()
             .filter(position -> outer.contains(position + 1) && outer.contains(position + TITLE_OFFSET))
             .filter(position -> BibliographyItem.at(this.source(), position).isPresent())
             .filter(position -> EntryBlock.STYLE.equals(this.source().at(position + 1).text().strip()))
             .filter(
                 position -> EntryBlock.field(this.source().at(position + TITLE_OFFSET))
                     .filter(field -> "Title".equals(field.key())).isPresent()
-            )
-            .toList();
+            );
+        return Stream.concat(
+            writtenRecords, this.ownership().stream().flatMap(List::stream).map(SourceRecord::position)
+        ).distinct().sorted().toList();
+    }
+
+    /**
+     * Finds explicit records outside the canonical section without moving its identity.
+     *
+     * @return record positions before its heading or after the next heading
+     */
+    public List<Integer> misplaced() {
+        List<Integer> written = this.writtenPositions();
+        Optional<Integer> heading = this.anchorIn(written).flatMap(_ -> this.headingIn(written));
+        return heading.stream().flatMap(
+            start -> {
+                int end = written.stream().filter(number -> number > start)
+                    .filter(number -> title(this.source().at(number)).isPresent()).findFirst()
+                    .orElse(this.source().count() + 1);
+                return this.recordsIn(written).stream().filter(position -> position <= start || position >= end);
+            }
+        ).toList();
     }
 
     private int markerPosition(int heading) {

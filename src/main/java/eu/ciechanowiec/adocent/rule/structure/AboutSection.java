@@ -49,7 +49,7 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
         List<String> fragment = new FragmentLines(this.configuration()).of(KEY);
         StructureReading reading = new StructureReading(document);
         FragmentBlock block = new FragmentBlock(document.source(), fragment);
-        SourcesSection bibliography = new SourcesSection(document.source());
+        SourcesSection bibliography = new SourcesSection(document);
         return fragment.isEmpty() ? List.of() : raised(reading, block, bibliography);
     }
 

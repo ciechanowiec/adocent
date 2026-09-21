@@ -21,6 +21,10 @@ import tools.jackson.databind.ObjectMapper;
  */
 class BibliographyCommandTest {
 
+    private static final String RECOVERED_VARIANT = "recovered_variant";
+
+    private static final String FIRST_LINE = "1:1:error";
+
     private static final String LINT = "lint";
 
     private static final String JSON = "--json";
@@ -90,6 +94,119 @@ class BibliographyCommandTest {
         Outcome restored = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
         assertEquals(control.output(), restored.output());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        textBlock = """
+            en, declaration
+            pl, declaration
+            en, header
+            pl, header
+            en, separated
+            pl, separated
+            en, variant
+            pl, variant
+            en, outside
+            pl, outside
+            en, recovered_variant
+            pl, recovered_variant
+            en, first_detached
+            pl, first_detached
+            """
+    )
+    @SneakyThrows
+    void discoversExplicitRecordsAndRestoresTheCompleteDefaultVerdict(
+        String language, String mutation, @TempDir Path root
+    ) {
+        CommandRun run = prepared(root, language);
+        String document = "notes.%s.adoc".formatted(language);
+        Outcome control = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
+        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        String path = Map.of(
+            "outside", SECTION, RECOVERED_VARIANT, SECTION,
+            "first_detached", "bibliography/first.adoc"
+        ).getOrDefault(mutation, SECOND);
+        Path changed = root.resolve(path);
+        String original = Files.readString(changed);
+        if (RECOVERED_VARIANT.equals(mutation)) {
+            discoveryRoles(root, "[horizontal.source-fields]", "[horizontal,role=source-fields]");
+        }
+        Files.writeString(changed, discoveryMutation(original, mutation));
+        Outcome rejected = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
+        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        assertEquals(
+            discoveryFindings(mutation, language), StreamSupport.stream(findings.spliterator(), false)
+                .map(BibliographyCommandTest::identity).sorted().toList(), rejected.output()
+        );
+        Files.writeString(changed, original);
+        if (RECOVERED_VARIANT.equals(mutation)) {
+            discoveryRoles(root, "[horizontal,role=source-fields]", "[horizontal.source-fields]");
+        }
+        Outcome restored = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
+        assertEquals(control.output(), restored.output());
+    }
+
+    @SneakyThrows
+    private static void discoveryRoles(Path root, CharSequence previous, CharSequence replacement) {
+        for (String name : List.of("bibliography/first.adoc", SECOND)) {
+            Path path = root.resolve(name);
+            Files.writeString(path, Files.readString(path).replace(previous, replacement));
+        }
+    }
+
+    private static String discoveryMutation(String original, String mutation) {
+        Map<String, String> changed = Map.of(
+            "declaration", original.replace("[[copy,Copy]]", ""),
+            "header", original.replace(". [[copy,Copy]]_Copy_\n", ""),
+            "separated", original.replace("[horizontal.source-fields]", "\n[horizontal.source-fields]"),
+            "variant", original.replace("[horizontal.source-fields]", "[horizontal,role=source-fields]"),
+            "outside", "include::second.adoc[]\n\n" + original.replace("include::second.adoc[]", ""),
+            RECOVERED_VARIANT, original.replace("[[sources]]", ""),
+            "first_detached", original.replace("[horizontal.source-fields]", "\n//\n\n[horizontal.source-fields]")
+        );
+        return Optional.ofNullable(changed.get(mutation)).orElseThrow();
+    }
+
+    private static List<String> discoveryFindings(String mutation, String language) {
+        String structural = "Citation.BibliographyFormat:" + SECOND + ":";
+        String written = text(language);
+        String claim = written.lines().filter(line -> line.contains("<<copy>>")).findFirst().orElseThrow();
+        long line = written.lines().takeWhile(found -> !found.equals(claim)).count() + 1;
+        String citation = ":notes.%s.adoc:%d:%d:error".formatted(language, line, claim.indexOf("<<copy>>") + 1);
+        Map<String, List<String>> expected = Map.of(
+            "declaration", List.of(
+                structural + FIRST_LINE, "Citation.ClosedSourceList" + citation,
+                "Markup.InternalReferences" + citation, "Markup.XrefTargets" + citation
+            ),
+            "header", List.of(
+                structural + "2:1:error", "Citation.ClosedSourceList" + citation,
+                "Markup.InternalReferences" + citation, "Markup.XrefTargets" + citation
+            ),
+            "variant", List.of(structural + FIRST_LINE),
+            "outside", List.of(structural + FIRST_LINE),
+            RECOVERED_VARIANT, List.of(
+                "Citation.BibliographyFormat:" + SECTION + ":2:1:error",
+                "Citation.BibliographyFormat:bibliography/first.adoc:1:1:error", structural + FIRST_LINE
+            ),
+            "first_detached", List.of(
+                "Citation.BibliographyFormat:bibliography/first.adoc:1:1:error",
+                "Citation.BibliographyFormat:bibliography/first.adoc:1:1:error",
+                "Citation.BibliographyFormat:bibliography/first.adoc:6:1:error",
+                "Citation.BibliographyFormat:bibliography/first.adoc:9:1:error",
+                structural + FIRST_LINE, structural + "3:1:error",
+                "Source.ClassSchema:bibliography/first.adoc:1:1:error", "Source.ClassSchema:" + SECOND + ":1:1:error",
+                "Source.TypeSchema:bibliography/first.adoc:1:1:error", "Source.TypeSchema:" + SECOND + ":1:1:error"
+            ),
+            "separated", List.of(
+                structural + FIRST_LINE, structural + FIRST_LINE, structural + "4:1:error",
+                "Source.ClassSchema:" + SECOND + ":1:1:error", "Source.TypeSchema:" + SECOND + ":1:1:error"
+            )
+        );
+        return Optional.ofNullable(expected.get(mutation)).orElseThrow().stream().sorted().toList();
     }
 
     private static String fieldMutation(String original, String mutation) {
@@ -194,13 +311,13 @@ class BibliographyCommandTest {
 
     private static List<String> expected(String mutation) {
         String bibliography = "Citation.BibliographyFormat:" + SECTION + ":";
-        List<String> malformed = List.of(bibliography + "1:1:error", "Markup.AnchorFormat:" + SECTION + ":1:1:error");
+        List<String> malformed = List.of(bibliography + FIRST_LINE, "Markup.AnchorFormat:" + SECTION + ":1:1:error");
         Map<String, List<String>> findings = Map.of(
             "missing", List.of(bibliography + "2:1:error"),
             "uppercase", malformed,
             "label", malformed,
             "broken", malformed,
-            "headless", List.of(bibliography + "1:1:error"),
+            "headless", List.of(bibliography + FIRST_LINE),
             "absent", List.of("Citation.BibliographyFormat:bibliography/first.adoc:1:1:error")
         );
         return Optional.ofNullable(findings.get(mutation))

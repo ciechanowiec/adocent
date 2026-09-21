@@ -49,7 +49,7 @@ record BibliographySection(Document document) {
      * @return the lines outside a verbatim block that are not comments
      */
     List<SourceLine> written() {
-        return new SourcesSection(this.source()).written();
+        return new SourcesSection(this.document()).written();
     }
 
     /**
@@ -58,7 +58,7 @@ record BibliographySection(Document document) {
      * @return that line, or nothing when the document marks no bibliography
      */
     Optional<SourceLine> anchor() {
-        return new SourcesSection(this.source()).anchor();
+        return new SourcesSection(this.document()).anchor();
     }
 
     /**
@@ -67,7 +67,7 @@ record BibliographySection(Document document) {
      * @return the malformed marker, corroborated heading or first explicit record
      */
     Optional<SourceLine> unmarked() {
-        return new SourcesSection(this.source()).unmarked();
+        return new SourcesSection(this.document()).unmarked();
     }
 
     /**
@@ -76,7 +76,7 @@ record BibliographySection(Document document) {
      * @return the first written heading after the anchor
      */
     Optional<SourceLine> heading() {
-        return new SourcesSection(this.source()).heading();
+        return new SourcesSection(this.document()).heading();
     }
 
     /**
@@ -85,7 +85,7 @@ record BibliographySection(Document document) {
      * @return every raw line the anchor is detached from its heading by
      */
     List<SourceLine> detached() {
-        return new SourcesSection(this.source()).detached();
+        return new SourcesSection(this.document()).detached();
     }
 
     /**
@@ -94,7 +94,7 @@ record BibliographySection(Document document) {
      * @return those headings, in the order they are written
      */
     List<SourceLine> trailing() {
-        return new SourcesSection(this.source()).following()
+        return new SourcesSection(this.document()).following()
             .stream()
             .filter(BibliographySection::titled)
             .toList();
@@ -109,9 +109,17 @@ record BibliographySection(Document document) {
         Set<Integer> owned = new BibliographyItems(this.document()).all().stream()
             .flatMap(item -> Stream.concat(Stream.of(item.position()), item.block().fieldLines().stream()))
             .collect(Collectors.toUnmodifiableSet());
-        return new SourcesSection(this.source()).followingPositions()
+        Set<Integer> metadata = this.document().reading().sourceRecords().stream().flatMap(List::stream)
+            .flatMap(
+                sourceRecord -> Stream.concat(
+                    Stream.of(sourceRecord.position()), sourceRecord.fields().stream()
+                        .flatMap(fields -> fields.metadataLines().stream())
+                )
+            )
+            .collect(Collectors.toUnmodifiableSet());
+        return new SourcesSection(this.document()).followingPositions()
             .stream()
-            .filter(position -> !owned.contains(position))
+            .filter(position -> !owned.contains(position) && !metadata.contains(position))
             .map(this.source()::at)
             .filter(line -> !(TRIPLE.matcher(line.text()).find() || decoration(line) || titled(line)))
             .toList();

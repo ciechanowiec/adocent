@@ -124,6 +124,31 @@ class SourceTitleTest {
         assertEquals(title.isEmpty() ? MISSING : "The \"Title\" field must not be blank", found.getFirst().message());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", "Title::\n"})
+    @SneakyThrows
+    void checksNativeVariantFieldsOutsideTheCanonicalSection(String title, @TempDir Path root) {
+        Path included = root.resolve("entry.adoc");
+        String valid = ENTRY.replace("[horizontal.source-fields]", "[horizontal,role=source-fields]")
+            + "Title:: Annual Report\n" + REQUEST;
+        Files.writeString(included, valid);
+        SourceWorkspace workspace = new SourceWorkspace(root);
+        String text = "= Notes\n\ninclude::entry.adoc[]\n\n[[sources]]\n== Sources\n";
+        SourceReading control = workspace.reading(text);
+        assertEquals(List.of(), new TypeSchema(control.repository()).findings(control.document()));
+        Files.writeString(included, valid.replace("Title:: Annual Report\n", title));
+        SourceReading changed = workspace.reading(text);
+        List<Finding> found = new TypeSchema(changed.repository()).findings(changed.document());
+        assertEquals(1, found.size());
+        assertEquals(title.isEmpty() ? MISSING : "The \"Title\" field must not be blank", found.getFirst().message());
+        assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
+        assertEquals(title.isEmpty() ? 1 : 3, found.getFirst().span().startLine());
+        assertEquals(1, found.getFirst().span().startColumn());
+        Files.writeString(included, valid);
+        SourceReading restored = workspace.reading(text);
+        assertEquals(List.of(), new TypeSchema(restored.repository()).findings(restored.document()));
+    }
+
     private static List<String> messages(Path root, String fields) {
         SourceReading reading = new SourceWorkspace(root).reading(OPENED + ENTRY + fields);
         return new TypeSchema(reading.repository()).findings(reading.document()).stream().map(Finding::message)

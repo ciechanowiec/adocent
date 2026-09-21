@@ -206,7 +206,7 @@ class SourceRecordsTest {
         Document changed = read(root, SECTION + ITEM + separator + FIELDS);
         assertTrue(sourceRecord(changed).fields().isEmpty());
         assertEquals(Map.of(), changed.markup().bibliography().getFirst().fields());
-        assertTrue(new AuthorWording(changed).text().contains(TITLE));
+        assertEquals(separator.startsWith("*"), new AuthorWording(changed).text().contains(TITLE));
         assertEquals(control.markup().bibliography(), read(root, SECTION + ITEM + FIELDS).markup().bibliography());
     }
 

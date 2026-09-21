@@ -7,10 +7,10 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
- * Conservative metadata protection within one proved native outer item's physical extent.
+ * Conservative metadata protection within one proved native source record's physical extent.
  *
  * @param source the expanded source
- * @param start  the owning item's proved position
+ * @param start  the proved item position, or the line before an orphan's first term
  * @param end    the next native outer boundary, exclusive
  */
 record SourceRecordLines(DocumentSource source, int start, int end) {
