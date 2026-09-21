@@ -59,7 +59,7 @@ class BibliographyTest {
             "= Notes\n" + delimiter + "\nDisplayed text\n" + delimiter
                 + "\n\n== Body\n\nOrdinary prose.\n\ninclude::included.adoc[]\n"
         );
-        List<BibliographyEntry> entries = new Bibliography(source, List.of()).all();
+        List<BibliographyEntry> entries = new Bibliography(source).all();
         assertEquals(List.of("record"), entries.stream().map(entry -> entry.anchor().id()).toList());
         assertEquals("Record", entries.getFirst().fields().get("Title"));
         assertEquals(Fixtures.span("included.adoc 5:1-5:27"), entries.getFirst().span());
@@ -72,7 +72,7 @@ class BibliographyTest {
         Fixtures fixtures = new Fixtures(root);
         fixtures.written("included.adoc", delimiter + "\n" + INCLUDED + delimiter + "\n");
         DocumentSource source = fixtures.sources("= Notes\n\n== Body\n\nOrdinary prose.\n\ninclude::included.adoc[]\n");
-        assertEquals(List.of(), new Bibliography(source, List.of()).all());
+        assertEquals(List.of(), new Bibliography(source).all());
         assertEquals(List.of(), new SourcesSection(source).anchor().stream().toList());
     }
 

@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.AnchorDeclarations;
+import eu.ciechanowiec.adocent.document.MarkupBlock;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -25,10 +27,6 @@ record MarkupLine(SourceLine written, MarkupBlock block, boolean inTable, boolea
     private static final Pattern CODE_SPAN = Pattern.compile("`+[^`]*`+");
 
     private static final Pattern QUOTED_PASSTHROUGH = Pattern.compile("\"\\+.*?\\+\"");
-
-    private static final Pattern PASSTHROUGH_SPAN = Pattern.compile(
-        "(?<![\\w\\\\])\\+{3}.*?\\+{3}|(?<![\\w\\\\+])\\+(?!\\+)[^+\\n]+\\+(?![\\w+])"
-    );
 
     private static final Pattern HEADING = Pattern.compile("^(=+)\\s+\\S");
 
@@ -96,7 +94,7 @@ record MarkupLine(SourceLine written, MarkupBlock block, boolean inTable, boolea
      * @return the line with code and passthrough spans replaced by spaces
      */
     String markupMasked() {
-        return blanked(this.codeMasked(), PASSTHROUGH_SPAN);
+        return AnchorDeclarations.withoutPassthrough(this.codeMasked());
     }
 
     /**

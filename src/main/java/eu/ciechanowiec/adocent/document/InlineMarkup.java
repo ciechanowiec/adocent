@@ -24,10 +24,6 @@ import java.util.stream.Stream;
  */
 record InlineMarkup(SourceScan scan) {
 
-    private static final Pattern ANCHOR = Pattern.compile(
-        "\\[\\[([\\p{Alnum}_][\\p{Alnum}_:.-]*)(?:,\\s*([^]]*))?]]"
-    );
-
     private static final Pattern CROSS_REFERENCE = Pattern.compile("<<([^,>]+)(?:,([^>]*))?>>");
 
     private static final Pattern REFERENCE_MACRO = Pattern.compile("xref:([^\\[\\s]+)\\[([^]]*)]");
@@ -46,9 +42,10 @@ record InlineMarkup(SourceScan scan) {
      * @return the anchors, in the order they are written
      */
     List<Anchor> anchors() {
-        return this.scan().found(
-            ANCHOR, (match, span) -> new Anchor(match.group(1), text(match), span)
-        );
+        return new SourceContexts(this.scan().source()).lines().stream()
+            .filter(context -> context.block() == MarkupBlock.PROSE)
+            .flatMap(context -> new AnchorDeclarations(context.written()).all().stream())
+            .flatMap(declaration -> declaration.anchor().stream()).toList();
     }
 
     /**
@@ -86,7 +83,8 @@ record InlineMarkup(SourceScan scan) {
 
     private static Reference reference(MatchResult match, SourceSpan span, Collection<String> declared) {
         String target = match.group(1).strip();
-        return new Reference(target, text(match), declared.contains(target), span);
+        String identifier = target.startsWith("#") ? target.substring(1) : target;
+        return new Reference(target, text(match), declared.contains(identifier), span);
     }
 
     private static Optional<String> text(MatchResult match) {

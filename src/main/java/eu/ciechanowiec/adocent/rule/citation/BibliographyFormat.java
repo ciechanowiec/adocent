@@ -1,12 +1,13 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentElement;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.BibliographyItem;
+import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.SourcesSection;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
@@ -108,12 +109,12 @@ record BibliographyFormat() implements BuiltInCheck {
     }
 
     private static Stream<Finding> entries(Document document) {
-        List<BibliographyEntry> written = document.markup().bibliography();
+        List<BibliographyItem> written = new BibliographyItems(document.source()).all();
         Map<String, Integer> labels = first(written);
         return IntStream.range(0, written.size()).boxed()
             .flatMap(
                 index -> Stream.concat(
-                    new EntryForm(document.source(), written.get(index)).findings().stream(),
+                    new EntryForm(written.get(index)).findings().stream(),
                     unique(written, index, labels).stream()
                 )
             );
@@ -122,7 +123,7 @@ record BibliographyFormat() implements BuiltInCheck {
     /*
      * Encounter positions distinguish repeated includes even when their original spans are equal.
      */
-    private static Map<String, Integer> first(List<BibliographyEntry> written) {
+    private static Map<String, Integer> first(List<BibliographyItem> written) {
         return Map.copyOf(
             IntStream.range(0, written.size()).boxed()
                 .filter(index -> !written.get(index).label().isBlank())
@@ -136,8 +137,8 @@ record BibliographyFormat() implements BuiltInCheck {
         );
     }
 
-    private static List<Finding> unique(List<BibliographyEntry> written, int index, Map<String, Integer> labels) {
-        BibliographyEntry entry = written.get(index);
+    private static List<Finding> unique(List<BibliographyItem> written, int index, Map<String, Integer> labels) {
+        BibliographyItem entry = written.get(index);
         return Optional.ofNullable(labels.get(entry.label()))
             .filter(first -> first < index)
             .map(first -> repeated(entry, written.get(first).span()))
@@ -145,9 +146,9 @@ record BibliographyFormat() implements BuiltInCheck {
             .toList();
     }
 
-    private static Finding repeated(BibliographyEntry entry, SourceSpan first) {
+    private static Finding repeated(BibliographyItem entry, SourceSpan first) {
         return Finding.at(
-            entry, "The reference label \"%s\" is already carried by the entry at %s:%d"
+            entry.line(), "The reference label \"%s\" is already carried by the entry at %s:%d"
                 .formatted(entry.label(), first.path(), first.startLine())
         );
     }

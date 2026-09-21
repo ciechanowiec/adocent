@@ -1,6 +1,10 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.AnchorDeclaration;
+import eu.ciechanowiec.adocent.document.AnchorDeclarations;
+import eu.ciechanowiec.adocent.document.AnchorIdentifier;
+import java.util.Optional;
 
 /**
  * One anchor as the document writes it.
@@ -36,6 +40,30 @@ record AnchorMark(MarkupLine line, int column, String declared, boolean labeled)
      */
     boolean noncanonicalForm() {
         return !this.line().codeMasked().startsWith(CANONICAL_OPENING, this.column() - 1);
+    }
+
+    /**
+     * Says whether the occurrence supplies a real target independently of naming policy.
+     *
+     * @return whether this complete form declares a native identifier
+     */
+    boolean resolves() {
+        return this.noncanonicalForm() ? new AnchorIdentifier(this.declared()).declared()
+            : this.declaration().filter(AnchorDeclaration::declared).isPresent();
+    }
+
+    /**
+     * Keeps an unfinished double-bracket opener available to the format diagnostic.
+     *
+     * @return whether the written declaration closes on this line
+     */
+    boolean complete() {
+        return this.noncanonicalForm() || this.declaration().filter(AnchorDeclaration::complete).isPresent();
+    }
+
+    private Optional<AnchorDeclaration> declaration() {
+        return new AnchorDeclarations(this.line().written(), this.line().markupMasked()).all().stream()
+            .filter(declaration -> declaration.span().startColumn() == this.column()).findFirst();
     }
 
     /**

@@ -126,7 +126,8 @@ record SectionAnchors(List<Integer> headings, Map<Integer, Set<String>> named) {
     }
 
     private static Set<String> anchored(MarkupLine line) {
-        return MarkupAnchors.on(line).map(AnchorMark::id).collect(Collectors.toUnmodifiableSet());
+        return MarkupAnchors.on(line).filter(AnchorMark::resolves).map(AnchorMark::id)
+            .collect(Collectors.toUnmodifiableSet());
     }
 
     private static boolean content(MarkupLine line) {

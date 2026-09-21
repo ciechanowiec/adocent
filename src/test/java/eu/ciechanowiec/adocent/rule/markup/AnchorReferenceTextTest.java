@@ -94,6 +94,41 @@ class AnchorReferenceTextTest {
         assertEquals(5, findings.getFirst().span().startColumn());
     }
 
+    @Test
+    void preservesSectionReferenceDefaultsForAStandaloneBlockIdentifier(@TempDir Path root) {
+        String prose = "See xref:#native-section[].\n\n[#native-section]\n== Native Section\n\nA paragraph.";
+        assertEquals(List.of(), findings(root, prose));
+        List<Finding> blank = findings(root, prose.replace("native-section[]", "native-section[ ]"));
+        assertEquals(1, blank.size());
+        assertEquals(Path.of("document.adoc"), blank.getFirst().span().path());
+        assertEquals(3, blank.getFirst().span().startLine());
+        assertEquals(5, blank.getFirst().span().startColumn());
+        assertEquals(
+            "Cross-reference to 'native-section' has whitespace-only link text; supply text or use [] "
+                + "for a section title",
+            blank.getFirst().message()
+        );
+        assertEquals(List.of(), findings(root, prose));
+    }
+
+    @Test
+    void requiresExplicitTextWhenProseAfterAnAnchorSeparatesItFromTheHeading(@TempDir Path root) {
+        String section = "See xref:#inline-term[].\n\n[[inline-term]]\n== Next Topic\n\nA paragraph.";
+        assertEquals(List.of(), findings(root, section));
+        String paragraph = section.replace("[[inline-term]]\n", "[[inline-term]]A defined term.\n\n");
+        List<Finding> missing = findings(root, paragraph);
+        assertEquals(1, missing.size());
+        assertEquals(Path.of("document.adoc"), missing.getFirst().span().path());
+        assertEquals(3, missing.getFirst().span().startLine());
+        assertEquals(5, missing.getFirst().span().startColumn());
+        assertEquals(
+            "Cross-reference to non-section anchor 'inline-term' requires explicit link text inside the brackets",
+            missing.getFirst().message()
+        );
+        assertEquals(List.of(), findings(root, paragraph.replace("inline-term[]", "inline-term[the term]")));
+        assertEquals(List.of(), findings(root, section));
+    }
+
     @SneakyThrows
     private static List<Finding> findings(Path root, String prose) {
         Path input = root.resolve("document.adoc");

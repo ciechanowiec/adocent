@@ -2,11 +2,15 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.document.BibliographyItem;
+import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourcesSection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * The bibliography of one document as the markup that writes it.
@@ -33,8 +37,6 @@ record BibliographySection(DocumentSource source) {
     static final String ATTRIBUTE = "[bibliography]";
 
     private static final Pattern TRIPLE = Pattern.compile("\\[\\[\\[[^\\[\\]]+]]]");
-
-    private static final Pattern ITEM = Pattern.compile("^\\.\\s*\\[\\[.*]]");
 
     /**
      * Gives every line the document writes as markup of its own.
@@ -90,11 +92,13 @@ record BibliographySection(DocumentSource source) {
      * @return those lines, in the order they are written
      */
     List<SourceLine> foreign() {
-        return new SourcesSection(this.source()).following()
+        Set<Integer> owned = new BibliographyItems(this.source()).all().stream()
+            .map(BibliographyItem::position).collect(Collectors.toUnmodifiableSet());
+        return new SourcesSection(this.source()).followingPositions()
             .stream()
-            .filter(line -> !ITEM.matcher(line.text().strip()).find())
-            .filter(line -> !EntryBlock.continuing(line))
-            .filter(line -> !titled(line))
+            .filter(position -> !owned.contains(position))
+            .map(this.source()::at)
+            .filter(line -> !(TRIPLE.matcher(line.text()).find() || EntryBlock.continuing(line) || titled(line)))
             .toList();
     }
 

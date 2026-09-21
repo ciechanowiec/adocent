@@ -32,7 +32,7 @@ record MarkupSweep(DocumentSource source) {
             declared,
             markup.references(declared.stream().map(Anchor::id).collect(Collectors.toUnmodifiableSet())),
             markup.footnotes(),
-            new Bibliography(this.source(), declared).all()
+            new Bibliography(this.source()).all()
         );
     }
 }

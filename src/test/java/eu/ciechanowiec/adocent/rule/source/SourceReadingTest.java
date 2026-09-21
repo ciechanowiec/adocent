@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Finding;
 import java.nio.file.Path;
 import java.util.List;
@@ -69,9 +68,10 @@ class SourceReadingTest {
 
     @Test
     void readsAnArchivePathWrittenWithoutMonospaceMarksAsItStands(@TempDir Path root) {
+        SourceReading reading = new SourceWorkspace(root).reading(DOCUMENT);
         assertEquals(
             Optional.of(".adocent/resources/sources/storage-spec.pdf"),
-            new SourceWorkspace(root).reading(DOCUMENT).named(first(root))
+            reading.named(reading.entries().getFirst())
         );
     }
 
@@ -83,8 +83,8 @@ class SourceReadingTest {
 
     @Test
     void placesAFindingAboutAFieldTheEntryDoesNotWriteAtTheEntry(@TempDir Path root) {
-        Finding raised = new SourceWorkspace(root).reading(DOCUMENT)
-            .found(first(root), "Title", OBJECTION);
+        SourceReading reading = new SourceWorkspace(root).reading(DOCUMENT);
+        Finding raised = reading.found(reading.entries().getFirst(), "Title", OBJECTION);
         assertEquals(8, raised.span().startLine());
     }
 
@@ -100,9 +100,5 @@ class SourceReadingTest {
     void readsAnEntryWithoutAnArchiveFieldAsNamingNoFile(@TempDir Path root) {
         SourceReading reading = new SourceWorkspace(root).reading(DOCUMENT);
         assertEquals(Optional.empty(), reading.file(reading.entries().getLast()));
-    }
-
-    private static BibliographyEntry first(Path root) {
-        return new SourceWorkspace(root).reading(DOCUMENT).entries().getFirst();
     }
 }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
@@ -29,6 +30,108 @@ class AnchorFormatTest {
         [horizontal.source-fields]
         Type:: Report
         """;
+
+    @ParameterizedTest
+    @ValueSource(strings = {"źródło-2026", "żółć-źródła"})
+    void acceptsCompleteUnicodeLowercaseKebabNames(String identifier, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, "[[" + identifier + "]]A defined term."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Źródło", "źródło_roczne", "annual.report:2026", "annual--report", "annual-", "2026-report"}
+    )
+    void rejectsRecognizedIdentifiersOutsideCompleteKebabSyntax(String identifier, @TempDir Path root) {
+        List<Finding> findings = findings(root, "[[" + identifier + "]]A defined term.");
+        assertEquals(1, findings.size());
+        assertEquals(3, findings.getFirst().span().startLine());
+        assertEquals(1, findings.getFirst().span().startColumn());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"anchor:źródło[Record]", "[#źródło]"})
+    void rejectsUnicodeNoncanonicalForms(String declaration, @TempDir Path root) {
+        assertEquals(1, findings(root, declaration + "\nA defined term.").size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"[#native-target]\nA defined term.", "anchor:native-target[]A defined term."})
+    @SneakyThrows
+    void resolvesNativeTargetsWhileRejectingTheirNoncanonicalNotation(String declaration, @TempDir Path root) {
+        Files.writeString(root.resolve("target.adoc"), declaration + "\n");
+        String prose = "include::target.adoc[]\n\nSee xref:#native-target[the term].";
+        Document document = parsed(root, prose);
+        assertEquals(List.of(), new XrefTargets().findings(document));
+        List<Finding> notation = new AnchorFormat().findings(document);
+        assertEquals(1, notation.size());
+        assertEquals(Path.of("target.adoc"), notation.getFirst().span().path());
+        assertEquals(1, notation.getFirst().span().startLine());
+        assertEquals(1, notation.getFirst().span().startColumn());
+        Document changed = parsed(root, prose.replace("xref:#native-target", "xref:#absent-target"));
+        List<Finding> unresolved = new XrefTargets().findings(changed);
+        assertEquals(1, unresolved.size());
+        assertEquals(Path.of("document.adoc"), unresolved.getFirst().span().path());
+        assertEquals(5, unresolved.getFirst().span().startLine());
+        assertEquals(5, unresolved.getFirst().span().startColumn());
+        assertEquals(
+            "Cross-reference targets the anchor 'absent-target', which the document declares nowhere",
+            unresolved.getFirst().message()
+        );
+        assertEquals(List.of(), new XrefTargets().findings(parsed(root, prose)));
+    }
+
+    @Test
+    void resolvesWholeUnicodeAndPunctuatedTargetsWithoutReadingOtherDocumentNames(@TempDir Path root) {
+        Document document = parsed(
+            root, """
+                [[źródło-2026]]A term.
+
+                [[annual.report:2026]]A record.
+
+                xref:#źródło-2026[the term]. xref:źródło-2026[the term].
+                xref:#annual.report:2026[the record].
+                xref:manual.pdf[the manual]. xref:other.adoc[another document]."""
+        );
+        assertEquals(List.of(), new XrefTargets().findings(document));
+        Document changed = parsed(root, "[[źródło-2026]]A term.\n\nxref:#źródło-2026-more[another term].");
+        List<Finding> findings = new XrefTargets().findings(changed);
+        assertEquals(1, findings.size());
+        assertEquals(5, findings.getFirst().span().startLine());
+        assertEquals(1, findings.getFirst().span().startColumn());
+        assertEquals(
+            "Cross-reference targets the anchor 'źródło-2026-more', which the document declares nowhere",
+            findings.getFirst().message()
+        );
+    }
+
+    @Test
+    void doesNotResolveACommaEmptyCandidateThroughEitherAnchorProjection(@TempDir Path root) {
+        Document document = parsed(
+            root, SOURCES.replace("report,Annual Report", "report,")
+                + "\nxref:#report[the report]."
+        );
+        assertEquals(List.of(), document.markup().bibliography());
+        assertEquals(1, new XrefTargets().findings(document).size());
+        assertEquals(1, new BibliographyItems(document.source()).all().size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"quotes", "q", "attributes", "macros", "normal"})
+    void reportsReferencesToQualifiedPassCatalogGhosts(String selector, @TempDir Path root) {
+        Document document = parsed(
+            root, "Text pass:" + selector + "[text [[ghost,Ghost]]] [[after]]\n\n"
+                + "xref:#ghost[the ghost]. xref:#after[after]."
+        );
+        assertEquals(List.of(), new AnchorFormat().findings(document));
+        List<Finding> findings = new XrefTargets().findings(document);
+        assertEquals(1, findings.size());
+        assertEquals(
+            "Cross-reference targets the anchor 'ghost', which the document declares nowhere",
+            findings.getFirst().message()
+        );
+        assertEquals(5, findings.getFirst().span().startLine());
+        assertEquals(1, findings.getFirst().span().startColumn());
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -121,12 +224,15 @@ class AnchorFormatTest {
         assertEquals(2, findings.getFirst().span().startColumn());
     }
 
-    @SneakyThrows
     private static List<Finding> findings(Path root, String prose) {
+        return new AnchorFormat().findings(parsed(root, prose));
+    }
+
+    @SneakyThrows
+    private static Document parsed(Path root, String prose) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Anchor Example\n\n" + prose + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
-        return new AnchorFormat().findings(document);
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
     }
 }

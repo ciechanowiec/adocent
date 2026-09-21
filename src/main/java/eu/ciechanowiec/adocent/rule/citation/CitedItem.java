@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
@@ -24,10 +25,10 @@ import java.util.stream.Stream;
 public record CitedItem(String written, int offset) {
 
     private static final Pattern QUOTED = Pattern.compile(
-        "^<<([\\p{Alnum}_-]+)>>(?:,\\s+(.*?))?:\\s+(\\S.*)$"
+        "^<<(" + AnchorIdentifier.TOKEN + ")>>(?:,\\s+(.*?))?:\\s+(\\S.*)$"
     );
 
-    private static final Pattern PLAIN = Pattern.compile("^<<([\\p{Alnum}_-]+)>>,\\s+(\\S.*)$");
+    private static final Pattern PLAIN = Pattern.compile("^<<(" + AnchorIdentifier.TOKEN + ")>>,\\s+(\\S.*)$");
 
     private static final Pattern DELIMITED = Pattern.compile("^\"\\+(.*)\\+\"$", Pattern.DOTALL);
 

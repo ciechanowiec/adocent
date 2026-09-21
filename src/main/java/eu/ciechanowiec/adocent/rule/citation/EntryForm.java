@@ -1,17 +1,14 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.BibliographyEntry;
-import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.document.AnchorDeclaration;
+import eu.ciechanowiec.adocent.document.AnchorIdentifier;
+import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourceField;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
-import java.util.regex.Pattern;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -21,17 +18,14 @@ import java.util.stream.Stream;
  * of fields opened by a horizontal attribute. Everything checked here is that form and nothing about
  * what the fields say, which the source rules read instead.
  *
- * @param source the expanded sources the entry is written in
- * @param entry  the entry to read
+ * @param entry the specific expanded source-item occurrence to read
  */
-record EntryForm(DocumentSource source, BibliographyEntry entry) {
+record EntryForm(BibliographyItem entry) {
 
     /**
      * The attribute the fields of an entry open with.
      */
     static final String STYLE = "[horizontal.source-fields]";
-
-    private static final Pattern KEBAB = Pattern.compile("[a-z0-9]+(?:-[a-z0-9]+)*");
 
     /**
      * Gives everything the entry departs from the written form of an entry in.
@@ -45,12 +39,17 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
     }
 
     private Stream<Finding> anchored() {
-        String declared = this.entry().anchor().id();
-        return Stream.of(declared)
-            .filter(identifier -> !KEBAB.matcher(identifier).matches())
+        AnchorDeclaration declaration = this.entry().declaration();
+        if (!declaration.complete() || !new AnchorIdentifier(declaration.identifier()).declared()) {
+            return Stream.of(
+                Finding.at(this.entry().line(), "The bibliography entry does not declare a valid one-line anchor")
+            );
+        }
+        return Stream.of(declaration.identifier())
+            .filter(identifier -> !new AnchorIdentifier(identifier).kebab())
             .map(
                 identifier -> Finding.at(
-                    this.entry(),
+                    this.entry().line(),
                     "The bibliography anchor \"%s\" is not written in lowercase kebab case"
                         .formatted(identifier)
                 )
@@ -62,9 +61,12 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
      * its own identifier, and two entries sharing one label render as one source under two numbers.
      */
     private Stream<Finding> labeled() {
+        if (!this.entry().declaration().complete()) {
+            return Stream.empty();
+        }
         String label = this.entry().label();
         return label.isBlank()
-            ? Stream.of(Finding.at(this.entry(), "The bibliography entry declares no reference label"))
+            ? Stream.of(Finding.at(this.entry().line(), "The bibliography entry declares no reference label"))
             : this.distinct(label);
     }
 
@@ -73,20 +75,20 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
      * is asked for a name before it is asked to render that name in the item.
      */
     private Stream<Finding> distinct(String label) {
-        return label.equals(this.entry().anchor().id())
+        return label.equals(this.entry().declaration().identifier())
             ? Stream.of(
-                Finding.at(this.entry(), "The reference label repeats the anchor rather than naming the source")
+                Finding.at(this.entry().line(), "The reference label repeats the anchor rather than naming the source")
             )
             : this.italicized(label);
     }
 
     private Stream<Finding> italicized(String label) {
-        String written = this.item();
+        String written = this.entry().text();
         return Stream.of("_%s_".formatted(label))
             .filter(expected -> !expected.equals(written))
             .map(
                 expected -> Finding.at(
-                    this.entry(),
+                    this.entry().line(),
                     "The entry item carries \"%s\" rather than the italicized reference label \"%s\""
                         .formatted(written, expected)
                 )
@@ -98,7 +100,7 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
             .filter(attribute -> attribute.filter(line -> STYLE.equals(line.text().strip())).isEmpty())
             .map(
                 _ -> Finding.at(
-                    this.entry(),
+                    this.entry().line(),
                     "The fields of the entry do not open with \"%s\" on the line under the item".formatted(STYLE)
                 )
             );
@@ -121,32 +123,6 @@ record EntryForm(DocumentSource source, BibliographyEntry entry) {
     }
 
     private EntryBlock block() {
-        return new EntryBlock(this.source(), this.number());
-    }
-
-    /*
-     * The entry's span names its original file and line. Field reading needs its position in the
-     * expanded source instead, because an included file's first line need not be the document's first.
-     */
-    private int number() {
-        List<SourceLine> lines = this.source().lines();
-        return IntStream.range(0, lines.size())
-            .filter(index -> lines.get(index).span().equals(this.entry().span()))
-            .findFirst()
-            .orElseThrow(() -> new IllegalArgumentException("Bibliography entry has no matching source line")) + 1;
-    }
-
-    /*
-     * What the item line writes after the anchor, which the guideline fixes as the reference label
-     * in italics and nothing else.
-     */
-    private String item() {
-        SourceLine line = this.source().at(this.number());
-        String text = line.text().strip();
-        int closed = text.indexOf("]]");
-        return Optional.of(closed)
-            .filter(index -> index >= 0)
-            .map(index -> text.substring(index + 2).strip())
-            .orElse(text);
+        return this.entry().block();
     }
 }

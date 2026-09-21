@@ -35,8 +35,6 @@ public record SourcesSection(DocumentSource source) {
 
     private static final Pattern HEADING = Pattern.compile("^(=+)\\s+(\\S.*)$");
 
-    private static final String COMMENT = "//";
-
     /**
      * Reads the title a heading line is written with.
      *
@@ -94,9 +92,18 @@ public record SourcesSection(DocumentSource source) {
      * @return the section's following markup, retaining each line's original location
      */
     public List<SourceLine> following() {
+        return this.followingPositions().stream().map(this.source()::at).toList();
+    }
+
+    /**
+     * Retains encounter positions for source items even when an include repeats an original span.
+     *
+     * @return the one-based expanded positions of following outer markup
+     */
+    public List<Integer> followingPositions() {
         List<Integer> written = this.writtenPositions();
         return this.headingIn(written)
-            .map(heading -> written.stream().filter(number -> number > heading).map(this.source()::at).toList())
+            .map(heading -> written.stream().filter(number -> number > heading).toList())
             .orElseGet(List::of);
     }
 
@@ -110,10 +117,10 @@ public record SourcesSection(DocumentSource source) {
     }
 
     private List<Integer> writtenPositions() {
-        Set<Integer> verbatim = new VerbatimRegions(this.source()).lines();
+        List<SourceContext> contexts = new SourceContexts(this.source()).lines();
+        Set<Integer> quotations = new QuotationLines(this.source()).lines();
         return IntStream.rangeClosed(1, this.source().count())
-            .filter(number -> !verbatim.contains(number))
-            .filter(number -> !this.source().at(number).text().stripLeading().startsWith(COMMENT))
+            .filter(number -> contexts.get(number - 1).outer() && !quotations.contains(number))
             .filter(number -> new WrittenLine(this.source().at(number)).written())
             .boxed()
             .toList();

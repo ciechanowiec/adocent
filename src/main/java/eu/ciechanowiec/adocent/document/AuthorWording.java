@@ -120,7 +120,7 @@ public record AuthorWording(DocumentSource source) {
 
     private static Set<Integer> silencedIn(DocumentSource source) {
         Collection<Integer> silent = new LinkedHashSet<>(new VerbatimRegions(source).lines());
-        silent.addAll(new Bibliography(source, List.of()).lines());
+        silent.addAll(new Bibliography(source).lines());
         return Set.copyOf(silent);
     }
 

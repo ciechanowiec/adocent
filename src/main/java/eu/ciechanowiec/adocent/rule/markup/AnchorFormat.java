@@ -1,13 +1,15 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.document.AnchorIdentifier;
+import eu.ciechanowiec.adocent.document.BibliographyItem;
+import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -21,10 +23,6 @@ import java.util.stream.Stream;
  */
 record AnchorFormat() implements BuiltInCheck {
 
-    private static final String SPACE = " ";
-
-    private static final String UNDERSCORE = "_";
-
     @Override
     public RuleId id() {
         return MarkupReading.rule("AnchorFormat");
@@ -33,21 +31,24 @@ record AnchorFormat() implements BuiltInCheck {
     @Override
     public List<Finding> findings(Document document) {
         List<MarkupLine> lines = new MarkupReading(document).lines();
-        List<BibliographyEntry> entries = document.markup().bibliography();
+        List<BibliographyItem> entries = new BibliographyItems(document.source()).all();
         return Stream.concat(
-            new MarkupAnchors(lines).all().stream()
-                .flatMap(anchor -> checked(anchor, entries).stream()),
+            IntStream.range(0, lines.size()).filter(position -> lines.get(position).prose()).boxed()
+                .flatMap(
+                    position -> MarkupAnchors.on(lines.get(position))
+                        .flatMap(anchor -> checked(anchor, entries, position + 1).stream())
+                ),
             new ReferenceAttributes(lines).findings().stream()
         ).toList();
     }
 
-    private static Optional<Finding> checked(AnchorMark anchor, List<BibliographyEntry> entries) {
+    private static Optional<Finding> checked(AnchorMark anchor, List<BibliographyItem> entries, int position) {
         if (malformed(anchor)) {
             return Optional.of(finding(anchor));
         }
         return Optional.of(anchor)
             .filter(AnchorMark::labeled)
-            .filter(mark -> !bibliography(mark, entries))
+            .filter(mark -> !bibliography(mark, entries, position))
             .map(
                 mark -> new Finding(
                     mark.span(),
@@ -58,25 +59,15 @@ record AnchorFormat() implements BuiltInCheck {
             );
     }
 
-    private static boolean bibliography(AnchorMark anchor, List<BibliographyEntry> entries) {
-        String prefix = anchor.line().text().substring(0, anchor.column() - 1).strip();
-        return ".".equals(prefix) && entries.stream().anyMatch(
-            entry -> entry.anchor().id().equals(anchor.id())
-                && entry.span().path().equals(anchor.span().path())
-                && entry.span().startLine() == anchor.line().number()
+    private static boolean bibliography(AnchorMark anchor, List<BibliographyItem> entries, int position) {
+        return entries.stream().anyMatch(
+            entry -> entry.position() == position
+                && entry.declaration().span().startColumn() == anchor.column()
         );
     }
 
     private static boolean malformed(AnchorMark anchor) {
-        return anchor.noncanonicalForm() || malformedIdentifier(anchor.declared());
-    }
-
-    private static boolean malformedIdentifier(String declared) {
-        return wrongCase(declared) || declared.contains(SPACE) || declared.contains(UNDERSCORE);
-    }
-
-    private static boolean wrongCase(String declared) {
-        return !declared.equals(declared.toLowerCase(Locale.ROOT));
+        return anchor.noncanonicalForm() || !anchor.complete() || !new AnchorIdentifier(anchor.declared()).kebab();
     }
 
     private static Finding finding(AnchorMark anchor) {
@@ -91,8 +82,10 @@ record AnchorFormat() implements BuiltInCheck {
         }
         return new Finding(
             anchor.span(),
-            "Anchor identifier '%s' stands outside the lowercase kebab-case every identifier is written in"
-                .formatted(anchor.id()),
+            anchor.complete()
+                ? "Anchor identifier '%s' stands outside the lowercase kebab-case every identifier is written in"
+                    .formatted(anchor.id())
+                : "Close the anchor declaration with ']]' on the same line",
             Optional.empty()
         );
     }

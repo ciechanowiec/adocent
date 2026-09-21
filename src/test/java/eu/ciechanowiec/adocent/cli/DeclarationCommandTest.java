@@ -1,0 +1,157 @@
+package eu.ciechanowiec.adocent.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.config.BuiltInDefaults;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Set;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * Default commands share Unicode declarations with one-line xrefs and source citations.
+ */
+class DeclarationCommandTest {
+
+    private static final String FIRST = "bibliography/first.adoc";
+
+    private static final String CANDIDATE = "bibliography/candidate.adoc";
+
+    private static final String QUOTE = "The gate is open.";
+
+    private static final String DISPLAYED_OPENING = "[source,asciidoc]\n----\n";
+
+    @ParameterizedTest
+    @CsvSource(
+        textBlock = """
+            en, źródło-2026
+            pl, źródło-2026
+            en, żółć-źródła
+            pl, żółć-źródła
+            """
+    )
+    @SneakyThrows
+    void resolvesUnicodeIdentifiersAndRejectsOnlyTheirCaseMutation(
+        String language, String identifier, @TempDir Path root
+    ) {
+        CommandRun run = prepared(root, language, identifier);
+        String name = "notes.%s.adoc".formatted(language);
+        assertClean(run.perform("lint", name, "--json"));
+        Path document = root.resolve(name);
+        Path entry = root.resolve(FIRST);
+        String originalDocument = Files.readString(document);
+        String originalEntry = Files.readString(entry);
+        String changed = identifier.toUpperCase(Locale.ROOT);
+        Files.writeString(document, originalDocument.replace(identifier, changed));
+        Files.writeString(entry, originalEntry.replace(identifier, changed));
+        Outcome rejected = run.perform("lint", name, "--json");
+        assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
+        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        assertEquals(2, findings.size(), rejected.output());
+        assertEquals(
+            Set.of("Citation.BibliographyFormat", "Markup.AnchorFormat"),
+            Set.of(findings.get(0).get("rule").asString(), findings.get(1).get("rule").asString())
+        );
+        for (JsonNode finding : findings) {
+            assertLocation(finding, FIRST, finding.get("rule").asString().startsWith("Markup") ? 3 : 1);
+        }
+        Files.writeString(document, originalDocument);
+        Files.writeString(entry, originalEntry);
+        assertClean(run.perform("lint", name, "--json"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    @SneakyThrows
+    void diagnosesAnUncitedCandidateWithoutResolvingItOrLintingItsMetadata(String language, @TempDir Path root) {
+        CommandRun run = prepared(root, language, "record");
+        String name = "notes.%s.adoc".formatted(language);
+        Path candidate = root.resolve(CANDIDATE);
+        String displayed = Files.readString(candidate);
+        assertClean(run.perform("lint", name, "--json"));
+        Files.writeString(candidate, displayed.replace(DISPLAYED_OPENING, "").replace("----\n", ""));
+        Outcome rejected = run.perform("lint", name, "--json");
+        assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
+        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        assertEquals(1, findings.size(), rejected.output());
+        JsonNode finding = findings.get(0);
+        assertEquals("Citation.BibliographyFormat", finding.get("rule").asString());
+        assertEquals("The bibliography entry declares no reference label", finding.get("message").asString());
+        assertLocation(finding, CANDIDATE, 1);
+        Files.writeString(candidate, displayed);
+        assertClean(run.perform("lint", name, "--json"));
+    }
+
+    @SneakyThrows
+    private static void assertClean(Outcome outcome) {
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
+        assertEquals(0, new ObjectMapper().readTree(outcome.output()).size(), outcome.output());
+    }
+
+    private static void assertLocation(JsonNode finding, String path, int column) {
+        assertEquals(path, finding.get("path").asString());
+        assertEquals(1, finding.get("line").asInt());
+        assertEquals(column, finding.get("column").asInt());
+        assertEquals("error", finding.get("severity").asString());
+    }
+
+    @SneakyThrows
+    private static CommandRun prepared(Path root, String language, String identifier) {
+        CommandGit git = new CommandGit(root);
+        git.perform("init", "-q");
+        CommandRun run = new CommandRun(root).initialized();
+        run.configured("document:\n  about: |-\n" + about(language).indent(4) + "rules: {}\n");
+        Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\n");
+        Files.createDirectories(root.resolve("bibliography"));
+        Files.writeString(root.resolve(FIRST), entry(language, identifier, "Record"));
+        Files.writeString(root.resolve("bibliography/second.adoc"), entry(language, "copy", "Copy"));
+        Files.writeString(
+            root.resolve(CANDIDATE), DISPLAYED_OPENING + entry(language, "broken", "")
+                .replace("Title:: Record", "Title:: ") + "----\n"
+        );
+        run.document("notes.%s.adoc".formatted(language), text(language, identifier));
+        git.perform("add", ".");
+        git.perform("commit", "-q", "-m", "Record declaration controls");
+        return run;
+    }
+
+    private static String entry(String language, String identifier, String label) {
+        String date = "pl".equals(language) ? "21 września 2026" : "21 September 2026";
+        String shown = label.isEmpty() ? "Record" : label;
+        return (". [[%s,%s]]_%s_%n[horizontal.source-fields]%nTitle:: Record"
+            + "%nStatus:: unknown%nRequest of:: %s%nBy:: email%n")
+            .formatted(identifier, label, shown, date);
+    }
+
+    private static String text(String language, String identifier) {
+        BuiltInDefaults defaults = new BuiltInDefaults();
+        String title = "pl".equals(language) ? "Notatki" : "Notes";
+        String claim = ("pl".equals(language)
+            ? "xref:#%s[Brama] jest otwarta."
+            : "xref:#%s[The gate] is open.").formatted(identifier);
+        return "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<%s>>, line 1: \"+%s+\"; <<copy>>, line 1: \"+%s+\".]%n%n"
+            .formatted(
+                title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, identifier, QUOTE, QUOTE
+            )
+            + about(language) + "\n\n[[sources]]\n== Sources\n\ninclude::bibliography/first.adoc[]\n\n"
+            + "include::bibliography/second.adoc[]\n\ninclude::bibliography/candidate.adoc[]\n\n"
+            + fragment(defaults, "htmlFooter") + "\n";
+    }
+
+    private static String about(String language) {
+        return "pl".equals(language)
+            ? "== Opis dokumentu\n\nTen opis dotyczy bramy."
+            : "== About the Document\n\nThe note describes the gate.";
+    }
+
+    private static String fragment(BuiltInDefaults defaults, String name) {
+        return defaults.fragment(name).orElseThrow();
+    }
+}

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -16,9 +17,11 @@ import java.util.stream.Stream;
  */
 record MarkupReferences(List<MarkupLine> lines) {
 
-    private static final Pattern MACRO = Pattern.compile("(?<![\\w\\\\])xref:#?([\\p{Alnum}_-]+)\\[([^]\\n]*)]");
+    private static final Pattern MACRO = Pattern.compile(
+        "(?<![\\w\\\\])xref:(#?" + AnchorIdentifier.TOKEN + ")\\[([^]\\n]*)]"
+    );
 
-    private static final Pattern ANGLE = Pattern.compile("(?<!\\\\)<<([\\p{Alnum}_-]+)");
+    private static final Pattern ANGLE = Pattern.compile("(?<!\\\\)<<(" + AnchorIdentifier.TOKEN + ")(?=,|>>)");
 
     /**
      * Copies the lines so that the references stay the references of the document they were read from.
@@ -52,6 +55,7 @@ record MarkupReferences(List<MarkupLine> lines) {
         return Stream.concat(
             MACRO.matcher(masked)
                 .results()
+                .filter(MarkupReferences::local)
                 .map(match -> macro(line, match)),
             ANGLE.matcher(masked)
                 .results()
@@ -60,9 +64,16 @@ record MarkupReferences(List<MarkupLine> lines) {
     }
 
     private static ReferenceMark macro(MarkupLine line, MatchResult match) {
+        String written = match.group(1);
         return new ReferenceMark(
-            line, match.start() + 1, match.group(1), true,
+            line, match.start() + 1, written.startsWith("#") ? written.substring(1) : written, true,
             line.text().substring(match.start(2), match.end(2))
         );
+    }
+
+    private static boolean local(MatchResult match) {
+        String target = match.group(1);
+        boolean unqualified = !target.contains(".") && !target.contains(":");
+        return target.startsWith("#") || unqualified;
     }
 }

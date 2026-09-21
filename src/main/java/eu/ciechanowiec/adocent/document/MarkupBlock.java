@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.markup;
+package eu.ciechanowiec.adocent.document;
 
 /**
  * What a delimited block does to the lines written inside it.
@@ -7,7 +7,7 @@ package eu.ciechanowiec.adocent.rule.markup;
  * as notation. The same asterisk is emphasis in a paragraph, a literal character in a listing, and
  * nothing at all in a comment, so every markup rule starts by asking which of those a line is.
  */
-enum MarkupBlock {
+public enum MarkupBlock {
 
     /**
      * A line the document reads as markup of its own.
@@ -39,7 +39,7 @@ enum MarkupBlock {
      *
      * @return whether the lines are content a reader reads as shown rather than as markup
      */
-    boolean verbatim() {
+    public boolean verbatim() {
         return this == LISTING || this == LITERAL;
     }
 }

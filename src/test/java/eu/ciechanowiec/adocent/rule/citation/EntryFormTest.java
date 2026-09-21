@@ -2,7 +2,9 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.document.BibliographyItems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -42,7 +44,10 @@ class EntryFormTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"[[storage-spec]]", "[[storage-spec,]]", "[[storage-spec, ]]"})
+    @ValueSource(
+        strings = {"[[storage-spec]]", "[[storage-spec,]]", "[[storage-spec, ]]", "[[storage-spec, ]]",
+            "[[storage-spec, ]]"}
+    )
     void objectsToAnEntryThatDeclaresNoReferenceLabel(String anchor, @TempDir Path root) {
         assertEquals(
             List.of("The bibliography entry declares no reference label"),
@@ -150,6 +155,29 @@ class EntryFormTest {
         assertEquals(1, findings.getFirst().span().startColumn());
         Files.writeString(fields, valid);
         assertEquals(List.of(), raised(root, "include::entry.adoc[]"));
+    }
+
+    @Test
+    @SneakyThrows
+    void checksTheAttributeFollowingEachRepeatedHeaderEncounter(@TempDir Path root) {
+        Files.writeString(root.resolve("header.adoc"), ". [[record,Record]]_Record_\n");
+        String item = "include::header.adoc[]\n[horizontal.source-fields]\nTitle:: Record\n";
+        assertEquals(List.of(), lastForm(root, item + "\n" + item));
+        List<Finding> findings = lastForm(root, item + "\n" + item.replace("horizontal", "vertical"));
+        assertEquals(1, findings.size());
+        assertEquals(
+            "The fields of the entry do not open with \"[horizontal.source-fields]\" on the line under the item",
+            findings.getFirst().message()
+        );
+        assertEquals(Path.of("header.adoc"), findings.getFirst().span().path());
+        assertEquals(1, findings.getFirst().span().startLine());
+        assertEquals(1, findings.getFirst().span().startColumn());
+        assertEquals(List.of(), lastForm(root, item + "\n" + item));
+    }
+
+    private static List<Finding> lastForm(Path root, String items) {
+        Document document = new CitationWorkspace(root).parsed(CitationWorkspace.around(OPENED + items));
+        return new EntryForm(new BibliographyItems(document.source()).all().getLast()).findings();
     }
 
     private static List<String> raised(Path root, String entry) {

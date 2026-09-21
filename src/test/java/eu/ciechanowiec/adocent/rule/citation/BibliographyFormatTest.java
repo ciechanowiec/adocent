@@ -36,6 +36,35 @@ class BibliographyFormatTest {
     private static final String DETACHED = "The bibliography anchor is detached from its section heading";
 
     @ParameterizedTest
+    @ValueSource(strings = {". [[[record", ". [[record"})
+    void keepsOnlyOwnedMalformedHeadersOutOfForeignLines(String header, @TempDir Path root) {
+        String valid = SECTION + ENTRY;
+        assertEquals(List.of(), raised(root, valid));
+        String changed = valid.replace(". [[record,Record]]_Record_", header);
+        String message = header.contains("[[[")
+            ? "The line inside the bibliography is neither an entry item nor a field of one"
+            : "The bibliography entry does not declare a valid one-line anchor";
+        Document document = new CitationWorkspace(root).parsed(CitationWorkspace.around(changed));
+        assertFinding(new BibliographyFormat().findings(document), "sources.adoc", 8, message);
+        assertEquals(List.of(), document.markup().bibliography());
+        assertEquals(List.of(), raised(root, valid));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {" ", " "})
+    void reportsEachBlankLabelWithoutClaimingItDuplicatesAnother(String label, @TempDir Path root) {
+        String first = ENTRY.replace("record,Record", "record," + label);
+        String second = ENTRY.replace("record,Record", "copy," + label);
+        assertEquals(
+            List.of(
+                "The bibliography entry declares no reference label",
+                "The bibliography entry declares no reference label"
+            ),
+            raised(root, SECTION + first + "\n" + second)
+        );
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"\n", "// A comment\n", "An intervening paragraph.\n"})
     void rejectsEveryRawLineBetweenAnInlineAnchorAndHeading(String gap, @TempDir Path root) {
         CitationWorkspace workspace = new CitationWorkspace(root);

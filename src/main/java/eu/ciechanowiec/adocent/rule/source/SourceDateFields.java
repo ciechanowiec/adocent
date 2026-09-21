@@ -3,11 +3,14 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourceField;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -32,17 +35,32 @@ public record SourceDateFields() {
      * @param document the document holding the entry
      * @param entry    the entry to read
      * @return the fields, with their original file and line positions
+     * @throws IllegalArgumentException when the entry does not belong to this document reading
      */
     public static List<SourceField> fields(Document document, BibliographyEntry entry) {
         Set<String> seen = new HashSet<>();
-        return IntStream.rangeClosed(1, document.source().count())
-            .filter(index -> document.source().at(index).path().equals(entry.span().path()))
-            .filter(index -> document.source().at(index).number() == entry.span().startLine())
-            .findFirst().stream()
-            .mapToObj(index -> new EntryBlock(document.source(), index))
-            .flatMap(block -> block.fields().stream())
+        return occurrence(document, entry).fields().stream()
             .filter(field -> seen.add(field.key()))
             .toList();
+    }
+
+    /*
+     * Repeated includes can create equal entries and equal original spans. The public entry object
+     * belongs to one model encounter, whose corresponding item retains the expanded position.
+     */
+    private static EntryBlock occurrence(Document document, BibliographyEntry entry) {
+        List<BibliographyEntry> entries = document.markup().bibliography();
+        int index = Optional.ofNullable(
+            IntStream.range(0, entries.size()).collect(
+                IdentityHashMap<BibliographyEntry, Integer>::new,
+                (encounters, position) -> encounters.put(entries.get(position), position),
+                IdentityHashMap::putAll
+            ).get(entry)
+        )
+            .orElseThrow(
+                () -> new IllegalArgumentException("The source entry does not belong to this document reading")
+            );
+        return new BibliographyItems(document.source()).declared().get(index).block();
     }
 
     /**
