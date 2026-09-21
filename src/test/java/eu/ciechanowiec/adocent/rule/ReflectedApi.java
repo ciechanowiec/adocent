@@ -80,7 +80,23 @@ record ReflectedApi() {
     }
 
     private static Set<String> members(Class<?> type) {
-        return Stream.concat(constants(type), methods(type)).collect(Collectors.toUnmodifiableSet());
+        return Stream.of(constants(type), methods(type), constructors(type)).flatMap(members -> members)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static Stream<String> constructors(Class<?> type) {
+        Class<?>[] canonical = Optional.ofNullable(type.getRecordComponents()).stream().flatMap(Arrays::stream)
+            .map(RecordComponent::getType).toArray(Class<?>[]::new);
+        return Arrays.stream(type.getDeclaredConstructors())
+            .filter(constructor -> Modifier.isPublic(constructor.getModifiers()))
+            .filter(constructor -> !Arrays.equals(constructor.getParameterTypes(), canonical))
+            .map(
+                constructor -> "%s(%s)".formatted(
+                    type.getSimpleName(),
+                    Arrays.stream(constructor.getGenericParameterTypes())
+                        .map(parameter -> shortened(parameter.getTypeName())).collect(Collectors.joining(", "))
+                )
+            );
     }
 
     private static Stream<String> constants(Class<?> type) {

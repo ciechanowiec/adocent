@@ -59,7 +59,7 @@ record MarkupReading(Document document) {
      * @return the masked lines, line for line and column for column the lines they mask
      */
     DocumentSource wording() {
-        return new AuthorWording(this.document().source()).masked();
+        return new AuthorWording(this.document()).masked();
     }
 
     /**
@@ -68,7 +68,7 @@ record MarkupReading(Document document) {
      * @return the numbers of the comment, attribute, block-attribute, verbatim and bibliography lines
      */
     Set<Integer> excluded() {
-        return new AuthorWording(this.document().source()).excluded();
+        return new AuthorWording(this.document()).excluded();
     }
 
     /**

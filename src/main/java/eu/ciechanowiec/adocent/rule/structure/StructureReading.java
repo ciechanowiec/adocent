@@ -81,7 +81,7 @@ record StructureReading(Document document) {
      * @return the masked lines, line for line and column for column the lines they mask
      */
     DocumentSource masked() {
-        return new AuthorWording(this.document().source()).masked();
+        return new AuthorWording(this.document()).masked();
     }
 
     /**

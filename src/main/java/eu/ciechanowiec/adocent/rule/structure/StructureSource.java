@@ -42,7 +42,7 @@ record StructureSource(Document document) {
      */
     List<StructureLine> lines() {
         DocumentSource source = this.document().source();
-        AuthorWording worded = new AuthorWording(source);
+        AuthorWording worded = new AuthorWording(this.document());
         Set<Integer> hidden = worded.excluded();
         List<SourceLine> written = source.lines();
         List<SourceLine> masked = worded.masked().lines();

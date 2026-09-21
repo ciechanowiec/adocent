@@ -1,0 +1,109 @@
+package eu.ciechanowiec.adocent.rule.citation;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.api.Finding;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * Native ownership and physical field layouts affect the actual bibliography rule verdict.
+ */
+class SourceOwnershipFormatTest {
+
+    private static final int DETACHED_BY = 11;
+
+    private static final String CONTROL = """
+        [[sources]]
+        == Sources
+
+        . [[record,Record]]_Record_
+        [horizontal.source-fields]
+        Title:: Record
+        Request of:: 21 September 2026
+        By:: email
+        """;
+
+    private static final String PHYSICAL = "Each source field and its value must occupy one physical source line "
+        + "without shared or attached content";
+
+    @ParameterizedTest
+    @ValueSource(strings = {"backend-html5", "unavailable"})
+    void acceptsCompleteFieldsAroundActiveAndInactiveDirectives(String attribute, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, CONTROL));
+        assertEquals(
+            List.of(), findings(
+                root, CONTROL.replace(
+                    "Request of::",
+                    "ifdef::" + attribute + "[]\nStatus:: unknown\nendif::[]\nRequest of::"
+                )
+            )
+        );
+        assertEquals(List.of(), findings(root, CONTROL));
+    }
+
+    @Test
+    void rejectsADetachedRecordAtTheItemAndUnownedFields(@TempDir Path root) {
+        assertEquals(List.of(), findings(root, CONTROL));
+        List<Finding> found = findings(
+            root, CONTROL.replace("[horizontal.source-fields]", "\n//\n\n[horizontal.source-fields]")
+        );
+        assertEquals(
+            List.of(4, 4, 9, 10, DETACHED_BY), found.stream().map(finding -> finding.span().startLine()).sorted()
+                .toList()
+        );
+        assertEquals(
+            1, found.stream().filter(
+                finding -> "The source fields are not one description list attached directly to this outer ordered item"
+                    .equals(finding.message())
+            ).count()
+        );
+        assertEquals(List.of(), findings(root, CONTROL));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Title::\n+\n----\nRecord\n----", "Title::\nType:: Report"})
+    void rejectsAttachedBlocksAndSharedDescriptionsAtTheirOriginalTerms(String title, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, CONTROL));
+        List<Finding> found = findings(root, CONTROL.replace("Title:: Record", title));
+        assertEquals(List.of(6, 7), found.stream().map(finding -> finding.span().startLine()).sorted().toList());
+        assertEquals(
+            title.contains("----") ? 1 : 2, found.stream().filter(finding -> PHYSICAL.equals(finding.message())).count()
+        );
+        assertEquals(List.of(), findings(root, CONTROL));
+    }
+
+    @Test
+    void rejectsACommentInterruptedWrappedValueWithoutAFalseForeignLine(@TempDir Path root) {
+        assertEquals(List.of(), findings(root, CONTROL));
+        List<Finding> found = findings(
+            root, CONTROL.replace("Title:: Record", "Title:: A long\n// Comment\nrecord title")
+        );
+        assertEquals(1, found.size());
+        assertEquals(PHYSICAL, found.getFirst().message());
+        assertEquals(6, found.getFirst().span().startLine());
+        assertEquals(List.of(), findings(root, CONTROL));
+    }
+
+    @SneakyThrows
+    private static List<Finding> findings(Path root, String text) {
+        Files.writeString(root.resolve("records.adoc"), text);
+        List<Finding> found = new BibliographyFormat().findings(
+            new CitationWorkspace(root)
+                .parsed(CitationWorkspace.around("include::records.adoc[]"))
+        );
+        assertEquals(
+            List.of(), found.stream().filter(
+                finding -> !Path.of("records.adoc").equals(finding.span().path())
+                    || finding.span().startColumn() != 1
+            ).toList()
+        );
+        return found;
+    }
+}

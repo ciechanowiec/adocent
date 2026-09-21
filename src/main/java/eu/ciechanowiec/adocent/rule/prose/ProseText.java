@@ -78,7 +78,7 @@ record ProseText(Document document) {
     private static Prose read(Document document) {
         List<Paragraph> paragraphs = paragraphsOf(document);
         List<SourceSpan> spans = paragraphs.stream().map(Paragraph::span).toList();
-        Map<ProseAddress, SourceLine> masked = maskedIn(document.source());
+        Map<ProseAddress, SourceLine> masked = maskedIn(document);
         Map<ProseAddress, List<SourceSpan>> regions = regionsOf(spans);
         return new Prose(linesOf(document.source(), masked, regions), unitsOf(spans, masked, regions), paragraphs);
     }
@@ -142,8 +142,8 @@ record ProseText(Document document) {
             .orElse("");
     }
 
-    private static Map<ProseAddress, SourceLine> maskedIn(DocumentSource source) {
-        return new AuthorWording(source)
+    private static Map<ProseAddress, SourceLine> maskedIn(Document document) {
+        return new AuthorWording(document)
             .masked()
             .lines()
             .stream()

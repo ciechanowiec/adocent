@@ -28,7 +28,7 @@ record EntryForm(BibliographyItem entry) {
      * @return the findings, in the order the parts they object to are written
      */
     List<Finding> findings() {
-        return Stream.of(this.anchored(), this.labeled(), this.opened(), this.fielded())
+        return Stream.of(this.anchored(), this.labeled(), this.opened(), this.owned(), this.fielded(), this.divided())
             .flatMap(found -> found)
             .toList();
     }
@@ -91,16 +91,45 @@ record EntryForm(BibliographyItem entry) {
     }
 
     private Stream<Finding> opened() {
-        return Stream.of(this.block().attribute())
-            .filter(attribute -> attribute.filter(line -> EntryBlock.STYLE.equals(line.text().strip())).isEmpty())
-            .map(
-                _ -> Finding.at(
+        boolean declared = this.block().attribute().filter(line -> EntryBlock.STYLE.equals(line.text().strip()))
+            .isPresent();
+        if (!declared) {
+            return Stream.of(
+                Finding.at(
                     this.entry().line(),
                     "The fields of the entry do not open with \"%s\" on the line under the item".formatted(
                         EntryBlock.STYLE
                     )
                 )
             );
+        }
+        return this.block().parsed().filter(fields -> !fields.styled()).stream()
+            .map(
+                fields -> Finding.at(
+                    fields.position().map(this.entry().source()::at).orElse(this.entry().line()),
+                    "The source-fields role does not belong to the entry's parsed description list"
+                )
+            );
+    }
+
+    private Stream<Finding> owned() {
+        return this.entry().ownership().filter(sourceRecord -> sourceRecord.fields().isEmpty()).stream()
+            .map(
+                _ -> Finding.at(
+                    this.entry().line(),
+                    "The source fields are not one description list attached directly to this outer ordered item"
+                )
+            );
+    }
+
+    private Stream<Finding> divided() {
+        return this.block().divided().stream().map(
+            line -> Finding.at(
+                line,
+                "Each source field and its value must occupy one physical source line "
+                    + "without shared or attached content"
+            )
+        );
     }
 
     private Stream<Finding> fielded() {

@@ -11,7 +11,7 @@ import eu.ciechanowiec.adocent.api.SourceLine;
  *
  * @param key   the label in front of the field, as written
  * @param value the text after the label, stripped of the space around it
- * @param line  the line of the expanded sources the field is written on
+ * @param line  the proved field line, or the owning item when preprocessing obscures the field position
  */
 public record SourceField(String key, String value, SourceLine line) {
 }

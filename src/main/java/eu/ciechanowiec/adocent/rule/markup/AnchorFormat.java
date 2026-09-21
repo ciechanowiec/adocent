@@ -31,7 +31,7 @@ record AnchorFormat() implements BuiltInCheck {
     @Override
     public List<Finding> findings(Document document) {
         List<MarkupLine> lines = new MarkupReading(document).lines();
-        List<BibliographyItem> entries = new BibliographyItems(document.source()).all();
+        List<BibliographyItem> entries = new BibliographyItems(document).all();
         return Stream.concat(
             IntStream.range(0, lines.size()).filter(position -> lines.get(position).prose()).boxed()
                 .flatMap(

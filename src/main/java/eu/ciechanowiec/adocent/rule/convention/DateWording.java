@@ -27,7 +27,7 @@ record DateWording(Document document) {
      */
     SourceFragment fragment() {
         DocumentSource original = this.document().source();
-        DocumentSource masked = new AuthorWording(original).masked();
+        DocumentSource masked = new AuthorWording(this.document()).masked();
         Set<SourceLine> fields = SourceDateFields.prose(this.document());
         Set<Integer> quotes = new QuotationLines(original).lines();
         List<String> titles = this.titles();

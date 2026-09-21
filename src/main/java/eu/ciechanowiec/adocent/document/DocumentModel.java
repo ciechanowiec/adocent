@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The building of the model out of one expansion and one parse.
@@ -40,19 +41,27 @@ record DocumentModel(SourceExpansion expansion, ParsedMarkup parsed, Language la
         ProseContext context = new ProseContext(
             new NodeSpan(source), new AttributeText(this.parsed().attributes()), this.language()
         );
-        MarkupIndex index = new MarkupSweep(source).index();
+        DocumentReading reading = this.reading(source);
+        MarkupIndex index = new MarkupSweep(source, reading.sourceRecords().orElseThrow()).index();
         MarkupTree tree = new MarkupTree(context, this.parsed().root(), index.anchors());
         List<Paragraph> paragraphs = tree.paragraphs();
         return new Document(
             this.language(),
             this.input(),
-            new DocumentReading(this.parsed().attributes(), this.expansion().includedFiles(), this.complaints()),
+            reading,
             new DocumentBody(
                 tree.sections(), paragraphs, tree.listItems(), tree.blocks(), tree.cells(paragraphs)
             ),
             index,
             source,
             this.whole(source)
+        );
+    }
+
+    private DocumentReading reading(DocumentSource source) {
+        return new DocumentReading(
+            this.parsed().attributes(), this.expansion().includedFiles(), this.complaints(),
+            Optional.of(new SourceRecords(source, this.parsed().root()).all())
         );
     }
 

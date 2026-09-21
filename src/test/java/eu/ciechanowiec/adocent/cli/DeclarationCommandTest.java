@@ -80,11 +80,23 @@ class DeclarationCommandTest {
         Outcome rejected = run.perform("lint", name, "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
         JsonNode findings = new ObjectMapper().readTree(rejected.output());
-        assertEquals(1, findings.size(), rejected.output());
+        assertEquals(3, findings.size(), rejected.output());
         JsonNode finding = findings.get(0);
         assertEquals("Citation.BibliographyFormat", finding.get("rule").asString());
         assertEquals("The bibliography entry declares no reference label", finding.get("message").asString());
         assertLocation(finding, CANDIDATE, 1);
+        for (int index = 1; index < findings.size(); index += 1) {
+            JsonNode field = findings.get(index);
+            assertEquals("Citation.BibliographyFormat", field.get("rule").asString());
+            assertEquals(
+                "Each source field and its value must occupy one physical source line "
+                    + "without shared or attached content", field.get("message").asString()
+            );
+            assertEquals(CANDIDATE, field.get("path").asString());
+            assertEquals(index + 2, field.get("line").asInt());
+            assertEquals(1, field.get("column").asInt());
+            assertEquals("error", field.get("severity").asString());
+        }
         Files.writeString(candidate, displayed);
         assertClean(run.perform("lint", name, "--json"));
     }

@@ -36,7 +36,7 @@ record SentenceSpacing() implements BuiltInCheck {
     @Override
     public List<Finding> findings(Document document) {
         List<SourceLine> written = document.source().lines();
-        List<SourceLine> worded = new AuthorWording(document.source()).masked().lines();
+        List<SourceLine> worded = new AuthorWording(document).masked().lines();
         AnchorText anchors = AnchorText.of(document);
         return IntStream.range(0, written.size())
             .mapToObj(index -> new ReadLine(written.get(index), worded.get(index), anchors))

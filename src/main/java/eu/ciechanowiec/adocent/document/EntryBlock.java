@@ -1,7 +1,10 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.SourceFieldValue;
+import eu.ciechanowiec.adocent.api.SourceFields;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.api.SourceRecord;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -22,10 +25,11 @@ import java.util.stream.Stream;
  * document closes with, and reading the directive that opens that footer as a field would hang the
  * footer off the entry as a field the source-identity catalog has never heard of.
  *
- * @param source the expanded sources the block is written in
- * @param start  the one-based number of the item line the block hangs under
+ * @param source    the expanded sources the block is written in
+ * @param start     the one-based number of the item line the block hangs under
+ * @param ownership native ownership, absent for the legacy source-only reading
  */
-public record EntryBlock(DocumentSource source, int start) {
+public record EntryBlock(DocumentSource source, int start, Optional<SourceRecord> ownership) {
 
     /**
      * The explicit role that introduces a source record's fields.
@@ -37,11 +41,32 @@ public record EntryBlock(DocumentSource source, int start) {
     private static final Pattern ATTRIBUTE = Pattern.compile("^\\[.*]$");
 
     /**
+     * Reads the retained source form without asserting native ownership.
+     *
+     * @param source the expanded sources
+     * @param start  the item's expanded position
+     */
+    public EntryBlock(DocumentSource source, int start) {
+        this(source, start, Optional.empty());
+    }
+
+    /**
      * Gives every field written under the item line, repetitions included.
      *
      * @return the fields, in the order they are written
      */
     public List<SourceField> fields() {
+        if (this.ownership().isPresent()) {
+            return this.parsed().stream().flatMap(fields -> fields.values().stream())
+                .map(
+                    field -> new SourceField(
+                        field.key(), field.value(), this.source().at(
+                            field.positions().stream().findFirst().orElse(this.start())
+                        )
+                    )
+                )
+                .toList();
+        }
         return this.fieldLines().stream()
             .map(number -> field(this.source().at(number)).orElseThrow())
             .toList();
@@ -52,12 +77,35 @@ public record EntryBlock(DocumentSource source, int start) {
      *
      * @return the one-based expanded positions, retaining repetitions across includes
      */
-    List<Integer> fieldLines() {
+    public List<Integer> fieldLines() {
+        if (this.ownership().isPresent()) {
+            return this.parsed().stream().flatMap(fields -> fields.metadataLines().stream()).distinct().toList();
+        }
         return IntStream.rangeClosed(this.start() + 1, this.source().count())
             .boxed()
             .takeWhile(number -> continuing(this.source().at(number)))
             .filter(number -> field(this.source().at(number)).isPresent())
             .toList();
+    }
+
+    /**
+     * Gives the record selected by native parentage without a proximity fallback.
+     *
+     * @return the attached record, when ownership was established
+     */
+    public Optional<SourceFields> parsed() {
+        return this.ownership().flatMap(SourceRecord::fields);
+    }
+
+    /**
+     * Gives actual fields whose term and value do not occupy one physical source line.
+     *
+     * @return the offending term lines at their original locations
+     */
+    public List<SourceLine> divided() {
+        return this.parsed().stream().flatMap(fields -> fields.values().stream())
+            .filter(field -> field.singleLine().filter(valid -> !valid).isPresent()).map(SourceFieldValue::positions)
+            .map(positions -> this.source().at(positions.stream().findFirst().orElse(this.start()))).toList();
     }
 
     /**

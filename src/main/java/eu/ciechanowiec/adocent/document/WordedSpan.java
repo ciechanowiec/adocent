@@ -28,7 +28,7 @@ public record WordedSpan(SpanText masked) {
      * @return the reading, ready to give the wording of any span of that document
      */
     public static WordedSpan of(Document document) {
-        return new WordedSpan(new SpanText(new AuthorWording(document.source()).masked()));
+        return new WordedSpan(new SpanText(new AuthorWording(document).masked()));
     }
 
     /**

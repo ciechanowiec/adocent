@@ -23,6 +23,10 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class BibliographyFormatTest {
 
+    private static final int UNOWNED_REQUEST = 11;
+
+    private static final int UNOWNED_BY = 12;
+
     private static final String INCLUDED = "included.adoc";
 
     private static final String SECTION = "[[sources]]\n== Sources\n\n";
@@ -102,7 +106,17 @@ class BibliographyFormatTest {
             ? "The line inside the bibliography is neither an entry item nor a field of one"
             : "The bibliography entry does not declare a valid one-line anchor";
         Document document = new CitationWorkspace(root).parsed(CitationWorkspace.around(changed));
-        assertFinding(new BibliographyFormat().findings(document), "sources.adoc", 8, message);
+        List<Finding> findings = new BibliographyFormat().findings(document);
+        assertEquals(
+            header.contains("[[[") ? List.of(8, 10, UNOWNED_REQUEST, UNOWNED_BY) : List.of(8),
+            findings.stream().map(finding -> finding.span().startLine()).toList()
+        );
+        assertEquals(List.of(message), findings.stream().map(Finding::message).distinct().toList());
+        assertEquals(
+            List.of(Path.of("sources.adoc")), findings.stream().map(finding -> finding.span().path()).distinct()
+                .toList()
+        );
+        assertEquals(List.of(1), findings.stream().map(finding -> finding.span().startColumn()).distinct().toList());
         assertEquals(List.of(), document.markup().bibliography());
         assertEquals(List.of(), raised(root, valid));
     }

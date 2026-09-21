@@ -61,7 +61,17 @@ public record Document(Language language, Path input, DocumentReading reading, D
     List<Sentence> sentences();
 }
 
-public record DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics) {
+public record DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics, Optional<List<SourceRecord>> sourceRecords) {
+    DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics);
+}
+
+public record SourceRecord(int position, Optional<SourceFields> fields) {
+}
+
+public record SourceFields(Optional<Integer> position, boolean styled, List<SourceFieldValue> values, List<Integer> metadataLines) {
+}
+
+public record SourceFieldValue(List<Integer> positions, String key, String value, Optional<Boolean> singleLine) {
 }
 
 public record RenderDiagnostic(Severity severity, String message, SourceSpan where) {

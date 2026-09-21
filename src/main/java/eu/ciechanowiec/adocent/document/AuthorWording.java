@@ -1,17 +1,20 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The document read as only the wording its author wrote for a reader.
@@ -29,9 +32,10 @@ import java.util.stream.IntStream;
  * therefore look for wording in the masked view and report what it finds at the place the view gives,
  * and the place is the place the wording really was written at.
  *
- * @param source the expanded sources to read the wording of
+ * @param source            the expanded sources to read the wording of
+ * @param bibliographyLines assessed metadata positions, absent for a source-only reading
  */
-public record AuthorWording(DocumentSource source) {
+public record AuthorWording(DocumentSource source, Optional<Set<Integer>> bibliographyLines) {
 
     private static final List<Pattern> WHOLE_LINE = List.of(
         Pattern.compile("^//"),
@@ -58,7 +62,45 @@ public record AuthorWording(DocumentSource source) {
      * sources are a value, so a document read twice is remembered under the same key, and a lint run
      * holds one document.
      */
-    private static final Map<DocumentSource, Views> VIEWED = new ConcurrentHashMap<>();
+    private static final Map<AuthorWording, Views> VIEWED = new ConcurrentHashMap<>();
+
+    /**
+     * Copies the occurrence set that distinguishes this view from other readings of the same source.
+     */
+    public AuthorWording {
+        bibliographyLines = bibliographyLines.map(Set::copyOf);
+    }
+
+    /**
+     * Retains the source-only wording view for inputs without a native document model.
+     *
+     * @param source the source lines to read
+     */
+    public AuthorWording(DocumentSource source) {
+        this(source, Optional.empty());
+    }
+
+    /**
+     * Masks only bibliography metadata owned by the document's parsed records.
+     *
+     * @param document the assembled document
+     */
+    public AuthorWording(Document document) {
+        this(document.source(), metadata(document));
+    }
+
+    private static Optional<Set<Integer>> metadata(Document document) {
+        return document.reading().sourceRecords().map(
+            records -> records.stream()
+                .flatMap(
+                    sourceRecord -> Stream.concat(
+                        Stream.of(sourceRecord.position()), sourceRecord.fields().stream()
+                            .flatMap(fields -> fields.metadataLines().stream())
+                    )
+                )
+                .collect(Collectors.toUnmodifiableSet())
+        );
+    }
 
     /**
      * Gives the sources with everything that is not author-written wording blanked out.
@@ -93,11 +135,12 @@ public record AuthorWording(DocumentSource source) {
     }
 
     private Views views() {
-        return VIEWED.computeIfAbsent(this.source(), AuthorWording::viewsOf);
+        return VIEWED.computeIfAbsent(this, AuthorWording::viewsOf);
     }
 
-    private static Views viewsOf(DocumentSource source) {
-        Set<Integer> silent = excludedIn(source);
+    private static Views viewsOf(AuthorWording wording) {
+        DocumentSource source = wording.source();
+        Set<Integer> silent = wording.excludedIn();
         DocumentSource masked = new DocumentSource(
             IntStream.rangeClosed(1, source.count())
                 .mapToObj(number -> line(source.at(number), silent.contains(number)))
@@ -106,10 +149,10 @@ public record AuthorWording(DocumentSource source) {
         return new Views(masked, silent);
     }
 
-    private static Set<Integer> excludedIn(DocumentSource source) {
-        Set<Integer> silent = silencedIn(source);
-        return IntStream.rangeClosed(1, source.count())
-            .filter(number -> silent.contains(number) || whole(source.at(number).text()))
+    private Set<Integer> excludedIn() {
+        Set<Integer> silent = this.silencedIn();
+        return IntStream.rangeClosed(1, this.source().count())
+            .filter(number -> silent.contains(number) || whole(this.source().at(number).text()))
             .boxed()
             .collect(Collectors.toUnmodifiableSet());
     }
@@ -118,9 +161,9 @@ public record AuthorWording(DocumentSource source) {
         return WHOLE_LINE.stream().anyMatch(pattern -> pattern.matcher(text).find());
     }
 
-    private static Set<Integer> silencedIn(DocumentSource source) {
-        Collection<Integer> silent = new LinkedHashSet<>(new VerbatimRegions(source).lines());
-        silent.addAll(new Bibliography(source).lines());
+    private Set<Integer> silencedIn() {
+        Collection<Integer> silent = new LinkedHashSet<>(new VerbatimRegions(this.source()).lines());
+        silent.addAll(this.bibliographyLines().orElseGet(() -> new Bibliography(this.source()).lines()));
         return Set.copyOf(silent);
     }
 

@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
-import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourcesSection;
@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The bibliography of one document as the markup that writes it.
@@ -27,9 +28,9 @@ import java.util.stream.Collectors;
  * author wording view is not used, because it blanks the bibliography itself, which is exactly what
  * has to be read here.
  *
- * @param source the expanded sources to read the bibliography of
+ * @param document the assembled document to read the bibliography of
  */
-record BibliographySection(DocumentSource source) {
+record BibliographySection(Document document) {
 
     /**
      * The native attribute the guideline forbids the bibliography to be marked with.
@@ -37,6 +38,10 @@ record BibliographySection(DocumentSource source) {
     static final String ATTRIBUTE = "[bibliography]";
 
     private static final Pattern TRIPLE = Pattern.compile("\\[\\[\\[[^\\[\\]]+]]]");
+
+    private DocumentSource source() {
+        return this.document().source();
+    }
 
     /**
      * Gives every line the document writes as markup of its own.
@@ -101,14 +106,19 @@ record BibliographySection(DocumentSource source) {
      * @return those lines, in the order they are written
      */
     List<SourceLine> foreign() {
-        Set<Integer> owned = new BibliographyItems(this.source()).all().stream()
-            .map(BibliographyItem::position).collect(Collectors.toUnmodifiableSet());
+        Set<Integer> owned = new BibliographyItems(this.document()).all().stream()
+            .flatMap(item -> Stream.concat(Stream.of(item.position()), item.block().fieldLines().stream()))
+            .collect(Collectors.toUnmodifiableSet());
         return new SourcesSection(this.source()).followingPositions()
             .stream()
             .filter(position -> !owned.contains(position))
             .map(this.source()::at)
-            .filter(line -> !(TRIPLE.matcher(line.text()).find() || EntryBlock.continuing(line) || titled(line)))
+            .filter(line -> !(TRIPLE.matcher(line.text()).find() || decoration(line) || titled(line)))
             .toList();
+    }
+
+    private static boolean decoration(SourceLine line) {
+        return EntryBlock.continuing(line) && EntryBlock.field(line).isEmpty();
     }
 
     /**

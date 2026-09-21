@@ -1,7 +1,10 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.SourceRecord;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Source-item occurrences belonging to the recognized or recovered outer bibliography.
@@ -9,9 +12,35 @@ import java.util.List;
  * <p>The candidate list is also read for masking and structural findings. A failed declaration
  * therefore cannot erase those duties by disappearing from the resolving entry projection.
  *
- * @param source the expanded document to read
+ * @param source    the expanded document to read
+ * @param ownership native source-record facts, absent for a source-only reading
  */
-public record BibliographyItems(DocumentSource source) {
+public record BibliographyItems(DocumentSource source, Optional<List<SourceRecord>> ownership) {
+
+    /**
+     * Keeps supplied ownership facts immutable.
+     */
+    public BibliographyItems {
+        ownership = ownership.map(List::copyOf);
+    }
+
+    /**
+     * Reads candidates without claiming native ownership.
+     *
+     * @param source the expanded source lines
+     */
+    public BibliographyItems(DocumentSource source) {
+        this(source, Optional.empty());
+    }
+
+    /**
+     * Uses the ownership facts from the document's existing parse.
+     *
+     * @param document the assembled document
+     */
+    public BibliographyItems(Document document) {
+        this(document.source(), document.reading().sourceRecords());
+    }
 
     /**
      * Gives recognized single-dot items, including malformed one-line declaration candidates.
@@ -20,7 +49,7 @@ public record BibliographyItems(DocumentSource source) {
      */
     public List<BibliographyItem> all() {
         return new SourcesSection(this.source()).itemPositions().stream()
-            .flatMap(position -> BibliographyItem.at(this.source(), position).stream()).toList();
+            .flatMap(position -> BibliographyItem.at(this.source(), position).stream()).map(this::owned).toList();
     }
 
     /**
@@ -30,5 +59,13 @@ public record BibliographyItems(DocumentSource source) {
      */
     public List<BibliographyItem> declared() {
         return this.all().stream().filter(item -> item.declaration().declared()).toList();
+    }
+
+    private BibliographyItem owned(BibliographyItem item) {
+        Optional<SourceRecord> sourceRecord = this.ownership().map(
+            records -> records.stream()
+                .filter(found -> found.position() == item.position()).findFirst().orElseThrow()
+        );
+        return new BibliographyItem(item.source(), item.position(), item.declaration(), sourceRecord);
     }
 }

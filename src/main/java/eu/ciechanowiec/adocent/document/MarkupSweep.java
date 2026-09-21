@@ -3,7 +3,9 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.api.Anchor;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.MarkupIndex;
+import eu.ciechanowiec.adocent.api.SourceRecord;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -14,9 +16,14 @@ import java.util.stream.Collectors;
  * A second pass could resolve a reference against a different reading of the sources, and there is
  * only one reading of them.
  *
- * @param source the expanded sources to sweep
+ * @param source  the expanded sources to sweep
+ * @param records source-field ownership from the existing parse
  */
-record MarkupSweep(DocumentSource source) {
+record MarkupSweep(DocumentSource source, List<SourceRecord> records) {
+
+    MarkupSweep {
+        records = List.copyOf(records);
+    }
 
     /**
      * Sweeps the sources for every piece of inline markup the model holds.
@@ -32,7 +39,7 @@ record MarkupSweep(DocumentSource source) {
             declared,
             markup.references(declared.stream().map(Anchor::id).collect(Collectors.toUnmodifiableSet())),
             markup.footnotes(),
-            new Bibliography(this.source()).all()
+            new Bibliography(this.source(), Optional.of(this.records())).all()
         );
     }
 }

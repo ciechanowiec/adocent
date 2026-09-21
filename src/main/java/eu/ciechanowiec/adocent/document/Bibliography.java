@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceClass;
+import eu.ciechanowiec.adocent.api.SourceRecord;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -24,9 +25,10 @@ import java.util.stream.Stream;
  * follow it until a line appears that is neither blank, nor a block attribute, nor a field of its
  * own.
  *
- * @param source the expanded sources the entries are read from
+ * @param source    the expanded sources the entries are read from
+ * @param ownership native source-record facts, absent for a source-only reading
  */
-record Bibliography(DocumentSource source) {
+record Bibliography(DocumentSource source, Optional<List<SourceRecord>> ownership) {
 
     private static final List<Map.Entry<SourceClass, List<String>>> CLASSES = List.of(
         Map.entry(SourceClass.ARCHIVED_FILE, List.of("Archived as", "SHA-256")),
@@ -35,13 +37,18 @@ record Bibliography(DocumentSource source) {
         Map.entry(SourceClass.WEB_SOURCE, List.of("URL", "Accessed"))
     );
 
+    Bibliography(DocumentSource source) {
+        this(source, Optional.empty());
+    }
+
     /**
      * Gives every bibliography entry the document writes.
      *
      * @return the entries, in the order they are written
      */
     List<BibliographyEntry> all() {
-        return new BibliographyItems(this.source()).declared().stream().map(Bibliography::entry).toList();
+        return new BibliographyItems(this.source(), this.ownership()).declared().stream().map(Bibliography::entry)
+            .toList();
     }
 
     /**
@@ -50,7 +57,7 @@ record Bibliography(DocumentSource source) {
      * @return the one-based positions to mask as source metadata
      */
     Set<Integer> lines() {
-        return new BibliographyItems(this.source()).all().stream()
+        return new BibliographyItems(this.source(), this.ownership()).all().stream()
             .flatMap(item -> Stream.concat(Stream.of(item.position()), item.block().fieldLines().stream()))
             .collect(Collectors.toUnmodifiableSet());
     }

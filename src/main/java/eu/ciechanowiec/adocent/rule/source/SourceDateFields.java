@@ -60,7 +60,7 @@ public record SourceDateFields() {
             .orElseThrow(
                 () -> new IllegalArgumentException("The source entry does not belong to this document reading")
             );
-        return new BibliographyItems(document.source()).declared().get(index).block();
+        return new BibliographyItems(document).declared().get(index).block();
     }
 
     /**
@@ -79,6 +79,9 @@ public record SourceDateFields() {
         Map<String, FieldShape> shapes = new EntrySchema(entry).ordered().orElseGet(List::of).stream()
             .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
         return fields(document, entry).stream()
+            .filter(
+                field -> EntryBlock.field(field.line()).filter(written -> written.key().equals(field.key())).isPresent()
+            )
             .filter(field -> !EXACT.contains(field.key()))
             .filter(
                 field -> shapes.get(field.key()) == FieldShape.TEXT || shapes.get(field.key()) == FieldShape.STANDING

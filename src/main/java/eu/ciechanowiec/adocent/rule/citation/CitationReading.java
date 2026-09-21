@@ -68,7 +68,7 @@ public record CitationReading(Document document) {
      * @return the footnotes, in the order they are written
      */
     public List<CitedFootnote> footnotes() {
-        AuthorWording author = new AuthorWording(this.document().source());
+        AuthorWording author = new AuthorWording(this.document());
         Set<Integer> skipped = author.excluded();
         List<SourceLine> written = this.document().source().lines();
         List<SourceLine> wording = author.masked().lines();

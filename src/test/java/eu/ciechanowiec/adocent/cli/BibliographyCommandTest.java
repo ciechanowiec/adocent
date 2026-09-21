@@ -21,6 +21,10 @@ import tools.jackson.databind.ObjectMapper;
  */
 class BibliographyCommandTest {
 
+    private static final String LINT = "lint";
+
+    private static final String JSON = "--json";
+
     private static final String SECTION = "bibliography/sources.adoc";
 
     private static final String SECOND = "bibliography/second.adoc";
@@ -35,6 +39,104 @@ class BibliographyCommandTest {
         Request of:: 20 September 2026
         By:: email
         """;
+
+    @ParameterizedTest
+    @CsvSource(
+        textBlock = """
+            en, next
+            pl, next
+            en, wrap
+            pl, wrap
+            en, shared
+            pl, shared
+            en, blank
+            pl, blank
+            en, literal
+            pl, literal
+            en, joined
+            pl, joined
+            en, conditional_active
+            pl, conditional_active
+            en, conditional_inactive
+            pl, conditional_inactive
+            en, conditional_blank
+            pl, conditional_blank
+            """
+    )
+    @SneakyThrows
+    void checksNativeFieldLinesAndRestoresTheCompleteDefaultVerdict(
+        String language, String mutation, @TempDir Path root
+    ) {
+        CommandRun run = prepared(root, language);
+        String document = "notes.%s.adoc".formatted(language);
+        Outcome control = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
+        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        Path first = root.resolve("bibliography/first.adoc");
+        String original = Files.readString(first);
+        Files.writeString(first, fieldMutation(original, mutation));
+        Outcome changed = run.perform(LINT, document, JSON);
+        List<String> expected = fieldFindings(mutation);
+        assertEquals(
+            expected.isEmpty() ? ExitCode.COMPLETED : ExitCode.ERROR_FINDINGS,
+            changed.code(), changed.output() + changed.diagnostics()
+        );
+        JsonNode findings = new ObjectMapper().readTree(changed.output());
+        assertEquals(
+            expected, StreamSupport.stream(findings.spliterator(), false)
+                .map(BibliographyCommandTest::identity).sorted().toList(), changed.output()
+        );
+        Files.writeString(first, original);
+        Outcome restored = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
+        assertEquals(control.output(), restored.output());
+    }
+
+    private static String fieldMutation(String original, String mutation) {
+        Map<String, String> changed = Map.of(
+            "next", original.replace("Title:: Record", "Title::\nRecord"),
+            "wrap", original.replace("Title:: Record", "Title:: Record\ncontinued title"),
+            "shared", original.replace("Title:: Record", "Title::"),
+            "blank", original.replace("By:: email", "By::"),
+            "literal", original.replace("Title:: Record", "Title:: A Guide to Type:: Markers"),
+            "joined", original.replace("\nBy:: email", " By:: email")
+        );
+        return Optional.ofNullable(changed.get(mutation)).orElseGet(() -> conditionalMutation(original, mutation));
+    }
+
+    private static String conditionalMutation(String original, String mutation) {
+        Map<String, String> attributes = Map.of(
+            "conditional_active", "backend-html5", "conditional_inactive", "unavailable", "conditional_blank",
+            "unavailable"
+        );
+        String attribute = Optional.ofNullable(attributes.get(mutation)).orElseThrow();
+        String changed = original.replace(
+            "Status:: unknown", "ifdef::" + attribute + "[]\nStatus:: unknown\nendif::[]"
+        );
+        return "conditional_blank".equals(mutation) ? changed.replace("By:: email", "By::") : changed;
+    }
+
+    private static List<String> fieldFindings(String mutation) {
+        String structural = "Citation.BibliographyFormat:bibliography/first.adoc:";
+        Map<String, List<String>> expected = Map.of(
+            "next", List.of(structural + "3:1:error"),
+            "wrap", List.of(structural + "3:1:error"),
+            "shared", List.of(
+                structural + "3:1:error", structural + "4:1:error",
+                "Source.TypeSchema:bibliography/first.adoc:3:1:error"
+            ),
+            "blank", List.of("Source.FieldSchema:bibliography/first.adoc:6:1:error"),
+            "literal", List.of(),
+            "conditional_active", List.of(),
+            "conditional_inactive", List.of(),
+            "conditional_blank", List.of("Source.FieldSchema:bibliography/first.adoc:1:1:error"),
+            "joined", List.of(
+                "Source.FieldSchema:bibliography/first.adoc:5:1:error",
+                "Source.TypeSchema:bibliography/first.adoc:1:1:error"
+            )
+        );
+        return Optional.ofNullable(expected.get(mutation)).orElseThrow();
+    }
 
     @ParameterizedTest
     @CsvSource(
@@ -59,13 +161,13 @@ class BibliographyCommandTest {
     ) {
         CommandRun run = prepared(root, language);
         String document = "notes.%s.adoc".formatted(language);
-        Outcome control = run.perform("lint", document, "--json");
+        Outcome control = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
         assertEquals(0, new ObjectMapper().readTree(control.output()).size());
         Path section = root.resolve(SECTION);
         String original = Files.readString(section);
         Files.writeString(section, recovered(original, mutation));
-        Outcome changed = run.perform("lint", document, "--json");
+        Outcome changed = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.ERROR_FINDINGS, changed.code(), changed.output() + changed.diagnostics());
         JsonNode findings = new ObjectMapper().readTree(changed.output());
         assertEquals(
@@ -73,7 +175,7 @@ class BibliographyCommandTest {
                 .map(BibliographyCommandTest::identity).toList(), changed.output()
         );
         Files.writeString(section, original);
-        Outcome restored = run.perform("lint", document, "--json");
+        Outcome restored = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
         assertEquals(control.output(), restored.output());
     }
@@ -129,19 +231,19 @@ class BibliographyCommandTest {
     ) {
         CommandRun run = prepared(root, language);
         String document = "notes.%s.adoc".formatted(language);
-        Outcome control = run.perform("lint", document, "--json");
+        Outcome control = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
         assertEquals(0, new ObjectMapper().readTree(control.output()).size());
         Path changed = root.resolve("duplicate".equals(mutation) ? SECOND : SECTION);
         String original = Files.readString(changed);
         Files.writeString(changed, mutated(original, mutation));
-        Outcome rejected = run.perform("lint", document, "--json");
+        Outcome rejected = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
         JsonNode findings = new ObjectMapper().readTree(rejected.output());
         assertEquals(1, findings.size(), rejected.output());
         assertFinding(findings.get(0), mutation);
         Files.writeString(changed, original);
-        Outcome restored = run.perform("lint", document, "--json");
+        Outcome restored = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
         assertEquals(control.output(), restored.output());
     }

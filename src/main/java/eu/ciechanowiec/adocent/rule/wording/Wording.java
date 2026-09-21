@@ -29,7 +29,7 @@ public record Wording(Document document) {
      * @return the lines, in the order the document writes them, each masked down to its wording
      */
     public List<WordedLine> lines() {
-        return new AuthorWording(this.document().source())
+        return new AuthorWording(this.document())
             .masked()
             .lines()
             .stream()
@@ -49,7 +49,7 @@ public record Wording(Document document) {
      */
     public List<WordedHeading> headings() {
         DocumentSource written = this.document().source();
-        DocumentSource masked = new AuthorWording(written).masked();
+        DocumentSource masked = new AuthorWording(this.document()).masked();
         return IntStream.rangeClosed(1, written.count())
             .mapToObj(number -> WordedHeading.of(written.at(number), masked.at(number)))
             .flatMap(Optional::stream)

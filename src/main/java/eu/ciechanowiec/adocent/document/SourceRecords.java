@@ -1,0 +1,72 @@
+package eu.ciechanowiec.adocent.document;
+
+import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.SourceFields;
+import eu.ciechanowiec.adocent.api.SourceRecord;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.asciidoctor.ast.ContentNode;
+import org.asciidoctor.ast.Cursor;
+import org.asciidoctor.ast.DescriptionList;
+import org.asciidoctor.ast.StructuralNode;
+
+/**
+ * {@link Bibliography} ownership captured from the existing native parse before it leaves document assembly.
+ *
+ * @param source the expanded sources retaining each occurrence
+ * @param root   the already parsed document root
+ */
+record SourceRecords(DocumentSource source, StructuralNode root) {
+
+    private static final Set<String> OUTER = Set.of("document", "section", "preamble");
+
+    /**
+     * Binds candidates to actual outer ordered items without finding new candidates in the tree.
+     *
+     * @return one ownership fact per recognized candidate
+     */
+    List<SourceRecord> all() {
+        List<StructuralNode> nodes = new NodeTree(this.root()).all();
+        return new BibliographyItems(this.source()).all().stream()
+            .map(item -> new SourceRecord(item.position(), this.fields(item.position(), nodes))).toList();
+    }
+
+    private Optional<SourceFields> fields(int position, List<StructuralNode> nodes) {
+        List<StructuralNode> items = nodes.stream().filter(SourceRecords::outerItem)
+            .filter(node -> position(node).filter(found -> found == position).isPresent()).toList();
+        int end = nodes.stream().filter(SourceRecords::boundary).flatMap(node -> position(node).stream())
+            .filter(found -> found > position).mapToInt(Integer::intValue).min().orElse(this.source().count() + 1);
+        return items.size() == 1 ? this.fields(items.getFirst(), new SourceRecordLines(this.source(), position, end))
+            : Optional.empty();
+    }
+
+    private Optional<SourceFields> fields(StructuralNode item, SourceRecordLines lines) {
+        List<DescriptionList> lists = item.getBlocks().stream().filter(DescriptionList.class::isInstance)
+            .map(DescriptionList.class::cast).toList();
+        return lists.size() == 1 ? Optional.of(new ParsedSourceFields(this.source(), lists.getFirst(), lines).read())
+            : Optional.empty();
+    }
+
+    private static boolean boundary(ContentNode node) {
+        return outerItem(node) || Optional.ofNullable(node.getParent())
+            .filter(parent -> OUTER.contains(parent.getContext())).isPresent();
+    }
+
+    private static boolean outerItem(ContentNode node) {
+        return NodeTree.asItem(node).isPresent() && Optional.ofNullable(node.getParent())
+            .filter(parent -> "olist".equals(parent.getContext()))
+            .flatMap(parent -> Optional.ofNullable(parent.getParent()))
+            .filter(parent -> OUTER.contains(parent.getContext())).isPresent();
+    }
+
+    /**
+     * Reads a native cursor without substituting a diagnostic fallback for absent evidence.
+     *
+     * @param node the node whose occurrence is needed
+     * @return its positive expanded position, when the parser supplied one
+     */
+    static Optional<Integer> position(StructuralNode node) {
+        return Optional.ofNullable(node.getSourceLocation()).map(Cursor::getLineNumber).filter(number -> number > 0);
+    }
+}

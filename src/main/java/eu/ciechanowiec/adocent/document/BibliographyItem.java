@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.api.SourceRecord;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.util.Optional;
 
@@ -11,10 +12,24 @@ import java.util.Optional;
  * @param source      the expanded document retaining its original locations
  * @param position    the one-based position of this encounter in that document
  * @param declaration the written declaration, including malformed candidates
+ * @param ownership   the native ownership assessment, absent for a source-only reading
  */
-public record BibliographyItem(DocumentSource source, int position, AnchorDeclaration declaration) {
+public record BibliographyItem(
+    DocumentSource source, int position, AnchorDeclaration declaration, Optional<SourceRecord> ownership
+) {
 
     private static final String MARKER = ".";
+
+    /**
+     * Retains construction of source-only candidates.
+     *
+     * @param source      the expanded sources
+     * @param position    the candidate's expanded position
+     * @param declaration the written declaration
+     */
+    public BibliographyItem(DocumentSource source, int position, AnchorDeclaration declaration) {
+        this(source, position, declaration, Optional.empty());
+    }
 
     /**
      * Reads the declaration candidate on one single-dot item without assigning section ownership.
@@ -59,7 +74,7 @@ public record BibliographyItem(DocumentSource source, int position, AnchorDeclar
      * @return the existing field reader at this expanded position
      */
     public EntryBlock block() {
-        return new EntryBlock(this.source(), this.position());
+        return new EntryBlock(this.source(), this.position(), this.ownership());
     }
 
     /**

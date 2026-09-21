@@ -55,23 +55,32 @@ class SourceFieldCommandTest {
         Outcome rejected = run.perform("lint", document, "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
         JsonNode findings = new ObjectMapper().readTree(rejected.output());
-        assertEquals(1, findings.size(), rejected.output());
-        JsonNode finding = findings.get(0);
         int line = original.lines().takeWhile(text -> !text.startsWith(key + "::")).toList().size() + 1;
-        assertFieldFinding(finding, line);
+        assertFindings(findings, line, kind);
         Outcome plain = run.perform("lint", document);
         assertEquals(rejected.code(), plain.code());
         assertTrue(plain.output().contains(INCLUDED), plain.output());
         assertTrue(plain.output().contains("  " + line + ":1"), plain.output());
-        assertTrue(plain.output().contains(finding.get("message").asString()), plain.output());
+        assertTrue(plain.output().contains("The \"%s\" field must not be blank".formatted(key)), plain.output());
         Files.writeString(included, original);
         Outcome restored = run.perform("lint", document, "--json");
         assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
         assertEquals(control.output(), restored.output());
     }
 
-    private static void assertFieldFinding(JsonNode finding, int line) {
-        assertEquals("Source.FieldSchema", finding.get("rule").asString());
+    private static void assertFindings(JsonNode findings, int line, SourceClass kind) {
+        boolean shared = kind == SourceClass.ARCHIVED_FILE;
+        assertEquals(shared ? 3 : 1, findings.size(), findings.toString());
+        JsonNode finding = findings.get(shared ? 1 : 0);
+        assertFinding(finding, line, "Source.FieldSchema");
+        if (shared) {
+            assertFinding(findings.get(0), line, "Citation.BibliographyFormat");
+            assertFinding(findings.get(2), line + 1, "Citation.BibliographyFormat");
+        }
+    }
+
+    private static void assertFinding(JsonNode finding, int line, String rule) {
+        assertEquals(rule, finding.get("rule").asString());
         assertEquals(INCLUDED, finding.get("path").asString());
         assertEquals(line, finding.get("line").asInt());
         assertEquals(1, finding.get("column").asInt());

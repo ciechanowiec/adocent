@@ -43,7 +43,7 @@ record BibliographyFormat() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        BibliographySection section = new BibliographySection(document.source());
+        BibliographySection section = new BibliographySection(document);
         return Stream.of(
             section.forbidden().stream().map(BibliographyFormat::refused),
             section.unmarked().stream().map(BibliographyFormat::unmarked),
@@ -116,7 +116,7 @@ record BibliographyFormat() implements BuiltInCheck {
     }
 
     private static Stream<Finding> entries(Document document) {
-        List<BibliographyItem> written = new BibliographyItems(document.source()).all();
+        List<BibliographyItem> written = new BibliographyItems(document).all();
         Map<String, Integer> labels = first(written);
         return IntStream.range(0, written.size()).boxed()
             .flatMap(
