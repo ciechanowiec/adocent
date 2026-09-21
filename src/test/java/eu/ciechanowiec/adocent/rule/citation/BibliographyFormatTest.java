@@ -2,10 +2,16 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * What the bibliography anchor marks, and what two entries carrying one label render as.
@@ -16,6 +22,141 @@ import org.junit.jupiter.api.io.TempDir;
  * here, and so are the two entries that render as one source under two numbers.
  */
 class BibliographyFormatTest {
+
+    private static final String SECTION = "[[sources]]\n== Sources\n\n";
+
+    private static final String ENTRY = """
+        . [[record,Record]]_Record_
+        [horizontal.source-fields]
+        Title:: Record
+        Request of:: 20 September 2026
+        By:: email
+        """;
+
+    private static final String DETACHED = "The bibliography anchor is detached from its section heading";
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\n", "// A comment\n", "An intervening paragraph.\n"})
+    void rejectsEveryRawLineBetweenAnInlineAnchorAndHeading(String gap, @TempDir Path root) {
+        CitationWorkspace workspace = new CitationWorkspace(root);
+        String valid = CitationWorkspace.around(SECTION + ENTRY);
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
+        Document changed = workspace.parsed(valid.replace("[[sources]]\n", "[[sources]]\n" + gap));
+        assertFinding(new BibliographyFormat().findings(changed), "sources.adoc", 5, DETACHED);
+        assertEquals(
+            List.of("record"), changed.markup().bibliography().stream().map(item -> item.anchor().id()).toList()
+        );
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\n", "// A comment\n", "An intervening paragraph.\n"})
+    @SneakyThrows
+    void rejectsEveryRawLineBetweenAnIncludedAnchorAndHeading(String gap, @TempDir Path root) {
+        Path included = root.resolve("included.adoc");
+        Files.writeString(included, SECTION + ENTRY);
+        CitationWorkspace workspace = new CitationWorkspace(root);
+        String document = CitationWorkspace.around("== Body\n\nRoot prose.\n\ninclude::included.adoc[]");
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
+        Files.writeString(included, (SECTION + ENTRY).replace("[[sources]]\n", "[[sources]]\n" + gap));
+        Document changed = workspace.parsed(document);
+        assertFinding(new BibliographyFormat().findings(changed), "included.adoc", 1, DETACHED);
+        assertEquals("Record", changed.markup().bibliography().getFirst().fields().get("Title"));
+        Files.writeString(included, SECTION + ENTRY);
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
+    }
+
+    @Test
+    @SneakyThrows
+    void acceptsAdjacentAnchorAndHeadingAcrossAnIncludeBoundary(@TempDir Path root) {
+        Files.writeString(root.resolve("included.adoc"), "== Sources\n\n" + ENTRY);
+        assertEquals(List.of(), raised(root, "[[sources]]\ninclude::included.adoc[]"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"== Later", "Foreign prose."})
+    @SneakyThrows
+    void rejectsLaterIncludedContentWithSmallerLocalNumbers(String tail, @TempDir Path root) {
+        Files.writeString(root.resolve("included.adoc"), SECTION + ENTRY);
+        Files.writeString(root.resolve("tail.adoc"), tail + "\n");
+        CitationWorkspace workspace = new CitationWorkspace(root);
+        String valid = CitationWorkspace.around("== Body\n\nRoot prose.\n\ninclude::included.adoc[]\n");
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
+        String expected = tail.startsWith("==")
+            ? "A section is opened after the bibliography, which closes the document"
+            : "The line inside the bibliography is neither an entry item nor a field of one";
+        assertFinding(
+            new BibliographyFormat().findings(workspace.parsed(valid + "include::tail.adoc[]\n")),
+            "tail.adoc", 1, expected
+        );
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"----", "....", "////", "++++"})
+    @SneakyThrows
+    void excludesIncludedDisplayedHeadingsAndTheHtmlFooter(String delimiter, @TempDir Path root) {
+        Files.writeString(root.resolve("included.adoc"), SECTION + ENTRY);
+        Files.writeString(root.resolve("tail.adoc"), delimiter + "\n== Later\nForeign prose.\n" + delimiter + "\n");
+        assertEquals(
+            List.of(), raised(
+                root, """
+                    include::included.adoc[]
+
+                    include::tail.adoc[]
+                    ifdef::backend-html5[]
+                    ++++
+                    <footer>Closing text</footer>
+                    ++++
+                    endif::[]
+                    """
+            )
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "\n\n\n"})
+    @SneakyThrows
+    void rejectsDuplicateLabelsByEncounterOrderAcrossIncludes(String padding, @TempDir Path root) {
+        Files.writeString(root.resolve("first.adoc"), padding + ENTRY);
+        Path second = root.resolve("second.adoc");
+        String distinct = ENTRY.replace("record,Record", "copy,Copy").replace("_Record_", "_Copy_");
+        Files.writeString(second, distinct);
+        CitationWorkspace workspace = new CitationWorkspace(root);
+        String document = CitationWorkspace.around(SECTION + "include::first.adoc[]\n\ninclude::second.adoc[]");
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
+        Files.writeString(second, distinct.replace("Copy", "Record"));
+        assertFinding(
+            new BibliographyFormat().findings(workspace.parsed(document)), "second.adoc", 1,
+            "The reference label \"Record\" is already carried by the entry at first.adoc:%d"
+                .formatted(padding.lines().count() + 1)
+        );
+        Files.writeString(second, distinct);
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
+    }
+
+    @Test
+    @SneakyThrows
+    void treatsRepeatedInclusionOfOneEntryAsTwoEncounters(@TempDir Path root) {
+        Files.writeString(root.resolve("entry.adoc"), ENTRY);
+        Document document = new CitationWorkspace(root).parsed(
+            CitationWorkspace.around(SECTION + "include::entry.adoc[]\n\ninclude::entry.adoc[]")
+        );
+        assertEquals(2, document.markup().bibliography().size());
+        assertFinding(
+            new BibliographyFormat().findings(document), "entry.adoc", 1,
+            "The reference label \"Record\" is already carried by the entry at entry.adoc:1"
+        );
+    }
+
+    private static void assertFinding(List<Finding> findings, String path, int line, String message) {
+        assertEquals(1, findings.size(), findings.toString());
+        Finding finding = findings.getFirst();
+        assertEquals(message, finding.message());
+        assertEquals(Path.of(path), finding.span().path());
+        assertEquals(line, finding.span().startLine());
+        assertEquals(1, finding.span().startColumn());
+    }
 
     @Test
     void objectsToAnAnchorWithNoSectionHeadingUnderIt(@TempDir Path root) {
@@ -48,7 +189,7 @@ class BibliographyFormatTest {
     @Test
     void objectsToASecondEntryCarryingTheLabelOfTheFirst(@TempDir Path root) {
         assertEquals(
-            List.of("The reference label \"Storage Specification\" is already carried by the entry on line 8"),
+            List.of("The reference label \"Storage Specification\" is already carried by the entry at sources.adoc:8"),
             raised(
                 root,
                 """

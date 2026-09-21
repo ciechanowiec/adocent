@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 
 /**
  * The section one document writes its bibliography in, found from the anchor that marks it.
@@ -52,14 +53,7 @@ public record SourcesSection(DocumentSource source) {
      * @return the lines outside a verbatim block that are neither comments nor directives
      */
     public List<SourceLine> written() {
-        Set<Integer> verbatim = new VerbatimRegions(this.source()).lines();
-        return this.source()
-            .lines()
-            .stream()
-            .filter(line -> !verbatim.contains(line.number()))
-            .filter(line -> !line.text().stripLeading().startsWith(COMMENT))
-            .filter(line -> new WrittenLine(line).written())
-            .toList();
+        return this.writtenPositions().stream().map(this.source()::at).toList();
     }
 
     /**
@@ -68,30 +62,60 @@ public record SourcesSection(DocumentSource source) {
      * @return that line, or nothing when the document marks no bibliography
      */
     public Optional<SourceLine> anchor() {
-        return anchorIn(this.written());
+        return this.anchorIn(this.writtenPositions()).map(this.source()::at);
     }
 
     /**
      * Gives the heading the bibliography anchor marks.
      *
-     * @return the first non-blank line under the anchor, when that line is a heading
+     * @return the first written heading after the anchor
      */
     public Optional<SourceLine> heading() {
-        return headingIn(this.written());
+        return this.headingPosition().map(this.source()::at);
     }
 
     /**
      * Gives the lines that stand between the bibliography anchor and its heading.
      *
-     * @return the non-blank lines the anchor is detached from its heading by
+     * @return every intervening raw expanded line, including blank lines and comments
      */
     public List<SourceLine> detached() {
-        List<SourceLine> written = this.written();
-        return anchorIn(written)
-            .map(anchor -> after(written, anchor.number()))
-            .orElseGet(List::of)
-            .stream()
-            .takeWhile(line -> !titled(line))
+        List<Integer> written = this.writtenPositions();
+        return this.anchorIn(written)
+            .flatMap(
+                anchor -> this.headingIn(written).map(heading -> this.source().lines().subList(anchor, heading - 1))
+            )
+            .orElseGet(List::of);
+    }
+
+    /**
+     * Gives the written lines after the bibliography heading in expanded-document order.
+     *
+     * @return the section's following markup, retaining each line's original location
+     */
+    public List<SourceLine> following() {
+        List<Integer> written = this.writtenPositions();
+        return this.headingIn(written)
+            .map(heading -> written.stream().filter(number -> number > heading).map(this.source()::at).toList())
+            .orElseGet(List::of);
+    }
+
+    /**
+     * Gives the heading's expanded position, independently of its original file-local line number.
+     *
+     * @return the one-based expanded position, when a bibliography heading is recognized
+     */
+    Optional<Integer> headingPosition() {
+        return this.headingIn(this.writtenPositions());
+    }
+
+    private List<Integer> writtenPositions() {
+        Set<Integer> verbatim = new VerbatimRegions(this.source()).lines();
+        return IntStream.rangeClosed(1, this.source().count())
+            .filter(number -> !verbatim.contains(number))
+            .filter(number -> !this.source().at(number).text().stripLeading().startsWith(COMMENT))
+            .filter(number -> new WrittenLine(this.source().at(number)).written())
+            .boxed()
             .toList();
     }
 
@@ -101,23 +125,15 @@ public record SourcesSection(DocumentSource source) {
      * document by more than one rule. The reading is taken once by the public method that was asked
      * and handed down, so that a question asked in terms of another never reads the document twice.
      */
-    private static Optional<SourceLine> anchorIn(Collection<SourceLine> written) {
-        return written.stream().filter(line -> ANCHOR.equals(line.text().strip())).findFirst();
+    private Optional<Integer> anchorIn(Collection<Integer> written) {
+        return written.stream().filter(number -> ANCHOR.equals(this.source().at(number).text().strip())).findFirst();
     }
 
-    private static Optional<SourceLine> headingIn(Collection<SourceLine> written) {
-        return anchorIn(written)
-            .flatMap(anchor -> after(written, anchor.number()).stream().filter(SourcesSection::titled).findFirst());
-    }
-
-    private static List<SourceLine> after(Collection<SourceLine> written, int number) {
-        return written.stream()
-            .filter(line -> line.number() > number)
-            .filter(line -> !line.text().isBlank())
-            .toList();
-    }
-
-    private static boolean titled(SourceLine line) {
-        return title(line).isPresent();
+    private Optional<Integer> headingIn(Collection<Integer> written) {
+        return this.anchorIn(written)
+            .flatMap(
+                anchor -> written.stream().filter(number -> number > anchor)
+                    .filter(number -> title(this.source().at(number)).isPresent()).findFirst()
+            );
     }
 }

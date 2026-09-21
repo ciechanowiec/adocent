@@ -57,7 +57,7 @@ record BibliographySection(DocumentSource source) {
     /**
      * Gives the heading the bibliography anchor marks.
      *
-     * @return the first non-blank line under the anchor, when that line is a heading
+     * @return the first written heading after the anchor
      */
     Optional<SourceLine> heading() {
         return new SourcesSection(this.source()).heading();
@@ -66,7 +66,7 @@ record BibliographySection(DocumentSource source) {
     /**
      * Gives the lines that stand between the bibliography anchor and its heading.
      *
-     * @return the non-blank lines the anchor is detached from its heading by
+     * @return every raw line the anchor is detached from its heading by
      */
     List<SourceLine> detached() {
         return new SourcesSection(this.source()).detached();
@@ -78,10 +78,8 @@ record BibliographySection(DocumentSource source) {
      * @return those headings, in the order they are written
      */
     List<SourceLine> trailing() {
-        int opened = this.heading().map(SourceLine::number).orElse(Integer.MAX_VALUE);
-        return this.written()
+        return new SourcesSection(this.source()).following()
             .stream()
-            .filter(line -> line.number() > opened)
             .filter(BibliographySection::titled)
             .toList();
     }
@@ -92,10 +90,8 @@ record BibliographySection(DocumentSource source) {
      * @return those lines, in the order they are written
      */
     List<SourceLine> foreign() {
-        int opened = this.heading().map(SourceLine::number).orElse(Integer.MAX_VALUE);
-        return this.written()
+        return new SourcesSection(this.source()).following()
             .stream()
-            .filter(line -> line.number() > opened)
             .filter(line -> !ITEM.matcher(line.text().strip()).find())
             .filter(line -> !EntryBlock.continuing(line))
             .filter(line -> !titled(line))

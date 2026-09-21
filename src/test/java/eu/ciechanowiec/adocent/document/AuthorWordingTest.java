@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.SourceLine;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -12,6 +13,25 @@ import org.junit.jupiter.api.io.TempDir;
 class AuthorWordingTest {
 
     private static final String KEPT = "The author wrote this";
+
+    @Test
+    void masksIncludedFieldsWhileKeepingRootProseAtTheirLocalNumbers(@TempDir Path root) {
+        DocumentSource source = sourcesWithIncludedFields(root);
+        DocumentSource masked = new AuthorWording(source).masked();
+        assertEquals(source.count(), masked.count());
+        assertEquals("Root line two.", masked.at(2).text());
+        assertEquals("Root line three.", masked.at(3).text());
+        assertEquals(
+            source.lines().stream().map(SourceLine::span).toList(),
+            masked.lines().stream().map(SourceLine::span).toList()
+        );
+        assertTrue(
+            masked.lines().stream().filter(line -> line.path().equals(Path.of("fields.adoc")))
+                .allMatch(line -> line.text().isBlank())
+        );
+        assertFalse(new AuthorWording(source).excluded().contains(2));
+        assertFalse(new AuthorWording(source).excluded().contains(3));
+    }
 
     @Test
     void dropsALineCommentAndTheBlockOfCommentedLines(@TempDir Path workspace) {
@@ -231,6 +251,24 @@ class AuthorWordingTest {
         assertEquals(written.length(), read.length());
         assertEquals(written.indexOf(KEPT), read.indexOf(KEPT));
         assertFalse(read.contains("manual"));
+    }
+
+    private static DocumentSource sourcesWithIncludedFields(Path root) {
+        Fixtures fixtures = new Fixtures(root);
+        fixtures.written("entry.adoc", ". [[record,Record]]_Record_\ninclude::fields.adoc[]\n");
+        fixtures.written("fields.adoc", "[horizontal.source-fields]\nTitle:: Record\nBy:: email\n");
+        return fixtures.sources(
+            """
+                == Body
+                Root line two.
+                Root line three.
+
+                [[sources]]
+                == Sources
+
+                include::entry.adoc[]
+                """
+        );
     }
 
     private static String wordingOf(Path workspace, CharSequence text) {

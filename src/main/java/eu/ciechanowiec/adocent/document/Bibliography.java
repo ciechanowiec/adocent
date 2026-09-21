@@ -88,10 +88,9 @@ record Bibliography(DocumentSource source, List<Anchor> anchors) {
     private List<Integer> entryLines() {
         Set<Integer> verbatim = new VerbatimRegions(this.source()).lines();
         return new SourcesSection(this.source())
-            .heading()
+            .headingPosition()
             .map(
-                heading -> IntStream.range(this.source().lines().indexOf(heading) + 1, this.source().count())
-                    .map(index -> index + 1)
+                heading -> IntStream.rangeClosed(heading + 1, this.source().count())
             )
             .orElseGet(IntStream::empty)
             .boxed()
@@ -119,11 +118,7 @@ record Bibliography(DocumentSource source, List<Anchor> anchors) {
     }
 
     private List<Integer> fieldLines(int number) {
-        return new EntryBlock(this.source(), number)
-            .fields()
-            .stream()
-            .map(field -> field.line().number())
-            .toList();
+        return new EntryBlock(this.source(), number).fieldLines();
     }
 
     private Map<String, String> fields(int number) {

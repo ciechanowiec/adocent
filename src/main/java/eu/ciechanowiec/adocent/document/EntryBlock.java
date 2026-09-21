@@ -37,11 +37,21 @@ public record EntryBlock(DocumentSource source, int start) {
      * @return the fields, in the order they are written
      */
     public List<SourceField> fields() {
+        return this.fieldLines().stream()
+            .map(number -> field(this.source().at(number)).orElseThrow())
+            .toList();
+    }
+
+    /**
+     * Gives the field positions in the expanded source used to mask bibliography metadata.
+     *
+     * @return the one-based expanded positions, retaining repetitions across includes
+     */
+    List<Integer> fieldLines() {
         return IntStream.rangeClosed(this.start() + 1, this.source().count())
             .boxed()
             .takeWhile(number -> continuing(this.source().at(number)))
-            .map(this.source()::at)
-            .flatMap(line -> field(line).stream())
+            .filter(number -> field(this.source().at(number)).isPresent())
             .toList();
     }
 

@@ -3,14 +3,28 @@ package eu.ciechanowiec.adocent.document;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.SourceClass;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class BibliographyTest {
+
+    private static final String INCLUDED = """
+        [[sources]]
+        == Sources
+
+        . [[record,Record]]_Record_
+        [horizontal.source-fields]
+        Title:: Record
+        Request of:: 20 September 2026
+        By:: email
+        """;
 
     private static final String SOURCES = """
         [[sources]]
@@ -35,6 +49,32 @@ class BibliographyTest {
 
         A paragraph that no longer belongs to the entry above it.
         """;
+
+    @ParameterizedTest
+    @ValueSource(strings = {"----", "....", "////", "++++"})
+    void readsAnIncludedSectionDespiteLocalNumbersCollidingWithDisplayedLines(String delimiter, @TempDir Path root) {
+        Fixtures fixtures = new Fixtures(root);
+        fixtures.written("included.adoc", "\n" + INCLUDED);
+        DocumentSource source = fixtures.sources(
+            "= Notes\n" + delimiter + "\nDisplayed text\n" + delimiter
+                + "\n\n== Body\n\nOrdinary prose.\n\ninclude::included.adoc[]\n"
+        );
+        List<BibliographyEntry> entries = new Bibliography(source, List.of()).all();
+        assertEquals(List.of("record"), entries.stream().map(entry -> entry.anchor().id()).toList());
+        assertEquals("Record", entries.getFirst().fields().get("Title"));
+        assertEquals(Fixtures.span("included.adoc 5:1-5:27"), entries.getFirst().span());
+        assertEquals("== Sources", new SourcesSection(source).heading().orElseThrow().text());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"----", "....", "////", "++++"})
+    void excludesIncludedBibliographyMarkupInsideDisplayedLines(String delimiter, @TempDir Path root) {
+        Fixtures fixtures = new Fixtures(root);
+        fixtures.written("included.adoc", delimiter + "\n" + INCLUDED + delimiter + "\n");
+        DocumentSource source = fixtures.sources("= Notes\n\n== Body\n\nOrdinary prose.\n\ninclude::included.adoc[]\n");
+        assertEquals(List.of(), new Bibliography(source, List.of()).all());
+        assertEquals(List.of(), new SourcesSection(source).anchor().stream().toList());
+    }
 
     @Test
     void classifiesEveryEntryByTheFieldsItCarries(@TempDir Path workspace) {

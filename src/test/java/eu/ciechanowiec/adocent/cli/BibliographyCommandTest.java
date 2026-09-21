@@ -1,0 +1,140 @@
+package eu.ciechanowiec.adocent.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.config.BuiltInDefaults;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * Default verdicts preserve included bibliography positions in English and Polish.
+ */
+class BibliographyCommandTest {
+
+    private static final String SECTION = "bibliography/sources.adoc";
+
+    private static final String SECOND = "bibliography/second.adoc";
+
+    private static final String CLAIM = "The gate is open.";
+
+    private static final String ENTRY = """
+        . [[record,Record]]_Record_
+        [horizontal.source-fields]
+        Title:: Record
+        Status:: unknown
+        Request of:: 20 September 2026
+        By:: email
+        """;
+
+    @ParameterizedTest
+    @CsvSource(
+        textBlock = """
+            en, blank
+            pl, blank
+            en, comment
+            pl, comment
+            en, duplicate
+            pl, duplicate
+            """
+    )
+    @SneakyThrows
+    void changesOneBibliographyPropertyAndRestoresTheDefaultVerdict(
+        String language, String mutation, @TempDir Path root
+    ) {
+        CommandRun run = prepared(root, language);
+        String document = "notes.%s.adoc".formatted(language);
+        Outcome control = run.perform("lint", document, "--json");
+        assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
+        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        Path changed = root.resolve("duplicate".equals(mutation) ? SECOND : SECTION);
+        String original = Files.readString(changed);
+        Files.writeString(changed, mutated(original, mutation));
+        Outcome rejected = run.perform("lint", document, "--json");
+        assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
+        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        assertEquals(1, findings.size(), rejected.output());
+        assertFinding(findings.get(0), mutation);
+        Files.writeString(changed, original);
+        Outcome restored = run.perform("lint", document, "--json");
+        assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
+        assertEquals(control.output(), restored.output());
+    }
+
+    private static String mutated(String original, String mutation) {
+        return switch (mutation) {
+            case "blank" -> original.replace("[[sources]]\n", "[[sources]]\n\n");
+            case "comment" -> original.replace("[[sources]]\n", "[[sources]]\n// A comment\n");
+            case "duplicate" -> original.replace("copy,Copy", "copy,Record").replace("_Copy_", "_Record_");
+            case null, default -> throw new IllegalArgumentException("Unknown bibliography mutation: " + mutation);
+        };
+    }
+
+    private static void assertFinding(JsonNode finding, String mutation) {
+        assertEquals("Citation.BibliographyFormat", finding.get("rule").asString());
+        assertEquals("duplicate".equals(mutation) ? SECOND : SECTION, finding.get("path").asString());
+        assertEquals(1, finding.get("line").asInt());
+        assertEquals(1, finding.get("column").asInt());
+        assertEquals("error", finding.get("severity").asString());
+        assertEquals(
+            "duplicate".equals(mutation)
+                ? "The reference label \"Record\" is already carried by the entry at bibliography/first.adoc:1"
+                : "The bibliography anchor is detached from its section heading",
+            finding.get("message").asString()
+        );
+    }
+
+    @SneakyThrows
+    private static CommandRun prepared(Path root, String language) {
+        CommandGit git = new CommandGit(root);
+        git.perform("init", "-q");
+        CommandRun run = new CommandRun(root).initialized();
+        run.configured("document:\n  about: |-\n" + about(language).indent(4) + "rules: {}\n");
+        Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\n");
+        Files.createDirectories(root.resolve("bibliography"));
+        String entry = "pl".equals(language) ? ENTRY.replace("20 September 2026", "20 września 2026") : ENTRY;
+        Files.writeString(root.resolve("bibliography/first.adoc"), entry);
+        Files.writeString(
+            root.resolve(SECOND), entry.replace("record,Record", "copy,Copy").replace("_Record_", "_Copy_")
+        );
+        Files.writeString(
+            root.resolve(SECTION), """
+                [[sources]]
+                == Sources
+
+                include::first.adoc[]
+
+                include::second.adoc[]
+                """
+        );
+        run.document("notes.%s.adoc".formatted(language), text(language));
+        git.perform("add", ".");
+        git.perform("commit", "-q", "-m", "Record the bibliography controls");
+        return run;
+    }
+
+    private static String text(String language) {
+        BuiltInDefaults defaults = new BuiltInDefaults();
+        String title = "pl".equals(language) ? "Notatki" : "Notes";
+        String claim = "pl".equals(language) ? "Brama jest otwarta." : CLAIM;
+        return "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<record>>, line 1: \"+%s+\"; <<copy>>, line 1: \"+%s+\".]%n%n"
+            .formatted(title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, CLAIM, CLAIM)
+            + about(language) + "\n\ninclude::bibliography/sources.adoc[]\n\n" + fragment(defaults, "htmlFooter")
+            + "\n";
+    }
+
+    private static String about(String language) {
+        return "pl".equals(language)
+            ? "== Opis dokumentu\n\nTen opis dotyczy bramy."
+            : "== About the Document\n\nThe note describes the gate.";
+    }
+
+    private static String fragment(BuiltInDefaults defaults, String name) {
+        return defaults.fragment(name).orElseThrow();
+    }
+}

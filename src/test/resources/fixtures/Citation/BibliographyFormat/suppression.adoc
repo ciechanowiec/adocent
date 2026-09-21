@@ -2,9 +2,10 @@
 
 The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p. 12: "+The retention period is 90 calendar days.+"]
 
-[[sources]]
 // adocent-disable-next-line Citation.BibliographyFormat
-== References
+[[sources]]
+
+== Sources
 
 . [[storage-spec,Storage Specification]]_Storage Specification_
 [horizontal.source-fields]

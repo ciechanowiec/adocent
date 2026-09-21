@@ -129,6 +129,29 @@ class EntryFormTest {
         assertEquals(1, findings.getFirst().span().startLine());
     }
 
+    @Test
+    @SneakyThrows
+    void reportsADuplicateFieldAtTheFieldIncludesOriginalLocation(@TempDir Path root) {
+        Files.writeString(root.resolve("entry.adoc"), ". [[record,Record]]_Record_\ninclude::fields.adoc[]\n");
+        Path fields = root.resolve("fields.adoc");
+        String valid = "[horizontal.source-fields]\nTitle:: Record\nType:: Report\n";
+        Files.writeString(fields, valid);
+        assertEquals(List.of(), raised(root, "include::entry.adoc[]"));
+        Files.writeString(fields, valid + "Type:: Report\n");
+        List<Finding> findings = new BibliographyFormat().findings(
+            new CitationWorkspace(root).parsed(CitationWorkspace.around(OPENED + "include::entry.adoc[]"))
+        );
+        assertEquals(
+            List.of("The field \"Type\" is written twice in one entry"),
+            findings.stream().map(Finding::message).toList()
+        );
+        assertEquals(Path.of("fields.adoc"), findings.getFirst().span().path());
+        assertEquals(4, findings.getFirst().span().startLine());
+        assertEquals(1, findings.getFirst().span().startColumn());
+        Files.writeString(fields, valid);
+        assertEquals(List.of(), raised(root, "include::entry.adoc[]"));
+    }
+
     private static List<String> raised(Path root, String entry) {
         return new CitationWorkspace(root)
             .raised(CitationWorkspace.around(OPENED + entry), new BibliographyFormat());
