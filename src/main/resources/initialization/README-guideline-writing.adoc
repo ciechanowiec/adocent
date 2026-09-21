@@ -94,7 +94,9 @@ The study compares two watering schedules for bean plants grown in the same gree
 [.good-example]
 .{good-icon} Good example: short notice without an abstract
 ====
-The town library will close at 16:00 on 3 October 2026 for maintenance.
+Example assumption: all author-written times in this example use UTC.
+
+The town library will close at 16:00 UTC on 3 October 2026 for maintenance.
 ====
 
 [[distribute-by-domain-not-by-prompt]]
@@ -420,9 +422,9 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 . A [[source-class-definition]]_class_ states how the reader can reach a source. Each of the four classes requires different access or archive details.
 .. An [[archived-file]]_archived file_ is any source that exists as a file or was captured as one. The class includes documents, workbooks, presentations, email files, images, and code, among others, wherever they came from. It also spans content with no file form of its own, saved to a file when it was consulted. Examples include a database extract, a retrieval from an external tool, and a page behind a login. The file is kept under `.adocent/resources/sources/` in the document repository and distributed with the document source. Its recorded path is relative to the document repository root, for example `.adocent/resources/sources/lease.pdf`. Its fields name the archive path (`Archived as`) and the digest of the archived bytes (`SHA-256`).
 .. A [[web-source]]_web source_ is content that stays reachable at a URL. Its fields give [[source-url]]the address (`URL`) and the access date (`Accessed`). A page that needs credentials or a subscription is still a web source, and the `Access` field then names the requirement.
-.. A xref:#request-source[writing request] carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the writing request - for example, a screenshot of a conversation, an interface, code, or an error, a photograph of an object, or a file - is saved and listed as an xref:#archived-file[archived file].
+.. A xref:#request-source[writing request] carries the fields `Request of` (its date) and `By` (the channel it arrived through). It stays outside the archive, carries no digest, and takes no type. Material pasted into or attached to the writing request - for example, a screenshot of a conversation, an interface, code, or an error, a photograph of an object, or a file - is saved as an xref:#archived-file[archived file]. It is listed in the source list only when the document cites it.
 .. A source that can't or must not be copied is declared with the field `Not archived`. Its value states the form of the canonical copy. Examples include a paper book, a licensed standard, a confidential case file, and a live production system.
-. When the document is committed to version control, its xref:#archived-file[archived files] are committed with it. A committed file can't change without a trace, so the entry's digest keeps matching the file the author cited.
+. When the document is committed to version control, its xref:#archived-file[archived files] are committed with it. Version control records changes to the archived file. The entry's digest must match the archived bytes.
 
 [[source-types]]
 ===== Required and Optional Details for Each Source Type
@@ -864,13 +866,17 @@ Heading: "Payment Deadline." Body: "Payment is due 30 days after the invoice is 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The rainfall gauge is emptied at 09:00 each day, and the rainfall is recorded in millimeters. Seeds are stored in sealed bags in a cool room.
+Example assumption: all author-written times in this example use UTC.
+
+The rainfall gauge is emptied at 09:00 UTC each day, and the rainfall is recorded in millimeters. Seeds are stored in sealed bags in a cool room.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The rainfall gauge is emptied at 09:00 each day. The rainfall is recorded in millimeters.
+Example assumption: all author-written times in this example use UTC.
+
+The rainfall gauge is emptied at 09:00 UTC each day. The rainfall is recorded in millimeters.
 
 // The good example preserves facts from the bad example while correcting its wording or structure.
 // adocent-disable-next-line Prose.Restatement
@@ -954,7 +960,7 @@ A positive difference means spending above budget.
 [[cross-references]]
 === Named or Numbered Targets for Cross-References
 
-. [[general-cross-reference-requirements]]In every document format, a [[cross-reference]]_cross-reference_ targets another document or a specific part of a document, such as a section, table, figure, or defined term. A cross-reference across sections identifies its target by number, title, or concise descriptive wording. The words _above_ and _below_ are permitted only when the target is in the same paragraph or list.
+. [[general-cross-reference-requirements]]In every document format, a [[cross-reference]]_cross-reference_ targets another document or a specific part of a document, such as a section, table, figure, or defined term. A cross-reference across sections identifies its target by number, title, or concise descriptive wording. The words _above_ and _below_ are permitted only when the target is in the same paragraph or list. For a reference using above or below, the same list means one group of sibling items under the same parent. A nested list is a separate list for this purpose.
 +
 [.bad-example]
 .{bad-icon} Bad example: xref:#cross-reference[cross-reference] to another section
@@ -1057,7 +1063,7 @@ A project's _Approved Budget_ is the spending limit authorized by its board. The
 [[acronyms-and-abbreviations]]
 ==== Unfamiliar Acronyms Expanded at First Use
 
-An acronym is expanded the first time it appears in the document and the first time it appears in each major section, in the form _Expanded Form (ACRONYM)_. After expansion, the acronym is used. Acronyms more recognizable than their expansions, such as DNA, GDP, and PDF, need not be expanded, except where the expansion adds information the reader needs.
+An acronym is expanded at its first occurrence in the document and at its first occurrence in each top-level section, in the form _Expanded Form (ACRONYM)_. In AsciiDoc, a top-level section has a `==` heading. After each expansion, the acronym is used until another required expansion. Acronyms more recognizable than their expansions, such as DNA, GDP, and PDF, need not be expanded, except where the expansion adds information the reader needs.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1104,17 +1110,21 @@ The wording is specific enough to have one clear meaning in context. It describe
 [.bad-example]
 .{bad-icon} Bad example
 ====
+Example assumption: all author-written times in this example use UTC.
+
 // The vague sales terms are the deliberate fault in this example.
 // adocent-disable-next-line Prose.Marketing
 The membership offers flexible access and a seamless experience in modern facilities.
 
-(The supplied membership terms allow swimming-pool use from 06:00 to 22:00 every day, include two exercise classes in the monthly fee, and permit cancellations up to 12 hours before a class.)
+(The supplied membership terms allow swimming-pool use from 06:00 UTC to 22:00 UTC every day, include two exercise classes in the monthly fee, and permit cancellations up to 12 hours before a class.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Members can use the swimming pool from 06:00 to 22:00 every day. The monthly fee includes two exercise classes, and bookings can be canceled up to 12 hours before a class.
+Example assumption: all author-written times in this example use UTC.
+
+Members can use the swimming pool from 06:00 UTC to 22:00 UTC every day. The monthly fee includes two exercise classes, and bookings can be canceled up to 12 hours before a class.
 ====
 
 [[plain-names-for-plain-things]]
@@ -1305,7 +1315,7 @@ The findings will guide the later allocation of resources.
 [[tense-and-mood]]
 ==== Verb Tenses That Match Event Times
 
-Current conditions and recurring processes are described in the present tense, for example "The shop opens at 09:00." Completed events are described in the past tense, for example "The study measured rainfall during May." Planned events are described in the future tense, for example "The council will review the proposal in June." Instructions take the imperative, for example "Sign the application before submitting it."
+Current conditions and recurring processes are described in the present tense, for example "The shop opens at 09:00 UTC." Example assumption: all author-written times in this example use UTC. Completed events are described in the past tense, for example "The study measured rainfall during May." Planned events are described in the future tense, for example "The council will review the proposal in June." Instructions take the imperative, for example "Sign the application before submitting it."
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1589,15 +1599,19 @@ The document contains no commentary about applying this guideline. A statement s
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Following the guideline, I'll use direct verbs and keep this concise. Here is a description of the proposed opening hours. The proposal extends library opening hours to 20:00 on weekdays.
+Example assumption: all author-written times in this example use UTC.
+
+Following the guideline, I'll use direct verbs and keep this concise. Here is a description of the proposed opening hours. The proposal extends library opening hours to 20:00 UTC on weekdays.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
+Example assumption: all author-written times in this example use UTC.
+
 // The good example preserves facts from the bad example while correcting its wording or structure.
 // adocent-disable-next-line Prose.Restatement
-The proposal extends library opening hours to 20:00 on weekdays.
+The proposal extends library opening hours to 20:00 UTC on weekdays.
 ====
 
 [[inclusive-language]]
@@ -1794,7 +1808,9 @@ Each arrow points from a supervisor to the role they supervise.
 [[alt-text-and-captions]]
 === Captions and Text Alternatives for Every Figure
 
-Every figure has a caption that states what the figure shows. Every figure also carries a textual equivalent: alt text for short captions, or accompanying prose for figures that carry information not reproducible in alt text. A reader using a screen reader or reading a print copy without the figure should be able to extract the same information from the text alone.
+. A figure is a standalone visual that conveys information, including an image, chart, or ASCII diagram. An inline icon or decorative image is not a figure. A title attached to the visual, or to an example block containing only that visual and its explanation, may serve as its caption.
+
+. Every figure has a caption that states what the figure shows. Every figure also carries a textual equivalent: alt text for short captions, or accompanying prose for figures that carry information not reproducible in alt text. A reader using a screen reader or reading a print copy without the figure should be able to extract the same information from the text alone.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1805,7 +1821,7 @@ Every figure has a caption that states what the figure shows. Every figure also 
 [.good-example]
 .{good-icon} Good example
 ====
-`image::monthly-sales.png[Sales were EUR 10,000 in January, EUR 12,000 in February, and EUR 9,000 in March.,title="Monthly sales in the first quarter"]`
+`image::monthly-sales.png["Sales were EUR 10,000 in January, EUR 12,000 in February, and EUR 9,000 in March.",title="Monthly sales in the first quarter"]`
 ====
 
 [[part-2]]
@@ -1853,8 +1869,8 @@ Descriptions of network behavior satisfy the xref:#illustration-requirement[exam
 The client sends a POST request with the order data and receives the created order back.
 ====
 
-[.good-example]
-.{good-icon} Good example
+[.bad-example]
+.{bad-icon} Bad example: incomplete request
 ====
 The supplied API documentation includes the following request and response:
 
@@ -1867,6 +1883,10 @@ Authorization: Bearer eyJhbGciOi...
 
 {"customer_id": "C-4711", "items": [{"sku": "SKU-001", "quantity": 2}]}
 ----
+
+This request omits a complete credential and HTTP body framing. It is incomplete and cannot be replayed as shown.
+
+The response below illustrates response syntax only. It does not establish that the incomplete request succeeds.
 
 [source,http]
 ----
@@ -2001,7 +2021,9 @@ A [[numbered-paragraph]]_numbered paragraph_ is a paragraph written as an item o
 [[number-every-paragraph]]
 ==== Numbered Paragraphs in Sections with Multiple Paragraphs
 
-When the body of a section contains two or more paragraphs, its paragraphs are xref:#numbered-paragraph[numbered paragraphs]. One opening paragraph may remain unnumbered when it introduces their shared purpose, scope, or conditions. That introduction ends with a period. A section whose body is a single paragraph is written as plain prose.
+. When the body of a section contains two or more paragraphs, its paragraphs are xref:#numbered-paragraph[numbered paragraphs]. One opening paragraph may remain unnumbered when it introduces their shared purpose, scope, or conditions. That introduction ends with a period. A section whose body is a single paragraph is written as plain prose.
+
+. The section-body count includes its direct prose paragraphs and numbered prose items. Paragraphs inside a table cell, example block, or list continuation do not add to that count.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2184,12 +2206,14 @@ The museum records each borrowed object when it arrives. The record names its ow
 [.bad-example]
 .{bad-icon} Bad example
 ====
+Example assumption: all author-written times in this example use UTC.
+
 [source,asciidoc]
 ----
 == Meeting Times
 
-. *Opening time* The meeting begins at 09:00.
-. *Closing time* The meeting ends at 12:00.
+. *Opening time* The meeting begins at 09:00 UTC.
+. *Closing time* The meeting ends at 12:00 UTC.
 ----
 
 (The headers repeat the short statements.)
@@ -2198,12 +2222,14 @@ The museum records each borrowed object when it arrives. The record names its ow
 [.good-example]
 .{good-icon} Good example
 ====
+Example assumption: all author-written times in this example use UTC.
+
 [source,asciidoc]
 ----
 == Meeting Times
 
-. The meeting begins at 09:00.
-. The meeting ends at 12:00.
+. The meeting begins at 09:00 UTC.
+. The meeting ends at 12:00 UTC.
 ----
 ====
 
@@ -2246,7 +2272,7 @@ The meeting room holds 40 people.
 (Room capacity is a separate topic and needs its own paragraph.)
 ====
 // adocent-disable-next-line Prose.RedundantQualifiers
-. A continuation paragraph followed by deeper-level xref:#numbered-paragraph[numbered paragraphs] needs one more `{plus}` line between the paragraph and the first deeper item. That `{plus}` ends the continuation paragraph and attaches the deeper items to the same parent. Without it, the renderer doesn't recognize the deeper item's marker: it joins the marker and the item's text into the continuation paragraph as plain text and renders the item's own `{plus}` lines literally. A following item at the same level needs no such `{plus}` - its marker ends the continuation paragraph on its own.
+. A continuation paragraph followed by deeper-level xref:#numbered-paragraph[numbered paragraphs] needs one more `{plus}` line between the paragraph and the first deeper item. That `{plus}` ends the continuation paragraph and attaches the deeper items to the same parent. Without either that line or a separating blank line, the renderer can absorb the deeper item markers into the continuation paragraph. A blank line may render correctly but does not satisfy this guideline's required `{plus}` notation. A following item at the same level needs no such `{plus}` - its marker ends the continuation paragraph on its own.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2389,6 +2415,8 @@ The tenant pays a xref:#rental-deposit[rental deposit].
 (The first mention of the rental deposit carries a xref:#cross-reference[cross-reference] to its definition.)
 ====
 
+. For definition cross-references, each prose paragraph has its own first-use scope, including a paragraph in a table cell or attached by a list continuation. Source-line wrapping does not start a new scope.
+
 . [[no-section-heading-self-references]]A xref:#cross-reference[cross-reference] never targets the current section's heading. Cross-references to definitions and other anchors within that section are allowed.
 
 . A xref:#cross-reference[cross-reference] to a section may use empty brackets, for example `+xref:#rent-payments[]+`, to display the section's title. [[anchor-reference-text]]A cross-reference to any other anchor, including an entry in the xref:#source-list[source list], includes explicit link text inside the `xref` brackets. Link text can't consist of whitespace alone. Citations follow the xref:#citation-footnotes[citation-footnote conventions].
@@ -2502,7 +2530,7 @@ Not archived:: paper book
 [[citation-footnotes]]
 === Citation Footnotes with Source, Location, and Quote
 
-. A [[citation-footnote]]_citation footnote_ identifies the sources that support a claim. It contains one source item for each cited source.
+. A [[citation-footnote]]_citation footnote_ identifies the sources that support a claim. It contains at least one source item for each cited source. When a claim needs passages from different locations in the same source, separate items for that source are permitted within the same citation footnote, each with its own locator and quote.
 
 . Each source item starts with a reference to an entry in the xref:#source-list[source list]. The reference uses double angle brackets around the entry's anchor ID, for example `+<<delivery-agreement>>+`, and displays the entry's xref:#reference-label[reference label]. The xref:#locator[locator] follows the reference after a comma and a space. The xref:#quote[quote] follows the locator after a colon and a space. A semicolon and a space separate source items:
 +
@@ -2521,7 +2549,7 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 
 . The xref:#quote[quote] retains the source's wording even when that wording doesn't follow the document's language rules.
 
-. A closing square bracket inside a xref:#quote[quote] is written as `\]`. An unescaped `]` would end the footnote.
+. A closing square bracket inside a xref:#quote[quote] is written as `\]` so it does not terminate the footnote. The exported quotation displays only `]`; the backslash is source notation and is not part of the quoted wording.
 
 . A footnote whose body doesn't open with a reference to an entry in the xref:#source-list[source list] is an ordinary footnote, and no rule of this section restricts it.
 . A claim based on a xref:#web-source[web source] uses a xref:#citation-footnote[citation footnote] to cite the source's entry in the xref:#source-list[source list]. The entry gives the web address in its xref:#source-url[`URL`] field. A direct link to the web source doesn't replace the citation footnote.
@@ -2529,9 +2557,11 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 [.bad-example]
 .{bad-icon} Bad example
 ====
+Example assumption: all author-written times in this example use UTC.
+
 [source,asciidoc]
 ----
-The museum https://museum.example.com/visit[opens at 10:00^].
+The museum https://museum.example.com/visit[opens at 10:00 UTC^].
 ----
 
 (The link opens the web page but provides no xref:#citation-footnote[citation footnote].)
@@ -2540,9 +2570,11 @@ The museum https://museum.example.com/visit[opens at 10:00^].
 [.good-example]
 .{good-icon} Good example
 ====
+Example assumption: all author-written times in this example use UTC.
+
 [source,asciidoc]
 ----
-The museum opens at 10:00.footnote:opening-hours[<<visitor-information>>, Opening hours: "+The museum opens at 10:00.+".]
+The museum opens at 10:00 UTC.footnote:opening-hours[<<visitor-information>>, Opening hours: "+The museum opens at 10:00.+".]
 ----
 
 (The `visitor-information` entry in the xref:#source-list[source list] records `https://museum.example.com/visit` in its xref:#source-url[`URL`] field.)
@@ -2604,9 +2636,11 @@ The council https://council.example.com/waste/schedule[collects household waste 
 ----
 
 (The link text carries the information about the collection schedule.)
+
+This example illustrates link text only. A source-derived claim also requires its citation footnote and source-list entry.
 ====
 
-. A link that leads the reader away from the document ends with `^`, which opens the target in a new tab.
+. A link that leads the reader away from the document ends with `^`. In HTML, this requests a separate browsing context. The browser decides whether to use a tab or a window.
 
 [[inline-formatting-semantics]]
 === Distinct Uses for Italics, Bold, and Monospaced Text
