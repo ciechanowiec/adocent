@@ -48,9 +48,9 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
                 )
             );
         }
-        return entry.fields().get(key).isBlank()
-            ? Stream.of(reading.found(entry, key, "The \"Title\" field must not be blank"))
-            : Stream.empty();
+        return FieldShape.TEXT.fits(entry.fields().get(key), reading.document().language())
+            ? Stream.empty()
+            : Stream.of(reading.found(entry, key, "The \"Title\" field must not be blank"));
     }
 
     /*
@@ -133,6 +133,7 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
             .stream()
             .filter(ordered::contains)
             .filter(field -> !EntrySchema.TITLE.equals(field))
+            .filter(field -> !EntrySchema.STATUS.equals(field))
             .filter(field -> !entry.fields().containsKey(field.key()))
             .map(
                 field -> Finding.at(

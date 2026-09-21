@@ -32,7 +32,7 @@ class FixtureCompletenessTest {
 
     private static final Path CORPUS = Path.of("src", "test", "resources", "fixtures");
 
-    private static final int BUILT_IN_RULES = 151;
+    private static final int BUILT_IN_RULES = 152;
 
     private static final String DOCUMENT = ".adoc";
 
@@ -55,7 +55,7 @@ class FixtureCompletenessTest {
     @CsvSource(
         {
             "Structure, 18", "Markup, 29", "Prose, 40", "Terminology, 8", "Convention, 14",
-            "Readability, 7", "Diagram, 7", "Citation, 7", "Source, 11", "English, 5", "Polish, 5"
+            "Readability, 7", "Diagram, 7", "Citation, 7", "Source, 12", "English, 5", "Polish, 5"
         }
     )
     void writesTheCountTheSpecificationGivesForEachGroup(String group, int expected) {

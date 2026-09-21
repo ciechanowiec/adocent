@@ -8,9 +8,9 @@ import java.util.Optional;
 /**
  * One call of an external tool the source rules read an answer out of.
  *
- * <p>Four tools are called this way: the one that extracts the text of a page-described document,
- * the one that renders its pages as pictures, the one that recognizes the text in a picture, and the
- * one that says what a version-control system pins. None of them is allowed to end the run. A tool that is not
+ * <p>Three tools are called this way: the one that extracts the text of a page-described document,
+ * the one that renders its pages as pictures, and the one that recognizes the text in a picture. None of them is
+ * allowed to end the run. A tool that is not
  * installed, that cannot be started,
  * or that returns anything but success is an absent answer, because the rules that ask these
  * questions all have something to report when the answer does not arrive.

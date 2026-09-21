@@ -2,7 +2,11 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -37,6 +41,22 @@ class ArchiveStateTest {
     void readsAFileThatIsNotThereAsSizedAndDigestedUnreadable(@TempDir Path root) {
         Path file = root.resolve(ABSENT);
         assertEquals(new ArchiveState(file.toString(), UNREADABLE, UNDIGESTED), ArchiveState.of(file));
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesBytesRemovedAfterPathValidation(@TempDir Path root) {
+        ArchiveWorkspace workspace = new ArchiveWorkspace(root);
+        workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
+        SourceReading reading = workspace.reading(
+            ArchiveWorkspace.entry("record", ArchiveWorkspace.ARCHIVE, ArchiveWorkspace.EMPTY_DIGEST),
+            Language.ENGLISH
+        );
+        Path validated = reading.file(reading.entries().getFirst()).orElseThrow();
+        Files.delete(validated);
+        FailedRunException failure = assertThrows(FailedRunException.class, () -> ArchiveState.required(validated));
+        assertTrue(String.valueOf(failure.getMessage()).contains("cannot be hashed as SHA-256"));
+        assertEquals(UNDIGESTED, ArchiveState.of(validated).digest());
     }
 
     @Test

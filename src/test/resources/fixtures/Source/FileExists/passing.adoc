@@ -13,5 +13,5 @@ Title:: Storage of customer records
 Type:: Specification
 System:: Records platform
 Status:: final
-Archived as:: `.adocent/resources/sources/storage-spec.pdf`
+Archived as:: `./.adocent/./resources/sources/nested/../storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

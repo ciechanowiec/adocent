@@ -9,9 +9,9 @@ import java.util.List;
 /**
  * Warns about an unpinned archived source of a document still being written.
  *
- * <p>Pinning the archived sources is finished by the commit that publishes the document, so a
+ * <p>Pinning the archived sources is finished by the commit that records the document, so a
  * document that is not committed yet is told what is still unpinned rather than stopped for it.
- * Together with the rule about a published document, this leaves no way for a committed document to
+ * Together with the rule about a committed document, this leaves no way for a committed document to
  * pass with source bytes version control does not pin.
  *
  * @param evidence what version control says about a document and its sources, asked once each

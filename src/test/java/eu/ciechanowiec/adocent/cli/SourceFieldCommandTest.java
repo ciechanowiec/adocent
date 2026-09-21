@@ -1,0 +1,143 @@
+package eu.ciechanowiec.adocent.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.api.SourceClass;
+import eu.ciechanowiec.adocent.config.BuiltInDefaults;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * Default English and Polish verdicts distinguish supplied blank source fields from valid values.
+ */
+class SourceFieldCommandTest {
+
+    private static final String INCLUDED = "bibliography/entry.adoc";
+
+    private static final String ARCHIVE = ".adocent/resources/sources/record.txt";
+
+    private static final String BYTES = "The gate is open.";
+
+    private static final String DIGEST = "d60bbe80dfe546f858196df9fd6c6afad3871be37139d61c1c1e67cf2b9c7e87";
+
+    @ParameterizedTest
+    @CsvSource(
+        textBlock = """
+            en, ARCHIVED_FILE
+            en, WEB_SOURCE
+            en, REQUEST
+            en, NOT_ARCHIVABLE
+            pl, ARCHIVED_FILE
+            pl, WEB_SOURCE
+            pl, REQUEST
+            pl, NOT_ARCHIVABLE
+            """
+    )
+    @SneakyThrows
+    void changesOneFieldAndRestoresTheDefaultVerdict(String language, SourceClass kind, @TempDir Path root) {
+        CommandRun run = prepared(root, language, kind);
+        String document = "documents/notes.%s.adoc".formatted(language);
+        Outcome control = run.perform("lint", document, "--json");
+        assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
+        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        Path included = root.resolve(INCLUDED);
+        String original = Files.readString(included);
+        String key = key(kind);
+        String changed = original.replaceFirst("(?m)^" + key + "::.*$", key + ":: ");
+        Files.writeString(included, changed);
+        Outcome rejected = run.perform("lint", document, "--json");
+        assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
+        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        assertEquals(1, findings.size(), rejected.output());
+        JsonNode finding = findings.get(0);
+        int line = original.lines().takeWhile(text -> !text.startsWith(key + "::")).toList().size() + 1;
+        assertFieldFinding(finding, line);
+        Outcome plain = run.perform("lint", document);
+        assertEquals(rejected.code(), plain.code());
+        assertTrue(plain.output().contains(INCLUDED), plain.output());
+        assertTrue(plain.output().contains("  " + line + ":1"), plain.output());
+        assertTrue(plain.output().contains(finding.get("message").asString()), plain.output());
+        Files.writeString(included, original);
+        Outcome restored = run.perform("lint", document, "--json");
+        assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
+        assertEquals(control.output(), restored.output());
+    }
+
+    private static void assertFieldFinding(JsonNode finding, int line) {
+        assertEquals("Source.FieldSchema", finding.get("rule").asString());
+        assertEquals(INCLUDED, finding.get("path").asString());
+        assertEquals(line, finding.get("line").asInt());
+        assertEquals(1, finding.get("column").asInt());
+        assertEquals("error", finding.get("severity").asString());
+    }
+
+    @SneakyThrows
+    private static CommandRun prepared(Path root, String language, SourceClass kind) {
+        CommandGit git = new CommandGit(root);
+        git.perform("init", "-q");
+        CommandRun run = new CommandRun(root).initialized();
+        run.configured("document:\n  about: |-\n" + about(language).indent(4) + "rules: {}\n");
+        Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\n");
+        Files.writeString(root.resolve(ARCHIVE), BYTES);
+        Files.createDirectories(root.resolve("bibliography"));
+        Files.writeString(root.resolve(INCLUDED), text(language, kind));
+        run.document("documents/notes.%s.adoc".formatted(language), "include::../bibliography/entry.adoc[]\n");
+        git.perform("add", ".");
+        git.perform("commit", "-q", "-m", "Record the source fields");
+        return run;
+    }
+
+    private static String text(String language, SourceClass kind) {
+        BuiltInDefaults defaults = new BuiltInDefaults();
+        String title = "pl".equals(language) ? "Notatki" : "Notes";
+        String claim = "pl".equals(language) ? "Brama jest otwarta." : BYTES;
+        return "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<record>>, line 1: \"+%s+\".]%n%n"
+            .formatted(title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, BYTES)
+            + about(language) + "\n\n[[sources]]\n== Sources\n\n"
+            + ". [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: Record\n"
+            + (kind == SourceClass.REQUEST ? "" : "Type:: Other\nDescription:: Paper index of records\n")
+            + "Status:: unknown\n" + fields(language, kind) + "\n" + fragment(defaults, "htmlFooter") + "\n";
+    }
+
+    private static String fields(String language, SourceClass kind) {
+        String date = date(language);
+        return switch (kind) {
+            case ARCHIVED_FILE -> "Archived as:: `" + ARCHIVE + "`\nSHA-256:: `+" + DIGEST + "+`\n";
+            case WEB_SOURCE -> "URL:: https://example.invalid/record\nAccessed:: " + date + "\nAccess:: subscription\n";
+            case REQUEST -> "Request of:: " + date + "\nBy:: email\n";
+            case NOT_ARCHIVABLE -> "Not archived:: paper copy\n";
+            case UNCLASSIFIED -> throw new IllegalArgumentException("A source-field control needs one class");
+        };
+    }
+
+    private static String date(String language) {
+        return "pl".equals(language) ? "20 września 2026" : "20 September 2026";
+    }
+
+    private static String key(SourceClass kind) {
+        return switch (kind) {
+            case ARCHIVED_FILE -> "Description";
+            case WEB_SOURCE -> "Access";
+            case REQUEST -> "By";
+            case NOT_ARCHIVABLE -> "Not archived";
+            case UNCLASSIFIED -> throw new IllegalArgumentException("A source-field control needs one class");
+        };
+    }
+
+    private static String about(String language) {
+        return "pl".equals(language)
+            ? "== Opis dokumentu\n\nTen opis dotyczy bramy."
+            : "== About the Document\n\nThe note describes the gate.";
+    }
+
+    private static String fragment(BuiltInDefaults defaults, String name) {
+        return defaults.fragment(name).orElseThrow();
+    }
+}

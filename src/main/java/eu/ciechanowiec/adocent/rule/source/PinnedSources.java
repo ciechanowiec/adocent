@@ -2,9 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Finding;
-import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -19,7 +17,7 @@ import java.util.Set;
  * that already and one absence should not be reported twice.
  *
  * <p>The repository is asked about every source at once and the entries are then read against its
- * answer, because each question it is asked costs a reading of the whole index, and the answer
+ * answer, using one resolved commit and bounded groups, because the answer
  * about one source is the same whether it was asked alone or beside the others.
  *
  * @param reading the document and the project its sources are archived in
@@ -34,12 +32,10 @@ record PinnedSources(SourceReading reading, GitState git) {
      */
     List<Finding> findings() {
         List<Archived> archived = this.archived();
-        Set<String> tracked = this.git().tracked(archived.stream().map(Archived::key).toList());
-        Set<String> unclean = this.git().unclean(
-            archived.stream().map(Archived::key).filter(tracked::contains).toList()
-        );
+        Set<String> pinned = this.git().pinned(archived.stream().map(Archived::key).toList());
         return archived.stream()
-            .flatMap(source -> this.objected(source, tracked, unclean).stream())
+            .filter(source -> !pinned.contains(source.key()))
+            .map(source -> this.found(source.entry(), uncommitted(source.written())))
             .toList();
     }
 
@@ -47,32 +43,25 @@ record PinnedSources(SourceReading reading, GitState git) {
         return this.reading()
             .archived()
             .stream()
-            .filter(entry -> this.reading().file(entry).isPresent())
-            .flatMap(entry -> this.reading().named(entry).map(written -> new Archived(entry, written)).stream())
+            .flatMap(
+                entry -> this.reading().file(entry)
+                    .map(
+                        file -> new Archived(
+                            entry, this.reading().named(entry).orElseThrow(),
+                            this.reading().repository().root().relativize(file).toString()
+                        )
+                    ).stream()
+            )
             .toList();
-    }
-
-    private Optional<Finding> objected(Archived source, Set<String> tracked, Set<String> unclean) {
-        if (!tracked.contains(source.key())) {
-            return Optional.of(this.found(source.entry(), untracked(source.written())));
-        }
-        return unclean.contains(source.key())
-            ? Optional.of(this.found(source.entry(), uncommitted(source.written())))
-            : Optional.empty();
     }
 
     private Finding found(BibliographyEntry entry, String message) {
         return this.reading().found(entry, SourceReading.ARCHIVE, message);
     }
 
-    private static String untracked(String path) {
-        return ("The archived source \"%s\" is not tracked by Git, so the citation is pinned to no "
-            + "committed bytes").formatted(path);
-    }
-
     private static String uncommitted(String path) {
-        return ("The archived source \"%s\" carries bytes Git has not recorded, so the citation is "
-            + "pinned to bytes that can still change").formatted(path);
+        return ("The archived source \"%s\" is absent from the assessed commit, has staged changes, "
+            + "or differs from its committed bytes").formatted(path);
     }
 
     /*
@@ -80,10 +69,6 @@ record PinnedSources(SourceReading reading, GitState git) {
      * repository under that form of the path it wrote, while the finding still names the path as
      * the entry wrote it.
      */
-    private record Archived(BibliographyEntry entry, String written) {
-
-        String key() {
-            return Path.of(this.written()).normalize().toString();
-        }
+    private record Archived(BibliographyEntry entry, String written, String key) {
     }
 }

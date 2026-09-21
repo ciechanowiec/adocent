@@ -11,6 +11,7 @@ import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import eu.ciechanowiec.adocent.rule.citation.CitedItem;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +24,8 @@ import java.util.Optional;
  * rule that objects to a field places its finding at that field. The archived file an entry names is
  * resolved against the project root, because the archive is a place in the project rather than a
  * place in the document, and it is resolved through the repository, so that a path leaving the
- * project or passing through a symbolic link reaches nothing.
+ * project or passing through a symbolic link reaches nothing. The normalized relative path must
+ * also name a regular file strictly inside the canonical source archive.
  *
  * @param document   the parsed document to read the sources of
  * @param repository the project the archived sources are kept in
@@ -34,6 +36,8 @@ record SourceReading(Document document, ProjectRepository repository) {
      * The field an entry of the archived file class names its archived copy in.
      */
     static final String ARCHIVE = "Archived as";
+
+    private static final Path SOURCES = Path.of(".adocent", "resources", "sources");
 
     private static final String GROUP = "Source";
 
@@ -97,10 +101,21 @@ record SourceReading(Document document, ProjectRepository repository) {
      */
     Optional<Path> file(BibliographyEntry entry) {
         return this.named(entry)
+            .flatMap(SourceReading::relative)
             .map(this.repository().root()::resolve)
             .flatMap(this.repository()::verified)
             .map(SafePath::value)
+            .filter(path -> path.startsWith(this.repository().root().resolve(SOURCES)))
+            .filter(path -> !path.equals(this.repository().root().resolve(SOURCES)))
             .filter(Files::isRegularFile);
+    }
+
+    private static Optional<Path> relative(String written) {
+        try {
+            return Optional.of(Path.of(written)).filter(path -> !path.isAbsolute());
+        } catch (InvalidPathException _) {
+            return Optional.empty();
+        }
     }
 
     /**

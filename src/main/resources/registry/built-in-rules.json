@@ -1529,10 +1529,21 @@
     "name": "FileExists",
     "languages": "any",
     "severity": "error",
-    "summary": "Path of an archived source resolving to no file in .adocent/resources/sources/",
+    "summary": "Archive path not relative to the repository root or not resolving to a regular file strictly inside .adocent/resources/sources/ without symbolic links",
     "rationale": "An archived source is the copy the reader opens, so a path that resolves to no file leaves every claim citing that entry with nothing behind it.",
     "reference": "README-guideline-writing.adoc#source-class",
     "failingExample": "Archived as:: `.adocent/resources/sources/storage-spec.pdf`"
+  },
+  {
+    "id": "Source.DigestMatches",
+    "group": "Source",
+    "name": "DigestMatches",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Recorded SHA-256 differs from the raw bytes of the archived file",
+    "rationale": "The recorded digest identifies the archived bytes only when it equals their SHA-256; extracted text and Git state cannot establish that equality.",
+    "reference": "README-guideline-writing.adoc#archived-file",
+    "failingExample": "SHA-256:: `+0000000000000000000000000000000000000000000000000000000000000000+`"
   },
   {
     "id": "Source.QuoteFound",
@@ -1573,7 +1584,7 @@
     "name": "GitPinned",
     "languages": "any",
     "severity": "error",
-    "summary": "Archived source not tracked by Git or carrying uncommitted bytes when the document's input file is tracked and clean",
+    "summary": "Archived source absent from the assessed commit, staged or different in raw bytes while all document dependencies match that commit",
     "rationale": "A committed file cannot change without a trace, so a committed document whose archived sources Git does not pin cites bytes that may already have moved.",
     "reference": "README-guideline-writing.adoc#source-class",
     "failingExample": "Archived as:: `.adocent/resources/sources/storage-spec.pdf`"
@@ -1584,8 +1595,8 @@
     "name": "GitPinnedDraft",
     "languages": "any",
     "severity": "warning",
-    "summary": "Archived source not tracked by Git or carrying uncommitted bytes while Git doesn't track the document's input file or that file has uncommitted bytes",
-    "rationale": "Pinning the archived sources is finished with the commit that publishes the document, so an unfinished document is told what is still unpinned without being stopped.",
+    "summary": "The same unfinished archive pinning while any document dependency is uncommitted",
+    "rationale": "Pinning the archived sources is finished with the commit that records the document, so an unfinished document is told what is still unpinned without being stopped.",
     "reference": "README-guideline-writing.adoc#source-class",
     "failingExample": "Archived as:: `.adocent/resources/sources/storage-spec.pdf`"
   },

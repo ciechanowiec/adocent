@@ -15,9 +15,9 @@ import java.util.regex.Pattern;
 enum FieldShape {
 
     /**
-     * Any wording at all, which is the shape of a field the reader only reads.
+     * Nonblank wording, which is the shape of a field the reader only reads.
      */
-    TEXT("(?s).*", "text"),
+    TEXT("(?sU).*\\S.*", "nonblank text"),
 
     /**
      * A full date.
@@ -37,10 +37,7 @@ enum FieldShape {
     /**
      * The monospaced path of an archived source.
      */
-    PATH(
-        "`(?:[^`\\s]*/)?\\.adocent/resources/sources/[^`]+`",
-        "a monospaced path under .adocent/resources/sources/"
-    ),
+    PATH("`[^`]+`", "a monospaced archive path"),
 
     /**
      * The monospaced literal of a digest.

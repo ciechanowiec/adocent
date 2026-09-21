@@ -1,10 +1,23 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.host.ExternalCall;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.StringWriter;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -13,169 +26,198 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * What version control says about the files of one project.
+ * Evidence from one resolved commit and the relevant paths of a project.
  *
- * <p>Every question is asked of the project root and narrowed to the paths it is about, so that the
- * files other tools leave beside a document never reach the answer. A question version control
- * cannot answer - because it is not installed, because the project is not a repository, or because
- * the path it was asked about is not one it tracks - comes back unanswered rather than as a failure,
- * and the rules that ask read an unanswered question as the state it stands for.
- *
- * <p>A question about many paths is asked in one call rather than once per path, because every call
- * reads the whole index of the repository, and a document cites as many archived sources as it has
- * bibliography entries. The paths are handed over in bounded groups, so that a bibliography of any
- * length stays inside what one command line may carry, and the answers are read record by record
- * off the raw form, in which a path with a space or a character outside ASCII is written as it is
- * rather than quoted.
- *
- * @param repository the project to ask about
+ * <p>Index differences identify staged changes. Raw blob comparisons also detect worktree changes
+ * hidden by stat caches, index flags or clean filters. No status query establishes byte equality.
+ * Every path query is literal and batched. An unborn branch has no committed bytes. A failed Git
+ * command is an operational failure, never evidence of successful pinning.
  */
-record GitState(ProjectRepository repository) {
+final class GitState {
 
-    private static final String GIT = "git";
+    private static final int GROUP = 512;
 
-    private static final String AT = "-C";
+    private static final int OBJECT_AT = 2;
 
-    private static final String PATHS = "--";
-
-    private static final String INSIDE = "rev-parse";
-
-    private static final String WORK_TREE = "--is-inside-work-tree";
-
-    private static final String LISTED = "ls-files";
-
-    private static final String EXACTLY = "--error-unmatch";
-
-    private static final String STATE = "status";
-
-    private static final String BRIEF = "--porcelain";
-
-    private static final String RAW = "-z";
+    private static final Pattern SPACE = Pattern.compile(" ");
 
     private static final Pattern RECORD = Pattern.compile("\0");
 
-    /*
-     * A status record opens with two state letters and a space, and the path follows them.
-     */
-    private static final int PATH_AT = 3;
+    private static final String FAILURE = "Git committed-source evidence could not be read";
 
-    /*
-     * The state letters of a record whose path was renamed or copied, in either of the two places
-     * a record writes a state.
-     */
-    private static final Pattern MOVED = Pattern.compile("^(?:[RC].|.[RC])");
+    private final ProjectRepository repository;
 
-    /*
-     * How many records a renamed or copied path takes up: its own, and the one naming its origin.
-     */
-    private static final int WITH_ORIGIN = 2;
+    private final Optional<String> commit;
 
-    /*
-     * How many paths one call is handed. Far below what a command line carries on any platform the
-     * runtime image runs on, and far above what a bibliography holds.
-     */
-    private static final int GROUP = 512;
+    GitState(ProjectRepository repository) {
+        this.repository = repository;
+        this.commit = this.resolved();
+    }
 
-    /**
-     * Says what version control makes of the document being checked.
-     *
-     * @param input the input file of the document, relative to the project root
-     * @return the state that settles which of the two rules about pinning reports
-     */
-    GitMode of(Path input) {
-        if (this.said(List.of(INSIDE, WORK_TREE)).isEmpty()) {
-            return GitMode.NONE;
+    Optional<String> commit() {
+        return this.commit;
+    }
+
+    GitMode of(Document document) {
+        List<String> paths = Stream.concat(Stream.of(document.input()), document.reading().includedFiles().stream())
+            .map(path -> path.normalize().toString()).distinct().toList();
+        return this.pinned(paths).containsAll(paths) ? GitMode.PINNED : GitMode.DRAFT;
+    }
+
+    Set<String> pinned(Collection<String> paths) {
+        return grouped(paths).stream().flatMap(group -> this.matching(group).stream())
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private Set<String> matching(List<String> paths) {
+        if (this.commit.isEmpty()) {
+            return Set.of();
         }
-        return this.tracked(input) && this.clean(input) ? GitMode.PINNED : GitMode.DRAFT;
-    }
-
-    /**
-     * Says whether version control tracks a path.
-     *
-     * @param path the path to ask about, relative to the project root
-     * @return whether the path is one the repository holds
-     */
-    boolean tracked(Path path) {
-        return this.said(List.of(LISTED, EXACTLY, PATHS, path.toString())).isPresent();
-    }
-
-    /**
-     * Says which of several paths version control tracks.
-     *
-     * @param paths the paths to ask about, relative to the project root and normalized
-     * @return those of them the repository holds, as the repository writes them
-     */
-    Set<String> tracked(Collection<String> paths) {
-        return grouped(paths).stream()
-            .flatMap(group -> this.said(asked(List.of(LISTED, RAW, PATHS), group)).stream())
-            .flatMap(GitState::records)
-            .collect(Collectors.toUnmodifiableSet());
-    }
-
-    /**
-     * Says whether a path carries nothing version control has yet to record.
-     *
-     * @param path the path to ask about, relative to the project root
-     * @return whether the repository reports nothing at all about that path
-     */
-    boolean clean(Path path) {
-        return this.said(List.of(STATE, BRIEF, PATHS, path.toString())).filter(String::isBlank).isPresent();
-    }
-
-    /**
-     * Says which of several paths carry something version control has yet to record.
-     *
-     * <p>A group the repository cannot answer about is read as carrying such bytes throughout,
-     * because a path the repository is silent about is not one it has shown to be recorded.
-     *
-     * @param paths the paths to ask about, relative to the project root and normalized
-     * @return those of them the repository reports something about
-     */
-    Set<String> unclean(Collection<String> paths) {
-        return grouped(paths).stream()
-            .flatMap(
-                group -> this.said(asked(List.of(STATE, BRIEF, RAW, PATHS), group))
-                    .map(GitState::changed)
-                    .orElseGet(group::stream)
+        String snapshot = this.commit.orElseThrow();
+        Map<String, String> blobs = records(this.text(asked(List.of("ls-tree", "-r", "-z", snapshot, "--"), paths)))
+            .map(entry -> entry.split("\t", 2))
+            .filter(parts -> parts[0].startsWith("100"))
+            .collect(
+                Collectors.toUnmodifiableMap(
+                    parts -> parts[1], parts -> SPACE.splitAsStream(parts[0]).toList().get(OBJECT_AT)
+                )
+            );
+        Set<String> staged = records(
+            this.text(
+                asked(
+                    List.of(
+                        "diff", "--cached", "--no-ext-diff", "--no-renames", "--name-only", "-z",
+                        snapshot, "--"
+                    ), paths
+                )
             )
+        ).collect(Collectors.toUnmodifiableSet());
+        return this.compared(blobs).stream().filter(path -> !staged.contains(path))
             .collect(Collectors.toUnmodifiableSet());
     }
 
-    private Optional<String> said(Collection<String> question) {
-        List<String> call = Stream.concat(
-            Stream.of(GIT, AT, this.repository().root().toString()), question.stream()
-        ).toList();
-        return new ToolRun(call).said();
+    private Set<String> compared(Map<String, String> blobs) {
+        if (blobs.isEmpty()) {
+            return Set.of();
+        }
+        try {
+            return this.compared(blobs, Files.createTempFile("adocent-git-blobs-", ".txt"));
+        } catch (IOException exception) {
+            throw new FailedRunException(FAILURE + ": " + exception, exception);
+        }
     }
 
-    private static List<String> asked(Collection<String> question, Collection<String> group) {
-        return Stream.concat(question.stream(), group.stream()).toList();
+    private Set<String> compared(Map<String, String> blobs, Path input) throws IOException {
+        try {
+            Files.writeString(input, String.join("\n", blobs.values()) + "\n", StandardCharsets.US_ASCII);
+            byte[] output = this.answer(List.of("cat-file", "--batch"), Optional.of(input)).required();
+            return new GitBlobs(output).matching(this.repository, blobs);
+        } finally {
+            Files.delete(input);
+        }
+    }
+
+    private Optional<String> resolved() {
+        Reply head = this.answer(List.of("rev-parse", "--verify", "--quiet", "HEAD^{commit}"), Optional.empty());
+        if (head.code() == 0) {
+            return Optional.of(head.text().strip());
+        }
+        String branch = this.text(List.of("symbolic-ref", "--quiet", "HEAD")).strip();
+        Reply reference = this.answer(List.of("show-ref", "--verify", "--quiet", branch), Optional.empty());
+        if (reference.code() == 1) {
+            return Optional.empty();
+        }
+        throw new FailedRunException(FAILURE + ": HEAD does not resolve to a commit");
+    }
+
+    private String text(Collection<String> question) {
+        return new String(this.answer(question, Optional.empty()).required(), StandardCharsets.UTF_8);
+    }
+
+    private Reply answer(Collection<String> question, Optional<Path> input) {
+        List<String> arguments = Stream.concat(
+            Stream.of("git", "--no-replace-objects", "--literal-pathspecs", "-C", this.repository.root().toString()),
+            question.stream()
+        ).toList();
+        ProcessBuilder builder = new ProcessBuilder(arguments);
+        builder.environment().put("GIT_NO_LAZY_FETCH", "1");
+        input.ifPresent(path -> builder.redirectInput(path.toFile()));
+        try {
+            return completed(builder, Files.createTempFile("adocent-git-errors-", ".txt"));
+        } catch (IOException exception) {
+            throw new FailedRunException(FAILURE + ": " + exception, exception);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new FailedRunException(FAILURE + ": " + exception, exception);
+        }
+    }
+
+    private static Reply completed(ProcessBuilder builder, Path errors) throws IOException, InterruptedException {
+        try {
+            builder.redirectError(errors.toFile());
+            return completed(builder.start(), errors);
+        } finally {
+            Files.delete(errors);
+        }
+    }
+
+    private static Reply completed(Process process, Path errors) throws IOException, InterruptedException {
+        ExternalCall call = new ExternalCall(process);
+        try {
+            byte[] bytes = call.bytes();
+            int code = call.ended().orElseThrow(() -> new FailedRunException(FAILURE + ": timed out"));
+            return new Reply(code, ByteBuffer.wrap(bytes), diagnostic(errors));
+        } finally {
+            call.discarded();
+        }
+    }
+
+    private static String diagnostic(Path errors) throws IOException {
+        CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPLACE)
+            .onUnmappableCharacter(CodingErrorAction.REPLACE);
+        try (
+            InputStream stream = Files.newInputStream(errors);
+            Reader reader = new InputStreamReader(stream, decoder)
+        ) {
+            StringWriter written = new StringWriter();
+            reader.transferTo(written);
+            return written.toString().lines().collect(Collectors.joining(" "));
+        }
+    }
+
+    private static List<String> asked(Collection<String> question, Collection<String> paths) {
+        return Stream.concat(question.stream(), paths.stream()).toList();
     }
 
     private static List<List<String>> grouped(Collection<String> paths) {
-        List<String> all = List.copyOf(paths);
+        List<String> all = paths.stream().distinct().toList();
         return IntStream.range(0, (all.size() + GROUP - 1) / GROUP)
             .mapToObj(index -> all.subList(index * GROUP, Math.min(all.size(), (index + 1) * GROUP)))
             .toList();
     }
 
-    private static Stream<String> records(CharSequence said) {
-        return RECORD.splitAsStream(said).filter(entry -> !entry.isEmpty());
+    private static Stream<String> records(CharSequence output) {
+        return RECORD.splitAsStream(output).filter(entry -> !entry.isEmpty());
     }
 
-    /*
-     * A record of a renamed or copied path is followed by a record holding the path it was renamed
-     * or copied from, which is a path the question was not about and is stepped over.
-     */
-    private static Stream<String> changed(CharSequence said) {
-        List<String> entries = records(said).toList();
-        Collection<String> paths = new ArrayList<>();
-        int at = 0;
-        while (at < entries.size()) {
-            String entry = entries.get(at);
-            paths.add(entry.substring(Math.min(PATH_AT, entry.length())));
-            at += MOVED.matcher(entry).lookingAt() ? WITH_ORIGIN : 1;
+    private record Reply(int code, ByteBuffer bytes, String diagnostic) {
+
+        private Reply {
+            bytes = bytes.asReadOnlyBuffer();
         }
-        return paths.stream();
+
+        private byte[] required() {
+            if (this.code() != 0) {
+                throw new FailedRunException(FAILURE + ": exit " + this.code() + ": " + this.diagnostic());
+            }
+            byte[] result = new byte[this.bytes().remaining()];
+            this.bytes().duplicate().get(result);
+            return result;
+        }
+
+        private String text() {
+            return new String(this.required(), StandardCharsets.UTF_8);
+        }
     }
 }

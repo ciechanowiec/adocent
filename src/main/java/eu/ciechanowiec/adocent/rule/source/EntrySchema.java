@@ -69,18 +69,27 @@ record EntrySchema(BibliographyEntry entry) {
      * @return the title followed by the fields the type and class require
      */
     List<SchemaField> required() {
-        return Stream.concat(
+        return Stream.of(
             Stream.of(TITLE), this.reachable()
                 .map(
-                    reached -> Stream.concat(
-                        reached.kind() == SourceClass.REQUEST
-                            ? Stream.empty()
-                            : this.kind().stream().flatMap(type -> type.required().stream()),
-                        reached.required().stream()
-                    ).toList()
+                    reached -> reached.kind() == SourceClass.REQUEST
+                        ? List.<SchemaField>of()
+                        : this.kind().stream().flatMap(type -> type.required().stream()).toList()
                 )
-                .orElseGet(List::of).stream()
-        ).toList();
+                .orElseGet(List::of).stream(),
+            this.statusRequired() ? Stream.of(STATUS) : Stream.<SchemaField>empty(),
+            this.reachable().stream().flatMap(reached -> reached.required().stream())
+        ).flatMap(fields -> fields).toList();
+    }
+
+    /**
+     * Says whether the declared type establishes the duty to state standing.
+     *
+     * @return whether Status is unconditionally required; other entries may require it when their
+     *         standing is contestable, which the available fields do not establish
+     */
+    boolean statusRequired() {
+        return this.entry().type().filter("Contract"::equals).isPresent();
     }
 
     /**
@@ -98,7 +107,7 @@ record EntrySchema(BibliographyEntry entry) {
 
     private Optional<List<SchemaField>> listed(SourceClasses reached) {
         if (reached.kind() == SourceClass.REQUEST) {
-            return Optional.of(Stream.concat(Stream.of(TITLE), reached.required().stream()).toList());
+            return Optional.of(Stream.concat(Stream.of(TITLE, STATUS), reached.required().stream()).toList());
         }
         return this.kind()
             .map(

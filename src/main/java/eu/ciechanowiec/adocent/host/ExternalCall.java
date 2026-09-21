@@ -5,6 +5,10 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * One call of an external tool the operating system has already started.
@@ -16,8 +20,8 @@ import java.util.Optional;
  * <p>Neither question is waited on without end. A tool handed a document it cannot make progress
  * over stops answering rather than refusing, and a run that waited on it would hold every remaining
  * document behind one file, on a terminal showing nothing, for as long as anybody left it there. The
- * wait therefore runs out, and a call that outlives it is ended and read as a call that answered
- * nothing, which is an outcome every caller of a tool already has something to say about.
+ * wait therefore runs out, and a call that outlives it is ended with an output-read failure. Each
+ * caller keeps its own policy for an unavailable answer.
  *
  * <p>A call is the caller's to end. Ending one that already ended does nothing at all, and ending one
  * that has not is the whole point, so a caller ends every call it starts once it is done with it,
@@ -51,9 +55,51 @@ public record ExternalCall(Process started, Duration patience) {
      * @throws IOException when what the call said cannot be read
      */
     public String said() throws IOException {
-        try (InputStream stream = this.started().getInputStream()) {
-            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        return new String(this.bytes(), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Reads raw output and waits for the process within one bounded wait.
+     *
+     * @return the bytes the completed call wrote, without decoding binary content
+     * @throws IOException when the output cannot be read, the call times out or the thread is
+     *                     interrupted. Interruption remains set on the calling thread
+     */
+    public byte[] bytes() throws IOException {
+        long began = System.nanoTime();
+        FutureTask<byte[]> reading = new FutureTask<>(this::read);
+        Thread.startVirtualThread(reading);
+        try {
+            byte[] output = reading.get(this.remaining(began).toNanos(), TimeUnit.NANOSECONDS);
+            this.awaitExit(began);
+            return output;
+        } catch (TimeoutException exception) {
+            throw new IOException("The external tool timed out after %s".formatted(this.patience()), exception);
+        } catch (ExecutionException exception) {
+            throw new IOException("The external tool output cannot be read", exception);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IOException("The external tool output reading was interrupted", exception);
+        } finally {
+            this.discarded();
+            reading.cancel(true);
         }
+    }
+
+    private byte[] read() throws IOException {
+        try (InputStream stream = this.started().getInputStream()) {
+            return stream.readAllBytes();
+        }
+    }
+
+    private void awaitExit(long began) throws IOException, InterruptedException {
+        if (!this.started().waitFor(this.remaining(began))) {
+            throw new IOException("The external tool timed out after %s".formatted(this.patience()));
+        }
+    }
+
+    private Duration remaining(long began) {
+        return Duration.ofNanos(Math.max(0L, this.patience().toNanos() - (System.nanoTime() - began)));
     }
 
     /**

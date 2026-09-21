@@ -1,0 +1,13 @@
+= Archive Notes
+
+// adocent-fixture: source record.txt
+
+[[sources]]
+== Sources
+
+. [[record,Record]]_Record_
+[horizontal.source-fields]
+Title:: Record
+Type:: Report
+Archived as:: `.adocent/resources/sources/record.txt`
+SHA-256:: `+0000000000000000000000000000000000000000000000000000000000000000+`

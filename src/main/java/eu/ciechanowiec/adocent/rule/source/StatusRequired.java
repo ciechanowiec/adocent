@@ -7,7 +7,6 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -21,8 +20,6 @@ import java.util.stream.Stream;
  * @param repository the project the entries are read in
  */
 record StatusRequired(ProjectRepository repository) implements BuiltInCheck {
-
-    private static final Set<String> STANDING = Set.of("Contract");
 
     @Override
     public RuleId id() {
@@ -40,7 +37,7 @@ record StatusRequired(ProjectRepository repository) implements BuiltInCheck {
 
     private static Stream<Finding> finding(BibliographyEntry entry) {
         return entry.type()
-            .filter(STANDING::contains)
+            .filter(_ -> new EntrySchema(entry).statusRequired())
             .filter(_ -> entry.status().isEmpty())
             .stream()
             .map(

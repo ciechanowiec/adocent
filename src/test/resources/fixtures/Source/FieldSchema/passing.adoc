@@ -12,7 +12,7 @@ Type:: Specification
 System:: unknown
 Date:: 15 January 2026
 Status:: final
-Archived as:: `.adocent/resources/sources/storage-spec.pdf`
+Archived as:: `./.adocent/./resources/sources/nested/../storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
 
 . [[retention-page,Retention Page]]_Retention Page_

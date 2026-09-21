@@ -47,6 +47,7 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
         Map<String, FieldShape> shapes = schema.ordered()
             .orElseGet(List::of)
             .stream()
+            .filter(field -> !EntrySchema.TITLE.equals(field))
             .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
         Collection<String> required = schema.required().stream().map(SchemaField::key).toList();
         return SourceDateFields.fields(reading.document(), written).stream()
@@ -71,14 +72,13 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
         if (GAP.equals(field.value())) {
             return stated(field, required);
         }
-        return shape.fits(field.value(), language)
+        boolean blank = !FieldShape.TEXT.fits(field.value(), language);
+        String message = blank
+            ? "The \"%s\" field must not be blank".formatted(field.key())
+            : "The \"%s\" value \"%s\" is not %s".formatted(field.key(), field.value(), shape.expected(language));
+        return !blank && shape.fits(field.value(), language)
             ? Optional.empty()
-            : Optional.of(
-                Finding.at(
-                    field.line(),
-                    "The \"%s\" value \"%s\" is not %s".formatted(field.key(), field.value(), shape.expected(language))
-                )
-            );
+            : Optional.of(Finding.at(field.line(), message));
     }
 
     private static Optional<Finding> stated(SourceField field, Collection<String> required) {
@@ -91,7 +91,8 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
                 )
             );
         }
-        return required.contains(field.key())
+        // Non-Contract standing can be required too. The fields do not establish contestability.
+        return required.contains(field.key()) || EntrySchema.STATUS.key().equals(field.key())
             ? Optional.empty()
             : Optional.of(
                 Finding.at(

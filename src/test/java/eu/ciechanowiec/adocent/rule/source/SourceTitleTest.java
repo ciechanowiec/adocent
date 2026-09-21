@@ -51,7 +51,7 @@ class SourceTitleTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "Title::\n", "Title::   \n"})
+    @ValueSource(strings = {"", "Title::\n", "Title::   \n", "Title::  \n", "Title::  \n"})
     void rejectsAMissingOrBlankTitle(String title, @TempDir Path root) {
         assertEquals(
             List.of(title.isEmpty() ? MISSING : "The \"Title\" field must not be blank"),
@@ -83,7 +83,7 @@ class SourceTitleTest {
     @Test
     void keepsTitleFirst(@TempDir Path root) {
         assertEquals(
-            List.of("The field \"Title\" is written out of order, where the order is: Title, Request of, By"),
+            List.of("The field \"Title\" is written out of order, where the order is: Title, Status, Request of, By"),
             messages(root, REQUEST + "Title:: Annual Report\n")
         );
     }

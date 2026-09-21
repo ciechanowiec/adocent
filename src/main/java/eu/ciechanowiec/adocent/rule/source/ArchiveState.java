@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,11 +38,26 @@ record ArchiveState(String file, long size, String digest) {
      */
     static ArchiveState of(Path file) {
         try {
+            return required(file);
+        } catch (FailedRunException _) {
+            return new ArchiveState(file.toString(), UNREADABLE, UNDIGESTED);
+        }
+    }
+
+    /**
+     * Hashes the raw bytes for a comparison that must not accept an unreadable sentinel.
+     *
+     * @param file the validated archive to read
+     * @return the state computed from the actual bytes, including an empty file
+     * @throws FailedRunException when the bytes cannot be read or hashed
+     */
+    static ArchiveState required(Path file) {
+        try {
             byte[] bytes = Files.readAllBytes(file);
             String digest = HexFormat.of().formatHex(MessageDigest.getInstance(ALGORITHM).digest(bytes));
             return new ArchiveState(file.toString(), bytes.length, digest);
-        } catch (IOException | NoSuchAlgorithmException _) {
-            return new ArchiveState(file.toString(), UNREADABLE, UNDIGESTED);
+        } catch (IOException | NoSuchAlgorithmException exception) {
+            throw new FailedRunException("The archived file %s cannot be hashed as SHA-256".formatted(file), exception);
         }
     }
 }

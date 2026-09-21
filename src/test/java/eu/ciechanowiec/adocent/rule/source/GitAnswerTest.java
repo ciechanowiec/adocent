@@ -1,8 +1,10 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;
@@ -12,8 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 /**
  * What version control says about a document and its sources is read once and handed to the rule
  * about the state the document is in: a committed document with an untracked source is reported
- * as pinned with one source unpinned, and a document under no version control has nothing to
- * report to either rule.
+ * as pinned with one source unpinned. A failed Git read cannot establish pinning.
  */
 class GitAnswerTest {
 
@@ -48,15 +49,14 @@ class GitAnswerTest {
         new GitCommand(root).said("commit", "-q", "-m", "The document as it stands");
         GitAnswer pinning = GitAnswer.of(reading);
         assertEquals(GitMode.PINNED, pinning.mode());
+        assertTrue(pinning.commit().isPresent());
         assertEquals(1, pinning.reported(GitMode.PINNED).size());
         assertTrue(pinning.reported(GitMode.DRAFT).isEmpty());
     }
 
     @Test
-    void reportsNothingOutsideVersionControl(@TempDir Path root) {
-        GitAnswer pinning = GitAnswer.of(new SourceWorkspace(root).reading(DOCUMENT));
-        assertEquals(GitMode.NONE, pinning.mode());
-        assertTrue(pinning.reported(GitMode.PINNED).isEmpty());
-        assertTrue(pinning.reported(GitMode.DRAFT).isEmpty());
+    void failsWhenTheDeclaredRepositoryCannotAnswer(@TempDir Path root) {
+        SourceReading reading = new SourceWorkspace(root).reading(DOCUMENT);
+        assertThrows(FailedRunException.class, () -> GitAnswer.of(reading));
     }
 }

@@ -461,6 +461,7 @@
         "Source.ClassSchema",
         "Source.StatusRequired",
         "Source.FileExists",
+        "Source.DigestMatches",
         "Source.QuoteFound",
         "Source.QuoteUnverifiable",
         "Source.QuoteOcr",

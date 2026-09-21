@@ -79,6 +79,7 @@ class ProjectEvidenceTest {
 
     @Test
     void asksVersionControlAboutADocumentOnce(@TempDir Path workspace) {
+        new GitCommand(workspace).said("init", "-q");
         SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
         ProjectEvidence evidence = new ProjectEvidence(reading.repository());
         evidence.pinningAhead(reading.document());
@@ -121,7 +122,8 @@ class ProjectEvidenceTest {
         checks.gathered(reading.document(), check -> QUOTED.contains(check.id().name()));
         List<QuoteOutcome> outcomes = outcomes(checks.evidence().quotes(reading.document()));
         assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes);
-        assertTrue(checks.evidence().pinning(reading.document()).reported(GitMode.NONE).isEmpty());
+        new GitCommand(workspace).said("init", "-q");
+        assertEquals(GitMode.DRAFT, checks.evidence().pinning(reading.document()).mode());
     }
 
     private static List<QuoteOutcome> outcomes(List<QuoteCheck> checks) {

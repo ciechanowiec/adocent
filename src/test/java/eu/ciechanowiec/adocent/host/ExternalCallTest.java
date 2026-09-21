@@ -1,14 +1,26 @@
 package eu.ciechanowiec.adocent.host;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /*
  * How a call of an external tool ends, and what a caller is told when it does not.
@@ -21,6 +33,12 @@ import org.junit.jupiter.api.Test;
 class ExternalCallTest {
 
     private static final Duration BRIEF = Duration.ofMillis(200);
+
+    private static final Duration TERMINATION = Duration.ofSeconds(2);
+
+    private static final Duration COMPLETION = Duration.ofSeconds(5);
+
+    private static final int BINARY_REPETITIONS = 131_072;
 
     @Test
     @SneakyThrows
@@ -43,6 +61,89 @@ class ExternalCallTest {
         } finally {
             call.discarded();
         }
+    }
+
+    @Test
+    @SneakyThrows
+    void readsBinaryOutputBeyondPipeCapacityBeforeAskingForTheExitCode(@TempDir Path root) {
+        byte[] expected = HexFormat.of().parseHex("00ff0180807f0aff".repeat(BINARY_REPETITIONS));
+        Path output = Files.write(root.resolve("output.bin"), expected);
+        ExternalCall call = started(List.of("cat", output.toString()));
+        try {
+            assertArrayEquals(expected, call.bytes());
+            assertEquals(Optional.of(0), call.ended());
+        } finally {
+            call.discarded();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"exec sleep 10", "printf partial; exec sleep 10", "exec 1>&-; exec sleep 10"})
+    @SneakyThrows
+    void boundsReadingThenWaitingWhetherOrNotTheToolClosesItsOutput(String command) {
+        ExternalCall call = new ExternalCall(new ProcessBuilder("sh", "-c", command).start(), BRIEF);
+        try {
+            IOException failure = assertTimeout(
+                COMPLETION,
+                () -> assertThrows(
+                    IOException.class,
+                    () -> {
+                        call.bytes();
+                        call.ended();
+                    }
+                )
+            );
+            assertTrue(String.valueOf(failure.getMessage()).contains("timed out"));
+            assertTrue(call.started().waitFor(TERMINATION));
+            assertFalse(call.started().isAlive());
+        } finally {
+            call.discarded();
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void preservesOutputAndNonzeroExitCodes() {
+        ExternalCall call = started(List.of("sh", "-c", "printf refusal; exit 1"));
+        try {
+            assertEquals("refusal", call.said());
+            assertEquals(Optional.of(1), call.ended());
+        } finally {
+            call.discarded();
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void terminatesTheProcessWhenItsOutputCannotBeRead() {
+        ExternalCall call = started(List.of("sleep", "10"));
+        call.started().getInputStream().close();
+        try {
+            IOException failure = assertTimeout(COMPLETION, () -> assertThrows(IOException.class, call::bytes));
+            ExecutionException reading = assertInstanceOf(ExecutionException.class, failure.getCause());
+            assertInstanceOf(IOException.class, reading.getCause());
+            assertTrue(call.started().waitFor(TERMINATION));
+            assertFalse(call.started().isAlive());
+        } finally {
+            call.discarded();
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void preservesInterruptionAndTerminatesTheProcessDuringOutputReading() {
+        ExternalCall call = started(List.of("sleep", "10"));
+        Thread.currentThread().interrupt();
+        try {
+            IOException failure = assertThrows(IOException.class, call::bytes);
+            assertInstanceOf(InterruptedException.class, failure.getCause());
+            assertTrue(Thread.currentThread().isInterrupted());
+        } finally {
+            assertTrue(Thread.interrupted());
+            call.discarded();
+        }
+        assertTrue(call.started().waitFor(TERMINATION));
+        assertFalse(call.started().isAlive());
     }
 
     /*

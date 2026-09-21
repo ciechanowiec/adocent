@@ -88,6 +88,20 @@ class SourceReadingTest {
         assertEquals(8, raised.span().startLine());
     }
 
+    @Test
+    void rejectsAnInvalidFilesystemPathWithoutStoppingTheReader(@TempDir Path root) {
+        SourceReading reading = new SourceWorkspace(root).reading(
+            DOCUMENT.replace("storage-spec.pdf", "invalid\0name.pdf")
+        );
+        assertEquals(Optional.empty(), reading.file(reading.entries().getFirst()));
+    }
+
+    @Test
+    void readsAnEntryWithoutAnArchiveFieldAsNamingNoFile(@TempDir Path root) {
+        SourceReading reading = new SourceWorkspace(root).reading(DOCUMENT);
+        assertEquals(Optional.empty(), reading.file(reading.entries().getLast()));
+    }
+
     private static BibliographyEntry first(Path root) {
         return new SourceWorkspace(root).reading(DOCUMENT).entries().getFirst();
     }

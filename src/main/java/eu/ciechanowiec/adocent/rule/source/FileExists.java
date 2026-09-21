@@ -18,8 +18,8 @@ import java.util.Optional;
  * than citing a source that was never archived, because the entry says the copy is there.
  *
  * <p>A path is resolved through the project rather than followed, so a path climbing out of the
- * project or passing through a link that leaves it reaches no file, exactly as a path pointing at
- * nothing does.
+ * archive subtree or passing through any symbolic link reaches no file, exactly as a path
+ * pointing at nothing does. An absolute path is refused even when it names a file in the archive.
  *
  * @param repository the project the archived sources are kept in
  */
@@ -44,7 +44,7 @@ record FileExists(ProjectRepository repository) implements BuiltInCheck {
     }
 
     private static String message(String path) {
-        return ("The archive path \"%s\" reaches no file in the project, so the copy the entry "
-            + "promises the reader is not there").formatted(path);
+        return ("The archive path \"%s\" must be relative to the repository root and resolve to a regular "
+            + "file strictly inside .adocent/resources/sources/ without symbolic links").formatted(path);
     }
 }

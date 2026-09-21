@@ -1,0 +1,92 @@
+package eu.ciechanowiec.adocent.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * Default English and Polish verdicts distinguish committed errors from draft warnings.
+ */
+class CommittedArchiveCommandTest {
+
+    private static final String LINT = "lint";
+
+    private static final String JSON = "--json";
+
+    private static final String ARCHIVE = ".adocent/resources/sources/record.txt";
+
+    private static final String INCLUDED = "bibliography/entry.adoc";
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    @SneakyThrows
+    void preservesIncludedLocationsAndDraftWarningExit(String language, @TempDir Path root) {
+        CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        String document = ArchiveIdentityCommandTest.document(language);
+        Outcome control = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.COMPLETED, control.code());
+        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        Path included = root.resolve(INCLUDED);
+        String original = Files.readString(included);
+        int line = ArchiveIdentityCommandTest.fieldLine(original, "Archived as");
+        CommandGit git = new CommandGit(root);
+        git.perform("rm", "--cached", "--", ARCHIVE);
+        git.perform("commit", "-q", "-m", "Leave archive uncommitted");
+        assertFinding(run.perform(LINT, document, JSON), false, line);
+        assertPlain(run.perform(LINT, document), false, line);
+        git.perform("add", "--", ARCHIVE);
+        assertFinding(run.perform(LINT, document, JSON), false, line);
+        Files.writeString(included, original + "\n");
+        assertFinding(run.perform(LINT, document, JSON), true, line);
+        assertPlain(run.perform(LINT, document), true, line);
+        git.perform("add", "--", INCLUDED);
+        assertFinding(run.perform(LINT, document, JSON), true, line);
+        git.perform("commit", "-q", "-m", "Record document and archive");
+        Outcome restored = run.perform(LINT, document, JSON);
+        assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
+        assertEquals(control.output(), restored.output());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    @SneakyThrows
+    void gitReadFailureIsOperationalAndNeverAWarning(String language, @TempDir Path root) {
+        CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        Files.writeString(root.resolve(".git/HEAD"), "invalid reference\n");
+        Outcome result = run.perform(LINT, ArchiveIdentityCommandTest.document(language), JSON);
+        assertEquals(ExitCode.FAILED, result.code());
+        assertTrue(result.silentOnStandardOutput());
+        assertTrue(result.diagnostics().contains("Git committed-source evidence could not be read"));
+    }
+
+    private static void assertFinding(Outcome result, boolean draft, int line) {
+        assertEquals(
+            draft ? ExitCode.COMPLETED : ExitCode.ERROR_FINDINGS,
+            result.code(),
+            result.output() + result.diagnostics()
+        );
+        JsonNode findings = new ObjectMapper().readTree(result.output());
+        assertEquals(1, findings.size(), result.output());
+        JsonNode finding = findings.get(0);
+        assertEquals(draft ? "Source.GitPinnedDraft" : "Source.GitPinned", finding.get("rule").asString());
+        assertEquals(draft ? "warning" : "error", finding.get("severity").asString());
+        assertEquals(INCLUDED, finding.get("path").asString());
+        assertEquals(line, finding.get("line").asInt());
+        assertEquals(1, finding.get("column").asInt());
+    }
+
+    private static void assertPlain(Outcome result, boolean draft, int line) {
+        assertEquals(draft ? ExitCode.COMPLETED : ExitCode.ERROR_FINDINGS, result.code());
+        assertTrue(result.output().contains(draft ? "Source.GitPinnedDraft" : "Source.GitPinned"));
+        assertTrue(result.output().contains(INCLUDED));
+        assertTrue(result.output().contains("  %d:1".formatted(line)));
+    }
+}
