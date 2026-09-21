@@ -36,6 +36,29 @@ class SourceTitleTest {
     private static final String MISSING = "Every source entry requires a \"Title\" field, even when its "
         + "reference label gives the title";
 
+    @Test
+    @SneakyThrows
+    void checksTheOriginalTitleFieldAfterRecoveringAnUnmarkedSection(@TempDir Path root) {
+        Path included = root.resolve("entry.adoc");
+        String valid = "\n== Sources\n\n" + ENTRY + "Title:: Annual Report\n" + REQUEST;
+        Files.writeString(included, valid);
+        SourceWorkspace workspace = new SourceWorkspace(root);
+        String text = "= Notes\n\n== Topic\n\nProse.\n\ninclude::entry.adoc[]\n";
+        SourceReading control = workspace.reading(text);
+        assertEquals(List.of(), new TypeSchema(control.repository()).findings(control.document()));
+        Files.writeString(included, valid.replace("Title:: Annual Report", "Title::"));
+        SourceReading changed = workspace.reading(text);
+        List<Finding> found = new TypeSchema(changed.repository()).findings(changed.document());
+        assertEquals(1, found.size());
+        assertEquals("The \"Title\" field must not be blank", found.getFirst().message());
+        assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
+        assertEquals(6, found.getFirst().span().startLine());
+        assertEquals(1, found.getFirst().span().startColumn());
+        Files.writeString(included, valid);
+        SourceReading restored = workspace.reading(text);
+        assertEquals(List.of(), new TypeSchema(restored.repository()).findings(restored.document()));
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = {

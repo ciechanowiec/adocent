@@ -23,6 +23,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class BibliographyFormatTest {
 
+    private static final String INCLUDED = "included.adoc";
+
     private static final String SECTION = "[[sources]]\n== Sources\n\n";
 
     private static final String ENTRY = """
@@ -34,6 +36,61 @@ class BibliographyFormatTest {
         """;
 
     private static final String DETACHED = "The bibliography anchor is detached from its section heading";
+
+    private static final String UNMARKED = "The source records require a \"Sources\" section with \"[[sources]]\" "
+        + "directly above its heading";
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "[[Sources]]", "[[sources,]]", "[[sources]"})
+    @SneakyThrows
+    void rejectsMissingAndMalformedSectionMarkersWithoutLosingIncludedEntries(String marker, @TempDir Path root) {
+        Path included = root.resolve(INCLUDED);
+        String original = SECTION + ENTRY;
+        Files.writeString(included, original);
+        CitationWorkspace workspace = new CitationWorkspace(root);
+        String text = CitationWorkspace.around("== Topic\n\nOrdinary prose.\n\ninclude::included.adoc[]");
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
+        Files.writeString(included, original.replace("[[sources]]", marker));
+        Document changed = workspace.parsed(text);
+        assertFinding(new BibliographyFormat().findings(changed), INCLUDED, marker.isEmpty() ? 2 : 1, UNMARKED);
+        assertEquals(
+            List.of("record"), changed.markup().bibliography().stream().map(entry -> entry.anchor().id()).toList()
+        );
+        Files.writeString(included, original);
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"[[sources]]", ""})
+    @SneakyThrows
+    void retainsAHeadlessIncludedRecordForItsStructuralFinding(String marker, @TempDir Path root) {
+        Path included = root.resolve(INCLUDED);
+        String original = SECTION + ENTRY;
+        Files.writeString(included, original);
+        CitationWorkspace workspace = new CitationWorkspace(root);
+        String text = CitationWorkspace.around("== Topic\n\nOrdinary prose.\n\ninclude::included.adoc[]");
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
+        Files.writeString(included, marker + "\n\n\n" + ENTRY);
+        Document changed = workspace.parsed(text);
+        assertFinding(
+            new BibliographyFormat().findings(changed), INCLUDED, marker.isEmpty() ? 4 : 1,
+            marker.isEmpty() ? UNMARKED : "The bibliography anchor has no section heading under it"
+        );
+        assertEquals(1, changed.markup().bibliography().size());
+        Files.writeString(included, original);
+        assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
+    }
+
+    @Test
+    void reportsLaterHeadingsWithoutAdoptingThemForAHeadlessRecord(@TempDir Path root) {
+        assertEquals(
+            List.of(
+                "The bibliography anchor has no section heading under it",
+                "A section is opened after the bibliography, which closes the document"
+            ),
+            raised(root, "[[sources]]\n\n" + ENTRY + "\n== Later\n")
+        );
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {". [[[record", ". [[record"})
@@ -82,14 +139,14 @@ class BibliographyFormatTest {
     @ValueSource(strings = {"\n", "// A comment\n", "An intervening paragraph.\n"})
     @SneakyThrows
     void rejectsEveryRawLineBetweenAnIncludedAnchorAndHeading(String gap, @TempDir Path root) {
-        Path included = root.resolve("included.adoc");
+        Path included = root.resolve(INCLUDED);
         Files.writeString(included, SECTION + ENTRY);
         CitationWorkspace workspace = new CitationWorkspace(root);
         String document = CitationWorkspace.around("== Body\n\nRoot prose.\n\ninclude::included.adoc[]");
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
         Files.writeString(included, (SECTION + ENTRY).replace("[[sources]]\n", "[[sources]]\n" + gap));
         Document changed = workspace.parsed(document);
-        assertFinding(new BibliographyFormat().findings(changed), "included.adoc", 1, DETACHED);
+        assertFinding(new BibliographyFormat().findings(changed), INCLUDED, 1, DETACHED);
         assertEquals("Record", changed.markup().bibliography().getFirst().fields().get("Title"));
         Files.writeString(included, SECTION + ENTRY);
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
@@ -98,7 +155,7 @@ class BibliographyFormatTest {
     @Test
     @SneakyThrows
     void acceptsAdjacentAnchorAndHeadingAcrossAnIncludeBoundary(@TempDir Path root) {
-        Files.writeString(root.resolve("included.adoc"), "== Sources\n\n" + ENTRY);
+        Files.writeString(root.resolve(INCLUDED), "== Sources\n\n" + ENTRY);
         assertEquals(List.of(), raised(root, "[[sources]]\ninclude::included.adoc[]"));
     }
 
@@ -106,7 +163,7 @@ class BibliographyFormatTest {
     @ValueSource(strings = {"== Later", "Foreign prose."})
     @SneakyThrows
     void rejectsLaterIncludedContentWithSmallerLocalNumbers(String tail, @TempDir Path root) {
-        Files.writeString(root.resolve("included.adoc"), SECTION + ENTRY);
+        Files.writeString(root.resolve(INCLUDED), SECTION + ENTRY);
         Files.writeString(root.resolve("tail.adoc"), tail + "\n");
         CitationWorkspace workspace = new CitationWorkspace(root);
         String valid = CitationWorkspace.around("== Body\n\nRoot prose.\n\ninclude::included.adoc[]\n");
@@ -125,7 +182,7 @@ class BibliographyFormatTest {
     @ValueSource(strings = {"----", "....", "////", "++++"})
     @SneakyThrows
     void excludesIncludedDisplayedHeadingsAndTheHtmlFooter(String delimiter, @TempDir Path root) {
-        Files.writeString(root.resolve("included.adoc"), SECTION + ENTRY);
+        Files.writeString(root.resolve(INCLUDED), SECTION + ENTRY);
         Files.writeString(root.resolve("tail.adoc"), delimiter + "\n== Later\nForeign prose.\n" + delimiter + "\n");
         assertEquals(
             List.of(), raised(
@@ -164,16 +221,20 @@ class BibliographyFormatTest {
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = {"[[sources]]\n== Sources\n\n", "\n== Sources\n\n"})
     @SneakyThrows
-    void treatsRepeatedInclusionOfOneEntryAsTwoEncounters(@TempDir Path root) {
+    void treatsRepeatedInclusionOfOneEntryAsTwoEncounters(String section, @TempDir Path root) {
         Files.writeString(root.resolve("entry.adoc"), ENTRY);
         Document document = new CitationWorkspace(root).parsed(
-            CitationWorkspace.around(SECTION + "include::entry.adoc[]\n\ninclude::entry.adoc[]")
+            CitationWorkspace.around(section + "include::entry.adoc[]\n\ninclude::entry.adoc[]")
         );
         assertEquals(2, document.markup().bibliography().size());
+        List<Finding> findings = new BibliographyFormat().findings(document);
+        assertEquals(section.startsWith("[[sources]]") ? 1 : 2, findings.size());
         assertFinding(
-            new BibliographyFormat().findings(document), "entry.adoc", 1,
+            findings.stream().filter(finding -> !UNMARKED.equals(finding.message()))
+                .toList(), "entry.adoc", 1,
             "The reference label \"Record\" is already carried by the entry at entry.adoc:1"
         );
     }

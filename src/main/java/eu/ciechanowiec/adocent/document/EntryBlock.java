@@ -27,6 +27,11 @@ import java.util.stream.Stream;
  */
 public record EntryBlock(DocumentSource source, int start) {
 
+    /**
+     * The explicit role that introduces a source record's fields.
+     */
+    public static final String STYLE = "[horizontal.source-fields]";
+
     private static final Pattern FIELD = Pattern.compile("^([^:]{1,64}?)::\\s*(.*)$");
 
     private static final Pattern ATTRIBUTE = Pattern.compile("^\\[.*]$");

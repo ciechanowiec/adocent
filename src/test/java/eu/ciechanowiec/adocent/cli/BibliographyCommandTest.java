@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.StreamSupport;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,6 +35,82 @@ class BibliographyCommandTest {
         Request of:: 20 September 2026
         By:: email
         """;
+
+    @ParameterizedTest
+    @CsvSource(
+        textBlock = """
+            en, missing
+            pl, missing
+            en, uppercase
+            pl, uppercase
+            en, label
+            pl, label
+            en, broken
+            pl, broken
+            en, headless
+            pl, headless
+            en, absent
+            pl, absent
+            """
+    )
+    @SneakyThrows
+    void recoversSourceRecordsAndRestoresTheCompleteDefaultVerdict(
+        String language, String mutation, @TempDir Path root
+    ) {
+        CommandRun run = prepared(root, language);
+        String document = "notes.%s.adoc".formatted(language);
+        Outcome control = run.perform("lint", document, "--json");
+        assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
+        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        Path section = root.resolve(SECTION);
+        String original = Files.readString(section);
+        Files.writeString(section, recovered(original, mutation));
+        Outcome changed = run.perform("lint", document, "--json");
+        assertEquals(ExitCode.ERROR_FINDINGS, changed.code(), changed.output() + changed.diagnostics());
+        JsonNode findings = new ObjectMapper().readTree(changed.output());
+        assertEquals(
+            expected(mutation), StreamSupport.stream(findings.spliterator(), false)
+                .map(BibliographyCommandTest::identity).toList(), changed.output()
+        );
+        Files.writeString(section, original);
+        Outcome restored = run.perform("lint", document, "--json");
+        assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
+        assertEquals(control.output(), restored.output());
+    }
+
+    private static String recovered(String original, String mutation) {
+        return switch (mutation) {
+            case "missing" -> original.replace("[[sources]]", "");
+            case "uppercase" -> original.replace("[[sources]]", "[[Sources]]");
+            case "label" -> original.replace("[[sources]]", "[[sources,]]");
+            case "broken" -> original.replace("[[sources]]", "[[sources]");
+            case "headless" -> original.replace("== Sources", "");
+            case "absent" -> original.replace("[[sources]]", "").replace("== Sources", "");
+            case null, default -> throw new IllegalArgumentException("Unknown bibliography mutation: " + mutation);
+        };
+    }
+
+    private static List<String> expected(String mutation) {
+        String bibliography = "Citation.BibliographyFormat:" + SECTION + ":";
+        List<String> malformed = List.of(bibliography + "1:1:error", "Markup.AnchorFormat:" + SECTION + ":1:1:error");
+        Map<String, List<String>> findings = Map.of(
+            "missing", List.of(bibliography + "2:1:error"),
+            "uppercase", malformed,
+            "label", malformed,
+            "broken", malformed,
+            "headless", List.of(bibliography + "1:1:error"),
+            "absent", List.of("Citation.BibliographyFormat:bibliography/first.adoc:1:1:error")
+        );
+        return Optional.ofNullable(findings.get(mutation))
+            .orElseThrow(() -> new IllegalArgumentException("Unknown bibliography mutation: " + mutation));
+    }
+
+    private static String identity(JsonNode finding) {
+        return "%s:%s:%s:%s:%s".formatted(
+            finding.get("rule").asString(), finding.get("path").asString(),
+            finding.get("line").asInt(), finding.get("column").asInt(), finding.get("severity").asString()
+        );
+    }
 
     @ParameterizedTest
     @CsvSource(

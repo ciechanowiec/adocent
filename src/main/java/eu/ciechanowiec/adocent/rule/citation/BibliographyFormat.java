@@ -46,6 +46,7 @@ record BibliographyFormat() implements BuiltInCheck {
         BibliographySection section = new BibliographySection(document.source());
         return Stream.of(
             section.forbidden().stream().map(BibliographyFormat::refused),
+            section.unmarked().stream().map(BibliographyFormat::unmarked),
             marked(section),
             section.trailing().stream().map(BibliographyFormat::trailing),
             section.foreign().stream().map(BibliographyFormat::foreign),
@@ -76,6 +77,12 @@ record BibliographyFormat() implements BuiltInCheck {
 
     private static Finding headless(DocumentElement anchor) {
         return Finding.at(anchor, "The bibliography anchor has no section heading under it");
+    }
+
+    private static Finding unmarked(DocumentElement line) {
+        return Finding.at(
+            line, "The source records require a \"Sources\" section with \"[[sources]]\" directly above its heading"
+        );
     }
 
     private static Stream<Finding> titled(BibliographySection section, SourceLine anchor) {

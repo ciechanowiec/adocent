@@ -19,7 +19,8 @@ import java.util.stream.Stream;
  * <p>An entry is a numbered list item that declares an anchor and repeats its own reference label,
  * and it is written in the bibliography section rather than anywhere the document pleases. Body
  * prose writes that same shape whenever it opens a numbered definition with an anchor, so the
- * section is found first and the shape is read only inside it. The fields written under an entry
+ * section is found first, with an explicit source-fields record corroborating a missing section.
+ * The fields written under an entry
  * follow it until a line appears that is neither blank, nor a block attribute, nor a field of its
  * own.
  *

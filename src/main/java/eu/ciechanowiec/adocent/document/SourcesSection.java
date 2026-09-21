@@ -10,13 +10,15 @@ import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 /**
- * The section one document writes its bibliography in, found from the anchor that marks it.
+ * The bibliography section, identified by its canonical marker or explicit source records.
  *
  * <p>The writing guideline gives the bibliography one place in a document: the last section, titled
  * {@code Sources}, with the bibliography anchor written on the line above its heading. Reading the
  * entries from that place rather than from the shape of an entry line is what keeps an ordinary
  * numbered item apart from a bibliography entry, because an item that opens with an anchor and
  * repeats the anchor's reference text as its own opening words is a shape body prose writes too.
+ * When the section marker is broken, the explicit source-fields role and its first Title field
+ * corroborate an item instead. A heading or a numbered declaration alone supplies no such evidence.
  *
  * <p>The reading skips what the document does not write as its own markup: a verbatim block, which
  * is where the guideline shows the very markup a bibliography rule objects to, a comment, and a
@@ -34,6 +36,10 @@ public record SourcesSection(DocumentSource source) {
     public static final String ANCHOR = "[[sources]]";
 
     private static final Pattern HEADING = Pattern.compile("^(=+)\\s+(\\S.*)$");
+
+    private static final String TITLE = "Sources";
+
+    private static final int TITLE_OFFSET = 2;
 
     /**
      * Reads the title a heading line is written with.
@@ -64,12 +70,12 @@ public record SourcesSection(DocumentSource source) {
     }
 
     /**
-     * Gives the heading the bibliography anchor marks.
+     * Gives the heading marked by the bibliography anchor or corroborated by explicit records.
      *
-     * @return the first written heading after the anchor
+     * @return the heading before the first source record, when established
      */
     public Optional<SourceLine> heading() {
-        return this.headingPosition().map(this.source()::at);
+        return this.headingIn(this.writtenPositions()).map(this.source()::at);
     }
 
     /**
@@ -87,9 +93,9 @@ public record SourcesSection(DocumentSource source) {
     }
 
     /**
-     * Gives the written lines after the bibliography heading in expanded-document order.
+     * Gives written lines following the established bibliography start in expanded-document order.
      *
-     * @return the section's following markup, retaining each line's original location
+     * @return following markup, including later sections, retaining each line's original location
      */
     public List<SourceLine> following() {
         return this.followingPositions().stream().map(this.source()::at).toList();
@@ -103,17 +109,46 @@ public record SourcesSection(DocumentSource source) {
     public List<Integer> followingPositions() {
         List<Integer> written = this.writtenPositions();
         return this.headingIn(written)
-            .map(heading -> written.stream().filter(number -> number > heading).toList())
+            .or(() -> this.anchorIn(written))
+            .or(() -> this.recordsIn(written).stream().findFirst().map(position -> position - 1))
+            .map(start -> written.stream().filter(number -> number > start).toList())
             .orElseGet(List::of);
     }
 
     /**
-     * Gives the heading's expanded position, independently of its original file-local line number.
+     * Gives a missing marker's diagnostic location without manufacturing a resolving anchor.
      *
-     * @return the one-based expanded position, when a bibliography heading is recognized
+     * @return the malformed marker, corroborated heading or first explicit record
      */
-    Optional<Integer> headingPosition() {
-        return this.headingIn(this.writtenPositions());
+    public Optional<SourceLine> unmarked() {
+        List<Integer> written = this.writtenPositions();
+        if (this.anchorIn(written).isPresent()) {
+            return Optional.empty();
+        }
+        return this.headingIn(written).map(this::markerPosition)
+            .or(() -> this.recordsIn(written).stream().findFirst()).map(this.source()::at);
+    }
+
+    /**
+     * Gives candidate positions, restricting recovery to explicit records before the next heading.
+     *
+     * @return the positions whose declarations may supply bibliography items
+     */
+    List<Integer> itemPositions() {
+        List<Integer> written = this.writtenPositions();
+        Optional<Integer> anchor = this.anchorIn(written);
+        Optional<Integer> heading = this.headingIn(written);
+        if (anchor.isPresent() && heading.isPresent()) {
+            return written.stream().filter(position -> position > heading.orElseThrow()).toList();
+        }
+        List<Integer> records = this.recordsIn(written);
+        return anchor.or(() -> heading).or(() -> records.stream().findFirst().map(position -> position - 1))
+            .map(
+                start -> written.stream().filter(position -> position > start)
+                    .takeWhile(position -> title(this.source().at(position)).isEmpty())
+                    .filter(records::contains).toList()
+            )
+            .orElseGet(List::of);
     }
 
     private List<Integer> writtenPositions() {
@@ -136,11 +171,37 @@ public record SourcesSection(DocumentSource source) {
         return written.stream().filter(number -> ANCHOR.equals(this.source().at(number).text().strip())).findFirst();
     }
 
-    private Optional<Integer> headingIn(Collection<Integer> written) {
-        return this.anchorIn(written)
-            .flatMap(
-                anchor -> written.stream().filter(number -> number > anchor)
-                    .filter(number -> title(this.source().at(number)).isPresent()).findFirst()
-            );
+    private Optional<Integer> headingIn(List<Integer> written) {
+        List<Integer> records = this.recordsIn(written);
+        Optional<Integer> anchor = this.anchorIn(written);
+        if (anchor.isPresent()) {
+            return written.stream().filter(number -> number > anchor.orElseThrow())
+                .takeWhile(number -> !records.contains(number))
+                .filter(number -> title(this.source().at(number)).isPresent()).findFirst();
+        }
+        return records.stream().findFirst().flatMap(
+            first -> written.reversed().stream().filter(number -> number < first)
+                .filter(number -> title(this.source().at(number)).isPresent()).findFirst()
+                .filter(number -> title(this.source().at(number)).filter(TITLE::equals).isPresent())
+        );
+    }
+
+    private List<Integer> recordsIn(List<Integer> written) {
+        Set<Integer> outer = Set.copyOf(written);
+        return written.stream()
+            .filter(position -> outer.contains(position + 1) && outer.contains(position + TITLE_OFFSET))
+            .filter(position -> BibliographyItem.at(this.source(), position).isPresent())
+            .filter(position -> EntryBlock.STYLE.equals(this.source().at(position + 1).text().strip()))
+            .filter(
+                position -> EntryBlock.field(this.source().at(position + TITLE_OFFSET))
+                    .filter(field -> "Title".equals(field.key())).isPresent()
+            )
+            .toList();
+    }
+
+    private int markerPosition(int heading) {
+        int previous = heading - 1;
+        return previous > 0 && this.source().at(previous).text().strip().startsWith("[[")
+            && !new AnchorDeclarations(this.source().at(previous)).all().isEmpty() ? previous : heading;
     }
 }

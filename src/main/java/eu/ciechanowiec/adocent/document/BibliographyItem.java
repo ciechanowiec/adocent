@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import java.util.Optional;
 
 /**
  * A recognized source-item occurrence, whether or not its declaration can resolve.
@@ -12,6 +13,27 @@ import eu.ciechanowiec.adocent.api.SourceSpan;
  * @param declaration the written declaration, including malformed candidates
  */
 public record BibliographyItem(DocumentSource source, int position, AnchorDeclaration declaration) {
+
+    private static final String MARKER = ".";
+
+    /**
+     * Reads the declaration candidate on one single-dot item without assigning section ownership.
+     *
+     * @param source   the expanded sources containing the occurrence
+     * @param position its one-based expanded position
+     * @return the candidate, when the item opens with a double-bracket occurrence
+     */
+    static Optional<BibliographyItem> at(DocumentSource source, int position) {
+        SourceLine line = source.at(position);
+        if (!line.text().startsWith(MARKER)) {
+            return Optional.empty();
+        }
+        return new AnchorDeclarations(line).all().stream()
+            .filter(
+                declaration -> MARKER.equals(line.text().substring(0, declaration.span().startColumn() - 1).strip())
+            )
+            .findFirst().map(declaration -> new BibliographyItem(source, position, declaration));
+    }
 
     /**
      * Gives the original item location without using it as an encounter identifier.

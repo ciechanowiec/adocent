@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 /**
  * The bibliography of one document as the markup that writes it.
  *
- * <p>The bibliography is found from the anchor that marks it rather than from the parsed tree,
+ * <p>The bibliography is found from its anchor or explicit source records rather than the parsed tree,
  * because most of what this reading is asked about is what the markup fails to be: an anchor with no
  * heading under it, a heading that is not the last one, a line inside the section that is neither an
  * entry nor a field. None of that survives parsing.
@@ -54,6 +54,15 @@ record BibliographySection(DocumentSource source) {
      */
     Optional<SourceLine> anchor() {
         return new SourcesSection(this.source()).anchor();
+    }
+
+    /**
+     * Gives the location of explicit source records whose canonical section marker is absent.
+     *
+     * @return the malformed marker, corroborated heading or first explicit record
+     */
+    Optional<SourceLine> unmarked() {
+        return new SourcesSection(this.source()).unmarked();
     }
 
     /**

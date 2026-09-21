@@ -23,11 +23,6 @@ import java.util.stream.Stream;
 record EntryForm(BibliographyItem entry) {
 
     /**
-     * The attribute the fields of an entry open with.
-     */
-    static final String STYLE = "[horizontal.source-fields]";
-
-    /**
      * Gives everything the entry departs from the written form of an entry in.
      *
      * @return the findings, in the order the parts they object to are written
@@ -97,11 +92,13 @@ record EntryForm(BibliographyItem entry) {
 
     private Stream<Finding> opened() {
         return Stream.of(this.block().attribute())
-            .filter(attribute -> attribute.filter(line -> STYLE.equals(line.text().strip())).isEmpty())
+            .filter(attribute -> attribute.filter(line -> EntryBlock.STYLE.equals(line.text().strip())).isEmpty())
             .map(
                 _ -> Finding.at(
                     this.entry().line(),
-                    "The fields of the entry do not open with \"%s\" on the line under the item".formatted(STYLE)
+                    "The fields of the entry do not open with \"%s\" on the line under the item".formatted(
+                        EntryBlock.STYLE
+                    )
                 )
             );
     }
