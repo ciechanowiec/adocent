@@ -28,7 +28,7 @@ public record MarkupChecks(Vocabulary vocabulary) {
         return Stream.of(
             new AnchorChecks().all(),
             new FootnoteChecks().all(),
-            new InlineChecks().all(),
+            new InlineChecks(this.vocabulary()).all(),
             new LinkChecks().all(),
             new BlockChecks(this.vocabulary()).all()
         )

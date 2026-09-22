@@ -161,8 +161,7 @@ class NumberingHierarchyTest {
     void retainsContinuationChecksAtDeepOrderedLevels(int depth, @TempDir Path root) {
         assertEquals(
             List.of(
-                "Deeper list follows a continuation paragraph without the required `+` attachment, so "
-                    + "its marker renders as literal text"
+                "Deeper list follows a continuation paragraph without the required extra `+` line"
             ),
             new StructureWorkspace(root).raised(
                 "= Title\n\n" + ".".repeat(depth - 1) + " Parent.\n+\nAn attached explanation.\n"

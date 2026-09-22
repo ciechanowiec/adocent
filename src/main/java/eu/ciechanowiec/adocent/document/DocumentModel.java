@@ -9,12 +9,14 @@ import eu.ciechanowiec.adocent.api.MarkupIndex;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RenderDiagnostic;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.api.SourceRecord;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * The building of the model out of one expansion and one parse.
@@ -42,7 +44,7 @@ record DocumentModel(SourceExpansion expansion, ParsedMarkup parsed, Language la
             new NodeSpan(source), new AttributeText(this.parsed().attributes()), this.language()
         );
         DocumentReading reading = this.reading(source);
-        MarkupIndex index = new MarkupSweep(source, reading.sourceRecords().orElseThrow()).index();
+        MarkupIndex index = this.markup(source, context, reading);
         MarkupTree tree = new MarkupTree(context, this.parsed().root(), index.anchors());
         List<Paragraph> paragraphs = tree.paragraphs();
         return new Document(
@@ -63,6 +65,20 @@ record DocumentModel(SourceExpansion expansion, ParsedMarkup parsed, Language la
             this.parsed().attributes(), this.expansion().includedFiles(), this.complaints(),
             Optional.of(new SourceRecords(source, this.parsed().root()).all()),
             Optional.of(new NativeHeadings(source, this.parsed().root(), this.parsed().attributes()).all())
+        );
+    }
+
+    private MarkupIndex markup(DocumentSource source, ProseContext context, DocumentReading reading) {
+        List<SourceRecord> records = reading.sourceRecords().orElseThrow();
+        MarkupIndex inline = new MarkupSweep(source, records).index();
+        return new MarkupIndex(
+            inline.anchors(), inline.references(), inline.footnotes(), inline.bibliography(),
+            Optional.of(
+                new NativeStructure(
+                    this.parsed().root(), context,
+                    records.stream().map(SourceRecord::position).collect(Collectors.toUnmodifiableSet())
+                ).read()
+            )
         );
     }
 

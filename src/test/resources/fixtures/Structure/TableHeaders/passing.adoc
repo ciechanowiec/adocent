@@ -1,0 +1,7 @@
+= Title
+
+[cols="1,1",options="header"]
+|===
+2+|Properties
+|Item |Ready
+|===

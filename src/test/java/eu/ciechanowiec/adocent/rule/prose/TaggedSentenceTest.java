@@ -16,10 +16,12 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * A sentence knows whether it stands as running prose, which a numbered paragraph does and a list
- * item without the shape of a sentence does not, and a finding over some of its words is
+ * Definite finite clauses stand as prose even without normal sentence marks, while genuine nominal
+ * fragments remain nonstanding. A finding over some of a sentence's words is
  * placed at their columns when the sentence is written on one line and over the whole sentence
  * otherwise.
  */
@@ -39,7 +41,13 @@ class TaggedSentenceTest {
 
     @Test
     void readsAListItemFragmentAsNotStanding(@TempDir Path root) {
-        assertFalse(sentences(root, "* this is the pool").getFirst().standing());
+        assertFalse(sentences(root, "* this pool").getFirst().standing());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"*", "."})
+    void readsADefiniteClauseAsStandingDespiteMissingSentenceMarks(String marker, @TempDir Path root) {
+        assertTrue(sentences(root, marker + " this is the pool").getFirst().standing());
     }
 
     @Test

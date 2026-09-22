@@ -24,7 +24,7 @@ class IntroductoryParagraphTest {
             findings(
                 workspace,
                 "This paragraph introduces the numbered paragraphs%s".formatted(termination)
-                    + "%n%n. The first numbered paragraph.%n%n. The second numbered paragraph."
+                    + "%n%n. The clerk receives materials.%n%n. The clerk sends materials."
             )
         );
     }
@@ -35,7 +35,8 @@ class IntroductoryParagraphTest {
         assertEquals(
             List.of(5), findings(
                 workspace,
-                "An opening paragraph%s%%n%%n. First paragraph.%%n%%n. Second paragraph.".formatted(mark)
+                "An opening paragraph%s%%n%%n. The clerk receives materials.%%n%%n. The clerk sends materials."
+                    .formatted(mark)
             )
         );
     }
@@ -47,7 +48,7 @@ class IntroductoryParagraphTest {
             findings(
                 workspace,
                 "This paragraph introduces the numbered paragraphs"
-                    + "%n%n. The first numbered paragraph.%n%n. The second numbered paragraph."
+                    + "%n%n. The clerk receives materials.%n%n. The clerk sends materials."
             )
         );
     }
@@ -59,7 +60,7 @@ class IntroductoryParagraphTest {
             findings(
                 workspace,
                 "This paragraph introduces the numbered paragraphs."
-                    + "%n%n. The numbered paragraph.%n%nAnother plain paragraph follows."
+                    + "%n%n. The clerk receives materials.%n%nAnother plain paragraph follows."
             )
         );
     }
@@ -70,8 +71,8 @@ class IntroductoryParagraphTest {
             List.of(7),
             findings(
                 workspace,
-                ". The first numbered paragraph."
-                    + "%n%nThe second paragraph is plain.%n%n. The third paragraph is numbered."
+                ". The clerk receives materials."
+                    + "%n%nThe second paragraph is plain.%n%n. The clerk sends materials."
             )
         );
     }

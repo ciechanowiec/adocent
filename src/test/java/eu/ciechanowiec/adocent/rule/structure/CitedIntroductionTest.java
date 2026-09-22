@@ -26,7 +26,7 @@ class CitedIntroductionTest {
         = "footnote:named[<<the-source>>, section 2: \"+the quoted wording+\".]";
 
     private static final String OBJECTION
-        = "Plain paragraph in a section body of 2 paragraphs, where only one period-ended opening "
+        = "Plain paragraph in a section body of 3 paragraphs, where only one period-ended opening "
             + "paragraph followed by numbered paragraphs may remain plain";
 
     @Test
@@ -56,7 +56,8 @@ class CitedIntroductionTest {
         Path written = workspace.resolve("notes.adoc");
         Files.writeString(
             written,
-            "= Notes%n%n== Modules%n%n%s%n%n. a list module%n. a person module%n".formatted(opening)
+            "= Notes%n%n== Modules%n%n%s%n%n. The list module handles lists.%n. The person module handles people.%n"
+                .formatted(opening)
         );
         ProjectRepository repository = new ProjectRepository(workspace);
         Document document

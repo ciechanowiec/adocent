@@ -134,9 +134,9 @@ class CellLinesTest {
     }
 
     @Test
-    void readsNoMarkupOfACellThatOpensItsContentOnTheLineOfItsOwnSpecifier(@TempDir Path root) {
+    void readsMarkupOfACellThatOpensItsContentOnTheLineOfItsOwnSpecifier(@TempDir Path root) {
         assertEquals(
-            List.of(),
+            List.of(DEEP, DEEP),
             new StructureWorkspace(root).raised(
                 """
                     = Title

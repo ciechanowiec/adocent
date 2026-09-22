@@ -1,0 +1,7 @@
+= Title
+
+[cols="1,1"]
+|===
+|Name |Status
+|Item |Ready
+|===

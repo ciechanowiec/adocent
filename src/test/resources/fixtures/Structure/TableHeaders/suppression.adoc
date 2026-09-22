@@ -1,0 +1,9 @@
+= Title
+
+// adocent-disable Structure.TableHeaders
+[cols="1,1"]
+|===
+|Name |Status
+|Item |Ready
+|===
+// adocent-enable Structure.TableHeaders

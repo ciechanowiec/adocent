@@ -2,25 +2,24 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.ListGroup;
+import eu.ciechanowiec.adocent.api.ListMember;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.document.ClauseShape;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Conservative formatting checks for colon-introduced or comma-shaped fragment lists.
+ * Formatting and bounded clause checks for actual native fragment-list groups.
  *
- * <p>Ordinary numbered paragraphs remain prose. Lowercase clauses with fragment punctuation are
- * deliberately not classified by grammar: this rule checks observable structure and word case.
- *
- * @param vocabulary the spellings whose capitalization belongs to the document
+ * @param vocabulary exact project names and spellings
  */
 record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
 
@@ -31,87 +30,83 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        List<ListRun> runs = new ListRuns(document).all();
-        Set<LinePlace> introductions = runs.stream().flatMap(run -> run.introduction().stream())
-            .map(line -> LinePlace.of(line.written())).collect(Collectors.toUnmodifiableSet());
-        ListWording wording = new ListWording(document, introductions);
-        Set<LinePlace> quoted = wording.quoted();
+        ListWording wording = new ListWording(document);
+        ClauseShape shape = new ClauseShape(document.language());
         CapitalizedWord capital = new CapitalizedWord(document.language(), this.vocabulary());
-        return runs.stream()
-            .filter(run -> !quoted.contains(LinePlace.opening(run.items().getFirst().span())))
-            .filter(run -> candidate(run, wording))
-            .flatMap(run -> inRun(run, wording, capital, quoted))
-            .distinct()
-            .toList();
+        return new ListRuns(document).all().stream().filter(group -> candidate(group, wording, shape))
+            .flatMap(group -> inGroup(group, wording, shape, capital)).distinct().toList();
     }
 
-    private static boolean introduced(ListRun run) {
-        return run.introduction().filter(line -> line.worded().endsWith(":")).isPresent();
+    static boolean introduced(ListGroup group, ListWording wording) {
+        return group.introduction().filter(paragraph -> wording.of(paragraph).strip().endsWith(":")).isPresent();
     }
 
-    private static boolean candidate(ListRun run, ListWording wording) {
-        return introduced(run) || run.items().stream().limit(Math.max(0, run.items().size() - 1))
-            .anyMatch(item -> wording.of(item).strip().endsWith(","));
+    static boolean candidate(ListGroup group, ListWording wording, ClauseShape shape) {
+        List<Paragraph> items = group.items().stream().flatMap(item -> item.item().header().stream()).toList();
+        boolean form = introduced(group, wording)
+            || items.stream().limit(Math.max(0, items.size() - 1)).anyMatch(
+                item -> wording.of(item).strip().endsWith(",")
+            )
+            || items.stream().allMatch(item -> shape.nominal(wording.of(item)));
+        return !items.isEmpty() && form;
     }
 
-    private static Stream<Finding> inRun(
-        ListRun run, ListWording wording, CapitalizedWord capital, Set<LinePlace> quoted
+    private static Stream<Finding> inGroup(
+        ListGroup group, ListWording wording, ClauseShape shape, CapitalizedWord capital
     ) {
-        return IntStream.range(0, run.items().size()).mapToObj(
+        return IntStream.range(0, group.items().size()).mapToObj(
             index -> {
-                Paragraph item = run.items().get(index);
-                List<String> issues = Stream.of(
-                    introduction(index, run),
-                    issue(item, index == run.items().size() - 1, wording, quoted),
-                    capital.ordinary(wording.initial(item)).map(
-                        word -> "write the common opening word '" + word + "' in lowercase"
+                ListMember member = group.items().get(index);
+                return member.item().header().flatMap(
+                    item -> combined(
+                        item, Stream.of(
+                            index == 0 && !introduced(group, wording)
+                                ? Optional.of("introduce the fragment list with a sentence or phrase ending in a colon")
+                                : Optional.<String>empty(),
+                            issue(member, index == group.items().size() - 1, wording, shape),
+                            capital.ordinary(wording.initial(item)).map(
+                                word -> "write the common opening word '" + word + "' in lowercase"
+                            )
+                        ).flatMap(Optional::stream).toList()
                     )
-                ).flatMap(Optional::stream).toList();
-                return combined(item, issues);
+                );
             }
         ).flatMap(Optional::stream);
     }
 
-    private static Optional<String> introduction(int index, ListRun run) {
-        return index == 0 && !introduced(run)
-            ? Optional.of("introduce the fragment list with a sentence or phrase ending in a colon")
-            : Optional.empty();
-    }
-
     private static Optional<Finding> combined(Paragraph item, List<String> issues) {
-        return issues.isEmpty() ? Optional.empty()
-            : Optional.of(Finding.at(item, "Genuine list: " + String.join("; ", issues)));
+        return issues.isEmpty() ? Optional.empty() : Optional.of(
+            Finding.at(item, "Genuine list: " + String.join("; ", issues))
+        );
     }
 
-    private static Optional<String> issue(
-        Paragraph item, boolean last, ListWording wording, Set<LinePlace> quoted
-    ) {
-        if (wording.sentences(item) > 1 || continued(item, wording, quoted)) {
+    private static Optional<String> issue(ListMember member, boolean last, ListWording wording, ClauseShape shape) {
+        Paragraph item = member.item().header().orElseThrow();
+        if (shape.finite(wording.of(item)) || wording.sentences(item) > 1 || continued(item, wording)) {
             return Optional.of(
                 "use a fragment, or keep the explanation as numbered prose after a period-ended introduction"
             );
         }
-        return punctuation(item, last, wording);
+        return punctuation(member, last, wording);
     }
 
-    private static Optional<String> punctuation(Paragraph item, boolean last, ListWording wording) {
+    private static Optional<String> punctuation(ListMember member, boolean last, ListWording wording) {
         String ending = last ? "." : ",";
-        String position = last ? "final" : "nonfinal";
-        if (terminated(item, ending, wording)) {
-            return Optional.empty();
-        }
-        return Optional.of("end this " + position + " fragment with '" + ending + "'");
+        String text = wording.of(member.item().header().orElseThrow()).strip();
+        String role = last ? "final" : "nonfinal";
+        return validEnding(text, ending, member, wording) ? Optional.empty()
+            : Optional.of("end this " + role + " fragment with '" + ending + "'");
     }
 
-    private static boolean terminated(Paragraph item, String ending, ListWording wording) {
-        String text = wording.of(item).strip();
-        boolean nested = text.endsWith(":") && wording.nested(item);
-        return text.endsWith(ending) || nested;
-    }
-
-    private static boolean continued(Paragraph item, ListWording wording, Set<LinePlace> quoted) {
+    private static boolean continued(Paragraph item, ListWording wording) {
+        Set<LinePlace> quoted = wording.quoted();
         return item.continuations().stream()
             .filter(paragraph -> !quoted.contains(LinePlace.opening(paragraph.span())))
             .anyMatch(paragraph -> !wording.of(paragraph).isBlank());
+    }
+
+    private static boolean validEnding(String text, String ending, ListMember member, ListWording wording) {
+        boolean nested = text.endsWith(":") && wording.nested(member);
+        return text.endsWith(ending) || nested;
     }
 }

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.ListItem;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.TableCell;
 import java.util.ArrayList;
@@ -8,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import org.asciidoctor.ast.Cell;
-import org.asciidoctor.ast.Row;
 import org.asciidoctor.ast.StructuralNode;
 import org.asciidoctor.ast.Table;
 
@@ -45,38 +45,75 @@ record TableCells(ProseContext context) {
         return List.copyOf(found);
     }
 
+    /**
+     * Gathers native items from every AsciiDoc cell with that cell's source context.
+     *
+     * @param nodes the containing document nodes
+     * @return the cell items, including their nested cell documents
+     */
+    List<ListItem> items(Collection<StructuralNode> nodes) {
+        return nodes.stream().flatMap(TableCells::tables).flatMap(table -> this.located(table).stream())
+            .flatMap(
+                cell -> Optional.ofNullable(cell.node().getInnerDocument()).stream()
+                    .flatMap(inner -> this.items(cell, inner).stream())
+            ).toList();
+    }
+
+    private List<ListItem> items(LocatedCell cell, StructuralNode inner) {
+        ProseContext cellContext = this.inside(cell);
+        List<StructuralNode> nodes = new NodeTree(inner).all();
+        return Stream.concat(
+            new ListItems(cellContext).from(nodes).stream().map(item -> itemWithin(item, cell.model())),
+            new TableCells(cellContext).items(nodes).stream()
+        ).toList();
+    }
+
+    private static ListItem itemWithin(ListItem item, TableCell cell) {
+        return new ListItem(
+            item.marker(), item.depth(), item.header().map(paragraph -> within(paragraph, cell)),
+            item.siblings(), item.continuations().stream().map(paragraph -> within(paragraph, cell)).toList(), item
+                .span()
+        );
+    }
+
     private static Stream<Table> tables(StructuralNode node) {
         return node instanceof Table table ? Stream.of(table) : Stream.empty();
     }
 
     private List<Paragraph> inTable(Table table) {
-        List<Row> rows = new ArrayList<>(table.getHeader());
-        int headers = rows.size();
-        rows.addAll(table.getBody());
-        rows.addAll(table.getFooter());
-        Collection<Paragraph> found = new ArrayList<>();
-        for (int index = 0; index < rows.size(); index += 1) {
-            found.addAll(this.inRow(rows.get(index), index + 1, index < headers));
-        }
-        return List.copyOf(found);
+        return this.located(table).stream().flatMap(cell -> this.prose(cell).stream()).toList();
     }
 
-    private List<Paragraph> inRow(Row row, int number, boolean header) {
-        Collection<Paragraph> found = new ArrayList<>();
+    /**
+     * Retains each native cell's source context and actual physical column.
+     *
+     * @param table the already parsed table
+     * @return cells in native row order
+     */
+    List<LocatedCell> located(Table table) {
+        List<LocatedCell> found = new ArrayList<>();
         int column = 1;
         int reportedLine = -1;
-        for (Cell cell : row.getCells()) {
+        for (GridCell placed : new TableLayout(table).cells()) {
+            Cell cell = placed.node();
             List<String> written = written(cell);
             int reported = NodeSpan.reportedLine(cell);
-            int fromColumn = reported == reportedLine ? column : 1;
             SourceFragment fragment = this.context().spans().fragment(
-                reported, written, fromColumn
+                reported, written, reported == reportedLine ? column : 1
             );
-            found.addAll(this.prose(cell, fragment, number, header));
+            found.add(this.located(placed, fragment));
             column = fragment.firstColumn() + written.getFirst().strip().length();
             reportedLine = reported;
         }
         return List.copyOf(found);
+    }
+
+    private LocatedCell located(GridCell placed, SourceFragment fragment) {
+        TableCell model = new TableCell(
+            this.context().attributes().filled(fragment.raw()), placed.row(),
+            placed.column(), placed.header(), fragment.span()
+        );
+        return new LocatedCell(placed.node(), fragment, model);
     }
 
     /*
@@ -93,21 +130,30 @@ record TableCells(ProseContext context) {
         return lines.isEmpty() ? List.of("") : lines;
     }
 
-    private List<Paragraph> prose(Cell cell, SourceFragment fragment, int number, boolean header) {
-        TableCell placed = new TableCell(
-            this.context().attributes().filled(fragment.raw()),
-            number,
-            cell.getColumn().getColumnNumber(),
-            header,
-            fragment.span()
-        );
-        return Optional.ofNullable(cell.getInnerDocument())
-            .map(inner -> this.blocks(inner, placed))
+    private List<Paragraph> prose(LocatedCell cell) {
+        return Optional.ofNullable(cell.node().getInnerDocument())
+            .map(inner -> this.blocks(inner, cell.model(), this.inside(cell)))
             .orElseGet(
                 () -> List.of(
-                    this.context().paragraph(fragment, Optional.empty(), Optional.of(placed), List.of())
+                    this.context().paragraph(
+                        cell.fragment(), Optional.empty(),
+                        Optional.of(cell.model()), List.of()
+                    )
                 )
             );
+    }
+
+    /**
+     * Supplies the cell's own source-column boundary to its native descendants.
+     *
+     * @param cell the cell whose descendants are read
+     * @return the scoped prose context
+     */
+    ProseContext inside(LocatedCell cell) {
+        return new ProseContext(
+            this.context().spans().within(cell.fragment()), this.context().attributes(),
+            this.context().language()
+        );
     }
 
     /*
@@ -116,27 +162,28 @@ record TableCells(ProseContext context) {
      * for. The cell each of them was written in is filled in afterwards, because the builders of a
      * paragraph read a node and know nothing of the table around it.
      */
-    private List<Paragraph> blocks(StructuralNode inner, TableCell placed) {
-        Paragraphs paragraphs = new Paragraphs(this.context());
-        ListItems items = new ListItems(this.context());
+    private List<Paragraph> blocks(StructuralNode inner, TableCell placed, ProseContext context) {
+        Paragraphs paragraphs = new Paragraphs(context);
+        ListItems items = new ListItems(context);
+        TableCells cells = new TableCells(context);
         Collection<Paragraph> found = new ArrayList<>();
         for (StructuralNode node : new NodeTree(inner).all()) {
             List<StructuralNode> only = List.of(node);
-            Stream.concat(
-                paragraphs.from(only).stream(),
-                items.from(only).stream().flatMap(item -> item.header().stream())
-            ).map(paragraph -> within(paragraph, placed)).forEach(found::add);
+            Stream.of(
+                paragraphs.from(only).stream(), items.from(only).stream().flatMap(item -> item.header().stream()),
+                cells.from(only).stream()
+            ).flatMap(stream -> stream).map(paragraph -> within(paragraph, placed)).forEach(found::add);
         }
         return List.copyOf(found);
     }
 
     private static Paragraph within(Paragraph paragraph, TableCell placed) {
-        return new Paragraph(
+        return paragraph.cell().isPresent() ? paragraph : new Paragraph(
             paragraph.text(),
             paragraph.sentences(),
             paragraph.listItem(),
             Optional.of(placed),
-            paragraph.continuations(),
+            paragraph.continuations().stream().map(continuation -> within(continuation, placed)).toList(),
             paragraph.span()
         );
     }

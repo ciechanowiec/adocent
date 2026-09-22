@@ -1,10 +1,11 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.ListMember;
 import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.document.QuotationLines;
-import eu.ciechanowiec.adocent.document.SpanText;
-import eu.ciechanowiec.adocent.document.WordedSpan;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -13,21 +14,11 @@ import org.languagetool.Languages;
 /**
  * The author-written portion of list items, with quotations and inline examples left intact.
  *
- * @param document      the parsed document that owns the items
- * @param introductions the source lines introducing nested groups
+ * @param document the document owning the items
  */
-record ListWording(Document document, Set<LinePlace> introductions) {
+record ListWording(Document document) {
 
     private static final Pattern QUOTED = Pattern.compile("\"[^\"\\n]*\"|\\x{201C}[^\\x{201D}\\n]*\\x{201D}");
-
-    ListWording {
-        introductions = Set.copyOf(introductions);
-    }
-
-    @Override
-    public Set<LinePlace> introductions() {
-        return Set.copyOf(this.introductions);
-    }
 
     /**
      * Leaves the capitalization of an opening literal or formatted label to its own spelling.
@@ -36,22 +27,21 @@ record ListWording(Document document, Set<LinePlace> introductions) {
      * @return wording eligible for the initial-capital check
      */
     String initial(Paragraph paragraph) {
-        String raw = new SpanText(this.document().source()).of(paragraph.span()).strip();
+        String raw = paragraph.text().strip();
         return raw.matches("(?s)^[`+_*\"\\x{201C}].*") ? "" : this.of(paragraph);
     }
 
     /**
      * Says whether an item actually introduces a nested parsed group.
      *
-     * @param paragraph the item to inspect
+     * @param member the item to inspect
      * @return whether a nested group's introduction belongs to the item's own wording
      */
-    boolean nested(Paragraph paragraph) {
-        return this.introductions().stream().anyMatch(
-            line -> line.path().equals(paragraph.span().path())
-                && line.number() >= paragraph.span().startLine()
-                && line.number() <= paragraph.span().endLine()
-        );
+    boolean nested(ListMember member) {
+        return new ListRuns(this.document()).all().stream().flatMap(group -> group.parent().stream())
+            .anyMatch(
+                parent -> parent.position() == member.position() && parent.item().span().equals(member.item().span())
+            );
     }
 
     /**
@@ -72,7 +62,7 @@ record ListWording(Document document, Set<LinePlace> introductions) {
      * @return its wording, preserving character positions
      */
     String of(Paragraph paragraph) {
-        String text = WordedSpan.of(this.document()).wording(paragraph.span());
+        String text = new AuthorWording(this.document()).inline(FootnoteMarkup.blanked(paragraph.text()));
         StringBuilder masked = new StringBuilder(text);
         QUOTED.matcher(text).results().forEach(
             match -> masked.replace(

@@ -324,6 +324,7 @@
         "Structure.NumberingDepth",
         "Structure.GenuineList",
         "Structure.LoneListItem",
+        "Structure.TableHeaders",
         "Structure.OrphanContinuation",
         "Structure.GluedListItem",
         "Structure.ContinuationContent",

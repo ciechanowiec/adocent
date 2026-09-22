@@ -2,7 +2,15 @@
   {
     "path": "applicable.adoc",
     "rule": "Markup.InlineFormatting",
-    "message": "Bold inside body text, where a sentence that needs bold to be understood is a sentence to rewrite",
+    "message": "Bold is reserved for a numbered-item header standing alone before attached body content",
+    "line": 6,
+    "column": 2,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.adoc",
+    "rule": "Markup.InlineFormatting",
+    "message": "Bold is reserved for a numbered-item header standing alone before attached body content",
     "line": 10,
     "column": 13,
     "severity": "error"

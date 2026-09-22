@@ -121,7 +121,8 @@ class DocumentParseTest {
             List.of("A continuation paragraph belongs to the second item."),
             items.get(1).continuations().stream().map(Paragraph::text).toList()
         );
-        assertEquals(Fixtures.span("book.adoc 12:3-12:13"), items.get(1).span());
+        assertEquals(Fixtures.span("book.adoc 12:1-12:13"), items.get(1).span());
+        assertEquals(Fixtures.span("book.adoc 12:3-12:13"), items.get(1).header().orElseThrow().span());
     }
 
     @Test

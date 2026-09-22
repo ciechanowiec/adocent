@@ -71,6 +71,17 @@
     "failingExample": "The pool has one setting:\n\n* The maximum size"
   },
   {
+    "id": "Structure.TableHeaders",
+    "group": "Structure",
+    "name": "TableHeaders",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Table column without a nonblank native header",
+    "rationale": "Column headers identify the values beneath them. A spanned header can identify each column it covers.",
+    "reference": "README-guideline-writing.adoc#tables-for-multidimensional-comparison",
+    "failingExample": "[cols=\"1,1\"]\n|===\n|Name |Status\n|Item |Ready\n|==="
+  },
+  {
     "id": "Structure.OrphanContinuation",
     "group": "Structure",
     "name": "OrphanContinuation",
@@ -87,8 +98,8 @@
     "name": "GluedListItem",
     "languages": "any",
     "severity": "error",
-    "summary": "List marker or prose written on the line directly below the other",
-    "rationale": "A list marker on the line directly below prose joins that prose instead of opening a list, and prose on the line directly below an item is read as part of that item instead of as a paragraph.",
+    "summary": "List marker swallowed into the preceding paragraph",
+    "rationale": "An explicit list marker swallowed into preceding prose fails to open the intended list. Ordinary source wrapping alone does not establish another paragraph.",
     "reference": "README-guideline-writing.adoc#continuation-content",
     "failingExample": "The steps are:\n. The first step\n. The second step"
   },
@@ -98,8 +109,8 @@
     "name": "ContinuationContent",
     "languages": "any",
     "severity": "error",
-    "summary": "Nested list item that the renderer swallows into the continuation paragraph above the nested item",
-    "rationale": "A deeper list written after a continuation paragraph needs an attachment of its own, and without one the renderer swallows its marker into the paragraph above.",
+    "summary": "Deeper list after continuation prose without the required extra plus line",
+    "rationale": "A deeper list after continuation prose requires an extra plus line even when a blank line permits native nesting.",
     "reference": "README-guideline-writing.adoc#continuation-content",
     "failingExample": ". The parent item\n+\nThe continuation paragraph.\n.. The nested item"
   },

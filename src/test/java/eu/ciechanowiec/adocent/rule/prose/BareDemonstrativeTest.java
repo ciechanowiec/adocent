@@ -13,12 +13,14 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Which sentence openers the rule objects to: a demonstrative followed by a verb, with or without
  * an adverb between them, and which it leaves alone: a demonstrative followed by its noun, a word
  * that reads as a noun as well as a verb, and a fragment on a list-item line or in a table cell. A
- * numbered paragraph is written on a list-item line and is read as the sentence it is.
+ * definite finite clause on an item line is a sentence even when its normal marks are missing.
  */
 class BareDemonstrativeTest {
 
@@ -57,7 +59,13 @@ class BareDemonstrativeTest {
 
     @Test
     void leavesAListItemFragmentAlone(@TempDir Path root) {
-        assertEquals(List.of(), messages(root, "* this is the pool"));
+        assertEquals(List.of(), messages(root, "* this pool"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"*", "."})
+    void rejectsTheBareDemonstrativeInAMalformedFiniteSentence(String marker, @TempDir Path root) {
+        assertEquals(List.of(BARE_THIS.replace("'This'", "'this'")), messages(root, marker + " this is the pool"));
     }
 
     @Test

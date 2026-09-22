@@ -67,24 +67,6 @@ record StructureLine(
     }
 
     /**
-     * Gives the author-written wording of the line, with the whitespace at both ends removed.
-     *
-     * @return the wording of the line, stripped of the markup around it
-     */
-    String worded() {
-        return this.wording().strip();
-    }
-
-    /**
-     * Says whether the line carries nothing a rule can read.
-     *
-     * @return whether the line is blank or holds no author wording
-     */
-    boolean silent() {
-        return this.excluded() || this.token().isEmpty();
-    }
-
-    /**
      * Says whether the line is one a rule may read markup off.
      *
      * @return whether the document writes the line as its own markup, outside any table cell

@@ -1,0 +1,75 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.ListGroup;
+import eu.ciechanowiec.adocent.api.ListMember;
+import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.SourceSpan;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+
+/**
+ * Headers owned by native ordered items with an attached body or nested children.
+ *
+ * @param document the parsed document
+ */
+record ParagraphHeaders(Document document) {
+
+    private static final Pattern HEADER = Pattern.compile(
+        "^(?:\\[\\[[^]]*]]|\\[#[^]]*])?\\s*(\\*{1,2})([^*]+)\\1\\s*$"
+    );
+
+    private static final int WORDS = 2;
+
+    /**
+     * Gives headers that stand alone on a real item's physical source line.
+     *
+     * @return the structurally owned bold headers
+     */
+    List<ParagraphHeader> all() {
+        return this.document().markup().structure().stream().flatMap(structure -> structure.lists().stream())
+            .filter(ListGroup::ordered).flatMap(group -> group.items().stream()).filter(ListMember::attached)
+            .flatMap(
+                member -> member.item().header().stream()
+                    .filter(paragraph -> paragraph.span().startLine() == paragraph.span().endLine())
+                    .flatMap(paragraph -> this.header(paragraph, member.position()).stream())
+            ).toList();
+    }
+
+    private Optional<ParagraphHeader> header(Paragraph paragraph, int position) {
+        if (!HEADER.matcher(delimiters(paragraph.text())).matches()) {
+            return Optional.empty();
+        }
+        String line = this.document().source().at(position).text();
+        SourceSpan span = paragraph.span();
+        String text = line.substring(
+            Math.min(span.startColumn() - 1, line.length()), Math.min(span.endColumn(), line.length())
+        );
+        return HEADER.matcher(delimiters(text)).results().findFirst().map(
+            match -> placed(paragraph, match, position, text)
+        );
+    }
+
+    private static String delimiters(String text) {
+        String masked = MarkupLine.codeMasked(text);
+        StringBuilder view = new StringBuilder(text);
+        IntStream.range(0, text.length()).filter(index -> text.charAt(index) == '*' && masked.charAt(index) != '*')
+            .forEach(index -> view.setCharAt(index, 'x'));
+        return view.toString();
+    }
+
+    private static ParagraphHeader placed(Paragraph paragraph, MatchResult match, int position, String text) {
+        SourceSpan span = paragraph.span();
+        int opening = span.startColumn() + match.start(1);
+        int column = span.startColumn() + match.start(WORDS);
+        return new ParagraphHeader(
+            text.substring(match.start(WORDS), match.end(WORDS)).stripTrailing(),
+            new SourceSpan(
+                span.path(), span.startLine(), opening, span.startLine(), span.startColumn() + match.end() - 1
+            ), column, position
+        );
+    }
+}

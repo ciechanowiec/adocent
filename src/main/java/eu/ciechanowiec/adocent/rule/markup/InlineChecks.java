@@ -1,14 +1,17 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
  * Every markup rule about an inline mark.
  *
- * <p>The batch exists so that no one type has to name twenty-nine rules.
+ * @param vocabulary exact project names
+ *
+ *                   <p>The batch exists so that no one type has to name twenty-nine rules.
  */
-record InlineChecks() {
+record InlineChecks(Vocabulary vocabulary) {
 
     /**
      * Gives every rule of the batch.
@@ -21,7 +24,7 @@ record InlineChecks() {
             new CodeInItalics(),
             new AsteriskInCode(),
             new PlusDelimiterInCode(),
-            new ParagraphHeaderCase(),
+            new ParagraphHeaderCase(this.vocabulary()),
             new SplitCodeDlist()
         );
     }

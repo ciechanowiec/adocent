@@ -2,9 +2,12 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.ListItem;
 import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.asciidoctor.ast.StructuralNode;
 
@@ -42,11 +45,11 @@ record ListItems(ProseContext context) {
             Optional.empty(),
             List.of(),
             List.of(),
-            this.fragment(raw).span()
+            this.itemSpan(raw)
         );
     }
 
-    private ListItem item(ParsedItem raw) {
+    ListItem item(ParsedItem raw) {
         List<Paragraph> continuations = new Paragraphs(this.context()).from(raw.node().getBlocks());
         return new ListItem(
             raw.marker(),
@@ -54,7 +57,7 @@ record ListItems(ProseContext context) {
             this.header(raw, continuations),
             this.siblings(raw),
             continuations,
-            this.fragment(raw).span()
+            this.itemSpan(raw)
         );
     }
 
@@ -75,6 +78,16 @@ record ListItems(ProseContext context) {
             .filter(other -> NodeSpan.reportedLine(other.node()) != written)
             .map(this::bare)
             .toList();
+    }
+
+    private SourceSpan itemSpan(ParsedItem raw) {
+        SourceFragment fragment = this.fragment(raw);
+        SourceSpan span = fragment.span();
+        String prefix = this.context().spans().source().at(fragment.firstLine()).text()
+            .substring(0, fragment.firstColumn() - 1);
+        Matcher marker = Pattern.compile(Pattern.quote(raw.marker()) + "\\s*(?:\\[[ xX*]]\\s*)?$").matcher(prefix);
+        int column = !raw.marker().isEmpty() && marker.find() ? marker.start() + 1 : span.startColumn();
+        return new SourceSpan(span.path(), span.startLine(), column, span.endLine(), span.endColumn());
     }
 
     private SourceFragment fragment(ParsedItem raw) {

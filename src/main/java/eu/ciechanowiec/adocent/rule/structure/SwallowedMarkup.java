@@ -1,13 +1,14 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.ListItem;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * What the renderer did with the markup an author wrote, read from the parse rather than guessed.
@@ -33,7 +34,7 @@ import java.util.Set;
  * @param opened    the places a paragraph begins at
  */
 record SwallowedMarkup(
-    Set<LinePlace> honoured, Set<LinePlace> continued, Set<LinePlace> opened
+    Set<SourceSpan> honoured, Set<SourceSpan> continued, Set<SourceSpan> opened
 ) {
 
     /**
@@ -53,14 +54,14 @@ record SwallowedMarkup(
      * @return the reading, ready to answer for any line of the document
      */
     static SwallowedMarkup of(Document document, Collection<StructureLine> lines) {
-        Collection<LinePlace> honoured = new HashSet<>();
-        Collection<LinePlace> continued = new HashSet<>();
-        Collection<LinePlace> opened = new HashSet<>();
-        document.body().listItems().forEach(item -> honoured.add(LinePlace.opening(item.span())));
+        Collection<SourceSpan> honoured = new HashSet<>();
+        Collection<SourceSpan> continued = new HashSet<>();
+        Collection<SourceSpan> opened = new HashSet<>();
+        document.body().listItems().forEach(item -> honoured.add(item.span()));
         for (Paragraph paragraph : document.body().paragraphs()) {
             written(paragraph).ifPresent(honoured::add);
-            opened.add(LinePlace.opening(paragraph.span()));
-            continued.addAll(below(paragraph.span()));
+            opened.add(paragraph.span());
+            continued.add(paragraph.span());
         }
         Set<LinePlace> shown = new VerseLines(lines).all();
         return new SwallowedMarkup(
@@ -76,8 +77,8 @@ record SwallowedMarkup(
      *         paragraph begun above it
      */
     boolean swallowed(StructureLine line) {
-        LinePlace at = LinePlace.of(line.written());
-        return !this.honoured().contains(at) && this.continued().contains(at);
+        return this.honoured().stream().noneMatch(span -> opens(span, line))
+            && this.continued().stream().anyMatch(span -> below(span, line));
     }
 
     /**
@@ -88,7 +89,7 @@ record SwallowedMarkup(
      *         marker the renderer honoured never does
      */
     boolean literal(StructureLine line) {
-        return this.opened().contains(LinePlace.of(line.written()));
+        return this.opened().stream().anyMatch(span -> opens(span, line));
     }
 
     /*
@@ -96,23 +97,31 @@ record SwallowedMarkup(
      * walk of the parsed tree does not descend into, so an item written in a cell is named by the
      * paragraph written on its line rather than by the items of the document.
      */
-    private static Optional<LinePlace> written(Paragraph paragraph) {
+    private static Optional<SourceSpan> written(Paragraph paragraph) {
         return paragraph.listItem()
             .filter(item -> item.span().startLine() == paragraph.span().startLine())
-            .map(item -> LinePlace.opening(item.span()));
+            .map(ListItem::span);
     }
 
-    private static List<LinePlace> below(SourceSpan span) {
-        Collection<LinePlace> found = new HashSet<>();
-        for (int number = span.startLine() + 1; number <= span.endLine(); number += 1) {
-            found.add(new LinePlace(span.path(), number));
-        }
-        return List.copyOf(found);
+    private static boolean opens(SourceSpan span, StructureLine line) {
+        return span.path().equals(line.written().path()) && span.startLine() == line.written().number()
+            && span.startColumn() == firstColumn(line);
     }
 
-    private static Set<LinePlace> apart(Collection<LinePlace> read, Collection<LinePlace> shown) {
-        Collection<LinePlace> found = new HashSet<>(read);
-        found.removeAll(shown);
-        return Set.copyOf(found);
+    private static boolean below(SourceSpan span, StructureLine line) {
+        int number = line.written().number();
+        boolean inside = number > span.startLine() && number <= span.endLine();
+        boolean beforeEnd = number != span.endLine() || firstColumn(line) <= span.endColumn();
+        return span.path().equals(line.written().path()) && inside && beforeEnd;
+    }
+
+    private static int firstColumn(StructureLine line) {
+        String text = line.written().text();
+        return text.length() - text.stripLeading().length() + 1;
+    }
+
+    private static Set<SourceSpan> apart(Collection<SourceSpan> read, Collection<LinePlace> shown) {
+        return read.stream().filter(span -> !shown.contains(LinePlace.opening(span)))
+            .collect(Collectors.toUnmodifiableSet());
     }
 }

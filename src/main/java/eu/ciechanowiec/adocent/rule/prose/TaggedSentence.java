@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
@@ -65,7 +66,7 @@ record TaggedSentence(
                     parsed -> new Untagged(
                         parsed,
                         worded.wording(parsed.span()),
-                        standing(paragraph),
+                        standing(paragraph, document.language()),
                         parsed.equals(paragraph.sentences().getFirst())
                     )
                 )
@@ -74,8 +75,8 @@ record TaggedSentence(
         return untagged.parallelStream().map(read -> read.tagged(tagging)).toList();
     }
 
-    private static boolean standing(Paragraph paragraph) {
-        return new ParagraphShape(paragraph).standing();
+    private static boolean standing(Paragraph paragraph, Language language) {
+        return new ParagraphShape(paragraph, language).standing();
     }
 
     /**

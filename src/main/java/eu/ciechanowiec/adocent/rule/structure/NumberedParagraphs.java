@@ -1,33 +1,33 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
+import eu.ciechanowiec.adocent.api.BodyParagraph;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.ListGroup;
+import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.ClauseShape;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.SequencedCollection;
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
- * Rejects a plain paragraph in a section body that holds two or more paragraphs.
- *
- * <p>Numbering makes a paragraph an addressable unit, so a body of several paragraphs numbers all of
- * them and a body of one paragraph numbers none. The sentence that introduces a list is the one
- * exception: it ends in a colon and the list follows it directly, and the writing guideline requires
- * that sentence to precede its list as prose, so numbering it would break the very list it opens. A
- * section may also open with one plain, period-ended introductory paragraph when every paragraph
- * after it is numbered. The introduction orients the reader before the addressable units rather than
- * standing as another unit among them.
+ * Direct-body numbering and the observable capitalization/punctuation of numbered prose.
  */
 record NumberedParagraphs() implements BuiltInCheck {
 
     private static final int SEVERAL = 2;
 
-    private static final String LEAD_IN = ":";
+    private static final Pattern END = Pattern.compile("[.!?][\"')\\]_*]*\\s*$");
 
-    private static final Set<String> TERMINATION = Set.of(".");
+    private static final Pattern FIRST_LETTER = Pattern.compile("\\p{L}");
 
     @Override
     public RuleId id() {
@@ -36,62 +36,74 @@ record NumberedParagraphs() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new StructureReading(document).bodies().stream()
-            .flatMap(body -> plain(new SectionParagraphs(body).all()).stream())
-            .toList();
+        ListWording wording = new ListWording(document);
+        ClauseShape shape = new ClauseShape(document.language());
+        Set<ItemPlace> fragments = new ListRuns(document).all().stream()
+            .filter(group -> GenuineList.candidate(group, wording, shape))
+            .flatMap(group -> group.items().stream()).flatMap(
+                member -> member.item().header().stream()
+                    .filter(paragraph -> !shape.finite(wording.of(paragraph)))
+                    .map(paragraph -> new ItemPlace(member.position(), paragraph.span()))
+            )
+            .collect(Collectors.toUnmodifiableSet());
+        Stream<Finding> forms = new ListRuns(document).all().stream().filter(ListGroup::ordered)
+            .flatMap(group -> group.items().stream()).flatMap(member -> member.item().header().stream())
+            .filter(paragraph -> shape.finite(wording.of(paragraph)))
+            .flatMap(paragraph -> form(paragraph, wording).stream());
+        return Stream.concat(bodies(document, fragments, wording), forms).distinct().toList();
     }
 
-    private static List<Finding> plain(List<List<StructureLine>> paragraphs) {
-        return paragraphs.size() < SEVERAL
-            ? List.of()
-            : IntStream.range(0, paragraphs.size())
-                .filter(at -> !numbered(paragraphs.get(at)))
-                .filter(at -> !leadIn(paragraphs, at))
-                .filter(at -> !introduction(paragraphs, at))
-                .mapToObj(at -> finding(paragraphs.get(at), paragraphs.size()))
-                .toList();
+    private static Stream<Finding> bodies(Document document, Set<ItemPlace> fragments, ListWording wording) {
+        List<StructureLine> source = new StructureReading(document).lines();
+        return document.markup().structure().stream().flatMap(
+            structure -> structure.bodies().stream()
+        )
+            .flatMap(
+                body -> numbered(
+                    body.paragraphs().stream().filter(owned -> prose(owned, source)).filter(
+                        owned -> !fragments.contains(new ItemPlace(owned.position(), owned.paragraph().span()))
+                    )
+                        .map(BodyParagraph::paragraph).toList(), wording
+                )
+            );
     }
 
-    /*
-     * A callout item carries its number in the block it annotates rather than in a marker of its
-     * own, so it is already the addressable unit that numbering is asked for, and reading it as a
-     * plain paragraph would ask an author to number what the document numbers twice over.
-     */
-    private static boolean numbered(List<StructureLine> paragraph) {
-        StructureLine opening = paragraph.getFirst();
-        return new ListMarker(opening).written().isPresent()
-            || new CalloutMarker(opening).opensItem();
+    private static boolean prose(BodyParagraph owned, Collection<StructureLine> source) {
+        int from = owned.position() - 1;
+        return source.stream().skip(from).limit(owned.lineCount()).anyMatch(line -> new ProseLine(line).prose());
     }
 
-    private static boolean leadIn(List<List<StructureLine>> paragraphs, int at) {
-        return paragraphs.get(at).getLast().worded().endsWith(LEAD_IN)
-            && Optional.of(at + 1)
-                .filter(next -> next < paragraphs.size())
-                .map(paragraphs::get)
-                .filter(NumberedParagraphs::numbered)
-                .isPresent();
+    private static Stream<Finding> numbered(List<Paragraph> paragraphs, ListWording wording) {
+        return IntStream.range(0, paragraphs.size()).filter(_ -> paragraphs.size() >= SEVERAL)
+            .filter(index -> paragraphs.get(index).listItem().isEmpty())
+            .filter(index -> !introduction(paragraphs, index, wording))
+            .mapToObj(
+                index -> Finding.at(
+                    paragraphs.get(index),
+                    ("Plain paragraph in a section body of %d paragraphs, where only one period-ended opening "
+                        + "paragraph followed by numbered paragraphs may remain plain").formatted(paragraphs.size())
+                )
+            );
     }
 
-    private static boolean introduction(List<List<StructureLine>> paragraphs, int at) {
-        return at == 0
-            && terminated(paragraphs.getFirst())
-            && paragraphs.subList(1, paragraphs.size()).stream().allMatch(NumberedParagraphs::numbered);
+    private static boolean introduction(List<Paragraph> paragraphs, int index, ListWording wording) {
+        return index == 0 && wording.of(paragraphs.getFirst()).strip().endsWith(".")
+            && paragraphs.stream().skip(1).allMatch(paragraph -> paragraph.listItem().isPresent());
     }
 
-    /*
-     * The ending is read from the wording rather than from the line, because a citation footnote is
-     * written after the mark that ends the sentence and would otherwise hide it.
-     */
-    private static boolean terminated(List<StructureLine> paragraph) {
-        String ending = paragraph.getLast().worded();
-        return TERMINATION.stream().anyMatch(ending::endsWith);
-    }
-
-    private static Finding finding(SequencedCollection<StructureLine> paragraph, int counted) {
-        return Finding.at(
-            paragraph.getFirst().written(),
-            ("Plain paragraph in a section body of %d paragraphs, where only one period-ended opening "
-                + "paragraph followed by numbered paragraphs may remain plain").formatted(counted)
+    private static Optional<Finding> form(Paragraph paragraph, ListWording wording) {
+        String text = wording.of(paragraph).strip();
+        boolean capital = FIRST_LETTER.matcher(text).results().findFirst()
+            .map(match -> Character.isUpperCase(match.group().codePointAt(0))).orElse(true);
+        boolean ended = END.matcher(text).find();
+        return capital && ended ? Optional.empty() : Optional.of(
+            Finding.at(
+                paragraph,
+                "Numbered prose uses normal sentence capitalization and ends with sentence punctuation"
+            )
         );
+    }
+
+    private record ItemPlace(int position, SourceSpan span) {
     }
 }

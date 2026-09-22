@@ -17,6 +17,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -36,7 +37,6 @@ class GenuineListTest {
             "The fee includes:%n%n. UNESCO publications,%n. Quorin manuals.",
             "The fee includes:%n%n. `UNESCO` Publications,%n. _Layout_,%n. \"Copy\" Text.",
             "The terms govern delivery.%n%n. The supplier prepares the parcel.%n. The carrier delivers it.",
-            "The fee includes:%n%n. the supplier prepares the materials,%n. the carrier delivers them.",
             "The fee includes:%n%n. materials,footnote:[A sentence. Another sentence.]%n. lunch.",
             "The fee includes:%n%n. materials:%n.. paper,%n.. pens.%n. lunch.",
             "The fee includes:%n%n. a 2.5 m cable,%n. a case.",
@@ -65,6 +65,24 @@ class GenuineListTest {
     )
     void rejectsClearFormattingDefects(String body, @TempDir Path root) {
         assertEquals(1, RULE.findings(parsed(root, body.formatted(), Language.ENGLISH)).size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"the supplier prepares the materials", "participants receive materials"})
+    void rejectsDefiniteClausesDisguisedAsFragments(String sentence, @TempDir Path root) {
+        assertEquals(
+            1, RULE.findings(parsed(root, "The fee includes:\n\n. " + sentence + ",\n. lunch.", Language.ENGLISH))
+                .size()
+        );
+    }
+
+    @Test
+    void retainsAZeroRelativeNounPhrase(@TempDir Path root) {
+        assertEquals(
+            List.of(), RULE.findings(
+                parsed(root, "The fee includes:\n\n. the materials participants receive,\n. lunch.", Language.ENGLISH)
+            )
+        );
     }
 
     @Test
@@ -199,5 +217,47 @@ class GenuineListTest {
         Files.writeString(file, "= Title\n\n== Section\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
         return new DocumentParse(repository, repository.required(file), language).model();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "footnote:[A note. Another note.]"})
+    @SneakyThrows
+    void keepsWholeNativeSentencesAcrossIncludedFiles(String citation, @TempDir Path root) {
+        Files.writeString(root.resolve("first.adoc"), ". Participants" + citation + "\n");
+        Files.writeString(root.resolve("second.adoc"), ". Visitors\n");
+        Document document = parsed(
+            root,
+            "include::first.adoc[]\nreceive materials.\ninclude::second.adoc[]\nreceive leaflets.", Language.ENGLISH
+        );
+        assertEquals(
+            List.of("Participants" + citation + " receive materials.", "Visitors receive leaflets."),
+            document.body().listItems().stream().map(item -> item.header().orElseThrow().text()).toList()
+        );
+        assertEquals(
+            "Participants receive materials.", new ListWording(document)
+                .of(document.body().listItems().getFirst().header().orElseThrow()).strip().replaceAll("\\s+", " ")
+        );
+        assertEquals(List.of(), RULE.findings(document));
+        assertEquals(List.of(), new NumberedParagraphs().findings(document));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"participants, materials.", "Participants, materials"})
+    @SneakyThrows
+    void checksSentenceFormBeyondTheClippedSourceSpan(String subject, String object, @TempDir Path root) {
+        Files.writeString(root.resolve("first.adoc"), ". " + subject + "\n");
+        Files.writeString(root.resolve("second.adoc"), ". Visitors\n");
+        Document document = parsed(
+            root,
+            "include::first.adoc[]\nreceive " + object + "\ninclude::second.adoc[]\nreceive leaflets.", Language.ENGLISH
+        );
+        assertEquals(List.of(), RULE.findings(document));
+        assertEquals(
+            List.of("first.adoc:1:3"), new NumberedParagraphs().findings(document).stream()
+                .map(
+                    finding -> finding.span().path() + ":" + finding.span().startLine() + ":" + finding.span()
+                        .startColumn()
+                ).toList()
+        );
     }
 }

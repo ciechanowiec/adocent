@@ -22,6 +22,7 @@ record ListChecks(Vocabulary vocabulary) {
             new NumberingDepth(),
             new GenuineList(this.vocabulary()),
             new LoneListItem(),
+            new TableHeaders(),
             new OrphanContinuation(),
             new GluedListItem(),
             new ContinuationContent()

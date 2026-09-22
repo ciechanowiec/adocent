@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.Paragraph;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -15,10 +17,30 @@ import java.util.Set;
  * about wording reads both.
  *
  * @param paragraph the paragraph to read the shape of
+ * @param language  the optional language for bounded finite-clause recognition
  */
-public record ParagraphShape(Paragraph paragraph) {
+public record ParagraphShape(Paragraph paragraph, Optional<Language> language) {
 
     private static final Set<Character> TERMINATION = Set.of('.', '!', '?');
+
+    /**
+     * Preserves the source-shape reading for callers without a document language.
+     *
+     * @param paragraph the paragraph to classify
+     */
+    public ParagraphShape(Paragraph paragraph) {
+        this(paragraph, Optional.empty());
+    }
+
+    /**
+     * Uses the document language for definite finite clauses despite incomplete casing or punctuation.
+     *
+     * @param paragraph        the paragraph to classify
+     * @param selectedLanguage the document language
+     */
+    public ParagraphShape(Paragraph paragraph, Language selectedLanguage) {
+        this(paragraph, Optional.of(selectedLanguage));
+    }
 
     /**
      * Tells whether the paragraph stands as a sentence of its own.
@@ -30,7 +52,10 @@ public record ParagraphShape(Paragraph paragraph) {
             .listItem()
             .filter(item -> item.span().startLine() == this.paragraph().span().startLine())
             .isPresent();
-        return this.paragraph().cell().isEmpty() && (!onItemLine || this.sentenceShaped());
+        boolean independent = !onItemLine || this.sentenceShaped()
+            || this.language().filter(selected -> new ClauseShape(selected).finite(this.paragraph().text()))
+                .isPresent();
+        return this.paragraph().cell().isEmpty() && independent;
     }
 
     private boolean sentenceShaped() {

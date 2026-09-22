@@ -108,7 +108,8 @@ public enum BlockKind {
 public record TableCell(String text, int row, int column, boolean header, SourceSpan span) {
 }
 
-public record MarkupIndex(List<Anchor> anchors, List<Reference> references, List<Footnote> footnotes, List<BibliographyEntry> bibliography) {
+public record MarkupIndex(List<Anchor> anchors, List<Reference> references, List<Footnote> footnotes, List<BibliographyEntry> bibliography, Optional<DocumentStructure> structure) {
+    MarkupIndex(List<Anchor> anchors, List<Reference> references, List<Footnote> footnotes, List<BibliographyEntry> bibliography);
 }
 
 public record Anchor(String id, Optional<String> referenceText, SourceSpan span) {
@@ -121,4 +122,28 @@ public record Footnote(String id, Optional<String> body, boolean reuse, List<Str
 }
 
 public record BibliographyEntry(Anchor anchor, String label, Map<String, String> fields, SourceClass sourceClass, Optional<String> type, Optional<String> status, SourceSpan span) {
+}
+
+public record DocumentStructure(List<ProseBody> bodies, List<ListGroup> lists, List<TableGrid> tables, List<MarkupCell> cells) {
+}
+
+public record BodyParagraph(Paragraph paragraph, int position, int lineCount) {
+}
+
+public record ProseBody(List<BodyParagraph> paragraphs) {
+}
+
+public record ListMember(ListItem item, int position, boolean attached) {
+}
+
+public record ListGroup(List<ListMember> items, Optional<Paragraph> introduction, int depth, boolean ordered, int position, Optional<ListMember> parent, boolean afterContinuation) {
+}
+
+public record TableGrid(int columns, List<HeaderCell> headers, SourceSpan span) {
+}
+
+public record HeaderCell(String text, int column, int width) {
+}
+
+public record MarkupCell(TableCell cell, int firstLine, int lastLine, int lastColumn) {
 }

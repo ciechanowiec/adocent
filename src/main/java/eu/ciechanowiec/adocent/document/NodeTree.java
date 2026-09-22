@@ -111,6 +111,7 @@ record NodeTree(StructuralNode root) {
      */
     static int depthOf(ContentNode node) {
         return Optional.ofNullable(node.getParent())
+            .filter(parent -> isList(parent) || "list_item".equals(parent.getContext()))
             .map(parent -> depthOf(parent) + (int) Stream.of(parent).filter(NodeTree::isList).count())
             .orElse(0);
     }

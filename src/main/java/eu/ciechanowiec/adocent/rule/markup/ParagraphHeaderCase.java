@@ -3,20 +3,21 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
+import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
- * Rejects a paragraph header written in title case or closed with a period.
+ * Sentence case and terminal punctuation for structurally established paragraph headers.
  *
- * <p>A paragraph header is a heading in everything but notation, and every heading of the document
- * is written in sentence case and left unpunctuated. Writing this one differently makes the document
- * hold two capitalization conventions for one kind of thing, which the reader notices as noise long
- * before they work out the pattern.
+ * @param vocabulary exact project names and identifiers
  */
-record ParagraphHeaderCase() implements BuiltInCheck {
+record ParagraphHeaderCase(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public RuleId id() {
@@ -25,41 +26,35 @@ record ParagraphHeaderCase() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new MarkupReading(document).prose()
-            .stream()
-            .map(ParagraphHeader::new)
-            .filter(header -> header.text().isPresent())
-            .flatMap(ParagraphHeaderCase::on)
-            .toList();
+        CapitalizedWord capital = new CapitalizedWord(document.language(), this.vocabulary());
+        return new ParagraphHeaders(document).all().stream().flatMap(header -> this.on(header, capital)).toList();
     }
 
-    private static Stream<Finding> on(ParagraphHeader header) {
-        return Stream.concat(ended(header), titled(header));
-    }
-
-    private static Stream<Finding> ended(ParagraphHeader header) {
-        return Stream.of(header)
-            .filter(ParagraphHeader::ended)
-            .map(
-                read -> new Finding(
-                    read.line().at(read.periodColumn()),
-                    "Paragraph header closed with a period, where every heading of the document is left "
-                        + "unpunctuated",
+    private Stream<Finding> on(ParagraphHeader header, CapitalizedWord capital) {
+        HeadingCase casing = new HeadingCase(MarkupLine.codeMasked(header.text()), List.of(), this.vocabulary());
+        boolean initial = casing.opening(header.text()).map(HeadingCase::capitalized).orElse(true);
+        boolean later = casing.later(header.text()).stream().noneMatch(word -> capital.ordinary(word).isPresent());
+        Optional<Finding> caseFinding = initial && later ? Optional.empty()
+            : Optional.of(
+                new Finding(
+                    at(header, header.textColumn()),
+                    "Paragraph header uses sentence case: capitalize its first word and preserve only "
+                        + "established names or identifiers",
                     Optional.empty()
                 )
             );
+        Optional<Finding> period = header.text().endsWith(".")
+            ? Optional.of(
+                new Finding(
+                    at(header, header.textColumn() + header.text().length() - 1),
+                    "Paragraph header must not end with a period", Optional.empty()
+                )
+            ) : Optional.empty();
+        return Stream.concat(caseFinding.stream(), period.stream());
     }
 
-    private static Stream<Finding> titled(ParagraphHeader header) {
-        return Stream.of(header)
-            .filter(ParagraphHeader::titleCased)
-            .map(
-                read -> new Finding(
-                    read.line().at(read.textColumn()),
-                    "Paragraph header written in title case, where every heading of the document is "
-                        + "written in sentence case",
-                    Optional.empty()
-                )
-            );
+    private static SourceSpan at(ParagraphHeader header, int column) {
+        SourceSpan span = header.span();
+        return new SourceSpan(span.path(), span.startLine(), column, span.startLine(), column);
     }
 }

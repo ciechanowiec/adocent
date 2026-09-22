@@ -19,7 +19,7 @@ class SourceMetadataParagraphTest {
 
         == Topic
 
-        . A numbered paragraph.
+        . The clerk receives materials.
 
         Ordinary prose remains visible.
 

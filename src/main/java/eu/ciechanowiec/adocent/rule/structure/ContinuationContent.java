@@ -2,28 +2,34 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.ListGroup;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Rejects a deeper list item detached from the continuation paragraph above it.
  *
- * <p>A continuation paragraph elaborates the item it is attached to, and a list nested under that
- * paragraph needs a second continuation marker to attach it to the same item. Without the second
- * marker Asciidoctor joins the deeper markers to the paragraph as literal text, so what the author
- * wrote as a nested list reaches the reader as dots in the middle of a sentence.
+ * <p>A deeper list following continuation prose requires an extra plus line. Without it the
+ * renderer can swallow the deeper markers, while a separating blank line permits native nesting.
+ * Both forms retain the same source-notation requirement.
  *
- * <p>Whether it does is read from the parse rather than from the markup, because the renderer is
- * more forgiving than the shape suggests: a deeper list written after a blank line is attached to
- * the same parent and reaches the reader as the list it was written as, while the same list written
- * on the line directly below the paragraph is swallowed into it. Only the second is a finding.
+ * <p>The same source notation is required when a separating blank line lets the renderer build
+ * the nested list. Native direct-child ownership establishes that case independently of swallowed
+ * marker recognition.
  */
 record ContinuationContent() implements BuiltInCheck {
 
     private static final String CONTINUATION = "+";
+
+    private static final String MESSAGE
+        = "Deeper list follows a continuation paragraph without the required extra `+` line";
 
     @Override
     public RuleId id() {
@@ -32,7 +38,21 @@ record ContinuationContent() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new StructureReading(document).parsedLists(ContinuationContent::over);
+        Set<Integer> excluded = new AuthorWording(document).excluded();
+        Stream<Finding> nativeChildren = new ListRuns(document).all().stream().filter(ListGroup::afterContinuation)
+            .filter(group -> !closingPlus(document, group.position(), excluded))
+            .map(group -> Finding.at(group.items().getFirst().item(), MESSAGE));
+        return Stream.concat(
+            new StructureReading(document).parsedLists(ContinuationContent::over).stream(), nativeChildren
+        )
+            .distinct().toList();
+    }
+
+    private static boolean closingPlus(Document document, int position, Set<Integer> excluded) {
+        return IntStream.iterate(position - 1, index -> index > 0, index -> index - 1)
+            .filter(index -> !excluded.contains(index)).mapToObj(document.source()::at)
+            .map(SourceLine::text).map(String::strip).filter(text -> !text.isEmpty()).findFirst()
+            .filter(CONTINUATION::equals).isPresent();
     }
 
     /*
@@ -100,8 +120,7 @@ record ContinuationContent() implements BuiltInCheck {
     private static Finding raised(StructureLine line) {
         return Finding.at(
             line.written(),
-            "Deeper list follows a continuation paragraph without the required `+` attachment, so "
-                + "its marker renders as literal text"
+            MESSAGE
         );
     }
 }

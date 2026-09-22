@@ -18,10 +18,19 @@ import org.asciidoctor.ast.StructuralNode;
  * about that text names.
  *
  * @param source the expanded sources to look in
+ * @param origin the native cell whose first source line constrains column lookup
  */
-record NodeSpan(DocumentSource source) {
+record NodeSpan(DocumentSource source, Optional<SourceFragment> origin) {
 
     private static final int WINDOW = 8;
+
+    NodeSpan(DocumentSource source) {
+        this(source, Optional.empty());
+    }
+
+    NodeSpan within(SourceFragment fragment) {
+        return new NodeSpan(this.source(), Optional.of(fragment));
+    }
 
     /**
      * Gives the line the parser reported a node at.
@@ -105,7 +114,8 @@ record NodeSpan(DocumentSource source) {
     }
 
     private IntStream candidates(int reported) {
-        int highest = this.source().count();
+        int highest = this.origin().filter(scope -> scope.lineCount() == 1 && reported == scope.firstLine())
+            .map(SourceFragment::firstLine).orElse(this.source().count());
         return IntStream.rangeClosed(
             Math.clamp(reported, 1, Math.max(1, highest)), Math.min(reported + WINDOW, highest)
         );
@@ -116,11 +126,16 @@ record NodeSpan(DocumentSource source) {
     }
 
     private Optional<Integer> found(int line, String first, int fromColumn) {
-        String text = this.source().at(line).text();
+        String written = this.source().at(line).text();
+        Optional<SourceFragment> firstLine = this.origin().filter(scope -> scope.firstLine() == line);
+        int beginning = Math.max(fromColumn, firstLine.map(SourceFragment::firstColumn).orElse(1));
+        int ending = firstLine.filter(scope -> scope.lineCount() == 1).map(SourceFragment::lastColumn)
+            .orElse(written.length());
+        String text = written.substring(0, Math.clamp(ending, 0, written.length()));
         if (first.isEmpty()) {
-            return text.isBlank() ? Optional.of(fromColumn) : Optional.empty();
+            return text.isBlank() ? Optional.of(beginning) : Optional.empty();
         }
-        int at = text.indexOf(first, Math.max(0, fromColumn - 1));
+        int at = text.indexOf(first, Math.max(0, beginning - 1));
         return at < 0 ? Optional.empty() : Optional.of(at + 1);
     }
 }

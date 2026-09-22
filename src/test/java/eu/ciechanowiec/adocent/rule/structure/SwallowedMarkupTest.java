@@ -21,13 +21,8 @@ class SwallowedMarkupTest {
         = "List item is glued to the paragraph above it with no blank line between them, so the "
             + "list opens no continuations and any `+` under it renders as literal text";
 
-    private static final String GLUED_PROSE
-        = "Prose is glued to the list item above it with no blank line between them, so the "
-            + "renderer reads the prose as part of that item instead of as a paragraph";
-
     private static final String DETACHED
-        = "Deeper list follows a continuation paragraph without the required `+` attachment, so "
-            + "its marker renders as literal text";
+        = "Deeper list follows a continuation paragraph without the required extra `+` line";
 
     @Test
     void readsADescriptionListOpenedUnderABlankLineAsTheListItIs(@TempDir Path root) {
@@ -105,9 +100,9 @@ class SwallowedMarkupTest {
     }
 
     @Test
-    void readsADeeperListSeparatedByABlankLineAsAttachedToTheSameParent(@TempDir Path root) {
+    void requiresExtraPlusEvenWhenTheRendererNestsAfterABlankLine(@TempDir Path root) {
         assertEquals(
-            List.of(),
+            List.of("Deeper list follows a continuation paragraph without the required extra `+` line"),
             new StructureWorkspace(root).raised(
                 """
                     = Title
@@ -164,9 +159,9 @@ class SwallowedMarkupTest {
     }
 
     @Test
-    void readsProseWrittenUnderAnItemAsAbsorbedIntoIt(@TempDir Path root) {
+    void retainsANewSentenceWrappedInsideAnItem(@TempDir Path root) {
         assertEquals(
-            List.of(GLUED_PROSE),
+            List.of(),
             new StructureWorkspace(root).raised(
                 """
                     = Title

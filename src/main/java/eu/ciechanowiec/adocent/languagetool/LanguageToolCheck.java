@@ -200,7 +200,9 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * order the two are walked in reaches nothing that is reported.
      */
     private Stream<CheckedProse> checked() {
-        Stream<CheckedProse> paragraphs = this.document().body().paragraphs().stream().map(CheckedProse::of);
+        Stream<CheckedProse> paragraphs = this.document().body().paragraphs().stream().map(
+            paragraph -> CheckedProse.of(paragraph, this.document().language())
+        );
         Stream<CheckedProse> headings = this.document().sections().stream().map(CheckedProse::of);
         Stream<CheckedProse> labels = this.document()
             .markup()

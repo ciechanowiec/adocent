@@ -16,7 +16,7 @@ import java.util.Optional;
  * @param header        the prose written on the item's own line, when it carries any
  * @param siblings      the other items of the same list, in the order they are written
  * @param continuations the blocks attached to the item below its own line, in order
- * @param span          the place in the sources the item was written at
+ * @param span          the source span beginning at the written marker, with separate header wording coordinates
  */
 public record ListItem(
     String marker,

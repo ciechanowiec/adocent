@@ -64,7 +64,12 @@ record MarkupTree(ProseContext context, StructuralNode root, List<Anchor> anchor
      * @return the list items, in the order they are written
      */
     List<ListItem> listItems() {
-        return new ListItems(this.context()).from(this.nodes());
+        return this.nodes().stream().flatMap(
+            node -> Stream.concat(
+                new ListItems(this.context()).from(List.of(node)).stream(),
+                new TableCells(this.context()).items(List.of(node)).stream()
+            )
+        ).toList();
     }
 
     /**

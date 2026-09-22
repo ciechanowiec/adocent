@@ -12,6 +12,8 @@ import java.nio.file.Path;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * A paragraph stands as a sentence of its own unless it is written in a table cell or on the line of
@@ -51,6 +53,24 @@ class ParagraphShapeTest {
         Document document = parsed(root, "* one report%n+%nthe second report arrived.".formatted());
         Paragraph attached = document.body().paragraphs().getLast();
         assertTrue(new ParagraphShape(attached).standing());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ENGLISH, participants receive materials", "POLISH, uczestnicy otrzymują materiały"})
+    @SneakyThrows
+    void recognizesDefiniteNumberedProseWithoutSentenceMarks(Language language, String prose, @TempDir Path root) {
+        Path file = root.resolve(NAME);
+        Files.writeString(file, "= Title\n\n. " + prose + "\n");
+        ProjectRepository repository = new ProjectRepository(root);
+        Paragraph paragraph = new DocumentParse(repository, repository.required(file), language).model().body()
+            .paragraphs().getFirst();
+        assertTrue(new ParagraphShape(paragraph, language).standing());
+    }
+
+    @Test
+    void retainsARealFragmentWithTheLanguageAwareReading(@TempDir Path root) {
+        Paragraph paragraph = parsed(root, ". training materials,").body().paragraphs().getFirst();
+        assertFalse(new ParagraphShape(paragraph, Language.ENGLISH).standing());
     }
 
     private static ParagraphShape shape(Path root, String prose) {

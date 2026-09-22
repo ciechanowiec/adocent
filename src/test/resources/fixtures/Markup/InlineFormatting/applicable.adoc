@@ -1,6 +1,6 @@
 = Title
 
-Bold in a table cell is structure rather than emphasis:
+Ordinary table text supplies no paragraph header:
 
 |===
 |*Setting* |Default
