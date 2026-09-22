@@ -2,7 +2,7 @@
 
 The retention period is 90 calendar days.footnote:retention[<<storage-spec>> p. 12 "+The retention period is 90 calendar days.+"]
 
-The chart numbers the storage tiers.footnote:retention[<<storage-spec>>, figure 2]
+The chart numbers the storage tiers.footnote:retention[<<storage-spec>>, figure 2: "+The chart numbers the storage tiers.+"]
 
 [[sources]]
 == Sources

@@ -181,7 +181,7 @@ class ProtectedCitationTest {
 
     @Test
     @SneakyThrows
-    void keepsAdjacentMarkersFromDifferentIncludeOccurrencesOutOfOneLineClaim(@TempDir Path root) {
+    void joinsAdjacentMarkersAcrossIncludesInExpandedOrder(@TempDir Path root) {
         Files.writeString(root.resolve("first.adoc"), "All hosts.footnote:[<<record.v1>>, p. 1: \"+Hosts.+\".]\n");
         Files.writeString(
             root.resolve("second.adoc"), "footnote:[Inferred from: <<record.v1>>, p. 1: \"+Hosts.+\".]\n"
@@ -191,7 +191,8 @@ class ProtectedCitationTest {
         );
         List<CitedFootnote> footnotes = new CitationReading(document).footnotes();
         assertEquals(2, footnotes.size());
-        assertEquals(1, ClaimSegment.in(footnotes).getFirst().footnotes().size());
-        assertEquals(1, new InferencePrefix().findings(document).size());
+        assertEquals(2, ClaimSegment.in(footnotes).getFirst().footnotes().size());
+        assertEquals(0, new InferencePrefix().findings(document).size());
+        assertEquals(1, new FootnoteFormat().findings(document).size());
     }
 }

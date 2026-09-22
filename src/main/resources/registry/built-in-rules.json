@@ -1408,8 +1408,8 @@
     "name": "FootnoteFormat",
     "languages": "any",
     "severity": "error",
-    "summary": "Citation footnote outside the reference, locator, and quote form",
-    "rationale": "A citation footnote that departs from the reference, locator and quote form cannot be resolved against the bibliography, so the claim it carries stays unverifiable however carefully it was written.",
+    "summary": "Malformed citation item, premature named reuse, repeated citation definition, or separate markers on one claim",
+    "rationale": "Each citation item needs a locator and a quote unless the image exception may apply. A named reuse follows its definition, and jointly supported claims collect their source items in one marker. Form checks do not establish locator accuracy or semantic support.",
     "reference": "README-guideline-writing.adoc#citation-footnotes",
     "failingExample": "The retention period is 90 days.footnote:retention[<<storage-spec>> p. 12 \"+records are retained for 90 calendar days+\".]"
   },

@@ -40,6 +40,19 @@ class ClaimSegmentTest {
         assertEquals(List.of(1), segments.stream().map(segment -> segment.footnotes().size()).toList());
     }
 
+    @Test
+    void retainsWrappedClaimsAndStopsAtThePreviousSentence(@TempDir Path workspace) {
+        String document = """
+            = Notes
+
+            A first sentence. All hosts
+            use the gate.\
+            footnote:[<<source>>, line 1: "+Hosts use the gate.+".]
+            """;
+        List<ClaimSegment> segments = segments(workspace, document);
+        assertEquals("All hosts\nuse the gate.", segments.getFirst().claim());
+    }
+
     private static List<ClaimSegment> segments(Path workspace, String document) {
         CitationReading reading = new CitationReading(new CitationWorkspace(workspace).parsed(document));
         return ClaimSegment.in(reading.footnotes());

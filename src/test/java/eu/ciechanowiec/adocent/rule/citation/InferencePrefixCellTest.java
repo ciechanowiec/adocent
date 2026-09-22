@@ -33,6 +33,11 @@ class InferencePrefixCellTest {
         );
     }
 
+    @Test
+    void keepsAnotherCellsFigureOutOfAWrappedClaim(@TempDir Path workspace) {
+        assertEquals(List.of(), raised(workspace, "|L3 |3 |Sign-in for\nthe editors"));
+    }
+
     private static List<String> raised(Path workspace, String row) {
         String document = """
             = Notes

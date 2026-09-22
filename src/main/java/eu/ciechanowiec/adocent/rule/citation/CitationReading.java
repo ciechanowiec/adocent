@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.document.FootnoteOccurrence;
 import eu.ciechanowiec.adocent.document.SourceFragment;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -30,6 +31,8 @@ public record CitationReading(Document document) {
     private static final Pattern BOUNDARY = Pattern.compile("[.!?]\\s+");
 
     private static final Pattern CELL = Pattern.compile("\\|");
+
+    private static final Pattern PARAGRAPH = Pattern.compile("\\n\\h*\\n|(?m)^(?:[.*]+ |={1,6} )");
 
     /**
      * Names one rule of the citation group.
@@ -66,7 +69,7 @@ public record CitationReading(Document document) {
         for (FootnoteOccurrence occurrence : occurrences) {
             String body = raw.substring(occurrence.bodyStart(), occurrence.end() - 1);
             String claim = authored.substring(
-                claimed(authored, occurrence.start(), previous), occurrence.start()
+                claimed(raw, authored, occurrence.start(), previous), occurrence.start()
             );
             footnotes.add(located.footnote(occurrence, body, claim));
             previous = occurrence.end();
@@ -83,12 +86,29 @@ public record CitationReading(Document document) {
         return this.footnotes().stream().filter(CitedFootnote::citation).toList();
     }
 
-    private static int claimed(String scanned, int marker, int previous) {
-        int line = scanned.lastIndexOf('\n', marker - 1) + 1;
-        String prefix = scanned.substring(line, marker);
-        int sentence = boundary(BOUNDARY, prefix);
-        int cell = prefix.stripLeading().startsWith("|") ? boundary(CELL, prefix) : 0;
-        return Math.max(line + Math.max(sentence, cell), previous);
+    /**
+     * Retains the first definition of every named footnote, including ordinary notes.
+     *
+     * @return definitions keyed by native footnote name
+     */
+    Map<String, CitedFootnote> definitions() {
+        return this.footnotes().stream().filter(footnote -> !footnote.reuse())
+            .filter(footnote -> !footnote.identifier().isBlank())
+            .collect(
+                Collectors.toUnmodifiableMap(CitedFootnote::identifier, footnote -> footnote, (first, _) -> first)
+            );
+    }
+
+    private static int claimed(String raw, String scanned, int marker, int previous) {
+        int paragraph = boundary(PARAGRAPH, raw.substring(0, marker));
+        int beginning = Math.max(paragraph, previous);
+        String prefix = scanned.substring(beginning, marker);
+        int sentence = BOUNDARY.matcher(prefix).results()
+            .filter(match -> !prefix.substring(match.end()).isBlank())
+            .mapToInt(MatchResult::end).max().orElse(0);
+        String scope = scanned.substring(paragraph, marker);
+        int cell = scope.stripLeading().startsWith("|") ? paragraph + boundary(CELL, scope) : beginning;
+        return Math.max(beginning + sentence, cell);
     }
 
     private static int boundary(Pattern pattern, CharSequence scanned) {

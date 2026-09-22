@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -11,8 +12,7 @@ import java.util.stream.Stream;
  * One source item of a citation footnote, as it was written.
  *
  * <p>An item carries one source: the reference, then after a comma the locator, then after a colon
- * the quote. The locator stands alone where the source has no wording to quote, and the quote stands
- * without a locator where the source has no address more specific than itself, so an item is read as
+ * the quote. The locator stands alone where the source has no wording to quote, so an item is read as
  * the quoted form first and as the reference-and-locator form second. An item that reads as neither
  * is malformed, and the rule about the form of a footnote is what says so.
  *
@@ -32,7 +32,9 @@ public record CitedItem(String written, int offset) {
         "^<<(" + AnchorIdentifier.TOKEN + ")>>,\\s+(\\S.*)$", Pattern.DOTALL
     );
 
-    private static final Pattern DELIMITED = Pattern.compile("^\"\\+(.*)\\+\"$", Pattern.DOTALL);
+    private static final Pattern DELIMITED = Pattern.compile("^\"\\+((?:(?!\\+\").)*+)\\+\"$", Pattern.DOTALL);
+
+    private static final Pattern REFERENCE_MARKUP = Pattern.compile("<<" + AnchorIdentifier.TOKEN + ">>");
 
     private static final int REFERENCE = 1;
 
@@ -42,7 +44,12 @@ public record CitedItem(String written, int offset) {
      * @return whether the item reads as a source item at all
      */
     boolean formed() {
-        return this.read().isPresent();
+        return this.quoted().map(
+            match -> Optional.ofNullable(match.group(2)).filter(CitedItem::plainLocator).isPresent()
+        ).orElseGet(
+            () -> matched(PLAIN, this.written()).filter(match -> plainLocator(match.group(2)))
+                .filter(match -> !match.group(2).contains("\"+")).isPresent()
+        );
     }
 
     /**
@@ -79,6 +86,11 @@ public record CitedItem(String written, int offset) {
      */
     public Optional<Integer> quoteOffset() {
         return this.quoted().map(match -> this.offset() + match.start(3));
+    }
+
+    private static boolean plainLocator(String locator) {
+        String markup = AnchorDeclarations.withoutPassthrough(locator);
+        return !locator.isBlank() && !REFERENCE_MARKUP.matcher(markup).find();
     }
 
     private static Optional<String> undelimited(CharSequence quote) {

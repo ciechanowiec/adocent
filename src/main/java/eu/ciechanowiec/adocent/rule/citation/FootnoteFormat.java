@@ -4,22 +4,19 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Rejects a citation footnote written outside the reference, locator, and quote form.
+ * Checks citation item form, named definition order and separate markers on one claim.
  *
- * <p>One item of a citation carries one source: the reference, the locator after a comma, and the
- * quote after a colon, with several items separated by a semicolon and a space. The form is what
- * lets a citation be resolved against the bibliography and checked against the archived source, so
- * an item outside it leaves its claim unverifiable however carefully the claim was written.
- *
- * <p>A footnote is reported at its first malformed item only. The items of one footnote are one
- * citation, and an author who wrote the separators the wrong way wrote them the wrong way once.
+ * <p>Every source item needs a locator. A non-image source also needs wording to quote. An image
+ * may support a visual fact without wording, but its type alone cannot establish that semantic
+ * exception. The check preserves that permission without claiming to verify visual support.
  */
 record FootnoteFormat() implements BuiltInCheck {
 
@@ -34,40 +31,61 @@ record FootnoteFormat() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        Collection<String> defined = new HashSet<>();
-        return new CitationReading(document)
-            .citations()
-            .stream()
-            .filter(footnote -> !footnote.reuse())
-            .flatMap(footnote -> Stream.concat(declared(footnote, defined), malformed(footnote).stream()))
-            .toList();
+        CitationReading reading = new CitationReading(document);
+        Map<String, CitedFootnote> definitions = reading.definitions();
+        Set<String> images = document.markup().bibliography().stream()
+            .filter(entry -> entry.type().filter("Image"::equals).isPresent())
+            .map(entry -> entry.anchor().id()).collect(Collectors.toUnmodifiableSet());
+        List<CitedFootnote> footnotes = reading.footnotes();
+        Stream<Finding> forms = footnotes.stream().flatMap(
+            footnote -> Stream.concat(declared(footnote, definitions).stream(), malformed(footnote, images).stream())
+        );
+        return Stream.concat(forms, adjacent(footnotes, definitions)).toList();
     }
 
-    /*
-     * A citation footnote defines the number every later reuse of it renders under, so an identifier
-     * written twice defines one number twice and the reuse cites whichever came first.
-     */
-    private static Stream<Finding> declared(CitedFootnote footnote, Collection<String> defined) {
-        return Stream.of(footnote.identifier())
-            .filter(identifier -> !identifier.isBlank())
-            .filter(identifier -> !defined.add(identifier))
+    private static Optional<Finding> declared(CitedFootnote footnote, Map<String, CitedFootnote> definitions) {
+        Optional<CitedFootnote> first = Optional.ofNullable(definitions.get(footnote.identifier()));
+        if (footnote.reuse()) {
+            return reused(footnote, first);
+        }
+        return first.filter(_ -> !footnote.identifier().isBlank())
+            .filter(definition -> definition.start() < footnote.start())
+            .filter(definition -> definition.citation() || footnote.citation())
             .map(
-                identifier -> footnote.found(
+                _ -> footnote.found(
                     ("The citation footnote \"%s\" is defined a second time, where a later citation of it "
-                        + "is written \"footnote:%s[]\" with empty brackets").formatted(identifier, identifier)
+                        + "is written \"footnote:%s[]\" with empty brackets")
+                        .formatted(footnote.identifier(), footnote.identifier())
                 )
             );
     }
 
-    /*
-     * The locator alone carries a source whose support is visual, so an item written without a quote
-     * is a form of its own rather than a malformed one, and the delimiter rule reads the quotes.
-     */
-    private static Optional<Finding> malformed(CitedFootnote footnote) {
-        return footnote.items()
-            .stream()
-            .filter(item -> !item.formed())
+    private static Optional<Finding> reused(CitedFootnote footnote, Optional<CitedFootnote> first) {
+        boolean known = footnote.identifier().isBlank()
+            || first.filter(definition -> definition.start() < footnote.start()).isPresent();
+        return known ? Optional.empty() : Optional.of(
+            footnote.found("The footnote \"%s\" is reused before it is defined".formatted(footnote.identifier()))
+        );
+    }
+
+    private static Optional<Finding> malformed(CitedFootnote footnote, Set<String> images) {
+        return Stream.of(footnote).filter(CitedFootnote::citation).flatMap(citation -> citation.items().stream())
+            .filter(item -> !item.formed() || missingQuote(item, images))
             .findFirst()
             .map(item -> footnote.found(MESSAGE, item.offset(), item.written().length()));
+    }
+
+    private static boolean missingQuote(CitedItem item, Set<String> images) {
+        return item.writtenQuote().isEmpty() && item.reference().filter(images::contains).isEmpty();
+    }
+
+    private static Stream<Finding> adjacent(
+        List<CitedFootnote> footnotes, Map<String, CitedFootnote> definitions
+    ) {
+        return ClaimSegment.in(footnotes).stream().flatMap(
+            segment -> segment.footnotes().stream()
+                .filter(footnote -> footnote.resolved(definitions).isPresent()).skip(1)
+                .map(footnote -> footnote.found("Combine the sources supporting this claim in one citation footnote"))
+        );
     }
 }

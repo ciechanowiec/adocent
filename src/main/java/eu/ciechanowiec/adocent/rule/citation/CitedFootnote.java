@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import eu.ciechanowiec.adocent.document.SourceFragment;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -18,8 +19,8 @@ import java.util.regex.Pattern;
  * an ordinary footnote and no rule of this group restricts it, so the distinction is drawn once here
  * rather than in each rule.
  *
- * <p>The claim segment is the text the footnote marker covers: from the marker before it on the same
- * line, or from the start of the line, up to the marker itself. That is the citation scope the
+ * <p>The claim segment is the text the footnote marker covers: from the preceding marker, sentence boundary
+ * or paragraph boundary up to the marker itself, across wrapped source lines. That is the citation scope the
  * guideline fixes, and it is what a rule comparing a claim against its quotes reads.
  *
  * @param source     the expanded sources retaining original file positions
@@ -53,7 +54,7 @@ public record CitedFootnote(
      * @return whether the macro was written with an empty pair of brackets
      */
     public boolean reuse() {
-        return this.body().isBlank();
+        return this.body().isEmpty();
     }
 
     /**
@@ -77,6 +78,18 @@ public record CitedFootnote(
      */
     public static boolean citation(String body, Set<String> sources) {
         return REFERENCE.matcher(payload(body)).results().anyMatch(reference -> sources.contains(reference.group(1)));
+    }
+
+    /**
+     * Resolves a citation reuse only against an earlier definition in expanded source order.
+     *
+     * @param definitions the first named definitions, including ordinary notes
+     * @return this citation or its earlier citation definition
+     */
+    Optional<CitedFootnote> resolved(Map<String, CitedFootnote> definitions) {
+        return (this.reuse() ? Optional.ofNullable(definitions.get(this.identifier()))
+            .filter(definition -> definition.start() < this.start()) : Optional.of(this))
+            .filter(CitedFootnote::citation);
     }
 
     /**

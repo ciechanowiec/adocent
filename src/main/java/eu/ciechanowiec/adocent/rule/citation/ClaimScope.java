@@ -30,7 +30,7 @@ record ClaimScope(CitationReading reading, ClaimSignals signals) {
      * @return the claims, in the order their footnotes are written
      */
     List<UnsupportedClaim> unsupported() {
-        Map<String, CitedFootnote> definitions = this.definitions();
+        Map<String, CitedFootnote> definitions = this.reading().definitions();
         Map<String, String> types = this.types();
         return ClaimSegment.in(this.reading().footnotes())
             .stream()
@@ -41,21 +41,6 @@ record ClaimScope(CitationReading reading, ClaimSignals signals) {
             .map(evidence -> new UnsupportedClaim(evidence.segment(), evidence.missing()))
             .filter(claim -> !claim.missing().isEmpty())
             .toList();
-    }
-
-    /*
-     * Every footnote that defines a citation, kept by the identifier a reuse names it by.
-     */
-    private Map<String, CitedFootnote> definitions() {
-        return Map.copyOf(
-            this.reading()
-                .citations()
-                .stream()
-                .filter(footnote -> !footnote.identifier().isBlank())
-                .collect(
-                    Collectors.toMap(CitedFootnote::identifier, footnote -> footnote, (first, _) -> first)
-                )
-        );
     }
 
     private Map<String, String> types() {
@@ -81,17 +66,9 @@ record ClaimScope(CitationReading reading, ClaimSignals signals) {
     ) {
         List<CitedFootnote> citations = segment.footnotes()
             .stream()
-            .map(footnote -> resolve(footnote, definitions))
+            .map(footnote -> footnote.resolved(definitions))
             .flatMap(Optional::stream)
             .toList();
         return new ClaimEvidence(segment, citations, types, this.signals());
-    }
-
-    private static Optional<CitedFootnote> resolve(
-        CitedFootnote footnote, Map<String, CitedFootnote> definitions
-    ) {
-        return footnote.reuse()
-            ? Optional.ofNullable(definitions.get(footnote.identifier()))
-            : Optional.of(footnote).filter(CitedFootnote::citation);
     }
 }

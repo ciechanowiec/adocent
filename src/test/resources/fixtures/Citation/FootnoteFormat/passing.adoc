@@ -2,7 +2,7 @@
 
 The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p. 12: "+The retention period is 90 calendar days.+"]
 
-The chart numbers the storage tiers.footnote:tiers[<<storage-spec>>, figure 2]
+The chart numbers the storage tiers.footnote:tiers[<<storage-spec>>, figure 2: "+The chart numbers the storage tiers.+"]
 
 The index closes each row with a bracket.footnote:bracket[<<storage-spec>>, p. 7: "+the index writes a bracket \] and closes the row+"]
 

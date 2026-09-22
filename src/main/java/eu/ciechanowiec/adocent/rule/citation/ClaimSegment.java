@@ -9,7 +9,7 @@ import java.util.stream.Stream;
  *
  * <p>The first marker carries the author wording before it. A marker written immediately after
  * another carries a blank claim of its own, so it belongs to the same segment until author wording
- * or another source line begins. The lead marker remains the place where a finding on the segment
+ * or a paragraph boundary begins. The lead marker remains the place where a finding on the segment
  * is reported.
  *
  * @param lead      the first footnote marker attached to the claim
@@ -49,15 +49,16 @@ record ClaimSegment(CitedFootnote lead, List<CitedFootnote> footnotes) {
 
     private static ClaimSegment segment(List<CitedFootnote> footnotes, int index) {
         CitedFootnote lead = footnotes.get(index);
-        Stream<CitedFootnote> following = footnotes.stream()
-            .skip(index + 1L)
-            .takeWhile(footnote -> attached(lead, footnote));
+        Stream<CitedFootnote> following = IntStream.range(index + 1, footnotes.size())
+            .takeWhile(position -> attached(footnotes.get(position - 1), footnotes.get(position)))
+            .mapToObj(footnotes::get);
         return new ClaimSegment(lead, Stream.concat(Stream.of(lead), following).toList());
     }
 
     private static boolean attached(CitedFootnote lead, CitedFootnote following) {
-        return following.source().equals(lead.source())
-            && lead.source().raw().substring(lead.start(), following.start()).indexOf('\n') < 0
-            && following.claim().isBlank();
+        int end = lead.bodyStart() + lead.body().length() + 1;
+        String gap = lead.source().raw().substring(end, following.start());
+        return following.source().equals(lead.source()) && gap.isBlank()
+            && gap.matches("(?s)(?!.*\\n\\h*\\n).*") && following.claim().isBlank();
     }
 }

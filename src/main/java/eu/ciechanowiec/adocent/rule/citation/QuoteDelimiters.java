@@ -34,7 +34,7 @@ record QuoteDelimiters() implements BuiltInCheck {
 
     private static Stream<Finding> finding(CitedFootnote footnote, CitedItem item) {
         return item.writtenQuote()
-            .filter(_ -> item.quote().isEmpty())
+            .filter(_ -> item.quote().filter(quote -> !quote.isBlank()).isEmpty())
             .stream()
             .map(
                 written -> footnote.found(
