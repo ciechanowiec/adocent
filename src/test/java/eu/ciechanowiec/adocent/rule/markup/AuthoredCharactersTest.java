@@ -26,6 +26,8 @@ class AuthoredCharactersTest {
 
     private static final String EXACT_TITLE = "Exact title";
 
+    private static final String SEMICOLON = ";";
+
     private static final int ELLIPSIS = 0x2026;
 
     private static final String SOURCES = """
@@ -70,7 +72,7 @@ class AuthoredCharactersTest {
             "[[anchor]]Text%sHere."}
     )
     void checksAuthoredHeadingsAndReferenceLabels(String context, @TempDir Path root) {
-        String body = context.formatted(";" + Character.toString(ELLIPSIS)) + SOURCES;
+        String body = context.formatted(SEMICOLON + Character.toString(ELLIPSIS)) + SOURCES;
         Document document = document(root, body);
         assertEquals(1, semicolons(document).size());
         assertEquals(1, new NoUnicodeEllipsis().findings(document).size());
@@ -85,7 +87,7 @@ class AuthoredCharactersTest {
             "Text.footnote:[Use `first\nsecond` here%s.]", "Text.footnote:[Use +first\nsecond+ here%s.]"}
     )
     void checksLiveOrdinaryNotesWithinQuotationBlocksAndPreservesTheirLiterals(String note, @TempDir Path root) {
-        String punctuation = ";" + Character.toString(ELLIPSIS);
+        String punctuation = SEMICOLON + Character.toString(ELLIPSIS);
         String body = "[quote]\n____\n" + note.formatted(punctuation) + "\n____" + SOURCES;
         Document document = document(root, body);
         List<Finding> found = semicolons(document);
@@ -120,7 +122,7 @@ class AuthoredCharactersTest {
 
     @Test
     void checksSourceDescriptionsAndLabelsWhilePreservingExactFields(@TempDir Path root) {
-        String punctuation = ";" + Character.toString(ELLIPSIS);
+        String punctuation = SEMICOLON + Character.toString(ELLIPSIS);
         String sources = SOURCES.replace("Record", "Record" + punctuation)
             .replace("final", "final" + punctuation).replace(EXACT_TITLE, EXACT_TITLE + punctuation);
         Document document = document(root, sources);
@@ -141,7 +143,9 @@ class AuthoredCharactersTest {
         strings = {"Status:: final\n; archived", "ifdef::backend-html5[]\nStatus:: final; archived\nendif::[]"}
     )
     void checksRawFieldValuesAtTheirKnownOwnerWhenCharacterPositionsAreUnavailable(String field, @TempDir Path root) {
-        String sources = SOURCES.replace("Status:: final", field.replace(";", ";" + Character.toString(ELLIPSIS)));
+        String sources = SOURCES.replace(
+            "Status:: final", field.replace(SEMICOLON, SEMICOLON + Character.toString(ELLIPSIS))
+        );
         Document document = document(root, sources);
         assertEquals(1, semicolons(document).size());
         assertEquals(1, new NoUnicodeEllipsis().findings(document).size());
@@ -217,6 +221,24 @@ class AuthoredCharactersTest {
             .flatMap(check -> check.findings(document).stream()).toList();
         assertEquals(List.of(), findings);
         assertEquals(1, semicolons(document).size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Duration:: 30 seconds; 10 minutes", "Duration:: 30 seconds\n; 10 minutes",
+            "ifdef::backend-html5[]\nDuration:: 30 seconds; 10 minutes\nendif::[]"}
+    )
+    void retainsTypedDurationPunctuationAtLocatedAndKnownOwners(String field, @TempDir Path root) {
+        String source = SOURCES.replace(
+            "Type:: Report", "Type:: Recording\nMedium:: audio\n"
+                + field.replace(SEMICOLON, SEMICOLON + Character.toString(ELLIPSIS))
+        );
+        Document document = document(root, source);
+        assertEquals(1, semicolons(document).size());
+        assertEquals(1, new NoUnicodeEllipsis().findings(document).size());
+        Document restored = document(root, source.replace(SEMICOLON + Character.toString(ELLIPSIS), ","));
+        assertEquals(List.of(), semicolons(restored));
+        assertEquals(List.of(), new NoUnicodeEllipsis().findings(restored));
     }
 
     private static List<Finding> semicolons(Document document) {

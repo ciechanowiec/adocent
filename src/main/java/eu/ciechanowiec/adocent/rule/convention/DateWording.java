@@ -2,14 +2,22 @@ package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.QuotationLines;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import eu.ciechanowiec.adocent.rule.source.SourceDateFields;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
+import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
+import eu.ciechanowiec.adocent.rule.wording.TimeNotation;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.regex.MatchResult;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -21,11 +29,50 @@ import java.util.stream.Stream;
 record DateWording(Document document) {
 
     /**
+     * Checks located wording and retained field values without inventing character positions.
+     *
+     * @param vocabulary the exact names whose notation is preserved
+     * @param defects    the recognizable violations
+     * @param message    the explanation for one matched expression
+     * @return findings at exact positions or the known field owner
+     */
+    List<Finding> findings(Vocabulary vocabulary, Function<String, List<MatchResult>> defects, String message) {
+        if (this.document().source().count() == 0) {
+            return List.of();
+        }
+        SourceFragment located = this.fragment();
+        Stream<Finding> exact = defects.apply(located.raw()).stream()
+            .filter(match -> vocabulary.outsideName(this.document().source().text(), match.start(), match.end()))
+            .map(
+                match -> new Finding(
+                    located.spanOf(match.start(), match.end()),
+                    message.formatted(match.group().replaceAll("\\s+", " ")), Optional.empty()
+                )
+            );
+        return Stream.concat(exact, this.owned(vocabulary, defects, message)).distinct().toList();
+    }
+
+    private Stream<Finding> owned(Vocabulary vocabulary, Function<String, List<MatchResult>> defects, String message) {
+        AuthoredCharacters wording = new AuthoredCharacters(this.document());
+        return wording.unlocated().stream()
+            .filter(field -> !"Duration".equals(field.key())).flatMap(
+                field -> defects.apply(withoutTitles(wording.inline(field.value()), this.titles())).stream()
+                    .filter(match -> vocabulary.outsideName(field.value(), match.start(), match.end()))
+                    .map(
+                        match -> Finding.at(
+                            field.line(), "Field '" + field.key() + "': "
+                                + message.formatted(match.group().replaceAll("\\s+", " "))
+                        )
+                    )
+            );
+    }
+
+    /**
      * Keeps the source geometry while restoring only the bibliography fields this rule owns.
      *
      * @return a source fragment whose offsets still identify the author's original text
      */
-    SourceFragment fragment() {
+    private SourceFragment fragment() {
         DocumentSource original = this.document().source();
         DocumentSource masked = new AuthorWording(this.document()).masked();
         Set<SourceLine> fields = SourceDateFields.prose(this.document());
@@ -49,6 +96,8 @@ record DateWording(Document document) {
             .filter(
                 title -> DateNotation.defects(title, this.document().language()).stream()
                     .anyMatch(match -> match.start() > 0 || match.end() < title.length())
+                    || !TimeNotation.defects(title).isEmpty()
+                    || !DurationNotation.defects(title).isEmpty()
             )
             .distinct()
             .sorted((left, right) -> Integer.compare(right.length(), left.length()))
@@ -67,10 +116,14 @@ record DateWording(Document document) {
                 original.path(), original.number(), new AuthorWording(this.document()).inline(original.text())
             )
             : masked;
-        String text = selected.text();
+        return new SourceLine(original.path(), original.number(), withoutTitles(selected.text(), titles));
+    }
+
+    private static String withoutTitles(String value, List<String> titles) {
+        String text = value;
         for (String title : titles) {
             text = text.replace(title, " ".repeat(title.length()));
         }
-        return new SourceLine(original.path(), original.number(), text);
+        return text;
     }
 }

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Convention.TimeZone",
+    "message": "'at 17:00' gives a time of day without an explicit timezone offset or name",
+    "line": 7,
+    "column": 18,
+    "severity": "error"
+  }
+]

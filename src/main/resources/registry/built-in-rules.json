@@ -1071,14 +1071,36 @@
     "failingExample": "The exhibition opens on 2028-08-31."
   },
   {
+    "id": "Convention.TimeZone",
+    "group": "Convention",
+    "name": "TimeZone",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Recognizable time of day without an explicit zone",
+    "rationale": "An explicit temporal value retains its units and timezone so the reader can interpret it without guessing.",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "failingExample": "The museum opens at 17:00."
+  },
+  {
+    "id": "Convention.Duration",
+    "group": "Convention",
+    "name": "Duration",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Explicit duration without ISO notation or time units",
+    "rationale": "An explicit temporal value retains its units and timezone so the reader can interpret it without guessing.",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "failingExample": "The recording lasted 30."
+  },
+  {
     "id": "Convention.Clock",
     "group": "Convention",
     "name": "Clock",
     "languages": "en",
     "severity": "error",
-    "summary": "Time of day outside the form the document fixes",
-    "rationale": "A time of day carries a meridiem marker in the form the standard writes it, so a reader does not have to decide whether the marker was omitted or the hour was.",
-    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "summary": "Time of day outside the product twenty-four-hour convention",
+    "rationale": "The product uses a twenty-four-hour clock independently of the guideline requirement for an explicit timezone.",
+    "reference": "README.adoc#convention-group",
     "failingExample": "The migration completes at 5pm."
   },
   {
@@ -1089,7 +1111,7 @@
     "severity": "error",
     "summary": "Meridiem marker outside its standard case",
     "rationale": "A meridiem marker written in lowercase takes the periods that form comes with, and one written without them reads as a word rather than as a marker.",
-    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "reference": "README.adoc#convention-group",
     "failingExample": "The migration completes at 5pm."
   },
   {
@@ -1100,7 +1122,7 @@
     "severity": "error",
     "summary": "Meridiem marker with no preceding space",
     "rationale": "A meridiem marker written against the hour reads as one token, so a space separates the number from the marker.",
-    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "reference": "README.adoc#convention-group",
     "failingExample": "The migration completes at 5p.m."
   },
   {
@@ -1122,7 +1144,7 @@
     "severity": "error",
     "summary": "Ambiguous clock reading for midnight or noon",
     "rationale": "Twelve with a meridiem marker reads as midnight to one reader and as noon to another, so the two are written by name.",
-    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "reference": "README.adoc#convention-group",
     "failingExample": "The migration completes at 12 a.m."
   },
   {

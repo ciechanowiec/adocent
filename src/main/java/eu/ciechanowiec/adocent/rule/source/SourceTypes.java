@@ -86,7 +86,7 @@ record SourceTypes(String name, List<SchemaField> required, List<SchemaField> op
             new SourceTypes(
                 "Contract",
                 List.of(text("Parties")),
-                List.of(shaped("Concluded on", FieldShape.DATE), text("Governing law"))
+                List.of(shaped("Concluded on", FieldShape.PARTIAL_DATE), text("Governing law"))
             ),
             new SourceTypes(
                 "Legal source",
@@ -97,7 +97,7 @@ record SourceTypes(String name, List<SchemaField> required, List<SchemaField> op
             new SourceTypes(
                 "Financial record",
                 List.of(text("Issuer")),
-                List.of(text("Kind"), text("Number"), shaped(DATE, FieldShape.DATE), text("Amount"))
+                List.of(text("Kind"), text("Number"), shaped(DATE, FieldShape.PARTIAL_DATE), text("Amount"))
             ),
             new SourceTypes(
                 "Standard",
@@ -114,7 +114,7 @@ record SourceTypes(String name, List<SchemaField> required, List<SchemaField> op
                 List.of(text("Participants")),
                 List.of(
                     text("Platform"), text("Sender"), text("Addressee"),
-                    shaped("Sent on", FieldShape.DATE), text("Time range"), text("Subject")
+                    shaped("Sent on", FieldShape.PARTIAL_DATE), text("Time range"), text("Subject")
                 )
             ),
             new SourceTypes(
@@ -124,7 +124,7 @@ record SourceTypes(String name, List<SchemaField> required, List<SchemaField> op
             ),
             new SourceTypes(
                 "Minutes",
-                List.of(shaped("Held on", FieldShape.DATE)),
+                List.of(shaped("Held on", FieldShape.PARTIAL_DATE)),
                 List.of(text("Participants"), text("Recorder"))
             ),
             new SourceTypes(
@@ -188,17 +188,19 @@ record SourceTypes(String name, List<SchemaField> required, List<SchemaField> op
             new SourceTypes(
                 "System output",
                 List.of(text("System")),
-                List.of(text("Query"), shaped("Captured on", FieldShape.DATE))
+                List.of(text("Query"), shaped("Captured on", FieldShape.PARTIAL_DATE))
             ),
             new SourceTypes(
                 "Image",
                 List.of(text("Depicts")),
-                List.of(text("Captured as"), shaped("Captured on", FieldShape.DATE), text("Place"))
+                List.of(text("Captured as"), shaped("Captured on", FieldShape.PARTIAL_DATE), text("Place"))
             ),
             new SourceTypes(
                 "Recording",
                 List.of(text("Medium")),
-                List.of(shaped(DATE, FieldShape.DATE), text("Participants"), text("Duration"))
+                List.of(
+                    shaped(DATE, FieldShape.PARTIAL_DATE), text("Participants"), shaped("Duration", FieldShape.DURATION)
+                )
             )
         );
     }

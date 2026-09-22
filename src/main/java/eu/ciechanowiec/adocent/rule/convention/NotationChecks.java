@@ -7,7 +7,7 @@ import java.util.List;
  * The convention rules that read how a value or a sentence is notated.
  *
  * <p>They are assembled apart from the rules about dates so that no one type has to name all
- * fourteen convention rules. What holds them together is that each of them reads the notation a
+ * sixteen convention rules. What holds them together is that each of them reads the notation a
  * document writes something in rather than the thing itself: a quantity, an amount of money, a
  * range, a plural, an acronym, a quotation, the space after a sentence, and a decimal.
  */

@@ -40,37 +40,33 @@ public record DateNotation() {
 
     private static final String FULL = DAY + GAP + "(?:" + MONTH + ")" + GAP + "[0-9]{4}";
 
-    private static final Pattern FULL_DATE = Pattern.compile(FULL);
-
     private static final Pattern PARTIAL_DATE = Pattern.compile(
         "(?:" + FULL + "|(?:" + MONTH + ")" + GAP + "[0-9]{4}|[0-9]{4})"
     );
 
     private static final Pattern MOMENT = Pattern.compile(
-        FULL + " \\d{2}:\\d{2}(?::\\d{2})?(?: ?(?:Z|UTC|[+-]\\d{2}:?\\d{2}|[A-Za-z_]+/[A-Za-z_]+))?"
+        FULL + " \\d{2}:\\d{2}(?::\\d{2})? ?" + TimeNotation.ZONE
     );
 
     private static final String POLISH_YEAR = "[0-9]{4}(?:[ \\t]+(?:r\\.|roku))?";
 
     private static final String POLISH_FULL = DAY + GAP + "(?:" + POLISH_DAY_MONTH + ")" + GAP + POLISH_YEAR;
 
-    private static final Pattern POLISH_FULL_DATE = Pattern.compile(POLISH_FULL);
-
     private static final Pattern POLISH_PARTIAL_DATE = Pattern.compile(
         "(?:" + POLISH_FULL + "|(?iu:" + POLISH_MONTH + ")" + GAP + POLISH_YEAR + "|" + POLISH_YEAR + ")"
     );
 
     private static final Pattern POLISH_MOMENT = Pattern.compile(
-        POLISH_FULL + " \\d{2}:\\d{2}(?::\\d{2})?(?: ?(?:Z|UTC|[+-]\\d{2}:?\\d{2}|[A-Za-z_]+/[A-Za-z_]+))?"
+        POLISH_FULL + " \\d{2}:\\d{2}(?::\\d{2})? ?" + TimeNotation.ZONE
     );
 
     private static final String ANY_MONTH = RECOGNIZED_MONTH + "|" + POLISH_RECOGNIZED_MONTH;
 
     private static final String DAY_MONTH = ANY_MONTH + "|(?-i:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)";
 
-    private static final String GIVEN_DAY = "\\d{1,2}(?:st|nd|rd|th|\\.)?";
+    private static final String GIVEN_DAY = "0*\\d{1,2}(?:st|nd|rd|th|\\.)?";
 
-    private static final String GIVEN_YEAR = "(?:\\d{4}|\\d{2})";
+    private static final String GIVEN_YEAR = "\\d{2,4}";
 
     private static final Pattern ENGLISH_CANDIDATE = candidate(RECOGNIZED_MONTH);
 
@@ -88,17 +84,6 @@ public record DateNotation() {
                 + "|(?:" + partialMonth + ")\\.?" + GAP + GIVEN_YEAR
                 + ")(?!_\\p{Alnum})(?:(?!\\p{Alnum}|\\.[A-Za-z]|[/-])|(?=T\\d{2}:))"
         );
-    }
-
-    /**
-     * Accepts the full date form in the document's language.
-     *
-     * @param value    the value to check
-     * @param language the document's language
-     * @return whether the full value uses that form
-     */
-    public static boolean full(CharSequence value, Language language) {
-        return (language == Language.POLISH ? POLISH_FULL_DATE : FULL_DATE).matcher(value).matches();
     }
 
     /**
@@ -152,6 +137,13 @@ public record DateNotation() {
      */
     public static List<MatchResult> defects(CharSequence wording, Language language) {
         Pattern candidate = language == Language.POLISH ? POLISH_CANDIDATE : ENGLISH_CANDIDATE;
-        return candidate.matcher(wording).results().filter(match -> !partial(match.group(), language)).toList();
+        return candidate.matcher(wording).results()
+            .filter(
+                match -> {
+                    boolean notation = !partial(match.group(), language);
+                    boolean grammar = language == Language.POLISH && !PolishDateGrammar.accepts(wording, match);
+                    return notation || grammar;
+                }
+            ).toList();
     }
 }

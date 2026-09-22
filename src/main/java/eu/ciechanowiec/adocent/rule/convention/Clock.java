@@ -11,14 +11,14 @@ import java.util.regex.Pattern;
 /**
  * Objects to a time of day written on a twelve-hour clock.
  *
- * <p>The guideline writes a time of day on a twenty-four hour clock and names the timezone beside
- * it, so every meridiem marker is a defect here.
+ * <p>The product retains its twenty-four hour convention independently of the guideline
+ * requirement to name a timezone.
  */
 record Clock() implements BuiltInCheck {
 
     private static final BannedWording SWEEP = new BannedWording(
         Pattern.compile("\\d{1,2}[AP]M\\b|\\d{1,2} ?[ap]m\\b|\\d{1,2} ?[aApP]\\.[mM]\\."),
-        "'%s' writes a time of day outside the twenty-four hour form the guideline fixes"
+        "'%s' writes a time of day outside the twenty-four hour form the product fixes"
     );
 
     @Override

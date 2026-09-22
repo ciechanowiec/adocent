@@ -81,8 +81,13 @@ public record SourceDateFields() {
 
     private static List<SourceLine> prose(Document document, BibliographyEntry entry) {
         return authored(document, entry).stream()
+            .filter(field -> !"Duration".equals(field.key()))
+            .filter(field -> DESCRIPTIONS.contains(field.key()))
             .filter(
-                field -> EntryBlock.field(field.line()).filter(written -> written.key().equals(field.key())).isPresent()
+                field -> EntryBlock.field(field.line()).filter(
+                    written -> written.key().equals(field.key())
+                        && written.value().equals(field.value())
+                ).isPresent()
             ).map(SourceField::line).toList();
     }
 
@@ -104,6 +109,7 @@ public record SourceDateFields() {
             .filter(field -> !EXACT.contains(field.key()))
             .filter(
                 field -> shapes.get(field.key()) == FieldShape.TEXT || shapes.get(field.key()) == FieldShape.STANDING
+                    || shapes.get(field.key()) == FieldShape.DURATION
             )
             .toList();
     }

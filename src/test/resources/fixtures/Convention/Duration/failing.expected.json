@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Convention.Duration",
+    "message": "'lasted 30' gives a duration without ISO 8601 notation or explicit time units",
+    "line": 3,
+    "column": 15,
+    "severity": "error"
+  }
+]

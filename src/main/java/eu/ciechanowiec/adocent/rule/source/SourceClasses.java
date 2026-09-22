@@ -97,7 +97,7 @@ record SourceClasses(
                 "web",
                 List.of(
                     new SchemaField("URL", FieldShape.ADDRESS),
-                    new SchemaField("Accessed", FieldShape.DATE)
+                    new SchemaField("Accessed", FieldShape.PARTIAL_DATE)
                 ),
                 List.of(new SchemaField("Access", FieldShape.TEXT))
             ),
@@ -105,7 +105,7 @@ record SourceClasses(
                 SourceClass.REQUEST,
                 "request",
                 List.of(
-                    new SchemaField("Request of", FieldShape.DATE),
+                    new SchemaField("Request of", FieldShape.PARTIAL_DATE),
                     new SchemaField("By", FieldShape.TEXT)
                 ),
                 List.of()

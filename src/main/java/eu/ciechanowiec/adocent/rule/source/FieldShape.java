@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
+import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
 import java.util.regex.Pattern;
 
 /**
@@ -18,11 +19,6 @@ enum FieldShape {
      * Nonblank wording, which is the shape of a field the reader only reads.
      */
     TEXT("(?sU).*\\S.*", "nonblank text"),
-
-    /**
-     * A full date.
-     */
-    DATE("", "a named-month date"),
 
     /**
      * A date whose precision follows what the source itself states.
@@ -65,7 +61,12 @@ enum FieldShape {
     /**
      * A date and the time of day on it.
      */
-    MOMENT("", "a named-month date and time");
+    MOMENT("", "a named-month date and time"),
+
+    /**
+     * An elapsed amount of time with explicit units.
+     */
+    DURATION("", "an ISO 8601 duration or a number with explicit time units");
 
     private final Pattern written;
 
@@ -85,7 +86,7 @@ enum FieldShape {
      */
     boolean fits(CharSequence value, Language language) {
         return switch (this) {
-            case DATE -> DateNotation.full(value, language);
+            case DURATION -> DurationNotation.accepts(value);
             case PARTIAL_DATE -> DateNotation.partial(value, language);
             case MOMENT -> DateNotation.moment(value, language);
             default -> this.written.matcher(value).matches();
@@ -100,11 +101,9 @@ enum FieldShape {
      */
     String expected(Language language) {
         return switch (this) {
-            case DATE -> "a date written as day, full month name and four-digit year, such as "
-                + DateNotation.fullExample(language);
             case PARTIAL_DATE -> "a date written as %s, %s or a four-digit year"
                 .formatted(DateNotation.fullExample(language), DateNotation.monthExample(language));
-            case MOMENT -> "a named-month date and time, such as %s 17:00, with the time zone optional"
+            case MOMENT -> "a named-month date and time, such as %s 17:00 UTC, with an explicit time zone"
                 .formatted(DateNotation.fullExample(language));
             default -> this.expected;
         };

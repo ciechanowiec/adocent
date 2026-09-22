@@ -2,7 +2,7 @@
   {
     "path": "applicable.adoc",
     "rule": "Source.FieldSchema",
-    "message": "The \"Accessed\" value \"2024-03-12\" is not a date written as day, full month name and four-digit year, such as 31 August 2028",
+    "message": "The \"Accessed\" value \"2024-03-12\" is not a date written as 31 August 2028, August 2028 or a four-digit year",
     "line": 26,
     "column": 1,
     "severity": "error"
