@@ -2,13 +2,13 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.Sentence;
+import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
-import java.util.SequencedCollection;
+import java.util.regex.Pattern;
 
 /**
  * Rejects a paragraph written with one sentence on each source line.
@@ -20,15 +20,9 @@ import java.util.SequencedCollection;
  */
 record OneSentencePerLine() implements BuiltInCheck {
 
-    private static final String OPENERS = ".=*#-|/+:[";
-
-    private static final String CLOSERS = ".?!";
-
-    private static final List<String> SKIPPED = List.of("image:", "//");
-
     private static final int RUN = 2;
 
-    private static final int FIRST = 1;
+    private static final Pattern ENDING = Pattern.compile("[.?!][\"')\\]_*]*\\s*$");
 
     @Override
     public RuleId id() {
@@ -37,53 +31,33 @@ record OneSentencePerLine() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        Collection<Finding> raised = new ArrayList<>();
-        List<MarkupLine> run = new ArrayList<>();
-        for (MarkupLine line : new MarkupReading(document).lines()) {
-            if (sentence(line)) {
-                run.add(line);
-            } else {
-                closed(raised, run);
-                run.clear();
-            }
-        }
-        closed(raised, run);
-        return List.copyOf(raised);
-    }
-
-    private static void closed(Collection<Finding> raised, SequencedCollection<MarkupLine> run) {
-        if (run.size() >= RUN) {
-            raised.add(
-                new Finding(
-                    run.getFirst().at(FIRST),
-                    "Consecutive lines each end a sentence, where a paragraph is written as continuous "
-                        + "prose",
-                    Optional.empty()
+        return document.body().paragraphs().stream()
+            .filter(OneSentencePerLine::separated)
+            .map(
+                paragraph -> Finding.at(
+                    paragraph, "Paragraph writes exactly one sentence on each source line; "
+                        + "write continuous prose without a line break for every sentence"
                 )
-            );
-        }
+            )
+            .toList();
     }
 
-    private static boolean sentence(MarkupLine line) {
-        String stripped = line.token();
-        return line.prose() && !line.inTable() && written(stripped);
+    private static boolean separated(Paragraph paragraph) {
+        return paragraph.sentences().size() >= RUN && uniform(paragraph);
     }
 
-    /*
-     * An empty line ends no sentence, and neither does a line whose last character is not one a
-     * sentence is closed with.
-     */
-    private static boolean written(String stripped) {
-        return !stripped.isEmpty() && ended(stripped);
+    private static boolean uniform(Paragraph paragraph) {
+        List<Sentence> sentences = paragraph.sentences();
+        return paragraph.span().endLine() - paragraph.span().startLine() + 1 == sentences.size()
+            && sentences.stream().allMatch(
+                sentence -> sentence.span().path().equals(paragraph.span().path())
+                    && singleLine(sentence)
+            )
+            && sentences.stream().map(sentence -> sentence.span().startLine()).distinct().count() == sentences.size();
     }
 
-    /*
-     * A line that opens with a list marker or a delimiter is notation rather than a sentence, and so
-     * is a line that opens with anything the rule is told to pass over.
-     */
-    private static boolean ended(String stripped) {
-        return OPENERS.indexOf(stripped.charAt(0)) < 0
-            && SKIPPED.stream().noneMatch(stripped::startsWith)
-            && CLOSERS.indexOf(stripped.charAt(stripped.length() - 1)) >= 0;
+    private static boolean singleLine(Sentence sentence) {
+        return sentence.span().startLine() == sentence.span().endLine()
+            && ENDING.matcher(FootnoteMarkup.blanked(sentence.text())).find();
     }
 }

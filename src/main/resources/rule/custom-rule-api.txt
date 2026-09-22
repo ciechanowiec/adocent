@@ -61,8 +61,12 @@ public record Document(Language language, Path input, DocumentReading reading, D
     List<Sentence> sentences();
 }
 
-public record DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics, Optional<List<SourceRecord>> sourceRecords) {
+public record DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics, Optional<List<SourceRecord>> sourceRecords, Optional<List<ParsedHeading>> headings) {
     DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics);
+    DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics, Optional<List<SourceRecord>> sourceRecords);
+}
+
+public record ParsedHeading(int position, String rendered) {
 }
 
 public record SourceRecord(int position, Optional<SourceFields> fields) {

@@ -31,7 +31,7 @@ record HeadingLength(EffectiveConfiguration configuration) implements BuiltInChe
     @Override
     public List<Finding> findings(Document document) {
         int cap = new ConfiguredSetting(this.configuration(), this.id()).value();
-        return new StructureReading(document).headings().stream()
+        return new StructureReading(document).actualHeadings().stream()
             .map(heading -> finding(heading, cap))
             .flatMap(Optional::stream)
             .toList();

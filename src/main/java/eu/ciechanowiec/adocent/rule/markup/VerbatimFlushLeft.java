@@ -1,11 +1,14 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.api.Block;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -27,23 +30,36 @@ record VerbatimFlushLeft() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return VerbatimRun.in(new MarkupReading(document).lines())
-            .stream()
+        return document.body().blocks().stream()
             .flatMap(VerbatimFlushLeft::on)
             .toList();
     }
 
-    private static Stream<Finding> on(VerbatimRun run) {
-        return run.indent()
-            .filter(indent -> indent >= FIRST)
+    private static Stream<Finding> on(Block block) {
+        return block.lines().stream().filter(line -> !line.isBlank())
+            .mapToInt(VerbatimFlushLeft::leading).min()
             .stream()
-            .map(
+            .filter(indent -> indent >= FIRST)
+            .mapToObj(
                 indent -> new Finding(
-                    run.content().getFirst().at(FIRST),
-                    "Verbatim block content is indented %d column(s), where the inset belongs to the "
-                        .formatted(indent) + "stylesheet and the shallowest line starts at column 1",
+                    opening(block),
+                    ("Verbatim block content has %d shared leading whitespace character(s), "
+                        + "where the inset belongs to the ").formatted(indent)
+                        + "stylesheet and the shallowest line starts at column 1",
                     Optional.empty()
                 )
             );
+    }
+
+    private static int leading(String line) {
+        return line.length() - line.stripLeading().length();
+    }
+
+    private static SourceSpan opening(Block block) {
+        SourceSpan span = block.span();
+        int offset = IntStream.range(0, block.lines().size()).filter(index -> !block.lines().get(index).isBlank())
+            .findFirst().orElse(0);
+        int line = Math.min(span.startLine() + offset, span.endLine());
+        return new SourceSpan(span.path(), line, FIRST, line, FIRST);
     }
 }

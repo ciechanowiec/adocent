@@ -2,7 +2,7 @@
   {
     "path": "applicable.adoc",
     "rule": "Markup.OneSentencePerLine",
-    "message": "Consecutive lines each end a sentence, where a paragraph is written as continuous prose",
+    "message": "Paragraph writes exactly one sentence on each source line; write continuous prose without a line break for every sentence",
     "line": 10,
     "column": 1,
     "severity": "error"

@@ -26,7 +26,7 @@ public record StructureChecks(EffectiveConfiguration configuration, Vocabulary v
      */
     public List<BuiltInCheck> all() {
         return Stream.of(
-            new HeadingChecks(this.configuration()).all(),
+            new HeadingChecks(this.configuration(), this.vocabulary()).all(),
             new ListChecks(this.vocabulary()).all(),
             new FragmentChecks(this.configuration()).all()
         )

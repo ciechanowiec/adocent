@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -15,10 +16,12 @@ import java.util.stream.Stream;
  *
  * <p>A heading names a topic rather than stating a sentence, so it takes no terminal period. The
  * period is only read as terminal when a letter or a digit stands before it, which leaves an
- * ellipsis and an abbreviation written with its own periods alone. The finding is reported at the
+ * ellipsis alone. Exact declared names retain their identity punctuation. The finding is reported at the
  * period itself and carries the empty replacement that removing the period amounts to.
+ *
+ * @param vocabulary the exact names whose terminal punctuation belongs to their identity
  */
-record HeadingPunctuation() implements BuiltInCheck {
+record HeadingPunctuation(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final Pattern TERMINAL = Pattern.compile("[\\p{L}\\p{N}](\\.)\\s*$");
 
@@ -29,16 +32,17 @@ record HeadingPunctuation() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new StructureReading(document).headings().stream()
-            .map(HeadingPunctuation::finding)
+        return new StructureReading(document).actualHeadings().stream()
+            .map(this::finding)
             .flatMap(Optional::stream)
             .toList();
     }
 
-    private static Optional<Finding> finding(Heading heading) {
+    private Optional<Finding> finding(Heading heading) {
         Matcher ended = TERMINAL.matcher(heading.wording());
         return Stream.of(ended)
             .filter(Matcher::find)
+            .filter(found -> this.vocabulary().outsideName(heading.wording(), found.start(1), found.end(1)))
             .map(found -> at(heading, found.start(1)))
             .findFirst();
     }

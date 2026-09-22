@@ -61,7 +61,8 @@ record DocumentModel(SourceExpansion expansion, ParsedMarkup parsed, Language la
     private DocumentReading reading(DocumentSource source) {
         return new DocumentReading(
             this.parsed().attributes(), this.expansion().includedFiles(), this.complaints(),
-            Optional.of(new SourceRecords(source, this.parsed().root()).all())
+            Optional.of(new SourceRecords(source, this.parsed().root()).all()),
+            Optional.of(new NativeHeadings(source, this.parsed().root(), this.parsed().attributes()).all())
         );
     }
 

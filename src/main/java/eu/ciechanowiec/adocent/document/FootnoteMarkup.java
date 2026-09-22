@@ -71,7 +71,7 @@ public final class FootnoteMarkup {
      * @param written the original fragment
      * @return the same-length text retaining line breaks
      */
-    static String blanked(CharSequence written) {
+    public static String blanked(CharSequence written) {
         return blanked(written.toString(), in(written));
     }
 

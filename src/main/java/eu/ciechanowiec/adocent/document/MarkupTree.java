@@ -73,7 +73,7 @@ record MarkupTree(ProseContext context, StructuralNode root, List<Anchor> anchor
      * @return the blocks, in the order they are written
      */
     List<Block> blocks() {
-        return new Blocks(this.context().spans()).from(this.nodes());
+        return new Blocks(this.context().spans()).from(new NodeTree(this.root()).withCells());
     }
 
     /**

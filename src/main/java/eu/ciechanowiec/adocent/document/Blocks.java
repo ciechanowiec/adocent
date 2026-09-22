@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import org.asciidoctor.ast.ContentNode;
 import org.asciidoctor.ast.StructuralNode;
 
@@ -31,8 +32,9 @@ record Blocks(NodeSpan spans) {
      * @return the verbatim blocks, in the order they are written
      */
     List<Block> from(Collection<StructuralNode> nodes) {
+        List<SourceContext> contexts = new SourceContexts(this.spans().source()).lines();
         return nodes.stream()
-            .flatMap(node -> kind(node).map(kind -> this.block(node, kind)).stream())
+            .flatMap(node -> kind(node).map(kind -> this.block(node, kind, contexts)).stream())
             .toList();
     }
 
@@ -40,13 +42,29 @@ record Blocks(NodeSpan spans) {
         return Optional.ofNullable(KINDS.get(node.getContext()));
     }
 
-    private Block block(StructuralNode node, BlockKind kind) {
+    private static boolean delimiter(SourceContext context) {
+        String text = context.written().text();
+        String own = context.inTable() ? text.replaceFirst("^[\\d.+*^<>v]*a?\\|", "") : text;
+        return own.matches("^(?:-{4,}|\\.{4,}|`{3,}.*)$");
+    }
+
+    private Block block(StructuralNode node, BlockKind kind, List<SourceContext> contexts) {
         List<String> lines = NodeTree.linesOf(node);
+        int reported = NodeSpan.reportedLine(node);
+        int first = !lines.isEmpty() && delimiter(contexts.get(reported - 1))
+            ? reported + 1 : this.spans().fragmentOf(node, lines).firstLine();
+        int count = Math.min(lines.size(), this.spans().source().count() - first + 1);
+        SourceFragment fragment = new SourceFragment(
+            this.spans().source(), first, 1, Math.max(1, count),
+            this.spans().source().at(first + Math.max(1, count) - 1).text().length()
+        );
         return new Block(
             kind,
             Optional.ofNullable(node.getAttribute("language")).map(String::valueOf),
-            lines,
-            this.spans().fragmentOf(node, lines).span()
+            IntStream.range(0, count)
+                .mapToObj(index -> this.spans().source().at(fragment.firstLine() + index).text())
+                .toList(),
+            fragment.span()
         );
     }
 }

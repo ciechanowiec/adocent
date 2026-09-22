@@ -2,8 +2,10 @@ package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
 import eu.ciechanowiec.adocent.rule.wording.WordedHeading;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
@@ -17,21 +19,12 @@ import java.util.List;
  * names, and nothing else. A heading carried over from English title case capitalizes every word of
  * itself, which reads to a Polish reader as a string of names rather than as a phrase.
  *
- * <p>A capital cannot be told from a proper name by looking at it, so one capitalized word after the
- * first is left alone and two of them are read as title case. A heading whose own first word is
- * lowercase is outside sentence case whatever follows it, unless the vocabulary of the document
- * fixes that word in lower case, which is the project stating that the word is a name written the
- * one way rather than a sentence opening without its capital.
+ * <p>Only dictionary-established common capitals are rejected after the actual initial word.
+ * Proper-name readings, unknown names and exact declared names keep their own case.
  *
  * @param vocabulary the vocabulary the document declares its own terms in
  */
 record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
-
-    /*
-     * How many capitalized words after the first a heading may carry before it is read as a title
-     * rather than as a sentence carrying a proper name.
-     */
-    private static final int NAMES = 2;
 
     @Override
     public RuleId id() {
@@ -51,10 +44,11 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
      * ordinary words yields here: the first word settles nothing and nothing follows it to count.
      */
     private boolean sentenced(WordedHeading heading) {
-        List<String> ordinary
-            = new HeadingCase(heading.wording(), List.of(), this.vocabulary()).ordinary();
-        return ordinary.stream().findFirst().map(HeadingCase::capitalized).orElse(true)
-            && ordinary.stream().skip(1).filter(HeadingCase::capitalized).count() < NAMES;
+        HeadingCase casing = new HeadingCase(heading.wording(), List.of(), this.vocabulary());
+        String written = heading.written().text().substring(heading.column() - 1);
+        CapitalizedWord capital = new CapitalizedWord(Language.POLISH, this.vocabulary());
+        return casing.opening(written).map(HeadingCase::capitalized).orElse(true)
+            && casing.later(written).stream().noneMatch(word -> capital.ordinary(word).isPresent());
     }
 
     private static Finding at(WordedHeading heading) {

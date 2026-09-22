@@ -3,8 +3,10 @@ package eu.ciechanowiec.adocent.rule.wording;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * The words of one heading that establish which case the heading is written in.
@@ -46,13 +48,41 @@ public record HeadingCase(String wording, List<String> excepted, Vocabulary voca
      * @return those words, in the order the heading writes them
      */
     public List<String> ordinary() {
-        return WORD.matcher(this.wording())
-            .results()
-            .map(MatchResult::group)
-            .filter(word -> !this.excepted().contains(word))
-            .filter(word -> !this.vocabulary().fixes(word))
-            .filter(HeadingCase::plain)
-            .toList();
+        return this.words().map(MatchResult::group).toList();
+    }
+
+    /**
+     * Gives an ordinary word only when it actually opens the heading's visible source content.
+     *
+     * @param written the source content before code and names were masked
+     * @return the ordinary initial word, when the heading begins with one
+     */
+    public Optional<String> opening(String written) {
+        return this.words().filter(match -> initial(written, match.start())).map(MatchResult::group).findFirst();
+    }
+
+    /**
+     * Gives ordinary words occurring after the heading's actual opening content.
+     *
+     * @param written the source content before code and names were masked
+     * @return the later ordinary words
+     */
+    public List<String> later(String written) {
+        return this.words().filter(match -> !initial(written, match.start())).map(MatchResult::group).toList();
+    }
+
+    private Stream<MatchResult> words() {
+        return WORD.matcher(this.wording()).results()
+            .filter(match -> this.vocabulary().outsideName(this.wording(), match.start(), match.end()))
+            .filter(match -> !this.excepted().contains(match.group()))
+            .filter(match -> !this.vocabulary().fixes(match.group()))
+            .filter(match -> plain(match.group()));
+    }
+
+    private static boolean initial(String written, int offset) {
+        return written.substring(0, Math.min(offset, written.length()))
+            .replaceAll("\\b\\p{L}[\\p{L}\\p{N}+_-]*:[^\\s\\[]*\\[|<<[^,>]+,", "")
+            .replaceAll("\\[\\[[^]]*]]|\\[#[^]]*]|[*_#]", "").isBlank();
     }
 
     /**

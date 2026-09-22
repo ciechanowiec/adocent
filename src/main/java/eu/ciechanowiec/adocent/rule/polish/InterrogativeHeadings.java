@@ -21,8 +21,7 @@ record InterrogativeHeadings() implements BuiltInCheck {
     private static final HeadingOpening SWEEP = HeadingOpening.of(
         "polish/interrogative-openers",
         WordingCase.ANY_SCRIPT,
-        "'%s' opens a question-style heading, where a heading names its topic with a noun phrase "
-            + "or a statement"
+        "'%s' opens a question-style heading, where a heading names its topic with a noun phrase"
     );
 
     @Override

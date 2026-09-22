@@ -62,10 +62,10 @@ record HeadingTitleCase(Vocabulary vocabulary) implements BuiltInCheck {
      * ordinary words yields here: the first word settles nothing and the rest match vacuously.
      */
     private boolean titled(WordedHeading heading) {
-        List<String> ordinary
-            = new HeadingCase(heading.wording(), EXCEPTED, this.vocabulary()).ordinary();
-        return ordinary.stream().findFirst().map(HeadingCase::capitalized).orElse(true)
-            && ordinary.stream().skip(1).filter(HeadingTitleCase::major).allMatch(HeadingCase::capitalized);
+        HeadingCase casing = new HeadingCase(heading.wording(), EXCEPTED, this.vocabulary());
+        String written = heading.written().text().substring(heading.column() - 1);
+        return casing.opening(written).map(HeadingCase::capitalized).orElse(true)
+            && casing.ordinary().stream().filter(HeadingTitleCase::major).allMatch(HeadingCase::capitalized);
     }
 
     private static boolean major(String word) {

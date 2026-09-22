@@ -94,6 +94,19 @@ record StructureReading(Document document) {
     }
 
     /**
+     * Gives headings owned by the native document, preserving malformed-markup checks separately.
+     *
+     * @return actual heading occurrences, or the legacy source reading when ownership is absent
+     */
+    List<Heading> actualHeadings() {
+        return this.headings().stream().filter(
+            heading -> this.document().reading().headings()
+                .map(parsed -> parsed.stream().anyMatch(item -> item.position() == heading.index() + 1))
+                .orElse(true)
+        ).toList();
+    }
+
+    /**
      * Gives the body of every heading of the document.
      *
      * @return the bodies, in the order the document writes their headings

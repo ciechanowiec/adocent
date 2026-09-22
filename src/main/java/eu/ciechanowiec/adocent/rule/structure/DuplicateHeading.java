@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.ParsedHeading;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
@@ -26,32 +26,31 @@ record DuplicateHeading() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        Map<String, String> attributes = document.reading().attributes();
-        List<Heading> headings = new StructureReading(document).headings();
-        List<String> named = headings.stream().map(heading -> named(heading, attributes)).toList();
-        return IntStream.range(0, named.size())
-            .filter(at -> named.indexOf(named.get(at)) != at)
-            .mapToObj(at -> finding(headings.get(at), attributes))
-            .toList();
+        List<Heading> headings = new StructureReading(document).actualHeadings();
+        List<HeadingDisplay> displays = headings.stream().map(heading -> display(heading, document)).toList();
+        return IntStream.range(0, headings.size())
+            .filter(
+                at -> IntStream.range(0, at).anyMatch(
+                    earlier -> headings.get(at).level() == headings.get(earlier).level()
+                        && displays.get(at).sameWording(displays.get(earlier))
+                )
+            )
+            .mapToObj(at -> finding(headings.get(at), displays.get(at).visible())).toList();
     }
 
-    /*
-     * A heading is told from another by its level together with its content, so the same words
-     * written at two different levels name two different places and repeat nothing.
-     */
-    private static String named(Heading heading, Map<String, String> attributes) {
-        return "%d %s".formatted(heading.level(), content(heading, attributes));
+    private static HeadingDisplay display(Heading heading, Document document) {
+        return new HeadingDisplay(
+            document.reading().headings().stream().flatMap(List::stream)
+                .filter(parsed -> parsed.position() == heading.index() + 1).map(ParsedHeading::rendered).findFirst()
+                .orElseGet(() -> new HeadingWording(heading.written(), document.reading().attributes()).normalized())
+        );
     }
 
-    private static String content(Heading heading, Map<String, String> attributes) {
-        return new HeadingWording(heading.written(), attributes).normalized();
-    }
-
-    private static Finding finding(Heading heading, Map<String, String> attributes) {
+    private static Finding finding(Heading heading, String content) {
         return new Finding(
             heading.line().span(heading.column(), heading.endColumn()),
             "Heading repeats the content and the level of an earlier heading: %s".formatted(
-                content(heading, attributes)
+                content
             ),
             Optional.empty()
         );

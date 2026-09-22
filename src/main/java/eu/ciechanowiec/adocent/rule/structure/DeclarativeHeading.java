@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -11,13 +12,15 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Rejects a heading ending in a question mark.
+ * Rejects a question or an unambiguous bounded copular clause in a real heading.
  *
- * <p>A heading states the topic of its section outright, as a noun phrase or a declarative sentence.
+ * <p>A heading states the topic of its section outright as a noun phrase.
  * A question withholds the very information the heading exists to give and reads as a teaser in a
  * table of contents, so the material the question gestures at belongs in the body instead.
+ *
+ * @param vocabulary the exact names declared by the project
  */
-record DeclarativeHeading() implements BuiltInCheck {
+record DeclarativeHeading(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final Pattern ASKED = Pattern.compile("(\\?)\\s*$");
 
@@ -28,14 +31,28 @@ record DeclarativeHeading() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new StructureReading(document).headings().stream()
-            .map(DeclarativeHeading::finding)
+        HeadingClause clause = new HeadingClause(document.language(), this.vocabulary());
+        return new StructureReading(document).actualHeadings().stream()
+            .map(
+                heading -> finding(heading).or(
+                    () -> clause.predicate(heading.wording())
+                        .map(offset -> statement(heading, offset))
+                )
+            )
             .flatMap(Optional::stream)
             .toList();
     }
 
+    private static Finding statement(Heading heading, int offset) {
+        int column = heading.column() + offset;
+        return new Finding(
+            heading.line().span(column, column),
+            "Heading states a finite clause; name the topic with a noun phrase", Optional.empty()
+        );
+    }
+
     private static Optional<Finding> finding(Heading heading) {
-        Matcher asked = ASKED.matcher(heading.wording());
+        Matcher asked = ASKED.matcher(HeadingClause.unformatted(heading.wording()));
         return Stream.of(asked)
             .filter(Matcher::find)
             .map(found -> at(heading, found.start(1)))

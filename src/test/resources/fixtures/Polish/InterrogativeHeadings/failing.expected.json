@@ -2,7 +2,7 @@
   {
     "path": "failing.adoc",
     "rule": "Polish.InterrogativeHeadings",
-    "message": "'Jak' opens a question-style heading, where a heading names its topic with a noun phrase or a statement",
+    "message": "'Jak' opens a question-style heading, where a heading names its topic with a noun phrase",
     "line": 3,
     "column": 4,
     "severity": "error"

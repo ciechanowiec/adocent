@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
@@ -35,7 +36,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
             .map(line -> LinePlace.of(line.written())).collect(Collectors.toUnmodifiableSet());
         ListWording wording = new ListWording(document, introductions);
         Set<LinePlace> quoted = wording.quoted();
-        ListCapital capital = new ListCapital(document.language(), this.vocabulary());
+        CapitalizedWord capital = new CapitalizedWord(document.language(), this.vocabulary());
         return runs.stream()
             .filter(run -> !quoted.contains(LinePlace.opening(run.items().getFirst().span())))
             .filter(run -> candidate(run, wording))
@@ -54,7 +55,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     private static Stream<Finding> inRun(
-        ListRun run, ListWording wording, ListCapital capital, Set<LinePlace> quoted
+        ListRun run, ListWording wording, CapitalizedWord capital, Set<LinePlace> quoted
     ) {
         return IntStream.range(0, run.items().size()).mapToObj(
             index -> {

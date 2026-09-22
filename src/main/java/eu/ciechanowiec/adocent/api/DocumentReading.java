@@ -17,12 +17,14 @@ import java.util.Optional;
  * @param includedFiles the files the document includes, relative to the root of the project repository
  * @param diagnostics   what expanding and parsing the document complained about
  * @param sourceRecords assessed bibliography ownership, absent for a legacy unassessed reading
+ * @param headings      assessed native headings, absent for a legacy unassessed reading
  */
 public record DocumentReading(
     Map<String, String> attributes,
     List<Path> includedFiles,
     List<RenderDiagnostic> diagnostics,
-    Optional<List<SourceRecord>> sourceRecords
+    Optional<List<SourceRecord>> sourceRecords,
+    Optional<List<ParsedHeading>> headings
 ) {
 
     /**
@@ -33,6 +35,7 @@ public record DocumentReading(
         includedFiles = List.copyOf(includedFiles);
         diagnostics = List.copyOf(diagnostics);
         sourceRecords = sourceRecords.map(List::copyOf);
+        headings = headings.map(List::copyOf);
     }
 
     /**
@@ -45,6 +48,21 @@ public record DocumentReading(
     public DocumentReading(
         Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics
     ) {
-        this(attributes, includedFiles, diagnostics, Optional.empty());
+        this(attributes, includedFiles, diagnostics, Optional.empty(), Optional.empty());
+    }
+
+    /**
+     * Preserves a reading that assessed source records before native headings were retained.
+     *
+     * @param attributes    resolved document attributes
+     * @param includedFiles included source paths
+     * @param diagnostics   expansion and rendering diagnostics
+     * @param sourceRecords the assessed bibliography records
+     */
+    public DocumentReading(
+        Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics,
+        Optional<List<SourceRecord>> sourceRecords
+    ) {
+        this(attributes, includedFiles, diagnostics, sourceRecords, Optional.empty());
     }
 }

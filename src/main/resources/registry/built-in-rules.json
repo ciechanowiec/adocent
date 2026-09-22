@@ -152,7 +152,7 @@
     "name": "DeclarativeHeading",
     "languages": "any",
     "severity": "error",
-    "summary": "Heading ending in a question mark",
+    "summary": "Question heading or an established finite copular clause",
     "rationale": "A question withholds the information the heading exists to give and reads as a teaser in the table of contents.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
     "failingExample": "== How Does Eviction Work?"

@@ -32,14 +32,5 @@ public enum MarkupBlock {
     /**
      * A line of a passthrough block, handed to the backend untouched.
      */
-    PASSTHROUGH;
-
-    /**
-     * Says whether a block shows its lines as the verbatim content of a block.
-     *
-     * @return whether the lines are content a reader reads as shown rather than as markup
-     */
-    public boolean verbatim() {
-        return this == LISTING || this == LITERAL;
-    }
+    PASSTHROUGH
 }

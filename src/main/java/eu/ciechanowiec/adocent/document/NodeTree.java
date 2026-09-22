@@ -8,6 +8,7 @@ import org.asciidoctor.ast.Block;
 import org.asciidoctor.ast.ContentNode;
 import org.asciidoctor.ast.ListItem;
 import org.asciidoctor.ast.StructuralNode;
+import org.asciidoctor.ast.Table;
 
 /**
  * The parsed tree read as one flat run of nodes in document order.
@@ -38,6 +39,26 @@ record NodeTree(StructuralNode root) {
      */
     List<StructuralNode> all() {
         return this.flattened(this.root()).toList();
+    }
+
+    /**
+     * Gives the nodes of the document and of each native AsciiDoc table-cell document.
+     *
+     * @return the nodes, retaining each cell's actual independent parse
+     */
+    List<StructuralNode> withCells() {
+        return this.all().stream().flatMap(NodeTree::withInner).toList();
+    }
+
+    private static Stream<StructuralNode> withInner(StructuralNode node) {
+        Stream<StructuralNode> inner = Stream.of(node)
+            .filter(Table.class::isInstance).map(Table.class::cast)
+            .flatMap(table -> Stream.of(table.getHeader(), table.getBody(), table.getFooter()))
+            .flatMap(List::stream)
+            .flatMap(row -> row.getCells().stream())
+            .flatMap(cell -> Optional.ofNullable(cell.getInnerDocument()).stream())
+            .flatMap(document -> new NodeTree(document).withCells().stream());
+        return Stream.concat(Stream.of(node), inner);
     }
 
     /**

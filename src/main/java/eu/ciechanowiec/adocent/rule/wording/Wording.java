@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.ParsedHeading;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import java.util.List;
 import java.util.Optional;
@@ -41,17 +42,19 @@ public record Wording(Document document) {
     /**
      * Gives every heading the document writes.
      *
-     * <p>A heading is read off the sources rather than off the parsed tree, because a rule about the
-     * case or the opening word of a heading judges the characters an author typed, and the tree holds
-     * the heading after the parser has already made what it makes of them.
+     * <p>Native ownership selects the lines. The source wording retains the author's case and
+     * diagnostic columns. Legacy models without native ownership retain their source-only reading.
      *
      * @return the headings, the document title among them, in the order the document writes them
      */
     public List<WordedHeading> headings() {
         DocumentSource written = this.document().source();
         DocumentSource masked = new AuthorWording(this.document()).masked();
-        return IntStream.rangeClosed(1, written.count())
-            .mapToObj(number -> WordedHeading.of(written.at(number), masked.at(number)))
+        List<Integer> positions = this.document().reading().headings()
+            .map(headings -> headings.stream().map(ParsedHeading::position).toList())
+            .orElseGet(() -> IntStream.rangeClosed(1, written.count()).boxed().toList());
+        return positions.stream()
+            .map(number -> WordedHeading.of(written.at(number), masked.at(number)))
             .flatMap(Optional::stream)
             .toList();
     }

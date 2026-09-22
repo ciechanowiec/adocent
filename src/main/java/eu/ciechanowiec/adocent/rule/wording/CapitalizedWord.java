@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.structure;
+package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
@@ -20,7 +20,7 @@ import org.languagetool.Languages;
  * @param language   the language whose existing tagger supplies word readings
  * @param vocabulary the project's exact spelling declarations
  */
-record ListCapital(Language language, Vocabulary vocabulary) {
+public record CapitalizedWord(Language language, Vocabulary vocabulary) {
 
     private static final Pattern OPENING = Pattern.compile(
         "^[_*]*(\\p{Lu}[\\p{Ll}\\p{M}'\\x{2019}-]+)(?=\\s|[,.:!?]|$)"
@@ -32,7 +32,7 @@ record ListCapital(Language language, Vocabulary vocabulary) {
      * @param text the item wording, with protected content masked
      * @return the offending word, or nothing for a name or an uncertain spelling
      */
-    Optional<String> ordinary(String text) {
+    public Optional<String> ordinary(String text) {
         String stripped = text.strip();
         return OPENING.matcher(stripped).results().findFirst()
             .filter(match -> this.vocabulary().outsideName(stripped, match.start(1), match.end(1)))
@@ -43,7 +43,7 @@ record ListCapital(Language language, Vocabulary vocabulary) {
 
     private boolean common(String word) {
         List<AnalyzedToken> capital = this.readings(word);
-        return capital.stream().noneMatch(ListCapital::proper)
+        return capital.stream().noneMatch(CapitalizedWord::proper)
             && this.readings(word.toLowerCase(Locale.ROOT)).stream()
                 .anyMatch(token -> Optional.ofNullable(token.getPOSTag()).isPresent() && !proper(token));
     }
@@ -59,7 +59,7 @@ record ListCapital(Language language, Vocabulary vocabulary) {
             return Languages.getLanguageForShortCode(this.language().label()).getTagger().tag(List.of(word))
                 .stream().flatMap(reading -> reading.getReadings().stream()).toList();
         } catch (IOException exception) {
-            throw new FailedRunException("Cannot read the list item's initial word", exception);
+            throw new FailedRunException("Cannot read the capitalized word", exception);
         }
     }
 }
