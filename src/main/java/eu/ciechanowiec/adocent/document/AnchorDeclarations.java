@@ -19,7 +19,7 @@ public record AnchorDeclarations(SourceLine line, String scanned) {
 
     private static final Pattern PASSTHROUGH = Pattern.compile(
         "(\\+{2,3}|\\$\\$).*?\\1|pass:(?:[a-z]+(?:,[a-z-]+)*)?\\[(?:]|.*?[^\\\\]])"
-            + "|(?<![\\w\\\\+])\\+(?!\\+)[^+\\n]+\\+(?![\\w+])"
+            + "|(?<![\\w\\\\+])\\+(?!\\+)(?:[^+\\n\\x00]|\\n(?!\\h*\\n))++\\+(?![\\w+])"
     );
 
     private static final int OPENING = 2;
@@ -49,7 +49,7 @@ public record AnchorDeclarations(SourceLine line, String scanned) {
      * @return the text with protected spans replaced by spaces
      */
     public static String withoutPassthrough(CharSequence text) {
-        return PASSTHROUGH.matcher(text).replaceAll(match -> " ".repeat(match.group().length()));
+        return PASSTHROUGH.matcher(text).replaceAll(match -> match.group().replaceAll("[^\n]", " "));
     }
 
     private AnchorDeclaration declaration(MatchResult match) {

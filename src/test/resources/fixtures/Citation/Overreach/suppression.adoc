@@ -2,3 +2,10 @@
 
 // adocent-disable-next-line Citation.Overreach
 All tenants keep every record.footnote:tenants[<<storage-spec>>, p. 12: "+records are retained for 90 calendar days+"]
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Type:: Specification

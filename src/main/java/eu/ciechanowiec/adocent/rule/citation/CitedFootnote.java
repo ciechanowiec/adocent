@@ -1,13 +1,14 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.SourceLine;
-import eu.ciechanowiec.adocent.api.SourceSpan;
-import java.util.Collection;
+import eu.ciechanowiec.adocent.document.AnchorIdentifier;
+import eu.ciechanowiec.adocent.document.SourceFragment;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
-import java.util.stream.IntStream;
 
 /**
  * One footnote macro as the citation rules read it.
@@ -21,15 +22,16 @@ import java.util.stream.IntStream;
  * line, or from the start of the line, up to the marker itself. That is the citation scope the
  * guideline fixes, and it is what a rule comparing a claim against its quotes reads.
  *
- * @param line       the source line the footnote was written on
- * @param start      the zero-based offset of the macro in that line
+ * @param source     the expanded sources retaining original file positions
+ * @param start      the zero-based offset of the macro in the expanded sources
  * @param identifier the identifier the footnote declares or reuses
  * @param body       the text between the brackets of the macro
- * @param bodyStart  the zero-based offset of that text in the line
+ * @param bodyStart  the zero-based offset of that text in the expanded sources
  * @param claim      the claim segment in the column-preserving author-wording view
+ * @param citation   whether its opening reference resolves to a bibliography entry
  */
 public record CitedFootnote(
-    SourceLine line, int start, String identifier, String body, int bodyStart, String claim
+    SourceFragment source, int start, String identifier, String body, int bodyStart, String claim, boolean citation
 ) {
 
     /**
@@ -37,11 +39,13 @@ public record CitedFootnote(
      */
     static final String INFERENCE = "Inferred from:";
 
-    private static final String REFERENCE = "<<";
+    private static final Pattern REFERENCE = Pattern.compile("^<<(" + AnchorIdentifier.TOKEN + ")(?:,[^>]*)?>>");
+
+    private static final String SEPARATOR = ";";
 
     private static final String PERIOD = ".";
 
-    private static final Pattern SEPARATOR = Pattern.compile("; (?=<<)");
+    private static final Pattern ITEMS = Pattern.compile("\"\\+.*?\\+\"|;\\s+(?=<<)", Pattern.DOTALL);
 
     /**
      * Says whether the footnote reuses a footnote defined earlier.
@@ -65,26 +69,18 @@ public record CitedFootnote(
     }
 
     /**
-     * Says whether the footnote attaches a claim to its sources rather than remarking on it.
+     * Classifies an opening reference against the parsed bibliography.
      *
-     * @return whether the body opens with a reference to the bibliography
+     * @param body    the original body text
+     * @param sources the resolving bibliography identifiers
+     * @return whether the opening reference resolves to a source entry
      */
-    boolean citation() {
-        return citation(this.body());
+    public static boolean citation(String body, Set<String> sources) {
+        return REFERENCE.matcher(payload(body)).results().anyMatch(reference -> sources.contains(reference.group(1)));
     }
 
     /**
-     * Classifies a footnote body using the same convention as the citation rules.
-     *
-     * @param body the text between the footnote brackets
-     * @return whether a source reference opens the body after any inference prefix
-     */
-    public static boolean citation(String body) {
-        return payload(body).startsWith(REFERENCE);
-    }
-
-    /**
-     * Gives the zero-based offset where the claim segment starts on its source line.
+     * Gives the zero-based offset where the claim segment starts in the expanded source.
      *
      * @return the marker offset minus the length-preserving claim segment
      */
@@ -98,12 +94,29 @@ public record CitedFootnote(
      * @return the items, in the order they are written
      */
     public List<CitedItem> items() {
-        String read = payload(this.body());
-        int offset = this.bodyStart() + this.body().indexOf(read);
-        List<String> written = List.of(SEPARATOR.split(read, -1));
-        return IntStream.range(0, written.size())
-            .mapToObj(index -> new CitedItem(written.get(index), offset + this.consumed(written, index)))
-            .toList();
+        return items(this.body(), this.bodyStart());
+    }
+
+    /**
+     * Reads the original source items of a citation body at the given expanded offset.
+     *
+     * @param body      the original body text
+     * @param bodyStart its offset in the source being read
+     * @return the items with quotation spans protected from separator splitting
+     */
+    public static List<CitedItem> items(String body, int bodyStart) {
+        String read = payload(body);
+        int offset = bodyStart + body.indexOf(read);
+        List<CitedItem> items = new ArrayList<>();
+        int previous = 0;
+        for (MatchResult match : ITEMS.matcher(read).results().toList()) {
+            if (match.group().startsWith(SEPARATOR)) {
+                items.add(new CitedItem(read.substring(previous, match.start()), offset + previous));
+                previous = match.end();
+            }
+        }
+        items.add(new CitedItem(read.substring(previous), offset + previous));
+        return List.copyOf(items);
     }
 
     /**
@@ -112,41 +125,31 @@ public record CitedFootnote(
      * @param message what the rule objects to
      * @return the finding, placed at the column the macro was written at
      */
-    Finding found(String message) {
+    public Finding found(String message) {
         return this.found(message, this.start(), 1);
     }
 
     /**
-     * Raises a finding placed at a stretch of the line the footnote was written on.
+     * Raises a finding placed at a stretch of the expanded source carrying the footnote.
      *
      * @param message what the rule objects to
-     * @param offset  the zero-based offset the stretch starts at
+     * @param offset  the zero-based expanded offset the stretch starts at
      * @param length  how many characters the stretch covers
      * @return the finding, placed at the columns that stretch covers
      */
     public Finding found(String message, int offset, int length) {
         return new Finding(
-            new SourceSpan(
-                this.line().path(),
-                this.line().number(),
-                offset + 1,
-                this.line().number(),
-                Math.max(offset + 1, offset + length)
-            ),
+            this.source().spanOf(offset, offset + length),
             message,
             Optional.empty()
         );
-    }
-
-    private int consumed(Collection<String> written, int index) {
-        return written.stream().limit(index).mapToInt(item -> item.length() + 2).sum();
     }
 
     /*
      * The body without the inference prefix and without the period that closes the last item, which
      * is what leaves the source items themselves and nothing else.
      */
-    private static String payload(String body) {
+    static String payload(String body) {
         String read = body.strip();
         String bare = read.startsWith(INFERENCE) ? read.substring(INFERENCE.length()).strip() : read;
         return bare.endsWith(PERIOD) ? bare.substring(0, bare.length() - 1).stripTrailing() : bare;

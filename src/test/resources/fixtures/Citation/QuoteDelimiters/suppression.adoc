@@ -6,3 +6,10 @@ The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, p.
 // adocent-disable Citation.QuoteDelimiters
 The range is inclusive of both ends.footnote:range[<<storage-spec>>, p. 5: +the range is inclusive+]
 // adocent-enable Citation.QuoteDelimiters
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Type:: Specification

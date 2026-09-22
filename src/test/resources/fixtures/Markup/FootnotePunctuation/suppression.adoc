@@ -5,3 +5,10 @@ The pool is sized by hand.footnote:[The default is thirty connections]
 
 // adocent-disable-next-line Markup.FootnotePunctuation
 The pool is sized by hand.footnote:[<<report>>, p. 2: "+Thirty connections.+"]
+
+[[sources]]
+== Sources
+
+. [[report,Report]]_Report_
+[horizontal.source-fields]
+Type:: Report

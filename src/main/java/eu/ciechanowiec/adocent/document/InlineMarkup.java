@@ -56,8 +56,10 @@ record InlineMarkup(SourceScan scan) {
      */
     List<Reference> references(Collection<String> declared) {
         return Stream.concat(
-            this.scan().found(CROSS_REFERENCE, (match, span) -> reference(match, span, declared)).stream(),
-            this.scan().found(REFERENCE_MACRO, (match, span) -> reference(match, span, declared)).stream()
+            this.scan().withoutPassthrough().found(CROSS_REFERENCE, (match, span) -> reference(match, span, declared))
+                .stream(),
+            this.scan().withoutPassthrough().found(REFERENCE_MACRO, (match, span) -> reference(match, span, declared))
+                .stream()
         ).sorted(Comparator.comparing(Reference::span, ORDER)).toList();
     }
 

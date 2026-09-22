@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -41,7 +44,12 @@ record MarkupReferences(List<MarkupLine> lines) {
      * @return the references
      */
     List<ReferenceMark> all() {
-        return this.lines().stream().filter(MarkupLine::prose).flatMap(MarkupReferences::on).toList();
+        String raw = this.lines().stream().map(line -> line.prose() ? line.text() : "\0".repeat(line.text().length()))
+            .collect(Collectors.joining("\n"));
+        String[] protectedLines = AnchorDeclarations.withoutPassthrough(raw).split("\n", -1);
+        return IntStream.range(0, this.lines().size()).filter(index -> this.lines().get(index).prose())
+            .mapToObj(index -> on(this.lines().get(index), MarkupLine.codeMasked(protectedLines[index])))
+            .flatMap(stream -> stream).toList();
     }
 
     /**
@@ -51,7 +59,10 @@ record MarkupReferences(List<MarkupLine> lines) {
      * @return the references written on it, in the order they are written
      */
     static Stream<ReferenceMark> on(MarkupLine line) {
-        String masked = line.markupMasked();
+        return on(line, line.markupMasked());
+    }
+
+    private static Stream<ReferenceMark> on(MarkupLine line, String masked) {
         return Stream.concat(
             MACRO.matcher(masked)
                 .results()

@@ -7,6 +7,8 @@ import java.util.logging.Logger;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Options;
 import org.asciidoctor.ast.StructuralNode;
+import org.asciidoctor.extension.ExtensionGroup;
+import org.asciidoctor.extension.Treeprocessor;
 import org.asciidoctor.log.LogHandler;
 import org.asciidoctor.log.LogRecord;
 
@@ -97,6 +99,24 @@ public record AsciidoctorEngine(Asciidoctor engine) {
     }
 
     /**
+     * Converts an original file with a tree transformation scoped to this call.
+     *
+     * @param document  the original document file
+     * @param options   its native conversion options
+     * @param processor the conversion-local tree transformation
+     * @return the converted document when the options request in-memory output
+     */
+    public String converted(File document, Options options, Treeprocessor processor) {
+        ExtensionGroup group = this.engine.createGroup().treeprocessor(processor);
+        group.register();
+        try {
+            return this.engine.convertFile(document, options);
+        } finally {
+            group.unregister();
+        }
+    }
+
+    /**
      * Renders one document file, to wherever the options say the rendering goes.
      *
      * @param document the file to render
@@ -104,6 +124,17 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      */
     public void rendered(File document, Options options) {
         this.engine.convertFile(document, options);
+    }
+
+    /**
+     * Renders an original file with a processor registered only for this conversion.
+     *
+     * @param document  the original document file
+     * @param options   its native conversion options
+     * @param processor the conversion-local tree transformation
+     */
+    public void rendered(File document, Options options, Treeprocessor processor) {
+        this.converted(document, options, processor);
     }
 
     private static Asciidoctor started() {

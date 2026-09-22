@@ -3,3 +3,10 @@
 All records are retained.footnote:records[<<storage-spec>>, p. 12: "+all records are retained for 90 calendar days+"]
 
 All records are retained.footnote:records[]
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Type:: Specification

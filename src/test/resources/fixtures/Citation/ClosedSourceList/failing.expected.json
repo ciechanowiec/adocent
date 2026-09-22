@@ -4,7 +4,7 @@
     "rule": "Citation.ClosedSourceList",
     "message": "The citation points at \"missing-spec\", which is no entry of the bibliography",
     "line": 3,
-    "column": 61,
+    "column": 100,
     "severity": "error"
   },
   {

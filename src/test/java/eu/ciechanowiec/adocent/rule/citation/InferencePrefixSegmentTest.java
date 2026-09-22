@@ -12,6 +12,24 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class InferencePrefixSegmentTest {
 
+    private static final String SOURCES = """
+
+        [[sources]]
+        == Sources
+
+        . [[files,Files]]_Files_
+        [horizontal.source-fields]
+        Type:: Report
+
+        . [[database,Database]]_Database_
+        [horizontal.source-fields]
+        Type:: Report
+
+        . [[log,Log]]_Log_
+        [horizontal.source-fields]
+        Type:: Report
+        """;
+
     @Test
     void combinesTheQuotesOfAdjacentDirectCitations(@TempDir Path workspace) {
         String line = "There are 25 directories and 23 plugins."
@@ -72,7 +90,7 @@ class InferencePrefixSegmentTest {
     }
 
     private static List<String> raised(Path workspace, String document) {
-        return new CitationWorkspace(workspace).raised(document, new InferencePrefix());
+        return new CitationWorkspace(workspace).raised(document + SOURCES, new InferencePrefix());
     }
 
     private static String notes(String line) {

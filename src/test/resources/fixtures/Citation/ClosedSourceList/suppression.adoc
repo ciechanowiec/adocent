@@ -1,7 +1,7 @@
 = Storage Notes
 
 // adocent-disable-next-line Citation.ClosedSourceList
-The retention period is 90 calendar days.footnote:retention[<<missing-spec>>, p. 12: "+The retention period is 90 calendar days.+"]
+The retention period is 90 calendar days.footnote:retention[<<cited-spec>>, p. 1: "+The record.+"; <<missing-spec>>, p. 12: "+The retention period is 90 calendar days.+"]
 
 [[sources]]
 == Sources
@@ -15,3 +15,7 @@ System:: Records platform
 Status:: final
 Archived as:: `.adocent/resources/sources/storage-spec.pdf`
 SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[cited-spec,Cited Specification]]_Cited Specification_
+[horizontal.source-fields]
+Type:: Specification

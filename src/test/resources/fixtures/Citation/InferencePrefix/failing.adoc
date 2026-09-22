@@ -3,3 +3,10 @@
 The specification defines eight endpoints.footnote:endpoints[<<storage-spec>>, p. 4: "+the export endpoint accepts a date range+"]
 
 The platform runs 12 checks before an export.footnote:checks[<<storage-spec>>, p. 5: "+the platform runs a check before export+"]
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Type:: Specification

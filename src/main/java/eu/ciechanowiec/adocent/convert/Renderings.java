@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 
 /**
  * Which conversion produces which format, over the one document a run converts.
@@ -27,19 +28,21 @@ record Renderings(
      */
     Rendering of(OutputFormat format) {
         return switch (format) {
-            case HTML -> new HtmlConversion(this.source());
-            case PDF -> new PdfConversion(this.source(), this.resources());
+            case HTML -> new HtmlConversion(this.source(), new CitationTree(new CitationReading(this.document())));
+            case PDF -> new PdfConversion(
+                this.source(), new CitationTree(new CitationReading(this.document())), this.resources()
+            );
             case DOCX -> this.docx();
         };
     }
 
     /*
-     * The route to a DOCX, which is the one conversion flattening the sources before it renders them.
+     * The DOCX route, which makes citation labels and reuse bodies explicit before DocBook conversion.
      */
     private Rendering docx() {
         return new DocxConversion(
             this.source(),
-            new DocxSource(this.document()).prepared(),
+            new CitationTree(new CitationReading(this.document()), true),
             this.pandoc(),
             this.resources().reference()
         );

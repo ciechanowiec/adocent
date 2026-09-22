@@ -20,15 +20,17 @@ import java.util.stream.Stream;
  * quotation mark and plus sign are there at all is a separate rule's question.
  *
  * @param written the text of the item, without the separator in front of or behind it
- * @param offset  the zero-based offset of the item in the line it was written on
+ * @param offset  the zero-based offset of the item in the expanded source
  */
 public record CitedItem(String written, int offset) {
 
     private static final Pattern QUOTED = Pattern.compile(
-        "^<<(" + AnchorIdentifier.TOKEN + ")>>(?:,\\s+(.*?))?:\\s+(\\S.*)$"
+        "^<<(" + AnchorIdentifier.TOKEN + ")>>(?:,\\s+(.*?))?:\\s+(\\S.*)$", Pattern.DOTALL
     );
 
-    private static final Pattern PLAIN = Pattern.compile("^<<(" + AnchorIdentifier.TOKEN + ")>>,\\s+(\\S.*)$");
+    private static final Pattern PLAIN = Pattern.compile(
+        "^<<(" + AnchorIdentifier.TOKEN + ")>>,\\s+(\\S.*)$", Pattern.DOTALL
+    );
 
     private static final Pattern DELIMITED = Pattern.compile("^\"\\+(.*)\\+\"$", Pattern.DOTALL);
 
@@ -57,7 +59,7 @@ public record CitedItem(String written, int offset) {
      *
      * @return the written quote, absent when the item carries no quote
      */
-    Optional<String> writtenQuote() {
+    public Optional<String> writtenQuote() {
         return this.quoted().map(match -> match.group(3));
     }
 
@@ -71,11 +73,11 @@ public record CitedItem(String written, int offset) {
     }
 
     /**
-     * Gives the zero-based offset of the written quote in the line the item was written on.
+     * Gives the zero-based offset of the written quote in the expanded source.
      *
      * @return the offset, absent when the item carries no quote
      */
-    Optional<Integer> quoteOffset() {
+    public Optional<Integer> quoteOffset() {
         return this.quoted().map(match -> this.offset() + match.start(3));
     }
 

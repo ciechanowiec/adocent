@@ -3,10 +3,12 @@ package eu.ciechanowiec.adocent.convert;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
+import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -36,42 +38,37 @@ class InlinedFootnotesTest {
 
         Epsilon.footnote:one[] Zeta.footnote:two[]
 
-        [bibliography]
+        [[sources]]
         == Sources
 
-        * [[[one]]] First source.
-        * [[[two]]] Second source.
+        . [[one,First source]]_First source._
+        [horizontal.source-fields]
+        Type:: Other
+
+        . [[two,Second source]]_Second source._
+        [horizontal.source-fields]
+        Type:: Other
         """;
 
-    private static final int REUSING = 11;
-
-    private static final int DEFINING = 3;
-
     @Test
-    void writesEveryReuseOnOneLineBackOutAsTheFootnoteItRepeats(@TempDir Path root) {
+    void keepsTheLastPreparedDefinitionForEachKnownReuse(@TempDir Path root) {
         Document document = parsed(root);
-        InlinedFootnotes inlined = InlinedFootnotes.of(new CitationReading(document));
-        assertEquals(
-            "Epsilon.footnote:[<<one>> Later body.] Zeta.footnote:[<<two>> Second body.]",
-            inlined.in(document.source().at(REUSING))
-        );
+        InlinedFootnotes inlined = inlined(document);
+        assertEquals("footnote:[<<one>> Later body.]", inlined.at("one", "").orElseThrow());
+        assertEquals("footnote:[<<two>> Second body.]", inlined.at("two", "").orElseThrow());
     }
 
     @Test
-    void namesOnlyTheLinesOnWhichTheDocumentReusesACitationFootnote(@TempDir Path root) {
-        InlinedFootnotes inlined = InlinedFootnotes.of(new CitationReading(parsed(root)));
-        assertEquals(
-            List.of(REUSING), inlined.lines().stream().map(SourceLine::number).sorted().toList()
-        );
+    void keepsDefinitionsAndUnknownReusesOutsideExpansion(@TempDir Path root) {
+        InlinedFootnotes inlined = inlined(parsed(root));
+        assertEquals(List.of(), inlined.at("one", "A definition.").stream().toList());
+        assertEquals(List.of(), inlined.at("unknown", "").stream().toList());
     }
 
-    @Test
-    void keepsALineThatReusesNothingAsTheDocumentWroteIt(@TempDir Path root) {
-        Document document = parsed(root);
-        InlinedFootnotes inlined = InlinedFootnotes.of(new CitationReading(document));
-        assertEquals(
-            document.source().at(DEFINING).text(), inlined.in(document.source().at(DEFINING))
-        );
+    private static InlinedFootnotes inlined(Document document) {
+        Map<CitedFootnote, String> bodies = new CitationReading(document).citations().stream()
+            .collect(Collectors.toUnmodifiableMap(footnote -> footnote, CitedFootnote::body));
+        return InlinedFootnotes.of(bodies);
     }
 
     private static Document parsed(Path root) {

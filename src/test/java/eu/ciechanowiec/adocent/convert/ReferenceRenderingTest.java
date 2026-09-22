@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -17,6 +18,8 @@ import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Ordinary anchors need no labels, while bibliography labels survive citation conversion.
@@ -52,17 +55,24 @@ class ReferenceRenderingTest {
         );
     }
 
-    @Test
+    @ParameterizedTest
+    @CsvSource({"',Retention Report', Retention Report", "'', report"})
     @SneakyThrows
-    void preservesBibliographyLabelsWhenPreparingWordInput(@TempDir Path root) {
+    void preservesBibliographyLabelsAndUnlabeledFallbackWhenPreparingWordInput(
+        String label, String shown, @TempDir Path root
+    ) {
         Path input = root.resolve("document.adoc");
-        Files.writeString(input, SOURCE);
+        String source = SOURCE.replace("report,Retention Report", "report" + label);
+        Files.writeString(input, source);
         ProjectRepository repository = new ProjectRepository(root);
         Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
-        String prepared = new DocxSource(document).prepared();
-        assertTrue(prepared.contains("<<report,Retention Report>>"));
-        assertTrue(prepared.contains("xref:#duration[the retention period]"));
-        assertEquals(rendered(SOURCE), rendered(prepared));
+        String docbook = new DocbookText(
+            new SourceDocument(repository.required(input)),
+            new CitationTree(new CitationReading(document), true)
+        ).rendered();
+        assertTrue(docbook.contains("<link linkend=\"report\">" + shown + "</link>"), docbook);
+        assertTrue(docbook.contains("<link linkend=\"duration\">the retention period</link>"), docbook);
+        assertEquals(source, Files.readString(input));
     }
 
     @Test

@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import java.util.List;
 import java.util.Optional;
@@ -32,33 +33,15 @@ record FootnotePunctuation() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new MarkupReading(document).prose()
-            .stream()
-            .map(FootnoteMacro::outsideCode)
-            .flatMap(List::stream)
-            .map(FootnotePunctuation::finding)
-            .flatMap(Optional::stream)
+        return new CitationReading(document).footnotes().stream()
+            .filter(footnote -> !footnote.body().isEmpty())
+            .flatMap(footnote -> violation(footnote).stream().map(footnote::found))
             .toList();
     }
 
-    private static Optional<Finding> finding(FootnoteMacro macro) {
-        return macro.body().end().stream()
-            .mapToObj(end -> macro.line().text().substring(macro.end(), end))
-            .filter(text -> !text.isEmpty())
-            .flatMap(text -> violation(text).stream())
-            .map(
-                message -> new Finding(
-                    macro.line().at(macro.column()),
-                    message,
-                    Optional.empty()
-                )
-            )
-            .findFirst();
-    }
-
-    private static Optional<String> violation(String body) {
-        boolean citation = CitedFootnote.citation(body);
-        String text = body.stripTrailing();
+    private static Optional<String> violation(CitedFootnote footnote) {
+        boolean citation = footnote.citation();
+        String text = footnote.body().stripTrailing();
         boolean finished = citation ? text.endsWith(PERIOD) : SENTENCE_END.matcher(text).find();
         if (finished) {
             return Optional.empty();

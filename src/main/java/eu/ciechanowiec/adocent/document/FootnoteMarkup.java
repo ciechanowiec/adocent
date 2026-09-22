@@ -1,65 +1,132 @@
 package eu.ciechanowiec.adocent.document;
 
-import java.util.regex.MatchResult;
+import eu.ciechanowiec.adocent.api.DocumentSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import lombok.experimental.UtilityClass;
 
 /**
- * A footnote macro as a same-length blank view of the source that writes it.
+ * Complete footnotes shared by citation reading and the length-preserving author-wording views.
  *
- * <p>The source offsets of prose stay useful only when masking removes no character. Replacing each
- * complete footnote macro with spaces hides both its syntax and its internal punctuation while
- * retaining the offsets that put the surrounding wording back on the source line.
+ * <p>Discovery excludes code and passthrough examples. Bodies retain their original text and cannot
+ * continue across a blank paragraph or an excluded source block. Recognized quotation protection is
+ * applied only to discovery. It never supplies the captured payload.
  */
 @UtilityClass
-final class FootnoteMarkup {
+public final class FootnoteMarkup {
 
-    private static final Pattern FOOTNOTE = Pattern.compile(
-        "footnote:[\\p{Alnum}_.-]*\\[(?:\\\\.|[^]\\\\])*]"
+    private static final String PREFIX = "footnote:";
+
+    private static final Pattern OPENING = Pattern.compile(
+        "`+(?:[^`\\n\\x00]|\\n(?!\\h*\\n))++`+|(?<!\\\\)footnote:([\\w-]*)\\["
     );
 
+    private static final Pattern BREAK = Pattern.compile("\\n\\h*\\n");
+
     /**
-     * Gives the pattern that recognizes one complete footnote macro.
+     * Reads complete footnotes with the document's expanded exclusion positions.
      *
-     * @return the shared footnote-macro pattern
+     * @param source   the expanded source retaining original lines
+     * @param excluded the expanded line numbers excluded from author markup
+     * @return the complete occurrences in encounter order
      */
-    static Pattern pattern() {
-        return FOOTNOTE;
+    public static List<FootnoteOccurrence> in(DocumentSource source, Set<Integer> excluded) {
+        String detected = IntStream.rangeClosed(1, source.count())
+            .mapToObj(number -> detectable(source.at(number).text(), excluded.contains(number)))
+            .collect(Collectors.joining("\n"));
+        return scanned(source.text(), AnchorDeclarations.withoutPassthrough(detected));
     }
 
     /**
-     * Blanks every complete footnote macro without changing the text length.
+     * Reads complete footnotes inside one already bounded prose fragment.
      *
-     * @param written the source text to mask
-     * @return the same-length text with each footnote macro replaced by spaces
+     * @param written the fragment as originally written
+     * @return its complete footnote occurrences
+     */
+    public static List<FootnoteOccurrence> in(CharSequence written) {
+        String source = written.toString();
+        return scanned(source, AnchorDeclarations.withoutPassthrough(source));
+    }
+
+    /**
+     * Blanks complete footnotes in expanded source without moving any original position.
+     *
+     * @param source   the expanded document
+     * @param excluded the excluded expanded source lines
+     * @return the masked text with all original line breaks
+     */
+    static String blanked(DocumentSource source, Set<Integer> excluded) {
+        return blanked(source.text(), in(source, excluded));
+    }
+
+    /**
+     * Blanks complete footnotes inside a bounded prose fragment.
+     *
+     * @param written the original fragment
+     * @return the same-length text retaining line breaks
      */
     static String blanked(CharSequence written) {
-        String source = written.toString();
+        return blanked(written.toString(), in(written));
+    }
+
+    private static String blanked(String source, List<FootnoteOccurrence> occurrences) {
         StringBuilder masked = new StringBuilder(source);
-        FOOTNOTE.matcher(source)
-            .results()
-            .forEach(
-                match -> masked.replace(
-                    match.start(), match.end(), " ".repeat(match.end() - match.start())
-                )
-            );
+        occurrences.forEach(
+            match -> masked.replace(
+                match.start(), match.end(), source.substring(match.start(), match.end()).replaceAll("[^\n]", " ")
+            )
+        );
         return masked.toString();
     }
 
     /**
-     * Moves a tokenizer boundary through the footnote macro it touches and adjacent footnotes.
+     * Moves a tokenizer boundary through the footnotes it touches.
      *
-     * @param written  the unmodified source text
-     * @param boundary the exclusive tokenizer boundary in the same-length blank view
-     * @return the exclusive boundary after every attached footnote reached from that position
+     * @param written  the original prose fragment
+     * @param boundary the exclusive tokenizer boundary
+     * @return the exclusive boundary after the attached footnotes
      */
     static int attachedEnd(CharSequence written, int boundary) {
         int adjusted = boundary;
-        for (MatchResult match : FOOTNOTE.matcher(written).results().toList()) {
+        for (FootnoteOccurrence match : in(written)) {
             if (match.start() <= adjusted && match.end() >= adjusted) {
                 adjusted = match.end();
             }
         }
         return adjusted;
+    }
+
+    private static List<FootnoteOccurrence> scanned(String raw, CharSequence detected) {
+        List<FootnoteOccurrence> found = new ArrayList<>();
+        Matcher opening = OPENING.matcher(detected);
+        while (opening.find()) {
+            if (opening.group().startsWith(PREFIX)) {
+                OptionalInt closing = closing(raw, detected, opening.end());
+                closing.ifPresent(
+                    close -> found.add(
+                        new FootnoteOccurrence(opening.start(), opening.end(), close + 1, opening.group(1))
+                    )
+                );
+                opening.region(closing.orElse(opening.end() - 1) + 1, detected.length());
+            }
+        }
+        return List.copyOf(found);
+    }
+
+    private static OptionalInt closing(String raw, CharSequence detected, int bodyStart) {
+        return new MacroBody(raw, bodyStart).end().stream()
+            .filter(close -> !BREAK.matcher(raw.substring(bodyStart, close)).find())
+            .filter(close -> detected.subSequence(bodyStart, close).toString().indexOf(0) < 0)
+            .findFirst();
+    }
+
+    private static String detectable(String text, boolean excluded) {
+        return excluded ? "\0".repeat(text.length()) : text;
     }
 }

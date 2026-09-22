@@ -20,9 +20,11 @@ import org.asciidoctor.SafeMode;
  * backend ships closes the list, because the carried theme is written against the faces found there.
  *
  * @param document  the document to render
+ * @param citations the conversion-local citation display repair
  * @param resources the theme and the fonts the rendering reads
  */
-record PdfConversion(SourceDocument document, ConversionResources resources) implements Rendering {
+record PdfConversion(SourceDocument document, CitationTree citations, ConversionResources resources) implements
+                    Rendering {
 
     private static final String THEME = "pdf-theme";
 
@@ -36,7 +38,7 @@ record PdfConversion(SourceDocument document, ConversionResources resources) imp
 
     @Override
     public void into(Path target) {
-        new StyledEngine().engine().rendered(this.document().file(), this.options(target));
+        new StyledEngine().engine().rendered(this.document().file(), this.options(target), this.citations());
     }
 
     private Options options(Path target) {

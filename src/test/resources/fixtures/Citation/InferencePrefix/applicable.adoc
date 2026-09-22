@@ -11,3 +11,10 @@ The specification defines eight endpoints.footnote:endpoints[<<storage-spec>>, p
 The notation is written as `footnote:endpoints[<<storage-spec>>, p. 4]` in the sources.
 
 The specification defines eight endpoints.footnote:endpoints[<<storage-spec>>, p. 4: "+the export endpoint accepts a date range+"]
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Type:: Specification

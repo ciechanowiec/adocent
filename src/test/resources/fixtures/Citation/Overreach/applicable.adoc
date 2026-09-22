@@ -11,3 +11,10 @@ All tenants keep records.footnote:tenants[<<storage-spec>>, p. 12: "+records are
 The notation is written as `footnote:tenants[<<storage-spec>>, p. 12]` in the sources.
 
 All tenants keep records.footnote:tenants[<<storage-spec>>, p. 12: "+records are retained for 90 calendar days+"]
+
+[[sources]]
+== Sources
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Type:: Specification

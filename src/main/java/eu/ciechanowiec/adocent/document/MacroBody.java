@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.markup;
+package eu.ciechanowiec.adocent.document;
 
 import java.util.OptionalInt;
 
@@ -10,10 +10,10 @@ import java.util.OptionalInt;
  * nested macro that runs to its own closing bracket. Walking the body that way is what tells a rule
  * both where the macro really ends and where an author left a bracket that ends it early.
  *
- * @param text  the line the macro is written on
- * @param start the offset into the line just past the opening bracket of the macro
+ * @param text  the source fragment the macro is written in
+ * @param start the offset into the source fragment just past the opening bracket of the macro
  */
-record MacroBody(String text, int start) {
+public record MacroBody(String text, int start) {
 
     private static final int ESCAPED = 2;
 
@@ -28,10 +28,10 @@ record MacroBody(String text, int start) {
      *
      * @return the offset of the bracket closing the body, or nothing when the body never closes
      */
-    OptionalInt end() {
+    public OptionalInt end() {
         int index = this.start();
         while (index < this.text().length() && this.text().charAt(index) != CLOSING) {
-            index = this.past(index);
+            index = this.protectedEnd(index).orElse(this.past(index));
         }
         return index < this.text().length() ? OptionalInt.of(index) : OptionalInt.empty();
     }
@@ -45,7 +45,7 @@ record MacroBody(String text, int start) {
      *
      * @return the offset of that bracket, or nothing when the body holds none
      */
-    OptionalInt bare() {
+    public OptionalInt bare() {
         int index = this.start();
         while (index < this.text().length() && this.text().charAt(index) != CLOSING) {
             if (this.literal(index)) {
@@ -54,6 +54,12 @@ record MacroBody(String text, int start) {
             index = this.past(index);
         }
         return OptionalInt.empty();
+    }
+
+    private OptionalInt protectedEnd(int index) {
+        int close = this.text().indexOf("+\"", index + 2);
+        return this.text().startsWith("\"+", index) && close >= 0
+            ? OptionalInt.of(close + 2) : OptionalInt.empty();
     }
 
     private boolean literal(int index) {

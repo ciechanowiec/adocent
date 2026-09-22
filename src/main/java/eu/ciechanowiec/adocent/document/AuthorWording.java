@@ -44,7 +44,6 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
     );
 
     private static final List<Pattern> INLINE = List.of(
-        FootnoteMarkup.pattern(),
         Pattern.compile("\\b\\p{Alpha}[\\p{Alnum}+_-]*:[^\\s\\[]*\\[[^]]*]"),
         Pattern.compile("\\b(?:https?|ftp)://\\S+"),
         Pattern.compile("\\bmailto:\\S+"),
@@ -141,9 +140,10 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
     private static Views viewsOf(AuthorWording wording) {
         DocumentSource source = wording.source();
         Set<Integer> silent = wording.excludedIn();
+        String[] footnotes = FootnoteMarkup.blanked(source, silent).split("\n", -1);
         DocumentSource masked = new DocumentSource(
             IntStream.rangeClosed(1, source.count())
-                .mapToObj(number -> line(source.at(number), silent.contains(number)))
+                .mapToObj(number -> line(source.at(number), footnotes[number - 1], silent.contains(number)))
                 .toList()
         );
         return new Views(masked, silent);
@@ -167,8 +167,8 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
         return Set.copyOf(silent);
     }
 
-    private static SourceLine line(SourceLine written, boolean whole) {
-        return new SourceLine(written.path(), written.number(), blankedOut(written.text(), whole));
+    private static SourceLine line(SourceLine written, String text, boolean whole) {
+        return new SourceLine(written.path(), written.number(), blankedOut(text, whole));
     }
 
     private static String blankedOut(String text, boolean whole) {

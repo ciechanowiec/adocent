@@ -56,8 +56,8 @@ record ClaimSegment(CitedFootnote lead, List<CitedFootnote> footnotes) {
     }
 
     private static boolean attached(CitedFootnote lead, CitedFootnote following) {
-        return following.line().path().equals(lead.line().path())
-            && following.line().number() == lead.line().number()
+        return following.source().equals(lead.source())
+            && lead.source().raw().substring(lead.start(), following.start()).indexOf('\n') < 0
             && following.claim().isBlank();
     }
 }

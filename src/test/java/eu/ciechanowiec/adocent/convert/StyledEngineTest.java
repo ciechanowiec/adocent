@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
+import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -82,7 +83,10 @@ class StyledEngineTest {
     @SneakyThrows
     void drawsSourceFieldsInSmallerPairedColumnsInTheActualPdf(@TempDir Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        new PdfConversion(new SourceDocument(workspace.sourceRecord()), workspace.resources())
+        new PdfConversion(
+            new SourceDocument(workspace.sourceRecord()),
+            new CitationTree(new CitationReading(workspace.parsed(workspace.sourceRecord()))), workspace.resources()
+        )
             .into(root.resolve("source-record.pdf"));
         JsonNode evidence = pdfRuns(workspace);
         JsonNode runs = evidence.get("runs");

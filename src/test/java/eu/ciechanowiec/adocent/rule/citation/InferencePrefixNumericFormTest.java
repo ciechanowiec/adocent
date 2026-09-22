@@ -12,6 +12,16 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class InferencePrefixNumericFormTest {
 
+    private static final String SOURCES = """
+
+        [[sources]]
+        == Sources
+
+        . [[source,Source]]_Source_
+        [horizontal.source-fields]
+        Type:: Report
+        """;
+
     @Test
     void normalizesGroupingSeparatorsBeforeComparingCounts(@TempDir Path workspace) {
         String document = cited("The account records 412,806 visitors", "412806 visitors");
@@ -65,6 +75,6 @@ class InferencePrefixNumericFormTest {
     }
 
     private static List<String> raised(Path workspace, String document) {
-        return new CitationWorkspace(workspace).raised(document, new InferencePrefix());
+        return new CitationWorkspace(workspace).raised(document + SOURCES, new InferencePrefix());
     }
 }

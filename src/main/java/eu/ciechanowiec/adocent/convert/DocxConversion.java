@@ -6,7 +6,7 @@ import java.nio.file.Path;
  * The document an office suite opens, produced along a route rather than by one rendering.
  *
  * <p>Nothing renders AsciiDoc as DOCX, so this is the one format of the three that is not a rendering
- * but a route of three legs. The sources are flattened into what the route can carry, rendered as
+ * but a route of three legs. The citation apparatus is prepared in the native tree, rendered as
  * DocBook, written as a DOCX against a reference document, and corrected into the document the project
  * publishes. The legs run in that order, because each of them reads what the leg before it wrote.
  *
@@ -14,18 +14,18 @@ import java.nio.file.Path;
  * ends without the one the command line writes and the difference would otherwise reach the output.
  *
  * @param document  the document to convert, which names the directory the writer is called in
- * @param prepared  the sources to render, already flattened for this route
+ * @param citations the native citation transformation for the DocBook route
  * @param command   the Pandoc executable to call
  * @param reference the DOCX whose styles the output is written with
  */
-record DocxConversion(SourceDocument document, String prepared, PandocCommand command, Path reference)
+record DocxConversion(SourceDocument document, CitationTree citations, PandocCommand command, Path reference)
                      implements Rendering {
 
     private static final String CLOSING = "\n";
 
     @Override
     public void into(Path target) {
-        String docbook = new DocbookText(this.document(), this.prepared()).rendered() + CLOSING;
+        String docbook = new DocbookText(this.document(), this.citations()).rendered() + CLOSING;
         new PandocRun(this.command(), this.document())
             .converted(docbook, this.reference(), target);
         new DocxFormatting(target).applied();

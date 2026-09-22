@@ -1,41 +1,20 @@
 package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
-import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.rule.citation.CitedItem;
 import java.util.Collection;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Every reference a citation line makes, rewritten to carry the label it renders as.
+ * Bibliography labels written only into the opening references of actual citation items.
  *
- * <p>A bare reference reads as whatever the backend resolves the anchor to, and the DocBook route to
- * DOCX resolves it to the anchor identifier rather than to the reference label the bibliography entry
- * declares. Writing the label into the reference itself leaves no backend anything to resolve, so the
- * DOCX output reads the labels the document was written to read.
- *
- * <p>Only a line carrying a citation footnote is rewritten, which is where the apparatus of the
- * document points at its bibliography. A reference written in ordinary prose keeps the reference text
- * the document gave it.
- *
- * @param labels the label each bibliography entry renders as, keyed by the anchor it declares
- * @param lines  the lines carrying a citation footnote, which are the lines to rewrite
+ * @param labels the displayed label keyed by bibliography anchor
  */
-record LabeledReferences(Map<String, String> labels, Set<SourceLine> lines) {
+record LabeledReferences(Map<String, String> labels) {
 
-    private static final String OPENING = "<<";
-
-    private static final String CLOSING = ">>";
-
-    private static final String SEPARATOR = ",";
-
-    /**
-     * Copies the labels and the lines so that the rewriting stays the rewriting it was built as.
-     */
     LabeledReferences {
         labels = Map.copyOf(labels);
-        lines = Set.copyOf(lines);
     }
 
     @Override
@@ -43,55 +22,38 @@ record LabeledReferences(Map<String, String> labels, Set<SourceLine> lines) {
         return Map.copyOf(this.labels);
     }
 
-    @Override
-    public Set<SourceLine> lines() {
-        return Set.copyOf(this.lines);
-    }
-
     /**
-     * Works out the rewriting one bibliography asks for.
+     * Retains the labels the DOCX route must make explicit.
      *
-     * @param bibliography the entries of the document, each declaring an anchor and a label
-     * @param cited        the lines carrying a citation footnote
-     * @return the rewriting of every reference those lines make
+     * @param bibliography the parsed bibliography entries
+     * @return the labels, with unlabeled entries retaining their anchor text
      */
-    static LabeledReferences of(Collection<BibliographyEntry> bibliography, Set<SourceLine> cited) {
+    static LabeledReferences of(Collection<BibliographyEntry> bibliography) {
         return new LabeledReferences(
-            bibliography.stream()
-                .collect(
-                    Collectors.toUnmodifiableMap(
-                        entry -> entry.anchor().id(), LabeledReferences::label, (_, later) -> later
-                    )
-                ),
-            cited
+            bibliography.stream().collect(
+                Collectors.toUnmodifiableMap(
+                    entry -> entry.anchor().id(), LabeledReferences::label, (_, later) -> later
+                )
+            )
         );
     }
 
     /**
-     * Gives one line as the conversion is to read it.
+     * Labels the leading reference without touching any reference-like quotation text.
      *
-     * @param line    the line as the document writes it
-     * @param written the text of that line as far as it has been rewritten
-     * @return the text with every reference labeled where the line carries a citation, as given otherwise
+     * @param item the actual citation item
+     * @param text the item after quotation display preparation
+     * @return the item with its opening reference labeled when a label is available
      */
-    String in(SourceLine line, String written) {
-        if (!this.lines().contains(line)) {
-            return written;
-        }
-        String labeled = written;
-        for (Map.Entry<String, String> entry : this.labels().entrySet()) {
-            labeled = labeled.replace(
-                OPENING + entry.getKey() + CLOSING,
-                OPENING + entry.getKey() + SEPARATOR + entry.getValue() + CLOSING
-            );
-        }
-        return labeled;
+    String in(CitedItem item, String text) {
+        return item.reference().filter(this.labels()::containsKey)
+            .map(
+                reference -> "<<" + reference + "," + this.labels().get(reference) + ">>"
+                    + text.substring(reference.length() + 4)
+            )
+            .orElse(text);
     }
 
-    /*
-     * An entry that declares no label renders as its own anchor identifier, so that is the label such
-     * an entry is written into a reference with.
-     */
     private static String label(BibliographyEntry entry) {
         return entry.label().isEmpty() ? entry.anchor().id() : entry.label();
     }

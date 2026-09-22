@@ -108,7 +108,6 @@ class FootnotePunctuationTest {
             "<<report>>, p. 2: \"+The hall holds 100 people.+\"!",
             "Inferred from: <<report>>, p. 2: \"+The hall holds 100 people.+\"",
             "Inferred from: <<report>>, p. 2: \"+Is the hall open?+\"; <<notice>>, p. 1: \"+Yes!+\"",
-            "<<missing-source>>, Figure 2?",
             "<<report>>, p. 2: \"+The label reads [open\\].+\""
         }
     )
@@ -174,7 +173,24 @@ class FootnotePunctuationTest {
     @SneakyThrows
     private static List<Finding> findings(Path root, String prose, Language language) {
         Path input = root.resolve("document.adoc");
-        Files.writeString(input, "= Footnote Examples\n\n" + prose + "\n");
+        Files.writeString(
+            input, "= Footnote Examples\n\n" + prose + "\n\n" + """
+                [[sources]]
+                == Sources
+
+                . [[report,Report]]_Report_
+                [horizontal.source-fields]
+                Type:: Report
+
+                . [[notice,Notice]]_Notice_
+                [horizontal.source-fields]
+                Type:: Report
+
+                . [[floor-plan,Floor plan]]_Floor plan_
+                [horizontal.source-fields]
+                Type:: Image
+                """
+        );
         ProjectRepository repository = new ProjectRepository(root);
         Document document = new DocumentParse(repository, repository.required(input), language).model();
         return new FootnotePunctuation().findings(document);

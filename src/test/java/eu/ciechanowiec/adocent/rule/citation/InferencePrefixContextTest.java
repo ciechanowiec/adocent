@@ -12,6 +12,16 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class InferencePrefixContextTest {
 
+    private static final String SOURCES = """
+
+        [[sources]]
+        == Sources
+
+        . [[source,Source]]_Source_
+        [horizontal.source-fields]
+        Type:: Report
+        """;
+
     @Test
     void acceptsAnIsoDateAsSomethingOtherThanACount(@TempDir Path workspace) {
         String document = cited("The launch happens on 2027-03-14", "14 March 2027");
@@ -79,6 +89,6 @@ class InferencePrefixContextTest {
     }
 
     private static List<String> raised(Path workspace, String document) {
-        return new CitationWorkspace(workspace).raised(document, new InferencePrefix());
+        return new CitationWorkspace(workspace).raised(document + SOURCES, new InferencePrefix());
     }
 }

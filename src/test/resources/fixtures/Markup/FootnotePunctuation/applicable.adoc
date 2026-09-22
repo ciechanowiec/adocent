@@ -7,3 +7,10 @@ The pool is sized by hand.footnote:[The default is thirty connections]
 ----
 
 The pool is sized by hand.footnote:[The default is thirty connections]
+
+[[sources]]
+== Sources
+
+. [[report,Report]]_Report_
+[horizontal.source-fields]
+Type:: Report

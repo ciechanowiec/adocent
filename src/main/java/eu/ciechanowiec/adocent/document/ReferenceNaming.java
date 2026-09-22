@@ -203,9 +203,7 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes
         if (!this.footnotes()) {
             return Stream.of();
         }
-        return FootnoteMarkup.pattern()
-            .matcher(this.text())
-            .results()
+        return FootnoteMarkup.in(this.text()).stream()
             .map(match -> new ShownPiece("", match.start(), match.end(), false));
     }
 

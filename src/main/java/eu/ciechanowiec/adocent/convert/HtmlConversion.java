@@ -17,13 +17,14 @@ import org.asciidoctor.SafeMode;
  * one that got past that check, and fetching it would carry the conversion out of the repository
  * the check exists to keep it in. The two other formats are rendered without it too.
  *
- * @param document the document to render
+ * @param document  the document to render
+ * @param citations the conversion-local citation display repair
  */
-record HtmlConversion(SourceDocument document) implements Rendering {
+record HtmlConversion(SourceDocument document, CitationTree citations) implements Rendering {
 
     @Override
     public void into(Path target) {
-        new AsciidoctorEngine().rendered(this.document().file(), this.options(target));
+        new AsciidoctorEngine().rendered(this.document().file(), this.options(target), this.citations());
     }
 
     private Options options(Path target) {

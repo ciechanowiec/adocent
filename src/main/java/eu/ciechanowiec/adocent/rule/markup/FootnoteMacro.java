@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.document.MacroBody;
 import java.util.List;
 import java.util.regex.Pattern;
 
