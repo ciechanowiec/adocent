@@ -26,6 +26,33 @@ class CitationFormCommandTest {
     @ParameterizedTest
     @ValueSource(strings = {"en", "pl"})
     @SneakyThrows
+    void checksLiveCitationFieldsInsideANativeQuotationBlock(String language, @TempDir Path root) {
+        CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        Path input = root.resolve(INCLUDED);
+        String original = Files.readString(input);
+        String claim = original.lines().filter(line -> line.contains("footnote:gate[")).findFirst().orElseThrow();
+        String control = original.replace(claim, "[quote]\n____\n" + claim + "\n____");
+        Files.writeString(input, control);
+        List<JsonNode> permitted = findings(run, language);
+        String changed = control.replace(ITEM, "<<record>>: \"+The gate is open.+\"");
+        Files.writeString(input, changed);
+        List<JsonNode> found = findings(run, language);
+        assertEquals(List.of(), permitted, "Missing-locator outcome: " + found);
+        assertEquals(List.of(RULE), found.stream().map(node -> node.get("rule").asString()).toList());
+        assertEquals(INCLUDED, found.getFirst().get("path").asString());
+        String line = changed.lines().filter(text -> text.contains("footnote:gate[")).findFirst().orElseThrow();
+        assertEquals(
+            changed.lines().takeWhile(text -> !text.equals(line)).count() + 1,
+            found.getFirst().get("line").asLong()
+        );
+        assertEquals(line.indexOf("<<record>>") + 1, found.getFirst().get("column").asInt());
+        Files.writeString(input, control);
+        assertEquals(List.of(), findings(run, language));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    @SneakyThrows
     void rejectsOneRemovedLocatorOrQuoteAndRestoresTheDefaultControl(String language, @TempDir Path root) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         Path input = root.resolve(INCLUDED);
@@ -99,11 +126,13 @@ class CitationFormCommandTest {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
-        Files.writeString(input, original.replace("line 1:", "section `+<<token>>+`:"));
-        assertEquals(List.of(), findings(run, language));
+        for (String locator : List.of("section `+<<token>>+`:", "section \"One: More\":")) {
+            Files.writeString(input, original.replace("line 1:", locator));
+            assertEquals(List.of(), findings(run, language));
+        }
     }
 
-    private static List<JsonNode> findings(CommandRun run, String language) {
+    static List<JsonNode> findings(CommandRun run, String language) {
         Outcome outcome = run.perform("lint", ArchiveIdentityCommandTest.document(language), "--json");
         List<JsonNode> findings = new ObjectMapper().readTree(outcome.output()).valueStream().toList();
         assertEquals(

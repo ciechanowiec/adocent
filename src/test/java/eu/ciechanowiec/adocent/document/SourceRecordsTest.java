@@ -157,7 +157,7 @@ class SourceRecordsTest {
         Document document = read(root, opening + SECTION + ITEM + FIELDS + delimiter + "\n");
         assertEquals(List.of(), document.reading().sourceRecords().orElseThrow());
         assertEquals(List.of(), document.markup().bibliography());
-        assertTrue(new AuthorWording(document).text().contains(TITLE));
+        assertEquals(!"____".equals(delimiter), new AuthorWording(document).text().contains(TITLE));
     }
 
     @Test

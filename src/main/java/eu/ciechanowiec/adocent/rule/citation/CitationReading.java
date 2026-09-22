@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.CitationBody;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.document.FootnoteOccurrence;
 import eu.ciechanowiec.adocent.document.SourceFragment;
@@ -63,7 +64,7 @@ public record CitationReading(Document document) {
         List<FootnoteOccurrence> occurrences = FootnoteMarkup.in(source, author.excluded());
         List<CitedFootnote> footnotes = new ArrayList<>();
         String raw = source.text();
-        String authored = author.text();
+        String authored = author.claimText();
         LocatedCitation located = new LocatedCitation(fragment, sources);
         int previous = 0;
         for (FootnoteOccurrence occurrence : occurrences) {
@@ -118,7 +119,7 @@ public record CitationReading(Document document) {
     private record LocatedCitation(SourceFragment source, Set<String> sources) {
 
         private CitedFootnote footnote(FootnoteOccurrence occurrence, String body, String claim) {
-            boolean citation = CitedFootnote.citation(body, this.sources());
+            boolean citation = new CitationBody(body, occurrence.bodyStart()).citation(this.sources());
             return new CitedFootnote(
                 this.source(), occurrence.start(), occurrence.identifier(), body, occurrence.bodyStart(), claim,
                 citation

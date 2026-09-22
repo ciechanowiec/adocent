@@ -33,6 +33,22 @@ class DeclaredNameSpellingTest {
         = "'%s' is British spelling, where the document spells the word the American way";
 
     @Test
+    void excludesExactNamesBeforeChoosingOrdinarySpelling(@TempDir Path workspace) {
+        String body = "The " + NAME + " opens. The center opens. A centre opens.";
+        Document document = parsed(workspace, body);
+        List<Finding> findings = new ConsistentSpelling(DECLARING).findings(document);
+        assertEquals(1, findings.size());
+        assertEquals(body.lastIndexOf("centre") + 1, findings.getFirst().span().startColumn());
+    }
+
+    @Test
+    void quoteBlocksCannotChooseOrdinarySpelling(@TempDir Path workspace) {
+        Document document = parsed(workspace, "[quote]\n____\nThe colour is blue.\n____\n\nThe color is blue.");
+        assertEquals(List.of(), new AmericanSpelling(NOTHING).findings(document));
+        assertEquals(List.of(), new ConsistentSpelling(NOTHING).findings(document));
+    }
+
+    @Test
     void passesOverTheBritishSpellingInsideADeclaredName(@TempDir Path workspace) {
         assertEquals(
             List.of(), raised(workspace, "The %s opens in March.".formatted(NAME), DECLARING)
@@ -65,14 +81,18 @@ class DeclaredNameSpellingTest {
 
     @SneakyThrows
     private static List<String> raised(Path workspace, String sentence, Vocabulary vocabulary) {
-        Path written = workspace.resolve("notes.adoc");
-        Files.writeString(written, "= Notes%n%n%s%n".formatted(sentence));
-        ProjectRepository repository = new ProjectRepository(workspace);
-        Document document
-            = new DocumentParse(repository, repository.required(written), Language.ENGLISH).model();
+        Document document = parsed(workspace, sentence);
         return new AmericanSpelling(vocabulary).findings(document)
             .stream()
             .map(Finding::message)
             .toList();
+    }
+
+    @SneakyThrows
+    private static Document parsed(Path workspace, String sentence) {
+        Path written = workspace.resolve("notes.adoc");
+        Files.writeString(written, "= Notes%n%n%s%n".formatted(sentence));
+        ProjectRepository repository = new ProjectRepository(workspace);
+        return new DocumentParse(repository, repository.required(written), Language.ENGLISH).model();
     }
 }

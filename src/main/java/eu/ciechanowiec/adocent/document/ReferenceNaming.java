@@ -95,7 +95,7 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes
         boolean[] naming = this.naming();
         StringBuilder built = new StringBuilder(this.text());
         IntStream.range(0, built.length())
-            .filter(at -> naming[at])
+            .filter(at -> naming[at] && this.text().charAt(at) != '\n')
             .forEach(at -> built.setCharAt(at, ' '));
         return built.toString();
     }

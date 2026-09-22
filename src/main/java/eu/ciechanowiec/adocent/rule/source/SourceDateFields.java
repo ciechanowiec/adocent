@@ -29,6 +29,10 @@ public record SourceDateFields() {
         "Commit", "Branch", "Host and path", "Ticket number"
     );
 
+    private static final Set<String> DESCRIPTIONS = Set.of(
+        "Status", "Access", "Not archived", "Description", "Depicts", "Period covered", "Time range", "Duration"
+    );
+
     /**
      * Reads an entry at its position in the expanded source, including entries from included files.
      *
@@ -76,17 +80,31 @@ public record SourceDateFields() {
     }
 
     private static List<SourceLine> prose(Document document, BibliographyEntry entry) {
+        return authored(document, entry).stream()
+            .filter(
+                field -> EntryBlock.field(field.line()).filter(written -> written.key().equals(field.key())).isPresent()
+            ).map(SourceField::line).toList();
+    }
+
+    /**
+     * Gives unsubstituted author descriptions independently of exact source-position certainty.
+     *
+     * @param document the document holding the records
+     * @return the free-text values with a proved line or their owning entry as diagnostic fallback
+     */
+    public static List<SourceField> authored(Document document) {
+        return document.markup().bibliography().stream().flatMap(entry -> authored(document, entry).stream())
+            .filter(field -> DESCRIPTIONS.contains(field.key())).toList();
+    }
+
+    private static List<SourceField> authored(Document document, BibliographyEntry entry) {
         Map<String, FieldShape> shapes = new EntrySchema(entry).ordered().orElseGet(List::of).stream()
             .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
         return fields(document, entry).stream()
-            .filter(
-                field -> EntryBlock.field(field.line()).filter(written -> written.key().equals(field.key())).isPresent()
-            )
             .filter(field -> !EXACT.contains(field.key()))
             .filter(
                 field -> shapes.get(field.key()) == FieldShape.TEXT || shapes.get(field.key()) == FieldShape.STANDING
             )
-            .map(SourceField::line)
             .toList();
     }
 }

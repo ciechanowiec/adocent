@@ -34,13 +34,18 @@ import java.util.stream.Stream;
  *
  * @param source            the expanded sources to read the wording of
  * @param bibliographyLines assessed metadata positions, absent for a source-only reading
+ * @param quotations        established local citation payloads and source titles
  */
-public record AuthorWording(DocumentSource source, Optional<Set<Integer>> bibliographyLines) {
+public record AuthorWording(
+    DocumentSource source, Optional<Set<Integer>> bibliographyLines, Set<String> quotations
+) {
 
     private static final List<Pattern> WHOLE_LINE = List.of(
         Pattern.compile("^//"),
         Pattern.compile("^:!?[\\p{Alnum}_][^:]*:"),
-        Pattern.compile("^\\[.*]\\s*$")
+        Pattern.compile("^\\[(?!\\[).*]\\s*$"),
+        Pattern.compile("^\\[\\[" + AnchorIdentifier.TOKEN + "]?\\s*$"),
+        Pattern.compile("^(?:_{4,}|--)\\s*$")
     );
 
     private static final List<Pattern> INLINE = List.of(
@@ -48,6 +53,7 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
         Pattern.compile("\\b(?:https?|ftp)://\\S+"),
         Pattern.compile("\\bmailto:\\S+"),
         Pattern.compile("<<[^>]*>>"),
+        Pattern.compile("&(?:#[0-9]+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);"),
         Pattern.compile("\\[\\[[^]]*]]"),
         Pattern.compile("`+[^`]+`+"),
         Pattern.compile("\\+\\+?\\+?[^+\\s][^+]*\\+\\+?\\+?"),
@@ -68,6 +74,7 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
      */
     public AuthorWording {
         bibliographyLines = bibliographyLines.map(Set::copyOf);
+        quotations = Set.copyOf(new QuotationWording(quotations).withBlocks(source).evidence());
     }
 
     /**
@@ -76,7 +83,7 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
      * @param source the source lines to read
      */
     public AuthorWording(DocumentSource source) {
-        this(source, Optional.empty());
+        this(source, Optional.empty(), Set.of());
     }
 
     /**
@@ -85,7 +92,7 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
      * @param document the assembled document
      */
     public AuthorWording(Document document) {
-        this(document.source(), metadata(document));
+        this(document.source(), metadata(document), new QuotationWording(document).evidence());
     }
 
     private static Optional<Set<Integer>> metadata(Document document) {
@@ -111,14 +118,15 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
     }
 
     /**
-     * Gives the one-based numbers of the lines that carry no author-written wording at all.
+     * Gives the one-based numbers of lines excluded from live markup discovery.
      *
      * <p>These are the lines masking blanks out whole rather than in part: a verbatim block and its
      * delimiters, a comment, an attribute entry, a block attribute list, and a bibliography entry. A
      * structure rule reads markup a wording rule leaves out, so it reads the lines themselves rather
-     * than the masked text, and asks here which of them the document does not write as wording.
+     * than the masked text. Native quotation content remains live markup even though its wording
+     * is protected in the masked view.
      *
-     * @return the numbers of the lines that hold no author-written wording
+     * @return the numbers of the lines that carry no live markup
      */
     public Set<Integer> excluded() {
         return this.views().excluded();
@@ -133,6 +141,15 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
         return this.masked().text();
     }
 
+    /**
+     * Retains quoted claim wording while masking footnotes and non-wording syntax.
+     *
+     * @return same-position claim text, independently of quotation wording exemptions
+     */
+    public String claimText() {
+        return this.views().claims();
+    }
+
     private Views views() {
         return VIEWED.computeIfAbsent(this, AuthorWording::viewsOf);
     }
@@ -141,12 +158,22 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
         DocumentSource source = wording.source();
         Set<Integer> silent = wording.excludedIn();
         String[] footnotes = FootnoteMarkup.blanked(source, silent).split("\n", -1);
+        Set<Integer> quotes = new QuotationLines(source).lines();
+        String claims = IntStream.rangeClosed(1, source.count())
+            .mapToObj(
+                number -> silent.contains(number) ? blank(footnotes[number - 1]) : notation(footnotes[number - 1])
+            )
+            .collect(Collectors.joining("\n"));
         DocumentSource masked = new DocumentSource(
             IntStream.rangeClosed(1, source.count())
-                .mapToObj(number -> line(source.at(number), footnotes[number - 1], silent.contains(number)))
+                .mapToObj(
+                    number -> wording.line(
+                        source.at(number), footnotes[number - 1], silent.contains(number) || quotes.contains(number)
+                    )
+                )
                 .toList()
         );
-        return new Views(masked, silent);
+        return new Views(masked, silent, claims);
     }
 
     private Set<Integer> excludedIn() {
@@ -167,14 +194,21 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
         return Set.copyOf(silent);
     }
 
-    private static SourceLine line(SourceLine written, String text, boolean whole) {
-        return new SourceLine(written.path(), written.number(), blankedOut(text, whole));
+    private SourceLine line(SourceLine written, String text, boolean whole) {
+        return new SourceLine(written.path(), written.number(), whole ? blank(text) : this.inline(text));
     }
 
-    private static String blankedOut(String text, boolean whole) {
-        if (whole) {
-            return blank(text);
-        }
+    /**
+     * Masks notation and evidenced excerpts inside an otherwise authored span.
+     *
+     * @param text the original inline text
+     * @return the same-length wording with protected positions blanked
+     */
+    public String inline(String text) {
+        return notation(new QuotationWording(this.quotations()).masked(text));
+    }
+
+    private static String notation(String text) {
         String hidden = new ReferenceNaming(text).blanked();
         for (Pattern pattern : INLINE) {
             hidden = blanked(hidden, pattern);
@@ -193,9 +227,9 @@ public record AuthorWording(DocumentSource source, Optional<Set<Integer>> biblio
     }
 
     private static String blank(CharSequence text) {
-        return " ".repeat(text.length());
+        return text.toString().replaceAll("[^\n]", " ");
     }
 
-    private record Views(DocumentSource masked, Set<Integer> excluded) {
+    private record Views(DocumentSource masked, Set<Integer> excluded, String claims) {
     }
 }

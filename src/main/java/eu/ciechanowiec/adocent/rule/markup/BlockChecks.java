@@ -1,14 +1,17 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
  * Every markup rule about a whole block, a banned character, or what the renderer said.
  *
  * <p>The batch exists so that no one type has to name twenty-nine rules.
+ *
+ * @param vocabulary the exact names protected by character checks
  */
-record BlockChecks() {
+record BlockChecks(Vocabulary vocabulary) {
 
     /**
      * Gives every rule of the batch.
@@ -20,9 +23,9 @@ record BlockChecks() {
             new VerbatimFlushLeft(),
             new LanguageTaggedListing(),
             new OneSentencePerLine(),
-            new NoDashes(),
-            new NoCurlyQuotes(),
-            new NoUnicodeEllipsis(),
+            new NoDashes(this.vocabulary()),
+            new NoCurlyQuotes(this.vocabulary()),
+            new NoUnicodeEllipsis(this.vocabulary()),
             new RenderDiagnostics(),
             new UnrenderedFootnote()
         );

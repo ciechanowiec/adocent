@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
-import eu.ciechanowiec.adocent.rule.citation.CitedItem;
 import java.util.Comparator;
 
 /**

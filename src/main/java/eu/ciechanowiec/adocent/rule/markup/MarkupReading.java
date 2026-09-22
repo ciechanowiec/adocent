@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.api.Anchor;
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import java.util.List;
@@ -13,11 +12,9 @@ import java.util.stream.Collectors;
 /**
  * One document as every markup rule reads it.
  *
- * <p>A markup rule needs one of two readings of a document, and which of the two it needs follows
- * from what it judges. A rule about notation reads the lines as their author wrote them, because the
- * notation is exactly what the author-written wording view blanks out. A rule about the characters
- * of the wording reads that view instead. Asking for both here rather than assembling them in each
- * rule is what keeps twenty-nine rules reading one document the same way.
+ * <p>Notation checks read the original lines and use the shared author exclusions to distinguish
+ * live markup from displayed examples. The checks of source characters use a separate authored view
+ * so that ordinary notes and source descriptions can be checked without changing notation scope.
  *
  * @param document the parsed document to read
  */
@@ -51,15 +48,6 @@ record MarkupReading(Document document) {
      */
     List<MarkupLine> prose() {
         return this.lines().stream().filter(MarkupLine::prose).toList();
-    }
-
-    /**
-     * Gives the lines of the document with everything that is not author-written wording blanked out.
-     *
-     * @return the masked lines, line for line and column for column the lines they mask
-     */
-    DocumentSource wording() {
-        return new AuthorWording(this.document()).masked();
     }
 
     /**

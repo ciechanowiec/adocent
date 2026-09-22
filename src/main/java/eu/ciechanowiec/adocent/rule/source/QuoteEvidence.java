@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
-import eu.ciechanowiec.adocent.rule.citation.CitedItem;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

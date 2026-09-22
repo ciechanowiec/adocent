@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.document.CitedItem;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -67,6 +68,9 @@ class CitationFormTest {
         strings = {
             "<<image>>, section \"operator<<\"",
             "<<source>>, section \"operator<<\": \"+Open.+\"",
+            "<<source>>, 00:01:20: \"+Open.+\"",
+            "<<source>>, record.txt:12: \"+Open.+\"",
+            "<<image>>, section \"One: More\"",
             "<<image>>, the red region", "<<image>>, label: \"+Open.+\"",
             "<<source>>, line 1: \"+Open.+\"; <<source>>, line 2: \"+The gate.+\"",
             "<<source>>, line 1: \"+Open.+\"; <<image>>, label: \"+The gate.+\""
@@ -76,6 +80,15 @@ class CitationFormTest {
         Document document = document(root, "The gate is open.footnote:[" + item + END);
         assertEquals(List.of(), new FootnoteFormat().findings(document));
         assertEquals(List.of(), new QuoteDelimiters().findings(document));
+    }
+
+    @Test
+    void preservesAColonInsideAQuotedSectionLocator(@TempDir Path root) {
+        String item = "<<source>>, section \"One: More\": \"+Open.+\"";
+        Document document = document(root, "The gate is open.footnote:[" + item + END);
+        assertEquals(List.of(), new QuoteDelimiters().findings(document));
+        assertEquals("Open.", new CitedItem(item, 0).quote().orElseThrow());
+        assertEquals(List.of(), new FootnoteFormat().findings(document));
     }
 
     @Test

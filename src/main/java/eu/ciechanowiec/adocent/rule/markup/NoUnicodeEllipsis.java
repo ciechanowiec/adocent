@@ -4,8 +4,10 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Rejects the single-character ellipsis.
@@ -14,8 +16,10 @@ import java.util.Map;
  * distinguishable to everything else: a search for three periods misses it, a fixed-width diagram
  * built around it loses a column, and a terminal that cannot render it prints a box. Three periods
  * say the same thing everywhere.
+ *
+ * @param vocabulary the exact declared names whose characters are preserved
  */
-record NoUnicodeEllipsis() implements BuiltInCheck {
+record NoUnicodeEllipsis(Vocabulary vocabulary) implements BuiltInCheck {
 
     /*
      * The one-character ellipsis, named by code point because a source file here carries no
@@ -29,6 +33,13 @@ record NoUnicodeEllipsis() implements BuiltInCheck {
             + "with are due"
     );
 
+    /**
+     * Reads characters without any declared vocabulary names.
+     */
+    NoUnicodeEllipsis() {
+        this(new Vocabulary(Set.of()));
+    }
+
     @Override
     public RuleId id() {
         return MarkupReading.rule("NoUnicodeEllipsis");
@@ -36,6 +47,6 @@ record NoUnicodeEllipsis() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return ELLIPSIS.found(document);
+        return ELLIPSIS.found(document, this.vocabulary());
     }
 }

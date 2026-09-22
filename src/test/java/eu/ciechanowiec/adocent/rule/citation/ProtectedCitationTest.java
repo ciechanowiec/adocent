@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Reference;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.CitedItem;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -13,8 +14,10 @@ import java.util.stream.Stream;
  * links and images, and one for whole blocks and banned characters, so that no one type has to name
  * twenty-nine others. No markup rule reads a numeric setting, so none of them is given the
  * configuration to read one from.
+ *
+ * @param vocabulary the exact names protected by character checks
  */
-public record MarkupChecks() {
+public record MarkupChecks(Vocabulary vocabulary) {
 
     /**
      * Gives every rule of the group.
@@ -27,7 +30,7 @@ public record MarkupChecks() {
             new FootnoteChecks().all(),
             new InlineChecks().all(),
             new LinkChecks().all(),
-            new BlockChecks().all()
+            new BlockChecks(this.vocabulary()).all()
         )
             .flatMap(List::stream)
             .toList();

@@ -102,7 +102,7 @@ public record BuiltInChecks(
     private List<BuiltInCheck> aboutTheDocument() {
         return Stream.of(
             new StructureChecks(this.configuration(), this.vocabulary()).all(),
-            new MarkupChecks().all(),
+            new MarkupChecks(this.vocabulary()).all(),
             new DiagramChecks().all(),
             new CitationChecks().all(),
             this.sources().ahead()
@@ -113,7 +113,7 @@ public record BuiltInChecks(
         return Stream.of(
             new ProseChecks(this.vocabulary()).all(),
             new TerminologyChecks(this.repository()).all(),
-            new ConventionChecks().all(),
+            new ConventionChecks(this.vocabulary()).all(),
             new ReadabilityChecks(this.configuration()).all(),
             new EnglishChecks(this.vocabulary()).all(),
             new PolishChecks(this.vocabulary()).all()

@@ -135,8 +135,8 @@ class DeclarationBoundaryTest {
             List.of("record"), document.markup().bibliography().stream().map(entry -> entry.anchor().id()).toList()
         );
         assertTrue(document.markup().anchors().stream().anyMatch(anchor -> "shown".equals(anchor.id())));
-        assertTrue(
-            new AuthorWording(document.source()).masked().lines().stream()
+        assertEquals(
+            !"____".equals(delimiter), new AuthorWording(document.source()).masked().lines().stream()
                 .filter(line -> line.path().equals(Path.of("shown.adoc"))).anyMatch(
                     line -> line.text().contains("Title::")
                 )
@@ -151,8 +151,8 @@ class DeclarationBoundaryTest {
             List.of("record"), new BibliographyItems(document.source()).all().stream()
                 .map(item -> item.declaration().identifier()).toList()
         );
-        assertTrue(
-            new AuthorWording(document.source()).masked().lines().stream()
+        assertEquals(
+            !"____".equals(delimiter), new AuthorWording(document.source()).masked().lines().stream()
                 .filter(line -> line.path().equals(Path.of("shown.adoc"))).anyMatch(
                     line -> line.text().contains("Title::")
                 )
@@ -171,7 +171,7 @@ class DeclarationBoundaryTest {
             List.of("record"), new BibliographyItems(document.source()).all().stream()
                 .map(item -> item.declaration().identifier()).toList()
         );
-        assertTrue(
+        assertFalse(
             new AuthorWording(document.source()).masked().lines().stream()
                 .filter(line -> line.path().equals(Path.of("quoted.adoc"))).anyMatch(
                     line -> line.text().contains("Title::")

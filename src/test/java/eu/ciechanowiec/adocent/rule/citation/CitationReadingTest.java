@@ -37,6 +37,31 @@ class CitationReadingTest {
         """;
 
     @Test
+    void retainsTheClaimOfALiveCitationInsideAQuotationBlock(@TempDir Path root) {
+        String text = """
+            = Notes
+
+            [quote]
+            ____
+            The gate is open.footnote:[<<source>>, line 1: \
+            "+The gate is open.+".]
+            ____
+
+            [[sources]]
+            == Sources
+
+            . [[source,Record]]_Record_
+            [horizontal.source-fields]
+            Title:: Record
+            Type:: Report
+            """;
+        List<CitedFootnote> notes = new CitationReading(new CitationWorkspace(root).parsed(text)).footnotes();
+        assertEquals(1, notes.size());
+        assertTrue(notes.getFirst().citation());
+        assertEquals("The gate is open.", notes.getFirst().claim().strip());
+    }
+
+    @Test
     void readsNoFootnoteOutOfAMarkerWhoseBracketIsNeverClosed(@TempDir Path root) {
         CitationReading reading = new CitationReading(new CitationWorkspace(root).parsed(UNCLOSED));
         assertEquals(List.of(), reading.footnotes());

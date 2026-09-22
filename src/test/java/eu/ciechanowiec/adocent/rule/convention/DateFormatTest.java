@@ -7,9 +7,11 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -17,6 +19,35 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class DateFormatTest {
+
+    @Test
+    @SneakyThrows
+    void preservesAnExactDeclaredNameWithoutExemptingTheSameDateOutsideIt(@TempDir Path workspace) {
+        Path input = workspace.resolve("notes.adoc");
+        String name = "Release 2028-08-31";
+        Files.writeString(input, "= Notes\n\nRead " + name + ".\n\nIt opens on 2028-08-31.\n");
+        ProjectRepository repository = new ProjectRepository(workspace);
+        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        List<Finding> found = new DateFormat(new Vocabulary(Set.of(name))).findings(document);
+        assertEquals(1, found.size());
+        assertEquals(5, found.getFirst().span().startLine());
+    }
+
+    @Test
+    void preservesLocallyEvidencedInlineQuotesButKeepsAuthoredDateChecks(@TempDir Path workspace) {
+        String body = """
+            The notice says "issued on 2028-08-31".
+
+            [quote]
+            ____
+            The record was issued on 2028-08-31.
+            ____
+
+            The authored deadline is 2028-08-31.""";
+        List<Finding> found = findings(workspace, body, Language.ENGLISH);
+        assertEquals(1, found.size());
+        assertEquals(10, found.getFirst().span().startLine());
+    }
 
     @Test
     @SneakyThrows

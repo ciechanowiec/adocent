@@ -7,13 +7,24 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Requires named-month dates in the document's language.
+ *
+ * @param vocabulary the exact names whose date strings are preserved
  */
-record DateFormat() implements BuiltInCheck {
+record DateFormat(Vocabulary vocabulary) implements BuiltInCheck {
+
+    /**
+     * Reads dates without project vocabulary names.
+     */
+    DateFormat() {
+        this(new Vocabulary(Set.of()));
+    }
 
     @Override
     public RuleId id() {
@@ -27,6 +38,7 @@ record DateFormat() implements BuiltInCheck {
         }
         SourceFragment wording = new DateWording(document).fragment();
         return DateNotation.defects(wording.raw(), document.language()).stream()
+            .filter(match -> this.vocabulary().outsideName(document.source().text(), match.start(), match.end()))
             .map(
                 match -> new Finding(
                     wording.spanOf(match.start(), match.end()),

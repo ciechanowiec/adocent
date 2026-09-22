@@ -1,7 +1,5 @@
-package eu.ciechanowiec.adocent.rule.citation;
+package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.document.AnchorDeclarations;
-import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
@@ -25,7 +23,8 @@ import java.util.stream.Stream;
 public record CitedItem(String written, int offset) {
 
     private static final Pattern QUOTED = Pattern.compile(
-        "^<<(" + AnchorIdentifier.TOKEN + ")>>(?:,\\s+(.*?))?:\\s+(\\S.*)$", Pattern.DOTALL
+        "^<<(" + AnchorIdentifier.TOKEN + ")>>(?:,\\s+((?:\"[^\"]*\"|`[^`]*`|:(?!\\s)|[^\":`])*+))?:\\s+(\\S.*)$",
+        Pattern.DOTALL
     );
 
     private static final Pattern PLAIN = Pattern.compile(
@@ -43,7 +42,7 @@ public record CitedItem(String written, int offset) {
      *
      * @return whether the item reads as a source item at all
      */
-    boolean formed() {
+    public boolean formed() {
         return this.quoted().map(
             match -> Optional.ofNullable(match.group(2)).filter(CitedItem::plainLocator).isPresent()
         ).orElseGet(

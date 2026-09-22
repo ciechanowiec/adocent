@@ -1,15 +1,12 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.document.AnchorIdentifier;
+import eu.ciechanowiec.adocent.document.CitationBody;
+import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.document.SourceFragment;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import java.util.regex.MatchResult;
-import java.util.regex.Pattern;
 
 /**
  * One footnote macro as the citation rules read it.
@@ -40,14 +37,6 @@ public record CitedFootnote(
      */
     static final String INFERENCE = "Inferred from:";
 
-    private static final Pattern REFERENCE = Pattern.compile("^<<(" + AnchorIdentifier.TOKEN + ")(?:,[^>]*)?>>");
-
-    private static final String SEPARATOR = ";";
-
-    private static final String PERIOD = ".";
-
-    private static final Pattern ITEMS = Pattern.compile("\"\\+.*?\\+\"|;\\s+(?=<<)", Pattern.DOTALL);
-
     /**
      * Says whether the footnote reuses a footnote defined earlier.
      *
@@ -67,17 +56,6 @@ public record CitedFootnote(
      */
     boolean direct() {
         return !this.body().stripLeading().startsWith(INFERENCE);
-    }
-
-    /**
-     * Classifies an opening reference against the parsed bibliography.
-     *
-     * @param body    the original body text
-     * @param sources the resolving bibliography identifiers
-     * @return whether the opening reference resolves to a source entry
-     */
-    public static boolean citation(String body, Set<String> sources) {
-        return REFERENCE.matcher(payload(body)).results().anyMatch(reference -> sources.contains(reference.group(1)));
     }
 
     /**
@@ -118,18 +96,7 @@ public record CitedFootnote(
      * @return the items with quotation spans protected from separator splitting
      */
     public static List<CitedItem> items(String body, int bodyStart) {
-        String read = payload(body);
-        int offset = bodyStart + body.indexOf(read);
-        List<CitedItem> items = new ArrayList<>();
-        int previous = 0;
-        for (MatchResult match : ITEMS.matcher(read).results().toList()) {
-            if (match.group().startsWith(SEPARATOR)) {
-                items.add(new CitedItem(read.substring(previous, match.start()), offset + previous));
-                previous = match.end();
-            }
-        }
-        items.add(new CitedItem(read.substring(previous), offset + previous));
-        return List.copyOf(items);
+        return new CitationBody(body, bodyStart).items();
     }
 
     /**
@@ -156,15 +123,5 @@ public record CitedFootnote(
             message,
             Optional.empty()
         );
-    }
-
-    /*
-     * The body without the inference prefix and without the period that closes the last item, which
-     * is what leaves the source items themselves and nothing else.
-     */
-    static String payload(String body) {
-        String read = body.strip();
-        String bare = read.startsWith(INFERENCE) ? read.substring(INFERENCE.length()).strip() : read;
-        return bare.endsWith(PERIOD) ? bare.substring(0, bare.length() - 1).stripTrailing() : bare;
     }
 }

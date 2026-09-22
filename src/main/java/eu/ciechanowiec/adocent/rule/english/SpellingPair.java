@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -36,12 +37,13 @@ record SpellingPair(Pattern either) {
     /**
      * Finds every occurrence of this pair that departs from the choice the document made.
      *
-     * @param lines   the lines of author-written wording, in the order the document writes them
-     * @param message what the rule says, with the spelling found and the spelling chosen filled in
+     * @param lines      the lines of author-written wording, in the order the document writes them
+     * @param message    what the rule says, with the spelling found and the spelling chosen filled in
+     * @param vocabulary the exact names excluded from prose spelling choices
      * @return one finding for each departure, and none where the document wrote one spelling only
      */
-    List<Finding> inconsistent(List<WordedLine> lines, String message) {
-        List<SpelledWord> spelled = lines.stream().flatMap(this::on).toList();
+    List<Finding> inconsistent(List<WordedLine> lines, String message, Vocabulary vocabulary) {
+        List<SpelledWord> spelled = lines.stream().flatMap(line -> this.on(line, vocabulary)).toList();
         return spelled.stream()
             .findFirst()
             .map(SpelledWord::spelling)
@@ -55,10 +57,11 @@ record SpellingPair(Pattern either) {
         );
     }
 
-    private Stream<SpelledWord> on(WordedLine line) {
+    private Stream<SpelledWord> on(WordedLine line, Vocabulary vocabulary) {
         return this.either()
             .matcher(line.wording())
             .results()
+            .filter(match -> vocabulary.outsideName(line.wording(), match.start(), match.end()))
             .map(match -> new SpelledWord(line, match));
     }
 

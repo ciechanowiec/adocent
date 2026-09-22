@@ -35,7 +35,7 @@ record DateWording(Document document) {
             IntStream.rangeClosed(1, original.count())
                 .mapToObj(
                     index -> quotes.contains(index) ? blank(original.at(index))
-                        : line(original.at(index), masked.at(index), fields, titles)
+                        : this.line(original.at(index), masked.at(index), fields, titles)
                 )
                 .toList()
         );
@@ -59,11 +59,13 @@ record DateWording(Document document) {
         return new SourceLine(original.path(), original.number(), " ".repeat(original.text().length()));
     }
 
-    private static SourceLine line(
+    private SourceLine line(
         SourceLine original, SourceLine masked, Set<SourceLine> fields, List<String> titles
     ) {
         SourceLine selected = fields.contains(original)
-            ? new AuthorWording(new DocumentSource(List.of(original))).masked().at(1)
+            ? new SourceLine(
+                original.path(), original.number(), new AuthorWording(this.document()).inline(original.text())
+            )
             : masked;
         String text = selected.text();
         for (String title : titles) {

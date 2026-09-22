@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
-import eu.ciechanowiec.adocent.rule.citation.CitedItem;
 
 /**
  * One quote of one archived source, and what came of searching that source for it.

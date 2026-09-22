@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -14,8 +15,10 @@ import java.util.stream.Stream;
  * rules that read how a value or a sentence is notated, so that no one type has to name fourteen
  * others. No convention rule reads a numeric setting, so none of them is given the configuration to
  * read one from.
+ *
+ * @param vocabulary the exact names whose date strings are preserved
  */
-public record ConventionChecks() {
+public record ConventionChecks(Vocabulary vocabulary) {
 
     private static final String GROUP = "Convention";
 
@@ -25,7 +28,7 @@ public record ConventionChecks() {
      * @return the rules, each ready to read a document
      */
     public List<BuiltInCheck> all() {
-        return Stream.of(new DateChecks().all(), new NotationChecks().all())
+        return Stream.of(new DateChecks(this.vocabulary()).all(), new NotationChecks().all())
             .flatMap(List::stream)
             .toList();
     }

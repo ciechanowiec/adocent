@@ -20,7 +20,7 @@ record MechanicsChecks(Vocabulary vocabulary) {
      */
     List<BuiltInCheck> all() {
         return List.of(
-            new Semicolons(),
+            new Semicolons(this.vocabulary()),
             new ColonCase(this.vocabulary()),
             new OxfordComma(),
             new SentenceOpener(),

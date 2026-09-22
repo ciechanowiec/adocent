@@ -7,12 +7,36 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class AuthorWordingTest {
 
     private static final String KEPT = "The author wrote this";
+
+    @ParameterizedTest
+    @ValueSource(strings = {"[[sources]", "[[sources", "[[źródła]"})
+    void keepsAnUnclosedStandaloneIdentifierOutOfWording(String anchor, @TempDir Path root) {
+        DocumentSource source = new DocumentSource(List.of(new SourceLine(root.resolve("notes.adoc"), 1, anchor)));
+        assertTrue(new AuthorWording(source).text().isBlank());
+        assertTrue(new AuthorWording(source).excluded().contains(1));
+    }
+
+    @Test
+    void retainsProseAndCitationOpenersOnALineStartingWithAnInlineAnchor(@TempDir Path root) {
+        DocumentSource source = new DocumentSource(
+            List.of(
+                new SourceLine(root.resolve("notes.adoc"), 1, "[[here]]Authored; text.footnote:[An ordinary note.]")
+            )
+        );
+        AuthorWording author = new AuthorWording(source);
+        assertFalse(author.excluded().contains(1));
+        assertTrue(author.text().contains("Authored; text."));
+        assertEquals(1, FootnoteMarkup.in(source, author.excluded()).size());
+    }
 
     @Test
     void masksIncludedFieldsWhileKeepingRootProseAtTheirLocalNumbers(@TempDir Path root) {
@@ -209,17 +233,13 @@ class AuthorWordingTest {
         assertTrue(wording.contains(KEPT));
     }
 
-    /*
-     * A line holding nothing but brackets is an anchor or a block attribute list, and neither says
-     * anything a reader reads, so the line is left out of the wording whatever it labels.
-     */
     @Test
-    void leavesALineHoldingNothingButAnAnchorOutOfTheWordingAltogether(@TempDir Path workspace) {
+    void retainsAStandaloneAnchorsAuthoredReferenceLabel(@TempDir Path workspace) {
         DocumentSource sources = new Fixtures(workspace).sources(
             "[[init-resource,an initialization resource]]%n== Initialization%n".formatted()
         );
-        assertTrue(new AuthorWording(sources).excluded().contains(1));
-        assertFalse(new AuthorWording(sources).text().contains("an initialization resource"));
+        assertFalse(new AuthorWording(sources).excluded().contains(1));
+        assertTrue(new AuthorWording(sources).text().contains("an initialization resource"));
     }
 
     @Test

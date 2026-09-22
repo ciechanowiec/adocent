@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
@@ -15,8 +16,10 @@ import java.util.List;
  * defect on its own and the rule reads the document as a whole rather than a line at a time. The
  * spelling the document reaches for first is the spelling it has chosen, and every later occurrence
  * of the other one is what the reader trips over.
+ *
+ * @param vocabulary the exact names that cannot choose ordinary prose spelling
  */
-record ConsistentSpelling() implements BuiltInCheck {
+record ConsistentSpelling(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final String CORPUS = "english/consistent-spelling";
 
@@ -33,6 +36,7 @@ record ConsistentSpelling() implements BuiltInCheck {
     @Override
     public List<Finding> findings(Document document) {
         List<WordedLine> lines = new Wording(document).lines();
-        return PAIRS.stream().map(pair -> pair.inconsistent(lines, MESSAGE)).flatMap(List::stream).toList();
+        return PAIRS.stream().map(pair -> pair.inconsistent(lines, MESSAGE, this.vocabulary())).flatMap(List::stream)
+            .toList();
     }
 }

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
@@ -9,8 +10,10 @@ import java.util.List;
  * <p>They are assembled apart from the rest of the group so that no one type has to name all
  * fourteen convention rules. What holds them together is the subject they read: the form a date is
  * written in, and the form the hour of a day is written in beside it.
+ *
+ * @param vocabulary the exact names whose date strings are preserved
  */
-record DateChecks() {
+record DateChecks(Vocabulary vocabulary) {
 
     /**
      * Gives the rules of this batch.
@@ -19,7 +22,7 @@ record DateChecks() {
      */
     List<BuiltInCheck> all() {
         return List.of(
-            new DateFormat(),
+            new DateFormat(this.vocabulary()),
             new Clock(),
             new DateCase(),
             new DateSpacing(),
