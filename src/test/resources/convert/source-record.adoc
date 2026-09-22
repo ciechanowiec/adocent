@@ -1,0 +1,24 @@
+= Source Record Presentation
+
+The adjacent body describes the gate.
+
+[horizontal]
+Ordinary:: Plain definition
+
+[source,asciidoc]
+----
+[horizontal.source-fields]
+Displayed:: `example.txt`
+----
+
+[[sources]]
+== Sources
+
+. [[record,Gate Record]]_Gate Record_
+[horizontal.source-fields]
+Title:: Gate Record Details
+Type:: Other
+Description:: Paper index of records
+Status:: unknown
+Archived as:: `.adocent/resources/sources/record.txt`
+SHA-256:: `+d60bbe80dfe546f858196df9fd6c6afad3871be37139d61c1c1e67cf2b9c7e87+`

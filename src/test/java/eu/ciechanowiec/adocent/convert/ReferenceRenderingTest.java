@@ -65,6 +65,41 @@ class ReferenceRenderingTest {
         assertEquals(rendered(SOURCE), rendered(prepared));
     }
 
+    @Test
+    @SneakyThrows
+    void rendersSourceCellsAndLiteralTextWithoutPromotingOrdinaryOrDisplayedRecords(@TempDir Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        String html = rendered(Files.readString(workspace.sourceRecord().value()));
+        String metadata = Pattern.compile("<div class=\"hdlist source-fields\">(.*?)</table>", Pattern.DOTALL)
+            .matcher(html).results().map(match -> match.group(1)).findFirst().orElseThrow();
+        List<List<String>> rows = Pattern.compile("<tr>(.*?)</tr>", Pattern.DOTALL).matcher(metadata).results()
+            .map(
+                row -> Pattern.compile("<td class=\"hdlist[12]\">(.*?)</td>", Pattern.DOTALL)
+                    .matcher(row.group()).results().map(cell -> cell.group(1).replaceAll("<[^>]+>", "").strip())
+                    .toList()
+            )
+            .toList();
+        assertEquals(
+            List.of(
+                List.of("Title", "Gate Record Details"), List.of("Type", "Other"),
+                List.of("Description", "Paper index of records"), List.of("Status", "unknown"),
+                List.of("Archived as", ".adocent/resources/sources/record.txt"),
+                List.of("SHA-256", "d60bbe80dfe546f858196df9fd6c6afad3871be37139d61c1c1e67cf2b9c7e87")
+            ), rows
+        );
+        assertEquals(
+            List.of(
+                ".adocent/resources/sources/record.txt",
+                "d60bbe80dfe546f858196df9fd6c6afad3871be37139d61c1c1e67cf2b9c7e87"
+            ),
+            Pattern.compile("<code>(.*?)</code>").matcher(metadata).results().map(match -> match.group(1)).toList()
+        );
+        assertEquals(1, Pattern.compile("class=\"hdlist source-fields\"").matcher(html).results().count());
+        assertTrue(html.contains("<div class=\"hdlist\">"), html);
+        assertTrue(html.contains("Displayed:: `example.txt`"), html);
+        assertTrue(html.contains("<p>The adjacent body describes the gate.</p>"), html);
+    }
+
     private static String rendered(String source) {
         return new AsciidoctorEngine().converted(
             source, Options.builder().safe(SafeMode.SECURE).standalone(false).build()

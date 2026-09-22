@@ -111,6 +111,16 @@ record ConvertWorkspace(Path root) {
         return target;
     }
 
+    /**
+     * Carries the complete source-record example and the unchanged archive it identifies.
+     *
+     * @return the AsciiDoc source containing the record and its presentation counterparts
+     */
+    SafePath sourceRecord() {
+        this.written(".adocent/resources/sources/record.txt", "The gate is open.");
+        return this.carried("source-record.adoc");
+    }
+
     Document parsed(SafePath document) {
         return new DocumentParse(this.repository(), document, Language.ENGLISH).model();
     }

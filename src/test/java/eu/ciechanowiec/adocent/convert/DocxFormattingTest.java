@@ -1,9 +1,15 @@
 package eu.ciechanowiec.adocent.convert;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -42,5 +48,81 @@ class DocxFormattingTest {
         ArchiveParts expected = new ArchiveParts(workspace.carried(FORMATTED).value());
         new DocxFormatting(formatted).applied();
         assertEquals(expected.all().keySet(), new ArchiveParts(formatted).all().keySet());
+    }
+
+    @Test
+    void formatsActualPandocSourceRowsAtSmallerSizeWithMonospacedLiterals(@TempDir Path root) {
+        Path formatted = ConvertWorkspace.at(root).carried("source-record-pandoc.docx").value();
+        new DocxFormatting(formatted).applied();
+        Map<String, byte[]> parts = new ArchiveParts(formatted).all();
+        String document = xml(parts, "document");
+        String metadata = containing(document, "tbl", "Gate Record Details");
+        List<String> rows = elements(metadata, "tr");
+        assertEquals(6, rows.size());
+        assertEquals(
+            List.of("Title", "Type", "Description", "Status", "Archived as", "SHA-256"),
+            rows.stream().map(row -> text(elements(row, "tc").getFirst())).toList()
+        );
+        assertEquals(
+            List.of(
+                "Gate Record Details", "Other", "Paper index of records", "unknown",
+                ".adocent/resources/sources/record.txt",
+                "d60bbe80dfe546f858196df9fd6c6afad3871be37139d61c1c1e67cf2b9c7e87"
+            ), rows.stream().map(row -> text(elements(row, "tc").getLast())).toList()
+        );
+        assertTrue(rows.stream().allMatch(row -> elements(row, "tc").size() == 2), metadata);
+        assertTrue(elements(metadata, "r").stream().allMatch(run -> run.contains("<w:sz w:val=\"15\" />")), metadata);
+        assertLiteral(metadata, ".adocent/resources/sources/record.txt");
+        assertLiteral(metadata, "d60bbe80dfe546f858196df9fd6c6afad3871be37139d61c1c1e67cf2b9c7e87");
+        String styles = xml(parts, "styles");
+        String verbatim = containing(styles, "style", "w:styleId=\"VerbatimChar\"");
+        assertTrue(verbatim.contains("<w:rFonts w:ascii=\"Consolas\" w:hAnsi=\"Consolas\" />"), verbatim);
+        assertBodySize(document, styles);
+        String ordinary = containing(document, "tbl", "Plain definition");
+        assertEquals(2, elements(ordinary, "tc").size());
+        assertTrue(elements(ordinary, "r").stream().allMatch(run -> run.contains("<w:sz w:val=\"15\" />")), ordinary);
+        String displayed = containing(document, "p", "Displayed:: `example.txt`");
+        assertTrue(displayed.contains("w:val=\"SourceCode\""), displayed);
+        assertFalse(displayed.contains("<w:sz w:val=\"15\" />"), displayed);
+        assertEquals(2, elements(document, "tbl").size());
+    }
+
+    private static void assertBodySize(String document, String styles) {
+        String body = containing(document, "p", "The adjacent body describes the gate.");
+        assertTrue(body.contains("w:val=\"FirstParagraph\""), body);
+        assertFalse(body.contains("<w:sz"), body);
+        String first = containing(styles, "style", "w:styleId=\"FirstParagraph\"");
+        String inherited = containing(styles, "style", "w:styleId=\"BodyText\"");
+        assertTrue(first.contains("<w:basedOn w:val=\"BodyText\" />"), first);
+        assertTrue(inherited.contains("<w:basedOn w:val=\"Normal\" />"), inherited);
+        assertFalse(first.contains("<w:sz"), first);
+        assertFalse(inherited.contains("<w:sz"), inherited);
+        assertFalse(containing(styles, "style", "w:styleId=\"Normal\"").contains("<w:sz"), styles);
+        assertTrue(containing(styles, "docDefaults", "w:sz").contains("<w:sz w:val=\"24\" />"), styles);
+    }
+
+    private static void assertLiteral(String metadata, String literal) {
+        String run = containing(metadata, "r", literal);
+        assertEquals(literal, text(run));
+        assertTrue(run.contains("<w:rStyle w:val=\"VerbatimChar\" />"), run);
+        assertFalse(run.contains("<w:rFonts"), run);
+    }
+
+    private static String xml(Map<String, byte[]> parts, String name) {
+        return new String(parts.get("word/" + name + ".xml"), StandardCharsets.UTF_8);
+    }
+
+    private static String containing(String xml, String name, String text) {
+        return elements(xml, name).stream().filter(element -> element.contains(text)).findFirst().orElseThrow();
+    }
+
+    private static List<String> elements(String xml, String name) {
+        return Pattern.compile("<w:" + name + "(?:\\s[^>]*)?>.*?</w:" + name + ">", Pattern.DOTALL)
+            .matcher(xml).results().map(MatchResult::group).toList();
+    }
+
+    private static String text(String xml) {
+        return elements(xml, "t").stream().map(element -> element.replaceAll("<[^>]+>", ""))
+            .reduce("", String::concat);
     }
 }

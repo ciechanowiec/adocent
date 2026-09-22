@@ -19,6 +19,8 @@ import tools.jackson.databind.ObjectMapper;
  */
 class SourceFieldCommandTest {
 
+    private static final String LINT = "lint";
+
     private static final String INCLUDED = "bibliography/entry.adoc";
 
     private static final String ARCHIVE = ".adocent/resources/sources/record.txt";
@@ -44,7 +46,7 @@ class SourceFieldCommandTest {
     void changesOneFieldAndRestoresTheDefaultVerdict(String language, SourceClass kind, @TempDir Path root) {
         CommandRun run = prepared(root, language, kind);
         String document = "documents/notes.%s.adoc".formatted(language);
-        Outcome control = run.perform("lint", document, "--json");
+        Outcome control = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
         assertEquals(0, new ObjectMapper().readTree(control.output()).size());
         Path included = root.resolve(INCLUDED);
@@ -52,20 +54,53 @@ class SourceFieldCommandTest {
         String key = key(kind);
         String changed = original.replaceFirst("(?m)^" + key + "::.*$", key + ":: ");
         Files.writeString(included, changed);
-        Outcome rejected = run.perform("lint", document, "--json");
+        Outcome rejected = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
         JsonNode findings = new ObjectMapper().readTree(rejected.output());
         int line = original.lines().takeWhile(text -> !text.startsWith(key + "::")).toList().size() + 1;
         assertFindings(findings, line, kind);
-        Outcome plain = run.perform("lint", document);
+        Outcome plain = run.perform(LINT, document);
         assertEquals(rejected.code(), plain.code());
         assertTrue(plain.output().contains(INCLUDED), plain.output());
         assertTrue(plain.output().contains("  " + line + ":1"), plain.output());
         assertTrue(plain.output().contains("The \"%s\" field must not be blank".formatted(key)), plain.output());
         Files.writeString(included, original);
-        Outcome restored = run.perform("lint", document, "--json");
+        Outcome restored = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
         assertEquals(control.output(), restored.output());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"en, Archived as", "en, SHA-256", "pl, Archived as", "pl, SHA-256"})
+    @SneakyThrows
+    void rejectsOnlyTheUnmarkedLiteralAndRestoresItsDefaultVerdict(String language, String key, @TempDir Path root) {
+        CommandRun run = prepared(root, language, SourceClass.ARCHIVED_FILE);
+        Path included = root.resolve(INCLUDED);
+        String original = Files.readString(included).replace("Paper index of records", "server.conf");
+        Files.writeString(included, original);
+        String document = "documents/notes.%s.adoc".formatted(language);
+        Outcome control = run.perform(LINT, document, "--json");
+        assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
+        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        String field = original.lines().filter(line -> line.startsWith(key + "::")).findFirst().orElseThrow();
+        Files.writeString(included, original.replace(field, field.replace("`", "")));
+        Outcome rejected = run.perform(LINT, document, "--json");
+        assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
+        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        assertEquals(1, findings.size(), findings.toString());
+        int line = original.lines().takeWhile(text -> !text.startsWith(key + "::")).toList().size() + 1;
+        assertFinding(findings.get(0), line, "Source.FieldSchema");
+        Outcome plain = run.perform(LINT, document);
+        assertEquals(rejected.code(), plain.code(), plain.output() + plain.diagnostics());
+        assertTrue(plain.output().contains(INCLUDED), plain.output());
+        assertTrue(plain.output().contains("  " + line + ":1"), plain.output());
+        assertTrue(plain.output().contains(findings.get(0).get("message").asString()), plain.output());
+        assertEquals(BYTES, Files.readString(root.resolve(ARCHIVE)));
+        Files.writeString(included, original);
+        Outcome restored = run.perform(LINT, document, "--json");
+        assertEquals(ExitCode.COMPLETED, restored.code(), restored.output() + restored.diagnostics());
+        assertEquals(control.output(), restored.output());
+        assertEquals(BYTES, Files.readString(root.resolve(ARCHIVE)));
     }
 
     private static void assertFindings(JsonNode findings, int line, SourceClass kind) {
