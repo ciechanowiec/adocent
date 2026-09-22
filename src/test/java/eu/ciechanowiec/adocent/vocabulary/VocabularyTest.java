@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class VocabularyTest {
 
@@ -77,6 +79,29 @@ class VocabularyTest {
     void requiresWordBoundariesAroundAName() {
         Vocabulary vocabulary = new Vocabulary(Set.of(PHRASE));
         String wording = "NotReally Simple SecurityExtra";
+        int simple = wording.indexOf(SIMPLE);
+        assertTrue(vocabulary.outsideName(wording, simple, simple + SIMPLE.length()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"The _Really Simple Security_ plugin", "The __Really Simple Security__ plugin"})
+    void acceptsPairedItalicBoundariesAroundTheCompleteName(String wording) {
+        Vocabulary vocabulary = new Vocabulary(Set.of(PHRASE));
+        int simple = wording.indexOf(SIMPLE);
+        assertFalse(vocabulary.outsideName(wording, simple, simple + SIMPLE.length()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "prefix_Really Simple Security_", "_Really Simple Security_suffix",
+            "_Really Simple Security_Extra", "prefix__Really Simple Security__",
+            "__Really Simple Security__suffix", "\\_Really Simple Security_",
+            "_Really Simple Security__", "__Really Simple Security_", "_Really Simple Security"
+        }
+    )
+    void doesNotTreatIdentifierUnderscoresOrInvalidItalicDelimitersAsNameBoundaries(String wording) {
+        Vocabulary vocabulary = new Vocabulary(Set.of(PHRASE));
         int simple = wording.indexOf(SIMPLE);
         assertTrue(vocabulary.outsideName(wording, simple, simple + SIMPLE.length()));
     }

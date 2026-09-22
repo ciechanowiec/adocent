@@ -76,7 +76,8 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * of one document is lent to no document that accepts other words. Everything else the vocabulary
  * accepts, an all-lowercase spelling and a multiword name, is applied after the engine reads the
  * sentence, on the finding, where the exact comparison is made, and a finding dropped there reaches
- * nothing but the document it was raised about and no rule but the spelling rule.
+ * nothing but the document it was raised about. The reviewed lexical replacements share these
+ * spelling protections. Other rules retain their independent scope.
  *
  * <p>The stretches of prose are read side by side, each with an engine lent for the length of it,
  * because an engine reads one sentence at a time and a document has as many sentences as it has.
@@ -185,7 +186,7 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
             .filter(match -> objecting(worded, match))
             .filter(match -> this.objected(written, worded, checking.expansions(), match))
             .flatMap(
-                match -> checking.catalog().rule(match.getRule().getId())
+                match -> checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())
                     .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, match)))
                     .stream()
             )
@@ -232,14 +233,17 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
     }
 
     /*
-     * Apart from the exact article phrase read before this method, only the spelling rule is asked
-     * about the vocabulary and the document's expanded acronyms. A term either accepts is therefore
-     * still capitalized, hyphenated and repeated at the document's peril, and an acronym used before
-     * its expansion remains the terminology rule's concern.
+     * The reviewed lexical replacements share the spelling rule's vocabulary and acronym
+     * protections even though upstream emits them as SpecificIdRule rather than SpellingCheckRule.
+     * Other grammar, capitalization and repetition findings retain their independent scope.
      */
     private boolean objected(
         String written, String worded, AcronymExpansions expansions, RuleMatch match
     ) {
+        if (new ReplacementProjection(match.getRule().getId()).selected()) {
+            return this.vocabulary().outsideName(worded, match.getFromPos(), match.getToPos())
+                && this.unaccepted(covered(worded, match), expansions);
+        }
         return !(match.getRule() instanceof SpellingCheckRule)
             || this.spellingObjected(written, worded, expansions, match);
     }

@@ -62,7 +62,9 @@ public record Vocabulary(Set<String> accepted) {
      *
      * <p>The offsets are zero based and the end is exclusive, like a regular-expression match. A
      * component written elsewhere is outside: only an occurrence of the complete, case-sensitive
-     * phrase at word boundaries covers it.
+     * phrase at word boundaries covers it. Paired single or double underscores may enclose the
+     * complete name as italics. Escaped delimiters and underscores inside a larger token do not
+     * establish those boundaries.
      *
      * @param wording the author wording to search
      * @param from    the first character of the stretch
@@ -77,7 +79,10 @@ public record Vocabulary(Set<String> accepted) {
     }
 
     private static Pattern exact(String name) {
-        return Pattern.compile("(?<!%s)%s(?!%s)".formatted(WORD, Pattern.quote(name), WORD));
+        String literal = Pattern.quote(name);
+        return Pattern.compile(
+            "(?<!%s)(?:%s|(?<!\\\\)(_{1,2})%s\\1)(?!%s)".formatted(WORD, literal, literal, WORD)
+        );
     }
 
     /**
