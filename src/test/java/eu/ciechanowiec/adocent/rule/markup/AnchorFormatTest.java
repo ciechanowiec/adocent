@@ -119,7 +119,7 @@ class AnchorFormatTest {
     @ValueSource(strings = {"quotes", "q", "attributes", "macros", "normal"})
     void reportsReferencesToQualifiedPassCatalogGhosts(String selector, @TempDir Path root) {
         Document document = parsed(
-            root, "Text pass:" + selector + "[text [[ghost,Ghost]]] [[after]]\n\n"
+            root, "Text pass:" + selector + "[text [[ghost,Ghost]]] [[after]]Following text.\n\n"
                 + "xref:#ghost[the ghost]. xref:#after[after]."
         );
         assertEquals(List.of(), new AnchorFormat().findings(document));
@@ -184,7 +184,11 @@ class AnchorFormatTest {
         }
     )
     void rejectsLabelsOutsideBibliographyEntries(String prose, @TempDir Path root) {
-        assertEquals(1, findings(root, prose).size(), prose);
+        List<Finding> findings = findings(root, prose);
+        assertEquals(
+            1, findings.stream().filter(finding -> !finding.message().startsWith("Place a section anchor"))
+                .count(), prose
+        );
     }
 
     @Test
@@ -218,7 +222,7 @@ class AnchorFormatTest {
     void reportsIncludedReferenceAttributesAtTheirOriginalLocation(@TempDir Path root) {
         Files.writeString(root.resolve("section.adoc"), "[[topic]]\n[reftext=Label]\n== Topic\n");
         List<Finding> findings = findings(root, "include::section.adoc[]");
-        assertEquals(1, findings.size());
+        assertEquals(2, findings.size());
         assertEquals(Path.of("section.adoc"), findings.getFirst().span().path());
         assertEquals(2, findings.getFirst().span().startLine());
         assertEquals(2, findings.getFirst().span().startColumn());

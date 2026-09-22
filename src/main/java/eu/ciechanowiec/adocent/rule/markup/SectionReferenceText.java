@@ -1,32 +1,24 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.document.AnchorText;
+import eu.ciechanowiec.adocent.document.CrossReference;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.regex.MatchResult;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * The references and their adjacent qualifiers inside one paragraph or table cell.
+ * Resolved title references and one-sided, target-appropriate qualifiers in one native paragraph.
  *
- * @param written  the original text, with line breaks preserved
- * @param titles   the labels the section anchors display
- * @param sections the explicitly anchored section identifiers
+ * @param written    the original paragraph source
+ * @param targets    the available target facts
+ * @param references live source references
  */
-record SectionReferenceText(String written, AnchorText titles, Set<String> sections) {
-
-    private static final Pattern REFERENCE = Pattern.compile(
-        "(?<![\\w\\\\])xref:#([\\p{Alnum}_-]+)\\[([^]\\n]*)]"
-    );
-
-    private static final Pattern LITERAL = Pattern.compile("`+[^`]*`+|\\+{3}.*?\\+{3}|\\+[^+\\n]+\\+");
+record SectionReferenceText(String written, ReferenceTargets targets, List<CrossReference> references) {
 
     private static final Pattern SEPARATOR = Pattern.compile(
         "(?i)\\s*(?:,\\s*(?:(?:and|or)\\s+)?|(?:and|or)\\s+)"
     );
-
-    private static final Pattern NAVIGATION = Pattern.compile("(?i)[\\s,;:.()]*(?:(?:and|or)[\\s,;:.()]*)*");
 
     private static final String SINGULAR = "section|chapter|appendix";
 
@@ -39,84 +31,97 @@ record SectionReferenceText(String written, AnchorText titles, Set<String> secti
             + IDENTIFIER + "\\b|\\s*[:.-]|$))"
     );
 
-    /**
-     * Keeps the target set immutable for the lifetime of this reading.
-     */
     SectionReferenceText {
-        sections = Set.copyOf(sections);
+        references = List.copyOf(references);
     }
 
     /**
-     * Gives references whose wording omits or repeats its qualifier.
+     * Gives title references whose qualifier is absent, duplicated or wrong for their native role.
      *
-     * @return source matches, each preserving its original offset
+     * @return each defective occurrence once
      */
-    List<MatchResult> defects() {
-        String masked = LITERAL.matcher(this.written()).replaceAll(match -> "#".repeat(match.group().length()));
-        List<MatchResult> references = REFERENCE.matcher(masked).results().toList();
-        String navigation = REFERENCE.matcher(masked).replaceAll("");
-        if (NAVIGATION.matcher(navigation).matches()) {
-            return List.of();
-        }
-        List<MatchResult> defects = new ArrayList<>();
+    List<CrossReference> defects() {
+        List<CrossReference> defects = new ArrayList<>();
         int first = 0;
-        while (first < references.size()) {
-            int last = last(masked, references, first);
-            defects.addAll(this.inGroup(masked, references.subList(first, last + 1)));
+        while (first < this.references().size()) {
+            int last = this.last(first);
+            defects.addAll(this.inGroup(this.references().subList(first, last + 1)));
             first = last + 1;
         }
         return List.copyOf(defects);
     }
 
-    private List<MatchResult> inGroup(String text, List<MatchResult> group) {
-        boolean sharedBefore = group.size() > 1 && before(text, group.getFirst().start(), PLURAL);
-        boolean sharedAfter = group.size() > 1 && after(text, group.getLast().end(), PLURAL);
-        return group.stream()
-            .filter(reference -> reference.group(2).isEmpty())
-            .filter(reference -> this.sections().contains(reference.group(1)))
-            .filter(reference -> this.defective(text, reference, sharedBefore, sharedAfter))
-            .toList();
+    private List<CrossReference> inGroup(List<CrossReference> group) {
+        Optional<String> sharedBefore = group.size() > 1 ? this.before(group.getFirst().start(), PLURAL) : Optional
+            .empty();
+        Optional<String> sharedAfter = group.size() > 1 ? this.after(group.getLast().end(), PLURAL) : Optional.empty();
+        return group.stream().filter(
+            reference -> this.targets().resolve(reference)
+                .filter(target -> target.heading().isPresent())
+                .filter(target -> this.title(reference, target))
+                .filter(target -> this.defective(reference, target, List.of(sharedBefore, sharedAfter)))
+                .isPresent()
+        ).toList();
     }
 
-    private boolean defective(String text, MatchResult reference, boolean sharedBefore, boolean sharedAfter) {
-        boolean preceding = sharedBefore || before(text, reference.start(), SINGULAR);
-        boolean following = sharedAfter || after(text, reference.end(), SINGULAR);
-        boolean identified = this.titles().at(reference.group(1))
-            .map(SectionReferenceText::plain)
-            .map(title -> IDENTIFIED.matcher(title.strip()).find())
-            .orElse(false);
-        return invalid(preceding, following, identified);
+    private boolean title(CrossReference reference, ReferenceTarget target) {
+        String shown = reference.supplied().map(ReferenceWords::plain)
+            .orElseGet(() -> this.shown(target));
+        String title = ReferenceWords.plain(target.heading().orElseThrow().rendered());
+        return shown.equals(title) || unquoted(shown).equals(title);
     }
 
-    private static boolean invalid(boolean preceding, boolean following, boolean identified) {
-        boolean duplicated = preceding && following;
-        boolean missing = !preceding && !following && !identified;
-        return duplicated || missing;
+    private static String unquoted(String text) {
+        boolean quoted = text.length() >= 2 && text.startsWith("\"") && text.endsWith("\"");
+        return quoted ? text.substring(1, text.length() - 1) : text;
     }
 
-    private static int last(String text, List<MatchResult> references, int first) {
+    private String shown(ReferenceTarget target) {
+        return ReferenceWords.plain(target.label().orElseGet(() -> target.heading().orElseThrow().rendered()));
+    }
+
+    private boolean defective(
+        CrossReference reference, ReferenceTarget target, List<Optional<String>> shared
+    ) {
+        Optional<String> before = shared.getFirst().or(() -> this.before(reference.start(), SINGULAR));
+        Optional<String> after = shared.getLast().or(() -> this.after(reference.end(), SINGULAR));
+        boolean wrong = wrong(before, after, target.heading().orElseThrow().appendix());
+        boolean doubled = before.isPresent() && after.isPresent();
+        boolean missing = before.isEmpty() && after.isEmpty() && !IDENTIFIED.matcher(
+            ReferenceWords.plain(target.heading().orElseThrow().rendered())
+        ).find();
+        return wrong || doubled || missing;
+    }
+
+    private static boolean wrong(Optional<String> before, Optional<String> after, boolean appendix) {
+        String allowed = appendix ? "appendix|appendices" : "section|sections";
+        return before.filter(word -> !word.matches(allowed)).isPresent()
+            || after.filter(word -> !word.matches(allowed)).isPresent();
+    }
+
+    private int last(int first) {
         int last = first;
         while (
-            last + 1 < references.size()
-                && SEPARATOR.matcher(text.substring(references.get(last).end(), references.get(last + 1).start()))
-                    .matches()
+            last + 1 < this.references().size() && SEPARATOR.matcher(
+                this.written().substring(
+                    this.references().get(last).end(), this.references().get(last + 1).start()
+                )
+            ).matches()
         ) {
             last += 1;
         }
         return last;
     }
 
-    private static boolean before(String text, int offset, String words) {
-        return Pattern.compile("(?i)\\b(?:" + words + ")\\s+$")
-            .matcher(plain(text.substring(0, offset))).find();
+    private Optional<String> before(int offset, String words) {
+        return Pattern.compile("(?i)\\b(" + words + ")\\s+$")
+            .matcher(this.written().substring(0, offset).replace("*", "").replace("_", ""))
+            .results().map(match -> match.group(1).toLowerCase(Locale.ROOT)).findFirst();
     }
 
-    private static boolean after(String text, int offset, String words) {
-        return Pattern.compile("(?i)^\\s+(?:" + words + ")\\b")
-            .matcher(plain(text.substring(offset))).find();
-    }
-
-    private static String plain(String text) {
-        return text.replace("*", "").replace("_", "");
+    private Optional<String> after(int offset, String words) {
+        return Pattern.compile("(?i)^\\s+(" + words + ")\\b")
+            .matcher(this.written().substring(offset).replace("*", "").replace("_", ""))
+            .results().map(match -> match.group(1).toLowerCase(Locale.ROOT)).findFirst();
     }
 }

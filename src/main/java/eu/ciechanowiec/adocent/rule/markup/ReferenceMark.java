@@ -1,46 +1,39 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.document.ReferenceText;
 
 /**
- * One cross-reference as the document writes it.
+ * A reference occurrence with its original column and unambiguous expanded source position.
  *
- * <p>AsciiDoc writes the same cross-reference two ways, and the two are not interchangeable to a
- * rule: the macro form names its target after a hash and may leave its brackets empty, while the
- * angle-bracket form names the target directly. Which form was written, and whether the brackets were
- * left empty, is what several of the reference rules are about, so both travel with the target.
- *
- * @param line   the line the reference is written on
- * @param column the one-based column the reference starts at
- * @param target the identifier the reference points at
- * @param macro  whether the reference is written as the macro form rather than the angle-bracket one
- * @param text   the text supplied inside the reference brackets
+ * @param line       the original opening line and markup context
+ * @param column     the one-based opening column
+ * @param occurrence the whole supported occurrence, including wrapped display text
+ * @param position   the zero-based expanded source position, distinguishing repeated includes
  */
-record ReferenceMark(MarkupLine line, int column, String target, boolean macro, String text) {
+record ReferenceMark(MarkupLine line, int column, CrossReference occurrence, int position) {
 
-    /**
-     * Says whether a macro asks its target to supply the link text.
-     *
-     * @return whether the macro has empty brackets
-     */
+    String target() {
+        return this.occurrence().identifier();
+    }
+
+    boolean macro() {
+        return this.occurrence().macro();
+    }
+
+    String text() {
+        return this.occurrence().text();
+    }
+
     boolean empty() {
-        return this.macro() && this.text().isEmpty();
+        return this.macro() && new ReferenceText(this.text()).supplied().isEmpty();
     }
 
-    /**
-     * Says whether supplied link text contains whitespace alone.
-     *
-     * @return whether the macro would display an empty link
-     */
     boolean blank() {
-        return this.macro() && !this.text().isEmpty() && this.text().isBlank();
+        return this.macro() && new ReferenceText(this.text()).blank();
     }
 
-    /**
-     * Gives where the reference was written.
-     *
-     * @return the span of the column the reference starts at
-     */
     SourceSpan span() {
         return this.line().at(this.column());
     }

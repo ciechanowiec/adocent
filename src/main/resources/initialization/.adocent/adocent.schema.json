@@ -346,6 +346,7 @@
         "Markup.SelfReference",
         "Markup.AnchorReferenceText",
         "Markup.SectionReferenceQualifier",
+        "Markup.ReferenceLocality",
         "Markup.FootnotePunctuation",
         "Markup.FootnoteBoundary",
         "Markup.FootnoteBareBracket",

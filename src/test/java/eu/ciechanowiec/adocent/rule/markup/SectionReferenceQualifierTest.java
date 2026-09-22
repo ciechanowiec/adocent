@@ -58,18 +58,17 @@ class SectionReferenceQualifierTest {
             "See the sections xref:#dates[],\nand xref:#fees[].",
             "See the xref:#dates[] and xref:#fees[] sections.",
             "See the section xref:#dates[] and the section xref:#fees[].",
-            "See the chapter xref:#dates[].",
-            "See the appendix xref:#dates[].",
             "See xref:#chapter[], xref:#appendix[], and xref:#numbered[].",
             "The sections xref:#numbered[], xref:#overridden[], and xref:#appendix[] follow.",
             "Follow the xref:#dates[payment schedule].",
+            "See xref:#misleading[].",
+            "See xref:#misleading[Section 3: Payments].",
             "See xref:#dates[ ].",
             "See xref:other.adoc#dates[].",
             "See xref:#missing[].",
             "[[amount]]The payment is due today.\n\nSee xref:#amount[].",
             "xref:#dates[], xref:#fees[]",
             ". xref:#dates[]\n. xref:#fees[]",
-            "|===\n|xref:#dates[] |xref:#fees[]\n|===",
             "See `xref:#dates[]` and +xref:#fees[]+.",
             "----\nSee xref:#dates[].\n----",
             "// See xref:#dates[].",
@@ -85,10 +84,11 @@ class SectionReferenceQualifierTest {
     @ValueSource(
         strings = {
             "See xref:#dates[].",
+            "See the chapter xref:#dates[].",
+            "See the appendix xref:#dates[].",
             "See the section xref:#dates[] section.",
             "See xref:#topic[].",
             "See xref:#appendix-topic[].",
-            "See xref:#misleading[].",
             "The section ends here. See xref:#dates[].",
             "See the section xref:#dates[]. Also see xref:#fees[].",
             "See the section xref:#dates[] and xref:#fees[].",
@@ -103,6 +103,11 @@ class SectionReferenceQualifierTest {
     )
     void reportsTheUnqualifiedOrDoublyQualifiedReference(String prose, @TempDir Path workspace) {
         assertEquals(1, findings(workspace, prose).size(), prose);
+    }
+
+    @Test
+    void requiresQualifiersInSeparateBareReferenceCells(@TempDir Path workspace) {
+        assertEquals(2, findings(workspace, "|===\n|xref:#dates[] |xref:#fees[]\n|===").size());
     }
 
     @Test

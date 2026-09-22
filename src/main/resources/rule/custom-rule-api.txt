@@ -66,7 +66,9 @@ public record DocumentReading(Map<String, String> attributes, List<Path> include
     DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics, Optional<List<SourceRecord>> sourceRecords);
 }
 
-public record ParsedHeading(int position, String rendered) {
+public record ParsedHeading(int position, String rendered, Optional<String> identifier, boolean appendix, Optional<String> referenceText) {
+    ParsedHeading(int position, String rendered);
+    ParsedHeading(int position, String rendered, Optional<String> identifier, boolean appendix);
 }
 
 public record SourceRecord(int position, Optional<SourceFields> fields) {
@@ -124,16 +126,19 @@ public record Footnote(String id, Optional<String> body, boolean reuse, List<Str
 public record BibliographyEntry(Anchor anchor, String label, Map<String, String> fields, SourceClass sourceClass, Optional<String> type, Optional<String> status, SourceSpan span) {
 }
 
-public record DocumentStructure(List<ProseBody> bodies, List<ListGroup> lists, List<TableGrid> tables, List<MarkupCell> cells) {
+public record DocumentStructure(List<ProseBody> bodies, List<ListGroup> lists, List<TableGrid> tables, List<MarkupCell> cells, ReferenceContext references) {
+    DocumentStructure(List<ProseBody> bodies, List<ListGroup> lists, List<TableGrid> tables, List<MarkupCell> cells);
 }
 
-public record BodyParagraph(Paragraph paragraph, int position, int lineCount) {
+public record BodyParagraph(Paragraph paragraph, int position, int lineCount, int lastColumn) {
+    BodyParagraph(Paragraph paragraph, int position, int lineCount);
 }
 
 public record ProseBody(List<BodyParagraph> paragraphs) {
 }
 
-public record ListMember(ListItem item, int position, boolean attached) {
+public record ListMember(ListItem item, int position, boolean attached, List<String> blockKinds) {
+    ListMember(ListItem item, int position, boolean attached);
 }
 
 public record ListGroup(List<ListMember> items, Optional<Paragraph> introduction, int depth, boolean ordered, int position, Optional<ListMember> parent, boolean afterContinuation) {
@@ -146,4 +151,14 @@ public record HeaderCell(String text, int column, int width) {
 }
 
 public record MarkupCell(TableCell cell, int firstLine, int lastLine, int lastColumn) {
+}
+
+public record ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes) {
+    ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents);
+}
+
+public record ReferenceDocument(Path input, List<ParsedHeading> headings, List<Anchor> anchors) {
+}
+
+public record ReferenceScope(int paragraphPosition, int paragraphColumn, int listPosition, int listColumn) {
 }

@@ -1,0 +1,6 @@
+= Title
+
+[[amount]]The amount is fixed.
+
+// adocent-disable-next-line Markup.ReferenceLocality
+See xref:#amount[above].

@@ -1,16 +1,17 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Anchor;
+import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Footnote;
 import eu.ciechanowiec.adocent.api.Reference;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * The anchors, cross references and footnotes written inline in a document.
@@ -20,20 +21,15 @@ import java.util.stream.Stream;
  * is converted. All three are therefore read from the retained sources, which is also what keeps a
  * finding about one of them pointing at the file, line and column it was written at.
  *
- * @param scan the sweep of the sources the markup is read from
+ * @param scan       the sweep of the sources the markup is read from
+ * @param boundaries native ownership guards for complete reference occurrences
  */
-record InlineMarkup(SourceScan scan) {
+record InlineMarkup(SourceScan scan, ReferenceBoundaries boundaries) {
 
     private static final Pattern CROSS_REFERENCE = Pattern.compile("<<([^,>]+)(?:,([^>]*))?>>");
 
-    private static final Pattern REFERENCE_MACRO = Pattern.compile("xref:([^\\[\\s]+)\\[([^]]*)]");
-
     private static final Pattern FOOTNOTE = Pattern.compile(
         "footnote:([\\p{Alnum}_][\\p{Alnum}_.-]*)\\[((?:\\\\.|[^]\\\\])*)]"
-    );
-
-    private static final Comparator<SourceSpan> ORDER = Comparator.comparingInt(SourceSpan::startLine).thenComparingInt(
-        SourceSpan::startColumn
     );
 
     /**
@@ -55,12 +51,24 @@ record InlineMarkup(SourceScan scan) {
      * @return the references, in the order they are written
      */
     List<Reference> references(Collection<String> declared) {
-        return Stream.concat(
-            this.scan().withoutPassthrough().found(CROSS_REFERENCE, (match, span) -> reference(match, span, declared))
-                .stream(),
-            this.scan().withoutPassthrough().found(REFERENCE_MACRO, (match, span) -> reference(match, span, declared))
-                .stream()
-        ).sorted(Comparator.comparing(Reference::span, ORDER)).toList();
+        DocumentSource source = this.scan().source();
+        if (source.count() == 0) {
+            return List.of();
+        }
+        SourceFragment fragment = new SourceFragment(
+            source, 1, 1, source.count(), source.at(source.count()).text().length()
+        );
+        String masked = IntStream.rangeClosed(1, source.count()).mapToObj(
+            line -> this.scan().skipped().contains(line) ? "\0".repeat(source.at(line).text().length())
+                : source.at(line).text()
+        ).collect(Collectors.joining("\n"));
+        return new CrossReferences(masked).all(this.boundaries()).stream().map(
+            reference -> new Reference(
+                reference.target(), Optional.of(reference.text()).map(String::strip).filter(text -> !text.isEmpty()),
+                reference.local() && declared.contains(reference.identifier()),
+                fragment.spanOf(reference.start(), reference.end())
+            )
+        ).toList();
     }
 
     /**
@@ -81,12 +89,6 @@ record InlineMarkup(SourceScan scan) {
             CROSS_REFERENCE.matcher(body).results().map(cited -> cited.group(1).strip()).toList(),
             span
         );
-    }
-
-    private static Reference reference(MatchResult match, SourceSpan span, Collection<String> declared) {
-        String target = match.group(1).strip();
-        String identifier = target.startsWith("#") ? target.substring(1) : target;
-        return new Reference(target, text(match), declared.contains(identifier), span);
     }
 
     private static Optional<String> text(MatchResult match) {

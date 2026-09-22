@@ -24,7 +24,8 @@ record AnchorChecks() {
             new InternalReferences(),
             new SelfReference(),
             new AnchorReferenceText(),
-            new SectionReferenceQualifier()
+            new SectionReferenceQualifier(),
+            new ReferenceLocality()
         );
     }
 }

@@ -29,11 +29,12 @@ public record DocumentParse(ProjectRepository repository, SafePath input, Langua
         SourceExpansion expansion = new SourceExpansion(this.repository(), this.input());
         Path written = this.input().value();
         Path relative = this.repository().root().relativize(written);
-        return new DocumentModel(
+        Document document = new DocumentModel(
             expansion,
             new MarkupParse(expansion.source(), relative).performed(),
             new DocumentLanguage(written, this.fallback()).chosen(),
             relative
         ).built();
+        return new ReferenceDocuments(this.repository(), document).attached();
     }
 }

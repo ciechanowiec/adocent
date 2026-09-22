@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Anchor;
 import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.DocumentStructure;
 import eu.ciechanowiec.adocent.api.MarkupIndex;
 import eu.ciechanowiec.adocent.api.SourceRecord;
 import java.util.List;
@@ -16,10 +17,11 @@ import java.util.stream.Collectors;
  * A second pass could resolve a reference against a different reading of the sources, and there is
  * only one reading of them.
  *
- * @param source  the expanded sources to sweep
- * @param records source-field ownership from the existing parse
+ * @param source    the expanded sources to sweep
+ * @param records   source-field ownership from the existing parse
+ * @param structure native ownership from that same parse
  */
-record MarkupSweep(DocumentSource source, List<SourceRecord> records) {
+record MarkupSweep(DocumentSource source, List<SourceRecord> records, DocumentStructure structure) {
 
     MarkupSweep {
         records = List.copyOf(records);
@@ -32,7 +34,8 @@ record MarkupSweep(DocumentSource source, List<SourceRecord> records) {
      */
     MarkupIndex index() {
         InlineMarkup markup = new InlineMarkup(
-            new SourceScan(this.source(), new VerbatimRegions(this.source()).lines())
+            new SourceScan(this.source(), new VerbatimRegions(this.source()).lines()),
+            new ReferenceBoundaries(this.source(), this.structure().references().paragraphs())
         );
         List<Anchor> declared = markup.anchors();
         return new MarkupIndex(

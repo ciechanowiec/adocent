@@ -1,14 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.document.AnchorDeclaration;
 import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -27,10 +24,6 @@ record MarkupAnchors(List<MarkupLine> lines) {
 
     private static final Pattern MACRO = Pattern.compile(
         "(?<![\\w\\\\])anchor:(" + AnchorIdentifier.TOKEN + ")\\[([^]\\n]*)]"
-    );
-
-    private static final Pattern STANDALONE = Pattern.compile(
-        "^\\s*\\[#" + AnchorIdentifier.TOKEN + "]\\s*$"
     );
 
     /**
@@ -55,17 +48,6 @@ record MarkupAnchors(List<MarkupLine> lines) {
     }
 
     /**
-     * Gives the identifiers of every anchor the document declares.
-     *
-     * @return the declared identifiers
-     */
-    Set<String> ids() {
-        return this.all().stream().filter(AnchorMark::resolves).map(AnchorMark::id).collect(
-            Collectors.toUnmodifiableSet()
-        );
-    }
-
-    /**
      * Gives every anchor written on one line.
      *
      * @param line the line to read
@@ -84,26 +66,6 @@ record MarkupAnchors(List<MarkupLine> lines) {
             Stream.of(INLINE, MACRO).flatMap(pattern -> pattern.matcher(masked).results())
                 .map(match -> mark(line, match))
         );
-    }
-
-    /**
-     * Says whether a line holds nothing but an anchor.
-     *
-     * <p>An anchor that stands alone on a line anchors whatever follows it, which is how a section is
-     * anchored: the anchor goes on the line above the heading.
-     *
-     * @param line the line to read
-     * @return whether the line is written as an anchor and nothing else
-     */
-    static boolean standalone(MarkupLine line) {
-        String written = line.codeMasked();
-        return STANDALONE.matcher(written).matches()
-            || new AnchorDeclarations(line.written(), written).all().stream()
-                .filter(AnchorDeclaration::declared)
-                .anyMatch(
-                    declaration -> written.substring(0, declaration.span().startColumn() - 1).isBlank()
-                        && written.substring(declaration.span().endColumn()).isBlank()
-                );
     }
 
     private static AnchorMark mark(MarkupLine line, MatchResult match) {

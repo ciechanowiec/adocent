@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -10,8 +9,6 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 /**
  * A sweep of the expanded sources for every place one pattern is written at.
@@ -52,29 +49,6 @@ record SourceScan(DocumentSource source, Set<Integer> skipped) {
             collected.addAll(this.inLine(number, pattern, built));
         }
         return List.copyOf(collected);
-    }
-
-    /**
-     * Excludes literal inline passthrough text while retaining expanded and original positions.
-     *
-     * @return the scan used to collect live references
-     */
-    SourceScan withoutPassthrough() {
-        String detected = IntStream.rangeClosed(1, this.source().count())
-            .mapToObj(
-                number -> this.skipped().contains(number) ? "\0".repeat(this.source().at(number).text().length()) : this
-                    .source().at(number).text()
-            )
-            .collect(Collectors.joining("\n"));
-        String[] masked = AnchorDeclarations.withoutPassthrough(detected).split("\n", -1);
-        DocumentSource view = new DocumentSource(
-            IntStream.range(0, this.source().count()).mapToObj(
-                index -> new SourceLine(
-                    this.source().at(index + 1).path(), this.source().at(index + 1).number(), masked[index]
-                )
-            ).toList()
-        );
-        return new SourceScan(view, this.skipped());
     }
 
     private <T> List<T> inLine(int number, Pattern pattern, BiFunction<MatchResult, SourceSpan, T> built) {

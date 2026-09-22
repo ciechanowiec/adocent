@@ -38,7 +38,10 @@ record AnchorFormat() implements BuiltInCheck {
                     position -> MarkupAnchors.on(lines.get(position))
                         .flatMap(anchor -> checked(anchor, entries, position + 1).stream())
                 ),
-            new ReferenceAttributes(lines).findings().stream()
+            Stream.concat(
+                new ReferenceAttributes(lines).findings().stream(),
+                new AnchorPlacement(document).findings().stream()
+            )
         ).toList();
     }
 

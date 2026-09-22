@@ -306,10 +306,21 @@
     "name": "SectionReferenceQualifier",
     "languages": "en",
     "severity": "error",
-    "summary": "Empty-bracket section reference in prose missing a section qualifier or carrying qualifiers on both sides",
+    "summary": "Full-title section reference in prose missing a section qualifier or carrying qualifiers on both sides",
     "rationale": "A section title needs a clear place in the sentence; a shared qualifier or concise link text keeps references readable.",
     "reference": "README-guideline-writing.adoc#section-reference-qualifiers",
     "failingExample": "= Agreement\n\nThe dates appear in xref:#payment-dates[].\n\n[[payment-dates]]\n== Payment Dates\n"
+  },
+  {
+    "id": "Markup.ReferenceLocality",
+    "group": "Markup",
+    "name": "ReferenceLocality",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Explicit directional reference outside its paragraph or sibling list",
+    "rationale": "Above and below locate an explicitly referenced target only within the same paragraph or one same-parent sibling list.",
+    "reference": "README-guideline-writing.adoc#general-cross-reference-requirements",
+    "failingExample": "[[amount]]The amount is fixed.\n\nSee xref:#amount[above]."
   },
   {
     "id": "Markup.FootnotePunctuation",

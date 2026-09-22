@@ -7,3 +7,5 @@ Defaults are listed in <<_connection_pool>>.
 ----
 
 Defaults are listed in <<_connection_pool>>.
+
+== Connection pool

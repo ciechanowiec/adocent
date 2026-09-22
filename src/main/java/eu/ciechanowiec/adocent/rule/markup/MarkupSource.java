@@ -18,7 +18,7 @@ record MarkupSource(DocumentSource source) {
      */
     List<MarkupLine> lines() {
         return new SourceContexts(this.source()).lines().stream()
-            .map(context -> new MarkupLine(context.written(), context.block(), context.inTable(), context.nested()))
+            .map(context -> new MarkupLine(context.written(), context.block()))
             .toList();
     }
 }

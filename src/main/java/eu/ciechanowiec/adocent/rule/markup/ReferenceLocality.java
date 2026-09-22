@@ -1,0 +1,75 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import eu.ciechanowiec.adocent.api.Anchor;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.ListGroup;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+/**
+ * Keeps explicit directional links inside one native paragraph or same-parent sibling group.
+ */
+record ReferenceLocality() implements BuiltInCheck {
+
+    private static final Pattern DIRECTION = Pattern.compile(
+        "(?iu)(?:(?:the )?(?:section|paragraph|table|figure|item|definition) )?(?:above|below|powyżej|poniżej)"
+    );
+
+    @Override
+    public RuleId id() {
+        return MarkupReading.rule("ReferenceLocality");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        ReferenceParagraphs contexts = new ReferenceParagraphs(document);
+        ReferenceTargets targets = new ReferenceTargets(document);
+        List<ReferenceParagraph> paragraphs = contexts.all();
+        return paragraphs.stream().flatMap(
+            paragraph -> paragraph.references().stream()
+
+                .filter(
+                    reference -> targets.resolve(reference)
+                        .filter(target -> directional(reference, target))
+                        .filter(target -> !local(document, contexts, paragraph, target)).isPresent()
+                )
+                .map(reference -> finding(paragraph, reference))
+        ).toList();
+    }
+
+    private static boolean directional(CrossReference reference, ReferenceTarget target) {
+        String text = reference.supplied().map(ReferenceWords::plain).orElse("");
+        boolean named = target.identifier().equalsIgnoreCase(text)
+            || target.heading().filter(heading -> ReferenceWords.plain(heading.rendered()).equalsIgnoreCase(text))
+                .isPresent()
+            || target.label().filter(label -> ReferenceWords.plain(label).equalsIgnoreCase(text)).isPresent();
+        return !named && DIRECTION.matcher(text).matches();
+    }
+
+    private static boolean local(
+        Document document, ReferenceParagraphs contexts, ReferenceParagraph paragraph, ReferenceTarget target
+    ) {
+        boolean same = document.markup().anchors().stream().filter(anchor -> anchor.id().equals(target.identifier()))
+            .anyMatch(anchor -> paragraph.contains(anchor.span()) || sameList(contexts, paragraph, anchor));
+        return target.local() && same;
+    }
+
+    private static boolean sameList(ReferenceParagraphs contexts, ReferenceParagraph paragraph, Anchor anchor) {
+        Optional<ListGroup> origin = contexts.group(paragraph);
+        return origin.isPresent() && contexts.all().stream().filter(context -> context.contains(anchor.span()))
+            .anyMatch(context -> contexts.group(context).equals(origin));
+    }
+
+    private static Finding finding(ReferenceParagraph paragraph, CrossReference reference) {
+        return new Finding(
+            paragraph.span(reference),
+            "Directional reference to '%s' must stay in the same paragraph or same-parent sibling list"
+                .formatted(reference.identifier()), Optional.empty()
+        );
+    }
+}

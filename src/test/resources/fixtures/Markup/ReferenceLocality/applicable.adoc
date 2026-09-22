@@ -1,0 +1,5 @@
+= Title
+
+[[amount]]The amount is fixed.
+
+See xref:#amount[below].

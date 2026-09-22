@@ -7,3 +7,5 @@
 
 Sizing is described in xref:#connection-pool[the pool section].
 Retitling breaks a reference such as <<_connection_pool>>.
+
+== Connection pool

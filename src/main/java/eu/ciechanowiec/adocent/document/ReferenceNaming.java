@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -49,7 +50,7 @@ import java.util.stream.Stream;
 public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes) {
 
     private static final List<Pattern> REFERENCES = List.of(
-        Pattern.compile("\\b(?:xref|link|https?|ftp):[^\\s\\[]*\\[([^]]*?)\\^?]"),
+        Pattern.compile("\\b(?:link|https?|ftp):[^\\s\\[]*\\[([^]]*?)\\^?]"),
         Pattern.compile("<<[^>,]*,([^>]*)>>"),
         Pattern.compile("(?<!\\[)\\[\\[[^],]+,([^]]*)]]")
     );
@@ -61,10 +62,6 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes
      * opens with a third bracket and renders where it is written, so it is left alone.
      */
     private static final Pattern INLINE_ANCHOR = Pattern.compile("(?<!\\[)\\[\\[(?!\\[)[^]]*]] ?");
-
-    private static final Pattern EMPTY_REFERENCE = Pattern.compile("\\bxref:([^\\s\\[]*)\\[]");
-
-    private static final String LOCAL = "#";
 
     /**
      * Reads a text apart from a document, which supplies no words to any reference of it.
@@ -212,13 +209,11 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes
      * read in its stead wherever they are to be had.
      */
     private Stream<ShownPiece> supplied() {
-        return EMPTY_REFERENCE.matcher(this.text())
-            .results()
+        return new CrossReferences(this.text()).all().stream().filter(CrossReference::macro)
+            .filter(reference -> reference.supplied().isEmpty())
             .flatMap(
-                match -> this.anchors()
-                    .at(identifier(match.group(1)))
-                    .map(words -> new ShownPiece(words, match.start(), match.end(), true))
-                    .stream()
+                reference -> this.anchors().at(reference.identifier())
+                    .map(words -> new ShownPiece(words, reference.start(), reference.end(), true)).stream()
             );
     }
 
@@ -233,15 +228,13 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes
             .map(match -> new ShownPiece("", match.start(), match.end(), false));
     }
 
-    private static String identifier(String written) {
-        return written.startsWith(LOCAL) ? written.substring(LOCAL.length()) : written;
-    }
-
     private boolean[] naming() {
         boolean[] naming = new boolean[this.text().length()];
         REFERENCES.forEach(
             pattern -> pattern.matcher(this.text()).results().forEach(match -> name(naming, match))
         );
+        new CrossReferences(this.text()).all().stream().filter(CrossReference::macro)
+            .forEach(reference -> nameReference(naming, reference));
         return naming;
     }
 
@@ -253,6 +246,32 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes
     private static void name(boolean[] naming, MatchResult match) {
         Arrays.fill(naming, match.start(), match.start(1), true);
         Arrays.fill(naming, match.end(1), match.end(), true);
+    }
+
+    private static void nameReference(boolean[] naming, CrossReference reference) {
+        Optional<ReferenceValue> value = new ReferenceText(reference.text()).value();
+        int body = reference.end() - reference.text().length() - 1;
+        int first = value.map(ReferenceValue::start).orElse(reference.text().length()) + body;
+        int last = value.map(ReferenceValue::end).orElse(reference.text().length()) + body;
+        Arrays.fill(naming, reference.start(), first, true);
+        Arrays.fill(naming, last, reference.end(), true);
+        value.ifPresent(supplied -> nameEscapes(naming, reference, supplied));
+    }
+
+    private static void nameEscapes(boolean[] naming, CrossReference reference, ReferenceValue value) {
+        String text = reference.text();
+        char delimiter = value.start() > 0 ? text.charAt(value.start() - 1) : '\0';
+        int body = reference.end() - text.length() - 1;
+        IntStream.range(value.start(), Math.max(value.start(), value.end() - 1))
+            .filter(position -> text.charAt(position) == '\\')
+            .filter(position -> escapable(text.charAt(position + 1), delimiter))
+            .forEach(position -> naming[body + position] = true);
+    }
+
+    private static boolean escapable(char value, char delimiter) {
+        boolean quote = delimiter == '\'' || delimiter == '"';
+        boolean escapedQuote = quote && value == delimiter;
+        return value == ']' || escapedQuote;
     }
 
     /*

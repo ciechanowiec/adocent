@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.asciidoctor.ast.Section;
 import org.asciidoctor.ast.StructuralNode;
 
 /**
@@ -59,7 +60,14 @@ record NativeHeadings(DocumentSource source, StructuralNode root, Map<String, St
     private static Optional<ParsedHeading> heading(StructuralNode node) {
         return SourceRecords.position(node).flatMap(
             position -> Optional.ofNullable(node.getTitle())
-                .map(title -> new ParsedHeading(position, title))
+                .map(
+                    title -> new ParsedHeading(
+                        position, title, Optional.ofNullable(node.getId()),
+                        node instanceof Section section
+                            && "appendix".equals(section.getSectionName()),
+                        node.isReftext() ? Optional.ofNullable(node.getReftext()) : Optional.empty()
+                    )
+                )
         );
     }
 }

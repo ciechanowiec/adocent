@@ -4,31 +4,23 @@ import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.MarkupBlock;
-import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
 /**
  * One source line, read as a markup rule reads it.
  *
- * <p>What a line means depends on where it stands. A markup rule therefore never reads a line on its
- * own: it reads it together with the block it stands in, the table it may stand in, and the nesting
- * that decides whether a leading run of equals signs opens a section or merely sits inside one.
- * Carrying those three answers beside the text is what lets a rule state its own condition without
- * restating the classification that every other rule needs too.
+ * <p>The retained original line supplies diagnostic coordinates, while its active block context
+ * keeps displayed source and comments apart from live markup.
  *
  * @param written the line as the document writes it
- * @param block   what the block the line stands in does to the line
- * @param inTable whether the line stands inside a table
- * @param nested  whether the line stands inside a delimited block of any other kind
+ * @param block   the active markup context
  */
-record MarkupLine(SourceLine written, MarkupBlock block, boolean inTable, boolean nested) {
+record MarkupLine(SourceLine written, MarkupBlock block) {
 
     private static final Pattern CODE_SPAN = Pattern.compile("`+[^`]*`+");
 
     private static final Pattern QUOTED_PASSTHROUGH = Pattern.compile("\"\\+.*?\\+\"");
-
-    private static final Pattern HEADING = Pattern.compile("^(=+)\\s+\\S");
 
     /**
      * Gives the text of the line.
@@ -46,15 +38,6 @@ record MarkupLine(SourceLine written, MarkupBlock block, boolean inTable, boolea
      */
     int number() {
         return this.written().number();
-    }
-
-    /**
-     * Gives the text of the line without the whitespace around it.
-     *
-     * @return the stripped text
-     */
-    String token() {
-        return this.text().strip();
     }
 
     /**
@@ -95,18 +78,6 @@ record MarkupLine(SourceLine written, MarkupBlock block, boolean inTable, boolea
      */
     String markupMasked() {
         return AnchorDeclarations.withoutPassthrough(this.codeMasked());
-    }
-
-    /**
-     * Reads the line as a section heading.
-     *
-     * @return the level of the heading, or nothing when the line opens no section
-     */
-    Optional<Integer> heading() {
-        if (!this.prose() || this.nested()) {
-            return Optional.empty();
-        }
-        return HEADING.matcher(this.text()).results().findFirst().map(match -> match.group(1).length());
     }
 
     /**

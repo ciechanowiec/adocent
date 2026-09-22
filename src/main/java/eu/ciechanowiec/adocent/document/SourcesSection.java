@@ -96,7 +96,16 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
      * @return that line, or nothing when the document marks no bibliography
      */
     public Optional<SourceLine> anchor() {
-        return this.anchorIn(this.writtenPositions()).map(this.source()::at);
+        return this.anchorPosition().map(this.source()::at);
+    }
+
+    /**
+     * Gives the expanded occurrence owned by the bibliography marker diagnostic.
+     *
+     * @return the canonical marker's position, without conflating repeated original locations
+     */
+    public Optional<Integer> anchorPosition() {
+        return this.anchorIn(this.writtenPositions());
     }
 
     /**

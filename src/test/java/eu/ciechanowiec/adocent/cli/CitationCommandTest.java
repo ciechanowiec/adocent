@@ -87,7 +87,7 @@ class CitationCommandTest {
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
         String claim = original.lines().filter(line -> line.contains("footnote:gate[")).findFirst().orElseThrow();
-        String written = original.replace(claim, "[[ordinary]]\n" + claim + "footnote:[Inferred from: <<ordinary>>?]");
+        String written = original.replace(claim, "[[ordinary]]" + claim + "footnote:[Inferred from: <<ordinary>>?]");
         Files.writeString(input, written);
         Outcome ordinary = run.perform(LINT, ArchiveIdentityCommandTest.document(language), JSON);
         assertEquals(ExitCode.ERROR_FINDINGS, ordinary.code(), ordinary.output() + ordinary.diagnostics());

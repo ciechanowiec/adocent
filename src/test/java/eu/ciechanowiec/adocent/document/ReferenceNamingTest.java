@@ -14,7 +14,7 @@ class ReferenceNamingTest {
     @Test
     void blanksTheNamingOfAMacroAndKeepsTheWordsItShows() {
         assertEquals(
-            "Read               a lint run   today.",
+            "Read               a lint run^  today.",
             new ReferenceNaming("Read xref:#linting[a lint run^] today.").blanked()
         );
     }
@@ -103,7 +103,7 @@ class ReferenceNamingTest {
     @Test
     void takesTheNamingOutOfTheWordsAReaderReads() {
         assertEquals(
-            "Read a lint run today.",
+            "Read a lint run^ today.",
             new ReferenceNaming("Read xref:#linting[a lint run^] today.").shown()
         );
     }
@@ -118,7 +118,7 @@ class ReferenceNamingTest {
         assertEquals(
             written.indexOf(words) + words.length(), naming.past("Read a lint run".length())
         );
-        assertEquals(written.length(), naming.past("Read a lint run today.".length()));
+        assertEquals(written.length(), naming.past("Read a lint run^ today.".length()));
     }
 
     /*

@@ -4,11 +4,8 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /**
  * Rejects a cross-reference to the heading of the section the reference stands in.
@@ -27,26 +24,16 @@ record SelfReference() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        List<MarkupLine> lines = new MarkupReading(document).lines();
-        SectionAnchors sections = SectionAnchors.of(lines);
-        return IntStream.range(0, lines.size())
-            .boxed()
-            .flatMap(position -> own(sections, lines.get(position), position))
-            .map(SelfReference::finding)
-            .toList();
-    }
-
-    private static Stream<ReferenceMark> own(
-        SectionAnchors sections, MarkupLine line, int position
-    ) {
-        return Optional.of(line)
-            .filter(MarkupLine::prose)
-            .map(prose -> referring(sections.naming(position), prose))
-            .orElseGet(Stream::empty);
-    }
-
-    private static Stream<ReferenceMark> referring(Collection<String> naming, MarkupLine line) {
-        return MarkupReferences.on(line).filter(reference -> naming.contains(reference.target()));
+        SectionAnchors sections = SectionAnchors.of(document);
+        ReferenceTargets targets = new ReferenceTargets(document);
+        return MarkupReferences.of(document).allTargets().stream()
+            .filter(
+                reference -> targets.resolve(reference.occurrence())
+                    .filter(ReferenceTarget::local)
+                    .filter(target -> sections.naming(reference.position()).contains(target.identifier()))
+                    .isPresent()
+            )
+            .map(SelfReference::finding).toList();
     }
 
     private static Finding finding(ReferenceMark reference) {

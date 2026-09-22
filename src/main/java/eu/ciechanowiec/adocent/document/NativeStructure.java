@@ -2,13 +2,12 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.BodyParagraph;
 import eu.ciechanowiec.adocent.api.DocumentStructure;
-import eu.ciechanowiec.adocent.api.HeaderCell;
 import eu.ciechanowiec.adocent.api.ListGroup;
 import eu.ciechanowiec.adocent.api.ListMember;
 import eu.ciechanowiec.adocent.api.MarkupCell;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.ProseBody;
-import eu.ciechanowiec.adocent.api.TableGrid;
+import eu.ciechanowiec.adocent.api.ReferenceContext;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -49,8 +48,16 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
                 .map(this::body).toList(),
             nodes.stream().filter(located -> LISTS.contains(located.node().getContext())).map(this::list)
                 .filter(group -> !group.items().isEmpty()).toList(),
-            nodes.stream().filter(located -> located.node() instanceof Table).map(NativeStructure::table).toList(),
-            nodes.stream().flatMap(located -> located.cell().stream()).distinct().map(this::cell).toList()
+            nodes.stream().filter(located -> located.node() instanceof Table)
+                .map(located -> new NativeTable((Table) located.node(), located.context().spans()).grid()).toList(),
+            nodes.stream().flatMap(located -> located.cell().stream()).distinct().map(this::cell).toList(),
+            new ReferenceContext(
+                nodes.stream().flatMap(located -> new ReferenceProse(located.node(), located.context()).paragraphs())
+                    .toList(), List.of(),
+                nodes.stream().flatMap(
+                    located -> new ReferenceProse(located.node(), located.context()).scopes(located.cell())
+                ).toList()
+            )
         );
     }
 
@@ -93,8 +100,11 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
 
     private Stream<BodyParagraph> direct(StructuralNode node, ProseContext context) {
         if (PROSE.contains(node.getContext())) {
+            SourceFragment fragment = ReferenceProse.extent(
+                context.spans().fragmentOf(node, NodeTree.linesOf(node)), NodeTree.linesOf(node)
+            );
             return this.paragraph(node, context).stream().map(
-                paragraph -> new BodyParagraph(paragraph, NodeSpan.reportedLine(node), NodeTree.linesOf(node).size())
+                paragraph -> ReferenceProse.occurrence(paragraph, fragment)
             );
         }
         return Stream.of(node).filter(child -> "olist".equals(child.getContext()))
@@ -102,8 +112,11 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
             .flatMap(
                 raw -> new ListItems(context).item(raw).header().stream()
                     .map(
-                        paragraph -> new BodyParagraph(
-                            paragraph, NodeSpan.reportedLine(raw.node()), (int) raw.source().lines().count()
+                        paragraph -> ReferenceProse.occurrence(
+                            paragraph, ReferenceProse.extent(
+                                context.spans().fragmentOf(raw.node(), raw.source().lines().toList()),
+                                raw.source().lines().toList()
+                            )
                         )
                     )
             );
@@ -115,7 +128,8 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
             .map(
                 raw -> new ListMember(
                     new ListItems(located.context()).item(raw), NodeSpan.reportedLine(raw.node()),
-                    !raw.node().getBlocks().isEmpty()
+                    !raw.node().getBlocks().isEmpty(), raw.node().getBlocks().stream().map(StructuralNode::getContext)
+                        .toList()
                 )
             ).toList();
         Optional<Paragraph> previous = located.previous().flatMap(node -> this.paragraph(node, located.context()));
@@ -140,21 +154,6 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
             .filter(child -> !this.metadata().contains(NodeSpan.reportedLine(child)))
             .map(child -> context.paragraph(context.spans().fragmentOf(child, NodeTree.linesOf(child))))
             .filter(paragraph -> !paragraph.text().isBlank()).findFirst();
-    }
-
-    private static TableGrid table(Located located) {
-        Table table = (Table) located.node();
-        List<HeaderCell> headers = new TableLayout(table).cells().stream().filter(GridCell::header)
-            .map(
-                cell -> new HeaderCell(
-                    Optional.ofNullable(cell.node().getText()).orElse(""), cell.column(),
-                    Math.max(1, cell.node().getColspan())
-                )
-            ).toList();
-        return new TableGrid(
-            table.getColumns().size(), headers,
-            located.context().spans().source().at(NodeSpan.reportedLine(table)).span()
-        );
     }
 
     private MarkupCell cell(LocatedCell cell) {

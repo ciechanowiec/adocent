@@ -1,90 +1,61 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.document.AnchorDeclarations;
-import eu.ciechanowiec.adocent.document.AnchorIdentifier;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.document.CrossReferences;
+import eu.ciechanowiec.adocent.document.ReferenceBoundaries;
 import java.util.List;
-import java.util.regex.MatchResult;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 /**
- * Every cross-reference the document makes to a place inside itself.
+ * Current-document references read together so supported display-text wrapping survives.
  *
- * <p>A reference to another file is left out: it names a document this one cannot resolve against,
- * and none of the rules that read this is about it. What is left is the set of references whose
- * targets the document itself either declares or fails to declare.
- *
- * @param lines the lines of the document, read as a markup rule reads them
+ * @param lines      original lines with their markup contexts
+ * @param boundaries native occurrence extents
  */
-record MarkupReferences(List<MarkupLine> lines) {
+record MarkupReferences(List<MarkupLine> lines, ReferenceBoundaries boundaries) {
 
-    private static final Pattern MACRO = Pattern.compile(
-        "(?<![\\w\\\\])xref:(#?" + AnchorIdentifier.TOKEN + ")\\[([^]\\n]*)]"
-    );
-
-    private static final Pattern ANGLE = Pattern.compile("(?<!\\\\)<<(" + AnchorIdentifier.TOKEN + ")(?=,|>>)");
-
-    /**
-     * Copies the lines so that the references stay the references of the document they were read from.
-     */
     MarkupReferences {
         lines = List.copyOf(lines);
     }
 
-    @Override
-    public List<MarkupLine> lines() {
-        return List.copyOf(this.lines);
+    static MarkupReferences of(Document document) {
+        return new MarkupReferences(
+            new MarkupReading(document).lines(), new ReferenceBoundaries(
+                document.source(), document.markup().structure().stream()
+                    .flatMap(structure -> structure.references().paragraphs().stream()).toList()
+            )
+        );
     }
 
     /**
-     * Gives every reference the document makes, in the order it makes them.
+     * Gives local reference occurrences at their original opening columns.
      *
-     * @return the references
+     * @return the references in expanded source order
      */
     List<ReferenceMark> all() {
-        String raw = this.lines().stream().map(line -> line.prose() ? line.text() : "\0".repeat(line.text().length()))
-            .collect(Collectors.joining("\n"));
-        String[] protectedLines = AnchorDeclarations.withoutPassthrough(raw).split("\n", -1);
-        return IntStream.range(0, this.lines().size()).filter(index -> this.lines().get(index).prose())
-            .mapToObj(index -> on(this.lines().get(index), MarkupLine.codeMasked(protectedLines[index])))
-            .flatMap(stream -> stream).toList();
+        return this.allTargets().stream().filter(reference -> reference.occurrence().local()).toList();
     }
 
     /**
-     * Gives every reference written on one line.
+     * Gives references including separately supplied documents for target-aware checks.
      *
-     * @param line the line to read
-     * @return the references written on it, in the order they are written
+     * @return all supported occurrences in expanded source order
      */
-    static Stream<ReferenceMark> on(MarkupLine line) {
-        return on(line, line.markupMasked());
+    List<ReferenceMark> allTargets() {
+        String text = this.lines().stream()
+            .map(line -> line.prose() ? line.text() : "\0".repeat(line.text().length()))
+            .collect(Collectors.joining("\n"));
+        return new CrossReferences(text).all(this.boundaries()).stream()
+            .map(reference -> this.mark(text, reference)).toList();
     }
 
-    private static Stream<ReferenceMark> on(MarkupLine line, String masked) {
-        return Stream.concat(
-            MACRO.matcher(masked)
-                .results()
-                .filter(MarkupReferences::local)
-                .map(match -> macro(line, match)),
-            ANGLE.matcher(masked)
-                .results()
-                .map(match -> new ReferenceMark(line, match.start() + 1, match.group(1), false, ""))
-        );
-    }
-
-    private static ReferenceMark macro(MarkupLine line, MatchResult match) {
-        String written = match.group(1);
+    private ReferenceMark mark(String text, CrossReference reference) {
+        String before = text.substring(0, reference.start());
+        int line = (int) before.chars().filter(character -> character == '\n').count();
+        int column = reference.start() - before.lastIndexOf('\n');
         return new ReferenceMark(
-            line, match.start() + 1, written.startsWith("#") ? written.substring(1) : written, true,
-            line.text().substring(match.start(2), match.end(2))
+            this.lines().get(line), column, reference, line
         );
-    }
-
-    private static boolean local(MatchResult match) {
-        String target = match.group(1);
-        boolean unqualified = !target.contains(".") && !target.contains(":");
-        return target.startsWith("#") || unqualified;
     }
 }

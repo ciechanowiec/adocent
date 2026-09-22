@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Markup.ReferenceLocality",
+    "message": "Directional reference to 'amount' must stay in the same paragraph or same-parent sibling list",
+    "line": 5,
+    "column": 5,
+    "severity": "error"
+  }
+]

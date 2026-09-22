@@ -4,10 +4,8 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 /**
  * Requires explicit nonblank text for non-section references and rejects blank links.
@@ -26,22 +24,17 @@ record AnchorReferenceText() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        MarkupReading reading = new MarkupReading(document);
-        List<MarkupLine> lines = reading.lines();
-        MarkupAnchors anchors = new MarkupAnchors(lines);
-        Set<String> declared = new HashSet<>(anchors.ids());
-        declared.addAll(reading.bibliography());
-        Set<String> sections = SectionAnchors.of(lines).ids();
-        return new MarkupReferences(lines).all()
-            .stream()
-            .filter(reference -> declared.contains(reference.target()))
-            .filter(reference -> missingText(reference, sections))
-            .map(AnchorReferenceText::finding)
-            .toList();
+        ReferenceTargets targets = new ReferenceTargets(document);
+        return MarkupReferences.of(document).allTargets().stream()
+            .filter(
+                reference -> targets.resolve(reference.occurrence()).filter(target -> missingText(reference, target))
+                    .isPresent()
+            )
+            .map(AnchorReferenceText::finding).toList();
     }
 
-    private static boolean missingText(ReferenceMark reference, Set<String> sections) {
-        boolean missing = reference.empty() && !sections.contains(reference.target());
+    private static boolean missingText(ReferenceMark reference, ReferenceTarget target) {
+        boolean missing = reference.empty() && target.heading().isEmpty();
         return reference.blank() || missing;
     }
 

@@ -31,7 +31,7 @@ record InternalReferences() implements BuiltInCheck {
     public List<Finding> findings(Document document) {
         MarkupReading reading = new MarkupReading(document);
         Set<String> sources = reading.bibliography();
-        return new MarkupReferences(reading.lines()).all()
+        return MarkupReferences.of(document).all()
             .stream()
             .filter(reference -> !reference.macro())
             .filter(reference -> !sources.contains(reference.target()))

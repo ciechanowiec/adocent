@@ -4,8 +4,6 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,8 +17,6 @@ import java.util.Optional;
  */
 record XrefTargets() implements BuiltInCheck {
 
-    private static final String GENERATED = "_";
-
     @Override
     public RuleId id() {
         return MarkupReading.rule("XrefTargets");
@@ -28,14 +24,10 @@ record XrefTargets() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        MarkupReading reading = new MarkupReading(document);
-        List<MarkupLine> lines = reading.lines();
-        Collection<String> declared = new HashSet<>(new MarkupAnchors(lines).ids());
-        declared.addAll(reading.bibliography());
-        return new MarkupReferences(lines).all()
+        ReferenceTargets targets = new ReferenceTargets(document);
+        return MarkupReferences.of(document).all()
             .stream()
-            .filter(reference -> !reference.target().startsWith(GENERATED))
-            .filter(reference -> !declared.contains(reference.target()))
+            .filter(reference -> targets.resolve(reference.occurrence()).isEmpty())
             .map(XrefTargets::finding)
             .toList();
     }

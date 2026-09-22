@@ -1,0 +1,97 @@
+package eu.ciechanowiec.adocent.document;
+
+import eu.ciechanowiec.adocent.api.BodyParagraph;
+import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.ReferenceScope;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
+import org.asciidoctor.ast.ContentNode;
+import org.asciidoctor.ast.StructuralNode;
+import org.asciidoctor.ast.Table;
+
+/**
+ * Native paragraph extents and sibling ownership used by reference checks.
+ *
+ * @param node    one node of the existing native parse
+ * @param context its outer or independent cell source context
+ */
+record ReferenceProse(StructuralNode node, ProseContext context) {
+
+    private static final Set<String> PROSE = Set.of("paragraph", "admonition");
+
+    private static final Set<String> LISTS = Set.of("olist", "ulist");
+
+    Stream<ReferenceScope> scopes(Optional<LocatedCell> cell) {
+        Optional<StructuralNode> owner = owner(this.node())
+            .or(() -> cell.flatMap(inside -> owner(inside.node())));
+        return owner.stream().flatMap(
+            list -> this.paragraphs()
+                .flatMap(
+                    paragraph -> NodeTree.itemsOf(list).findFirst().stream()
+                        .map(
+                            first -> new ReferenceScope(
+                                paragraph.position(), paragraph.paragraph().span().startColumn(), NodeSpan.reportedLine(
+                                    list
+                                ),
+                                new ListItems(this.context()).item(first).span().startColumn()
+                            )
+                        )
+                )
+        );
+    }
+
+    private static Optional<StructuralNode> owner(ContentNode node) {
+        if (node instanceof StructuralNode structural && LISTS.contains(structural.getContext())) {
+            return Optional.of(structural);
+        }
+        return Optional.ofNullable(node.getParent()).flatMap(ReferenceProse::owner);
+    }
+
+    Stream<BodyParagraph> paragraphs() {
+        StructuralNode current = this.node();
+        if (PROSE.contains(current.getContext())) {
+            SourceFragment fragment = extent(
+                this.context().spans().fragmentOf(current, NodeTree.linesOf(current)), NodeTree.linesOf(current)
+            );
+            return Stream.of(occurrence(this.context().paragraph(fragment), fragment));
+        }
+        return LISTS.contains(current.getContext()) ? this.items() : this.cells();
+    }
+
+    private Stream<BodyParagraph> items() {
+        return NodeTree.itemsOf(this.node()).flatMap(
+            raw -> new ListItems(this.context()).item(raw).header().stream().map(
+                paragraph -> occurrence(
+                    paragraph, extent(
+                        this.context().spans().fragmentOf(raw.node(), raw.source().lines().toList()),
+                        raw.source().lines().toList()
+                    )
+                )
+            )
+        );
+    }
+
+    private Stream<BodyParagraph> cells() {
+        return Stream.of(this.node()).filter(Table.class::isInstance).map(Table.class::cast)
+            .flatMap(table -> new TableCells(this.context()).located(table).stream())
+            .filter(cell -> Optional.ofNullable(cell.node().getInnerDocument()).isEmpty())
+            .map(cell -> occurrence(this.context().paragraph(cell.fragment()), cell.fragment()));
+    }
+
+    static SourceFragment extent(SourceFragment fragment, List<String> lines) {
+        String last = lines.isEmpty() ? "" : lines.getLast().strip();
+        String written = fragment.source().at(fragment.firstLine() + fragment.lineCount() - 1).text();
+        int from = fragment.lineCount() == 1 ? fragment.firstColumn() - 1 : 0;
+        int at = written.indexOf(last, from);
+        int end = at < 0 ? fragment.lastColumn() : at + last.length();
+        return new SourceFragment(
+            fragment.source(), fragment.firstLine(), fragment.firstColumn(), fragment.lineCount(), end
+        );
+    }
+
+    static BodyParagraph occurrence(Paragraph paragraph, SourceFragment fragment) {
+        return new BodyParagraph(paragraph, fragment.firstLine(), fragment.lineCount(), fragment.lastColumn());
+    }
+}
