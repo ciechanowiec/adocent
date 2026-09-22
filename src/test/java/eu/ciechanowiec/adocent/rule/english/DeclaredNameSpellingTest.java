@@ -15,6 +15,8 @@ import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * A British spelling standing inside an exact name the vocabulary declares is the name's own
@@ -46,6 +48,23 @@ class DeclaredNameSpellingTest {
         Document document = parsed(workspace, "[quote]\n____\nThe colour is blue.\n____\n\nThe color is blue.");
         assertEquals(List.of(), new AmericanSpelling(NOTHING).findings(document));
         assertEquals(List.of(), new ConsistentSpelling(NOTHING).findings(document));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"The colour follows the color.", "The color follows the colour."})
+    void choosesAmericanSpellingInEitherOrder(String body, @TempDir Path workspace) {
+        List<Finding> findings = new ConsistentSpelling(NOTHING).findings(parsed(workspace, body));
+        assertEquals(1, findings.size());
+        assertEquals(body.indexOf("colour") + 1, findings.getFirst().span().startColumn());
+        assertEquals("'colour' conflicts with the document's spelling 'color'", findings.getFirst().message());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"The adviser follows the advisor.", "The advisor follows the adviser."})
+    void retainsFirstChoiceBetweenAcceptedAmericanVariants(String body, @TempDir Path workspace) {
+        List<Finding> findings = new ConsistentSpelling(NOTHING).findings(parsed(workspace, body));
+        assertEquals(1, findings.size());
+        assertEquals(body.lastIndexOf("advis") + 1, findings.getFirst().span().startColumn());
     }
 
     @Test

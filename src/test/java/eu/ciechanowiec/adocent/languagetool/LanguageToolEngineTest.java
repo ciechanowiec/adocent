@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.Language;
+import java.util.Set;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.languagetool.JLanguageTool;
@@ -23,12 +24,17 @@ class LanguageToolEngineTest {
 
     @ParameterizedTest
     @EnumSource(Language.class)
-    void leavesNoRuleOfTheLanguageSwitchedOff(Language language) {
+    void admitsDefaultOffRulesWithinTheNormalPatternScope(Language language) {
         JLanguageTool started = new LanguageToolEngine().startedFor(language);
         assertFalse(started.getAllActiveRules().isEmpty());
         assertTrue(
             started.getAllRules().stream()
                 .filter(Rule::isDefaultOff)
+                .filter(
+                    rule -> !Set.of(
+                        "AGREEMENT_THEIR_HIS", "PL_ELLIPSIS", "DATE_FUTURE_VERB_PAST", "DATE_FUTURE_VERB_PAST_US"
+                    ).contains(rule.getId())
+                )
                 .allMatch(rule -> active(started, rule))
         );
     }

@@ -1,0 +1,33 @@
+package eu.ciechanowiec.adocent.languagetool;
+
+import eu.ciechanowiec.adocent.api.Language;
+import java.util.Set;
+
+/**
+ * Upstream patterns whose premises contradict the document's writing requirements.
+ *
+ * <p>These exclusions apply before matching, including when a configuration admits the registry
+ * identifier. A current calendar cannot establish the report's event time. Singular their and plain
+ * source punctuation must not be replaced by the opposite upstream house style. The two English
+ * range patterns are named separately because the Polish rule with the same ID has another purpose.
+ *
+ * @param language the language whose concrete patterns are selected
+ */
+record LanguageToolScope(Language language) {
+
+    private static final Set<String> ENGLISH = Set.of(
+        "DATE_FUTURE_VERB_PAST", "DATE_FUTURE_VERB_PAST_US", "AGREEMENT_THEIR_HIS",
+        "DASH_RULE[5]", "DASH_RULE[6]", "ABLE_TO_PASSIVE[1]"
+    );
+
+    private static final Set<String> POLISH = Set.of("PL_ELLIPSIS");
+
+    /**
+     * Gives exact upstream IDs or full pattern IDs outside the normal checking scope.
+     *
+     * @return the immutable selection boundary for this language
+     */
+    Set<String> excluded() {
+        return this.language() == Language.ENGLISH ? ENGLISH : POLISH;
+    }
+}

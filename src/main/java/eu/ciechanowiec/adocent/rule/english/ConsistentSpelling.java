@@ -14,8 +14,8 @@ import java.util.List;
  *
  * <p>Both spellings of every pair the corpus holds are correct English, so neither of them is a
  * defect on its own and the rule reads the document as a whole rather than a line at a time. The
- * spelling the document reaches for first is the spelling it has chosen, and every later occurrence
- * of the other one is what the reader trips over.
+ * first spelling chooses between accepted American variants. Where the pair instead crosses dialects,
+ * the American form takes precedence whenever both forms occur, regardless of their order.
  *
  * @param vocabulary the exact names that cannot choose ordinary prose spelling
  */
@@ -24,7 +24,7 @@ record ConsistentSpelling(Vocabulary vocabulary) implements BuiltInCheck {
     private static final String CORPUS = "english/consistent-spelling";
 
     private static final String MESSAGE
-        = "'%s' spells the word the document already spells as '%s'";
+        = "'%s' conflicts with the document's spelling '%s'";
 
     private static final List<SpellingPair> PAIRS = SpellingPair.all(CORPUS);
 

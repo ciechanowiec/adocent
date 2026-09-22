@@ -2,9 +2,9 @@
   {
     "path": "failing.adoc",
     "rule": "English.ConsistentSpelling",
-    "message": "'color' spells the word the document already spells as 'colour'",
+    "message": "'colour' conflicts with the document's spelling 'color'",
     "line": 3,
-    "column": 43,
+    "column": 5,
     "severity": "error"
   }
 ]

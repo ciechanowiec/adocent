@@ -35,9 +35,10 @@ import java.util.stream.Stream;
  * @param source            the expanded sources to read the wording of
  * @param bibliographyLines assessed metadata positions, absent for a source-only reading
  * @param quotations        established local citation payloads and source titles
+ * @param titles            declared titles protected only at exact italicized occurrences
  */
 public record AuthorWording(
-    DocumentSource source, Optional<Set<Integer>> bibliographyLines, Set<String> quotations
+    DocumentSource source, Optional<Set<Integer>> bibliographyLines, Set<String> quotations, Set<String> titles
 ) {
 
     private static final List<Pattern> WHOLE_LINE = List.of(
@@ -75,6 +76,7 @@ public record AuthorWording(
     public AuthorWording {
         bibliographyLines = bibliographyLines.map(Set::copyOf);
         quotations = Set.copyOf(new QuotationWording(quotations).withBlocks(source).evidence());
+        titles = Set.copyOf(titles);
     }
 
     /**
@@ -83,7 +85,7 @@ public record AuthorWording(
      * @param source the source lines to read
      */
     public AuthorWording(DocumentSource source) {
-        this(source, Optional.empty(), Set.of());
+        this(source, Optional.empty(), Set.of(), Set.of());
     }
 
     /**
@@ -92,7 +94,11 @@ public record AuthorWording(
      * @param document the assembled document
      */
     public AuthorWording(Document document) {
-        this(document.source(), metadata(document), new QuotationWording(document).evidence());
+        this(
+            document.source(), metadata(document), new QuotationWording(document).evidence(),
+            document.markup().bibliography().stream().map(entry -> entry.fields().getOrDefault("Title", ""))
+                .filter(title -> !title.isBlank()).collect(Collectors.toUnmodifiableSet())
+        );
     }
 
     private static Optional<Set<Integer>> metadata(Document document) {
@@ -205,7 +211,9 @@ public record AuthorWording(
      * @return the same-length wording with protected positions blanked
      */
     public String inline(String text) {
-        return notation(new QuotationWording(this.quotations()).masked(text));
+        return new TitleWording(this.titles()).masked(
+            text, notation(new QuotationWording(this.quotations()).masked(text))
+        );
     }
 
     private static String notation(String text) {

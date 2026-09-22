@@ -13,13 +13,12 @@ import org.languagetool.rules.Rule;
  * <p>Starting an engine reads the rules and the dictionary of a language, which costs a noticeable
  * fraction of a second and a large part of the heap, and the result never differs within a run
  * because the build pins the version. An engine is therefore started at most once per language for
- * the lifetime of the process, and every engine is left in one state: every rule of the language on,
- * including the rules LanguageTool itself ships switched off.
+ * the lifetime of the process. Default-off rules are admitted before the explicit normal-runtime
+ * pattern boundary is applied. LanguageTool's DEFAULT level and category gates still apply.
  *
- * <p>That is one rule wider than the set the specification runs, which leaves off a LanguageTool
- * rule a built-in rule contradicts. Such a rule is switched off where every other rule is, on the
- * findings rather than in the engine, because the engine is shared by every document of the run and
- * the configuration that decides the matter belongs to one document.
+ * <p>Configuration may narrow the admitted findings further. Those document-specific settings apply
+ * to findings rather than to this shared engine. The fixed pattern exclusions are different: they
+ * belong to the product's writing policy and apply before any document is checked.
  *
  * <p>Nothing reconfigures a started engine afterwards. Whether a rule is on for a given document is
  * settled by the configuration, and it is settled on the findings the engine produced rather than
@@ -45,14 +44,14 @@ public record LanguageToolEngine() {
      * Gives the engine that checks documents of one language.
      *
      * @param language the language of the documents to check
-     * @return the started engine, with every rule of that language on
+     * @return the started engine, with the normal-runtime pattern scope applied
      */
     public JLanguageTool startedFor(Language language) {
         return STARTED.computeIfAbsent(language, LanguageToolEngine::started);
     }
 
     /**
-     * Starts one more engine of a language, with every rule of that language on.
+     * Starts one more engine of a language with the same normal-runtime pattern scope.
      *
      * @param language the language the engine reads
      * @return the started engine
@@ -66,6 +65,7 @@ public record LanguageToolEngine() {
             .map(Rule::getId)
             .distinct()
             .forEach(engine::enableRule);
+        new LanguageToolScope(language).excluded().forEach(engine::disableRule);
         return engine;
     }
 }
