@@ -29,10 +29,15 @@ class MeaningLanguageToolTest {
             "The final outcomes differ from the interim outcomes.",
             "Final outcomes differ from interim outcomes.",
             "The final\noutcomes differ from the interim outcomes.",
-            "The final   outcome differs from the interim outcome."
+            "The final   outcome differs from the interim outcome.",
+            "The final outcome differs from the interim outcome.",
+            "The sensor has a dynamic range of ten volts.",
+            "The archive holds past plans and future plans.",
+            "The town in which we live in fear needs help.",
+            "The grant includes an added bonus beyond the usual bonus."
         }
     )
-    void leavesOnlyTheReviewedRedundancyEntriesOutsideTheVerdict(String prose, @TempDir Path root) {
+    void preservesMeaningBearingPhrasesAcrossWhitespace(String prose, @TempDir Path root) {
         assertEquals(
             List.of(), raised(root, prose).stream()
                 .filter(finding -> REDUNDANCY.equals(finding.rule().name())).toList()
@@ -40,40 +45,11 @@ class MeaningLanguageToolTest {
     }
 
     @Test
-    @SneakyThrows
-    void preservesTheSameEntryAcrossNonbreakingWhitespace(@TempDir Path root) {
-        String sentence = "The final outcome differs from the interim outcome.";
+    void excludesTheWholeUnsupportedRedundancyPredicate() {
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).check(sentence).stream()
-                .anyMatch(match -> REDUNDANCY.equals(match.getRule().getId()))
+            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+                .noneMatch(rule -> REDUNDANCY.equals(rule.getId()))
         );
-        assertEquals(
-            List.of(), raised(root, sentence).stream()
-                .filter(finding -> REDUNDANCY.equals(finding.rule().name())).toList()
-        );
-    }
-
-    @Test
-    void retainsAnUnchangedRedundancyEntry(@TempDir Path root) {
-        assertTrue(
-            raised(root, "This is an added bonus.").stream()
-                .anyMatch(
-                    finding -> REDUNDANCY.equals(finding.rule().name())
-                        && finding.finding().message().contains("added bonus")
-                )
-        );
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {" ", " "})
-    void keepsTheOtherEntryAtItsOriginalOffsetAfterReferenceDisplay(String gap, @TempDir Path root) {
-        String sentence = "The xref:#result[outcome] is the final" + gap + "outcome and an added" + gap + "bonus.";
-        List<LanguageToolFinding> findings = raised(root, "[[result]]A result follows.\n\n" + sentence).stream()
-            .filter(finding -> REDUNDANCY.equals(finding.rule().name())).toList();
-        assertEquals(1, findings.size());
-        assertTrue(findings.getFirst().finding().message().contains("added bonus"));
-        assertEquals(5, findings.getFirst().finding().span().startLine());
-        assertEquals(sentence.indexOf("added" + gap + "bonus") + 1, findings.getFirst().finding().span().startColumn());
     }
 
     @Test

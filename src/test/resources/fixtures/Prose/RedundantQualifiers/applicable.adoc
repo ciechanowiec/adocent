@@ -1,3 +1,0 @@
-= Tytul
-
-Future plans migracji to jedna pula.

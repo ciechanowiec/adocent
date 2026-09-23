@@ -19,7 +19,7 @@ class ReportedRuleTest {
     private static final String LISTED = """
         [
           {
-            "id": "Prose.Marketing",
+            "id": "Prose.Nonwords",
             "group": "Prose",
             "severity": "error",
             "enabled": {"en": true, "pl": true},
@@ -31,7 +31,7 @@ class ReportedRuleTest {
     @Test
     void readsTheIdentityAndTheSeverityOfARule() {
         ReportedRule rule = ReportedRule.listedIn(LISTED).getFirst();
-        assertEquals("Prose.Marketing", rule.id());
+        assertEquals("Prose.Nonwords", rule.id());
         assertEquals("Prose", rule.group());
         assertEquals(Severity.ERROR, rule.severity());
     }

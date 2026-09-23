@@ -59,9 +59,9 @@ class ContainerDispatchTest {
             "path": "README.adoc",
             "line": 64,
             "column": 5,
-            "rule": "Prose.Marketing",
+            "rule": "Prose.Nonwords",
             "severity": "error",
-            "message": "'seamless' is marketing language"
+            "message": "'irregardless' is not standard English"
           }
         ]
         """;
@@ -121,7 +121,7 @@ class ContainerDispatchTest {
         Outcome outcome = hosted(workspace, docker).perform(CommandGrammar.LINT, DOCUMENT);
         assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.diagnostics());
         assertTrue(outcome.output().contains("64:5"), outcome.output());
-        assertTrue(outcome.output().contains("Prose.Marketing"), outcome.output());
+        assertTrue(outcome.output().contains("Prose.Nonwords"), outcome.output());
         assertTrue(outcome.output().contains("1 finding in " + DOCUMENT), outcome.output());
     }
 

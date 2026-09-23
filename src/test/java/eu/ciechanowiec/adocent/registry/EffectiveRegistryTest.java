@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 class EffectiveRegistryTest {
 
-    private static final int BUILT_IN_RULES = 156;
+    private static final int BUILT_IN_RULES = 152;
 
     @Test
     void holdsEveryBuiltInRuleWhenNothingOpenContributes() {
@@ -25,7 +25,7 @@ class EffectiveRegistryTest {
     void marksABuiltInRuleWithItsOrigin() {
         assertEquals(
             Optional.of(RuleOrigin.BUILT_IN),
-            new EffectiveRegistry(new RuleCatalog()).originOf(new RuleId("Prose", "Weasel"))
+            new EffectiveRegistry(new RuleCatalog()).originOf(new RuleId("Prose", "Repetition"))
         );
     }
 

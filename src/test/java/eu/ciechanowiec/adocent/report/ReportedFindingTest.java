@@ -22,9 +22,9 @@ class ReportedFindingTest {
             "path": "README.adoc",
             "line": 64,
             "column": 5,
-            "rule": "Prose.Marketing",
+            "rule": "Prose.Nonwords",
             "severity": "error",
-            "message": "'seamless' is marketing language; state the concrete property"
+            "message": "'irregardless' is not standard English, where 'regardless' is"
           }
         ]
         """;
@@ -33,10 +33,10 @@ class ReportedFindingTest {
     void readsEveryFieldOfTheFindingTheSpecificationWritesDown() {
         ReportedFinding found = ReportedFinding.listedIn(SPECIFIED).getFirst();
         assertEquals("README.adoc", found.path());
-        assertEquals("Prose.Marketing", found.rule());
+        assertEquals("Prose.Nonwords", found.rule());
         assertEquals(Severity.ERROR, found.severity());
         assertEquals("64:5", found.location());
-        assertTrue(found.message().contains("marketing language"), found.message());
+        assertTrue(found.message().contains("not standard English"), found.message());
     }
 
     @Test

@@ -17,13 +17,9 @@ record AntiFluffChecks() {
      */
     List<BuiltInCheck> all() {
         return List.of(
-            new Marketing(),
-            new Weasel(),
             new Patronizing(),
-            new Hedging(),
             new FillerPhrases(),
             new Preamble(),
-            new RedundantQualifiers(),
             new TooWordy(),
             new Cliches()
         );

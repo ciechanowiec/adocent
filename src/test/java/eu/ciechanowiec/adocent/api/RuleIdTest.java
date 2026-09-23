@@ -15,19 +15,19 @@ class RuleIdTest {
     @Test
     void readsAPairOfPascalCaseNames() {
         assertEquals(
-            Optional.of(new RuleId("Prose", "Weasel")), RuleId.written("Prose.Weasel")
+            Optional.of(new RuleId("Prose", "Repetition")), RuleId.written("Prose.Repetition")
         );
     }
 
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "Weasel",
-            "prose.Weasel",
-            "Prose.weasel",
+            "Repetition",
+            "prose.Repetition",
+            "Prose.repetition",
             "Prose.",
-            ".Weasel",
-            "Prose.Weasel.Extra"
+            ".Repetition",
+            "Prose.Repetition.Extra"
         }
     )
     void readsNothingFromTextThatIsNotARuleIdentifier(String written) {
@@ -42,7 +42,7 @@ class RuleIdTest {
     @Test
     void ordersIdentifiersByTheirWrittenForm() {
         List<RuleId> sorted = Stream.of(
-            new RuleId("Prose", "Weasel"), new RuleId("Markup", "AltText")
+            new RuleId("Prose", "Repetition"), new RuleId("Markup", "AltText")
         ).sorted().toList();
         assertEquals("Markup.AltText", sorted.getFirst().toString());
         assertTrue(sorted.getLast().toString().startsWith("Prose"));

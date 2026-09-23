@@ -153,8 +153,6 @@ The excerpt states the rent and payment dates. The terms for ending the lease ar
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The vague qualifiers are the deliberate fault in this example.
-// adocent-disable-next-line Prose.Weasel, LanguageTool.TIRED_INTENSIFIERS
 The seedlings grew fairly well and were generally quite healthy.
 
 (The supplied trial record shows that 27 of 30 seedlings survived for six weeks and that their average height increased from 4 cm to 11 cm.)
@@ -169,8 +167,6 @@ Twenty-seven of the 30 seedlings survived for six weeks. Their average height in
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The unsupported qualifier is the fault demonstrated by this bad example.
-// adocent-disable-next-line Prose.Weasel
 The repairs should cost a fairly small amount and will probably be finished soon.
 
 (The supplied correspondence records a roof inspection by the contractor but contains no price or completion date.)
@@ -1093,8 +1089,6 @@ The color of the label was recognized by the team traveling to the theater.
 [[concrete-vocabulary]]
 ==== Specific Descriptions Instead of Vague Labels
 
-// The sales terms are mentioned as examples of vague language rather than used as claims.
-// adocent-disable-next-line Prose.Marketing
 The wording is specific enough to have one clear meaning in context. It describes what a concept does or what it provides, rather than using vague labels such as _flexible_, _robust_, _advanced_, _modern_, _premium_, _seamless_, or _intelligent_ without explanation.
 
 [.bad-example]
@@ -1102,8 +1096,6 @@ The wording is specific enough to have one clear meaning in context. It describe
 ====
 Example assumption: all author-written times in this example use UTC.
 
-// The vague sales terms are the deliberate fault in this example.
-// adocent-disable-next-line Prose.Marketing
 The membership offers flexible access and a seamless experience in modern facilities.
 
 (The supplied membership terms allow swimming-pool use from 06:00 UTC to 22:00 UTC every day, include two exercise classes in the monthly fee, and permit cancellations up to 12 hours before a class.)
@@ -1435,8 +1427,6 @@ The prose doesn't use promotional labels to make a concept sound impressive. It 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The unsupported sales superlatives are the deliberate fault in this example.
-// adocent-disable-next-line Prose.Marketing
 The industry-leading water bottle delivers world-class durability for every adventure.
 
 (The supplied product sheet gives a capacity of 750 ml, a weight of 280 g, a replaceable screw cap, and stainless-steel construction. It provides no comparative durability evidence.)
@@ -1535,14 +1525,14 @@ The proposed route connects the railway station, hospital, and town center. Buse
 ==== No Redundant Qualifiers
 
 // The qualifiers and pleonasms are mentioned as examples of wording to remove.
-// adocent-disable-next-line LanguageTool.TIRED_INTENSIFIERS, LanguageTool.EN_REDUNDANCY_REPLACE, Readability.ConcreteVocabulary
+// adocent-disable-next-line Readability.ConcreteVocabulary
 Qualifiers that don't narrow the claim are omitted: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Pleonasms are omitted: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form has the same meaning.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 // The redundant phrases and qualifiers are deliberate here.
-// adocent-disable-next-line LanguageTool.EN_REDUNDANCY_REPLACE, Prose.TooWordy, Prose.RedundantQualifiers
+// adocent-disable-next-line Prose.TooWordy
 The actual end result is that the future plans for the exhibition will literally have to be revised.
 ====
 
@@ -1704,7 +1694,7 @@ Examples use recognizable situations and plausible details, such as an invoice f
 .{bad-icon} Bad example
 ====
 // The vague and wordy placeholders are the fault demonstrated by this bad example.
-// adocent-disable-next-line LanguageTool.EN_REDUNDANCY_REPLACE, Prose.TooWordy
+// adocent-disable-next-line Prose.TooWordy
 Company X will deliver some items to Company Y at a later date.
 
 (The supplied order names Harbor Printing as supplier and Riverside Museum as recipient. It specifies 500 exhibition catalogs by 30 September 2026, each with 48 pages and a card cover.)
@@ -2249,7 +2239,6 @@ The meeting room holds 40 people.
 
 (Room capacity is a separate topic and needs its own paragraph.)
 ====
-// adocent-disable-next-line Prose.RedundantQualifiers
 . A continuation paragraph followed by deeper-level xref:#numbered-paragraph[numbered paragraphs] needs one more `{plus}` line between the paragraph and the first deeper item. That `{plus}` ends the continuation paragraph and attaches the deeper items to the same parent. Without either that line or a separating blank line, the renderer can absorb the deeper item markers into the continuation paragraph. A blank line may render correctly but does not satisfy this guideline's required `{plus}` notation. A following item at the same level needs no such `{plus}` - its marker ends the continuation paragraph on its own.
 +
 [.bad-example]

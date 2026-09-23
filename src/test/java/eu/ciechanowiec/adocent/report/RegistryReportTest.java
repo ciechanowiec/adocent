@@ -24,8 +24,8 @@ class RegistryReportTest {
 
     private static final Decoration PLAIN = new Decoration(false);
 
-    private static final ReportedRule MARKETING = new ReportedRule(
-        "Prose.Marketing", "Prose", Severity.ERROR, List.of("en", "pl")
+    private static final ReportedRule NONWORDS = new ReportedRule(
+        "Prose.Nonwords", "Prose", Severity.ERROR, List.of("en", "pl")
     );
 
     private static final ReportedRule BURIED = new ReportedRule(
@@ -38,14 +38,14 @@ class RegistryReportTest {
 
     @Test
     void writesEveryRuleWithItsSeverityAndTheLanguagesItRunsIn() {
-        String line = lineOf(written(List.of(MARKETING)), "Prose.Marketing");
+        String line = lineOf(written(List.of(NONWORDS)), "Prose.Nonwords");
         assertTrue(line.contains("error"), line);
         assertTrue(line.contains("en pl"), line);
     }
 
     @Test
     void groupsTheRulesTheWayTheirIdentitiesGroupThem() {
-        List<String> lines = written(List.of(MARKETING, BURIED, CITATION));
+        List<String> lines = written(List.of(NONWORDS, BURIED, CITATION));
         assertEquals("Prose", lines.getFirst());
         assertTrue(lines.contains("Citation"), String.join("\n", lines));
     }
@@ -59,7 +59,7 @@ class RegistryReportTest {
 
     @Test
     void countsTheRulesAndTheOnesALintRunExecutes() {
-        List<String> lines = written(List.of(MARKETING, BURIED, CITATION));
+        List<String> lines = written(List.of(NONWORDS, BURIED, CITATION));
         String summary = lines.get(lines.size() - 2);
         assertTrue(summary.contains("3 rules in the effective registry"), summary);
         assertTrue(summary.contains("2 of them executed by a lint run"), summary);
@@ -67,7 +67,7 @@ class RegistryReportTest {
 
     @Test
     void closesTheListingWithHowLongTheRunTook() {
-        assertTrue(written(List.of(MARKETING)).getLast().contains("Registry read in 5.2s"));
+        assertTrue(written(List.of(NONWORDS)).getLast().contains("Registry read in 5.2s"));
     }
 
     /*
@@ -81,14 +81,14 @@ class RegistryReportTest {
             "LanguageTool." + "X".repeat(WIDER_THAN_A_TERMINAL), "LanguageTool", Severity.ERROR,
             List.of("en")
         );
-        List<String> lines = written(List.of(MARKETING, sprawling));
-        assertTrue(lineOf(lines, "Prose.Marketing").length() < sprawling.id().length());
+        List<String> lines = written(List.of(NONWORDS, sprawling));
+        assertTrue(lineOf(lines, "Prose.Nonwords").length() < sprawling.id().length());
     }
 
     @Test
     void handsOutNoRuleListACallerCanChange() {
-        List<ReportedRule> handed = new RegistryReport(List.of(MARKETING), TOOK).rules();
-        assertEquals(List.of(MARKETING), handed);
+        List<ReportedRule> handed = new RegistryReport(List.of(NONWORDS), TOOK).rules();
+        assertEquals(List.of(NONWORDS), handed);
         assertTrue(handed.getClass().getName().contains("Immutable"), handed.getClass().getName());
     }
 

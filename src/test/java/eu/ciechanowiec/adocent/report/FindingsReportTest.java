@@ -37,7 +37,7 @@ class FindingsReportTest {
     );
 
     private static final ReportedFinding INCLUDED = new ReportedFinding(
-        "chapter.adoc", "Prose.Marketing", "'seamless' is marketing language", 4, 12, Severity.ERROR
+        "chapter.adoc", "Prose.Nonwords", "'irregardless' is not standard English", 4, 12, Severity.ERROR
     );
 
     @Test

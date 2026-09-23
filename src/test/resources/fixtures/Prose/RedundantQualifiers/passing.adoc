@@ -1,3 +1,0 @@
-= Title
-
-The outcome of the migration is a single pool.

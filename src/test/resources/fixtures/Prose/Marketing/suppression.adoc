@@ -1,4 +1,0 @@
-= Title
-
-// adocent-disable-next-line Prose.Marketing
-The database delivers world-class performance.

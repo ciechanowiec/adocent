@@ -12,12 +12,12 @@ class YamlTextTest {
 
     @Test
     void readsUnquotedOnAndOffAsStringsUnderTheCoreSchema() {
-        JsonNode parsed = new YamlText("rules:\n  Structure.LoneListItem: on\n  Prose.Weasel: off\n")
+        JsonNode parsed = new YamlText("rules:\n  Structure.LoneListItem: on\n  Prose.Repetition: off\n")
             .parsed();
         JsonNode rules = parsed.get("rules");
         assertTrue(rules.get("Structure.LoneListItem").isString());
         assertEquals("on", rules.get("Structure.LoneListItem").asString());
-        assertEquals("off", rules.get("Prose.Weasel").asString());
+        assertEquals("off", rules.get("Prose.Repetition").asString());
     }
 
     @Test
@@ -50,7 +50,7 @@ class YamlTextTest {
     void refusesADuplicateKey() {
         assertThrows(
             FailedRunException.class,
-            () -> new YamlText("rules:\n  Prose.Weasel: on\n  Prose.Weasel: off\n").parsed()
+            () -> new YamlText("rules:\n  Prose.Repetition: on\n  Prose.Repetition: off\n").parsed()
         );
     }
 

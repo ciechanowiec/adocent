@@ -1,3 +1,0 @@
-= Tytul
-
-Baza danych zapewnia world-class wydajnosc.

@@ -565,28 +565,6 @@
     "failingExample": "The `pool is sized by hand.footnote:[The default is thirty connections.]"
   },
   {
-    "id": "Prose.Marketing",
-    "group": "Prose",
-    "name": "Marketing",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Sales vocabulary in place of a concrete property",
-    "rationale": "Sales vocabulary asserts worth without stating a measurement, so a reader can neither check the claim nor compare it with anything.",
-    "reference": "README-guideline-writing.adoc#no-marketing",
-    "failingExample": "world-class performance"
-  },
-  {
-    "id": "Prose.Weasel",
-    "group": "Prose",
-    "name": "Weasel",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Qualifier that weakens a claim without narrowing the claim",
-    "rationale": "A weasel word leaves a claim as broad as it was and only makes its author sound less sure of it; a stated bound is shorter than a hedge.",
-    "reference": "README-guideline-writing.adoc#no-hedging",
-    "failingExample": "The pool is remarkably faster."
-  },
-  {
     "id": "Prose.Patronizing",
     "group": "Prose",
     "name": "Patronizing",
@@ -596,17 +574,6 @@
     "rationale": "Calling a task easy adds nothing when it goes well and insults the reader when it does not; the steps let the reader judge the effort.",
     "reference": "README-guideline-writing.adoc#no-patronizing",
     "failingExample": "Simply restart the pool."
-  },
-  {
-    "id": "Prose.Hedging",
-    "group": "Prose",
-    "name": "Hedging",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Phrase that softens a claim instead of stating the claim's bound",
-    "rationale": "A hedge asks the reader to discount a sentence by an amount the sentence never names.",
-    "reference": "README-guideline-writing.adoc#no-hedging",
-    "failingExample": "I would argue that the pool is warm."
   },
   {
     "id": "Prose.FillerPhrases",
@@ -629,17 +596,6 @@
     "rationale": "A document opening with its own helpfulness spends on itself the sentence a reader is most likely to read.",
     "reference": "README-guideline-writing.adoc#no-throat-clearing",
     "failingExample": "Happy to help with the pool settings."
-  },
-  {
-    "id": "Prose.RedundantQualifiers",
-    "group": "Prose",
-    "name": "RedundantQualifiers",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Qualifier or pleonasm the shorter form already means",
-    "rationale": "A redundant qualifier repeats part of the word it qualifies, adding length without sense.",
-    "reference": "README-guideline-writing.adoc#no-redundant-qualifiers",
-    "failingExample": "the future plans"
   },
   {
     "id": "Prose.TooWordy",

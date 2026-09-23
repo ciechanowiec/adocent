@@ -1,4 +1,0 @@
-= Title
-
-// adocent-disable-next-line Prose.RedundantQualifiers
-The future plans for the migration include a single pool.

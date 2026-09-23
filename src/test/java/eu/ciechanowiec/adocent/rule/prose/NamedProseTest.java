@@ -34,12 +34,12 @@ class NamedProseTest {
 
     @Test
     void retainsTheSameWordsAsOrdinaryProse(@TempDir Path workspace) {
-        assertEquals(2, findings(workspace, "The task is really simple."));
+        assertEquals(1, findings(workspace, "The task is really simple."));
     }
 
     @Test
     void retainsTheWordsInsideAPartialName(@TempDir Path workspace) {
-        assertEquals(2, findings(workspace, "A Really Simple task failed."));
+        assertEquals(1, findings(workspace, "A Really Simple task failed."));
     }
 
     @Test
@@ -53,7 +53,7 @@ class NamedProseTest {
 
     private static long findings(Path workspace, String prose) {
         Document document = parsed(workspace, prose);
-        return Stream.of(new Patronizing(), new RedundantQualifiers())
+        return Stream.of(new Patronizing())
             .map(NamedProseTest::named)
             .mapToLong(check -> check.findings(document).size())
             .sum();

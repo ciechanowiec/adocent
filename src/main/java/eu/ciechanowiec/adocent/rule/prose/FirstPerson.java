@@ -16,7 +16,7 @@ import java.util.List;
 record FirstPerson() implements BuiltInCheck {
 
     private static final TokenSweep SWEEP = new TokenSweep(
-        ProseCorpus.anywhere("first-person"),
+        ProseCorpus.shaped("(?:%s)", "first-person"),
         "First-person singular '%s' puts the author in front of the subject"
     );
 

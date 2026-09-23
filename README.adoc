@@ -1111,22 +1111,20 @@ Anti-fluff rules remove wording that fills space without carrying content:
 [cols="<2,^1,<4",options="header"]
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
-|`Prose.Marketing` |en |Sales vocabulary in place of a concrete property
-|`Prose.Weasel` |en |Qualifier that weakens a claim without narrowing the claim
 |`Prose.Patronizing` |en |Label that tells the reader a task is undemanding
-|`Prose.Hedging` |en |Phrase that softens a claim instead of stating the claim's bound
 |`Prose.FillerPhrases` |en |Phrase that announces structure and carries no content
 |`Prose.Preamble` |en |Service-style opening before the first content sentence
-|`Prose.RedundantQualifiers` |en |Qualifier or pleonasm the shorter form already means
 |`Prose.TooWordy` |en |Phrase with a shorter equivalent of the same meaning
 |`Prose.Cliches` |en |Worn phrase carrying no information of its own
 |`Prose.Jargon` |en |Office idiom in place of a plain statement
 |`Prose.Apologizing` |en |Apology standing in for a stated gap
 |`Prose.BuriedVerb` |en |Light verb carrying a noun built from the verb the sentence means
 |===
+. Token presence does not establish whether qualification changes meaning, uncertainty states a real bound, or a label explains a technical property. The lint verdict does not classify general vague promotion, hedging, unnecessary qualifiers, or semantic pleonasm. The writing guideline's contextual obligations still apply.
+
 . Sentence similarity and identical wording do not establish whether passages describe the same event, referent, or assertion. The lint verdict does not classify general sentence restatement, faithful abstract summaries, or whether a later statement adds necessary information.
 
-. The lexical corpora leave the context-dependent terms _significantly_, _seamless_/_seamlessly_, _literally_, _final outcome_, _facilitate_, _acid test_, _quantum jump_, _quantum leap_, and the inflections of _leverage_ without an unconditional wording objection. A matched token alone establishes neither meaningless qualification nor a nontechnical sense. This does not approve every use: the writing guideline's contextual duties still apply, and the other corpus entries retain their existing scope rather than a new blanket compatibility claim.
+. The lexical corpora leave the context-dependent terms _significantly_, _seamless_/_seamlessly_, _literally_, _final outcome_, _facilitate_, _acid test_, _cutting edge_, _quantum jump_, _quantum leap_, and the inflections of _leverage_ without an unconditional wording objection. A matched token alone establishes neither meaningless qualification nor a nontechnical sense. This does not approve every use: the writing guideline's contextual duties still apply, and the other corpus entries retain their existing scope rather than a new blanket compatibility claim.
 . `Prose.GenderedTerms` does not replace airman/airwoman with pilot, steward/stewardess with flight attendant, chairman/chairwoman with chair, or special rights with equal rights. The first two mappings can change the actual work, the third can erase a relevant identity distinction, and the fourth can change an access relation. Other retained mappings have not thereby been certified in every context. General role identity and relevance are not inferred from token spelling.
 
 [[precision]]
@@ -1425,7 +1423,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 . Normal checking uses LanguageTool's `DEFAULT` level. Picky-tagged patterns remain unreachable, including `PASSIVE_VOICE`, `PASSIVE_VOICE_SIMPLE`, and the output patterns of `REP_PASSIVE_VOICE`. Upstream category gates also remain in effect: admitting a category in Adocent does not activate a category that LanguageTool leaves inactive. The catalog retains these IDs for inspection and configuration; some have no reachable normal pattern.
 . The normal scope excludes `DATE_FUTURE_VERB_PAST` and `DATE_FUTURE_VERB_PAST_US`, whose comparison with today's machine date cannot establish completion relative to a report. It also excludes both `AGREEMENT_THEIR_HIS` patterns, both `PL_ELLIPSIS` patterns, and English `DASH_RULE` patterns 5 and 6, which respectively reject permitted singular _their_, required three-period ellipses, and required plain-hyphen ranges. These exclusions apply before matching and cannot be reversed by an on setting. The Polish `DASH_RULE` retains its distinct upstream scope. Other calendar, grammar and punctuation rules retain their existing boundaries.
 . `ABLE_TO_PASSIVE` pattern 1 is also outside the normal scope. It demands avoiding a passive construction after _able to_ without checking the actor permissions or whether the capability and aspect carry necessary meaning. Removing that mandatory objection does not approve every wordy passive. The `BY_PASSIVE_PARTICIPLE_BE` grammar pattern and the overlapping `BY_BUY` correction retain their existing scope.
-. `TIRED_INTENSIFIERS` is outside the normal scope. Its sole unconditional pattern matches _really_, _very_, _quite_, _extremely_, and _severely_ without establishing that removal preserves meaning. The upstream message's necessity exception is not a matching predicate. `EN_REDUNDANCY_REPLACE` remains active, but its _final outcome_ and _final outcomes_ entries are omitted because the final/interim distinction can carry information. This entry boundary uses the exact matched displayed phrase before source-offset projection, including Unicode whitespace and case variants. No other redundancy entry is removed by that boundary.
+. `TIRED_INTENSIFIERS` and `EN_REDUNDANCY_REPLACE` are outside the normal scope. Their token and phrase lists do not establish whether removal preserves meaning. A necessary degree, technical property, temporal distinction, or the attachment of a following phrase can carry information. The upstream messages' qualifications are not matching predicates. Independent grammar, spelling, and immediate-word repetition checks remain active.
 . A matched rule must also retain a cataloged identity, survive source-wording and other documented filters, and be admitted by configuration before it produces an error. A closed subset of entry-specific emitted IDs projects to its existing parent: `EN_SIMPLE_REPLACE` admits `bussines`, `bussiness`, `add-ob`, `add-obs`, `add-om`, `add-oms`, and `aerogrammes`; `EN_US_SIMPLE_REPLACE` admits `aeroplane` and `aeroplanes`. These nine emitted IDs retain upstream matching, case handling, messages and suggestions. Their findings use the parent ID, its category and its error severity; existing parent and category settings govern admission. Dynamic child IDs are not new configuration keys.
 . These lexical replacements share the authored-wording, exact declared-title, vocabulary-name, accepted-spelling and expanded-acronym protections of spelling checks. A complete exact vocabulary name may be enclosed in paired single or double underscores at word boundaries. Escaped delimiters and underscores embedded in a larger token do not establish name boundaries. A component outside a complete exact name remains checked. No vocabulary declaration or additional metadata is required to detect an ordinary misspelling.
 . Other entry-specific IDs from both replacement families remain unprojected, including sense-dependent expressions, name corrections and brand substitutions. Entry-specific IDs from `EN_DIACRITICS_REPLACE_ORTHOGRAPHY` and `EN_COMPOUNDS` also remain without a catalog projection. Their parent entries being on does not make those matches findings. No whole-family activation or compatibility is promised.
@@ -1507,12 +1505,12 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 +
 [source,asciidoc]
 ----
-// adocent-disable-next-line Prose.Marketing
-The blazing-fast database delivers world-class performance.
+// adocent-disable-next-line Prose.Repetition
+The gate is is open.
 
-// adocent-disable Prose.Weasel, Prose.Patronizing
-Deliberately bad prose, spanning as many paragraphs as the example needs.
-// adocent-enable Prose.Weasel, Prose.Patronizing
+// adocent-disable Prose.Repetition, Prose.Nonwords
+Irregardless of the warning, the gate is is open.
+// adocent-enable Prose.Repetition, Prose.Nonwords
 ----
 . A xref:#suppression-directive[suppression directive] line may be indented. After the indentation comes `//`, one space, the suppression directive name, one space, and the xref:#rule-identity[rule IDs] separated by commas. A line of this shape inside a listing or literal block is ordinary text and suppresses nothing.
 
@@ -1722,9 +1720,9 @@ Really Simple Security
     "path": "README.adoc",
     "line": 64,
     "column": 5,
-    "rule": "Prose.Marketing",
+    "rule": "Prose.Repetition",
     "severity": "error",
-    "message": "'seamless' is marketing language; state the concrete property"
+    "message": "'is is' repeats the same word twice in a row"
   }
 ]
 ----

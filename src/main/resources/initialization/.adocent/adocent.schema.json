@@ -370,13 +370,9 @@
         "Markup.RenderDiagnostics",
         "Markup.UnrenderedFootnote",
 
-        "Prose.Marketing",
-        "Prose.Weasel",
         "Prose.Patronizing",
-        "Prose.Hedging",
         "Prose.FillerPhrases",
         "Prose.Preamble",
-        "Prose.RedundantQualifiers",
         "Prose.TooWordy",
         "Prose.Cliches",
         "Prose.Jargon",

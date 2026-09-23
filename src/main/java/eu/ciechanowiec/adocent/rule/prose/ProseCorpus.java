@@ -31,19 +31,6 @@ record ProseCorpus(String name) {
     }
 
     /**
-     * Reads a corpus as an expression matching any of its entries anywhere in a line.
-     *
-     * <p>A corpus is read this way when its entries carry their own boundaries or end in a character
-     * that is not part of a word, because a word boundary around such an entry would never hold.
-     *
-     * @param name the name of the corpus
-     * @return the expression, matched without regard to case
-     */
-    static Pattern anywhere(String name) {
-        return shaped("(?:%s)", name);
-    }
-
-    /**
      * Reads a corpus into a shape of a rule's own.
      *
      * <p>A rule reads a corpus this way when the wording it objects to is the corpus standing in a

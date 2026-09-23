@@ -1,3 +1,0 @@
-= Title
-
-The future plans for the migration include a single pool.
