@@ -28,7 +28,7 @@ import java.util.stream.Stream;
  * the sources rather than a place in a copy of them.
  *
  * <p>The prose of a document is read once for the lifetime of the process and kept under the
- * document it was read from, because more than thirty rules read the same prose and reading it is
+ * document it was read from, because the rules read the same prose and reading it is
  * a pass over every column of every line. The document is a value, so a document read twice is
  * remembered under the same key, and a lint run holds one document.
  *
@@ -54,15 +54,6 @@ record ProseText(Document document) {
     }
 
     /**
-     * Gives every stretch of body prose the document writes, read from where its wording starts.
-     *
-     * @return the stretches, in the order the document writes them
-     */
-    List<ProseUnit> units() {
-        return this.remembered().units();
-    }
-
-    /**
      * Gives every paragraph of body prose once, a paragraph nested in a list item after the ones it nests in.
      *
      * @return the paragraphs, in the order the document writes them
@@ -80,7 +71,7 @@ record ProseText(Document document) {
         List<SourceSpan> spans = paragraphs.stream().map(Paragraph::span).toList();
         Map<ProseAddress, SourceLine> masked = maskedIn(document);
         Map<ProseAddress, List<SourceSpan>> regions = regionsOf(spans);
-        return new Prose(linesOf(document.source(), masked, regions), unitsOf(spans, masked, regions), paragraphs);
+        return new Prose(linesOf(document.source(), masked, regions), paragraphs);
     }
 
     private static List<ProseLine> linesOf(
@@ -94,35 +85,6 @@ record ProseText(Document document) {
             .map(line -> new ProseLine(line, prose(masked, regions, line)))
             .filter(line -> !line.wording().isBlank())
             .toList();
-    }
-
-    private static List<ProseUnit> unitsOf(
-        List<SourceSpan> spans,
-        Map<ProseAddress, SourceLine> masked,
-        Map<ProseAddress, List<SourceSpan>> regions
-    ) {
-        return spans
-            .stream()
-            .flatMap(span -> unit(masked, regions, span).stream())
-            .filter(unit -> !unit.wording().isBlank())
-            .toList();
-    }
-
-    private static Optional<ProseUnit> unit(
-        Map<ProseAddress, SourceLine> masked,
-        Map<ProseAddress, List<SourceSpan>> regions,
-        SourceSpan span
-    ) {
-        return Optional.ofNullable(masked.get(new ProseAddress(span.path(), span.startLine())))
-            .map(line -> opening(line, kept(line, regions), span));
-    }
-
-    private static ProseUnit opening(SourceLine line, String wording, SourceSpan span) {
-        return new ProseUnit(
-            line,
-            span.startColumn(),
-            wording.substring(Math.clamp(span.startColumn() - 1, 0, wording.length()))
-        );
     }
 
     /*
@@ -222,9 +184,9 @@ record ProseText(Document document) {
     }
 
     /*
-     * The three readings of one document, made together because the lines and the stretches are
-     * read off the same masked lines and the same regions of prose.
+     * The lines and paragraphs of one document, retained together so every reader uses the same
+     * parsed prose and its masked source columns.
      */
-    private record Prose(List<ProseLine> lines, List<ProseUnit> units, List<Paragraph> paragraphs) {
+    private record Prose(List<ProseLine> lines, List<Paragraph> paragraphs) {
     }
 }

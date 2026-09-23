@@ -576,28 +576,6 @@
     "failingExample": "Simply restart the pool."
   },
   {
-    "id": "Prose.FillerPhrases",
-    "group": "Prose",
-    "name": "FillerPhrases",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Phrase that announces structure and carries no content",
-    "rationale": "A filler phrase announces that a sentence is coming rather than saying anything; deleting it leaves the sentence intact.",
-    "reference": "README-guideline-writing.adoc#no-filler-phrases",
-    "failingExample": "It is important to note that the pool is warm."
-  },
-  {
-    "id": "Prose.Preamble",
-    "group": "Prose",
-    "name": "Preamble",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Service-style opening before the first content sentence",
-    "rationale": "A document opening with its own helpfulness spends on itself the sentence a reader is most likely to read.",
-    "reference": "README-guideline-writing.adoc#no-throat-clearing",
-    "failingExample": "Happy to help with the pool settings."
-  },
-  {
     "id": "Prose.TooWordy",
     "group": "Prose",
     "name": "TooWordy",
@@ -838,28 +816,6 @@
     "rationale": "Without the final comma the last two items of a series can be read as one compound item.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
     "failingExample": "sockets, buffers and timers"
-  },
-  {
-    "id": "Prose.SentenceOpener",
-    "group": "Prose",
-    "name": "SentenceOpener",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Sentence opening with a conjunction that adds nothing",
-    "rationale": "An opening conjunction promises a relation to the sentence before it and then names none.",
-    "reference": "README-guideline-writing.adoc#no-empty-transitions",
-    "failingExample": "So the pool warms first."
-  },
-  {
-    "id": "Prose.ParagraphBut",
-    "group": "Prose",
-    "name": "ParagraphBut",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Paragraph or list item opening with an adversative conjunction",
-    "rationale": "A paragraph opening with a contrast spends its first word on the shape of the argument rather than on the argument.",
-    "reference": "README-guideline-writing.adoc#no-empty-transitions",
-    "failingExample": "But the pool stays warm."
   },
   {
     "id": "Prose.Repetition",

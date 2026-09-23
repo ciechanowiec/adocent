@@ -37,7 +37,6 @@ at present
 at some future time
 at the conclusion of
 at the current time
-at the end of the day
 at the present moment
 at the present time
 at the same time that
@@ -171,10 +170,8 @@ is in a position to
 is in conflict with
 (?:is|are|was|were) (?:un)?able to
 it is often the case that
-it is worth noting that
 it seems that
 it should be noted that
-it(?:'s| is) (?:crucial|essential|important|necessary) (?:that|to)
 (?:join|mix|pool)(?:ed|s)? together
 later on
 (?:make|makes|made|making) an? (?:adjustment|assumption|attempt|decision|examination)
@@ -185,7 +182,6 @@ make use of
 (?:manner|way) in which
 merge together
 moment in time
-needless to say
 new innovation
 not certain
 not infrequently

@@ -371,8 +371,6 @@
         "Markup.UnrenderedFootnote",
 
         "Prose.Patronizing",
-        "Prose.FillerPhrases",
-        "Prose.Preamble",
         "Prose.TooWordy",
         "Prose.Cliches",
         "Prose.Jargon",
@@ -395,8 +393,6 @@
         "Prose.Semicolons",
         "Prose.ColonCase",
         "Prose.OxfordComma",
-        "Prose.SentenceOpener",
-        "Prose.ParagraphBut",
         "Prose.Repetition",
         "Prose.Annotations",
         "Prose.LyHyphens",

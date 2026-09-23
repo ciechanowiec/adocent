@@ -23,8 +23,6 @@ record MechanicsChecks(Vocabulary vocabulary) {
             new Semicolons(this.vocabulary()),
             new ColonCase(this.vocabulary()),
             new OxfordComma(),
-            new SentenceOpener(),
-            new ParagraphBut(),
             new Repetition(),
             new Annotations(),
             new LyHyphens()

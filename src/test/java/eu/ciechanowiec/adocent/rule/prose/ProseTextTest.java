@@ -52,7 +52,6 @@ class ProseTextTest {
     void readsTheProseOfADocumentOnceForEveryRuleThatAsks(@TempDir Path root) {
         Document document = parsed(root);
         assertSame(new ProseReading(document).lines(), new ProseReading(document).lines());
-        assertSame(new ProseReading(document).units(), new ProseReading(document).units());
         assertSame(new ProseReading(document).paragraphs(), new ProseReading(document).paragraphs());
     }
 

@@ -1,3 +1,0 @@
-= Title
-
-So the pool warms before the probe runs.

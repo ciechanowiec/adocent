@@ -1,4 +1,0 @@
-= Title
-
-// adocent-disable-next-line Prose.SentenceOpener
-So the pool warms before the probe runs.

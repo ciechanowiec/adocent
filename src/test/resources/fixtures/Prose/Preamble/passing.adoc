@@ -1,3 +1,0 @@
-= Title
-
-The pool settings live in the configuration file.

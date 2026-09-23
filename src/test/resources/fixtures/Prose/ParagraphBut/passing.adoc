@@ -1,3 +1,0 @@
-= Title
-
-The pool stays warm after the probe fails.

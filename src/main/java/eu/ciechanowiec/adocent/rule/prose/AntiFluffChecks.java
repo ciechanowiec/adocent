@@ -18,8 +18,6 @@ record AntiFluffChecks() {
     List<BuiltInCheck> all() {
         return List.of(
             new Patronizing(),
-            new FillerPhrases(),
-            new Preamble(),
             new TooWordy(),
             new Cliches()
         );

@@ -1,4 +1,0 @@
-= Title
-
-// adocent-disable-next-line Prose.ParagraphBut
-But the pool stays warm after the probe fails.

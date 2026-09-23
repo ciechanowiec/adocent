@@ -1438,8 +1438,6 @@ The prose excludes phrases that announce structure without providing content: _I
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The filler phrases are the deliberate fault in this example.
-// adocent-disable-next-line Prose.FillerPhrases, Prose.TooWordy, Prose.Cliches, Prose.Jargon
 It's important to note that, basically, the museum is, at the end of the day, closed on Mondays.
 ====
 
@@ -1486,8 +1484,8 @@ The venue costs EUR 500 per day, including chairs and cleaning.
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The service preamble and exclamation are deliberate.
-// adocent-disable-next-line Prose.Exclamation, Prose.Preamble
+// The exclamation is deliberate.
+// adocent-disable-next-line Prose.Exclamation
 Sure! I'd be happy to explain the difference between revenue and profit. Let me walk you through it.
 ====
 

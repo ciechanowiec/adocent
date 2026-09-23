@@ -1101,7 +1101,7 @@ Block and character rules check verbatim blocks, the line breaks inside a paragr
 [[prose-group]]
 === Prose
 
-Prose rules check sentences and cover xref:#anti-fluff[fluff], xref:#precision[imprecision], xref:#voice-and-person[voice and person], and the xref:#prose-mechanics[mechanics of punctuation and sentence openings].
+Prose rules check sentences and cover xref:#anti-fluff[fluff], xref:#precision[imprecision], xref:#voice-and-person[voice and person], and the xref:#prose-mechanics[punctuation and wording mechanics].
 
 [[anti-fluff]]
 ==== Anti-Fluff
@@ -1112,8 +1112,6 @@ Anti-fluff rules remove wording that fills space without carrying content:
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`Prose.Patronizing` |en |Label that tells the reader a task is undemanding
-|`Prose.FillerPhrases` |en |Phrase that announces structure and carries no content
-|`Prose.Preamble` |en |Service-style opening before the first content sentence
 |`Prose.TooWordy` |en |Phrase with a shorter equivalent of the same meaning
 |`Prose.Cliches` |en |Worn phrase carrying no information of its own
 |`Prose.Jargon` |en |Office idiom in place of a plain statement
@@ -1125,6 +1123,9 @@ Anti-fluff rules remove wording that fills space without carrying content:
 . These task checks retain full sentence wording across line breaks and includes and keep repeated include occurrences independent. They report the adjective at its physical source location. A protected code, quotation, title, or other masked passage inside the sentence prevents classification; masking cannot join the remaining words into a new assertion. Exact declared multiword names remain protected. Negation, questions, reports, hypothetical claims, technical complements, and other unmatched tails establish no finding. Bare _task/process is simple_, _a simple task_, _simple interest_, _simply connected_, physical _painless_, and temporal or action-delimiting _just/simply/merely_ remain accepted by this rule.
 . The task check is a closed grammatical subset. Other word orders, modified objects, ordinary emphasis outside the adjective, sentences carrying citation syntax or substitutions, headings, and captions remain recognition work. General task identity, structural senses, implied readers, whether _obvious_ describes difficulty rather than an apparent route, whether a minimizer devalues the reader's task, and whether the steps suffice are not classified. These limits do not change the writing guideline's obligations.
 . Token presence does not establish whether qualification changes meaning, uncertainty states a real bound, or a label explains a technical property. The lint verdict does not classify general vague promotion, hedging, unnecessary qualifiers, or semantic pleonasm. The writing guideline's contextual obligations still apply.
+
+. Opening conjunctions and listed filler or service phrases do not establish whether wording carries a real connection, literal timing, necessary rephrasing, a factual report, or an instruction. The lint verdict does not classify general empty announcements, service intent, the usefulness of a transition, or whether deleting wording preserves its content. Causal _So_, contrasting _But_, meaningful _In other words_, and literal day-end timing retain the writing guideline's permissions. Empty announcement examples remain unclassified rather than certified as good writing. Independent grammar, spelling, punctuation, and reference checks stay active.
+. The corpora also leave literal _needless to say_, _it is worth noting that_, and _it is_ or _it's_ followed by _crucial_, _essential_, _important_, or _necessary_ and _that_ or _to_ without an unconditional wording objection. Their wording can state an actual recording or action requirement; these finite removals supply no general sense classifier or approval of other corpus mappings.
 
 . Sentence similarity and identical wording do not establish whether passages describe the same event, referent, or assertion. The lint verdict does not classify general sentence restatement, faithful abstract summaries, or whether a later statement adds necessary information.
 
@@ -1175,7 +1176,7 @@ Precision rules catch a word whose sense the sentence can't support:
 [[prose-mechanics]]
 ==== Prose Mechanics
 
-Prose-mechanics rules cover punctuation inside a sentence and the way a sentence opens. A rule about the way a sentence opens leaves a table cell, a heading, and a list item without the shape of a sentence alone.
+Prose-mechanics rules cover punctuation, word repetition, editing markers, and hyphenation.
 
 [cols="<2,^1,<4",options="header"]
 |===
@@ -1183,8 +1184,6 @@ Prose-mechanics rules cover punctuation inside a sentence and the way a sentence
 |`Prose.Semicolons` |any |Semicolon in authored prose
 |`Prose.ColonCase` |any |Capitalized common word directly after a colon
 |`Prose.OxfordComma` |en |Flat series of three or more items missing the final comma
-|`Prose.SentenceOpener` |en |Sentence opening with a conjunction that adds nothing
-|`Prose.ParagraphBut` |en |Paragraph or list item opening with an adversative conjunction
 |`Prose.Repetition` |any |Word repeated immediately
 |`Prose.Annotations` |any |Editing marker such as `TODO` or `FIXME` left in the text
 |`Prose.LyHyphens` |en |Hyphen after an adverb ending in `ly`
