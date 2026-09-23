@@ -1502,17 +1502,6 @@
     "failingExample": "Archived as:: `.adocent/resources/sources/storage-spec.pdf`"
   },
   {
-    "id": "Source.DraftPinned",
-    "group": "Source",
-    "name": "DraftPinned",
-    "languages": "any",
-    "severity": "error",
-    "summary": "Claim about a settled fact resting on a bibliography entry marked as a draft",
-    "rationale": "A draft proposed what the final instrument settled, so a claim about a settled fact that rests on an entry marked as a draft asserts more standing than its source has.",
-    "reference": "README-guideline-writing.adoc#source-status",
-    "failingExample": "The parties agreed to a 30-day payment term.footnote:terms[<<services-agreement>>, section 4: \"+payment falls due 30 days after invoicing+\".]"
-  },
-  {
     "id": "English.AmericanSpelling",
     "group": "English",
     "name": "AmericanSpelling",

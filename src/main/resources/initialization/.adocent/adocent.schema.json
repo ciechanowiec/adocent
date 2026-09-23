@@ -458,7 +458,6 @@
         "Source.QuoteOcr",
         "Source.GitPinned",
         "Source.GitPinnedDraft",
-        "Source.DraftPinned",
 
         "English.AmericanSpelling",
         "English.ConsistentSpelling",

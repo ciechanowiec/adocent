@@ -115,7 +115,7 @@ public record SourceChecks(ProjectRepository repository, ProjectEvidence evidenc
     private List<BuiltInCheck> reached() {
         return Stream.concat(
             Stream.of(
-                new DigestMatches(this.repository()), new DraftPinned(this.repository()), new FileExists(
+                new DigestMatches(this.repository()), new FileExists(
                     this.repository()
                 )
             ),
