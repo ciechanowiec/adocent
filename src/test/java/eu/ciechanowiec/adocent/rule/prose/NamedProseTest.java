@@ -23,29 +23,32 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class NamedProseTest {
 
-    private static final String NAME = "Really Simple Security";
+    private static final String NAME = "Irregardless Records";
 
     private static final Vocabulary NAMED = new Vocabulary(Set.of(NAME));
 
     @Test
     void omitsEveryFindingInsideTheCompleteName(@TempDir Path workspace) {
-        assertEquals(0, findings(workspace, "Really Simple Security protects the site."));
+        assertEquals(
+            1, new Nonwords().findings(parsed(workspace, "Irregardless Records released the album.")).size()
+        );
+        assertEquals(0, findings(workspace, "Irregardless Records released the album."));
     }
 
     @Test
     void retainsTheSameWordsAsOrdinaryProse(@TempDir Path workspace) {
-        assertEquals(1, findings(workspace, "The task is really simple."));
+        assertEquals(1, findings(workspace, "The editor wrote irregardless of the outcome."));
     }
 
     @Test
     void retainsTheWordsInsideAPartialName(@TempDir Path workspace) {
-        assertEquals(1, findings(workspace, "A Really Simple task failed."));
+        assertEquals(1, findings(workspace, "The Irregardless label released the album."));
     }
 
     @Test
     void leavesAMultilineFindingOutsideASingleLineName(@TempDir Path workspace) {
-        Document document = parsed(workspace, "Really Simple Security protects the site.");
-        NamedProse named = new NamedProse(new Patronizing(), NAMED);
+        Document document = parsed(workspace, "Irregardless Records released the album.");
+        NamedProse named = new NamedProse(new Nonwords(), NAMED);
         assertTrue(
             named.outside(document, new SourceSpan(Path.of("README.adoc"), 3, 1, 4, 8))
         );
@@ -53,7 +56,7 @@ class NamedProseTest {
 
     private static long findings(Path workspace, String prose) {
         Document document = parsed(workspace, prose);
-        return Stream.of(new Patronizing())
+        return Stream.of(new Nonwords())
             .map(NamedProseTest::named)
             .mapToLong(check -> check.findings(document).size())
             .sum();

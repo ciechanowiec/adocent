@@ -4,7 +4,7 @@
     "rule": "Prose.Patronizing",
     "message": "'straightforward' tells the reader the task is undemanding instead of stating the steps",
     "line": 3,
-    "column": 24,
+    "column": 13,
     "severity": "error"
   }
 ]

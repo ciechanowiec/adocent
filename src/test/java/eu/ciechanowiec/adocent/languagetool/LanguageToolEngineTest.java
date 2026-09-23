@@ -34,7 +34,7 @@ class LanguageToolEngineTest {
                     rule -> !Set.of(
                         "AGREEMENT_THEIR_HIS", "PL_ELLIPSIS", "PL_WORD_REPEAT", "DATE_FUTURE_VERB_PAST",
                         "DATE_FUTURE_VERB_PAST_US",
-                        "TIRED_INTENSIFIERS", "EN_REDUNDANCY_REPLACE"
+                        "TIRED_INTENSIFIERS", "EN_REDUNDANCY_REPLACE", "IT_IS_OBVIOUS"
                     ).contains(rule.getId())
                 )
                 .allMatch(rule -> active(started, rule))
