@@ -351,8 +351,6 @@ A report states that the council approved Sunday opening without citing the deci
 [.good-example]
 .{good-icon} Good example
 ====
-// The quotation illustrates a proposal's wording rather than the guideline's authors speaking.
-// adocent-disable-next-line Prose.FirstPersonPlural
 In the proposal, "We propose opening the library on Sundays" introduces a proposal and needs no citation. In the report, "The council approved Sunday opening" reports an existing decision and cites it. If the proposal uses survey findings to justify Sunday opening, those findings carry their citations.
 ====
 
@@ -1318,8 +1316,6 @@ The team collected the samples yesterday and measured them this morning.
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The shifting grammatical person is deliberate.
-// adocent-disable-next-line Prose.FirstPersonPlural
 We attach the receipts. The applicant then signs the form. One must keep a copy, and you send the original to the office.
 
 (All four steps are instructions for the applicant.)
@@ -1399,8 +1395,6 @@ A sentence is omitted if removing it loses no necessary information and leaves t
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The empty authorial lead-in is the deliberate fault in this example.
-// adocent-disable-next-line Prose.FirstPersonPlural
 There are several important things to consider when reporting advertising costs. Let us look at them. The first thing is the total amount spent. The campaign cost EUR 12,000.
 ====
 
@@ -1441,8 +1435,6 @@ The bottle holds 750 ml, weighs 280 g, and has a replaceable screw cap. The prod
 [[no-filler-phrases]]
 ==== No Filler Phrases
 
-// The first-person phrase is named as filler wording to delete.
-// adocent-disable-next-line Prose.FirstPersonPlural
 The prose excludes phrases that announce structure without providing content: _It's important to note that_, _It should be mentioned that_, _As we will see_, _In other words_, _Basically_, _Essentially_, _At the end of the day_, etc. The sentence following the filler is usually fine on its own.
 
 [.bad-example]
@@ -1484,8 +1476,6 @@ The consultation runs from 1 to 30 April 2026. Comments can be sent by post or s
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The empty authorial announcement is deliberate.
-// adocent-disable-next-line Prose.FirstPersonPlural
 In this section, we will now turn our attention to the important subject of venue costs. The venue costs EUR 500 per day, including chairs and cleaning.
 ====
 
@@ -1498,8 +1488,8 @@ The venue costs EUR 500 per day, including chairs and cleaning.
 [.bad-example]
 .{bad-icon} Bad example
 ====
-// The service preamble, exclamation, and first-person phrasing are deliberate.
-// adocent-disable-next-line Prose.Exclamation, Prose.Preamble, Prose.FirstPerson
+// The service preamble and exclamation are deliberate.
+// adocent-disable-next-line Prose.Exclamation, Prose.Preamble
 Sure! I'd be happy to explain the difference between revenue and profit. Let me walk you through it.
 ====
 

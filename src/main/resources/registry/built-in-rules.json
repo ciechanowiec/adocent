@@ -752,28 +752,6 @@
     "failingExample": "tl;dr the pool is warm"
   },
   {
-    "id": "Prose.FirstPerson",
-    "group": "Prose",
-    "name": "FirstPerson",
-    "languages": "en",
-    "severity": "error",
-    "summary": "First-person singular pronoun",
-    "rationale": "Documentation describes a system, not the person who wrote about it; a reader meeting the author has to work out whose experience is reported.",
-    "reference": "README-guideline-writing.adoc#person",
-    "failingExample": "I ran the pool warm-up."
-  },
-  {
-    "id": "Prose.FirstPersonPlural",
-    "group": "Prose",
-    "name": "FirstPersonPlural",
-    "languages": "en",
-    "severity": "error",
-    "summary": "First-person plural pronoun outside an introduction",
-    "rationale": "A first-person plural leaves the reader to decide who is included, and the readings carry different obligations.",
-    "reference": "README-guideline-writing.adoc#person",
-    "failingExample": "We keep the pool warm."
-  },
-  {
     "id": "Prose.GenderedPronoun",
     "group": "Prose",
     "name": "GenderedPronoun",

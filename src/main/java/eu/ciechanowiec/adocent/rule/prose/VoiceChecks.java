@@ -19,8 +19,6 @@ record VoiceChecks() {
         return List.of(
             new Apologizing(),
             new Hyperbole(),
-            new FirstPerson(),
-            new FirstPersonPlural(),
             new GenderedPronoun(),
             new GenderedTerms(),
             new OffensiveTerms(),

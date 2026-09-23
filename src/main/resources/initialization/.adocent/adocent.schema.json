@@ -387,8 +387,6 @@
         "Prose.Archaisms",
         "Prose.Formal",
         "Prose.Slang",
-        "Prose.FirstPerson",
-        "Prose.FirstPersonPlural",
         "Prose.GenderedPronoun",
         "Prose.GenderedTerms",
         "Prose.OffensiveTerms",

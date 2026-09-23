@@ -29,7 +29,8 @@ class QualifierRetirementCommandTest {
             "The sensor has a dynamic range of ten volts.",
             "The tank is completely filled with water.",
             "It's probable that the coin will land on its marked face.",
-            "The sample is actually smaller than the diagram shows."
+            "The sample is actually smaller than the diagram shows.",
+            "The town in which we live in fear needs help."
         }
     )
     void preservesTechnicalMeaningBoundsAndPhraseAttachment(String sentence, @TempDir Path root) {
@@ -39,10 +40,7 @@ class QualifierRetirementCommandTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|',
-        value = {
-            "The town in which we live in fear needs help.|Prose.FirstPersonPlural|we",
-            "The grant includes an added bonus beyond the usual bonus.|Prose.TooWordy|added bonus"
-        }
+        value = "The grant includes an added bonus beyond the usual bonus.|Prose.TooWordy|added bonus"
     )
     void retainsSeparatelyScopedWordingChecks(String sentence, String rule, String token, @TempDir Path root) {
         List<JsonNode> findings = CitationFormCommandTest.findings(prepared(root, ENGLISH, sentence), ENGLISH);
@@ -108,7 +106,7 @@ class QualifierRetirementCommandTest {
     }
 
     @SneakyThrows
-    private static CommandRun prepared(Path root, String language, String sentence) {
+    static CommandRun prepared(Path root, String language, String sentence) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         String previous = "pl".equals(language) ? "Ten opis dotyczy bramy." : "The note describes the gate.";
         Path input = root.resolve(INCLUDED);
@@ -117,7 +115,7 @@ class QualifierRetirementCommandTest {
         return run;
     }
 
-    private static void configured(CommandRun run, String language, String sentence) {
+    static void configured(CommandRun run, String language, String sentence) {
         String heading = "pl".equals(language) ? "== Opis dokumentu" : "== About the Document";
         run.configured("document:\n  about: |-\n" + (heading + "\n\n" + sentence).indent(4) + "rules: {}\n");
     }

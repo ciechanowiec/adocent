@@ -1155,19 +1155,19 @@ Precision rules catch a word whose sense the sentence can't support:
 [[voice-and-person]]
 ==== Voice and Person
 
-. Voice and person rules check grammatical person and the terms used for people.
+. Voice and person rules check the terms used for people and emphatic punctuation.
 +
 [cols="<2,^1,<4",options="header"]
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
-|`Prose.FirstPerson` |en |First-person singular pronoun
-|`Prose.FirstPersonPlural` |en |First-person plural pronoun outside an introduction
 |`Prose.GenderedPronoun` |en |Compound pronoun standing in for a gender-neutral one
 |`Prose.GenderedTerms` |en |Occupation or role term carrying a gender the role doesn't have
 |`Prose.OffensiveTerms` |en |Term that demeans a group
 |`Prose.Cursing` |en |Profanity
 |`Prose.Exclamation` |en |Exclamation point in body text
 |===
+
+. First-person pronouns do not by themselves establish whether identifying the authors' involvement matters to the meaning. The lint verdict does not classify that relevance, the intended actor of an instruction, or a general requirement for third-person description. Material author involvement, reader-addressed instructions, and direct commands retain the writing guideline's permissions. Independent grammar and spelling checks remain active; accepted pronouns do not certify writing compliance.
 
 . `Prose.GenderedTerms` also leaves alumni/alumnae/alumnus/alumna, fireman/firewoman, serviceman/servicewoman, woman doctor, woman scientist, and men and girls unchanged. Token spelling establishes neither graduation nor actual work, and does not decide whether sex or age is relevant. These finite removals do not certify the remaining corpus mappings.
 . `Prose.GenderedTerms` leaves _landlord_ unchanged. A landlord and a building manager are different roles, so replacing one with the other can change the meaning of a statement.

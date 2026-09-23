@@ -1,3 +1,0 @@
-= Tytul
-
-Rozgrzewka puli dziala zanim I sonda ruszy.
