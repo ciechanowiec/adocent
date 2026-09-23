@@ -3,38 +3,25 @@ package eu.ciechanowiec.adocent.rule.terminology;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
-import eu.ciechanowiec.adocent.rule.wording.WordedLine;
-import eu.ciechanowiec.adocent.rule.wording.Wording;
+import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
+import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.regex.Pattern;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
- * Objects to an acronym used before the document expands it.
+ * Requires an unfamiliar acronym's introduction before its use in each top-level section.
  *
- * <p>The rule reads the document as a whole rather than a line at a time, because an acronym is
- * either expanded earlier or it is not, and the same acronym may therefore be a defect on one line
- * and no defect at all three lines further down. The lines are walked in the order the document
- * writes them and every expansion is remembered as it is passed, so an acronym expanded on the line
- * that uses it is expanded before it is used.
- *
- * <p>An acronym the corpus names is treated as expanded from the first line, because such an acronym
- * is more familiar to a reader than the words it stands for. An acronym the project vocabulary names
- * is treated the same way: the corpus holds the acronyms every reader knows, while a subject brings
- * acronyms of its own that its readers know just as well, and the vocabulary is where a project
- * declares them.
- *
- * @param vocabulary the vocabulary the document declares its own terms in
+ * @param vocabulary the project-declared familiar terms
  */
 record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
-
-    private static final Pattern USED = Pattern.compile("\\b([A-Z]{3,5})\\b");
 
     private static final String FAMILIAR = "terminology/acronyms";
 
@@ -45,38 +32,33 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        Collection<String> expanded = this.familiar();
-        Collection<Finding> raised = new ArrayList<>();
-        for (WordedLine line : new Wording(document).lines()) {
-            expanded.addAll(expansions(line));
-            raised.addAll(unexpanded(line, expanded));
-        }
-        return List.copyOf(raised);
-    }
-
-    /*
-     * A multiword vocabulary entry can never equal an acronym, so what the vocabulary adds to the
-     * corpus here is the single-word terms of the project.
-     */
-    private Collection<String> familiar() {
-        Collection<String> known = new LinkedHashSet<>(new WordingCorpus(FAMILIAR).entries());
-        known.addAll(this.vocabulary().accepted());
-        return known;
-    }
-
-    private static List<String> expansions(WordedLine line) {
-        return List.copyOf(AcronymExpansions.in(line.wording()));
-    }
-
-    private static List<Finding> unexpanded(WordedLine line, Collection<String> expanded) {
-        return USED.matcher(line.wording())
-            .results()
-            .filter(match -> !expanded.contains(match.group(1)))
+        String wording = new AuthorWording(document).text();
+        AcronymOccurrences occurrences = new AcronymOccurrences(document);
+        List<AcronymExpansion> expansions = occurrences.expansions();
+        List<Integer> boundaries = new AcronymSections(document).offsets();
+        Set<String> familiar = Stream.concat(
+            new WordingCorpus(FAMILIAR).entries().stream(), this.vocabulary().accepted().stream()
+        ).collect(Collectors.toUnmodifiableSet());
+        return occurrences.uses().stream()
+            .filter(use -> !familiar.contains(use.group().replaceFirst("s$", "")) && !familiar.contains(use.group()))
+            .filter(use -> this.vocabulary().outsideName(wording, use.start(), use.end()))
+            .filter(use -> !introduced(use, expansions, boundaries))
             .map(
-                match -> line.found(
-                    match, "'%s' is used before the document expands it".formatted(line.matched(match))
+                use -> new Finding(
+                    occurrences.span(use), "'%s' is used before the document expands it".formatted(use.group()),
+                    Optional.empty()
                 )
-            )
-            .toList();
+            ).toList();
+    }
+
+    private static boolean introduced(
+        MatchResult use, List<AcronymExpansion> expansions, List<Integer> boundaries
+    ) {
+        int boundary = boundaries.stream().filter(offset -> offset <= use.start())
+            .mapToInt(Integer::intValue).max().orElse(0);
+        return expansions.stream().anyMatch(
+            expansion -> expansion.term().replaceFirst("s$", "").equals(use.group().replaceFirst("s$", ""))
+                && boundary <= expansion.first() && expansion.offset() <= use.start()
+        );
     }
 }

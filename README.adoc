@@ -1194,7 +1194,7 @@ Terminology rules check the words a xref:#document[document] chooses for its con
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`Terminology.Abbreviations` |en |Shortened word in prose where the full word belongs
-|`Terminology.Acronyms` |en |Acronym used before the xref:#document[document] expands the acronym
+|`Terminology.Acronyms` |any |Acronym used before expansion in the document or current top-level section
 |`Terminology.WordList` |en |Term outside the spelling the word list fixes
 |`Terminology.Diacritical` |en |Borrowed word stripped of its diacritics
 |`Terminology.DenizenLabels` |en |Wrong demonym for a place
@@ -1203,9 +1203,10 @@ Terminology rules check the words a xref:#document[document] chooses for its con
 |`Terminology.RASSyndrome` |en |Word that repeats the final word of the preceding acronym
 |===
 
-. `Terminology.Acronyms` reads an acronym as expanded once the xref:#document[document] writes its expanded form, and reads a familiar acronym as expanded from the first line.
-. Expanded wording may use lowercase or mixed case, as in _gross national income (GNI)_. The initials of the words directly before the parenthesized acronym match its three to five letters. Earlier words in the sentence don't form part of the expansion. Previously accepted capitalized forms remain accepted. The shared expansion reading also applies to the xref:#languagetool-group[LanguageTool spelling rule].
-. An acronym is familiar when the embedded corpus of familiar acronyms names it, or when the project xref:#vocabulary[vocabulary] does. The corpus holds the acronyms a reader knows better than the words they stand for, and a subject brings acronyms of its own that its readers know just as well.
+. `Terminology.Acronyms` checks three-to-five-letter uppercase tokens and their lowercase `s` plurals in English and Polish authored wording. It requires an unfamiliar token's expansion at its first occurrence and again at its first occurrence in every native top-level section. Expansion takes effect at the acronym's exact position, so an earlier use on the same line remains an error. The parsed native section depth applies; nested sections retain the enclosing section's expansion state. Heading wording belongs to the section it opens.
+. Expanded wording may use lowercase or mixed case, as in _gross national income (GNI)_, and may wrap across source lines or an include within the same native paragraph or item. Separate paragraphs, items and cells never supply parts of one expansion. For ordinary-case wording, the initials of the immediately preceding words match the uppercase acronym stem; _civil society organizations (CSOs)_ preserves its plural suffix. Previously accepted capitalized expansion forms remain accepted. These syntactic forms do not prove the expansion's actual meaning.
+. An acronym is familiar when the embedded familiar corpus or the project vocabulary names it. The defaults include DNA, GDP and PDF. Exact complete declared names, established original quotations and code retain their wording. Unknown audience familiarity and information the reader needs remain author judgments.
+. The shared expansion reading also supplies document-wide xref:#languagetool-group[spelling acceptance], independently of introduction order and section resets. Later ordinary full wording is not rejected merely because its letters match an earlier expansion: same-sense identity is not established by string equality.
 
 [[convention-group]]
 === Convention
@@ -1483,7 +1484,7 @@ Diagram rules inspect literal blocks. Listing blocks are exempt.
 . A `LanguageTool.TIRED_INTENSIFIERS` finding is omitted on the same terms. The rule objects to a word an author usually writes as filler wherever that word stands, so it objects to the opening of a name such as `Really Simple Security`, which the author didn't choose and can't drop. An exact xref:#vocabulary[vocabulary] entry records it. `The report is really quite thorough` remains checked. No LanguageTool grammar rule besides these two reads an exact vocabulary phrase.
 . A `LanguageTool.COMMA_PARENTHESIS_WHITESPACE` finding is omitted when its match reaches the mark that opens or closes bold or italics. LanguageTool reads a sentence as a reader is shown it, which keeps those marks, so a comma ending a phrase written in italics is followed by the closing mark rather than by the space that follows the phrase. A comma written between two words with no space between them reaches no mark and remains reported.
 . `LanguageTool.EN_CONSISTENT_APOS` compares apostrophe styles only in author-written wording. An apostrophe inside masked citation wording, markup, or monospaced text doesn't make an author apostrophe inconsistent. A sentence whose author wording itself contains both the ASCII apostrophe and the typographic apostrophe remains reported.
-. An all-capital acronym of three to five letters that a xref:#document[document] expands anywhere in its author-written wording in the form _Expanded Form (ACRONYM)_ is accepted by the LanguageTool spelling rule for that document. This spelling acceptance doesn't satisfy `Terminology.Acronyms`: that rule still requires an unfamiliar acronym to be expanded before its first use.
+. An uppercase acronym of three to five letters, including its explicit lowercase `s` plural, that a xref:#document[document] expands anywhere in its author-written wording is accepted by the LanguageTool spelling rule for that document. The shared native-owner and expansion syntax rules apply, and the uppercase stem and its regular lowercase `s` plural are both accepted. Spelling acceptance does not satisfy `Terminology.Acronyms`, which separately checks occurrence order and top-level resets. The exact zone token UTC is an embedded spelling in both languages; that spelling permission alone does not make it a familiar acronym.
 
 == Suppression
 

@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.api.Document;
-import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -25,10 +25,14 @@ import java.util.stream.Stream;
 public record AcronymExpansions(Set<String> terms) {
 
     private static final Pattern EXPANDED
-        = Pattern.compile("(?:\\b[A-Z][a-z]+ )+\\(([A-Z]{3,5})\\)");
+        = Pattern.compile("(?:\\b\\p{Lu}\\p{Ll}+[ \t\r\n]+)+\\((\\p{Lu}{3,5}s?)\\)", Pattern.UNICODE_CHARACTER_CLASS);
+
+    private static final Pattern WORD = Pattern.compile("\\p{L}+");
 
     private static final Pattern WORDS
-        = Pattern.compile("\\b(\\p{L}+(?: +\\p{L}+)*) +\\(([A-Z]{3,5})\\)");
+        = Pattern.compile(
+            "\\b(\\p{L}+(?:[ \t\r\n]+\\p{L}+)*)[ \t\r\n]+\\((\\p{Lu}{3,5}s?)\\)", Pattern.UNICODE_CHARACTER_CLASS
+        );
 
     /**
      * Keeps the terms as an immutable value.
@@ -45,10 +49,14 @@ public record AcronymExpansions(Set<String> terms) {
      */
     public static AcronymExpansions of(Document document) {
         return new AcronymExpansions(
-            new Wording(document).lines().stream()
-                .flatMap(line -> in(line.wording()).stream())
+            new AcronymOccurrences(document).expansions().stream().flatMap(AcronymExpansions::spellings)
                 .collect(Collectors.toUnmodifiableSet())
         );
+    }
+
+    private static Stream<String> spellings(AcronymExpansion expansion) {
+        String stem = expansion.term().replaceFirst("s$", "");
+        return Stream.of(stem, stem + "s");
     }
 
     /**
@@ -58,20 +66,33 @@ public record AcronymExpansions(Set<String> terms) {
      * @return the expanded acronyms
      */
     public static Set<String> in(CharSequence wording) {
+        return located(wording).stream().map(AcronymExpansion::term).collect(Collectors.toUnmodifiableSet());
+    }
+
+    static List<AcronymExpansion> located(CharSequence wording) {
         return Stream.concat(
-            EXPANDED.matcher(wording).results().map(match -> match.group(1)),
-            WORDS.matcher(wording).results()
-                .filter(AcronymExpansions::matchingInitials)
-                .map(match -> match.group(2))
-        )
-            .collect(Collectors.toUnmodifiableSet());
+            EXPANDED.matcher(wording).results().map(match -> expansion(match, 1)),
+            WORDS.matcher(wording).results().filter(AcronymExpansions::matchingInitials)
+                .map(match -> expansion(match, 2))
+        ).distinct().toList();
+    }
+
+    private static AcronymExpansion expansion(MatchResult match, int group) {
+        String before = match.group().substring(0, match.start(group) - match.start() - 1).stripTrailing();
+        List<MatchResult> words = WORD.matcher(before).results().toList();
+        String acronym = match.group(group).replaceFirst("s$", "");
+        int first = match.start();
+        if (group == 2) {
+            first = match.start() + words.get(Math.max(0, words.size() - acronym.length())).start();
+        }
+        return new AcronymExpansion(match.group(group), first, match.start(group));
     }
 
     private static boolean matchingInitials(MatchResult expansion) {
-        String[] words = expansion.group(1).split(" +");
-        String acronym = expansion.group(2);
-        String initials = Arrays.stream(words)
-            .skip(Math.max(0, words.length - acronym.length()))
+        List<String> words = WORD.matcher(expansion.group(1)).results().map(MatchResult::group).toList();
+        String acronym = expansion.group(2).replaceFirst("s$", "");
+        String initials = words.stream()
+            .skip(Math.max(0, words.size() - acronym.length()))
             .map(word -> word.substring(0, 1))
             .collect(Collectors.joining());
         return initials.equalsIgnoreCase(acronym);

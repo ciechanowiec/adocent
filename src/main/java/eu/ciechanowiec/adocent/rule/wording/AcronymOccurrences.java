@@ -1,0 +1,93 @@
+package eu.ciechanowiec.adocent.rule.wording;
+
+import eu.ciechanowiec.adocent.api.BodyParagraph;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.SourceFragment;
+import java.util.List;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+/**
+ * Acronym occurrences in the expanded authored source, retaining native prose boundaries.
+ *
+ * @param document the parsed document
+ */
+public record AcronymOccurrences(Document document) {
+
+    private static final Pattern USED = Pattern.compile("(?<![\\p{L}\\p{N}_])(\\p{Lu}{3,5}s?)(?![\\p{L}\\p{N}_])");
+
+    /**
+     * Gives the mechanically recognized acronym candidates in occurrence order.
+     *
+     * @return the candidates at their original offsets
+     */
+    public List<MatchResult> uses() {
+        return USED.matcher(this.wording()).results().toList();
+    }
+
+    /**
+     * Reads explicit expansions without joining independent prose owners.
+     *
+     * @return the expansions at their original offsets
+     */
+    public List<AcronymExpansion> expansions() {
+        DocumentSource masked = new AuthorWording(this.document()).masked();
+        Stream<SourceFragment> lines = IntStream.rangeClosed(1, masked.count()).mapToObj(
+            line -> new SourceFragment(masked, line, 1, 1, masked.at(line).text().length())
+        );
+        Stream<SourceFragment> paragraphs = this.document().markup().structure().stream()
+            .flatMap(structure -> structure.references().paragraphs().stream())
+            .map(paragraph -> fragment(masked, paragraph));
+        return Stream.concat(lines, paragraphs).flatMap(this::within).distinct().toList();
+    }
+
+    private Stream<AcronymExpansion> within(SourceFragment fragment) {
+        int offset = this.offset(fragment.firstLine(), fragment.firstColumn());
+        return AcronymExpansions.located(fragment.raw()).stream().map(
+            expansion -> new AcronymExpansion(
+                expansion.term(), expansion.first() + offset,
+                expansion.offset() + offset
+            )
+        );
+    }
+
+    private static SourceFragment fragment(DocumentSource source, BodyParagraph paragraph) {
+        return new SourceFragment(
+            source, paragraph.position(), paragraph.paragraph().span().startColumn(),
+            paragraph.lineCount(), paragraph.lastColumn()
+        );
+    }
+
+    private String wording() {
+        return new AuthorWording(this.document()).text();
+    }
+
+    /**
+     * Maps one expanded source coordinate to its character offset.
+     *
+     * @param line   the expanded source line
+     * @param column the one-based column
+     * @return the corresponding offset
+     */
+    public int offset(int line, int column) {
+        return this.document().source().lines().stream().limit(line - 1L)
+            .mapToInt(written -> written.text().length() + 1).sum() + column - 1;
+    }
+
+    /**
+     * Preserves an occurrence's original included-file location.
+     *
+     * @param match the acronym candidate
+     * @return the source location of that candidate
+     */
+    public SourceSpan span(MatchResult match) {
+        DocumentSource source = this.document().source();
+        return new SourceFragment(source, 1, 1, source.count(), source.at(source.count()).text().length())
+            .spanOf(match.start(), match.end());
+    }
+}

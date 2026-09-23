@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.Document;
@@ -7,6 +8,7 @@ import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -55,6 +57,24 @@ class AcronymSpellingTest {
             NOTHING
         ).raised();
         assertTrue(raised.stream().noneMatch(finding -> SPELLING.equals(finding.rule())));
+    }
+
+    @Test
+    void givesTheExplicitPluralAndItsStemTheSameSpellingPermission(@TempDir Path workspace) {
+        assertEquals(
+            Set.of("CSO", "CSOs"), AcronymExpansions.of(
+                parsed(workspace, "= Title%n%nThe civil society organizations (CSOs) met.%n")
+            ).terms()
+        );
+    }
+
+    @Test
+    void acceptsTheWrappedExpansionAtItsNativeOwner(@TempDir Path workspace) {
+        assertEquals(
+            Set.of("QUIC", "QUICs"), AcronymExpansions.of(
+                parsed(workspace, "= Title%n%nThe quiet uniform%ninput channel (QUIC) works.%n")
+            ).terms()
+        );
     }
 
     @SneakyThrows

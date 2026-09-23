@@ -53,6 +53,15 @@ class AcronymExpansionsTest {
     }
 
     @Test
+    void recognizesTheDemonstratedPluralAndUnicodeInitials() {
+        assertEquals(
+            Set.of("CSOs", "ŻZW"), AcronymExpansions.in(
+                "civil society organizations (CSOs), żółty znak wodny (ŻZW)"
+            )
+        );
+    }
+
+    @Test
     void recognizesSeveralExpansionsInOneLine() {
         assertEquals(
             Set.of("GNI", "GDP"),

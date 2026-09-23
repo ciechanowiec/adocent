@@ -1008,11 +1008,11 @@
     "id": "Terminology.Acronyms",
     "group": "Terminology",
     "name": "Acronyms",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
-    "summary": "Acronym used before the document expands the acronym",
+    "summary": "Acronym used before expansion in the document or current top-level section",
     "rationale": "An acronym is only shorter than the words it stands for once the reader knows the words, so the document states them the first time and shortens them after that.",
-    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "reference": "README-guideline-writing.adoc#acronyms-and-abbreviations",
     "failingExample": "The gateway rejects every XYZ request."
   },
   {
