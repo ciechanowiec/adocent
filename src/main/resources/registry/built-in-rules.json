@@ -625,10 +625,10 @@
     "name": "BuriedVerb",
     "languages": "en",
     "severity": "error",
-    "summary": "Light verb carrying a noun built from the verb the sentence means",
-    "rationale": "A verb buried in a noun states an action as a thing, so the reader has to work the action back out of the noun and the empty verb in front of it.",
+    "summary": "Complete ordinary action phrase with a direct-verb equivalent",
+    "rationale": "Complete unmodified analysis, assessment and decision constructions have direct verbs when their bounded objects and predicate boundaries retain the action. Noun suffixes alone establish no such equivalence.",
     "reference": "README-guideline-writing.adoc#direct-verbs",
-    "failingExample": "The framework performs the resolution of dependencies."
+    "failingExample": "The analyst performs an analysis of the data."
   },
   {
     "id": "Prose.Uncomparables",
@@ -713,8 +713,8 @@
     "name": "Formal",
     "languages": "en",
     "severity": "error",
-    "summary": "Legalism in place of the practitioner's word",
-    "rationale": "A legalism borrows the tone of a contract without any of its precision.",
+    "summary": "Formal wording with a plain expression of the same meaning",
+    "rationale": "The retained corpus supplies lexical mappings. Contextual commence and herein checks require complete constructions, preserve protected wording, and retain the intended scope.",
     "reference": "README-guideline-writing.adoc#plain-names-for-plain-things",
     "failingExample": "whilst the pool drains"
   },

@@ -1184,15 +1184,13 @@ The bookkeeper checks the invoices. The finance director approves the payments.
 [[direct-verbs]]
 ==== Direct Verbs Instead of Wordy Noun Phrases
 
-// The nominalizations named here are the pattern the rule rejects, not a use of it.
-// adocent-disable-next-line Prose.BuriedVerb
 Actions are expressed with direct verbs instead of longer phrases built from nouns. For example, _perform an analysis of_ becomes _analyze_. _Make a decision about_ becomes _decide_. _Provide support for_ becomes _support_.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 // The buried verbs are the deliberate fault in this example.
-// adocent-disable-next-line Prose.BuriedVerb, Prose.TooWordy
+// adocent-disable-next-line Prose.BuriedVerb
 The committee performs an assessment of the bids and makes a decision about the award.
 ====
 

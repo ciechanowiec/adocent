@@ -2,17 +2,17 @@
   {
     "path": "failing.adoc",
     "rule": "Prose.BuriedVerb",
-    "message": "'performs the resolution of' buries the verb in a noun; write the verb the noun is built from",
+    "message": "'performs an assessment of' expresses an action; use 'assess' directly while keeping the rest of the sentence",
     "line": 3,
-    "column": 15,
+    "column": 27,
     "severity": "error"
   },
   {
     "path": "failing.adoc",
     "rule": "Prose.BuriedVerb",
-    "message": "'provides notification of' buries the verb in a noun; write the verb the noun is built from",
+    "message": "'makes a decision about' expresses an action; use 'decide' directly while keeping the rest of the sentence",
     "line": 3,
-    "column": 59,
+    "column": 62,
     "severity": "error"
   }
 ]

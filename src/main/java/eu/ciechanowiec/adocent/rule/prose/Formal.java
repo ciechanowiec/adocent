@@ -5,18 +5,26 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Stream;
 
 /**
- * Rejects a legalism standing in for the practitioner's word.
+ * Checks retained lexical mappings and complete constructions with plainer wording.
  *
- * <p>A legalism borrows the tone of a contract without borrowing any of its precision. The word a
- * practitioner would speak means the same thing and does not ask the reader to change register.
+ * <p>Transitive commence has a plain verb in the same inflection. The passive writing construction
+ * gives herein an adverb role, but does not identify its referent or make its scope redundant.
+ * Its advice asks the author to preserve that scope rather than proposing a fixed replacement.
  */
 record Formal() implements BuiltInCheck {
 
     private static final SwapSweep SWEEP = SwapSweep.of(
         "formal",
         "Legalism '%s' where the practitioner's word '%s' is due"
+    );
+
+    private static final Map<String, String> START = Map.of(
+        "commence", "start", "commences", "starts", "commenced", "started", "commencing", "starting"
     );
 
     @Override
@@ -26,6 +34,29 @@ record Formal() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return SWEEP.found(document);
+        return Stream.concat(
+            SWEEP.found(document).stream(),
+            AuthoredSentence.of(document).stream().flatMap(Formal::in)
+        ).toList();
+    }
+
+    private static Stream<Finding> in(AuthoredSentence sentence) {
+        DirectWording wording = new DirectWording(sentence.text());
+        return Stream.concat(
+            wording.commencement().stream().map(
+                match -> sentence.found(
+                    match.start(), match.end(),
+                    "'%s' means '%s' in this complete transitive construction".formatted(
+                        match.group(), START.get(match.group().toLowerCase(Locale.ROOT))
+                    )
+                )
+            ),
+            wording.herein().stream().map(
+                match -> sentence.found(
+                    match.start("word"), match.end("word"),
+                    "Use plainer wording for 'herein' while preserving the intended scope"
+                )
+            )
+        );
     }
 }

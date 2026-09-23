@@ -1,3 +1,3 @@
 = Title
 
-The framework resolves dependencies and notifies registered listeners of state changes.
+The committee assesses the bids and decides which bidder receives the contract.

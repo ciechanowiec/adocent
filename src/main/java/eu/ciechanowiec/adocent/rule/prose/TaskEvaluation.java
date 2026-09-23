@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Language;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -58,7 +57,7 @@ record TaskEvaluation(String wording) {
     }
 
     private static boolean activity(String wording) {
-        List<TaggedToken> words = new TaggedWording(Language.ENGLISH).tokens(wording);
+        List<TaggedToken> words = new TaggedWording().tokens(wording);
         return words.size() == ACTIVITY_WORDS && words.getFirst().tagged("VBG") && words.getLast().tagged("NN");
     }
 

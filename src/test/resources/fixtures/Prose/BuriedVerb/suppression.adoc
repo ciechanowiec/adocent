@@ -1,4 +1,4 @@
 = Title
 
 // adocent-disable-next-line Prose.BuriedVerb
-The framework performs the resolution of dependencies and provides notification of state changes.
+The committee performs an assessment of the bids and makes a decision about the award.
