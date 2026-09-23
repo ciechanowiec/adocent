@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Every prose rule about wording that names something other than what was meant.
  *
- * <p>The batch exists so that no one type has to name thirty-nine rules.
+ * <p>The batch exists so that no one type has to name every prose rule.
  */
 record PrecisionChecks() {
 
@@ -21,7 +21,6 @@ record PrecisionChecks() {
             new Uncomparables(),
             new Malapropisms(),
             new Oxymorons(),
-            new Skunked(),
             new Nonwords(),
             new Needless(),
             new Archaisms(),

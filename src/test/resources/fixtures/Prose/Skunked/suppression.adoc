@@ -1,4 +1,0 @@
-= Title
-
-// adocent-disable-next-line Prose.Skunked
-The change decimate the queue depth in one release.

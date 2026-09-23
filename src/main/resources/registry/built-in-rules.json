@@ -697,17 +697,6 @@
     "failingExample": "an exact estimate"
   },
   {
-    "id": "Prose.Skunked",
-    "group": "Prose",
-    "name": "Skunked",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Term whose disputed sense makes the sentence ambiguous",
-    "rationale": "A skunked term has two live senses and no way to say which is meant, so half of its readers take the opposite reading.",
-    "reference": "README-guideline-writing.adoc#strict-nomenclature",
-    "failingExample": "The change decimated the queue."
-  },
-  {
     "id": "Prose.Nonwords",
     "group": "Prose",
     "name": "Nonwords",

@@ -1,3 +1,0 @@
-= Title
-
-The change decimate the queue depth in one release.

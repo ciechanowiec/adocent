@@ -1128,7 +1128,7 @@ Anti-fluff rules remove wording that fills space without carrying content:
 
 . Sentence similarity and identical wording do not establish whether passages describe the same event, referent, or assertion. The lint verdict does not classify general sentence restatement, faithful abstract summaries, or whether a later statement adds necessary information.
 
-. The lexical corpora leave the context-dependent terms _significantly_, _seamless_/_seamlessly_, _literally_, _final outcome_, _facilitate_, _acid test_, _cutting edge_, _quantum jump_, _quantum leap_, and the inflections of _leverage_ without an unconditional wording objection. A matched token alone establishes neither meaningless qualification nor a nontechnical sense. This does not approve every use: the writing guideline's contextual duties still apply, and the other corpus entries retain their existing scope rather than a new blanket compatibility claim.
+. The lexical corpora leave the context-dependent terms _significantly_, _seamless_/_seamlessly_, _literally_, _final outcome_, _facilitate_, _acid test_, _cutting edge_, _divide and conquer_, _drill-down_, _divers_, _quantum jump_, _quantum leap_, and the inflections of _leverage_ without an unconditional wording objection. A matched token alone establishes neither meaningless qualification nor a nontechnical sense. This does not approve every use: the writing guideline's contextual duties still apply, and the other corpus entries retain their existing scope rather than a new blanket compatibility claim.
 . `Prose.GenderedTerms` does not replace airman/airwoman with pilot, steward/stewardess with flight attendant, chairman/chairwoman with chair, or special rights with equal rights. The first two mappings can change the actual work, the third can erase a relevant identity distinction, and the fourth can change an access relation. Other retained mappings have not thereby been certified in every context. General role identity and relevance are not inferred from token spelling.
 
 [[precision]]
@@ -1143,13 +1143,14 @@ Precision rules catch a word whose sense the sentence can't support:
 |`Prose.Hyperbole` |en |Repeated terminal punctuation used for emphasis
 |`Prose.Malapropisms` |en |Phrase whose words don't carry the intended sense
 |`Prose.Oxymorons` |en |Pairing whose two halves contradict
-|`Prose.Skunked` |en |Term whose disputed sense makes the sentence ambiguous
 |`Prose.Nonwords` |en |Form that isn't standard English
 |`Prose.Needless` |en |Longer variant where a shorter standard form exists
 |`Prose.Archaisms` |en |Word no practitioner would say aloud today
 |`Prose.Formal` |en |Legalism in place of the practitioner's word
 |`Prose.Slang` |en |Internet abbreviation in place of the phrase
 |===
+
+. A word with multiple or disputed senses does not by itself make its sentence ambiguous. The lint verdict does not classify ambiguity from the former Skunked terms _bona fides_, _comprised of_, _deceptively_, _decimate_, _effete_, _fulsome_, _hopefully_, _impassionate_, or _thankfully_. A stated signal-processing operation and explicitly disambiguated wording remain outside that retired predicate. Independent spelling and word-choice checks still apply, and general sense recognition remains a semantic limit.
 
 [[voice-and-person]]
 ==== Voice and Person

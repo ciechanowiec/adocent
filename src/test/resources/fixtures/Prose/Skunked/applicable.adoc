@@ -1,3 +1,0 @@
-= Tytul
-
-Zmiana decimate glebokosc kolejki.
