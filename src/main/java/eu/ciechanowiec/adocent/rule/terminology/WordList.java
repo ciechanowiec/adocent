@@ -4,17 +4,22 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
  * Objects to a term written in a spelling other than the one the word list fixes.
  *
  * <p>The corpus is matched case for case, because several of its entries are about case alone: a
- * product name written in the wrong case is a different word from the product.
+ * product name written in the wrong case is a different word from the product. Complete names
+ * declared in the project vocabulary retain their exact spelling.
+ *
+ * @param vocabulary the project's exact declared names
  */
-record WordList() implements BuiltInCheck {
+record WordList(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final SwappedWording SWEEP = SwappedWording.of(
         "terminology/word-list",
@@ -29,6 +34,7 @@ record WordList() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return SWEEP.found(document);
+        NamedWording names = new NamedWording(document, this.vocabulary());
+        return SWEEP.found(document).stream().filter(finding -> names.outside(finding.span())).toList();
     }
 }

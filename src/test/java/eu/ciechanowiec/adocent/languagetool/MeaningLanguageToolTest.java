@@ -78,6 +78,19 @@ class MeaningLanguageToolTest {
         );
     }
 
+    @Test
+    void excludesTheSingleUnsupportedPurposeSubstitution() {
+        assertEquals(
+            List.of("IN_ORDER_TO[1]"), new LanguageToolEngine().startedFor(Language.ENGLISH)
+                .getAllRules().stream().filter(rule -> "IN_ORDER_TO".equals(rule.getId()))
+                .map(Rule::getFullId).toList()
+        );
+        assertTrue(
+            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+                .noneMatch(rule -> "IN_ORDER_TO".equals(rule.getId()))
+        );
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"Really Simple Security is really thorough.", "The outer wall is severely damaged."})
     void doesNotInventANecessityVerdictFromTheToken(String prose, @TempDir Path root) {

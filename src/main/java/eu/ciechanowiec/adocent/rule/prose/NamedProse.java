@@ -3,9 +3,9 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
@@ -36,18 +36,6 @@ record NamedProse(BuiltInCheck origin, Vocabulary vocabulary) implements BuiltIn
     }
 
     boolean outside(Document document, SourceSpan span) {
-        return span.startLine() != span.endLine()
-            || document.source()
-                .lines()
-                .stream()
-                .filter(line -> at(line, span))
-                .allMatch(
-                    line -> this.vocabulary()
-                        .outsideName(line.text(), span.startColumn() - 1, span.endColumn())
-                );
-    }
-
-    private static boolean at(SourceLine line, SourceSpan span) {
-        return line.path().equals(span.path()) && line.number() == span.startLine();
+        return new NamedWording(document, this.vocabulary()).outside(span);
     }
 }

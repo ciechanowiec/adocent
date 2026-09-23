@@ -1,4 +1,4 @@
 = Title
 
 // adocent-disable-next-line Terminology.WordList
-The operator restarts the node in order to clear the queue.
+The e-mail address is current.

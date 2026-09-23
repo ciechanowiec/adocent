@@ -2,9 +2,9 @@
   {
     "path": "failing.adoc",
     "rule": "Terminology.WordList",
-    "message": "'in order to' is outside the spelling the word list fixes, which is 'to'",
+    "message": "'e-mail' is outside the spelling the word list fixes, which is 'email'",
     "line": 3,
-    "column": 32,
+    "column": 5,
     "severity": "error"
   }
 ]

@@ -1,4 +1,4 @@
 = Title
 
 // adocent-disable-next-line Prose.GenderedTerms
-The fireman checks the pool room every hour.
+The policeman must carry a badge. The role is open to applicants of any gender.

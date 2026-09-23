@@ -2,7 +2,7 @@
   {
     "path": "failing.adoc",
     "rule": "Prose.GenderedTerms",
-    "message": "'fireman' carries a gender the role does not have, where 'firefighter(s)' does not",
+    "message": "'policeman' carries a gender the role does not have, where 'police officer(s)' does not",
     "line": 3,
     "column": 5,
     "severity": "error"

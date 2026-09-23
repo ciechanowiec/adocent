@@ -40,7 +40,7 @@ public record TerminologyChecks(Vocabulary vocabulary) {
         return List.of(
             new Abbreviations(),
             new Acronyms(this.vocabulary()),
-            new WordList(),
+            new WordList(this.vocabulary()),
             new Diacritical(),
             new DenizenLabels(),
             new AnimalLabels(),

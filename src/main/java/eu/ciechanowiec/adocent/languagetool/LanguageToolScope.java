@@ -18,7 +18,7 @@ record LanguageToolScope(Language language) {
     private static final Set<String> ENGLISH = Set.of(
         "DATE_FUTURE_VERB_PAST", "DATE_FUTURE_VERB_PAST_US", "AGREEMENT_THEIR_HIS",
         "DASH_RULE[5]", "DASH_RULE[6]", "ABLE_TO_PASSIVE[1]", "TIRED_INTENSIFIERS", "EN_REDUNDANCY_REPLACE",
-        "IT_IS_OBVIOUS"
+        "IT_IS_OBVIOUS", "IN_ORDER_TO"
     );
 
     private static final Set<String> POLISH = Set.of("PL_ELLIPSIS", "PL_WORD_REPEAT");

@@ -35,6 +35,21 @@ class GenderedTermsTest {
         );
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The alumnus left school without graduating.", "The alumni left school without graduating.",
+            "The fireman feeds coal into the boiler and never fights fires.",
+            "The serviceman is a sailor aboard a naval ship.",
+            "The study compares each woman doctor with a male doctor.",
+            "The study compares women with men. Each woman scientist belongs to the first group.",
+            "The record lists adult men and girls under ten."
+        }
+    )
+    void preservesQualificationsActualRolesAndRelevantIdentity(String sentence, @TempDir Path workspace) {
+        assertEquals(List.of(), messages(workspace, sentence));
+    }
+
     @SneakyThrows
     private static List<String> messages(Path workspace, String prose) {
         Path input = workspace.resolve("agreement.adoc");
