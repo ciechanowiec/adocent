@@ -1,6 +1,0 @@
-= Title
-
-The pool evicts an entry when the record changes.
-
-// adocent-disable-next-line Prose.ParagraphDemonstrative
-This mechanism also covers the session cache.

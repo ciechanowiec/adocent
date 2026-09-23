@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.Document;
@@ -16,12 +15,9 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Definite finite clauses stand as prose even without normal sentence marks, while genuine nominal
- * fragments remain nonstanding. A finding over some of a sentence's words is
+ * A finding over some of a sentence's words is
  * placed at their columns when the sentence is written on one line and over the whole sentence
  * otherwise.
  */
@@ -38,27 +34,6 @@ class TaggedSentenceTest {
     private static final int PHRASE_START = 15;
 
     private static final int PHRASE_END = 40;
-
-    @Test
-    void readsAListItemFragmentAsNotStanding(@TempDir Path root) {
-        assertFalse(sentences(root, "* this pool").getFirst().standing());
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"*", "."})
-    void readsADefiniteClauseAsStandingDespiteMissingSentenceMarks(String marker, @TempDir Path root) {
-        assertTrue(sentences(root, marker + " this is the pool").getFirst().standing());
-    }
-
-    @Test
-    void readsANumberedParagraphAsStanding(@TempDir Path root) {
-        assertTrue(sentences(root, ". This is the pool.").getFirst().standing());
-    }
-
-    @Test
-    void readsAParagraphSentenceAsStanding(@TempDir Path root) {
-        assertTrue(sentences(root, "This is the pool.").getFirst().standing());
-    }
 
     @Test
     void readsNothingBeyondTheLastToken(@TempDir Path root) {

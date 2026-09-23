@@ -1,9 +1,0 @@
-= Title
-
-The pool evicts an entry when the record changes.
-
-The eviction policy also covers the session cache.
-
-This section names a part of the document rather than a concept of the paragraph above.
-
-. This document is written for the reader who holds it.

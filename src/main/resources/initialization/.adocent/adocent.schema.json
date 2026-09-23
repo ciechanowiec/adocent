@@ -397,11 +397,9 @@
         "Prose.OxfordComma",
         "Prose.SentenceOpener",
         "Prose.ParagraphBut",
-        "Prose.ParagraphDemonstrative",
         "Prose.Repetition",
         "Prose.Annotations",
         "Prose.LyHyphens",
-        "Prose.BareDemonstrative",
 
         "Terminology.Abbreviations",
         "Terminology.Acronyms",

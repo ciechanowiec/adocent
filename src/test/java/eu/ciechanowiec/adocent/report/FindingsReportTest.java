@@ -25,8 +25,8 @@ class FindingsReportTest {
 
     private static final Decoration DECORATED = new Decoration(true);
 
-    private static final ReportedFinding OPENED = new ReportedFinding(
-        DOCUMENT, "Prose.BareDemonstrative", "Sentence opens with a bare 'This'", 58, 1,
+    private static final ReportedFinding REPEATED = new ReportedFinding(
+        DOCUMENT, "Prose.Repetition", "'is is' repeats the same word twice in a row", 58, 1,
         Severity.ERROR
     );
 
@@ -42,10 +42,10 @@ class FindingsReportTest {
 
     @Test
     void writesWhereAFindingWasRaisedAndWhatItSays() {
-        List<String> lines = written(List.of(OPENED));
+        List<String> lines = written(List.of(REPEATED));
         assertTrue(lines.get(1).contains("58:1"), lines.get(1));
-        assertTrue(lines.get(1).contains("Prose.BareDemonstrative"), lines.get(1));
-        assertTrue(lines.get(2).contains("Sentence opens with a bare 'This'"), lines.get(2));
+        assertTrue(lines.get(1).contains("Prose.Repetition"), lines.get(1));
+        assertTrue(lines.get(2).contains("'is is' repeats the same word twice in a row"), lines.get(2));
     }
 
     /*
@@ -54,21 +54,21 @@ class FindingsReportTest {
      */
     @Test
     void alignsTheMessageOfAFindingUnderTheSeverityAboveIt() {
-        List<String> lines = written(List.of(OPENED, ROUNDED));
+        List<String> lines = written(List.of(REPEATED, ROUNDED));
         assertEquals(lines.get(1).indexOf("error"), indent(lines.get(2)));
         assertEquals(lines.get(3).indexOf("warning"), indent(lines.get(4)));
     }
 
     @Test
     void groupsTheFindingsByTheFileTheyWereRaisedAgainst() {
-        List<String> lines = written(List.of(OPENED, INCLUDED));
+        List<String> lines = written(List.of(REPEATED, INCLUDED));
         assertEquals(DOCUMENT, lines.getFirst());
         assertTrue(lines.contains("chapter.adoc"), String.join("\n", lines));
     }
 
     @Test
     void countsTheFindingsOfEachSeverityInTheSummary() {
-        String summary = summary(written(List.of(OPENED, ROUNDED, INCLUDED)));
+        String summary = summary(written(List.of(REPEATED, ROUNDED, INCLUDED)));
         assertTrue(summary.contains("3 findings in " + DOCUMENT), summary);
         assertTrue(summary.contains("2 errors, 1 warning"), summary);
     }
@@ -89,7 +89,7 @@ class FindingsReportTest {
 
     @Test
     void closesEveryReportWithHowLongTheRunTook() {
-        assertTrue(written(List.of(OPENED)).getLast().contains("Lint took 20.4s"));
+        assertTrue(written(List.of(REPEATED)).getLast().contains("Lint took 20.4s"));
         assertTrue(written(List.of()).getLast().contains("Lint took 20.4s"));
     }
 
@@ -99,8 +99,8 @@ class FindingsReportTest {
      */
     @Test
     void writesTheSameWordsWithAndWithoutDecoration() {
-        String plain = new FindingsReport(List.of(OPENED, ROUNDED), DOCUMENT, TOOK).text(PLAIN);
-        String decorated = new FindingsReport(List.of(OPENED, ROUNDED), DOCUMENT, TOOK)
+        String plain = new FindingsReport(List.of(REPEATED, ROUNDED), DOCUMENT, TOOK).text(PLAIN);
+        String decorated = new FindingsReport(List.of(REPEATED, ROUNDED), DOCUMENT, TOOK)
             .text(DECORATED);
         assertFalse(plain.contains(ESCAPE), plain);
         assertTrue(decorated.contains(ESCAPE));
@@ -110,8 +110,8 @@ class FindingsReportTest {
 
     @Test
     void handsOutNoFindingListACallerCanChange() {
-        List<ReportedFinding> handed = new FindingsReport(List.of(OPENED), DOCUMENT, TOOK).findings();
-        assertEquals(List.of(OPENED), handed);
+        List<ReportedFinding> handed = new FindingsReport(List.of(REPEATED), DOCUMENT, TOOK).findings();
+        assertEquals(List.of(REPEATED), handed);
         assertTrue(handed.getClass().getName().contains("Immutable"), handed.getClass().getName());
     }
 

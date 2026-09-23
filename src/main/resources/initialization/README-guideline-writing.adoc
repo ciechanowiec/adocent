@@ -1339,8 +1339,6 @@ Attach the receipts, sign the form, and keep a copy. Send the original to the of
 ====
 The tenant pays a rental deposit and monthly rent.
 
-// The paragraph deliberately refers back without naming the amount.
-// adocent-disable-next-line Prose.ParagraphDemonstrative
 This amount is returned when the agreement ends.
 
 (The supplied agreement identifies the rental deposit as the amount returned.)

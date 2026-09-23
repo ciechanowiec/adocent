@@ -862,17 +862,6 @@
     "failingExample": "But the pool stays warm."
   },
   {
-    "id": "Prose.ParagraphDemonstrative",
-    "group": "Prose",
-    "name": "ParagraphDemonstrative",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Paragraph opening with a demonstrative that stands in for an unnamed concept",
-    "rationale": "A demonstrative shorthand does not reach across a paragraph boundary, because the new paragraph offers no antecedent and the reader guesses among every candidate of the paragraph before it.",
-    "reference": "README-guideline-writing.adoc#paragraph-concept-names",
-    "failingExample": "The pool evicts an entry when the record changes.\n\nThis mechanism also covers the session cache."
-  },
-  {
     "id": "Prose.Repetition",
     "group": "Prose",
     "name": "Repetition",
@@ -904,17 +893,6 @@
     "rationale": "An adverb ending in ly can modify only the word after it, so the hyphen resolves an ambiguity that never arises.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
     "failingExample": "a newly-created pool"
-  },
-  {
-    "id": "Prose.BareDemonstrative",
-    "group": "Prose",
-    "name": "BareDemonstrative",
-    "languages": "en",
-    "severity": "error",
-    "summary": "Sentence opening with a demonstrative that names no noun",
-    "rationale": "A bare this or that at the start of a sentence points at everything the sentence before it said, so the reader guesses which part of it is meant.",
-    "reference": "README-guideline-writing.adoc#pronoun-antecedents",
-    "failingExample": "This is the last chapter of the book."
   },
   {
     "id": "Terminology.Abbreviations",

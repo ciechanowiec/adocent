@@ -18,9 +18,7 @@ record AnalyzedChecks() {
      */
     List<BuiltInCheck> all() {
         return List.of(
-            new BuriedVerb(),
-            new BareDemonstrative(),
-            new ParagraphDemonstrative()
+            new BuriedVerb()
         );
     }
 }

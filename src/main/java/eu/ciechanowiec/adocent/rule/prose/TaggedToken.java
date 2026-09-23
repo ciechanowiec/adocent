@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
@@ -26,10 +25,6 @@ import org.languagetool.AnalyzedTokenReadings;
  * @param lemmas  the base forms of every reading, in lower case
  */
 record TaggedToken(String surface, int start, int end, Set<String> tags, Set<String> lemmas) {
-
-    private static final Set<String> DEMONSTRATIVES = Set.of("this", "that", "these", "those");
-
-    private static final List<String> DETERMINER = List.of("DT", "WDT");
 
     TaggedToken {
         tags = Set.copyOf(tags);
@@ -63,20 +58,6 @@ record TaggedToken(String surface, int start, int end, Set<String> tags, Set<Str
      */
     boolean tagged(String prefix) {
         return this.tags().stream().anyMatch(tag -> tag.startsWith(prefix));
-    }
-
-    /**
-     * Tells whether the word is a demonstrative used as a determiner.
-     *
-     * <p>The four demonstratives are also written as other parts of speech, and a that opening a
-     * clause it subordinates points at nothing the reader has to resolve. The tag settles which of
-     * the two the word is, so the two rules about an opening demonstrative ask this one question.
-     *
-     * @return whether it is
-     */
-    boolean demonstrative() {
-        return DEMONSTRATIVES.contains(this.surface().toLowerCase(Locale.ROOT))
-            && DETERMINER.stream().anyMatch(this::tagged);
     }
 
     /**
