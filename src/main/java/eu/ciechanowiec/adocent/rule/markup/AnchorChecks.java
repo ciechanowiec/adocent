@@ -25,7 +25,8 @@ record AnchorChecks() {
             new SelfReference(),
             new AnchorReferenceText(),
             new SectionReferenceQualifier(),
-            new ReferenceLocality()
+            new ReferenceLocality(),
+            new DefinitionUse()
         );
     }
 }

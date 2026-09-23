@@ -1,0 +1,5 @@
+= Title
+
+A [[budget]]_Approved Budget_ is a spending limit.
+
+The team checks xref:#budget[approved budget].

@@ -1,0 +1,6 @@
+= Title
+
+A [[budget]]_Approved Budget_ is a spending limit.
+
+// adocent-disable-next-line Markup.DefinitionUse
+The team checks xref:#budget[approved budget].

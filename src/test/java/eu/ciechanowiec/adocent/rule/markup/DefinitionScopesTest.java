@@ -1,0 +1,221 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class DefinitionScopesTest {
+
+    private static final String DEFINITION = "A [[budget]]_Approved Budget_ is a spending limit.\n\n";
+
+    private static final String LINKED = "The defined term xref:#budget[Approved Budget] names the cap.";
+
+    private static final String BARE = "The defined term Approved Budget names the cap.";
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            """
+                The defined term xref:#budget[Approved
+                Budget] names the cap.
+                The defined term \
+                Approved Budget occurs later.""",
+            """
+                The defined term xref:#budget[Approved Budget,role=jump] names the cap.
+                The \
+                defined term Approved Budget occurs later."""
+        }
+    )
+    void keepsWrappedAndOptionBearingLinksInTheirParagraph(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, body));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            """
+                The defined term xref:#budget[Approved Budget] names the cap.
+
+                The defined \
+                term Approved Budget occurs later.""",
+            """
+                . The defined term xref:#budget[Approved Budget] names the cap.
+                . The defined \
+                term Approved Budget occurs later.""",
+            """
+                . The defined term xref:#budget[Approved Budget] names the cap.
+                +
+                The defined \
+                term Approved Budget occurs later.""",
+            """
+                [cols="1,1"]
+                |===
+                |The defined term xref:#budget[Approved Budget] names the \
+                cap. |The defined term Approved Budget occurs later.
+                |===\
+                """,
+            """
+                [cols="a"]
+                |===
+                |The defined term xref:#budget[Approved Budget] names the \
+                cap.
+
+                The defined term Approved Budget occurs later.
+                |===\
+                """
+        }
+    )
+    void restartsAtEveryNativeProseOwner(String body, @TempDir Path root) {
+        List<Finding> findings = findings(root, body);
+        assertEquals(1, findings.size());
+        String written = "= Terms\n\n" + DEFINITION + body + "\n";
+        int start = written.lastIndexOf("Approved Budget occurs later");
+        String before = written.substring(0, start);
+        assertEquals(
+            1 + before.chars().filter(character -> character == '\n').count(), findings.getFirst().span().startLine()
+        );
+        assertEquals(start - before.lastIndexOf('\n'), findings.getFirst().span().startColumn());
+    }
+
+    @Test
+    @SneakyThrows
+    void keepsAParagraphComposedAcrossAnInclude(@TempDir Path root) {
+        Files.writeString(root.resolve("use.adoc"), BARE + "\n");
+        assertEquals(List.of(), findings(root, LINKED + "\ninclude::use.adoc[]"));
+    }
+
+    @Test
+    @SneakyThrows
+    void retainsRepeatedIncludeOccurrencesAndOriginalLocations(@TempDir Path root) {
+        Files.writeString(root.resolve("use.adoc"), BARE + "\n");
+        List<Finding> findings = findings(root, "include::use.adoc[]\n\ninclude::use.adoc[]");
+        assertEquals(2, findings.size());
+        assertEquals(List.of(1, 1), findings.stream().map(finding -> finding.span().startLine()).toList());
+        assertEquals(
+            List.of("use.adoc", "use.adoc"), findings.stream().map(
+                finding -> finding.span().path().getFileName().toString()
+            ).toList()
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void recognizesAWrappedDeclarationAcrossAnInclude(@TempDir Path root) {
+        Files.writeString(root.resolve("name.adoc"), "Budget_ is a spending limit.\n");
+        Document document = DefinitionUseTest.parsed(
+            root,
+            "A [[budget]]_Approved\ninclude::name.adoc[]\n\nThe team checks xref:#budget[approved budget].",
+            Language.ENGLISH
+        );
+        assertEquals(
+            List.of("Approved Budget"), new DefinitionInventory(document).terms().stream().map(DefinitionTerm::name)
+                .toList()
+        );
+        assertEquals(1, new DefinitionUse().findings(document).size());
+    }
+
+    @Test
+    void cannotCompleteADeclarationAcrossIndependentItems(@TempDir Path root) {
+        Document document = DefinitionUseTest.parsed(
+            root,
+            """
+                . A [[budget]]_Approved
+                . Budget_ is a spending limit.
+
+                The team checks \
+                xref:#budget[approved budget].""",
+            Language.ENGLISH
+        );
+        assertEquals(List.of(), new DefinitionInventory(document).terms());
+    }
+
+    @Test
+    void preservesWrappedCodeAndQuotedDeclarations(@TempDir Path root) {
+        Document document = DefinitionUseTest.parsed(
+            root,
+            "`A [[budget]]_Approved Budget_\nis a spending limit.`\n\nUse xref:#budget[approved budget].",
+            Language.ENGLISH
+        );
+        assertEquals(List.of(), new DefinitionInventory(document).terms());
+        Document quoted = DefinitionUseTest.parsed(
+            root,
+            "____\n" + DEFINITION + "____\n\nUse xref:#budget[approved budget].", Language.ENGLISH
+        );
+        assertEquals(List.of(), new DefinitionInventory(quoted).terms());
+    }
+
+    @Test
+    void distinguishesWrappedMidSentenceAndNewSentenceCase(@TempDir Path root) {
+        String definition = "A [[deposit]]_rental deposit_ is a sum held as security.\n\n";
+        String use = "xref:#deposit[Rental deposit] secures payment.";
+        Document middle = DefinitionUseTest.parsed(root, definition + "The tenant pays a\n" + use, Language.ENGLISH);
+        assertEquals(1, new DefinitionUse().findings(middle).size());
+        assertEquals(6, new DefinitionUse().findings(middle).getFirst().span().startLine());
+        assertEquals(1, new DefinitionUse().findings(middle).getFirst().span().startColumn());
+        Document initial = DefinitionUseTest.parsed(root, definition + "The tenant signs.\n" + use, Language.ENGLISH);
+        assertEquals(List.of(), new DefinitionUse().findings(initial));
+    }
+
+    @Test
+    @SneakyThrows
+    void distinguishesIncludedMidSentenceAndNewSentenceCase(@TempDir Path root) {
+        Files.writeString(root.resolve("use.adoc"), "xref:#deposit[Rental deposit] secures payment.\n");
+        String definition = "A [[deposit]]_rental deposit_ is a sum held as security.\n\n";
+        Document middle = DefinitionUseTest.parsed(
+            root, definition + "The tenant pays a\ninclude::use.adoc[]", Language.ENGLISH
+        );
+        List<Finding> findings = new DefinitionUse().findings(middle);
+        assertEquals(1, findings.size());
+        assertEquals("use.adoc", findings.getFirst().span().path().getFileName().toString());
+        assertEquals(1, findings.getFirst().span().startLine());
+        assertEquals(1, findings.getFirst().span().startColumn());
+        Document initial = DefinitionUseTest.parsed(
+            root, definition + "The tenant signs.\ninclude::use.adoc[]", Language.ENGLISH
+        );
+        assertEquals(List.of(), new DefinitionUse().findings(initial));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            """
+                . Zdefiniowany termin xref:#limit[Limit Dnia] oznacza kwotę.
+                +
+                Zdefiniowany \
+                termin Limit Dnia obowiązuje.""",
+            """
+                [cols="1,1"]
+                |===
+                |Zdefiniowany termin xref:#limit[Limit Dnia] oznacza \
+                kwotę. |Zdefiniowany termin Limit Dnia obowiązuje.
+                |===\
+                """,
+            """
+                Zdefiniowany termin xref:#limit[Limit Dnia] oznacza kwotę.
+
+                Zdefiniowany \
+                termin Limit Dnia obowiązuje."""
+        }
+    )
+    void restartsPolishExplicitNamingInEachNativeParagraph(String body, @TempDir Path root) {
+        Document document = DefinitionUseTest.parsed(
+            root,
+            "[[limit]]_Limit Dnia_ to kwota przyjęta przez radę.\n\n" + body, Language.POLISH
+        );
+        assertEquals(1, new DefinitionUse().findings(document).size());
+    }
+
+    private static List<Finding> findings(Path root, String body) {
+        return new DefinitionUse().findings(DefinitionUseTest.parsed(root, DEFINITION + body, Language.ENGLISH));
+    }
+}

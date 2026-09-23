@@ -323,6 +323,17 @@
     "failingExample": "[[amount]]The amount is fixed.\n\nSee xref:#amount[above]."
   },
   {
+    "id": "Markup.DefinitionUse",
+    "group": "Markup",
+    "name": "DefinitionUse",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Established definition-name use with inconsistent case or a missing or wrong definition link",
+    "rationale": "An explicit definition and its authored name uses establish a bounded relationship whose spelling and paragraph reference can be checked without assigning a sense to ordinary matching words.",
+    "reference": "README.adoc#anchors-and-references",
+    "failingExample": "A [[budget]]_Approved Budget_ is a spending limit.\n\nThe team checks xref:#budget[approved budget]."
+  },
+  {
     "id": "Markup.FootnotePunctuation",
     "group": "Markup",
     "name": "FootnotePunctuation",

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Markup.DefinitionUse",
+    "message": "Use the defined capitalization 'Approved Budget'",
+    "line": 5,
+    "column": 17,
+    "severity": "error"
+  }
+]

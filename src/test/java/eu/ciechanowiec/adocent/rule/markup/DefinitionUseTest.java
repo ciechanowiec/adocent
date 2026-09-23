@@ -1,0 +1,209 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class DefinitionUseTest {
+
+    private static final String DEFINITIONS = """
+        A project's [[budget]]_Approved Budget_ is the spending limit authorized by its board.
+
+        A [[deposit]]_rental deposit_ is a sum held as security for the tenant's obligations.
+        """;
+
+    private static final String POLISH = """
+        [[limit-dnia]]_Limit Dnia_ to kwota przyjęta przez radę.
+
+        [[kaucja]]_kaucja_ jest kwotą wpłacaną jako zabezpieczenie.
+
+        """;
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The team checks the xref:#budget[Approved Budget].",
+            "The team checks the xref:budget[Approved Budget].",
+            "See xref:#budget[the defined term Approved Budget].",
+            "The team checks xref:#budget[the board's spending limit].",
+            "The xref:#budget[board's spending limit] applies. The defined term Approved "
+                + "Budget names the cap.",
+            "The team checks an approved budget from another project.",
+            "The defined term xref:#budget[Approved Budget] names the cap. Approved Budget "
+                + "appears in the report.",
+            "The field `approved_budget` stores the limit.",
+            "The team writes `xref:#budget[approved budget]` as an example.",
+            "The team writes `the defined term Approved Budget` as an example.",
+            "____\nThe defined term Approved Budget names the cap.\n____",
+            "----\nThe defined term Approved Budget names the cap.\n----",
+            "xref:#deposit[Rental deposit] secures payment.",
+            "[[use]]xref:#deposit[Rental deposit] secures payment.",
+            "The tenant signs. xref:#deposit[Rental deposit] secures payment."
+        }
+    )
+    void preservesEstablishedNamesParaphrasesOrdinarySensesAndProtectedText(String use, @TempDir Path root) {
+        assertEquals(List.of(), new DefinitionUse().findings(parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The team checks the xref:#budget[approved budget].",
+            "The team checks the xref:document.adoc#budget[approved budget].",
+            "The team checks the xref:#budget[\"approved budget\",role=jump].",
+            "The team checks the xref:#budget[approved\nbudget].",
+            "The tenant pays a xref:#deposit[Rental deposit].",
+            "The tenant pays [[use]]a xref:#deposit[Rental deposit].",
+            "`Cash` xref:#deposit[Rental deposit] secures payment."
+        }
+    )
+    void comparesTheNameToItsExplicitTarget(String use, @TempDir Path root) {
+        Document document = parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH);
+        assertEquals(1, new DefinitionUse().findings(document).size());
+        assertTrue(new DefinitionUse().findings(document).getFirst().message().contains("capitalization"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The defined term Approved Budget names the cap.",
+            """
+                The xref:#budget[board's spending limit] applies.
+
+                The defined term Approved \
+                Budget names the cap.""",
+            "The defined term Approved Budget names the cap. The defined term "
+                + "xref:#budget[Approved Budget] occurs later.",
+            "The defined term xref:#deposit[Approved Budget] names the cap.",
+            "The defined term xref:#budget[Approved Budget] names the cap. The defined term "
+                + "xref:#deposit[Approved Budget] occurs later."
+        }
+    )
+    void requiresTheFirstExplicitNameToLinkItsDefinition(String use, @TempDir Path root) {
+        Document document = parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH);
+        assertEquals(1, new DefinitionUse().findings(document).size());
+        assertTrue(new DefinitionUse().findings(document).getFirst().message().contains("definition"));
+    }
+
+    @Test
+    void doesNotInventANameFromADescriptiveWrongLookingLink(@TempDir Path root) {
+        assertEquals(
+            List.of(), new DefinitionUse().findings(
+                parsed(root, DEFINITIONS + "\nSee xref:#deposit[Approved Budget].", Language.ENGLISH)
+            )
+        );
+    }
+
+    @Test
+    void preservesAnEarlyExplanationAndTheDefiningParagraph(@TempDir Path root) {
+        assertEquals(
+            List.of(), new DefinitionUse().findings(
+                parsed(
+                    root,
+                    "The xref:#budget[Approved Budget] caps spending.\n\n" + DEFINITIONS
+                        + "The defined term rental deposit names the security.\n", Language.ENGLISH
+                )
+            )
+        );
+    }
+
+    @Test
+    void doesNotReadMereAnchoredEmphasisAsADefinition(@TempDir Path root) {
+        Document document = parsed(root, "The [[task]]_Task_ is late.\n\nUse xref:#task[task].", Language.ENGLISH);
+        assertEquals(List.of(), new DefinitionInventory(document).terms());
+        assertEquals(List.of(), new DefinitionUse().findings(document));
+    }
+
+    @Test
+    void preservesAmbiguousDeclarations(@TempDir Path root) {
+        Document document = parsed(
+            root, DEFINITIONS + "\nA [[second]]_Approved Budget_ is a different limit.\n\n"
+                + "The defined term Approved Budget names the cap.", Language.ENGLISH
+        );
+        assertEquals(List.of(), new DefinitionUse().findings(document));
+    }
+
+    @Test
+    void preservesADuplicateTarget(@TempDir Path root) {
+        Document document = parsed(
+            root, DEFINITIONS + "\n[[budget]]Another target.\n\n"
+                + "The team checks xref:#budget[approved budget].", Language.ENGLISH
+        );
+        assertEquals(List.of(), new DefinitionUse().findings(document));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Zespół sprawdza xref:#limit-dnia[Limit Dnia].",
+            "Zespół sprawdza xref:#limit-dnia[kwotę rady].",
+            "Zdefiniowany termin xref:#limit-dnia[Limit Dnia] oznacza kwotę. Limit Dnia obowiązuje.",
+            "xref:#kaucja[Kaucja] stanowi zabezpieczenie."
+        }
+    )
+    void preservesThePolishNominalDefinitions(String use, @TempDir Path root) {
+        Document document = parsed(root, POLISH + use, Language.POLISH);
+        assertEquals(2, new DefinitionInventory(document).terms().size());
+        assertEquals(List.of(), new DefinitionUse().findings(document));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Zespół sprawdza xref:#limit-dnia[limit dnia].",
+            "Zdefiniowany termin Limit Dnia oznacza kwotę.",
+            "Zdefiniowany termin xref:#kaucja[Limit Dnia] oznacza kwotę."
+        }
+    )
+    void checksExplicitPolishNameUses(String use, @TempDir Path root) {
+        assertEquals(1, new DefinitionUse().findings(parsed(root, POLISH + use, Language.POLISH)).size());
+    }
+
+    @Test
+    void recognizesNominalModifiersButNotAPolishProperty(@TempDir Path root) {
+        Document modified = parsed(
+            root,
+            "A [[limit]]_Daily Limit_ is a legal limit.\n\nUse xref:#limit[daily limit].", Language.ENGLISH
+        );
+        assertEquals(1, new DefinitionUse().findings(modified).size());
+        Document property = parsed(
+            root,
+            "[[task]]_Zadanie_ jest spóźnione.\n\nSprawdź xref:#task[zadanie].", Language.POLISH
+        );
+        assertEquals(List.of(), new DefinitionInventory(property).terms());
+        assertEquals(List.of(), new DefinitionUse().findings(property));
+    }
+
+    @Test
+    @SneakyThrows
+    void doesNotAssignALocalNameToAForeignDefinition(@TempDir Path root) {
+        Files.writeString(
+            root.resolve("other.adoc"), "= Other\n\nA [[budget]]_Approved Budget_ is a spending limit.\n"
+        );
+        Document document = parsed(
+            root, DEFINITIONS + "\nThe defined term xref:other.adoc#budget[approved budget] names a foreign cap.",
+            Language.ENGLISH
+        );
+        assertEquals(List.of(), new DefinitionUse().findings(document));
+    }
+
+    @SneakyThrows
+    static Document parsed(Path root, String body, Language language) {
+        Path input = root.resolve("document.adoc");
+        Files.writeString(input, "= Terms\n\n" + body + "\n");
+        ProjectRepository repository = new ProjectRepository(root);
+        return new DocumentParse(repository, repository.required(input), language).model();
+    }
+}

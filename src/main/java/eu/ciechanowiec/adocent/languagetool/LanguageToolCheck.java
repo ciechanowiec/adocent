@@ -263,7 +263,9 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
         SpellingCheckRule spelling = (SpellingCheckRule) match.getRule();
         String term = covered(written, match);
         String authored = covered(worded, match);
-        if (term.equals(authored)) {
+        boolean unchanged = term.equals(authored);
+        boolean italic = new ItalicSpelling(written).touches(match);
+        if (unchanged && !italic) {
             return this.unaccepted(term, expansions);
         }
         return WRITTEN_TERM.matcher(authored)

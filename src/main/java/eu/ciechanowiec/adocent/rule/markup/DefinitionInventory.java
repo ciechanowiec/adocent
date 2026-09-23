@@ -1,0 +1,74 @@
+package eu.ciechanowiec.adocent.rule.markup;
+
+import eu.ciechanowiec.adocent.api.BodyParagraph;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.document.AnchorIdentifier;
+import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.CrossReferences;
+import eu.ciechanowiec.adocent.document.SourceFragment;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * Explicit definition introductions and native paragraph scopes from the existing document model.
+ *
+ * @param document the already parsed input
+ * @param passages independent native prose owners
+ */
+record DefinitionInventory(Document document, List<DefinitionPassage> passages) {
+
+    private static final Pattern DECLARATION = Pattern.compile(
+        "(?<!\\\\)\\[\\[(" + AnchorIdentifier.TOKEN + ")]]_"
+            + "([\\p{L}\\p{M}](?:[\\p{L}\\p{M}\\p{N}'\\s-]*[\\p{L}\\p{M}\\p{N}])?)_(?![\\p{L}\\p{M}\\p{N}_])"
+    );
+
+    DefinitionInventory {
+        passages = List.copyOf(passages);
+    }
+
+    DefinitionInventory(Document document) {
+        this(document, passages(document));
+    }
+
+    private static List<DefinitionPassage> passages(Document document) {
+        AuthorWording wording = new AuthorWording(document);
+        DocumentSource masked = wording.masked();
+        return document.markup().structure().stream()
+            .flatMap(structure -> structure.references().paragraphs().stream()).map(
+                body -> {
+                    SourceFragment fragment = fragment(document.source(), body);
+                    return new DefinitionPassage(
+                        new ReferenceParagraph(fragment, new CrossReferences(fragment.raw()).all()),
+                        fragment(masked, body).raw(), wording.inline(fragment.raw()), body.paragraph().sentences()
+                    );
+                }
+            ).distinct().toList();
+    }
+
+    private static SourceFragment fragment(DocumentSource source, BodyParagraph body) {
+        return new SourceFragment(
+            source, body.position(), body.paragraph().span().startColumn(), body.lineCount(), body.lastColumn()
+        );
+    }
+
+    List<DefinitionTerm> terms() {
+        DefinitionClause clause = new DefinitionClause(this.document().language());
+        return this.passages().stream().flatMap(
+            passage -> DECLARATION.matcher(passage.raw()).results()
+                .filter(match -> passage.live(match.start(2), match.end(2)))
+                .filter(match -> clause.nominal(passage.raw().substring(match.end())))
+                .filter(match -> this.unique(match.group(1)))
+                .map(
+                    match -> new DefinitionTerm(
+                        match.group(1), ReferenceWords.plain(match.group(2)), passage
+                    )
+                )
+        ).toList();
+    }
+
+    private boolean unique(String identifier) {
+        return this.document().markup().anchors().stream().filter(anchor -> anchor.id().equals(identifier)).count()
+            == 1;
+    }
+}
