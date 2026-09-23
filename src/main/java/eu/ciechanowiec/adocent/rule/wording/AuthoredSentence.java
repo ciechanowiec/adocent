@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.prose;
+package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.api.BodyParagraph;
 import eu.ciechanowiec.adocent.api.Document;
@@ -12,7 +12,7 @@ import java.util.Optional;
 import org.languagetool.Languages;
 
 /**
- * A complete native sentence whose original wording contains no protected passage.
+ * A complete native English sentence whose original wording contains no protected passage.
  *
  * <p>The original sentence decides its extent. Removing protected text must not join the remaining
  * words into another assertion. The expanded fragment keeps each include occurrence and places a
@@ -22,7 +22,7 @@ import org.languagetool.Languages;
  * @param text   the original sentence
  * @param offset where the sentence starts in the paragraph
  */
-record AuthoredSentence(SourceFragment source, String text, int offset) {
+public record AuthoredSentence(SourceFragment source, String text, int offset) {
 
     /**
      * Reads the unprotected sentences of each native body occurrence.
@@ -30,7 +30,7 @@ record AuthoredSentence(SourceFragment source, String text, int offset) {
      * @param document the document to read
      * @return complete original sentences in source order
      */
-    static List<AuthoredSentence> of(Document document) {
+    public static List<AuthoredSentence> of(Document document) {
         DocumentSource masked = new AuthorWording(document).masked();
         return document.markup().structure().stream()
             .flatMap(structure -> structure.references().paragraphs().stream())
@@ -46,7 +46,7 @@ record AuthoredSentence(SourceFragment source, String text, int offset) {
      * @param message the wording advice
      * @return a finding at the original physical position
      */
-    Finding found(int start, int end, String message) {
+    public Finding found(int start, int end, String message) {
         return new Finding(this.source().spanOf(this.offset() + start, this.offset() + end), message, Optional.empty());
     }
 

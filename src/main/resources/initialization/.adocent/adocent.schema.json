@@ -390,6 +390,7 @@
         "Prose.OffensiveTerms",
         "Prose.Cursing",
         "Prose.Exclamation",
+        "Prose.ParentheticalInformation",
         "Prose.Semicolons",
         "Prose.ColonCase",
         "Prose.OxfordComma",

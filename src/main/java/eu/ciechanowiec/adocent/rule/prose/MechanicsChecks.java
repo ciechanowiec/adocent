@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * Every prose rule about the punctuation and the shape of a sentence.
  *
- * <p>The batch exists so that no one type has to name forty rules.
+ * <p>The batch exists so that no one type has to name every prose rule.
  *
  * @param vocabulary the vocabulary the document declares its own terms in
  */
@@ -21,6 +21,7 @@ record MechanicsChecks(Vocabulary vocabulary) {
     List<BuiltInCheck> all() {
         return List.of(
             new Semicolons(this.vocabulary()),
+            new ParentheticalInformation(),
             new ColonCase(this.vocabulary()),
             new OxfordComma(),
             new Repetition(),

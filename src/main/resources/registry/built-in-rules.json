@@ -785,6 +785,17 @@
     "failingExample": "The pool is empty!"
   },
   {
+    "id": "Prose.ParentheticalInformation",
+    "group": "Prose",
+    "name": "ParentheticalInformation",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Ordinary supplemental relative clause enclosed in parentheses",
+    "rationale": "A complete ordinary who/which aside belongs in a separate sentence if it matters, or is omitted if unnecessary. Its importance is not inferred from punctuation.",
+    "reference": "README-guideline-writing.adoc#avoid-parentheses",
+    "failingExample": "The library (which holds the archive) lends the books."
+  },
+  {
     "id": "Prose.Semicolons",
     "group": "Prose",
     "name": "Semicolons",
