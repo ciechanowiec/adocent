@@ -166,7 +166,9 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
         String written = checking.readings().written(sentence);
         String worded = checking.readings().worded(sentence);
         ReferenceNaming naming = checking.readings().naming(sentence);
-        return matched(engine, sentence, naming.shown()).stream()
+        String shown = naming.shown();
+        return matched(engine, sentence, shown).stream()
+            .filter(match -> RedundancyTerms.keeps(shown, match))
             .filter(match -> AuthorApostrophes.keeps(worded, match))
             .filter(match -> MarkedPunctuation.keeps(written, match))
             .filter(ApplicationCollocation::keeps)

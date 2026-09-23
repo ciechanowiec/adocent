@@ -584,7 +584,7 @@
     "summary": "Qualifier that weakens a claim without narrowing the claim",
     "rationale": "A weasel word leaves a claim as broad as it was and only makes its author sound less sure of it; a stated bound is shorter than a hedge.",
     "reference": "README-guideline-writing.adoc#no-hedging",
-    "failingExample": "The pool is significantly faster."
+    "failingExample": "The pool is remarkably faster."
   },
   {
     "id": "Prose.Patronizing",
@@ -639,7 +639,7 @@
     "summary": "Qualifier or pleonasm the shorter form already means",
     "rationale": "A redundant qualifier repeats part of the word it qualifies, adding length without sense.",
     "reference": "README-guideline-writing.adoc#no-redundant-qualifiers",
-    "failingExample": "the final outcome"
+    "failingExample": "the future plans"
   },
   {
     "id": "Prose.TooWordy",

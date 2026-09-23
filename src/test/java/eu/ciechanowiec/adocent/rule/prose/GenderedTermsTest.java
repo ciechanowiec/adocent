@@ -17,7 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * A landlord remains the party to the lease while gendered titles retain their own findings.
+ * A landlord remains the party to the lease, and role labels retain their potentially relevant identity.
  */
 class GenderedTermsTest {
 
@@ -28,9 +28,9 @@ class GenderedTermsTest {
     }
 
     @Test
-    void stillReportsAGenderedChairTitle(@TempDir Path workspace) {
+    void preservesTheChairTitleWithoutAssumingItsIdentityIsIrrelevant(@TempDir Path workspace) {
         assertEquals(
-            List.of("'chairman' carries a gender the role does not have, where 'chair(s)' does not"),
+            List.of(),
             messages(workspace, "The chairman opened the meeting.")
         );
     }

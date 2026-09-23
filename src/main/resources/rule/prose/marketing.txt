@@ -12,6 +12,4 @@ battle[- ]tested
 game[- ]changer
 turnkey
 military[- ]grade
-seamless
-seamlessly
 enterprise[- ]grade

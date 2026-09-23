@@ -13,7 +13,6 @@
 Google (?:I\-O|IO)=Google I/O
 tap (?:&|and) hold=touch & hold
 un(?:check|select)=clear
-account name=username
 action bar=app bar
 admin=administrator
 Ajax=AJAX

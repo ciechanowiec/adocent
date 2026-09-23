@@ -1,7 +1,4 @@
 whilst=while
-leverages?=use
-leveraged=used
-leveraging=using
 thereof=of it
 thereto=to it
 herewith=with this

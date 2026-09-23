@@ -2,7 +2,7 @@
   {
     "path": "failing.adoc",
     "rule": "Prose.RedundantQualifiers",
-    "message": "Redundant qualifier 'final outcome', which the shorter form already means",
+    "message": "Redundant qualifier 'future plans', which the shorter form already means",
     "line": 3,
     "column": 5,
     "severity": "error"
