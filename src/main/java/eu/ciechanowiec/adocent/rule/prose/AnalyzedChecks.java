@@ -6,11 +6,8 @@ import java.util.List;
 /**
  * The batch of prose rules that read a sentence through a model rather than through a pattern.
  *
- * <p>Three of the rules read the parts of speech the grammar engine gives the words of a sentence,
- * and one reads the direction the embedding model gives the whole sentence. They stand apart from
- * the pattern rules of the other batches because what they read is not written in the sentence but
- * inferred from it, which is also what makes them the four rules of the forty that need a model at
- * hand.
+ * <p>The rules read the parts of speech the grammar engine gives the words of a sentence.
+ * They retain their separate grammatical predicates and source scopes.
  */
 record AnalyzedChecks() {
 
@@ -23,8 +20,7 @@ record AnalyzedChecks() {
         return List.of(
             new BuriedVerb(),
             new BareDemonstrative(),
-            new ParagraphDemonstrative(),
-            new Restatement()
+            new ParagraphDemonstrative()
         );
     }
 }

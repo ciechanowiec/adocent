@@ -20,7 +20,7 @@ record LanguageToolScope(Language language) {
         "DASH_RULE[5]", "DASH_RULE[6]", "ABLE_TO_PASSIVE[1]", "TIRED_INTENSIFIERS"
     );
 
-    private static final Set<String> POLISH = Set.of("PL_ELLIPSIS");
+    private static final Set<String> POLISH = Set.of("PL_ELLIPSIS", "PL_WORD_REPEAT");
 
     /**
      * Gives exact upstream IDs or full pattern IDs outside the normal checking scope.

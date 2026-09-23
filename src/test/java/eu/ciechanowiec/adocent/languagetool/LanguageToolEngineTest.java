@@ -32,7 +32,8 @@ class LanguageToolEngineTest {
                 .filter(Rule::isDefaultOff)
                 .filter(
                     rule -> !Set.of(
-                        "AGREEMENT_THEIR_HIS", "PL_ELLIPSIS", "DATE_FUTURE_VERB_PAST", "DATE_FUTURE_VERB_PAST_US",
+                        "AGREEMENT_THEIR_HIS", "PL_ELLIPSIS", "PL_WORD_REPEAT", "DATE_FUTURE_VERB_PAST",
+                        "DATE_FUTURE_VERB_PAST_US",
                         "TIRED_INTENSIFIERS"
                     ).contains(rule.getId())
                 )

@@ -28,8 +28,8 @@ class RegistryReportTest {
         "Prose.Marketing", "Prose", Severity.ERROR, List.of("en", "pl")
     );
 
-    private static final ReportedRule RESTATEMENT = new ReportedRule(
-        "Prose.Restatement", "Prose", Severity.ERROR, List.of("en")
+    private static final ReportedRule BURIED = new ReportedRule(
+        "Prose.BuriedVerb", "Prose", Severity.ERROR, List.of("en")
     );
 
     private static final ReportedRule CITATION = new ReportedRule(
@@ -45,7 +45,7 @@ class RegistryReportTest {
 
     @Test
     void groupsTheRulesTheWayTheirIdentitiesGroupThem() {
-        List<String> lines = written(List.of(MARKETING, RESTATEMENT, CITATION));
+        List<String> lines = written(List.of(MARKETING, BURIED, CITATION));
         assertEquals("Prose", lines.getFirst());
         assertTrue(lines.contains("Citation"), String.join("\n", lines));
     }
@@ -59,7 +59,7 @@ class RegistryReportTest {
 
     @Test
     void countsTheRulesAndTheOnesALintRunExecutes() {
-        List<String> lines = written(List.of(MARKETING, RESTATEMENT, CITATION));
+        List<String> lines = written(List.of(MARKETING, BURIED, CITATION));
         String summary = lines.get(lines.size() - 2);
         assertTrue(summary.contains("3 rules in the effective registry"), summary);
         assertTrue(summary.contains("2 of them executed by a lint run"), summary);

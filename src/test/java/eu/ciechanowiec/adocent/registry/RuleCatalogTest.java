@@ -16,7 +16,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class RuleCatalogTest {
 
-    private static final int BUILT_IN_RULES = 157;
+    private static final int BUILT_IN_RULES = 156;
 
     private static final int WARNING_RULES = 5;
 
@@ -32,7 +32,7 @@ class RuleCatalogTest {
     @ParameterizedTest
     @CsvSource(
         {
-            "Structure, 19", "Markup, 31", "Prose, 40", "Terminology, 8", "Convention, 16",
+            "Structure, 19", "Markup, 31", "Prose, 39", "Terminology, 8", "Convention, 16",
             "Readability, 7", "Diagram, 7", "Citation, 7", "Source, 12", "English, 5", "Polish, 5"
         }
     )

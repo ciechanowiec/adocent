@@ -70,22 +70,14 @@ FROM external-tools AS runtime
 RUN set -eux; \
     test "$(pdftoppm -v 2>&1 | sed -n '1p')" = 'pdftoppm version 26.01.0'
 
-# The PP-OCRv6 small text detection and text recognition models and the all-MiniLM-L6-v2 sentence
-# embedding model with its vocabulary are fetched by the Maven build into target/models, where the
-# build verifies the digest of every byte, and they are copied from there into the directory the
-# entry point names to the JAR. The same digests are asserted here again, so
-# a changed model fails the image build instead of silently changing a lint verdict.
-COPY target/models/ /opt/adocent/models/
+# Copy only the verified OCR inputs, so unrelated or stale model files cannot enter the image.
+COPY target/models/PP-OCRv6_det_small.onnx target/models/PP-OCRv6_rec_small.onnx /opt/adocent/models/
 RUN set -eux; \
     printf '%s  %s\n' \
         '090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f' \
         '/opt/adocent/models/PP-OCRv6_det_small.onnx' \
         '6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884' \
         '/opt/adocent/models/PP-OCRv6_rec_small.onnx' \
-        'afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1' \
-        '/opt/adocent/models/all-MiniLM-L6-v2_model_quantized.onnx' \
-        '07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3' \
-        '/opt/adocent/models/all-MiniLM-L6-v2_vocab.txt' \
         | sha256sum --check --strict
 
 # Version control is asked about the mounted repository, and it refuses to answer about a working

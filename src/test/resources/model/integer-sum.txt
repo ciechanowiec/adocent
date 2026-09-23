@@ -1,0 +1,6 @@
+The integer-sum.onnx.base64 fixture encodes an authored deterministic ONNX graph with no training or external weights.
+The test decodes the Base64 text into the actual ONNX model before the runtime opens it.
+Its two named INT64 inputs, left and right, each have shape [3]. Add computes their sum and Cast returns
+that sum as FLOAT under result. The graph uses IR version 8, operator set 13, and model version 0.
+The field encoding follows https://github.com/onnx/onnx/blob/v1.18.0/onnx/onnx.proto.
+It exercises the existing public ModelSession integer-input API independently of any sentence model.

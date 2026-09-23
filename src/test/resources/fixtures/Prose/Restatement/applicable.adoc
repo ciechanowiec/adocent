@@ -1,5 +1,0 @@
-= Tytul
-
-Pamiec podreczna jest czyszczona za kazdym razem, gdy zmienia sie rekord tabeli.
-
-Pamiec podreczna jest czyszczona za kazdym razem, gdy zmienia sie rekord tabeli.

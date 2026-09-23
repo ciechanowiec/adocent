@@ -604,8 +604,6 @@ The annual spending limit for school meals is EUR 120,000, as stated in the _Spe
 [.good-example]
 .{good-icon} Good example: school-meal cost comparison
 ====
-// The good example keeps the relevant budget limit and source reference while omitting unrelated allocations.
-// adocent-disable-next-line Prose.Restatement
 The annual spending limit for school meals is EUR 120,000, as stated in the _Spending by Program_ section of the _Education Budget_.
 ====
 
@@ -640,8 +638,6 @@ The notice period begins when the letter arrives. A notice period is the interva
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example preserves facts from the bad example while correcting its wording or structure.
-// adocent-disable-next-line Prose.Restatement
 A notice period is the interval between notification that an agreement will end and the date it ends. Under this agreement, the notice period begins when the letter arrives.
 ====
 
@@ -660,8 +656,6 @@ The invoice is due 30 days after receipt. Payment must be made within 30 days of
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example preserves facts from the bad example while correcting its wording or structure.
-// adocent-disable-next-line Prose.Restatement
 The invoice is due 30 days after receipt.
 ====
 
@@ -878,8 +872,6 @@ Example assumption: all author-written times in this example use UTC.
 
 The rainfall gauge is emptied at 09:00 UTC each day. The rainfall is recorded in millimeters.
 
-// The good example preserves facts from the bad example while correcting its wording or structure.
-// adocent-disable-next-line Prose.Restatement
 Seeds are stored in sealed bags in a cool room.
 ====
 
@@ -1055,8 +1047,6 @@ A project's _Approved Budget_ is the spending limit authorized by its board. The
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example preserves facts from the bad example while correcting its wording or structure.
-// adocent-disable-next-line Prose.Restatement
 A project's _Approved Budget_ is the spending limit authorized by its board. The finance team compares actual spending with the Approved Budget.
 ====
 
@@ -1286,8 +1276,6 @@ The grant covers seeds; tools; and irrigation equipment.
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example preserves the list and changes only its punctuation.
-// adocent-disable-next-line Prose.Restatement
 The grant covers seeds, tools, and irrigation equipment.
 ====
 
@@ -1326,8 +1314,6 @@ The team collected the samples yesterday and measures them this morning. (Both a
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example preserves facts from the bad example while correcting its wording or structure.
-// adocent-disable-next-line Prose.Restatement
 The team collected the samples yesterday and measured them this morning.
 ====
 
@@ -1375,8 +1361,6 @@ This amount is returned when the agreement ends.
 [.good-example]
 .{good-icon} Good example
 ====
-// The first paragraph keeps the same facts; the correction names the amount in the second paragraph.
-// adocent-disable-next-line Prose.Restatement
 The tenant pays a rental deposit and monthly rent.
 
 The rental deposit is returned when the agreement ends.
@@ -1409,8 +1393,6 @@ The library proposes longer opening hours and lower fees. This idea takes priori
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example preserves both proposals and names the priority identified in the supplied proposal.
-// adocent-disable-next-line Prose.Restatement
 The library proposes longer opening hours and lower fees. Lower fees take priority.
 ====
 
@@ -1520,8 +1502,6 @@ In this section, we will now turn our attention to the important subject of venu
 [.good-example]
 .{good-icon} Good example
 ====
-// The good example preserves facts from the bad example while correcting its wording or structure.
-// adocent-disable-next-line Prose.Restatement
 The venue costs EUR 500 per day, including chairs and cleaning.
 ====
 
@@ -1609,8 +1589,6 @@ Following the guideline, I'll use direct verbs and keep this concise. Here is a 
 ====
 Example assumption: all author-written times in this example use UTC.
 
-// The good example preserves facts from the bad example while correcting its wording or structure.
-// adocent-disable-next-line Prose.Restatement
 The proposal extends library opening hours to 20:00 UTC on weekdays.
 ====
 
