@@ -1,10 +1,1 @@
-[
-  {
-    "path": "applicable.adoc",
-    "rule": "Diagram.JunctionSupport",
-    "message": "Connector junction has only one attached segment; align it with its vertical branch or remove the dangling plus sign",
-    "line": 14,
-    "column": 8,
-    "severity": "error"
-  }
-]
+[ ]

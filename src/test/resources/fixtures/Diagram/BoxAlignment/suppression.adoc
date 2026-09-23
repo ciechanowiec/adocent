@@ -2,8 +2,8 @@
 
 // adocent-disable Diagram.BoxAlignment
 ....
-+---+---+
-|       |
-+---+---+
++-------+     +-------+
+  input |---->| store |
++-------+     +-------+
 ....
 // adocent-enable Diagram.BoxAlignment

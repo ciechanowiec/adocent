@@ -1276,10 +1276,10 @@
     "name": "Charset",
     "languages": "any",
     "severity": "error",
-    "summary": "Box-drawing characters mixed with plus, hyphen, and pipe in one diagram",
-    "rationale": "The two sets of box-drawing characters are drawn at different weights and are not rendered equally well by every font, so a diagram that uses both is uneven wherever they meet.",
+    "summary": "Non-ASCII character in a recognised diagram",
+    "rationale": "Every actual diagram uses ASCII, including its labels and arrows. Literal or listing syntax alone does not establish that its content is a diagram.",
     "reference": "README-guideline-writing.adoc#ascii-diagrams",
-    "failingExample": "A box whose top border is drawn with box-drawing characters and whose walls are pipes"
+    "failingExample": "....\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     +-------+\n\u2502 input \u2502---->| store |\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     +-------+\n...."
   },
   {
     "id": "Diagram.BoxAlignment",

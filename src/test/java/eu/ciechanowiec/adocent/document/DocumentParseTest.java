@@ -137,10 +137,9 @@ class DocumentParseTest {
     }
 
     @Test
-    void countsOnlyLiteralBlocksAsDiagrams(@TempDir Path workspace) {
+    void doesNotAssertAnIsolatedLiteralBoxIsADiagram(@TempDir Path workspace) {
         List<Block> diagrams = new Fixtures(workspace).book().body().diagrams();
-        assertEquals(1, diagrams.size());
-        assertEquals(BlockKind.LITERAL, diagrams.getFirst().kind());
+        assertEquals(List.of(), diagrams);
     }
 
     @Test

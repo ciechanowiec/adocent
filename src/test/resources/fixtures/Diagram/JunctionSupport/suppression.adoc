@@ -2,9 +2,9 @@
 
 // adocent-disable Diagram.JunctionSupport
 ....
-+---+
-|   |
-+---+
++-------+     +-------+
+| input |---->| store |
++-------+     +-------+
     ---+
 ....
 // adocent-enable Diagram.JunctionSupport

@@ -2,8 +2,8 @@
   {
     "path": "failing.adoc",
     "rule": "Diagram.Charset",
-    "message": "The diagram mixes ASCII box drawing with the box-drawing characters of Unicode; draw it with one set throughout",
-    "line": 6,
+    "message": "The diagram contains a non-ASCII character; draw the diagram using ASCII",
+    "line": 4,
     "column": 1,
     "severity": "error"
   }

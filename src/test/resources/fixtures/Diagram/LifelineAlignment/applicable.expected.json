@@ -1,10 +1,1 @@
-[
-  {
-    "path": "applicable.adoc",
-    "rule": "Diagram.LifelineAlignment",
-    "message": "Lifeline is not aligned with the fixed column its participant keeps",
-    "line": 18,
-    "column": 11,
-    "severity": "error"
-  }
-]
+[ ]

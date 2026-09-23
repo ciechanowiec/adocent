@@ -2,9 +2,9 @@
 
 // adocent-disable Diagram.CornerSupport
 ....
-+---+
-|   |
-+---+
++-------+     +-------+
+| input |---->| store |
++-------+     +-------+
    +----
 ....
 // adocent-enable Diagram.CornerSupport

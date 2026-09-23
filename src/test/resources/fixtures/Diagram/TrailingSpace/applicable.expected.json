@@ -1,10 +1,1 @@
-[
-  {
-    "path": "applicable.adoc",
-    "rule": "Diagram.TrailingSpace",
-    "message": "The line of the diagram ends in whitespace that draws nothing; remove it",
-    "line": 11,
-    "column": 9,
-    "severity": "error"
-  }
-]
+[ ]

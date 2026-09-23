@@ -2,8 +2,8 @@
 
 // adocent-disable Diagram.TrailingSpace
 ....
-+------+
-| cell |  
-+------+
++-------+     +-------+
+| input |---->| store |  
++-------+     +-------+
 ....
 // adocent-enable Diagram.TrailingSpace

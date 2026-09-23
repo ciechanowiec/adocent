@@ -36,14 +36,14 @@ public record DocumentBody(
     }
 
     /**
-     * Gives the blocks a diagram may be drawn in.
+     * Gives blocks whose native content establishes a supported drawing.
      *
-     * <p>A diagram is drawn in a literal block. A listing block carries code or output rather than a
-     * drawing, which is why the specification exempts it from every rule about a diagram.
+     * <p>Literal or listing syntax alone supplies no diagram identity. Legacy blocks without assessed
+     * origin facts remain unclassified.
      *
-     * @return the literal blocks, in the order they are written
+     * @return recognised drawings, in the order they are written
      */
     public List<Block> diagrams() {
-        return this.blocks().stream().filter(block -> block.kind() == BlockKind.LITERAL).toList();
+        return this.blocks().stream().filter(block -> block.origin().filter(BlockOrigin::diagram).isPresent()).toList();
     }
 }

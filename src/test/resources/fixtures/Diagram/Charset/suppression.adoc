@@ -2,8 +2,8 @@
 
 // adocent-disable Diagram.Charset
 ....
-┌──────┐
-| cell |
-+------+
+┌-------+     +-------+
+| input |---->| store |
++-------+     +-------+
 ....
 // adocent-enable Diagram.Charset

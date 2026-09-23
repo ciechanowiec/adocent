@@ -7,37 +7,16 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/**
- * Which meeting of a corner and an arm reads as ASCII box drawing.
- *
- * <p>A drawing is objected to where a corner stands beside an arm, which a fixture proves over a box
- * whose corner is drawn before its arm. The other two readings are proven here: an arm the corner
- * follows rather than precedes, and a corner no arm stands beside at all, which is a plus sign the
- * author wrote for something other than a box.
- */
 class CharsetTest {
 
-    /*
-     * The corner of the Unicode box-drawing block, written as its code point so that this file stays
-     * the ASCII the typography check asks every source of the project to be. The fixtures of the rule
-     * carry the character itself, and the directory holding them is excused for that reason.
-     */
-    private static final String DRAWN = Character.toString(0x250C);
+    private static final String LETTER = Character.toString(0x00E9);
 
     @Test
-    void readsACornerFollowingAnArmAsTheDrawingACornerPrecedingOneIs(@TempDir Path root) {
+    void reportsANonAsciiLabelWithinAnExplicitlyDeclaredDrawing(@TempDir Path root) {
         assertEquals(
-            List.of(2),
+            List.of(3),
             new DiagramWorkspace(root).columns(
-                """
-                    = Title
-
-                    ....
-                    %s
-                    +x
-                    x-+
-                    ....
-                    """.formatted(DRAWN),
+                "= Title%n%n.Diagram of the flow%n....%n+---+%n| %s |%n+---+%n....%n".formatted(LETTER),
                 new Charset()
             )
         );

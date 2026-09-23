@@ -23,13 +23,18 @@ class BoxAlignmentTest {
     void findsNoWallOwedBetweenTwoBordersThatShareNoCorner(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new DiagramWorkspace(root).raised(
+            new DiagramWorkspace(root).drawn(
                 """
                     = Title
 
+                    .Diagram of the flow
                     ....
                     +--+
+                    | a|
+                    +--+
 
+                         +--+
+                         | b|
                          +--+
                     ....
                     """,
@@ -42,10 +47,11 @@ class BoxAlignmentTest {
     void readsALineWallingNeitherEdgeAsNoPartOfTheBox(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new DiagramWorkspace(root).raised(
+            new DiagramWorkspace(root).drawn(
                 """
                     = Title
 
+                    .Diagram of the flow
                     ....
                     +---+
                       ^
@@ -61,10 +67,11 @@ class BoxAlignmentTest {
     void readsALineWallingOnlyTheRightEdgeAsPartOfTheBox(@TempDir Path root) {
         assertEquals(
             List.of(MISSING),
-            new DiagramWorkspace(root).raised(
+            new DiagramWorkspace(root).drawn(
                 """
                     = Title
 
+                    .Diagram of the flow
                     ....
                     +---+
                         |

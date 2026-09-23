@@ -1,0 +1,85 @@
+package eu.ciechanowiec.adocent.document;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+
+/**
+ * A rectangular outline that can still be recognised when an interior side wall is missing.
+ *
+ * @param top    top border row
+ * @param bottom bottom border row
+ * @param left   left border column
+ * @param right  right border column
+ */
+record DrawingBox(int top, int bottom, int left, int right) {
+
+    private static final Pattern BORDER = Pattern.compile("\\+[-+]+\\+");
+
+    static List<DrawingBox> in(DrawingGrid grid) {
+        return IntStream.range(0, grid.rows().size()).boxed().flatMap(
+            row -> BORDER.matcher(grid.rows().get(row)).results()
+                .flatMap(border -> below(grid, row, border).stream())
+        ).toList();
+    }
+
+    private static Optional<DrawingBox> below(DrawingGrid grid, int row, MatchResult border) {
+        return IntStream.range(row + 2, grid.rows().size())
+            .filter(next -> matching(grid.rows().get(next), border)).findFirst().stream()
+            .mapToObj(next -> new DrawingBox(row, next, border.start(), border.end() - 1)).findFirst();
+    }
+
+    private static boolean matching(String line, MatchResult border) {
+        return BORDER.matcher(line).results()
+            .anyMatch(other -> other.start() == border.start() && other.end() == border.end());
+    }
+
+    boolean contains(int row, int column) {
+        return row >= this.top() && row <= this.bottom() && this.across(column);
+    }
+
+    private boolean across(int column) {
+        return column >= this.left() && column <= this.right();
+    }
+
+    boolean labelled(DrawingGrid grid) {
+        boolean wall = IntStream.range(this.top() + 1, this.bottom())
+            .anyMatch(row -> grid.is(row, this.left(), "|") || grid.is(row, this.right(), "|"));
+        return wall && IntStream.range(this.top() + 1, this.bottom()).anyMatch(
+            row -> IntStream.range(this.left() + 1, this.right())
+                .anyMatch(column -> Character.isLetterOrDigit(grid.at(row, column)))
+        );
+    }
+
+    boolean connected(DrawingGrid grid, DrawingBox other) {
+        return this.horizontal(grid, other) || this.vertical(grid, other);
+    }
+
+    private boolean horizontal(DrawingGrid grid, DrawingBox other) {
+        return other.left() > this.right() + 1
+            && IntStream.range(Math.max(this.top(), other.top()), Math.min(this.bottom(), other.bottom()) + 1)
+                .anyMatch(row -> this.horizontalAt(grid, other, row));
+    }
+
+    private boolean horizontalAt(DrawingGrid grid, DrawingBox other, int row) {
+        boolean endpoints = grid.is(row, this.right(), "+|") && grid.is(row, other.left(), "+|");
+        return endpoints
+            && IntStream.range(this.right() + 1, other.left()).allMatch(column -> grid.is(row, column, "-+<>"))
+            && IntStream.range(this.right() + 1, other.left()).anyMatch(column -> grid.is(row, column, "<>"));
+    }
+
+    private boolean vertical(DrawingGrid grid, DrawingBox other) {
+        return other.top() > this.bottom() + 1
+            && IntStream.rangeClosed(Math.max(this.left(), other.left()), Math.min(this.right(), other.right()))
+                .anyMatch(column -> this.verticalAt(grid, other, column));
+    }
+
+    private boolean verticalAt(DrawingGrid grid, DrawingBox other, int column) {
+        boolean endpoints = grid.is(this.bottom(), column, "+-") && grid.is(other.top(), column, "+-");
+        return endpoints
+            && IntStream.range(this.bottom() + 1, other.top()).allMatch(row -> grid.is(row, column, "|+^v"))
+            && IntStream.range(this.bottom() + 1, other.top()).anyMatch(row -> grid.is(row, column, "^v"));
+    }
+}

@@ -99,7 +99,11 @@ public record Sentence(String text, List<String> words, SourceSpan span) {
 public record ListItem(String marker, int depth, Optional<Paragraph> header, List<ListItem> siblings, List<Paragraph> continuations, SourceSpan span) {
 }
 
-public record Block(BlockKind kind, Optional<String> languageTag, List<String> lines, SourceSpan span) {
+public record Block(BlockKind kind, Optional<String> languageTag, List<String> lines, SourceSpan span, Optional<BlockOrigin> origin) {
+    Block(BlockKind kind, Optional<String> languageTag, List<String> lines, SourceSpan span);
+}
+
+public record BlockOrigin(int position, boolean diagram) {
 }
 
 public enum BlockKind {

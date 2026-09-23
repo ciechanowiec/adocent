@@ -26,10 +26,6 @@ record DiagramLine(SourceLine written, List<Integer> points) {
 
     private static final int BLANK = ' ';
 
-    private static final int FIRST_BOX = 0x2500;
-
-    private static final int LAST_BOX = 0x257F;
-
     /**
      * Copies the code points so that the line stays the line it was read as.
      */
@@ -108,15 +104,6 @@ record DiagramLine(SourceLine written, List<Integer> points) {
             && !this.columnsOf('+').isEmpty()
             && !this.columnsOf('-').isEmpty()
             && IntStream.range(0, this.count()).allMatch(column -> this.is(column, "+- "));
-    }
-
-    /**
-     * Says whether the line draws with the box-drawing characters of the Unicode standard.
-     *
-     * @return whether any column draws one of them
-     */
-    boolean boxDrawn() {
-        return this.points.stream().anyMatch(point -> point >= FIRST_BOX && point <= LAST_BOX);
     }
 
     /**

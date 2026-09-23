@@ -28,6 +28,7 @@ class DiagramLineTest {
                 """
                     = Title
 
+                    .Diagram of the flow
                     ....
                     +---+
                     \s\s\s
@@ -43,10 +44,11 @@ class DiagramLineTest {
     void readsARowDrawingNothingAsOneObjectedTo(@TempDir Path root) {
         assertEquals(
             List.of(TRAILING),
-            new DiagramWorkspace(root).raised(
+            new DiagramWorkspace(root).drawn(
                 """
                     = Title
 
+                    .Diagram of the flow
                     ....
                     +---+
                     \s\s\s
@@ -66,6 +68,7 @@ class DiagramLineTest {
                 """
                     = Title
 
+                    .Diagram of the flow
                     ....
                     +---+
                     |   |\s\s

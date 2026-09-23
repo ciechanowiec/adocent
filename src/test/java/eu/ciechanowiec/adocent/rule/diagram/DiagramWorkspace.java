@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
@@ -26,14 +28,16 @@ record DiagramWorkspace(Path root) {
     private static final String NAME = "drawing.adoc";
 
     /**
-     * Runs one diagram rule over one document.
+     * Checks a geometry boundary only after its source has established one actual drawing.
      *
-     * @param text  the document to check
-     * @param check the rule to run over it
-     * @return the messages of the findings the rule raised, in the order it raised them
+     * @param text  the complete native drawing context
+     * @param check the geometry check
+     * @return the findings' messages
      */
-    List<String> raised(CharSequence text, BuiltInCheck check) {
-        return check.findings(this.parsed(text)).stream().map(Finding::message).toList();
+    List<String> drawn(CharSequence text, BuiltInCheck check) {
+        Document document = this.parsed(text);
+        assertEquals(1, document.body().diagrams().size());
+        return check.findings(document).stream().map(Finding::message).toList();
     }
 
     /**

@@ -1,0 +1,55 @@
+package eu.ciechanowiec.adocent.document;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+/**
+ * Finite drawing identity from connected outlines, an explicit title, or a named pipe-and-arrow sequence.
+ *
+ * @param lines original native block content
+ * @param title the title actually attached to this block by the parser
+ */
+record DrawingShape(List<String> lines, Optional<String> title) {
+
+    private static final Pattern DECLARED = Pattern.compile("Diagram of [A-Za-z]+(?: [A-Za-z]+)*");
+
+    private static final Pattern PARTICIPANTS = Pattern.compile(
+        "[ \\t]*[A-Za-z][A-Za-z0-9_-]*"
+            + "(?:[ \\t]{2,}[A-Za-z][A-Za-z0-9_-]*)+[ \\t]*"
+    );
+
+    private static final Pattern SEQUENCE_ROW = Pattern.compile("[ \\t|<>-]+");
+
+    private static final Pattern MESSAGE = Pattern.compile("\\|(?:-+>|<-+)\\|");
+
+    DrawingShape {
+        lines = List.copyOf(lines);
+    }
+
+    boolean recognised() {
+        DrawingGrid grid = new DrawingGrid(this.lines());
+        List<DrawingBox> boxes = DrawingBox.in(grid);
+        boolean declared = this.title().filter(value -> DECLARED.matcher(value).matches()).isPresent();
+        if (boxes.isEmpty() || !grid.contained(boxes)) {
+            return sequence(grid.rows());
+        }
+        return declared || connected(grid, boxes) || sequence(grid.rows());
+    }
+
+    private static boolean connected(DrawingGrid grid, List<DrawingBox> boxes) {
+        List<DrawingBox> labelled = boxes.stream().filter(box -> box.labelled(grid)).toList();
+        return labelled.stream().anyMatch(first -> labelled.stream().anyMatch(other -> first.connected(grid, other)));
+    }
+
+    private static boolean sequence(List<String> rows) {
+        if (rows.size() < 3 || !PARTICIPANTS.matcher(rows.getFirst()).matches()) {
+            return false;
+        }
+        List<String> body = rows.subList(1, rows.size());
+        boolean strokes = body.stream().allMatch(row -> SEQUENCE_ROW.matcher(row).matches());
+        boolean lifelines = body.stream().filter(row -> row.chars().filter(point -> point == '|').count() >= 2)
+            .count() >= 2;
+        return strokes && lifelines && body.stream().anyMatch(row -> MESSAGE.matcher(row).find());
+    }
+}

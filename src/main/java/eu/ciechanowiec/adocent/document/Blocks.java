@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Block;
 import eu.ciechanowiec.adocent.api.BlockKind;
+import eu.ciechanowiec.adocent.api.BlockOrigin;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -58,13 +59,18 @@ record Blocks(NodeSpan spans) {
             this.spans().source(), first, 1, Math.max(1, count),
             this.spans().source().at(first + Math.max(1, count) - 1).text().length()
         );
+        List<String> written = IntStream.range(0, count)
+            .mapToObj(index -> this.spans().source().at(fragment.firstLine() + index).text()).toList();
+        Optional<BlockOrigin> origin = Optional.ofNullable(node.getSourceLocation())
+            .filter(cursor -> cursor.getLineNumber() > 0 && count > 0)
+            .map(
+                _ -> new BlockOrigin(
+                    fragment.firstLine(), new DrawingShape(written, Optional.ofNullable(node.getTitle())).recognised()
+                )
+            );
         return new Block(
-            kind,
-            Optional.ofNullable(node.getAttribute("language")).map(String::valueOf),
-            IntStream.range(0, count)
-                .mapToObj(index -> this.spans().source().at(fragment.firstLine() + index).text())
-                .toList(),
-            fragment.span()
+            kind, Optional.ofNullable(node.getAttribute("language")).map(String::valueOf),
+            written, fragment.span(), origin
         );
     }
 }

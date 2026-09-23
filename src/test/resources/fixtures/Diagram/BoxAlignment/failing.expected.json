@@ -2,9 +2,9 @@
   {
     "path": "failing.adoc",
     "rule": "Diagram.BoxAlignment",
-    "message": "Box wall is missing at its border column 5",
+    "message": "Box wall is missing at its border column 1",
     "line": 5,
-    "column": 5,
+    "column": 1,
     "severity": "error"
   }
 ]
