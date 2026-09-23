@@ -7,7 +7,6 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Rejects a curly quotation mark.
@@ -70,13 +69,6 @@ record NoCurlyQuotes(Vocabulary vocabulary) implements BuiltInCheck {
         "Curly quotation mark '%s' where the straight mark this document writes every quotation "
             + "with is due"
     );
-
-    /**
-     * Reads characters without any declared vocabulary names.
-     */
-    NoCurlyQuotes() {
-        this(new Vocabulary(Set.of()));
-    }
 
     @Override
     public RuleId id() {

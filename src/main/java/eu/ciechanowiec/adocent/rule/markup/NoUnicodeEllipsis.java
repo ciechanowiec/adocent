@@ -7,7 +7,6 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Rejects the single-character ellipsis.
@@ -32,13 +31,6 @@ record NoUnicodeEllipsis(Vocabulary vocabulary) implements BuiltInCheck {
         "Single-character ellipsis '%s' where the three periods this document writes every ellipsis "
             + "with are due"
     );
-
-    /**
-     * Reads characters without any declared vocabulary names.
-     */
-    NoUnicodeEllipsis() {
-        this(new Vocabulary(Set.of()));
-    }
 
     @Override
     public RuleId id() {

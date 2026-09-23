@@ -1,0 +1,27 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.markup.EditingDeclarations;
+import java.util.List;
+
+/**
+ * Reports explicit commentary about editing this document according to its controlled guideline.
+ *
+ * <p>The finite declaration identifies an actual section of this input and the actual guideline.
+ * Bare deictics and generic service language do not establish those relationships.
+ */
+record EditingCommentary() implements BuiltInCheck {
+
+    @Override
+    public RuleId id() {
+        return ProseReading.rule("EditingCommentary");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return new EditingDeclarations(document).findings();
+    }
+}

@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.output.FindingsJson;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
@@ -80,6 +81,10 @@ record FixtureRun(Path workspace) {
         Path vocabulary = this.workspace().resolve(VOCABULARY);
         Files.createDirectories(vocabulary.getParent());
         Files.writeString(vocabulary, "");
+        Files.write(
+            this.workspace().resolve("README-guideline-writing.adoc"),
+            new CarriedResource("/initialization/README-guideline-writing.adoc").bytes()
+        );
         String written = Files.readString(file);
         new FixtureAssets(this.workspace()).staged(written);
         new FixtureGit(this.workspace()).staged(written, file);

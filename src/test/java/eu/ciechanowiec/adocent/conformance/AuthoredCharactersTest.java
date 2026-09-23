@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.rule.markup;
+package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
 import eu.ciechanowiec.adocent.rule.prose.ProseChecks;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -27,6 +28,8 @@ class AuthoredCharactersTest {
     private static final String EXACT_TITLE = "Exact title";
 
     private static final String SEMICOLON = ";";
+
+    private static final String ELLIPSIS_RULE = "NoUnicodeEllipsis";
 
     private static final int ELLIPSIS = 0x2026;
 
@@ -50,7 +53,7 @@ class AuthoredCharactersTest {
     void checksEveryNamedQuotationCharacterAndPreservesItsLiteralCounterpart(int point, @TempDir Path root) {
         String character = Character.toString(point);
         Document document = document(root, "Text " + character + " here and `" + character + "`." + SOURCES);
-        List<Finding> found = new NoCurlyQuotes().findings(document);
+        List<Finding> found = character("NoCurlyQuotes", NOTHING).findings(document);
         assertEquals(1, found.size());
         assertEquals(3, found.getFirst().span().startLine());
         assertEquals(6, found.getFirst().span().startColumn());
@@ -61,7 +64,7 @@ class AuthoredCharactersTest {
     void checksEveryNamedDashAndPreservesItsLiteralCounterpart(int point, @TempDir Path root) {
         String character = Character.toString(point);
         Document document = document(root, "Text " + character + " here and `" + character + "`." + SOURCES);
-        List<Finding> found = new NoDashes().findings(document);
+        List<Finding> found = character("NoDashes", NOTHING).findings(document);
         assertEquals(1, found.size());
         assertEquals(6, found.getFirst().span().startColumn());
     }
@@ -75,10 +78,10 @@ class AuthoredCharactersTest {
         String body = context.formatted(SEMICOLON + Character.toString(ELLIPSIS)) + SOURCES;
         Document document = document(root, body);
         assertEquals(1, semicolons(document).size());
-        assertEquals(1, new NoUnicodeEllipsis().findings(document).size());
+        assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
         Document protectedDocument = document(root, "[quote]\n____\n" + body + "\n____\n");
         assertEquals(List.of(), semicolons(protectedDocument));
-        assertEquals(List.of(), new NoUnicodeEllipsis().findings(protectedDocument));
+        assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(protectedDocument));
     }
 
     @ParameterizedTest
@@ -98,13 +101,13 @@ class AuthoredCharactersTest {
             found.getFirst().span().startLine()
         );
         assertEquals(offset - body.lastIndexOf('\n', offset), found.getFirst().span().startColumn());
-        assertEquals(1, new NoUnicodeEllipsis().findings(document).size());
+        assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
         Document literal = document(
             root, "[quote]\n____\n" + note.formatted("`" + punctuation + "`")
                 + "\n____" + SOURCES
         );
         assertEquals(List.of(), semicolons(literal));
-        assertEquals(List.of(), new NoUnicodeEllipsis().findings(literal));
+        assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(literal));
     }
 
     @Test
@@ -114,10 +117,10 @@ class AuthoredCharactersTest {
         String quoted = "[quote]\n____\n" + sentence + "\n____" + SOURCES;
         Document document = document(root, quoted);
         assertEquals(1, semicolons(document).size());
-        assertEquals(1, new NoUnicodeEllipsis().findings(document).size());
+        assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
         Document evidenced = document(root, "[quote]\n____\n" + phrase + "\n____\n\n" + quoted);
         assertEquals(List.of(), semicolons(evidenced));
-        assertEquals(List.of(), new NoUnicodeEllipsis().findings(evidenced));
+        assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(evidenced));
     }
 
     @Test
@@ -127,9 +130,9 @@ class AuthoredCharactersTest {
             .replace("final", "final" + punctuation).replace(EXACT_TITLE, EXACT_TITLE + punctuation);
         Document document = document(root, sources);
         assertEquals(3, semicolons(document).size());
-        assertEquals(3, new NoUnicodeEllipsis().findings(document).size());
+        assertEquals(3, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
         assertEquals(
-            List.of(), new NoUnicodeEllipsis().findings(
+            List.of(), character(ELLIPSIS_RULE, NOTHING).findings(
                 document(
                     root,
                     SOURCES.replace(EXACT_TITLE, EXACT_TITLE + punctuation)
@@ -148,7 +151,7 @@ class AuthoredCharactersTest {
         );
         Document document = document(root, sources);
         assertEquals(1, semicolons(document).size());
-        assertEquals(1, new NoUnicodeEllipsis().findings(document).size());
+        assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
     }
 
     @ParameterizedTest
@@ -160,7 +163,7 @@ class AuthoredCharactersTest {
         );
         Document document = document(root, source);
         assertEquals(List.of(), semicolons(document));
-        assertEquals(List.of(), new NoUnicodeEllipsis().findings(document));
+        assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(document));
     }
 
     @Test
@@ -170,7 +173,7 @@ class AuthoredCharactersTest {
             + quoted + "+\".]\n\nThe wording says \"other; " + Character.toString(ELLIPSIS) + "\".";
         Document document = document(root, body + SOURCES);
         assertEquals(1, semicolons(document).size());
-        List<Finding> characters = new NoUnicodeEllipsis().findings(document);
+        List<Finding> characters = character(ELLIPSIS_RULE, NOTHING).findings(document);
         assertEquals(1, characters.size());
         assertEquals(5, characters.getFirst().span().startLine());
     }
@@ -181,7 +184,7 @@ class AuthoredCharactersTest {
         Vocabulary names = new Vocabulary(Set.of(name));
         Document document = document(root, name + " opens" + Character.toString(ELLIPSIS) + ".");
         List<Finding> findings = new MarkupChecks(names).all().stream()
-            .filter(check -> "NoUnicodeEllipsis".equals(check.id().name()))
+            .filter(check -> ELLIPSIS_RULE.equals(check.id().name()))
             .flatMap(check -> check.findings(document).stream()).toList();
         assertEquals(1, findings.size());
         assertEquals(name.length() + " opens".length() + 1, findings.getFirst().span().startColumn());
@@ -201,11 +204,11 @@ class AuthoredCharactersTest {
         String name = "Riverside" + Character.toString(ELLIPSIS) + " Centre";
         Vocabulary names = new Vocabulary(Set.of(name));
         Document document = document(root, name + " opens.\n" + SOURCES.replace(EXACT_TITLE, "Riverside"));
-        assertEquals(List.of(), new NoUnicodeEllipsis(names).findings(document));
+        assertEquals(List.of(), character(ELLIPSIS_RULE, names).findings(document));
         String other = SOURCES.substring(SOURCES.indexOf(". [[record,"))
             .replace("[[record,Record]]", "[[other,Other]]").replace(EXACT_TITLE, name);
         Document titles = document(root, name + " opens.\n" + SOURCES.replace(EXACT_TITLE, "Riverside") + other);
-        assertEquals(List.of(), new NoUnicodeEllipsis().findings(titles));
+        assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(titles));
     }
 
     @Test
@@ -235,10 +238,15 @@ class AuthoredCharactersTest {
         );
         Document document = document(root, source);
         assertEquals(1, semicolons(document).size());
-        assertEquals(1, new NoUnicodeEllipsis().findings(document).size());
+        assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
         Document restored = document(root, source.replace(SEMICOLON + Character.toString(ELLIPSIS), ","));
         assertEquals(List.of(), semicolons(restored));
-        assertEquals(List.of(), new NoUnicodeEllipsis().findings(restored));
+        assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(restored));
+    }
+
+    private static BuiltInCheck character(String name, Vocabulary vocabulary) {
+        return new MarkupChecks(vocabulary).all().stream()
+            .filter(rule -> name.equals(rule.id().name())).findFirst().orElseThrow();
     }
 
     private static List<Finding> semicolons(Document document) {

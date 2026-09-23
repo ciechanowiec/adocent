@@ -1,0 +1,10 @@
+= Title
+
+== Introduction
+
+I'll edit the xref:#sources[Sources] section to follow xref:README-guideline-writing.adoc#direct-verbs[the writing guideline].
+
+[[sources]]
+== Sources
+
+The record lists the sources.

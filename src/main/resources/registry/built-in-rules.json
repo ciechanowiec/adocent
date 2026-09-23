@@ -576,6 +576,17 @@
     "failingExample": "Simply restart the pool."
   },
   {
+    "id": "Prose.EditingCommentary",
+    "group": "Prose",
+    "name": "EditingCommentary",
+    "languages": "en",
+    "severity": "error",
+    "summary": "Explicit commentary about applying the writing guideline to this document",
+    "rationale": "A complete editing declaration with resolved current-section and controlled-guideline references describes the editing process rather than the subject.",
+    "reference": "README-guideline-writing.adoc#dont-annotate-rule-application",
+    "failingExample": "I'll edit the xref:#sources[Sources] section to follow xref:README-guideline-writing.adoc#direct-verbs[the writing guideline]."
+  },
+  {
     "id": "Prose.TooWordy",
     "group": "Prose",
     "name": "TooWordy",

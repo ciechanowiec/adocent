@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Every prose rule about wording that fills space without carrying content.
  *
- * <p>The batch exists so that no one type has to name thirty-nine rules.
+ * <p>The batch keeps the related prose rules together.
  */
 record AntiFluffChecks() {
 
@@ -18,6 +18,7 @@ record AntiFluffChecks() {
     List<BuiltInCheck> all() {
         return List.of(
             new Patronizing(),
+            new EditingCommentary(),
             new TooWordy(),
             new Cliches()
         );

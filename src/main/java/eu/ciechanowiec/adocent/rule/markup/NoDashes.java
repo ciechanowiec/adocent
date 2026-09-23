@@ -7,7 +7,6 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Rejects en and em dashes, Unicode hyphens and nonbreaking hyphens.
@@ -42,13 +41,6 @@ record NoDashes(Vocabulary vocabulary) implements BuiltInCheck {
         ),
         "Dash '%s' where the hyphen this document writes every dash with is due"
     );
-
-    /**
-     * Reads characters without any declared vocabulary names.
-     */
-    NoDashes() {
-        this(new Vocabulary(Set.of()));
-    }
 
     @Override
     public RuleId id() {
