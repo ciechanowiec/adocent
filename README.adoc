@@ -1091,7 +1091,7 @@ Block and character rules check verbatim blocks, the line breaks inside a paragr
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`Markup.VerbatimFlushLeft` |any |Verbatim block whose shallowest line is indented
-|`Markup.LanguageTaggedListing` |any |Listing block carrying no language tag
+|`Markup.LanguageTaggedListing` |any |Missing nonblank source language or a tag unsupported by assessed CodeRay
 |`Markup.OneSentencePerLine` |any |Paragraph broken into one AsciiDoc source line per sentence
 |`Markup.NoDashes` |any |En/em dash or Unicode/nonbreaking hyphen in authored prose
 |`Markup.NoCurlyQuotes` |any |Typographic quotation mark
@@ -1099,6 +1099,10 @@ Block and character rules check verbatim blocks, the line breaks inside a paragr
 |`Markup.RenderDiagnostics` |any |Asciidoctor warning or error, including a missing included file or malformed markup
 |`Markup.UnrenderedFootnote` |any |Footnote macro showing up as text in the rendered xref:#document[document]
 |===
+
+. `Markup.LanguageTaggedListing` requires a nonblank resolved language tag when the native parse identifies a source block. Native attribute resolution and positional/named precedence remain authoritative, including a declared default source language. Quoted empty and whitespace-only values are missing tags. Ordinary listing or literal output supplies no code intent merely from its delimiters or punctuation; displayed inner source attributes remain literal content. The finding belongs to the actual block content, including its physical include source, and does not claim to locate a remote attribute declaration. Existing `Block` and `BlockOrigin` construction routes remain available; absent native style leaves code intent unassessed.
+. Selected-engine membership is assessed only for the actual native built-in CodeRay adapter with its available bundled version 1.1.3. The existing parse produces a typed fact for each source node and its exact resolved language; authored scalar attributes cannot supply that evidence. Native lookup, aliases and conditional case handling remain authoritative. Genuine `text`, `plain` and `plaintext` declarations differ from an unknown name that falls back to text. Known invalid lookup forms and default fallback produce an unsupported-tag finding, including repeated and warmed lookups. Unexpected producer failures fail the parse rather than silently establishing acceptance. Native cell documents retain their own nodes and inherited actual adapter.
+. No selected engine, another engine, unavailable CodeRay or an unassessed version supplies no membership verdict. A body attribute naming an engine cannot replace the actual selected adapter. These boundaries remain engineering scope; a nonblank unknown tag without support assessment is not certified as supported. Membership does not prove highlighting output, correct language choice, syntax or execution. Plain output and diagram duties retain their independent recognition. Existing `BlockOrigin` constructors supply no selected-engine fact.
 
 . `Markup.OneSentencePerLine` reads actual parsed paragraphs, including numbered prose and table-cell paragraphs. It reports a paragraph of at least two complete sentences only when each sentence occupies one physical source line and every paragraph line holds exactly one sentence. It uses the existing language tokenizer, so supported abbreviations and closing quotation marks retain their sentence boundaries. Multiple sentences on a wrapped line, ordinary sentence wrapping, separate paragraphs, and independent list items remain accepted. Uncertain sentence boundaries and incomplete endings establish no finding.
 . `Markup.VerbatimFlushLeft` measures each actual listing or literal block separately, including implicit literal blocks and blocks inside AsciiDoc cells. Blank lines do not determine the margin. A shared leading space or tab is a finding; a flush-left line preserves the relative indentation elsewhere in that block. Adjacent blocks retain independent margins, and inner delimiters displayed within a longer-delimited block remain content. The rule reports source indentation and performs no rewrite or semantic indentation validation.
@@ -1661,7 +1665,8 @@ public final class PartyNaming implements Rule {
 |`Sentence` |Text, words, and source span
 |`ListItem` |Marker, depth, paragraph header, siblings, and continuations
 |`Block` |Kind, language tag, original lines, physical span, and optional assessed origin
-|`BlockOrigin` |Native expanded content position and bounded drawing identity
+|`BlockOrigin` |Native expanded content position, optional native style, drawing identity and selected-engine facts
+|`LanguageSupport` |Typed membership verdict for one exact native language and selected highlighter
 |`BlockKind` |Listing or literal
 |`TableCell` |Text, row, column, and whether the row is a header
 |`MarkupIndex` |Anchors, references, footnotes, bibliography entries, and optional native structural ownership

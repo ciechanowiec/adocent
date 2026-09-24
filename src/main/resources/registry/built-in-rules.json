@@ -504,10 +504,10 @@
     "name": "LanguageTaggedListing",
     "languages": "any",
     "severity": "error",
-    "summary": "Listing block carrying no language tag",
-    "rationale": "The language tag is what turns a wall of characters into highlighted code, and it tells a later reader what they are looking at when they do not recognize it.",
+    "summary": "Missing nonblank source language or a tag unsupported by assessed CodeRay",
+    "rationale": "A native source block needs a nonblank language tag supported by its assessed selected engine. Ordinary verbatim output does not establish code intent.",
     "reference": "README-guideline-writing.adoc#code-markup",
-    "failingExample": "----\npool.acquire()\n----"
+    "failingExample": "[source]\n----\npool.acquire()\n----"
   },
   {
     "id": "Markup.OneSentencePerLine",

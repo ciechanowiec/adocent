@@ -1,20 +1,20 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.BlockKind;
+import eu.ciechanowiec.adocent.api.Block;
+import eu.ciechanowiec.adocent.api.BlockOrigin;
 import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentElement;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * Rejects a listing block that declares no language.
+ * Rejects a missing source language or a tag unsupported by its assessed selected engine.
  *
- * <p>The language tag is what turns a wall of characters into highlighted code, and it also tells a
- * later reader what they are looking at when the block holds something they do not recognize. A
- * listing that holds no code at all is a literal block rather than a listing, so the missing tag is
- * either a missing tag or a block written as the wrong kind, and both are worth saying out loud.
+ * <p>Native source style establishes code intent independently from listing delimiters. The native
+ * parse also owns attribute resolution and precedence. Selected-engine membership is independent
+ * evidence, and neither fact proves successful highlighting or syntactically valid code.
  */
 record LanguageTaggedListing() implements BuiltInCheck {
 
@@ -28,17 +28,20 @@ record LanguageTaggedListing() implements BuiltInCheck {
         return document.body()
             .blocks()
             .stream()
-            .filter(block -> block.kind() == BlockKind.LISTING)
-            .filter(block -> block.languageTag().isEmpty())
-            .map(LanguageTaggedListing::finding)
+            .filter(block -> block.origin().flatMap(BlockOrigin::style).filter("source"::equals).isPresent())
+            .flatMap(block -> finding(block).stream())
             .toList();
     }
 
-    private static Finding finding(DocumentElement block) {
-        return Finding.at(
-            block,
-            "Listing block declares no language, so it is neither highlighted nor labeled with "
-                + "what a later reader is looking at"
+    private static Optional<Finding> finding(Block block) {
+        if (block.languageTag().filter(tag -> !tag.isBlank()).isEmpty()) {
+            return Optional.of(Finding.at(block, "Source block declares no nonblank language tag"));
+        }
+        return block.origin().flatMap(BlockOrigin::language).filter(fact -> !fact.supported()).map(
+            fact -> Finding.at(
+                block, "Source language '%s' is unsupported by the selected %s highlighter"
+                    .formatted(fact.language(), fact.highlighter())
+            )
         );
     }
 }

@@ -103,7 +103,12 @@ public record Block(BlockKind kind, Optional<String> languageTag, List<String> l
     Block(BlockKind kind, Optional<String> languageTag, List<String> lines, SourceSpan span);
 }
 
-public record BlockOrigin(int position, boolean diagram) {
+public record BlockOrigin(int position, boolean diagram, Optional<String> style, Optional<LanguageSupport> language) {
+    BlockOrigin(int position, boolean diagram);
+    BlockOrigin(int position, boolean diagram, Optional<String> style);
+}
+
+public record LanguageSupport(String language, String highlighter, boolean supported) {
 }
 
 public enum BlockKind {

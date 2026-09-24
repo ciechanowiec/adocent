@@ -1,6 +1,7 @@
 = Title
 
 // adocent-disable Markup.LanguageTaggedListing
+[source]
 ----
 pool.acquire();
 ----

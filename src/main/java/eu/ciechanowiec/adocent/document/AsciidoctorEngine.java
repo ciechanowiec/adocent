@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.host.CarriedResource;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.util.Collection;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import lombok.SneakyThrows;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Options;
 import org.asciidoctor.ast.StructuralNode;
@@ -78,12 +81,14 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @return the tree the parse returns
      */
     StructuralNode loaded(String text, Options options, Collection<LogRecord> raised) {
+        ExtensionGroup languages = this.languages();
         LogHandler collector = raised::add;
         this.engine.registerLogHandler(collector);
         try {
             return this.engine.load(text, options);
         } finally {
             this.engine.unregisterLogHandler(collector);
+            languages.unregister();
         }
     }
 
@@ -135,6 +140,17 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      */
     public void rendered(File document, Options options, Treeprocessor processor) {
         this.converted(document, options, processor);
+    }
+
+    @SneakyThrows
+    private ExtensionGroup languages() {
+        byte[] script = new CarriedResource("/embedded/reading/code-languages.rb").bytes();
+        try (ByteArrayInputStream source = new ByteArrayInputStream(script)) {
+            ExtensionGroup group = this.engine.createGroup().loadRubyClass(source)
+                .rubyTreeprocessor("AdocentCodeLanguages");
+            group.register();
+            return group;
+        }
     }
 
     private static Asciidoctor started() {
