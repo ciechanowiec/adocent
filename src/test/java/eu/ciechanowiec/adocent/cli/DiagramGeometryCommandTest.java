@@ -1,0 +1,167 @@
+package eu.ciechanowiec.adocent.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * Complete native lint verdicts for a recognised drawing's relevant-field mutations and restorations.
+ */
+class DiagramGeometryCommandTest {
+
+    private static final String BOXES
+        = "+-------+     +-------+\n| input |---->| store |\n+-------+     +-------+";
+
+    private static final String ENGLISH = "en";
+
+    private static final String INCLUDED = "bibliography/entry.adoc";
+
+    @TempDir
+    private Path root;
+
+    @ParameterizedTest
+    @CsvSource({"en,literal", "pl,literal", "en,listing", "pl,listing"})
+    void preservesIdentityAndDefaultErrorsThroughLabelDirectionAndEndpointMutations(String language, String kind) {
+        String original = block(BOXES, kind);
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, language, original);
+        assertEquals(List.of(), findings(run, language));
+        assertEquals(1, model(language).body().diagrams().size());
+        mutate(
+            run, language, new Change(original, block(BOXES.replace("store", "     "), kind)),
+            List.of("Diagram.ElementLabels", "Diagram.ArrowEndpoints")
+        );
+        mutate(
+            run, language, new Change(original, block(BOXES.replace("---->", "<--->"), kind)),
+            List.of("Diagram.ArrowDirection")
+        );
+        mutate(
+            run, language, new Change(original, block("+-------+\n| input |---->\n+-------+", kind)),
+            List.of("Diagram.ArrowEndpoints")
+        );
+        mutate(run, language, new Change(original, block(BOXES.replace("store", "$    "), kind)), List.of());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"en,literal", "pl,listing"})
+    void rejectsShortSequenceDriftAndTwoHeadsWithoutACenteringRule(String language, String kind) {
+        String sequence = "alpha  beta\n|      |\n|----->|\n|      |";
+        String original = block(sequence, kind);
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, language, original);
+        assertEquals(List.of(), findings(run, language));
+        mutate(
+            run, language, new Change(original, block(sequence + "\n|     |", kind)),
+            List.of("Diagram.LifelineAlignment")
+        );
+        mutate(
+            run, language, new Change(original, block(sequence.replace("----->", "<---->"), kind)),
+            List.of("Diagram.ArrowDirection")
+        );
+        mutate(
+            run, language, new Change(original, block(sequence + "\n|----->", kind)),
+            List.of("Diagram.ArrowEndpoints")
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource({"en,literal", "pl,listing"})
+    void keepsParticipantNamesOutsideArrowGeometry(String language, String kind) {
+        String body = block("client  server\n|       |\n|------>|\n|       |", kind);
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, language, body);
+        assertEquals(1, model(language).body().diagrams().size());
+        assertEquals(List.of(), findings(run, language));
+    }
+
+    @Test
+    void preservesExplicitlyDifferentConnectorKindsWithoutInferringTheirMeaning() {
+        String body = "The first arrow represents a request. The second arrow represents a reply.\n\n"
+            + block(BOXES + "\n\n" + BOXES.replace("---->", "====>"), "literal");
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, ENGLISH, body);
+        assertEquals(List.of(), model(ENGLISH).body().diagrams());
+        assertEquals(List.of(), findings(run, ENGLISH));
+    }
+
+    @Test
+    @SneakyThrows
+    void retainsThePhysicalSourceOfAnIncludedArrowMutation() {
+        String include = "include::row.adoc[]";
+        String drawing = "+-------+     +-------+\n" + include + "\n+-------+     +-------+";
+        String row = "| input |<--->| store |";
+        String body = block(drawing, "literal");
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, ENGLISH, body);
+        Path file = this.root.resolve("bibliography/row.adoc");
+        Files.writeString(file, row + "\n");
+        QualifierRetirementCommandTest.configured(run, ENGLISH, body.replace(include, row));
+        List<JsonNode> found = findings(run, ENGLISH);
+        assertEquals(1, model(ENGLISH).body().diagrams().size());
+        assertEquals(List.of("Diagram.ArrowDirection"), rules(found));
+        JsonNode finding = found.getFirst();
+        assertEquals("bibliography/row.adoc", finding.get("path").asString());
+        assertEquals(1, finding.get("line").asInt());
+        assertEquals(10, finding.get("column").asInt());
+        Files.writeString(file, row.replace("<--->", "---->") + "\n");
+        QualifierRetirementCommandTest.configured(run, ENGLISH, body.replace(include, row.replace("<--->", "---->")));
+        assertEquals(List.of(), findings(run, ENGLISH));
+        Files.writeString(file, row + "\n");
+        QualifierRetirementCommandTest.configured(run, ENGLISH, body.replace(include, row));
+        assertEquals(found, findings(run, ENGLISH));
+    }
+
+    @SneakyThrows
+    private void mutate(CommandRun run, String language, Change change, List<String> expected) {
+        Path input = this.root.resolve(INCLUDED);
+        String saved = Files.readString(input);
+        Files.writeString(input, saved.replace(change.original(), change.changed()));
+        QualifierRetirementCommandTest.configured(run, language, change.changed());
+        assertEquals(1, model(language).body().diagrams().size());
+        List<JsonNode> actual = findings(run, language);
+        assertEquals(expected, rules(actual));
+        assertEquals(
+            expected.stream().map(_ -> "error").toList(),
+            actual.stream().map(row -> row.get("severity").asString()).toList()
+        );
+        assertEquals(
+            expected.stream().map(_ -> INCLUDED).toList(),
+            actual.stream().map(row -> row.get("path").asString()).toList()
+        );
+        Files.writeString(input, saved);
+        QualifierRetirementCommandTest.configured(run, language, change.original());
+        assertEquals(1, model(language).body().diagrams().size());
+        assertEquals(List.of(), findings(run, language));
+    }
+
+    private Document model(String language) {
+        ProjectRepository repository = new ProjectRepository(this.root);
+        return new DocumentParse(
+            repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(language))),
+            "pl".equals(language) ? Language.POLISH : Language.ENGLISH
+        ).model();
+    }
+
+    private static List<JsonNode> findings(CommandRun run, String language) {
+        return CitationFormCommandTest.findings(run, language);
+    }
+
+    private static List<String> rules(List<JsonNode> findings) {
+        return findings.stream().map(row -> row.get("rule").asString()).toList();
+    }
+
+    private static String block(String content, String kind) {
+        return "listing".equals(kind) ? "[source,text]\n----\n" + content + "\n----"
+            : "....\n" + content + "\n....";
+    }
+
+    private record Change(String original, String changed) {
+    }
+}

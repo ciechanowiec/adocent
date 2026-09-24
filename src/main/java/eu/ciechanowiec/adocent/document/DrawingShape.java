@@ -21,7 +21,7 @@ record DrawingShape(List<String> lines, Optional<String> title) {
 
     private static final Pattern SEQUENCE_ROW = Pattern.compile("[ \\t|<>-]+");
 
-    private static final Pattern MESSAGE = Pattern.compile("\\|(?:-+>|<-+)\\|");
+    private static final Pattern MESSAGE = Pattern.compile("\\|(?:<?-+>|<-+>?)\\|");
 
     DrawingShape {
         lines = List.copyOf(lines);
@@ -34,12 +34,19 @@ record DrawingShape(List<String> lines, Optional<String> title) {
         if (boxes.isEmpty() || !grid.contained(boxes)) {
             return sequence(grid.rows());
         }
-        return declared || connected(grid, boxes) || sequence(grid.rows());
+        return declared || connected(grid, boxes) || attached(this.lines(), boxes) || sequence(grid.rows());
     }
 
     private static boolean connected(DrawingGrid grid, List<DrawingBox> boxes) {
-        List<DrawingBox> labelled = boxes.stream().filter(box -> box.labelled(grid)).toList();
-        return labelled.stream().anyMatch(first -> labelled.stream().anyMatch(other -> first.connected(grid, other)));
+        return boxes.stream().anyMatch(first -> boxes.stream().anyMatch(other -> first.connected(grid, other)));
+    }
+
+    private static boolean attached(List<String> lines, List<DrawingBox> boxes) {
+        return DrawingArrow.in(lines).stream().anyMatch(
+            arrow -> boxes.stream().anyMatch(
+                box -> arrow.before().inside(box) || arrow.after().inside(box)
+            )
+        );
     }
 
     private static boolean sequence(List<String> rows) {

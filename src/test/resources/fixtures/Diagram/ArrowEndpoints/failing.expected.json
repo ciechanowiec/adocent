@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Diagram.ArrowEndpoints",
+    "message": "Arrow does not connect two named elements; attach both ends to labelled boxes or named lifelines",
+    "line": 5,
+    "column": 14,
+    "severity": "error"
+  }
+]

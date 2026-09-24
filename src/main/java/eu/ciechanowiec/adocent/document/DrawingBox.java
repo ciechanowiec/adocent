@@ -14,9 +14,20 @@ import java.util.stream.IntStream;
  * @param left   left border column
  * @param right  right border column
  */
-record DrawingBox(int top, int bottom, int left, int right) {
+public record DrawingBox(int top, int bottom, int left, int right) {
 
     private static final Pattern BORDER = Pattern.compile("\\+[-+]+\\+");
+
+    /**
+     * Reads the matching border intervals of an already assessed drawing.
+     *
+     * @param lines the original drawing rows
+     * @return the rectangular outlines
+     */
+    public static List<DrawingBox> of(List<String> lines) {
+        DrawingGrid grid = new DrawingGrid(lines);
+        return in(grid).stream().filter(box -> box.walled(grid)).toList();
+    }
 
     static List<DrawingBox> in(DrawingGrid grid) {
         return IntStream.range(0, grid.rows().size()).boxed().flatMap(
@@ -36,20 +47,37 @@ record DrawingBox(int top, int bottom, int left, int right) {
             .anyMatch(other -> other.start() == border.start() && other.end() == border.end());
     }
 
-    boolean contains(int row, int column) {
+    /**
+     * Tests a position against the outline, including its border.
+     *
+     * @param row    the row to inspect
+     * @param column the column to inspect
+     * @return whether the position belongs to the rectangle
+     */
+    public boolean contains(int row, int column) {
         return row >= this.top() && row <= this.bottom() && this.across(column);
+    }
+
+    private boolean walled(DrawingGrid grid) {
+        return IntStream.range(this.top() + 1, this.bottom())
+            .anyMatch(row -> grid.is(row, this.left(), "|") || grid.is(row, this.right(), "|"));
     }
 
     private boolean across(int column) {
         return column >= this.left() && column <= this.right();
     }
 
-    boolean labelled(DrawingGrid grid) {
-        boolean wall = IntStream.range(this.top() + 1, this.bottom())
-            .anyMatch(row -> grid.is(row, this.left(), "|") || grid.is(row, this.right(), "|"));
-        return wall && IntStream.range(this.top() + 1, this.bottom()).anyMatch(
+    /**
+     * Tests whether the interior carries any non-whitespace label character.
+     *
+     * @param lines the original drawing rows
+     * @return whether the interior is nonempty, without judging the label's meaning
+     */
+    public boolean labelled(List<String> lines) {
+        DrawingGrid grid = new DrawingGrid(lines);
+        return IntStream.range(this.top() + 1, this.bottom()).anyMatch(
             row -> IntStream.range(this.left() + 1, this.right())
-                .anyMatch(column -> Character.isLetterOrDigit(grid.at(row, column)))
+                .anyMatch(column -> !Character.isWhitespace(grid.at(row, column)))
         );
     }
 

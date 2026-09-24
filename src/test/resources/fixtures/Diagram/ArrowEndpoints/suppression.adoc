@@ -1,0 +1,9 @@
+= Title
+
+// adocent-disable Diagram.ArrowEndpoints
+....
++-------+
+| input |---->
++-------+
+....
+// adocent-enable Diagram.ArrowEndpoints

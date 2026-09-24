@@ -1282,6 +1282,39 @@
     "failingExample": "....\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     +-------+\n\u2502 input \u2502---->| store |\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     +-------+\n...."
   },
   {
+    "id": "Diagram.ElementLabels",
+    "group": "Diagram",
+    "name": "ElementLabels",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Empty interior in a recognised rectangular element",
+    "rationale": "Box has no label; name the element inside its outline. The check applies only to the documented finite geometry; meaning and unsupported paths remain unassessed.",
+    "reference": "README-guideline-writing.adoc#ascii-diagrams",
+    "failingExample": "+-------+     +-------+\n| input |---->|       |\n+-------+     +-------+"
+  },
+  {
+    "id": "Diagram.ArrowDirection",
+    "group": "Diagram",
+    "name": "ArrowDirection",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Two heads on a supported uninterrupted arrow shaft",
+    "rationale": "Arrow has two directions; use one head or draw separate arrows. The check applies only to the documented finite geometry; meaning and unsupported paths remain unassessed.",
+    "reference": "README-guideline-writing.adoc#ascii-diagrams",
+    "failingExample": "+-------+     +-------+\n| input |<--->| store |\n+-------+     +-------+"
+  },
+  {
+    "id": "Diagram.ArrowEndpoints",
+    "group": "Diagram",
+    "name": "ArrowEndpoints",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Missing named endpoint on a supported direct arrow path",
+    "rationale": "Arrow does not connect two named elements; attach both ends to labelled boxes or named lifelines. The check applies only to the documented finite geometry; meaning and unsupported paths remain unassessed.",
+    "reference": "README-guideline-writing.adoc#ascii-diagrams",
+    "failingExample": "+-------+\n| input |---->\n+-------+"
+  },
+  {
     "id": "Diagram.BoxAlignment",
     "group": "Diagram",
     "name": "BoxAlignment",

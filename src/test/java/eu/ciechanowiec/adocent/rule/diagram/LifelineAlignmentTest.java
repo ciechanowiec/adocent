@@ -8,11 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The drawings the lifeline reading stands down over, none of which its fixture can draw.
- *
- * <p>The fixture of the rule draws a sequence diagram whose lifeline wandered, so the three
- * drawings the rule refuses to read are drawn here instead: a box drawing, a drawing of too few
- * rows to say what its lifelines are, and a drawing with only one stable lifeline column.
+ * Explicit participant associations preserve short sequences and replace statistical column guesses.
  */
 class LifelineAlignmentTest {
 
@@ -40,7 +36,7 @@ class LifelineAlignmentTest {
     }
 
     @Test
-    void readsNoLifelineInADrawingOfTooFewRows(@TempDir Path root) {
+    void acceptsAlignedLifelinesInAShortSequence(@TempDir Path root) {
         assertEquals(
             List.of(),
             new DiagramWorkspace(root).drawn(
@@ -60,9 +56,13 @@ class LifelineAlignmentTest {
     }
 
     @Test
-    void declinesToChooseASecondLifelineWithoutAStableColumn(@TempDir Path root) {
+    void usesTheFirstCompleteNameAssociationInsteadOfAMajority(@TempDir Path root) {
         assertEquals(
-            List.of(),
+            List.of(
+                "Lifeline is not aligned with the fixed column its participant keeps",
+                "Lifeline is not aligned with the fixed column its participant keeps",
+                "Lifeline is not aligned with the fixed column its participant keeps"
+            ),
             new DiagramWorkspace(root).drawn(
                 """
                     = Title

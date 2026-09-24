@@ -1,0 +1,33 @@
+package eu.ciechanowiec.adocent.rule.diagram;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.document.DrawingBox;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.stream.Stream;
+
+/**
+ * Rejects empty rectangular elements without choosing their label's wording or position.
+ */
+record ElementLabels() implements BuiltInCheck {
+
+    private static final String MESSAGE = "Box has no label; name the element inside its outline";
+
+    @Override
+    public RuleId id() {
+        return DiagramChecks.rule("ElementLabels");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return new Diagrams(document).all().stream().flatMap(ElementLabels::empty).toList();
+    }
+
+    private static Stream<Finding> empty(DiagramBlock block) {
+        List<String> rows = block.lines().stream().map(line -> line.written().text()).toList();
+        return DrawingBox.of(rows).stream().filter(box -> !box.labelled(rows))
+            .map(box -> block.line(box.top()).found(box.left(), MESSAGE));
+    }
+}
