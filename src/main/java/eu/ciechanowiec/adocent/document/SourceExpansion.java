@@ -5,10 +5,8 @@ import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.RenderDiagnostic;
 import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.api.SourceLine;
-import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -52,13 +50,21 @@ final class SourceExpansion {
 
     private final Deque<Path> open;
 
+    private final Deque<Integer> occurrences;
+
+    private final IncludeConfirmation confirmation;
+
     SourceExpansion(ProjectRepository repository, SafePath input) {
         this.repository = repository;
         this.lines = new ArrayList<>();
         this.diagnostics = new ArrayList<>();
         this.included = new LinkedHashSet<>();
         this.open = new ArrayDeque<>();
-        this.expand(input.value(), 0, IncludeSelection.of(""));
+        this.occurrences = new ArrayDeque<>();
+        this.confirmation = new IncludeConfirmation();
+        List<String> texts = new IncludedText(input.value()).lines();
+        this.expand(input.value(), texts, 0, IncludeSelection.of("").reading(texts).numbers());
+        this.diagnostics.addAll(this.confirmation.confirmed());
     }
 
     DocumentSource source() {
@@ -73,13 +79,20 @@ final class SourceExpansion {
         return List.copyOf(this.included);
     }
 
-    private void expand(Path file, int depth, IncludeSelection selection) {
+    /*
+     * Every expansion of a file is one occurrence of it, recorded with the lines it took so that the
+     * directives written in it can later be told apart from those of another occurrence of the file.
+     */
+    private int expand(Path file, List<String> texts, int depth, List<Integer> numbers) {
+        List<String> taken = numbers.stream().map(number -> texts.get(number - 1)).toList();
+        int occurrence = this.confirmation.occurrence(file, taken, numbers);
         this.open.push(file);
+        this.occurrences.push(occurrence);
         Path relative = this.repository.root().relativize(file);
-        List<String> texts = read(file);
-        selection.numbers(texts)
-            .forEach(number -> this.absorbed(new SourceLine(relative, number, texts.get(number - 1)), depth));
+        numbers.forEach(number -> this.absorbed(new SourceLine(relative, number, texts.get(number - 1)), depth));
+        this.occurrences.pop();
         this.open.pop();
+        return occurrence;
     }
 
     private void absorbed(SourceLine line, int depth) {
@@ -96,7 +109,12 @@ final class SourceExpansion {
             .ifPresent(
                 file -> {
                     this.included.add(this.repository.root().relativize(file));
-                    this.expand(file, depth + 1, selection);
+                    int occurrence = this.occurrences.element();
+                    List<String> texts = new IncludedText(file).lines();
+                    List<Integer> numbers = this.confirmation.complained(
+                        occurrence, line, target, selection.reading(texts)
+                    );
+                    this.confirmation.followed(occurrence, line.number(), this.expand(file, texts, depth + 1, numbers));
                 }
             );
     }
@@ -142,15 +160,5 @@ final class SourceExpansion {
             )
         );
         return Optional.empty();
-    }
-
-    private static List<String> read(Path file) {
-        try {
-            return Files.readAllLines(file);
-        } catch (IOException exception) {
-            throw new FailedRunException(
-                "The file %s cannot be read as UTF-8 text".formatted(file), exception
-            );
-        }
     }
 }

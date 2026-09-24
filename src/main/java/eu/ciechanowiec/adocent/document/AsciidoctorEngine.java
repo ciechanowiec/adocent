@@ -4,11 +4,15 @@ import eu.ciechanowiec.adocent.host.CarriedResource;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.util.Collection;
+import java.util.List;
+import java.util.function.BiFunction;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import lombok.SneakyThrows;
 import org.asciidoctor.Asciidoctor;
+import org.asciidoctor.Attributes;
 import org.asciidoctor.Options;
+import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.StructuralNode;
 import org.asciidoctor.extension.ExtensionGroup;
 import org.asciidoctor.extension.Treeprocessor;
@@ -93,6 +97,36 @@ public record AsciidoctorEngine(Asciidoctor engine) {
     }
 
     /**
+     * Parses sources with every include directive the parse reaches answered by one function.
+     *
+     * <p>The function is asked with the name of the lines the directive stands in, empty for the
+     * sources themselves, and with the one-based position of the directive in them, written in decimal
+     * digits because a number handed across from Ruby arrives as a long. It answers with the name and
+     * the text of the lines to include, or with nothing when the directive includes nothing. The
+     * processor asking it is registered for the length of the parse and taken off again after it,
+     * however the parse turns out, for the same reason the complaint handler of a parse is. The engine
+     * is shared, so the processor answers only a parse carrying the function, on the thread running
+     * it, and any other parse meanwhile keeps the ordinary include processing. What the
+     * parse complains about is not collected, since the parse is read only for which directives it
+     * reached.
+     *
+     * @param text   the sources to parse
+     * @param answer what the lines each reached directive includes are
+     */
+    void preprocessed(String text, BiFunction<String, String, List<String>> answer) {
+        ExtensionGroup group = this.confirming();
+        try {
+            this.engine.load(
+                text,
+                Options.builder().sourcemap(true).safe(SafeMode.SAFE)
+                    .attributes(Attributes.builder().attribute("adocent-include-answer", answer).build()).build()
+            );
+        } finally {
+            group.unregister();
+        }
+    }
+
+    /**
      * Renders sources to the page a reader reads.
      *
      * @param text    the sources to render
@@ -140,6 +174,19 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      */
     public void rendered(File document, Options options, Treeprocessor processor) {
         this.converted(document, options, processor);
+    }
+
+    @SneakyThrows
+    private ExtensionGroup confirming() {
+        byte[] script = new CarriedResource("/embedded/reading/include-confirmation.rb").bytes();
+        try (ByteArrayInputStream source = new ByteArrayInputStream(script)) {
+            ExtensionGroup group = this.engine.createGroup().loadRubyClass(source)
+                .rubyPreprocessor("AdocentIncludeScope")
+                .rubyTreeprocessor("AdocentIncludeScopeEnd")
+                .rubyIncludeProcessor("AdocentIncludeConfirmation");
+            group.register();
+            return group;
+        }
     }
 
     @SneakyThrows

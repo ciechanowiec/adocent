@@ -1,9 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -51,11 +48,13 @@ record IncludeSelection(Map<String, String> attributes) {
      */
     private static final Set<String> SELECTING = Set.of(TAG, TAGS, LINES);
 
-    private static final Pattern MARKER = Pattern.compile("(tag|end)::([A-Za-z0-9_.-]+)\\[]");
-
     private static final Pattern RANGE = Pattern.compile("(\\d+)(?:\\.\\.(-1|\\d+))?");
 
-    private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_.-]+");
+    private static final String NEGATION = "!";
+
+    private static final String WILDCARD = "*";
+
+    private static final String BRACE = "{";
 
     private static final String SEPARATORS = "[,;]";
 
@@ -115,9 +114,19 @@ record IncludeSelection(Map<String, String> attributes) {
         return assignment < 0 ? piece : piece.substring(0, assignment).strip();
     }
 
+    /*
+     * A value is read as Asciidoctor reads it: the whitespace around it is not part of it, and a value
+     * enclosed in quotes is what the quotes enclose, whitespace inside them included.
+     */
     private static String valued(String piece) {
         int assignment = piece.indexOf('=');
-        return assignment < 0 ? "" : piece.substring(assignment + 1).strip();
+        String value = assignment < 0 ? "" : piece.substring(assignment + 1).strip();
+        return enclosed(value) ? value.substring(1, value.length() - 1) : value;
+    }
+
+    private static boolean enclosed(String value) {
+        return value.length() > 1 && QUOTES.indexOf(value.charAt(0)) >= 0
+            && value.charAt(value.length() - 1) == value.charAt(0);
     }
 
     /**
@@ -141,65 +150,84 @@ record IncludeSelection(Map<String, String> attributes) {
      * @return the one-based numbers of the taken lines, in ascending order
      */
     List<Integer> numbers(List<String> texts) {
+        return this.reading(texts).numbers();
+    }
+
+    /**
+     * Reads the file the way Asciidoctor reads it for this directive.
+     *
+     * <p>A line range takes its lines and raises nothing, since Asciidoctor raises nothing about a
+     * range, and neither does a directive naming no tag. A tag selection takes the lines of the named
+     * tags and complains about each named tag the file never opens, leaves open or closes without a
+     * matching opening, as Asciidoctor does.
+     *
+     * @param texts every line of the included file, in the order it was written
+     * @return the taken lines and what the file answered wrongly to the named tags
+     */
+    TagReading reading(List<String> texts) {
         String ranges = this.attributes().getOrDefault(LINES, "");
-        Set<String> wanted = this.wanted();
+        List<String> wanted = this.wanted();
         if (!ranges.isEmpty()) {
-            return ranged(ranges, texts.size());
+            return new TagReading(ranged(ranges, texts.size()), List.of());
         }
-        return wanted.isEmpty() ? IntStream.rangeClosed(1, texts.size()).boxed().toList() : tagged(texts, wanted);
+        return wanted.isEmpty()
+            ? new TagReading(IntStream.rangeClosed(1, texts.size()).boxed().toList(), List.of())
+            : new TagWalk(wanted).read(texts);
     }
 
     /*
      * A selector adocent reads but cannot honor. The names a tag selection may hold are plain names
      * only: the wildcards and the leading negation of AsciiDoc select by a rule rather than by a
      * name, and a run that read them as names would take the wrong lines while looking as though it
-     * had understood the directive.
+     * had understood the directive. A name holding a brace may hold an attribute reference, which
+     * Asciidoctor replaces before it reads the name, so it is refused rather than looked for as
+     * written. An empty name written between two separators is refused too, where Asciidoctor would
+     * pass over it. An empty attribute names no tag and takes the whole file, as it does in
+     * Asciidoctor. Any other name is a plain name, even one no marker can carry, and a name the file
+     * does not declare is then complained about by the reading rather than refused.
      */
     private Optional<String> unsupportedSelector() {
-        return this.selector(TAG, NAME).or(() -> this.selector(TAGS, NAME)).or(() -> this.selector(LINES, RANGE));
+        return this.wanted().stream()
+            .filter(IncludeSelection::ruled)
+            .findFirst()
+            .map(piece -> UNSUPPORTED.formatted(TAG, piece))
+            .or(this::rangeSelector);
     }
 
-    private Optional<String> selector(String name, Pattern allowed) {
-        return Optional.ofNullable(this.attributes().get(name))
+    private Optional<String> rangeSelector() {
+        return Optional.ofNullable(this.attributes().get(LINES))
             .stream()
             .flatMap(written -> Arrays.stream(written.split(SEPARATORS)))
             .map(String::strip)
-            .filter(piece -> !allowed.matcher(piece).matches())
+            .filter(piece -> !RANGE.matcher(piece).matches())
             .findFirst()
-            .map(piece -> UNSUPPORTED.formatted(LINES.equals(name) ? "line range" : TAG, piece));
+            .map(piece -> UNSUPPORTED.formatted("line range", piece));
     }
 
-    private Set<String> wanted() {
-        return Arrays.stream(
-            this.attributes().getOrDefault(TAG, this.attributes().getOrDefault(TAGS, "")).split(SEPARATORS)
-        ).map(String::strip).filter(name -> !name.isEmpty()).collect(Collectors.toUnmodifiableSet());
+    private static boolean ruled(String piece) {
+        return piece.isEmpty() || piece.startsWith(NEGATION) || piece.contains(WILDCARD) || piece.contains(BRACE);
     }
 
     /*
-     * The lines inside a wanted region, and none of the markers themselves. A marker line is never
-     * part of the document even when the region it opens is wanted, and regions nest, so what decides
-     * a line is whether any region still open around it was asked for.
+     * The names the directive selects by, read as Asciidoctor reads them. A tag attribute holds one
+     * name whatever it is written with, and takes precedence over a tags attribute, and an empty one
+     * names nothing. A tags attribute holds a list.
      */
-    private static List<Integer> tagged(List<String> texts, Set<String> wanted) {
-        List<Integer> taken = new ArrayList<>();
-        Deque<String> open = new ArrayDeque<>();
-        for (int index = 0; index < texts.size(); index += 1) {
-            Matcher marker = MARKER.matcher(texts.get(index));
-            if (marker.find()) {
-                mark(open, marker.group(1), marker.group(2));
-            } else if (open.stream().anyMatch(wanted::contains)) {
-                taken.add(index + 1);
-            }
-        }
-        return List.copyOf(taken);
+    private List<String> wanted() {
+        return Optional.ofNullable(this.attributes().get(TAG))
+            .map(name -> name.isEmpty() ? List.<String>of() : List.of(name))
+            .or(() -> Optional.ofNullable(this.attributes().get(TAGS)).map(IncludeSelection::tagNames))
+            .orElse(List.of());
     }
 
-    private static void mark(Deque<String> open, String kind, String name) {
-        if (TAG.equals(kind)) {
-            open.push(name);
-        } else {
-            open.remove(name);
-        }
+    /*
+     * The names a tags attribute holds, split as Asciidoctor splits them: at every comma when the
+     * value holds one and at every semicolon otherwise, with no whitespace taken off, so that a name
+     * written after a comma and a space is the name Asciidoctor looks for rather than a tidier one.
+     */
+    private static List<String> tagNames(String written) {
+        String separator = written.contains(String.valueOf(COMMA)) ? String.valueOf(COMMA) : ";";
+        return written.isEmpty() ? List.of() : List.of(written.split(Pattern.quote(separator)));
     }
 
     private static List<Integer> ranged(String ranges, int count) {
@@ -230,8 +258,8 @@ record IncludeSelection(Map<String, String> attributes) {
 
     /*
      * The pieces of an attribute list, split at the commas that stand outside quotes. Quoting is what
-     * lets a value hold a comma of its own, as tags="a,b" does, so the quotes are read here and taken
-     * off rather than being left for each reader of a value to strip.
+     * lets a value hold a comma of its own, as tags="a,b" does. The quotes stay in the piece, and the
+     * value they enclose is taken out of them when the piece is read.
      */
     private static List<String> pieces(String written) {
         StringBuilder read = new StringBuilder();
@@ -239,7 +267,7 @@ record IncludeSelection(Map<String, String> attributes) {
         for (int index = 0; index < written.length(); index += 1) {
             char each = written.charAt(index);
             char turned = quoting(quote, each);
-            read.append(carried(quote, turned, each));
+            read.append(carried(quote, each));
             quote = turned;
         }
         return Arrays.stream(read.toString().split(BETWEEN))
@@ -249,22 +277,17 @@ record IncludeSelection(Map<String, String> attributes) {
     }
 
     /*
-     * What one character of the list contributes to the pieces: nothing when it is the quoting itself,
-     * the end of a piece when it is a comma standing outside quotes, and otherwise the character as it
-     * was written.
+     * What one character of the list contributes to the pieces: the end of a piece when it is a comma
+     * standing outside quotes, and otherwise the character as it was written.
      */
-    private static String carried(char quote, char turned, char each) {
-        if (turned != quote) {
-            return "";
-        }
-        return turned == 0 && each == COMMA ? BETWEEN : String.valueOf(each);
+    private static String carried(char quote, char each) {
+        return quote == 0 && each == COMMA ? BETWEEN : String.valueOf(each);
     }
 
     /*
      * The quote the reading stands inside once a character has been read: none when the character is
      * the one closing the quote it stands in, the character itself when it opens a quote, and whatever
-     * it already stood inside otherwise. A character that changes the answer is the quoting itself and
-     * is therefore no part of the value, which is what tells it apart from every other character.
+     * it already stood inside otherwise.
      */
     private static char quoting(char quote, char each) {
         if (quote != 0) {

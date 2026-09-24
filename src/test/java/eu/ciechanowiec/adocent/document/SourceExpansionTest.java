@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RenderDiagnostic;
+import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
@@ -13,6 +14,9 @@ import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SourceExpansionTest {
 
@@ -136,5 +140,87 @@ class SourceExpansionTest {
             document.reading().diagnostics().getFirst().message()
         );
         assertEquals(0, document.source().count());
+    }
+
+    /*
+     * A tag the directive names and the file does not declare is complained about where the directive
+     * was written, at the warning severity Asciidoctor raises it at, whatever language the document is
+     * read in. The empty selection still arrives, so nothing else about the document changes.
+     */
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void complainsAboutAnUndeclaredTagAtTheDirective(Language language, @TempDir Path workspace) {
+        Fixtures fixtures = new Fixtures(workspace);
+        fixtures.written(CHAPTER, REGIONS);
+        Document document = fixtures.parsed(BOOK, "= Title\n\ninclude::chapter.adoc[tag=Wanted]\n", language);
+        assertEquals(
+            List.of(
+                new RenderDiagnostic(
+                    Severity.WARNING,
+                    "The included file chapter.adoc declares no tag 'Wanted'",
+                    Fixtures.span("book.adoc 3:1-3:33")
+                )
+            ),
+            document.reading().diagnostics()
+        );
+        assertEquals(
+            List.of(Path.of(BOOK)), document.source().lines().stream().map(SourceLine::path).distinct().toList()
+        );
+    }
+
+    /*
+     * Every occurrence of a directive is read on its own, and a directive written in an included file
+     * is complained about in that file, at the line it was written on.
+     */
+    @Test
+    void complainsAboutEachOccurrenceInTheFileThatWroteTheDirective(@TempDir Path workspace) {
+        Fixtures fixtures = new Fixtures(workspace);
+        fixtures.written(DEEP, "// tag::kept[]\nkept line\n");
+        fixtures.written(CHAPTER, "intro\ninclude::deep.adoc[tag=kept]\n");
+        Document document = fixtures.parsed(
+            BOOK, "include::chapter.adoc[]\n\ninclude::chapter.adoc[]\n", Language.ENGLISH
+        );
+        String unclosed = "The included file deep.adoc leaves the tag 'kept' opened at line 1 unclosed";
+        assertEquals(
+            List.of(unclosed, unclosed),
+            document.reading().diagnostics().stream().map(RenderDiagnostic::message).toList()
+        );
+        assertEquals(
+            List.of(Fixtures.span("chapter.adoc 2:1-2:28"), Fixtures.span("chapter.adoc 2:1-2:28")),
+            document.reading().diagnostics().stream().map(RenderDiagnostic::where).toList()
+        );
+        assertEquals(2, document.source().lines().stream().filter(line -> "kept line".equals(line.text())).count());
+    }
+
+    /*
+     * A tag name written with an attribute reference is refused as unsupported, as it was before tags
+     * were compared, and no complaint about a missing tag is made up from the unreplaced reference.
+     */
+    @Test
+    void refusesATagNameHoldingAnAttributeReferenceWithoutClaimingItMissing(@TempDir Path workspace) {
+        Fixtures fixtures = new Fixtures(workspace);
+        fixtures.written(CHAPTER, REGIONS);
+        Document document = fixtures.parsed(
+            BOOK, "= Title\n:t: wanted\n\ninclude::chapter.adoc[tag={t}]\n", Language.ENGLISH
+        );
+        assertEquals(
+            List.of("The included file chapter.adoc is asked for with the unsupported include tag {t}"),
+            document.reading().diagnostics().stream().map(RenderDiagnostic::message).toList()
+        );
+    }
+
+    /*
+     * A directive Asciidoctor never reaches raises no complaint about its tags, whether a comment block
+     * or a conditional that does not hold keeps it from the parse.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"////\n%s\n////\n", "ifdef::nothing[]\n%s\nendif::[]\n"})
+    void complainsAboutNoDirectiveTheParseDoesNotReach(String around, @TempDir Path workspace) {
+        Fixtures fixtures = new Fixtures(workspace);
+        fixtures.written(CHAPTER, REGIONS);
+        Document document = fixtures.parsed(
+            BOOK, "= Title\n\n" + around.formatted("include::chapter.adoc[tag=Wanted]"), Language.ENGLISH
+        );
+        assertEquals(List.of(), document.reading().diagnostics());
     }
 }

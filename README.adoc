@@ -261,16 +261,19 @@ embedded/                                  <1>
 ├── readability/                           <12>
 │   ├── abstractness_en.tsv                <13>
 │   └── abstractness_extra_en.tsv          <14>
-└── conversion/                            <15>
-    ├── basic.yml                          <16>
-    ├── common-style.rb                    <17>
-    ├── NotoEmoji-Regular.ttf              <18>
-    ├── reference.docx                     <19>
-    ├── NotoSansKR-Regular-subset.ttf       <20>
-    ├── NotoSansHebrew-Regular-subset.ttf   <21>
-    ├── NotoSansKR-OFL.txt                  <22>
-    ├── NotoSansHebrew-OFL.txt              <23>
-    └── marker-fonts.txt                    <24>
+├── conversion/                            <15>
+│   ├── basic.yml                          <16>
+│   ├── common-style.rb                    <17>
+│   ├── NotoEmoji-Regular.ttf              <18>
+│   ├── reference.docx                     <19>
+│   ├── NotoSansKR-Regular-subset.ttf       <20>
+│   ├── NotoSansHebrew-Regular-subset.ttf   <21>
+│   ├── NotoSansKR-OFL.txt                  <22>
+│   ├── NotoSansHebrew-OFL.txt              <23>
+│   └── marker-fonts.txt                    <24>
+└── reading/                               <25>
+    ├── code-languages.rb                  <26>
+    └── include-confirmation.rb            <27>
 ----
 <1> root directory for xref:#embedded-resource[embedded resources]
 <2> directory containing vocabulary files
@@ -296,6 +299,9 @@ embedded/                                  <1>
 <22> Korean marker font licence
 <23> Hebrew marker font licence
 <24> marker font sources and subset preparation
+<25> directory containing extensions loaded into the parse that `lint` reads a xref:#document[document] with
+<26> extension recording which source languages the selected syntax highlighter supports
+<27> include processor that tells which `include::` directives the parse reaches, answering each with the lines `lint` already took
 
 [[commands]]
 == Commands
@@ -1108,6 +1114,15 @@ Block and character rules check verbatim blocks, the line breaks inside a paragr
 . A `json` block holds exactly one RFC 8259 JSON text surrounded by optional whitespace. Comments, single quotes, unquoted names, trailing commas, `NaN`, `Infinity`, leading zeros or signs, a second value, and empty content are findings. The grammar permits repeated member names, which are accepted. JSON has no comment form, so an elision mark such as `...` or `// fields omitted` inside a `json` block is a finding; a fragment is tagged with another language. Content beyond the parser's nesting or number-length limits is not assessed.
 . An `http` block is assessed only when its first nonblank line is an HTTP/1.0 or HTTP/1.1 request-line or status-line of RFC 9112: a method token, one space, a request target of visible ASCII, one space and the version, or the version, one space, a three-digit status code and an optional space and reason phrase. The space before an empty reason phrase is trailing whitespace, which AsciiDoc doesn't keep, so a status line may end at its code. A header-only fragment, an HTTP/2 pseudo-header, a version-2 or version-3 display and any other first line are not assessed. The content is then read as a stream of complete messages, each a request or a response by its own start line, so pipelined requests and one or more request and response exchanges frame; empty lines before a message are skipped. Field lines are a token, a colon without preceding whitespace, and a value of visible characters, obsolete text and inner whitespace; obsolete line folding is invalid. Transfer-Encoding together with Content-Length, Transfer-Encoding in an HTTP/1.0 message, a Content-Length other than one decimal length, a request transfer coding not ending in `chunked`, malformed chunks and a body shorter than its length are faulty framing. Empty list elements are ignored, a comma inside a quoted string with its backslash escapes separates no elements, and a chunk size is bounded by its value rather than its number of digits. A Content-Length or Transfer-Encoding value that leaves a quoted string open can't be read with certainty, so its message is taken to run to the end of the block and only a fault before it is reported. A request with neither length field has no body, so content after its header section must be a further message; the finding then names content after a request that declares neither Content-Length nor Transfer-Encoding. A response without a length runs to the end of the block, informational, 204 and 304 responses have no body, and a response may also be read as the bodiless answer to a HEAD request. The finding names the version the block opens with.
 . AsciiDoc stores lines with line feeds and doesn't show trailing blank lines, while HTTP/1.1 ends lines with a carriage return and a line feed. The content is therefore framed with its lines ended either way and with zero, one or two line terminators appended, and the head accepts a bare line feed as RFC 9112 allows. The display convention alone is never a finding: a finding requires that no reading frames. A shortened header value such as `Bearer eyJ...` is a valid field value. Parsing proves syntax and framing only; it doesn't establish a schema, a credential, an endpoint, replayability or the stated result. No other language is assessed by this rule.
+
+. `lint` expands every `include::` itself and applies its `tag`, `tags` and `lines` selection. For the plain tag names it honors, it takes the lines and reports the tag faults that Asciidoctor 2.0.26 takes and warns about for the same file.
+.. A tag marker is recognized only where the Asciidoctor tag directive is: `tag::` or `end::` at the start of the line or after a character that isn't a word character, a name without ASCII whitespace, and `[]` at the very end of the line or before a space. A word character is an alphabetic character, a mark, a number or a connector, as in the regular expression engine of the packaged JRuby. A marker line is never content, and only the named tags are opened.
+.. A `tag` value is one name, whatever it holds, and it takes precedence over `tags`. A `tags` value is split at commas when it holds one and at semicolons otherwise. The resulting names aren't trimmed. The whitespace around an attribute value isn't part of it, but the whitespace inside a quoted value is. An empty `tag` or `tags` value names no tag and takes the whole file.
+.. A named tag that the included file never opens, leaves open, or closes without a matching opening produces a `Markup.RenderDiagnostics` finding at the directive line, in the file that wrote the directive, for every occurrence of the directive. The finding names the included file as the directive wrote it and quotes each tag, for example _The included file sample.py declares no tag 'StoreOrder'_. A declared but empty region, a `lines` selection, and a directive without a selector produce no such finding. An include that takes no lines is otherwise not assessed.
+.. A finding is reported only for a directive that Asciidoctor itself reaches. When a directive produces a tag fault, `lint` parses the input again as written, with every include answered by the lines the expansion took, and keeps the finding only when that parse processes the directive. A directive in a comment block, in a conditional that doesn't hold, or in an included file without an AsciiDoc extension therefore produces no tag finding. Other include findings, such as a file that can't be read, keep their existing scope.
+.. A tag name that is negated, contains a wildcard or a brace, or is empty between two separators is refused as an unsupported selector, as is a malformed line range. A brace may start an attribute reference, which Asciidoctor replaces before it reads the name.
+.. `lint` ends a line at a line feed, a carriage return followed by a line feed, or a lone carriage return, while Asciidoctor ends one only at a line feed. In a file that contains a lone carriage return, the selected lines and the tag findings can therefore differ from what Asciidoctor renders and warns about.
+.. The comparison concerns the tag markers of the named file, not program declarations. By user decision, _adocent_ doesn't check whether an identifier named in prose, a callout or a link label matches a declaration in a code file. It also doesn't check whether a snippet includes or explicitly elides its imports, package declarations and boilerplate. Neither check is planned.
 
 . `Markup.OneSentencePerLine` reads actual parsed paragraphs, including numbered prose and table-cell paragraphs. It reports a paragraph of at least two complete sentences only when each sentence occupies one physical source line and every paragraph line holds exactly one sentence. It uses the existing language tokenizer, so supported abbreviations and closing quotation marks retain their sentence boundaries. Multiple sentences on a wrapped line, ordinary sentence wrapping, separate paragraphs, and independent list items remain accepted. Uncertain sentence boundaries and incomplete endings establish no finding.
 . `Markup.VerbatimFlushLeft` measures each actual listing or literal block separately, including implicit literal blocks and blocks inside AsciiDoc cells. Blank lines do not determine the margin. A shared leading space or tab is a finding; a flush-left line preserves the relative indentation elsewhere in that block. Adjacent blocks retain independent margins, and inner delimiters displayed within a longer-delimited block remain content. The rule reports source indentation and performs no rewrite or semantic indentation validation.
