@@ -471,10 +471,21 @@
     "name": "AltText",
     "languages": "any",
     "severity": "error",
-    "summary": "Image without alt text",
-    "rationale": "Alt text is what the figure says to a reader whose screen reader is speaking, whose image failed to load, and whose search index is reading the page.",
+    "summary": "Missing authored alt in the assessed native image subset or historical inline-image subset",
+    "rationale": "Native block images use resolved authored alt rather than filename defaults or raw comma splitting. Explicit associated prose leaves the conditional route unassessed and never certifies informational equivalence. Caption alone does not supply an alternative.",
     "reference": "README-guideline-writing.adoc#alt-text-and-captions",
     "failingExample": "image::pool.png[]"
+  },
+  {
+    "id": "Markup.FigureCaption",
+    "group": "Markup",
+    "name": "FigureCaption",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Missing caption where native syntax positively establishes figure use",
+    "rationale": "A recognised standalone diagram or explicitly declared image figure needs a caption. Native title ownership is distinct from descriptive adequacy and textual equivalence; unresolved enclosing explanation stays unassessed.",
+    "reference": "README-guideline-writing.adoc#alt-text-and-captions",
+    "failingExample": "The following figure shows the gate.\n\nimage::gate.svg[Map of the gate]"
   },
   {
     "id": "Markup.VerbatimFlushLeft",

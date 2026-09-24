@@ -2,20 +2,24 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.ImageAlternative;
+import eu.ciechanowiec.adocent.api.NativeVisual;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Rejects an image carrying no alt text.
+ * Reads native authored alt values while retaining the historical unassessed inline-image subset.
  *
- * <p>Alt text is what the figure says to a reader who cannot see it, which is every reader whose
- * screen reader is speaking, whose image failed to load, and whose search index is reading the page.
- * The alt text is the first positional attribute of the image macro, so empty brackets carry none,
- * and so do brackets that open with a comma and jump straight to a named attribute.
+ * <p>Native quoting, named precedence and substitutions decide a block image's authored value.
+ * A synthesized filename is not authored alt. Explicitly associated prose leaves route selection
+ * unassessed rather than forcing both permitted alternatives. It does not certify equivalence.
  */
 record AltText() implements BuiltInCheck {
 
@@ -25,6 +29,8 @@ record AltText() implements BuiltInCheck {
 
     private static final int TWO_PARTS = 2;
 
+    private static final String MESSAGE = "Image carries no alt text stating what the figure shows";
+
     @Override
     public RuleId id() {
         return MarkupReading.rule("AltText");
@@ -32,7 +38,25 @@ record AltText() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new MarkupReading(document).prose().stream().flatMap(AltText::on).toList();
+        List<NativeVisual> visuals = document.markup().structure().stream()
+            .flatMap(structure -> structure.references().visuals().stream())
+            .filter(visual -> visual.image().isPresent()).toList();
+        Set<Integer> assessed = visuals.stream().map(visual -> visual.origin().position()).collect(Collectors.toSet());
+        List<MarkupLine> lines = new MarkupReading(document).lines();
+        Stream<Finding> nativeFindings = visuals.stream().filter(visual -> missing(visual.image().orElseThrow()))
+            .map(visual -> new Finding(visual.origin().span(), MESSAGE, Optional.empty()));
+        Stream<Finding> legacy = IntStream.range(0, lines.size()).filter(index -> !assessed.contains(index + 1))
+            .mapToObj(lines::get).filter(MarkupLine::prose).flatMap(AltText::on);
+        return Stream.concat(nativeFindings, legacy).toList();
+    }
+
+    private static boolean missing(ImageAlternative alternative) {
+        return alternative.assessed() && !alternative.decorative() && !alternative.associatedProse()
+            && alternative.alt().filter(value -> value.codePoints().anyMatch(AltText::visible)).isEmpty();
+    }
+
+    private static boolean visible(int point) {
+        return !Character.isWhitespace(point) && !Character.isSpaceChar(point);
     }
 
     private static Stream<Finding> on(MarkupLine line) {
@@ -42,7 +66,7 @@ record AltText() implements BuiltInCheck {
             .map(
                 image -> new Finding(
                     line.at(image.start() + 1),
-                    "Image carries no alt text stating what the figure shows",
+                    MESSAGE,
                     Optional.empty()
                 )
             );

@@ -56,7 +56,9 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
                     .toList(), List.of(),
                 nodes.stream().flatMap(
                     located -> new ReferenceProse(located.node(), located.context()).scopes(located.cell())
-                ).toList()
+                ).toList(),
+                nodes.stream().filter(located -> located.cell().isEmpty())
+                    .flatMap(located -> new NativeVisuals(located.node(), located.context()).read().stream()).toList()
             )
         );
     }

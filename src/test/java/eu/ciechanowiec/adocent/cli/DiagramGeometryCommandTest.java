@@ -158,8 +158,8 @@ class DiagramGeometryCommandTest {
     }
 
     private static String block(String content, String kind) {
-        return "listing".equals(kind) ? "[source,text]\n----\n" + content + "\n----"
-            : "....\n" + content + "\n....";
+        return ".Diagram\n" + ("listing".equals(kind) ? "[source,text]\n----\n" + content + "\n----"
+            : "....\n" + content + "\n....");
     }
 
     private record Change(String original, String changed) {

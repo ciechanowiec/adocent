@@ -361,6 +361,7 @@
         "Markup.LinkText",
         "Markup.ExternalLinkTarget",
         "Markup.AltText",
+        "Markup.FigureCaption",
         "Markup.VerbatimFlushLeft",
         "Markup.LanguageTaggedListing",
         "Markup.OneSentencePerLine",

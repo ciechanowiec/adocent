@@ -16,6 +16,6 @@ record LinkChecks() {
      * @return the rules, each ready to read a document
      */
     List<BuiltInCheck> all() {
-        return List.of(new LinkText(), new ExternalLinkTarget(), new AltText());
+        return List.of(new LinkText(), new ExternalLinkTarget(), new AltText(), new FigureCaption());
     }
 }

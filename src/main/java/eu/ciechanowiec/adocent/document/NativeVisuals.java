@@ -1,0 +1,69 @@
+package eu.ciechanowiec.adocent.document;
+
+import eu.ciechanowiec.adocent.api.Block;
+import eu.ciechanowiec.adocent.api.ImageAlternative;
+import eu.ciechanowiec.adocent.api.NativeVisual;
+import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.api.VisualOrigin;
+import java.util.Map;
+import java.util.Optional;
+import org.asciidoctor.ast.StructuralNode;
+
+/**
+ * Native block-image and recognised-drawing facts from the document's existing parse.
+ *
+ * @param node    the native node being assessed
+ * @param context original source ownership
+ */
+record NativeVisuals(StructuralNode node, ProseContext context) {
+
+    Optional<NativeVisual> read() {
+        VisualContext ownership = new VisualContext(this.node(), this.context());
+        return "image".equals(this.node().getContext()) ? this.image(ownership)
+            : ownership.diagram().map(block -> this.diagram(block, ownership));
+    }
+
+    private Optional<NativeVisual> image(VisualContext ownership) {
+        return SourceRecords.position(this.node()).filter(
+            position -> position <= this.context().spans().source().count()
+        )
+            .flatMap(position -> this.imageAt(position, ownership));
+    }
+
+    private Optional<NativeVisual> imageAt(int position, VisualContext ownership) {
+        SourceLine line = this.context().spans().source().at(position);
+        int column = line.text().indexOf("image::") + 1;
+        if (column == 0) {
+            return Optional.empty();
+        }
+        SourceSpan span = new SourceSpan(line.path(), line.number(), column, line.number(), column);
+        return Optional.of(
+            new NativeVisual(
+                new VisualOrigin(position, span, ownership.declaredFigure()), ownership.caption(),
+                Optional.of(this.alternative(line, ownership))
+            )
+        );
+    }
+
+    private ImageAlternative alternative(SourceLine line, VisualContext ownership) {
+        Map<String, Object> attributes = this.node().getAttributes();
+        Optional<Boolean> authored = attributes.containsKey("default-alt")
+            ? new ImageAltSource(line.text()).authored() : Optional.of(true);
+        Optional<String> alt = authored.filter(Boolean::booleanValue)
+            .flatMap(_ -> Optional.ofNullable(attributes.get("alt")).map(String::valueOf));
+        return new ImageAlternative(alt, ownership.associatedProse(), ownership.decorative(), authored.isPresent());
+    }
+
+    private NativeVisual diagram(Block block, VisualContext ownership) {
+        SourceSpan span = block.span();
+        SourceSpan point = new SourceSpan(
+            span.path(), span.startLine(), span.startColumn(), span.startLine(),
+            span.startColumn()
+        );
+        return new NativeVisual(
+            new VisualOrigin(block.origin().orElseThrow().position(), point, true),
+            ownership.caption(), Optional.empty()
+        );
+    }
+}

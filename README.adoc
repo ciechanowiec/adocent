@@ -433,6 +433,7 @@ Every xref:#commands[public command] uses one scheme:
 . The [[configuration-schema]]_configuration schema_ is the xref:#controlled-file[controlled file] `.adocent/adocent.schema.json`. The configuration schema defines the xref:#configuration-file-structure[configuration file structure].
 . The following diagram shows how the xref:#configuration-file[configuration file], xref:#configuration-validation[configuration validation], and xref:#configuration-resolution[configuration resolution] produce the xref:#effective-configuration[effective configuration]:
 +
+.Configuration validation and resolution
 ....
 configuration file
         |
@@ -487,6 +488,7 @@ _adocent_ applies xref:#project-path-safety[project path safety] to every xref:#
 .. the built-in defaults from the xref:#adocent-jar[_adocent_ JAR].
 . The following diagram shows how xref:#configuration-resolution[configuration resolution] selects a xref:#required-document-fragment[required document fragment], a xref:#rule[rule's] on-or-off state, or a xref:#rule-settings[rule setting]:
 +
+.Configuration value selection
 ....
 value to resolve
         |
@@ -1070,8 +1072,15 @@ Link and image rules check the text that represents a link or image when the tar
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`Markup.LinkText` |any |Bare URL, or link text that names no claim
 |`Markup.ExternalLinkTarget` |any |Outbound link without the caret that opens a new tab
-|`Markup.AltText` |any |Image without alt text
+|`Markup.AltText` |any |Missing authored alt in the assessed native image subset or historical inline-image subset
+|`Markup.FigureCaption` |any |Missing caption where native syntax positively establishes figure use
 |===
+
+. Native block images retain their resolved authored alt, native title and original occurrence. Quoting, commas, named-attribute precedence and attribute substitutions follow the existing parse. A parser-generated filename default does not count as authored alt. The native `default-alt` attribute is author-writable, so its presence alone proves no synthesis. When that marker is present, a quote-aware presence check uses only supported original positional or named-alt syntax; resolved values and precedence still come from the native parse. Empty lists or fully literal named-attribute lists without alt establish absence. Unsupported provenance remains unassessed and emits no new missing-alt rejection. Missing, empty or whitespace-only authored alt fails the existing image rule when neither explicitly associated prose nor explicit decorative use is established. The historical raw inline-image and unassessed-context subset remains separate; it does not gain native attribute correctness from this change.
+. A recognised standalone ASCII drawing supplies positive figure evidence. A native image also supplies it when the immediately preceding ordinary paragraph in the same native parent is a complete clause of the form _The following figure shows ... ._ or _Poniższy rysunek przedstawia ... ._ The object consists of ordinary words, numbers, spaces, commas, apostrophes or hyphens, with one terminal period and no second period-delimited sentence. Quoted, displayed and attribute text does not supply that declaration. Unmarked image-caption intent remains unassessed: block-image syntax and alt content alone do not distinguish information from decoration. Explicit decorative use may be stated by the complete preceding clause _The following image is decorative._ or _Poniższy obraz jest dekoracyjny._ CSS roles do not establish decorative use for this check.
+. An attached nonblank native title supplies caption presence. A direct enclosing example title may supply it when that example contains one visual alone, or that visual and only explicitly associated ordinary prose. Besides the declaration above, the supported complete explanation clauses are _This figure shows ... ._, _This diagram shows ... ._, _The figure shows ... ._, _The diagram shows ... ._, their forms _Ten rysunek przedstawia ... ._, _Ten diagram przedstawia ... ._, _Rysunek przedstawia ... ._ and _Diagram przedstawia ... ._, and _Each arrow points from ... to ... ._ or _Każda strzałka prowadzi od ... do ... ._ The same plain object restriction applies. Another visual, code, table or list disqualifies that enclosing title. With one visual and prose whose explanatory ownership remains unresolved, caption ownership is unassessed: the title is neither accepted as its caption nor rejected as missing. General section titles supply no caption.
+. Explicitly associated adjacent prose can establish ownership without deciding whether the information requires the prose route or whether the prose is equivalent. In that case the alt/prose route remains unassessed and no additional missing-alt error forces both alternatives. A caption alone supplies no alternative. Figure-duty claims apply only within the positively identified figure subset; the independent image rule has its separate scope. Caption adequacy, complexity, arbitrary association, alternative syntax, screen-reader equivalence and figure-free-print equivalence remain unassessed. Native cell visuals retain the historical source rule and remain outside this new ownership subset.
+. Native visual facts travel in `ReferenceContext`, whose existing two- and three-argument construction routes remain available and supply no visual assessment. Actual expanded occurrences retain physical include locations; absent native evidence does not manufacture figure use.
 
 [[blocks-and-characters]]
 ==== Blocks and Characters
@@ -1659,6 +1668,10 @@ public final class PartyNaming implements Rule {
 |`Anchor` |Anchor ID, reference text, and source span
 |`ReferenceScope` |Exact expanded paragraph occurrence and owning sibling list
 |`ReferenceContext` |Full native paragraph extents and independently supplied reference targets
+|`NativeVisual` |Original visual occurrence, assessed caption presence and optional image-alternative facts
+|`VisualOrigin` |Expanded occurrence position, physical diagnostic span and positive figure-use evidence
+|`VisualCaption` |Caption text with independent present, absent or unassessed ownership
+|`ImageAlternative` |Resolved authored alt and explicit prose/decorative context without an equivalence judgment
 |`ReferenceDocument` |Headings and anchors assessed from one supplied local document
 |`Reference` |Target anchor ID, link text, and whether the target resolves
 |`Footnote` |Footnote ID, body, reuse status, and cited bibliography entries

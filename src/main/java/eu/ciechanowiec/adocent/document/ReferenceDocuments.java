@@ -43,7 +43,8 @@ record ReferenceDocuments(ProjectRepository repository, Document document) {
                     new DocumentStructure(
                         structure.bodies(), structure.lists(), structure.tables(), structure.cells(),
                         new ReferenceContext(
-                            structure.references().paragraphs(), targets, structure.references().scopes()
+                            structure.references().paragraphs(), targets, structure.references().scopes(),
+                            structure.references().visuals()
                         )
                     )
                 )

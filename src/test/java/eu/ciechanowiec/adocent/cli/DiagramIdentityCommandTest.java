@@ -126,7 +126,7 @@ class DiagramIdentityCommandTest {
 
     @Test
     void retainsMalformedDeclaredDrawingFindingsWithoutTreatingEveryBoxAsADiagram() {
-        String body = ".Diagram of Roles\n" + block("+-------+\n| input\n+-------+", LITERAL);
+        String body = block("+-------+\n| input\n+-------+", LITERAL).replace(".Diagram\n", ".Diagram of Roles\n");
         List<JsonNode> findings = findings(prepared(ENGLISH, body), ENGLISH);
         assertEquals(
             List.of(
@@ -160,8 +160,8 @@ class DiagramIdentityCommandTest {
     @Test
     @SneakyThrows
     void retainsRepeatedIncludeOwnershipAndRestoresTheCodeContext() {
-        String body = ". The first view shows the roles.\n+\n....\n" + APPLICATION
-            + "\n....\n\n. The second view shows source code.\n+\n[source,python]\n----\ndrawing = \"\"\"\n"
+        String body = ". The first view shows the roles.\n+\n.Diagram\n....\n" + APPLICATION
+            + "\n....\n\n. The second view shows source code.\n+\n.Diagram\n[source,python]\n----\ndrawing = \"\"\"\n"
             + APPLICATION + "\n\"\"\"\n----";
         CommandRun run = prepared(ENGLISH, body);
         Path drawing = this.root.resolve("bibliography/drawing.adoc");
@@ -243,8 +243,8 @@ class DiagramIdentityCommandTest {
     }
 
     private static String block(String content, String kind) {
-        return "listing".equals(kind) ? "[source,text]\n----\n" + content + "\n----"
-            : "....\n" + content + "\n....";
+        return ".Diagram\n" + ("listing".equals(kind) ? "[source,text]\n----\n" + content + "\n----"
+            : "....\n" + content + "\n....");
     }
 
     private static List<JsonNode> findings(CommandRun run, String language) {

@@ -1,0 +1,8 @@
+= Title
+
+.Transfer between the nodes
+....
++-------+     +-------+
+| input |---->| store |
++-------+     +-------+
+....
