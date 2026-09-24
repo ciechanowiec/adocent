@@ -1,0 +1,137 @@
+package eu.ciechanowiec.adocent.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.stream.Stream;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * The default command rejects a line locator that names lines not carrying a quote the archived text
+ * file carries elsewhere, reports it at the locator in the included file that wrote it, and returns
+ * to the clean verdict once the locator is repaired.
+ */
+class QuoteLocatedCommandTest {
+
+    private static final String ARCHIVE = ".adocent/resources/sources/record.txt";
+
+    private static final String INCLUDED = "bibliography/entry.adoc";
+
+    private static final String RULE = "Source.QuoteLocated";
+
+    private static final String BYTES = "The gate is open.";
+
+    private static final String ITEM = "<<record>>, line 1: \"+The gate is open.+\"";
+
+    /*
+     * A byte order mark, line endings of a carriage return and a line feed, and no ending after the
+     * last line, so the quote stands on line 2 whichever of those a count gets wrong.
+     */
+    private static final String TEXT = "﻿The road is closed.\r\nThe gate is open.";
+
+    private static final List<String> WRONG = List.of("line 1", "wiersz 1", "record.txt, lines 1-1");
+
+    private static final List<String> RIGHT = List.of(
+        "line 2", "wiersz 2", "lines 1-2", "record.txt, line 2", ARCHIVE + ", wiersze 2-2"
+    );
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    @SneakyThrows
+    void rejectsTheWrongLineAndAcceptsTheLineTheQuoteStandsOn(String language, @TempDir Path root) {
+        CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        Path included = root.resolve(INCLUDED);
+        String original = Files.readString(included);
+        String control = lint(run, language).output();
+        assertEquals(0, new ObjectMapper().readTree(control).size(), control);
+        Files.writeString(root.resolve(ARCHIVE), TEXT);
+        String moved = original.replace(digest(BYTES), digest(TEXT));
+        committed(root, included, moved);
+        for (String locator : Stream.concat(WRONG.stream(), RIGHT.stream()).toList()) {
+            Files.writeString(included, moved.replace(ITEM, ITEM.replace("line 1", locator)));
+            Outcome outcome = lint(run, language);
+            if (WRONG.contains(locator)) {
+                assertElsewhere(outcome, original, locator);
+            } else {
+                assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
+            }
+        }
+        Files.writeString(included, moved.replace(ITEM, ITEM.replace("line 1", "line 3")));
+        JsonNode beyond = single(lint(run, language));
+        assertEquals(
+            "The locator \"line 3\" names no lines of \"%s\", which has 2 lines".formatted(ARCHIVE),
+            beyond.get("message").asString()
+        );
+        Files.writeString(root.resolve(ARCHIVE), BYTES);
+        committed(root, included, original);
+        assertEquals(control, lint(run, language).output());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    @SneakyThrows
+    void leavesAQuoteMissingFromTheFileToTheRuleAboutTheQuote(String language, @TempDir Path root) {
+        CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        Path included = root.resolve(INCLUDED);
+        String original = Files.readString(included);
+        Files.writeString(included, original.replace(ITEM, ITEM.replace("open.", "shut.").replace("line 1", "line 9")));
+        JsonNode finding = single(lint(run, language));
+        assertEquals("Source.QuoteFound", finding.get("rule").asString());
+    }
+
+    private static void assertElsewhere(Outcome outcome, String original, String locator) {
+        JsonNode finding = single(outcome);
+        assertEquals(RULE, finding.get("rule").asString());
+        assertEquals(INCLUDED, finding.get("path").asString());
+        String claim = original.lines().filter(line -> line.contains("footnote:gate[")).findFirst().orElseThrow();
+        long number = original.lines().takeWhile(text -> !text.contains("footnote:gate[")).count() + 1;
+        assertEquals(number, finding.get("line").asLong());
+        assertEquals(claim.indexOf("line 1") + 1, finding.get("column").asInt());
+        assertEquals(
+            "The quote is not on the lines the locator \"%s\" names in \"%s\", but on line 2"
+                .formatted(locator, ARCHIVE),
+            finding.get("message").asString()
+        );
+        assertEquals("error", finding.get("severity").asString());
+    }
+
+    private static JsonNode single(Outcome outcome) {
+        assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.output() + outcome.diagnostics());
+        List<JsonNode> findings = new ObjectMapper().readTree(outcome.output()).valueStream().toList();
+        assertEquals(1, findings.size(), outcome.output());
+        return findings.getFirst();
+    }
+
+    private static Outcome lint(CommandRun run, String language) {
+        return run.perform("lint", ArchiveIdentityCommandTest.document(language), "--json");
+    }
+
+    /*
+     * The archive and its entry change together and are committed together, so the verdict turns on
+     * the locator alone and not on an archive the repository has not pinned yet.
+     */
+    @SneakyThrows
+    private static void committed(Path root, Path included, String text) {
+        Files.writeString(included, text);
+        CommandGit git = new CommandGit(root);
+        git.perform("add", ".");
+        git.perform("commit", "-q", "-m", "Record the archive");
+    }
+
+    @SneakyThrows
+    private static String digest(String text) {
+        return HexFormat.of().formatHex(
+            MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8))
+        );
+    }
+}

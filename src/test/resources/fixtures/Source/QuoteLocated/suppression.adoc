@@ -1,0 +1,18 @@
+= Storage Notes
+
+// adocent-fixture: source sample.txt
+
+Each locator below names lines that do not carry the quote, or lines the copy does not have.
+
+// adocent-disable-next-line Source.QuoteLocated
+The period is stated on another line.footnote:elsewhere[<<plain-copy>>, line 2: "+The retention period is 90 calendar days.+"]
+
+// adocent-disable-next-line Source.QuoteLocated
+The file has three lines.footnote:beyond[<<plain-copy>>, sample.txt, line 4: "+The retention period is 90 calendar days.+"]
+
+[[sources]]
+== Sources
+
+. [[plain-copy,The plain copy]]_The plain copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.txt`

@@ -128,12 +128,14 @@ public record SourceChecks(ProjectRepository repository, ProjectEvidence evidenc
     }
 
     /*
-     * The rules that read the quote out of that file: whether the text carries it, whether the file
-     * gave up any text at all, and whether the text was recognized rather than written.
+     * The rules that read the quote out of that file: whether the text carries it, whether it stands
+     * on the lines its locator names, whether the file gave up any text at all, and whether the text
+     * was recognized rather than written.
      */
     private List<BuiltInCheck> quoted() {
         return List.of(
             new QuoteFound(this.evidence()),
+            new QuoteLocated(this.evidence()),
             new QuoteOcr(this.evidence()),
             new QuoteUnverifiable(this.evidence())
         );

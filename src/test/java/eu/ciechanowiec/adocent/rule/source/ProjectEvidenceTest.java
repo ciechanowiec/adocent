@@ -49,7 +49,7 @@ class ProjectEvidenceTest {
         SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
         """;
 
-    private static final List<String> QUOTED = List.of("QuoteFound", "QuoteOcr", "QuoteUnverifiable");
+    private static final List<String> QUOTED = List.of("QuoteFound", "QuoteLocated", "QuoteOcr", "QuoteUnverifiable");
 
     @Test
     @SneakyThrows
@@ -124,6 +124,19 @@ class ProjectEvidenceTest {
         assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes);
         new GitCommand(workspace).said("init", "-q");
         assertEquals(GitMode.DRAFT, checks.evidence().pinning(reading.document()).mode());
+    }
+
+    @Test
+    @SneakyThrows
+    void gathersNoQuoteAheadWhenNoCheckAboutAQuoteRuns(@TempDir Path workspace) {
+        Path archive = workspace.resolve(ARCHIVE);
+        Files.createDirectories(archive.getParent());
+        Files.writeString(archive, SENTENCE);
+        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        SourceChecks checks = new SourceChecks(reading.repository());
+        checks.gathered(reading.document(), _ -> false);
+        Files.writeString(archive, OTHER);
+        assertEquals(List.of(QuoteOutcome.MISSING), outcomes(checks.evidence().quotes(reading.document())));
     }
 
     private static List<QuoteOutcome> outcomes(List<QuoteCheck> checks) {

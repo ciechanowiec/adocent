@@ -1535,6 +1535,17 @@
     "failingExample": "The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: \"+records are kept for ninety days+\".]"
   },
   {
+    "id": "Source.QuoteLocated",
+    "group": "Source",
+    "name": "QuoteLocated",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Line locator of a quote found in an archived text file naming lines that do not carry the quote or that the file does not have",
+    "rationale": "The locator is the address that takes the reader to the quote, so a line locator of a text file must name lines that carry the whole quote.",
+    "reference": "README-guideline-writing.adoc#quote-and-locator",
+    "failingExample": "The service serializes the order.footnote:code[<<service>>, line 2: \"+def store_order(order):+\".]"
+  },
+  {
     "id": "Source.QuoteUnverifiable",
     "group": "Source",
     "name": "QuoteUnverifiable",

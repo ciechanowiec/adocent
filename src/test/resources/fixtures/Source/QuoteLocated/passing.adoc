@@ -1,0 +1,33 @@
+= Storage Notes
+
+// adocent-fixture: source sample.txt
+// adocent-fixture: source sample.pdf
+
+Every line locator below names lines that carry the whole quote, or is not a line address of the file read as text.
+
+The period is stated on its line.footnote:one[<<plain-copy>>, line 1: "+The retention period is 90 calendar days.+"]
+
+The destruction is stated across two lines.footnote:two[<<plain-copy>>, lines 2-3: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"]
+
+The name of the file may lead the line.footnote:named[<<plain-copy>>, sample.txt, line 1: "+The retention period is 90 calendar days.+"]
+
+The recorded path may lead the line.footnote:path[<<plain-copy>>, .adocent/resources/sources/sample.txt, lines 1-2: "+The retention period is 90 calendar days.+"]
+
+The Polish forms are read as well.footnote:polish[<<plain-copy>>, wiersz 1: "+The retention period is 90 calendar days.+"; <<plain-copy>>, wiersze 2-3: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"]
+
+A wider range still carries the quote.footnote:wide[<<plain-copy>>, lines 1-3: "+90 calendar days and then+"]
+
+A locator of another form is not read.footnote:other[<<plain-copy>>, page 4: "+The retention period is 90 calendar days.+"; <<plain-copy>>, Line 3: "+The retention period is 90 calendar days.+"; <<plain-copy>>, sample.txt:3: "+The retention period is 90 calendar days.+"; <<plain-copy>>, other.txt, line 3: "+The retention period is 90 calendar days.+"]
+
+A page-described copy has no lines to read.footnote:pdf[<<pdf-copy>>, line 3: "+The retention period is 90 calendar days.+"]
+
+[[sources]]
+== Sources
+
+. [[plain-copy,The plain copy]]_The plain copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.txt`
+
+. [[pdf-copy,The pdf copy]]_The pdf copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.pdf`

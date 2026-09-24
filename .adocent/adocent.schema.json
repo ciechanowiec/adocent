@@ -461,6 +461,7 @@
         "Source.FileExists",
         "Source.DigestMatches",
         "Source.QuoteFound",
+        "Source.QuoteLocated",
         "Source.QuoteUnverifiable",
         "Source.QuoteOcr",
         "Source.GitPinned",

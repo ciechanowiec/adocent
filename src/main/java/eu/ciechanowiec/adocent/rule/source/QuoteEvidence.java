@@ -32,6 +32,10 @@ import java.util.stream.Collectors;
  * them, and a space they lost is not a letter the source lacks. Nothing else about the two texts is
  * normalized: a quote that differs from its source in a letter or a case differs from its source.
  *
+ * <p>A quote found in a file read as written text is also measured against a locator naming lines of
+ * that file, because the lines are what such a file is addressed by and flattening the text for the
+ * search would otherwise lose them.
+ *
  * @param reading the document and the project the quotes are read in
  */
 record QuoteEvidence(SourceReading reading) {
@@ -83,16 +87,26 @@ record QuoteEvidence(SourceReading reading) {
                 )
             );
         CompletableFuture.allOf(readings.values().toArray(CompletableFuture[]::new)).join();
+        Map<Path, Optional<SourceLines>> lined = quoted.stream()
+            .filter(Quoted::addressed)
+            .map(Quoted::file)
+            .distinct()
+            .collect(Collectors.toMap(Function.identity(), file -> searched(readings, file).lines()));
         return quoted.stream()
-            .map(quote -> quote.checked(searched(readings, quote).outcome(quote.quote())))
+            .map(
+                quote -> quote.checked(
+                    searched(readings, quote.file()),
+                    Optional.ofNullable(lined.get(quote.file())).flatMap(Function.identity())
+                )
+            )
             .toList();
     }
 
     /*
      * Every quoted file was handed out to be read, so the reading of one is always there to be asked.
      */
-    private static Searched searched(Map<Path, CompletableFuture<Searched>> readings, Quoted quote) {
-        return Optional.ofNullable(readings.get(quote.file())).orElseThrow().join();
+    private static Searched searched(Map<Path, CompletableFuture<Searched>> readings, Path file) {
+        return Optional.ofNullable(readings.get(file)).orElseThrow().join();
     }
 
     /*
@@ -121,16 +135,37 @@ record QuoteEvidence(SourceReading reading) {
 
     private record Quoted(CitedFootnote footnote, CitedItem item, String path, Path file, String quote) {
 
-        QuoteCheck checked(QuoteOutcome outcome) {
-            return new QuoteCheck(this.footnote(), this.item(), this.path(), outcome);
+        /*
+         * Whether the locator is a line address of the file, which is what the lines of a file are
+         * read for, so a file no locator addresses by its lines is never split into them.
+         */
+        boolean addressed() {
+            return this.location().address().isPresent();
+        }
+
+        /*
+         * Only a quote found in text read line by line is measured against its locator, because
+         * only there does a line of the text stand where a line of the file does.
+         */
+        QuoteCheck checked(Searched searched, Optional<SourceLines> lines) {
+            QuoteOutcome outcome = searched.outcome(this.quote());
+            Optional<LocatorFault> fault = lines
+                .filter(_ -> outcome == QuoteOutcome.VERIFIED)
+                .flatMap(read -> this.location().fault(read, Searched.wanted(this.quote(), false)));
+            return new QuoteCheck(this.footnote(), this.item(), this.path(), outcome, fault);
+        }
+
+        private QuoteLocation location() {
+            return new QuoteLocation(this.item(), this.path(), this.file());
         }
     }
 
     /*
      * The text of one source in the form the quotes are searched for in, read once and searched
-     * for every quote taken from that source.
+     * for every quote taken from that source, with the lines of a file read as written text kept
+     * for the locators that name them.
      */
-    private record Searched(Optional<String> text, boolean recognized) {
+    private record Searched(Optional<String> text, boolean recognized, Optional<String> written) {
 
         private static final Pattern RUN = Pattern.compile("\\s+");
 
@@ -140,13 +175,30 @@ record QuoteEvidence(SourceReading reading) {
 
         private static final Pattern ESCAPED_BRACKET = Pattern.compile("\\\\]");
 
+        /*
+         * A single file of the plain kind is text as it is written, so the text is kept as read for
+         * its lines, while every other kind is text some reading took out of a container, a page or
+         * a picture.
+         */
         static Searched of(Path file, RecognitionCache cache) {
             ReadText source = new ExtractedText(file, cache).read();
-            return new Searched(source.text().map(read -> comparable(read, source.recognized())), source.recognized());
+            boolean written = SourceLines.numbered(file) && !source.recognized();
+            return new Searched(
+                source.text().map(read -> comparable(read, source.recognized())),
+                source.recognized(),
+                source.text().filter(_ -> written)
+            );
+        }
+
+        /*
+         * The lines are split out of the text only when a locator asks for them.
+         */
+        Optional<SourceLines> lines() {
+            return this.written().map(SourceLines::of);
         }
 
         QuoteOutcome outcome(CharSequence quote) {
-            String wanted = comparable(searchable(quote), this.recognized());
+            String wanted = wanted(quote, this.recognized());
             if (this.text().filter(read -> read.contains(wanted)).isPresent()) {
                 return QuoteOutcome.VERIFIED;
             }
@@ -159,6 +211,10 @@ record QuoteEvidence(SourceReading reading) {
          */
         private QuoteOutcome absent() {
             return this.recognized() ? QuoteOutcome.UNRECOGNIZED : QuoteOutcome.MISSING;
+        }
+
+        static String wanted(CharSequence quote, boolean recognized) {
+            return comparable(searchable(quote), recognized);
         }
 
         private static String comparable(CharSequence text, boolean recognized) {

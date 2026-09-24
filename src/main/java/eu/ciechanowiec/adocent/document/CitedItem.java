@@ -37,6 +37,8 @@ public record CitedItem(String written, int offset) {
 
     private static final int REFERENCE = 1;
 
+    private static final int LOCATOR = 2;
+
     /**
      * Says whether the item is written in one of the two forms an item takes.
      *
@@ -85,6 +87,26 @@ public record CitedItem(String written, int offset) {
      */
     public Optional<Integer> quoteOffset() {
         return this.quoted().map(match -> this.offset() + match.start(3));
+    }
+
+    /**
+     * Gives the locator of a quoted item exactly as it was written, between the separators around it.
+     *
+     * @return the written locator, absent when the item carries no quote or writes no locator
+     */
+    public Optional<String> locator() {
+        return this.quoted().flatMap(match -> Optional.ofNullable(match.group(LOCATOR)));
+    }
+
+    /**
+     * Gives the zero-based offset of the locator of a quoted item in the expanded source.
+     *
+     * @return the offset, absent when the item carries no quote or writes no locator
+     */
+    public Optional<Integer> locatorOffset() {
+        return this.quoted().flatMap(
+            match -> Optional.ofNullable(match.group(LOCATOR)).map(_ -> this.offset() + match.start(LOCATOR))
+        );
     }
 
     private static boolean plainLocator(String locator) {

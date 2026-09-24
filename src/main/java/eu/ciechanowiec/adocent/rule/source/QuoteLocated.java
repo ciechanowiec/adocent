@@ -1,0 +1,37 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Rejects a line locator that does not lead to the quote of an archived text file.
+ *
+ * <p>The locator is what takes the reader to the quote, and in a file read as text it names lines.
+ * A quote the file carries on other lines than the ones named is support the reader does not find
+ * where they are sent, and a locator naming lines the file does not have sends them nowhere. A quote
+ * the file does not carry at all is the concern of the rule about the quote, and a locator that is
+ * not a line address of the file is not read.
+ *
+ * @param evidence the quotes of a document searched for in their sources, gathered once each
+ */
+record QuoteLocated(ProjectEvidence evidence) implements BuiltInCheck {
+
+    @Override
+    public RuleId id() {
+        return SourceReading.rule("QuoteLocated");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        return this.evidence()
+            .quotes(document)
+            .stream()
+            .map(QuoteCheck::misplaced)
+            .flatMap(Optional::stream)
+            .toList();
+    }
+}
