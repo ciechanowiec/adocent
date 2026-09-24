@@ -364,6 +364,7 @@
         "Markup.FigureCaption",
         "Markup.VerbatimFlushLeft",
         "Markup.LanguageTaggedListing",
+        "Markup.SourceSyntax",
         "Markup.OneSentencePerLine",
         "Markup.NoDashes",
         "Markup.NoCurlyQuotes",

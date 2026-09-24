@@ -1,0 +1,16 @@
+= Title
+
+[source,json]
+----
+{"id": 7, "tags": ["new", "paid"]}
+----
+
+[source,http]
+----
+POST /orders HTTP/1.1
+Host: shop.example.com
+Content-Type: application/json
+Content-Length: 9
+
+{"id": 7}
+----

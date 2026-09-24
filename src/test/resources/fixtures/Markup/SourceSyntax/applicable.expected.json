@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Markup.SourceSyntax",
+    "message": "Source block declared as http does not frame as HTTP/1.1 messages under any LF or CRLF reading: content after a request that declares neither Content-Length nor Transfer-Encoding is neither a request line nor a status line",
+    "line": 23,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -510,6 +510,17 @@
     "failingExample": "[source]\n----\npool.acquire()\n----"
   },
   {
+    "id": "Markup.SourceSyntax",
+    "group": "Markup",
+    "name": "SourceSyntax",
+    "languages": "any",
+    "severity": "error",
+    "summary": "JSON or HTTP source block whose shown content does not parse or frame",
+    "rationale": "A code snippet parses as shown. Native json content must be one RFC 8259 JSON text, and native http content opening with an HTTP/1.x start line must frame as RFC 9112 messages under some line-ending reading.",
+    "reference": "README-guideline-writing.adoc#self-contained-snippets",
+    "failingExample": "[source,json]\n----\n{\"id\": 7,}\n----"
+  },
+  {
     "id": "Markup.OneSentencePerLine",
     "group": "Markup",
     "name": "OneSentencePerLine",

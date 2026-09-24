@@ -67,7 +67,7 @@ record Blocks(NodeSpan spans) {
             .map(
                 _ -> new BlockOrigin(
                     fragment.firstLine(), new DrawingShape(written, Optional.ofNullable(node.getTitle())).recognised(),
-                    Optional.ofNullable(node.getStyle()), language(node)
+                    Optional.ofNullable(node.getStyle()), language(node), new NativeBlockContent(node).read()
                 )
             );
         return new Block(

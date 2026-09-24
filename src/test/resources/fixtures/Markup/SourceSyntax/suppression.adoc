@@ -1,0 +1,8 @@
+= Title
+
+// adocent-disable Markup.SourceSyntax
+[source,json]
+----
+{"id": 7,}
+----
+// adocent-enable Markup.SourceSyntax

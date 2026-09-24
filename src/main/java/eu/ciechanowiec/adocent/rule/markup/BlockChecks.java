@@ -22,6 +22,7 @@ record BlockChecks(Vocabulary vocabulary) {
         return List.of(
             new VerbatimFlushLeft(),
             new LanguageTaggedListing(),
+            new SourceSyntax(),
             new OneSentencePerLine(),
             new NoDashes(this.vocabulary()),
             new NoCurlyQuotes(this.vocabulary()),

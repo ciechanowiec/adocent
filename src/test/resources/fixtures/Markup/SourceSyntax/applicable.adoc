@@ -1,0 +1,24 @@
+= Title
+
+[source,jsonc]
+----
+{"id": 7 /* shown */}
+----
+
+[source,json,subs="attributes+"]
+----
+{"id": {counter:id}}
+----
+
+[source,http]
+----
+Authorization: Bearer eyJhbGciOi...
+----
+
+[source,http]
+----
+POST /orders HTTP/1.1
+Host: shop.example.com
+
+{"id": 7}
+----

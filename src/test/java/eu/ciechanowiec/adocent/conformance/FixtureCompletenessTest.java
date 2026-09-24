@@ -32,7 +32,7 @@ class FixtureCompletenessTest {
 
     private static final Path CORPUS = Path.of("src", "test", "resources", "fixtures");
 
-    private static final int BUILT_IN_RULES = 148;
+    private static final int BUILT_IN_RULES = 149;
 
     private static final String DOCUMENT = ".adoc";
 
@@ -54,7 +54,7 @@ class FixtureCompletenessTest {
     @ParameterizedTest
     @CsvSource(
         {
-            "Structure, 19", "Markup, 32", "Prose, 28", "Terminology, 8", "Convention, 16",
+            "Structure, 19", "Markup, 33", "Prose, 28", "Terminology, 8", "Convention, 16",
             "Readability, 7", "Diagram, 10", "Citation, 7", "Source, 11", "English, 5", "Polish, 5"
         }
     )

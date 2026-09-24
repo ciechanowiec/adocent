@@ -1,0 +1,170 @@
+package eu.ciechanowiec.adocent.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.api.Block;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * Complete normal verdicts reject only the mutated JSON or HTTP content and restore on repair.
+ */
+class SourceSyntaxCommandTest {
+
+    private static final String ENGLISH = "en";
+
+    private static final String POLISH = "pl";
+
+    private static final String INCLUDED = "bibliography/entry.adoc";
+
+    private static final String RULE = "Markup.SourceSyntax";
+
+    private static final String REQUEST = """
+        POST /api/orders HTTP/1.1
+        Host: shop.example.com
+        Content-Type: application/json
+        Authorization: Bearer eyJhbGciOi...
+        """;
+
+    private static final String BODY = "{\"customer_id\": \"C-4711\"}";
+
+    @TempDir
+    private Path root;
+
+    @ParameterizedTest
+    @MethodSource("mutations")
+    @SneakyThrows
+    void rejectsOnlyTheMutatedContentAndRestoresTheCompleteDefaultVerdict(
+        String language, String control, String mutation, SyntaxExpectation expected
+    ) {
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, language, control);
+        assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
+        Path file = this.root.resolve(INCLUDED);
+        String original = Files.readString(file);
+        Files.writeString(file, original.replace(control, mutation));
+        QualifierRetirementCommandTest.configured(run, language, mutation);
+        List<JsonNode> findings = CitationFormCommandTest.findings(run, language);
+        assertEquals(List.of(RULE), findings.stream().map(row -> row.get("rule").asString()).toList());
+        JsonNode finding = findings.getFirst();
+        assertEquals(INCLUDED, finding.get("path").asString());
+        assertEquals(
+            this.blocks(language).getFirst().span().startLine() + expected.offset(), finding.get("line").asInt()
+        );
+        assertEquals(1, finding.get("column").asInt());
+        assertEquals("error", finding.get("severity").asString());
+        assertEquals(expected.message(), finding.get("message").asString());
+        Files.writeString(file, original);
+        QualifierRetirementCommandTest.configured(run, language, control);
+        assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {ENGLISH, POLISH})
+    void leavesUnassessedDisplaysAndOtherLanguagesAloneInACompleteRun(String language) {
+        String body = """
+            [source,http]
+            ----
+            Authorization: Bearer abc
+            ----
+
+            [source,http]
+            ----
+            HTTP/2 200
+            content-type: application/json
+
+            {}
+            ----
+
+            [source,http]
+            ----
+            POST /a HTTP1.1
+            Host: x
+            ----
+
+            [source,json]
+            ----
+            {"a": 1} // <1>
+            ----
+            <1> %s
+
+            [source,jsonc]
+            ----
+            {"a": 1 /* c */}
+            ----
+
+            [source,json]
+            ----
+            {"a": 1, "a": 2}
+            ----""".formatted(POLISH.equals(language) ? "Wartość." : "The value.");
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, language, body);
+        assertEquals(6, this.blocks(language).size());
+        assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
+    }
+
+    @Test
+    @SneakyThrows
+    void placesTheFindingInASeparateIncludedCodeFileThroughMutationAndRestoration() {
+        String include = "include::code.adoc[]";
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, ENGLISH, include);
+        Path code = this.root.resolve("bibliography/code.adoc");
+        Files.writeString(code, "[source,json]\n----\n{\n\"a\": 1\n}\n----\n");
+        QualifierRetirementCommandTest.configured(run, ENGLISH, "[source,json]\n----\n{\n\"a\": 1\n}\n----");
+        assertEquals(List.of(), CitationFormCommandTest.findings(run, ENGLISH));
+        Files.writeString(code, "[source,json]\n----\n{\n\"a\": 1,\n}\n----\n");
+        QualifierRetirementCommandTest.configured(run, ENGLISH, "[source,json]\n----\n{\n\"a\": 1,\n}\n----");
+        List<JsonNode> findings = CitationFormCommandTest.findings(run, ENGLISH);
+        assertEquals(List.of(RULE), findings.stream().map(row -> row.get("rule").asString()).toList());
+        assertEquals("bibliography/code.adoc", findings.getFirst().get("path").asString());
+        assertEquals(5, findings.getFirst().get("line").asInt());
+        Files.writeString(code, "[source,json]\n----\n{\n\"a\": 1\n}\n----\n");
+        QualifierRetirementCommandTest.configured(run, ENGLISH, "[source,json]\n----\n{\n\"a\": 1\n}\n----");
+        assertEquals(List.of(), CitationFormCommandTest.findings(run, ENGLISH));
+    }
+
+    private List<Block> blocks(String language) {
+        ProjectRepository repository = new ProjectRepository(this.root);
+        return new DocumentParse(
+            repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(language))),
+            POLISH.equals(language) ? Language.POLISH : Language.ENGLISH
+        ).model().body().blocks();
+    }
+
+    private static Stream<Arguments> mutations() {
+        String json = "[source,json]\n----\n";
+        String http = "[source,http]\n----\n";
+        String end = "\n----";
+        return Stream.of(ENGLISH, POLISH).flatMap(
+            language -> Stream.of(
+                Arguments.of(
+                    language, json + "{\"a\": 1}" + end, json + "{\"a\": 1, ...}" + end,
+                    new SyntaxExpectation(
+                        "Source block declared as json is not valid JSON at content line 1, column 10", 0
+                    )
+                ),
+                Arguments.of(
+                    language, http + REQUEST + "Content-Length: 25\n\n" + BODY + end, http + REQUEST + "\n" + BODY
+                        + end,
+                    new SyntaxExpectation(
+                        "Source block declared as http does not frame as HTTP/1.1 messages under any LF or CRLF "
+                            + "reading: content after a request that declares neither Content-Length nor "
+                            + "Transfer-Encoding is neither a request line nor a status line",
+                        5
+                    )
+                )
+            )
+        );
+    }
+}
