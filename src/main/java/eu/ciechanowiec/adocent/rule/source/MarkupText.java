@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.CharacterReferences;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -11,17 +13,29 @@ import java.util.regex.Pattern;
  * is left is the text between the tags, with the references that stand for a character resolved,
  * because an author quoting a page quotes what the page displayed and not how it was encoded.
  *
+ * <p>Each kind of markup is dropped in one pass over the page. An element, comment or tag that is
+ * opened and never closed is not dropped, and once no closing is left ahead nothing later can close
+ * either, so a page cut short or full of unclosed openings is read in time proportional to its length.
+ *
  * @param written the page, as text
  */
 record MarkupText(String written) {
 
-    private static final Pattern HIDDEN = Pattern.compile(
-        "<(script|style)\\b[^>]*>.*?</\\1\\s*>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE
-    );
+    private static final Pattern HIDDEN = Pattern.compile("<(script|style)\\b", Pattern.CASE_INSENSITIVE);
 
-    private static final Pattern COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
+    private static final Pattern SCRIPT_END = Pattern.compile("</script\\s*>", Pattern.CASE_INSENSITIVE);
 
-    private static final Pattern TAG = Pattern.compile("<[^>]*>", Pattern.DOTALL);
+    private static final Pattern STYLE_END = Pattern.compile("</style\\s*>", Pattern.CASE_INSENSITIVE);
+
+    private static final Pattern TAG_END = Pattern.compile(">");
+
+    private static final String STYLE = "style";
+
+    private static final int BRACKET = 0;
+
+    private static final int SCRIPT_KIND = 1;
+
+    private static final int STYLE_KIND = 2;
 
     private static final String SPACE = " ";
 
@@ -31,9 +45,90 @@ record MarkupText(String written) {
      * @return the visible text, with the markup and the hidden elements gone
      */
     String visible() {
-        String bare = TAG.matcher(
-            COMMENT.matcher(HIDDEN.matcher(this.written()).replaceAll(SPACE)).replaceAll(SPACE)
-        ).replaceAll(SPACE);
+        String bare = dropped(dropped(shown(this.written()), "<!--", "-->"), "<", ">");
         return new CharacterReferences(bare).resolved();
+    }
+
+    /*
+     * Drops every script and style element, from its opening tag to the first closing tag of the same
+     * name after it, whatever the case of either tag.
+     */
+    private static String shown(String page) {
+        StringBuilder shown = new StringBuilder(page.length());
+        Matcher opening = HIDDEN.matcher(page);
+        Ahead[] ahead = {
+            new Ahead(TAG_END.matcher(page)), new Ahead(SCRIPT_END.matcher(page)), new Ahead(STYLE_END.matcher(page))
+        };
+        int copied = 0;
+        int searched = 0;
+        while (opening.find(searched)) {
+            int end = closed(opening, ahead, page.length());
+            if (end < 0) {
+                searched = opening.start() + 1;
+            } else {
+                shown.append(page, copied, opening.start()).append(SPACE);
+                copied = end;
+                searched = end;
+            }
+        }
+        return shown.append(page, copied, page.length()).toString();
+    }
+
+    /*
+     * The end of the element that an opening starts, or -1 when nothing closes it. The lookups for the
+     * end of the opening tag and for the closing tag of its name move forward to the opening.
+     */
+    private static int closed(MatchResult opening, Ahead[] ahead, int length) {
+        int kind = STYLE.equalsIgnoreCase(opening.group(1)) ? STYLE_KIND : SCRIPT_KIND;
+        ahead[BRACKET] = ahead[BRACKET].at(opening.end());
+        int content = ahead[BRACKET].found() ? ahead[BRACKET].start() + 1 : length;
+        ahead[kind] = ahead[kind].at(content);
+        return ahead[kind].found() ? ahead[kind].end() : -1;
+    }
+
+    /*
+     * Drops every stretch from an opening to the first closing after it. An opening with no closing
+     * after it leaves the rest of the page as written, because no later opening has one either.
+     */
+    private static String dropped(String page, String open, String close) {
+        StringBuilder kept = new StringBuilder(page.length());
+        int copied = 0;
+        int start = page.indexOf(open);
+        int end = start < 0 ? -1 : page.indexOf(close, start + open.length());
+        while (end >= 0) {
+            kept.append(page, copied, start).append(SPACE);
+            copied = end + close.length();
+            start = page.indexOf(open, copied);
+            end = start < 0 ? -1 : page.indexOf(close, start + open.length());
+        }
+        return kept.append(page, copied, page.length()).toString();
+    }
+
+    /*
+     * The first match at or after a position that only moves forward. It is searched for again only
+     * once the position passes the match found before, so every search covers new text, and a search
+     * that finds nothing is never repeated, because nothing later can match either.
+     */
+    private record Ahead(Matcher matcher, int start, int end) {
+
+        private static final int NONE = Integer.MAX_VALUE;
+
+        private static final int UNSEARCHED = -1;
+
+        private Ahead(Matcher matcher) {
+            this(matcher, UNSEARCHED, UNSEARCHED);
+        }
+
+        private Ahead at(int position) {
+            if (this.start() >= position) {
+                return this;
+            }
+            Matcher next = this.matcher();
+            return next.find(position) ? new Ahead(next, next.start(), next.end()) : new Ahead(next, NONE, NONE);
+        }
+
+        private boolean found() {
+            return this.start() != NONE;
+        }
     }
 }

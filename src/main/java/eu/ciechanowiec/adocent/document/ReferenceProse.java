@@ -80,12 +80,16 @@ record ReferenceProse(StructuralNode node, ProseContext context) {
             .map(cell -> occurrence(this.context().paragraph(cell.fragment()), cell.fragment()));
     }
 
+    /*
+     * A last line the renderer wrote itself, such as the notice it leaves for an include it could not
+     * open inside an AsciiDoc cell, is not on the written line, so the extent ends with that line.
+     */
     static SourceFragment extent(SourceFragment fragment, List<String> lines) {
         String last = lines.isEmpty() ? "" : lines.getLast().strip();
         String written = fragment.source().at(fragment.firstLine() + fragment.lineCount() - 1).text();
         int from = fragment.lineCount() == 1 ? fragment.firstColumn() - 1 : 0;
         int at = written.indexOf(last, from);
-        int end = at < 0 ? fragment.lastColumn() : at + last.length();
+        int end = at < 0 ? Math.min(fragment.lastColumn(), written.length()) : at + last.length();
         return new SourceFragment(
             fragment.source(), fragment.firstLine(), fragment.firstColumn(), fragment.lineCount(), end
         );
