@@ -3,8 +3,9 @@
 // adocent-fixture: source sample.txt
 // adocent-fixture: source sample.xlsx
 // adocent-fixture: source sample.ods
+// adocent-fixture: source sample.eml
 
-Each locator below names lines or cells that do not carry the quote, or lines or a sheet the copy does not have.
+Each locator below names lines or cells that do not carry the quote, or lines, a sheet or a sender the copy does not have.
 
 The period is stated on another line.footnote:elsewhere[<<plain-copy>>, line 2: "+The retention period is 90 calendar days.+"]
 
@@ -17,6 +18,8 @@ The range runs backwards.footnote:backwards[<<plain-copy>>, wiersze 3-2: "+The r
 The period is stated in another row.footnote:sheet[<<sheet-copy>>, sheet Records, row 2: "+The retention period is 90 calendar days.+"]
 
 The open workbook has no such sheet.footnote:calc[<<calc-copy>>, arkusz Ledger, wiersz 1: "+The retention period is 90 calendar days.+"]
+
+The registrar sent no such message.footnote:mail[<<mail-copy>>, nobody@example.invalid, 15 June 2026 09:12 UTC: "+The retention period is 90 calendar days.+"]
 
 [[sources]]
 == Sources
@@ -32,3 +35,7 @@ Archived as:: `.adocent/resources/sources/sample.xlsx`
 . [[calc-copy,The calc copy]]_The calc copy_
 [horizontal.source-fields]
 Archived as:: `.adocent/resources/sources/sample.ods`
+
+. [[mail-copy,The mail copy]]_The mail copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.eml`

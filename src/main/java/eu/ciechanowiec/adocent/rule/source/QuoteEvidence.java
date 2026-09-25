@@ -35,8 +35,9 @@ import java.util.stream.Collectors;
  * normalized: a quote that differs from its source in a letter or a case differs from its source.
  *
  * <p>A quote found in a file read as written text is also measured against a locator naming lines of
- * that file, and a quote found in a workbook against a locator naming its cells, because the lines
- * and the cells are what such files are addressed by and flattening the text for the search would
+ * that file, a quote found in a workbook against a locator naming its cells, and a quote found in a
+ * stored message against a locator naming one message of the thread, because the lines, the cells and
+ * the messages are what such files are addressed by and flattening the text for the search would
  * otherwise lose them.
  *
  * @param reading the document and the project the quotes are read in
@@ -94,14 +95,18 @@ record QuoteEvidence(SourceReading reading) {
             quoted, Quoted::addressed, file -> searched(readings, file).lines()
         );
         Map<Path, Optional<WorkbookCells>> gridded = addressed(
-            quoted, Quoted::sheeted, file -> searched(readings, file).cells()
+            quoted, Quoted::sheeted, file -> searched(readings, file).read().cells()
+        );
+        Map<Path, Optional<MailMessages>> threaded = addressed(
+            quoted, Quoted::messaged, file -> searched(readings, file).read().messages()
         );
         return quoted.stream()
             .map(
                 quote -> quote.checked(
                     searched(readings, quote.file()),
                     Optional.ofNullable(lined.get(quote.file())).flatMap(Function.identity()),
-                    Optional.ofNullable(gridded.get(quote.file())).flatMap(Function.identity())
+                    Optional.ofNullable(gridded.get(quote.file())).flatMap(Function.identity()),
+                    Optional.ofNullable(threaded.get(quote.file())).flatMap(Function.identity())
                 )
             )
             .toList();
@@ -172,11 +177,22 @@ record QuoteEvidence(SourceReading reading) {
         }
 
         /*
-         * Only a quote found in text read line by line, or cell by cell, is measured against its
-         * locator, because only there does a line or a cell of the text stand where one of the file
-         * does.
+         * Whether the locator is a message address of a stored message, which is what the messages of
+         * a stored message are kept for.
          */
-        QuoteCheck checked(Searched searched, Optional<SourceLines> lines, Optional<WorkbookCells> cells) {
+        boolean messaged() {
+            return this.location().message().isPresent();
+        }
+
+        /*
+         * Only a quote found in text read line by line, cell by cell or message by message is
+         * measured against its locator, because only there does a line, a cell or a message of the
+         * text stand where one of the file does.
+         */
+        QuoteCheck checked(
+            Searched searched, Optional<SourceLines> lines, Optional<WorkbookCells> cells,
+            Optional<MailMessages> messages
+        ) {
             QuoteOutcome outcome = searched.outcome(this.quote());
             String wanted = Searched.wanted(this.quote(), false);
             Optional<LocatorFault> fault = Optional.of(outcome)
@@ -184,6 +200,7 @@ record QuoteEvidence(SourceReading reading) {
                 .flatMap(
                     _ -> lines.flatMap(read -> this.location().fault(read, wanted))
                         .or(() -> cells.flatMap(grid -> this.location().fault(grid, wanted)))
+                        .or(() -> messages.flatMap(thread -> this.location().fault(thread, wanted)))
                 );
             return new QuoteCheck(this.footnote(), this.item(), this.path(), outcome, fault);
         }
@@ -198,9 +215,7 @@ record QuoteEvidence(SourceReading reading) {
      * for every quote taken from that source, with the lines of a file read as written text kept
      * for the locators that name them.
      */
-    private record Searched(
-        Optional<String> text, boolean recognized, Optional<String> written, Optional<WorkbookCells> cells
-    ) {
+    private record Searched(Optional<String> text, Optional<String> written, ReadText read) {
 
         private static final Pattern RUN = Pattern.compile("\\s+");
 
@@ -219,10 +234,9 @@ record QuoteEvidence(SourceReading reading) {
             ReadText source = new ExtractedText(file, cache).read();
             boolean written = SourceLines.numbered(file) && !source.recognized();
             return new Searched(
-                source.text().map(read -> comparable(read, source.recognized())),
-                source.recognized(),
+                source.text().map(said -> comparable(said, source.recognized())),
                 source.text().filter(_ -> written),
-                source.cells()
+                source
             );
         }
 
@@ -234,8 +248,8 @@ record QuoteEvidence(SourceReading reading) {
         }
 
         QuoteOutcome outcome(CharSequence quote) {
-            String wanted = wanted(quote, this.recognized());
-            if (this.text().filter(read -> read.contains(wanted)).isPresent()) {
+            String wanted = wanted(quote, this.read().recognized());
+            if (this.text().filter(said -> said.contains(wanted)).isPresent()) {
                 return QuoteOutcome.VERIFIED;
             }
             return this.text().isEmpty() ? QuoteOutcome.UNREADABLE : this.absent();
@@ -246,7 +260,7 @@ record QuoteEvidence(SourceReading reading) {
          * and only the reading that recognized the text can tell the author which of the two it is.
          */
         private QuoteOutcome absent() {
-            return this.recognized() ? QuoteOutcome.UNRECOGNIZED : QuoteOutcome.MISSING;
+            return this.read().recognized() ? QuoteOutcome.UNRECOGNIZED : QuoteOutcome.MISSING;
         }
 
         static String wanted(CharSequence quote, boolean recognized) {

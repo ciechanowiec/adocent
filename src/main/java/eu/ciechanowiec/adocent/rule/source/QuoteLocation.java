@@ -6,15 +6,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Where a quote found in an archived text file or workbook stands, measured against where its
- * locator says.
+ * Where a quote found in an archived text file, workbook or stored message stands, measured against
+ * where its locator says.
  *
  * <p>The quote is already known to be in the file. What is asked here is only whether the lines or
  * the cells the locator names carry it whole: a quote that is in the file somewhere else is support
  * the reader does not find where they were sent, and a locator naming lines or a sheet the file does
  * not have sends the reader nowhere. A locator that is not a line address of a text file or a sheet
  * address of a workbook is not asked about, and neither is one naming a sheet whose name, read
- * without regard to case, fits several sheets.
+ * without regard to case, fits several sheets. In a stored message the locator names one message of
+ * the thread by its sender and timestamp, and the message it names must carry the quote.
  *
  * @param item the source item carrying the quote and its locator
  * @param path the archive path of the source, as the entry writes it
@@ -54,6 +55,34 @@ record QuoteLocation(CitedItem item, String path, Path file) {
         return this.sheet()
             .flatMap(address -> this.unlocated(cells, quote, address))
             .flatMap(this::placed);
+    }
+
+    /**
+     * Measures the quote of the item against the messages of a stored message.
+     *
+     * @param messages the messages of the archived file
+     * @param quote    the quote, collapsed as the messages are
+     * @return what is wrong with the locator, absent when it leads to the quote or is not read
+     */
+    Optional<LocatorFault> fault(MailMessages messages, String quote) {
+        return this.message()
+            .flatMap(
+                address -> messages.fault(address, quote, this.item().locator().orElseThrow().strip(), this.path())
+            )
+            .flatMap(this::placed);
+    }
+
+    /**
+     * Reads the locator of the item as a message address of a stored message.
+     *
+     * @return the address, absent when the file is not a stored message or the locator is not a
+     *         message address
+     */
+    Optional<MailAddress> message() {
+        return Optional.of(ArchiveKind.of(this.file()))
+            .filter(ArchiveKind.MAIL::equals)
+            .flatMap(_ -> this.item().locator())
+            .flatMap(MailAddress::read);
     }
 
     /**
@@ -153,7 +182,13 @@ record QuoteLocation(CitedItem item, String path, Path file) {
             .map(offset -> new LocatorFault(offset + leading, written.strip().length(), message));
     }
 
-    private static String listed(List<String> described) {
+    /**
+     * Joins the places or messages a finding names the way a sentence lists them.
+     *
+     * @param described each place or message, as the finding names it
+     * @return the first ones separated by commas and the last one by {@code and}
+     */
+    static String listed(List<String> described) {
         return described.size() == 1
             ? described.getFirst()
             : String.join(COMMA, described.subList(0, described.size() - 1)) + AND + described.getLast();

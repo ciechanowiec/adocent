@@ -14,18 +14,23 @@ import java.util.Optional;
  * that holds only whitespace is kept as an absent one.
  *
  * <p>A workbook is read cell by cell, and its cells are kept beside the text they make, so that a
- * locator naming cells is measured against the same reading the text came from.
+ * locator naming cells is measured against the same reading the text came from. A stored message is
+ * read message by message in the same way, for a locator naming a message.
  *
  * @param text       the text, or nothing when the source holds none a search could run over
  * @param recognized whether the text was recognized rather than read
  * @param cells      the cells the text was laid out from, for a workbook that yields text
+ * @param messages   the messages the text was laid out from, for a stored message that yields text
  */
-record ReadText(Optional<String> text, boolean recognized, Optional<WorkbookCells> cells) {
+record ReadText(
+    Optional<String> text, boolean recognized, Optional<WorkbookCells> cells, Optional<MailMessages> messages
+) {
 
     ReadText {
         Optional<String> said = text.filter(written -> !written.isBlank());
         text = said;
         cells = cells.filter(_ -> said.isPresent());
+        messages = messages.filter(_ -> said.isPresent());
     }
 
     /**
@@ -35,7 +40,7 @@ record ReadText(Optional<String> text, boolean recognized, Optional<WorkbookCell
      * @return the reading
      */
     static ReadText read(Optional<String> text) {
-        return new ReadText(text, false, Optional.empty());
+        return new ReadText(text, false, Optional.empty(), Optional.empty());
     }
 
     /**
@@ -45,7 +50,17 @@ record ReadText(Optional<String> text, boolean recognized, Optional<WorkbookCell
      * @return the reading
      */
     static ReadText gridded(WorkbookCells cells) {
-        return new ReadText(Optional.of(cells.text()), false, Optional.of(cells));
+        return new ReadText(Optional.of(cells.text()), false, Optional.of(cells), Optional.empty());
+    }
+
+    /**
+     * Keeps the text of a stored message together with the messages it was laid out from.
+     *
+     * @param messages the messages of the file
+     * @return the reading
+     */
+    static ReadText messaged(MailMessages messages) {
+        return new ReadText(Optional.of(messages.text()), false, Optional.empty(), Optional.of(messages));
     }
 
     /**
@@ -55,6 +70,6 @@ record ReadText(Optional<String> text, boolean recognized, Optional<WorkbookCell
      * @return the reading
      */
     static ReadText recognized(Optional<String> text) {
-        return new ReadText(text, true, Optional.empty());
+        return new ReadText(text, true, Optional.empty(), Optional.empty());
     }
 }

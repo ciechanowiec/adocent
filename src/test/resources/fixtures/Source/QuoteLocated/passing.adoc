@@ -4,8 +4,9 @@
 // adocent-fixture: source sample.pdf
 // adocent-fixture: source sample.xlsx
 // adocent-fixture: source sample.ods
+// adocent-fixture: source sample.eml
 
-Every line or sheet locator below names lines or cells that carry the whole quote, or is not an address of the file read as text or as a workbook.
+Every line, sheet or message locator below names lines, cells or a message that carry the whole quote, or is not an address of the file read as text, as a workbook or as a stored message.
 
 The period is stated on its line.footnote:one[<<plain-copy>>, line 1: "+The retention period is 90 calendar days.+"]
 
@@ -27,6 +28,8 @@ The period is stated in its row of the workbook.footnote:sheet[<<sheet-copy>>, s
 
 The Polish forms name the cells of the open workbook.footnote:calc[<<calc-copy>>, arkusz Records, komórka A1: "+The retention period is 90 calendar days.+"; <<calc-copy>>, arkusz Records, wiersze 2-3: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"]
 
+The registrar sent the period in the message the locator names.footnote:mail[<<mail-copy>>, Registrar <registrar@example.invalid>, 15 June 2026 09:12 UTC: "+The retention period is 90 calendar days.+"; <<mail-copy>>, registrar@example.invalid, 15 czerwca 2026 11:12 Europe/Warsaw: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"; <<mail-copy>>, archive@example.invalid, 15 June 2026 09:12: "+The retention period is 90 calendar days.+"]
+
 [[sources]]
 == Sources
 
@@ -45,3 +48,7 @@ Archived as:: `.adocent/resources/sources/sample.xlsx`
 . [[calc-copy,The calc copy]]_The calc copy_
 [horizontal.source-fields]
 Archived as:: `.adocent/resources/sources/sample.ods`
+
+. [[mail-copy,The mail copy]]_The mail copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.eml`
