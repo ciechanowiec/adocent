@@ -29,7 +29,14 @@ class FootnotePunctuationTest {
     private static final String CITATION
         = "Citation footnote text must end with a period after its last source item";
 
+    private static final String QUESTION
+        = "Ordinary footnote ends its final question with a period, where the question requires a question mark";
+
     private static final String OPENING_QUOTE = Character.toString(0x201C);
+
+    private static final String EN_DASH = Character.toString(0x2013);
+
+    private static final String EM_DASH = Character.toString(0x2014);
 
     private static final String CLOSING_QUOTE = Character.toString(0x201D);
 
@@ -115,6 +122,80 @@ class FootnotePunctuationTest {
         assertEquals(
             List.of(CITATION),
             findings(root, macro(body), Language.ENGLISH).stream().map(Finding::message).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Does the estimate include installation.", "Is the hall open on Sunday.",
+            "The board met. Did the team approve the plan.", "Are you ready.", "Was the plan approved.",
+            "Do you keep the receipts.", "Is it open.", "Is a permit required.",
+            "Does the estimate include\ninstallation.", "Czy kosztorys obejmuje montaż.",
+            "Sala jest duża. Czy sala jest\notwarta w niedzielę.  "
+        }
+    )
+    void rejectsADirectQuestionEndingWithAPeriod(String body, @TempDir Path root) {
+        assertEquals(
+            List.of(QUESTION),
+            findings(root, macro(body), Language.ENGLISH).stream().map(Finding::message).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Do not block the exit.", "Have the files ready by Monday.", "Do the exercises first.", "Do it now.",
+            "Had the team known, the plan would differ.", "Were the price lower, the team would buy.",
+            "Should the delivery fail, call the office.", "Could you send the report.", "Will you close the door.",
+            "Is the hall open? The notice does not say so.", "Isolation is required.", "Czyste wyjście jest wymagane.",
+            "Czy to w dzień, czy w nocy, wyjście pozostaje wolne.", "Does the count include 2.5 hours.",
+            "\"Is the hall open.\"", "_Is the hall open._", "The clerk asked whether the hall is open.",
+            "Is the hall open!", "does the estimate include installation."
+        }
+    )
+    void leavesOtherSentenceFormsUnjudged(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, macro(body), Language.ENGLISH));
+    }
+
+    @ParameterizedTest
+    @MethodSource("dashedQuestions")
+    void leavesAQuestionHoldingADashUnjudged(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, macro(body), Language.POLISH));
+    }
+
+    private static List<String> dashedQuestions() {
+        return List.of(
+            "Czy przyjdzie - tego nie wiem.", "Czy przyjdzie %s tego nie wiem.".formatted(EN_DASH),
+            "Czy przyjdzie%stego nie wiem.".formatted(EM_DASH), "Is the hall open - the notice does not say."
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Czy przyjdzie jutro.", "Czy przyjdzie z Wrocławia-Leśnicy.", "Is the hall-way open."})
+    void reportsTheSameQuestionsWithoutADash(String body, @TempDir Path root) {
+        assertEquals(
+            List.of(QUESTION),
+            findings(root, macro(body), Language.POLISH).stream().map(Finding::message).toList()
+        );
+    }
+
+    @Test
+    void judgesNoCitationByItsQuestionForm(@TempDir Path root) {
+        String prose = "The count is cited.footnote:[<<report>>, p. 2: \"+Is the hall open.+\".]";
+        assertEquals(List.of(), findings(root, prose, Language.ENGLISH));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void judgesQuestionFormsInBothLanguages(Language language, @TempDir Path root) {
+        String prose = """
+            The estimate is stated.footnote:[Does the estimate include installation.]
+            Kosztorys jest podany.footnote:[Czy kosztorys obejmuje montaż.]
+            """;
+        assertEquals(
+            List.of(QUESTION, QUESTION),
+            findings(root, prose, language).stream().map(Finding::message).toList()
         );
     }
 

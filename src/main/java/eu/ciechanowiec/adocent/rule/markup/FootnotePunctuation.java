@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
 /**
@@ -15,12 +16,27 @@ import java.util.regex.Pattern;
  *
  * <p>A citation ends with a period after its final source item. Ordinary text may instead end with
  * a question mark or an exclamation mark, followed by closing quotes or inline formatting. The
- * check recognizes those endings without deciding the sentence's grammatical form. Empty reuses
- * and unclosed macros remain outside the punctuation check.
+ * grammatical form of the final sentence is judged only where it is unambiguous: an ordinary note
+ * whose final sentence opens as a direct question and ends with a period is reported, whatever the
+ * citation rules say about periods. Such a sentence opens with <em>Does</em>, <em>Did</em>,
+ * <em>Is</em>, <em>Are</em> or <em>Was</em> followed by a determiner or a subject pronoun, with
+ * <em>Do</em> followed by <em>I</em>, <em>you</em>, <em>we</em> or <em>they</em>, or with the
+ * Polish particle <em>Czy</em>, and holds no comma and no dash, either of which would admit a
+ * conditional, concessive or appended reading. Empty reuses and unclosed macros remain outside the punctuation check.
  */
 record FootnotePunctuation() implements BuiltInCheck {
 
     private static final String PERIOD = ".";
+
+    private static final String QUESTION_MESSAGE
+        = "Ordinary footnote ends its final question with a period, where the question requires a question mark";
+
+    private static final Pattern BOUNDARY = Pattern.compile("[.!?]\\s+");
+
+    private static final Pattern QUESTION = Pattern.compile(
+        "(?:(?:Does|Did|Is|Are|Was)\\s+(?:the|this|that|these|those|any|each|every|our|your|their|its|his|her|my|a|an"
+            + "|I|you|he|she|it|we|they)|Do\\s+(?:I|you|we|they)|Czy)\\s(?:(?!\\s-\\s)[^,.!?\\u2013\\u2014])*\\."
+    );
 
     private static final Pattern SENTENCE_END = Pattern.compile(
         "[.!?](?:[\"'\\u2019\\u201D\\u00BB)*_`+#^~\\]]|\\\\])*$"
@@ -40,15 +56,25 @@ record FootnotePunctuation() implements BuiltInCheck {
     }
 
     private static Optional<String> violation(CitedFootnote footnote) {
-        boolean citation = footnote.citation();
         String text = footnote.body().stripTrailing();
-        boolean finished = citation ? text.endsWith(PERIOD) : SENTENCE_END.matcher(text).find();
-        if (finished) {
-            return Optional.empty();
+        if (footnote.citation()) {
+            return text.endsWith(PERIOD)
+                ? Optional.empty()
+                : Optional.of("Citation footnote text must end with a period after its last source item");
         }
-        String message = citation
-            ? "Citation footnote text must end with a period after its last source item"
-            : "Ordinary footnote text must end with a period, question mark, or exclamation mark";
-        return Optional.of(message);
+        return SENTENCE_END.matcher(text).find()
+            ? question(text)
+            : Optional.of("Ordinary footnote text must end with a period, question mark, or exclamation mark");
+    }
+
+    private static Optional<String> question(String text) {
+        int start = BOUNDARY.matcher(text).results()
+            .filter(boundary -> boundary.end() < text.length())
+            .mapToInt(MatchResult::end)
+            .max()
+            .orElse(0);
+        return QUESTION.matcher(text.substring(start)).matches()
+            ? Optional.of(QUESTION_MESSAGE)
+            : Optional.empty();
     }
 }
