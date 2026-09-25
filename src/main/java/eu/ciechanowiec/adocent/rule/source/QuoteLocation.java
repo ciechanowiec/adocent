@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Where a quote found in an archived text file, workbook or stored message stands, measured against
- * where its locator says.
+ * Where a quote found in an archived text file, workbook, stored message or page-described document
+ * stands, measured against where its locator says.
  *
  * <p>The quote is already known to be in the file. What is asked here is only whether the lines or
  * the cells the locator names carry it whole: a quote that is in the file somewhere else is support
@@ -15,7 +15,8 @@ import java.util.Optional;
  * not have sends the reader nowhere. A locator that is not a line address of a text file or a sheet
  * address of a workbook is not asked about, and neither is one naming a sheet whose name, read
  * without regard to case, fits several sheets. In a stored message the locator names one message of
- * the thread by its sender and timestamp, and the message it names must carry the quote.
+ * the thread by its sender and timestamp, and the message it names must carry the quote. In a
+ * page-described document whose text layer was read it names pages, counted or printed.
  *
  * @param item the source item carrying the quote and its locator
  * @param path the archive path of the source, as the entry writes it
@@ -70,6 +71,33 @@ record QuoteLocation(CitedItem item, String path, Path file) {
                 address -> messages.fault(address, quote, this.item().locator().orElseThrow().strip(), this.path())
             )
             .flatMap(this::placed);
+    }
+
+    /**
+     * Measures the quote of the item against the pages of a page-described document.
+     *
+     * @param pages the pages of the archived document
+     * @param quote the quote, collapsed as the pages are
+     * @return what is wrong with the locator, absent when it leads to the quote or is not read
+     */
+    Optional<LocatorFault> fault(SourcePages pages, String quote) {
+        return this.page()
+            .flatMap(address -> pages.fault(address, quote, this.item().locator().orElseThrow().strip(), this.path()))
+            .flatMap(this::placed);
+    }
+
+    /**
+     * Reads the locator of the item as a page address of a page-described document.
+     *
+     * @return the address, absent when the file is not a page-described document or the locator is not
+     *         a page address of it
+     */
+    Optional<PageAddress> page() {
+        List<String> names = List.of(this.path(), this.file().getFileName().toString());
+        return Optional.of(ArchiveKind.of(this.file()))
+            .filter(ArchiveKind.PORTABLE_DOCUMENT::equals)
+            .flatMap(_ -> this.item().locator())
+            .flatMap(written -> PageAddress.read(written, names));
     }
 
     /**

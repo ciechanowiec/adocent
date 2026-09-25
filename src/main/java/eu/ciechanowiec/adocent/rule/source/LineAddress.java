@@ -39,7 +39,23 @@ record LineAddress(int first, int last) {
      * @return the address, absent when the locator is not written as one or names another file
      */
     static Optional<LineAddress> read(String locator, Collection<String> files) {
-        Matcher written = FORM.matcher(locator.strip());
+        return read(FORM, locator, files);
+    }
+
+    /**
+     * Reads a span of numbered parts that a locator writes in a given form.
+     *
+     * <p>The form names its groups as the line form does, the single number, the two numbers of a
+     * range and the optional name of the file before the comma, so the pages of a page-described
+     * document are read the way the lines of a text file are.
+     *
+     * @param form    the exact form the locator must take
+     * @param locator the locator as it was written
+     * @param files   the names the archived file goes by
+     * @return the span, absent when the locator is not written in the form or names another file
+     */
+    static Optional<LineAddress> read(Pattern form, String locator, Collection<String> files) {
+        Matcher written = form.matcher(locator.strip());
         return Stream.of(written)
             .filter(Matcher::matches)
             .filter(match -> Optional.ofNullable(match.group("file")).map(files::contains).orElse(true))

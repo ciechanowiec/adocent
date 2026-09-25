@@ -36,9 +36,10 @@ import java.util.stream.Collectors;
  *
  * <p>A quote found in a file read as written text is also measured against a locator naming lines of
  * that file, a quote found in a workbook against a locator naming its cells, and a quote found in a
- * stored message against a locator naming one message of the thread, because the lines, the cells and
- * the messages are what such files are addressed by and flattening the text for the search would
- * otherwise lose them.
+ * stored message against a locator naming one message of the thread, and a quote found in the text
+ * layer of a page-described document against a locator naming its pages, because the lines, the
+ * cells, the messages and the pages are what such files are addressed by and flattening the text for
+ * the search would otherwise lose them.
  *
  * @param reading the document and the project the quotes are read in
  */
@@ -91,6 +92,23 @@ record QuoteEvidence(SourceReading reading) {
                 )
             );
         CompletableFuture.allOf(readings.values().toArray(CompletableFuture[]::new)).join();
+        Map<Path, Positions> positions = positions(quoted, readings);
+        return quoted.stream()
+            .map(
+                quote -> quote.checked(
+                    searched(readings, quote.file()), Optional.ofNullable(positions.get(quote.file())).orElseThrow()
+                )
+            )
+            .toList();
+    }
+
+    /*
+     * The lines, cells, messages and pages of every quoted file, each taken only for a file some
+     * locator addresses by them.
+     */
+    private static Map<Path, Positions> positions(
+        Collection<Quoted> quoted, Map<Path, CompletableFuture<Searched>> readings
+    ) {
         Map<Path, Optional<SourceLines>> lined = addressed(
             quoted, Quoted::addressed, file -> searched(readings, file).lines()
         );
@@ -100,16 +118,22 @@ record QuoteEvidence(SourceReading reading) {
         Map<Path, Optional<MailMessages>> threaded = addressed(
             quoted, Quoted::messaged, file -> searched(readings, file).read().messages()
         );
-        return quoted.stream()
-            .map(
-                quote -> quote.checked(
-                    searched(readings, quote.file()),
-                    Optional.ofNullable(lined.get(quote.file())).flatMap(Function.identity()),
-                    Optional.ofNullable(gridded.get(quote.file())).flatMap(Function.identity()),
-                    Optional.ofNullable(threaded.get(quote.file())).flatMap(Function.identity())
+        Map<Path, Optional<SourcePages>> paged = addressed(
+            quoted, Quoted::paged, file -> searched(readings, file).pages()
+        );
+        return readings.keySet()
+            .stream()
+            .collect(
+                Collectors.toMap(
+                    Function.identity(),
+                    file -> new Positions(
+                        Optional.ofNullable(lined.get(file)).flatMap(Function.identity()),
+                        Optional.ofNullable(gridded.get(file)).flatMap(Function.identity()),
+                        Optional.ofNullable(threaded.get(file)).flatMap(Function.identity()),
+                        Optional.ofNullable(paged.get(file)).flatMap(Function.identity())
+                    )
                 )
-            )
-            .toList();
+            );
     }
 
     /*
@@ -185,23 +209,24 @@ record QuoteEvidence(SourceReading reading) {
         }
 
         /*
-         * Only a quote found in text read line by line, cell by cell or message by message is
-         * measured against its locator, because only there does a line, a cell or a message of the
-         * text stand where one of the file does.
+         * Whether the locator is a page address of a page-described document, which is what the text
+         * of such a document is split into pages for.
          */
-        QuoteCheck checked(
-            Searched searched, Optional<SourceLines> lines, Optional<WorkbookCells> cells,
-            Optional<MailMessages> messages
-        ) {
+        boolean paged() {
+            return this.location().page().isPresent();
+        }
+
+        /*
+         * Only a quote found in text read line by line, cell by cell, message by message or page by
+         * page is measured against its locator, because only there does a line, a cell, a message or
+         * a page of the text stand where one of the file does.
+         */
+        QuoteCheck checked(Searched searched, Positions positions) {
             QuoteOutcome outcome = searched.outcome(this.quote());
             String wanted = Searched.wanted(this.quote(), false);
             Optional<LocatorFault> fault = Optional.of(outcome)
                 .filter(QuoteOutcome.VERIFIED::equals)
-                .flatMap(
-                    _ -> lines.flatMap(read -> this.location().fault(read, wanted))
-                        .or(() -> cells.flatMap(grid -> this.location().fault(grid, wanted)))
-                        .or(() -> messages.flatMap(thread -> this.location().fault(thread, wanted)))
-                );
+                .flatMap(_ -> positions.fault(this.location(), wanted));
             return new QuoteCheck(this.footnote(), this.item(), this.path(), outcome, fault);
         }
 
@@ -211,11 +236,29 @@ record QuoteEvidence(SourceReading reading) {
     }
 
     /*
+     * The lines, cells, messages or pages of the file a quote was found in, each kept only when some
+     * locator of the document addresses the file by them.
+     */
+    private record Positions(
+        Optional<SourceLines> lines, Optional<WorkbookCells> cells, Optional<MailMessages> messages,
+        Optional<SourcePages> pages
+    ) {
+
+        Optional<LocatorFault> fault(QuoteLocation location, String wanted) {
+            return this.lines()
+                .flatMap(read -> location.fault(read, wanted))
+                .or(() -> this.cells().flatMap(grid -> location.fault(grid, wanted)))
+                .or(() -> this.messages().flatMap(thread -> location.fault(thread, wanted)))
+                .or(() -> this.pages().flatMap(document -> location.fault(document, wanted)));
+        }
+    }
+
+    /*
      * The text of one source in the form the quotes are searched for in, read once and searched
      * for every quote taken from that source, with the lines of a file read as written text kept
      * for the locators that name them.
      */
-    private record Searched(Optional<String> text, Optional<String> written, ReadText read) {
+    private record Searched(Optional<String> text, Optional<String> written, Optional<String> printed, ReadText read) {
 
         private static final Pattern RUN = Pattern.compile("\\s+");
 
@@ -233,9 +276,11 @@ record QuoteEvidence(SourceReading reading) {
         static Searched of(Path file, RecognitionCache cache) {
             ReadText source = new ExtractedText(file, cache).read();
             boolean written = SourceLines.numbered(file) && !source.recognized();
+            boolean printed = ArchiveKind.of(file) == ArchiveKind.PORTABLE_DOCUMENT && !source.recognized();
             return new Searched(
                 source.text().map(said -> comparable(said, source.recognized())),
                 source.text().filter(_ -> written),
+                source.text().filter(_ -> printed),
                 source
             );
         }
@@ -245,6 +290,14 @@ record QuoteEvidence(SourceReading reading) {
          */
         Optional<SourceLines> lines() {
             return this.written().map(SourceLines::of);
+        }
+
+        /*
+         * The pages are split out of the text layer of a document only when a locator asks for them,
+         * and a document whose pages were recognized has no text layer to split.
+         */
+        Optional<SourcePages> pages() {
+            return this.printed().map(SourcePages::of);
         }
 
         QuoteOutcome outcome(CharSequence quote) {

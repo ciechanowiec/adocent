@@ -3,9 +3,11 @@ package eu.ciechanowiec.adocent.rule.source;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,6 +25,9 @@ import java.util.regex.Pattern;
  * at the end of the file opens no further line. A byte order mark opening the file is not text of its
  * first line.
  *
+ * <p>The pages of a page-described document are kept the same way, with the form feed the extractor
+ * ends each page with as the ending, so the numbered parts below are pages there.
+ *
  * @param collapsed the collapsed text
  * @param starts    for each line in order, the offset in the collapsed text the line starts at
  */
@@ -31,6 +36,8 @@ record SourceLines(String collapsed, List<Integer> starts) {
     private static final Pattern RUN = Pattern.compile("\\s+");
 
     private static final char BREAK = '\n';
+
+    private static final char PAGE = '\f';
 
     private static final char BOM = 0xFEFF;
 
@@ -55,18 +62,37 @@ record SourceLines(String collapsed, List<Integer> starts) {
      * @return the lines, collapsed
      */
     static SourceLines of(String read) {
-        String text = !read.isEmpty() && read.charAt(0) == BOM ? read.substring(1) : read;
+        return split(!read.isEmpty() && read.charAt(0) == BOM ? read.substring(1) : read, BREAK);
+    }
+
+    /**
+     * Reads the pages of the text a page-described document yields.
+     *
+     * <p>The extractor ends every page with a form feed, the last one included, and gives a page
+     * holding no text as a form feed alone. So the pages are split out of the text the whole-file
+     * search runs over as its lines are, with the form feed as the ending, and the text of a page is
+     * exactly the stretch of that text it stands for.
+     *
+     * @param read the text the extractor gave
+     * @return the pages, collapsed
+     */
+    static SourceLines paged(String read) {
+        return split(read, PAGE);
+    }
+
+    private static SourceLines split(String text, char ending) {
         Matcher runs = RUN.matcher(text);
         StringBuilder collapsed = new StringBuilder(text.length());
         List<Integer> starts = new ArrayList<>(List.of(0));
         int copied = 0;
         while (runs.find()) {
             collapsed.append(text, copied, runs.start()).append(separator(runs, text));
-            starts.addAll(Collections.nCopies(breaks(runs.group()), collapsed.length()));
+            starts.addAll(Collections.nCopies(breaks(runs.group(), ending), collapsed.length()));
             copied = runs.end();
         }
         collapsed.append(text, copied, text.length());
-        return new SourceLines(collapsed.toString(), ended(text) ? starts.subList(0, starts.size() - 1) : starts);
+        boolean ended = !text.isEmpty() && text.charAt(text.length() - 1) == ending;
+        return new SourceLines(collapsed.toString(), ended ? starts.subList(0, starts.size() - 1) : starts);
     }
 
     /*
@@ -77,15 +103,8 @@ record SourceLines(String collapsed, List<Integer> starts) {
         return run.start() > 0 && run.end() < text.length() ? SPACE : NOTHING;
     }
 
-    private static int breaks(CharSequence run) {
-        return Math.toIntExact(run.chars().filter(character -> character == BREAK).count());
-    }
-
-    /*
-     * An ending at the end of the text closes the last line rather than opening another.
-     */
-    private static boolean ended(CharSequence text) {
-        return !text.isEmpty() && text.charAt(text.length() - 1) == BREAK;
+    private static int breaks(CharSequence run, char ending) {
+        return Math.toIntExact(run.chars().filter(character -> character == ending).count());
     }
 
     /**
@@ -141,6 +160,36 @@ record SourceLines(String collapsed, List<Integer> starts) {
             index = this.after(line).map(start -> this.collapsed().indexOf(quote, start)).orElse(-1);
         }
         return List.copyOf(found);
+    }
+
+    /**
+     * Gives every distinct span of lines an occurrence of a quote stands on.
+     *
+     * @param quote the quote, collapsed as the text is
+     * @return the first and last line of each occurrence, each span once, in the order they occur
+     */
+    Set<LineAddress> spans(String quote) {
+        Set<LineAddress> found = new LinkedHashSet<>();
+        int index = quote.isEmpty() ? -1 : this.collapsed().indexOf(quote);
+        while (index >= 0) {
+            found.add(new LineAddress(this.line(index), this.line(index + quote.length() - 1)));
+            index = this.collapsed().indexOf(quote, index + 1);
+        }
+        return Collections.unmodifiableSet(found);
+    }
+
+    /**
+     * Gives the collapsed text of one line.
+     *
+     * @param number the one-based number of a line of the text
+     * @return the text of the line, with the space that separates it from the next one
+     */
+    String text(int number) {
+        return this.collapsed().substring(
+            this.starts().get(number - 1), this.after(number).orElse(
+                this.collapsed().length()
+            )
+        );
     }
 
     /*

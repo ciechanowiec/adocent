@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Rejects a line locator that does not lead to the quote of an archived text file.
+ * Rejects a locator that does not lead to the quote of an archived text file, workbook, stored message
+ * or page-described document.
  *
  * <p>The locator is what takes the reader to the quote, and in a file read as text it names lines.
  * A quote the file carries on other lines than the ones named is support the reader does not find
