@@ -6,7 +6,7 @@ Body prose.
 
 == About the Document
 
-This document is written in https://asciidoc.org[AsciiDoc^] and follows the controlled link:README-guideline-writing.adoc[writing guideline].
+This document is written in https://asciidoc.org[AsciiDoc^] and follows the controlled link:README-guideline-writing.adoc[writing guideline^].
 
 [source,bash,subs="attributes+"]
 ----

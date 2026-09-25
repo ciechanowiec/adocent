@@ -2,7 +2,7 @@
   {
     "path": "applicable.adoc",
     "rule": "Markup.ExternalLinkTarget",
-    "message": "Outbound link text ends without the caret that opens the target in a new tab, so following it costs the reader their place in the document",
+    "message": "Link leading away from the document ends its text without the caret that requests a separate browsing context, so following it costs the reader their place in the document",
     "line": 9,
     "column": 22,
     "severity": "error"

@@ -471,7 +471,7 @@
     "name": "ExternalLinkTarget",
     "languages": "any",
     "severity": "error",
-    "summary": "Outbound link without the caret that opens a new tab",
+    "summary": "Link leading away from the document without the caret that requests a separate browsing context",
     "rationale": "A reader following an outbound link is leaving the document, and a document that replaces itself with somewhere else costs the reader their place in it.",
     "reference": "README-guideline-writing.adoc#link-text-carries-the-claim",
     "failingExample": "The vendor documents https://example.com/limits[the connection limit]."

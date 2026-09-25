@@ -8,12 +8,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Rejects an outbound link that does not open in a new tab.
+ * Rejects a link leading away from the document whose text does not end with a caret.
  *
- * <p>A reader following an outbound link is leaving the document, and a document that replaces itself
- * with somewhere else costs the reader their place in it. The caret closing the link text is what
- * asks the renderer for a new tab, so the reader keeps the document they were reading. Empty brackets
- * carry no caret either, and additionally render the address itself where the claim should stand.
+ * <p>A reader following such a link is leaving the document, whether its target is an address or a
+ * relative path to another document, and a document that replaces itself with somewhere else costs
+ * the reader their place in it. The caret closing the link text is what asks the renderer for a
+ * separate browsing context. In HTML the browser decides whether that is a tab or a window. A
+ * fragment of the document itself stays inside it and needs no caret.
  */
 record ExternalLinkTarget() implements BuiltInCheck {
 
@@ -24,7 +25,7 @@ record ExternalLinkTarget() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(Document document) {
-        return new MarkupReading(document).prose()
+        return ProseRun.in(new MarkupReading(document))
             .stream()
             .map(LinkMacro::in)
             .flatMap(List::stream)
@@ -36,9 +37,9 @@ record ExternalLinkTarget() implements BuiltInCheck {
 
     private static Finding finding(LinkMacro link) {
         return new Finding(
-            link.line().at(link.column()),
-            "Outbound link text ends without the caret that opens the target in a new tab, so "
-                + "following it costs the reader their place in the document",
+            link.start(),
+            "Link leading away from the document ends its text without the caret that requests a "
+                + "separate browsing context, so following it costs the reader their place in the document",
             Optional.empty()
         );
     }
