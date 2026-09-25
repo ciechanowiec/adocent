@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -15,12 +16,11 @@ import javax.xml.stream.XMLStreamReader;
 /**
  * One part of a container, read for the text a reader of the container would see.
  *
- * <p>The three readings are the three ways the container formats hold text. A word-processed
- * document and a slide deck put the text of one paragraph in runs that split mid-word, so the runs
- * of a paragraph join without a separator and the paragraphs join with a space. A spreadsheet keeps
- * its strings apart from its numbers, so the string cells are read and the numbers are left, which
- * is what makes a quote of a spreadsheet a quote of its labels. An open-format document keeps
- * everything in one part, so all of its text is read.
+ * <p>The two readings are the two ways the document formats hold text. A word-processed document and
+ * a slide deck put the text of one paragraph in runs that split mid-word, so the runs of a paragraph
+ * join without a separator and the paragraphs join with a space. An open-format text or presentation
+ * keeps everything in one part, so all of its text is read. A workbook is read by its cells instead,
+ * from parts opened here with the same refusals.
  *
  * <p>The part is parsed rather than searched, and the parser is given neither a document type nor an
  * external entity, so a container built to make the parser fetch something reaches nothing and a
@@ -78,27 +78,6 @@ record XmlText(String written) {
     }
 
     /**
-     * Reads the part as the string cells it holds.
-     *
-     * @return the text of the string cells, joined with a space
-     * @throws IOException when the part is not well-formed
-     */
-    String cells() throws IOException {
-        Collection<String> chunks = new ArrayList<>();
-        XMLStreamReader read = this.opened();
-        try {
-            while (read.hasNext()) {
-                if (RUN.equals(started(read))) {
-                    chunks.add(read.getElementText());
-                }
-            }
-        } catch (XMLStreamException exception) {
-            throw new IOException(exception);
-        }
-        return joined(chunks);
-    }
-
-    /**
      * Reads every piece of text the part holds.
      *
      * @return the text, joined with a space
@@ -139,13 +118,29 @@ record XmlText(String written) {
     }
 
     private XMLStreamReader opened() throws IOException {
-        XMLInputFactory factory = XMLInputFactory.newInstance();
-        List.of(XMLInputFactory.SUPPORT_DTD, XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES)
-            .forEach(property -> factory.setProperty(property, false));
         try {
-            return factory.createXMLStreamReader(new StringReader(this.written()));
+            return factory().createXMLStreamReader(new StringReader(this.written()));
         } catch (XMLStreamException exception) {
             throw new IOException(exception);
         }
+    }
+
+    /**
+     * Opens a part for reading one event at a time straight from the bytes it is stored as, with the
+     * same refusals as a part read whole.
+     *
+     * @param part the bytes of the part, in the encoding its declaration names
+     * @return the reader, standing before the first event of the part
+     * @throws XMLStreamException when the part cannot be opened as markup
+     */
+    static XMLStreamReader streamed(InputStream part) throws XMLStreamException {
+        return factory().createXMLStreamReader(part);
+    }
+
+    private static XMLInputFactory factory() {
+        XMLInputFactory factory = XMLInputFactory.newInstance();
+        List.of(XMLInputFactory.SUPPORT_DTD, XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES)
+            .forEach(property -> factory.setProperty(property, false));
+        return factory;
     }
 }

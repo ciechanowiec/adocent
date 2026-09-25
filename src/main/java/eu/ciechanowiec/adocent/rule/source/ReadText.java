@@ -13,13 +13,19 @@ import java.util.Optional;
  * <p>A blank reading is no reading at all, because a search over nothing finds nothing, so a text
  * that holds only whitespace is kept as an absent one.
  *
+ * <p>A workbook is read cell by cell, and its cells are kept beside the text they make, so that a
+ * locator naming cells is measured against the same reading the text came from.
+ *
  * @param text       the text, or nothing when the source holds none a search could run over
  * @param recognized whether the text was recognized rather than read
+ * @param cells      the cells the text was laid out from, for a workbook that yields text
  */
-record ReadText(Optional<String> text, boolean recognized) {
+record ReadText(Optional<String> text, boolean recognized, Optional<WorkbookCells> cells) {
 
     ReadText {
-        text = text.filter(said -> !said.isBlank());
+        Optional<String> said = text.filter(written -> !written.isBlank());
+        text = said;
+        cells = cells.filter(_ -> said.isPresent());
     }
 
     /**
@@ -29,7 +35,17 @@ record ReadText(Optional<String> text, boolean recognized) {
      * @return the reading
      */
     static ReadText read(Optional<String> text) {
-        return new ReadText(text, false);
+        return new ReadText(text, false, Optional.empty());
+    }
+
+    /**
+     * Keeps the text of a workbook together with the cells it was laid out from.
+     *
+     * @param cells the cells of the workbook
+     * @return the reading
+     */
+    static ReadText gridded(WorkbookCells cells) {
+        return new ReadText(Optional.of(cells.text()), false, Optional.of(cells));
     }
 
     /**
@@ -39,6 +55,6 @@ record ReadText(Optional<String> text, boolean recognized) {
      * @return the reading
      */
     static ReadText recognized(Optional<String> text) {
-        return new ReadText(text, true);
+        return new ReadText(text, true, Optional.empty());
     }
 }

@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -33,8 +35,9 @@ import java.util.stream.Collectors;
  * normalized: a quote that differs from its source in a letter or a case differs from its source.
  *
  * <p>A quote found in a file read as written text is also measured against a locator naming lines of
- * that file, because the lines are what such a file is addressed by and flattening the text for the
- * search would otherwise lose them.
+ * that file, and a quote found in a workbook against a locator naming its cells, because the lines
+ * and the cells are what such files are addressed by and flattening the text for the search would
+ * otherwise lose them.
  *
  * @param reading the document and the project the quotes are read in
  */
@@ -87,19 +90,36 @@ record QuoteEvidence(SourceReading reading) {
                 )
             );
         CompletableFuture.allOf(readings.values().toArray(CompletableFuture[]::new)).join();
-        Map<Path, Optional<SourceLines>> lined = quoted.stream()
-            .filter(Quoted::addressed)
-            .map(Quoted::file)
-            .distinct()
-            .collect(Collectors.toMap(Function.identity(), file -> searched(readings, file).lines()));
+        Map<Path, Optional<SourceLines>> lined = addressed(
+            quoted, Quoted::addressed, file -> searched(readings, file).lines()
+        );
+        Map<Path, Optional<WorkbookCells>> gridded = addressed(
+            quoted, Quoted::sheeted, file -> searched(readings, file).cells()
+        );
         return quoted.stream()
             .map(
                 quote -> quote.checked(
                     searched(readings, quote.file()),
-                    Optional.ofNullable(lined.get(quote.file())).flatMap(Function.identity())
+                    Optional.ofNullable(lined.get(quote.file())).flatMap(Function.identity()),
+                    Optional.ofNullable(gridded.get(quote.file())).flatMap(Function.identity())
                 )
             )
             .toList();
+    }
+
+    /*
+     * The positions of the files some quote is addressed within, taken once for each such file, so a
+     * file no locator addresses is never split into lines. The cells of a workbook are the ones its
+     * text was read from.
+     */
+    private static <T> Map<Path, Optional<T>> addressed(
+        Collection<Quoted> quoted, Predicate<Quoted> addressing, Function<Path, Optional<T>> positions
+    ) {
+        return quoted.stream()
+            .filter(addressing)
+            .map(Quoted::file)
+            .distinct()
+            .collect(Collectors.toMap(Function.identity(), positions));
     }
 
     /*
@@ -144,14 +164,27 @@ record QuoteEvidence(SourceReading reading) {
         }
 
         /*
-         * Only a quote found in text read line by line is measured against its locator, because
-         * only there does a line of the text stand where a line of the file does.
+         * Whether the locator is a sheet address of a workbook, which is what the cells of a
+         * workbook are read for.
          */
-        QuoteCheck checked(Searched searched, Optional<SourceLines> lines) {
+        boolean sheeted() {
+            return this.location().sheet().isPresent();
+        }
+
+        /*
+         * Only a quote found in text read line by line, or cell by cell, is measured against its
+         * locator, because only there does a line or a cell of the text stand where one of the file
+         * does.
+         */
+        QuoteCheck checked(Searched searched, Optional<SourceLines> lines, Optional<WorkbookCells> cells) {
             QuoteOutcome outcome = searched.outcome(this.quote());
-            Optional<LocatorFault> fault = lines
-                .filter(_ -> outcome == QuoteOutcome.VERIFIED)
-                .flatMap(read -> this.location().fault(read, Searched.wanted(this.quote(), false)));
+            String wanted = Searched.wanted(this.quote(), false);
+            Optional<LocatorFault> fault = Optional.of(outcome)
+                .filter(QuoteOutcome.VERIFIED::equals)
+                .flatMap(
+                    _ -> lines.flatMap(read -> this.location().fault(read, wanted))
+                        .or(() -> cells.flatMap(grid -> this.location().fault(grid, wanted)))
+                );
             return new QuoteCheck(this.footnote(), this.item(), this.path(), outcome, fault);
         }
 
@@ -165,7 +198,9 @@ record QuoteEvidence(SourceReading reading) {
      * for every quote taken from that source, with the lines of a file read as written text kept
      * for the locators that name them.
      */
-    private record Searched(Optional<String> text, boolean recognized, Optional<String> written) {
+    private record Searched(
+        Optional<String> text, boolean recognized, Optional<String> written, Optional<WorkbookCells> cells
+    ) {
 
         private static final Pattern RUN = Pattern.compile("\\s+");
 
@@ -186,7 +221,8 @@ record QuoteEvidence(SourceReading reading) {
             return new Searched(
                 source.text().map(read -> comparable(read, source.recognized())),
                 source.recognized(),
-                source.text().filter(_ -> written)
+                source.text().filter(_ -> written),
+                source.cells()
             );
         }
 

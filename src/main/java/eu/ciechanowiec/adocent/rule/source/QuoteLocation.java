@@ -6,12 +6,15 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Where a quote found in an archived text file stands, measured against where its locator says.
+ * Where a quote found in an archived text file or workbook stands, measured against where its
+ * locator says.
  *
- * <p>The quote is already known to be in the file. What is asked here is only whether the lines the
- * locator names carry it whole: a quote that is in the file on other lines is support the reader
- * does not find where they were sent, and a locator naming lines the file does not have sends the
- * reader nowhere. A locator that is not a line address of this file is not asked about.
+ * <p>The quote is already known to be in the file. What is asked here is only whether the lines or
+ * the cells the locator names carry it whole: a quote that is in the file somewhere else is support
+ * the reader does not find where they were sent, and a locator naming lines or a sheet the file does
+ * not have sends the reader nowhere. A locator that is not a line address of a text file or a sheet
+ * address of a workbook is not asked about, and neither is one naming a sheet whose name, read
+ * without regard to case, fits several sheets.
  *
  * @param item the source item carrying the quote and its locator
  * @param path the archive path of the source, as the entry writes it
@@ -22,6 +25,10 @@ record QuoteLocation(CitedItem item, String path, Path file) {
     private static final String AND = " and ";
 
     private static final String COMMA = ", ";
+
+    private static final String LAST_LETTERS = SheetAddress.letters(SheetAddress.LAST_COLUMN);
+
+    private static final String CELLS = "The quote is not in the cells the locator \"%s\" names in \"%s\", ";
 
     /**
      * Measures the quote of the item against the lines of the file.
@@ -37,6 +44,19 @@ record QuoteLocation(CitedItem item, String path, Path file) {
     }
 
     /**
+     * Measures the quote of the item against the cells of a workbook.
+     *
+     * @param cells the cells of the archived workbook
+     * @param quote the quote, collapsed as the cells are
+     * @return what is wrong with the locator, absent when it leads to the quote or is not read
+     */
+    Optional<LocatorFault> fault(WorkbookCells cells, String quote) {
+        return this.sheet()
+            .flatMap(address -> this.unlocated(cells, quote, address))
+            .flatMap(this::placed);
+    }
+
+    /**
      * Reads the locator of the item as a line address of the file.
      *
      * @return the address, absent when the locator is not a line address of this file
@@ -44,6 +64,66 @@ record QuoteLocation(CitedItem item, String path, Path file) {
     Optional<LineAddress> address() {
         List<String> names = List.of(this.path(), this.file().getFileName().toString());
         return this.item().locator().flatMap(written -> LineAddress.read(written, names));
+    }
+
+    /**
+     * Reads the locator of the item as a sheet address of the workbook.
+     *
+     * @return the address, absent when the file is not a workbook or the locator is not a sheet address
+     */
+    Optional<SheetAddress> sheet() {
+        return Optional.of(this.file())
+            .filter(WorkbookCells::gridded)
+            .flatMap(_ -> this.item().locator())
+            .flatMap(SheetAddress::read);
+    }
+
+    /*
+     * A sheet the workbook does not have is named first, since no rows or cells can be read without
+     * one, and then rows or a cell outside the grid of every workbook.
+     */
+    private Optional<String> unlocated(WorkbookCells cells, String quote, SheetAddress address) {
+        String written = this.item().locator().orElseThrow().strip();
+        List<Integer> sheets = cells.matching(address.sheet());
+        return Optional.of(sheets)
+            .filter(List::isEmpty)
+            .map(_ -> this.sheetless(cells, written))
+            .or(
+                () -> Optional.of(address)
+                    .filter(named -> !named.within())
+                    .map(
+                        _ -> ("The locator \"%s\" names no cells of \"%s\", "
+                            + "whose rows run from 1 to %d and whose columns run from A to %s").formatted(
+                                written, this.path(), SheetAddress.LAST_ROW, LAST_LETTERS
+                            )
+                    )
+            )
+            .or(() -> this.misplaced(cells, quote, address, sheets));
+    }
+
+    private String sheetless(WorkbookCells cells, String written) {
+        List<String> names = cells.sheets().stream().map("\"%s\""::formatted).toList();
+        String listed = names.isEmpty() ? "which has no worksheets" : "whose worksheets are " + listed(names);
+        return "The locator \"%s\" names no worksheet of \"%s\", %s".formatted(written, this.path(), listed);
+    }
+
+    /*
+     * A name fitting several sheets in another letter case leads to none of them in particular, so
+     * it is not measured.
+     */
+    private Optional<String> misplaced(
+        WorkbookCells cells, String quote, SheetAddress address, List<Integer> sheets
+    ) {
+        String written = this.item().locator().orElseThrow().strip();
+        return Optional.of(sheets)
+            .filter(found -> found.size() == 1 && !quote.isEmpty())
+            .filter(found -> !cells.carries(found.getFirst(), address, quote))
+            .map(_ -> cells.places(quote, address.cell()))
+            .map(
+                places -> places.isEmpty()
+                    ? (CELLS + "and no cells of one sheet carry it whole").formatted(written, this.path())
+                    : (CELLS + "but in %s").formatted(written, this.path(), listed(places))
+            );
     }
 
     private Optional<String> problem(SourceLines lines, String quote, LineAddress address) {
@@ -61,7 +141,7 @@ record QuoteLocation(CitedItem item, String path, Path file) {
             .filter(found -> !found.isEmpty())
             .map(
                 found -> "The quote is not on the lines the locator \"%s\" names in \"%s\", but on %s"
-                    .formatted(written, this.path(), listed(found))
+                    .formatted(written, this.path(), listed(found.stream().map(LineAddress::described).toList()))
             );
     }
 
@@ -73,8 +153,7 @@ record QuoteLocation(CitedItem item, String path, Path file) {
             .map(offset -> new LocatorFault(offset + leading, written.strip().length(), message));
     }
 
-    private static String listed(List<LineAddress> found) {
-        List<String> described = found.stream().map(LineAddress::described).toList();
+    private static String listed(List<String> described) {
         return described.size() == 1
             ? described.getFirst()
             : String.join(COMMA, described.subList(0, described.size() - 1)) + AND + described.getLast();

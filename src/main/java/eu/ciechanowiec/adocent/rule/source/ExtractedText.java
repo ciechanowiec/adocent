@@ -4,9 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The text of one archived source, read the way its suffix says to read it.
@@ -22,6 +20,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * well. A page-described document that carries no text layer is a document of pictures, so its
  * pages are rendered and recognized the same way, and the reading says so. What the rules do with a
  * quote they cannot find turns on that difference.
+ *
+ * <p>The readings of a run are remembered for the run, the readings of workbooks holding at most as
+ * many cells together as one workbook is read into, the one asked for least recently forgotten first.
  *
  * <p>A recognized reading is kept between runs as well as within one, because a picture is
  * recognized as the same text on every run and recognizing it is the slowest reading there is.
@@ -39,7 +40,7 @@ record ExtractedText(Path file, RecognitionCache cache) {
 
     private static final String SAID = "-";
 
-    private static final Map<ArchiveState, ReadText> READ = new ConcurrentHashMap<>();
+    private static final ReadingMemo READ = new ReadingMemo(CellBudget.CELLS);
 
     /**
      * Reads the text of the archived source.
@@ -63,7 +64,7 @@ record ExtractedText(Path file, RecognitionCache cache) {
             return this.attempted();
         }
         ArchiveState state = ArchiveState.of(this.file());
-        return Optional.ofNullable(READ.get(state)).orElseGet(() -> this.remembered(state));
+        return READ.recalled(state).orElseGet(() -> this.remembered(state));
     }
 
     /*
@@ -72,7 +73,7 @@ record ExtractedText(Path file, RecognitionCache cache) {
      */
     private ReadText remembered(ArchiveState state) {
         ReadText read = this.cache().remembered(state).orElseGet(() -> this.recorded(state));
-        return Optional.ofNullable(READ.putIfAbsent(state, read)).orElse(read);
+        return READ.kept(state, read);
     }
 
     private ReadText recorded(ArchiveState state) {
@@ -97,8 +98,17 @@ record ExtractedText(Path file, RecognitionCache cache) {
             case MARKUP -> ReadText.read(Optional.of(new MarkupText(Files.readString(this.file())).visible()));
             case MAIL -> ReadText.read(Optional.of(new MailText(this.file()).read()));
             case PLAIN -> ReadText.read(Optional.of(Files.readString(this.file())));
-            default -> ReadText.read(Optional.of(new OfficeText(this.file(), kind).read()));
+            default -> this.contained(kind);
         };
+    }
+
+    /*
+     * A workbook is read by its cells, and every other container by the parts that hold its text.
+     */
+    private ReadText contained(ArchiveKind kind) throws IOException {
+        return WorkbookCells.gridded(this.file())
+            ? ReadText.gridded(WorkbookCells.read(this.file()))
+            : ReadText.read(Optional.of(new OfficeText(this.file(), kind).read()));
     }
 
     /*

@@ -90,6 +90,18 @@ class QuoteLocatedCommandTest {
     }
 
     private static void assertElsewhere(Outcome outcome, String original, String locator) {
+        assertEquals(
+            "The quote is not on the lines the locator \"%s\" names in \"%s\", but on line 2"
+                .formatted(locator, ARCHIVE),
+            locatedAt(outcome, original).get("message").asString()
+        );
+    }
+
+    /*
+     * The one finding of a run, asserted to be an error of this rule placed at the locator the
+     * template's citation writes in the included file.
+     */
+    static JsonNode locatedAt(Outcome outcome, String original) {
         JsonNode finding = single(outcome);
         assertEquals(RULE, finding.get("rule").asString());
         assertEquals(INCLUDED, finding.get("path").asString());
@@ -97,22 +109,18 @@ class QuoteLocatedCommandTest {
         long number = original.lines().takeWhile(text -> !text.contains("footnote:gate[")).count() + 1;
         assertEquals(number, finding.get("line").asLong());
         assertEquals(claim.indexOf("line 1") + 1, finding.get("column").asInt());
-        assertEquals(
-            "The quote is not on the lines the locator \"%s\" names in \"%s\", but on line 2"
-                .formatted(locator, ARCHIVE),
-            finding.get("message").asString()
-        );
         assertEquals("error", finding.get("severity").asString());
+        return finding;
     }
 
-    private static JsonNode single(Outcome outcome) {
+    static JsonNode single(Outcome outcome) {
         assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.output() + outcome.diagnostics());
         List<JsonNode> findings = new ObjectMapper().readTree(outcome.output()).valueStream().toList();
         assertEquals(1, findings.size(), outcome.output());
         return findings.getFirst();
     }
 
-    private static Outcome lint(CommandRun run, String language) {
+    static Outcome lint(CommandRun run, String language) {
         return run.perform("lint", ArchiveIdentityCommandTest.document(language), "--json");
     }
 
@@ -121,7 +129,7 @@ class QuoteLocatedCommandTest {
      * the locator alone and not on an archive the repository has not pinned yet.
      */
     @SneakyThrows
-    private static void committed(Path root, Path included, String text) {
+    static void committed(Path root, Path included, String text) {
         Files.writeString(included, text);
         CommandGit git = new CommandGit(root);
         git.perform("add", ".");

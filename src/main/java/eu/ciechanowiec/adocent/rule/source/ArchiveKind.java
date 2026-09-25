@@ -34,14 +34,20 @@ enum ArchiveKind {
     SLIDES(".pptx"),
 
     /**
-     * A spreadsheet, whose text is the string cells and not the numbers.
+     * A workbook, whose text is its cells in the order of its grid, each as the file stores it.
      */
     SHEET(".xlsx"),
 
     /**
-     * An open-format document, spreadsheet or presentation, whose text is one part of the container.
+     * An open-format workbook, whose text is its cells in the order of its grid, each as the file
+     * shows it.
      */
-    OPEN_DOCUMENT(".odt", ".ods", ".odp"),
+    OPEN_SHEET(".ods"),
+
+    /**
+     * An open-format document or presentation, whose text is one part of the container.
+     */
+    OPEN_DOCUMENT(".odt", ".odp"),
 
     /**
      * A page of markup, whose text is what the page shows.

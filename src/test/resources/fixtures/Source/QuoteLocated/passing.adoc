@@ -2,8 +2,10 @@
 
 // adocent-fixture: source sample.txt
 // adocent-fixture: source sample.pdf
+// adocent-fixture: source sample.xlsx
+// adocent-fixture: source sample.ods
 
-Every line locator below names lines that carry the whole quote, or is not a line address of the file read as text.
+Every line or sheet locator below names lines or cells that carry the whole quote, or is not an address of the file read as text or as a workbook.
 
 The period is stated on its line.footnote:one[<<plain-copy>>, line 1: "+The retention period is 90 calendar days.+"]
 
@@ -21,6 +23,10 @@ A locator of another form is not read.footnote:other[<<plain-copy>>, page 4: "+T
 
 A page-described copy has no lines to read.footnote:pdf[<<pdf-copy>>, line 3: "+The retention period is 90 calendar days.+"]
 
+The period is stated in its row of the workbook.footnote:sheet[<<sheet-copy>>, sheet Records, row 1: "+The retention period is 90 calendar days.+"; <<sheet-copy>>, sheet records, cell B1: "+90+"]
+
+The Polish forms name the cells of the open workbook.footnote:calc[<<calc-copy>>, arkusz Records, komórka A1: "+The retention period is 90 calendar days.+"; <<calc-copy>>, arkusz Records, wiersze 2-3: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"]
+
 [[sources]]
 == Sources
 
@@ -31,3 +37,11 @@ Archived as:: `.adocent/resources/sources/sample.txt`
 . [[pdf-copy,The pdf copy]]_The pdf copy_
 [horizontal.source-fields]
 Archived as:: `.adocent/resources/sources/sample.pdf`
+
+. [[sheet-copy,The sheet copy]]_The sheet copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.xlsx`
+
+. [[calc-copy,The calc copy]]_The calc copy_
+[horizontal.source-fields]
+Archived as:: `.adocent/resources/sources/sample.ods`

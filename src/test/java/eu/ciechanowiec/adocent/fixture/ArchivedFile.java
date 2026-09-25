@@ -44,7 +44,8 @@ record ArchivedFile(String suffixes, Function<String, byte[]> making) {
         new ArchivedFile(".docx", _ -> WrittenOffice.word()),
         new ArchivedFile(".pptx", _ -> WrittenOffice.slides()),
         new ArchivedFile(".xlsx", _ -> WrittenOffice.sheet()),
-        new ArchivedFile(".odt .ods .odp", _ -> WrittenOffice.open()),
+        new ArchivedFile(".ods", _ -> WrittenOffice.spreadsheet()),
+        new ArchivedFile(".odt .odp", _ -> WrittenOffice.open()),
         new ArchivedFile(".html .htm .xhtml", _ -> written(WrittenPage.markup())),
         new ArchivedFile(".eml", _ -> WrittenMail.bytes()),
         new ArchivedFile(".png .jpg .jpeg .tif .tiff .bmp .gif", WrittenImage::bytes)

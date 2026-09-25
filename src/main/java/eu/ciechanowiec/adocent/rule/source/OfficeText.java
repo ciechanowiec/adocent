@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.StringJoiner;
@@ -15,7 +14,7 @@ import java.util.zip.ZipFile;
 /**
  * One archived container, read for the text it shows.
  *
- * <p>A word-processed document, a slide deck, a spreadsheet and an open-format document are all
+ * <p>A word-processed document, a slide deck and an open-format document or presentation are all
  * compressed folders of marked-up parts, so reading one is choosing the parts that hold what a
  * reader would see and reading each of them the way its format holds text. A part the container does
  * not carry is passed over rather than missed, because the parts that hold footnotes, endnotes and
@@ -35,10 +34,6 @@ record OfficeText(Path file, ArchiveKind kind) {
     );
 
     private static final List<String> SLIDE_PARTS = List.of("ppt/slides/slide", "ppt/notesSlides/");
-
-    private static final String SHARED_STRINGS = "xl/sharedStrings.xml";
-
-    private static final String SHEET_PARTS = "xl/worksheets/";
 
     private static final String OPEN_PART = "content.xml";
 
@@ -67,7 +62,6 @@ record OfficeText(Path file, ArchiveKind kind) {
         XmlText text = new XmlText(part);
         return switch (this.kind()) {
             case WORD, SLIDES -> text.paragraphs();
-            case SHEET -> text.cells();
             default -> text.all();
         };
     }
@@ -75,8 +69,7 @@ record OfficeText(Path file, ArchiveKind kind) {
     private List<String> named(ZipFile archive) {
         List<String> wanted = switch (this.kind()) {
             case WORD -> WORD_PARTS;
-            case SLIDES -> parts(archive, SLIDE_PARTS);
-            case SHEET -> parts(archive, List.of(SHARED_STRINGS, SHEET_PARTS));
+            case SLIDES -> parts(archive);
             default -> List.of(OPEN_PART);
         };
         return wanted.stream()
@@ -85,14 +78,15 @@ record OfficeText(Path file, ArchiveKind kind) {
     }
 
     /*
-     * The parts a container may hold any number of are listed rather than named, in the order of
-     * their names, so that the text of a deck reads in the order of its slides on every machine.
+     * The slides and presenter notes a deck may hold any number of are listed rather than named, in
+     * the order of their names, so that the text of a deck reads in the order of its slides on every
+     * machine.
      */
-    private static List<String> parts(ZipFile archive, Collection<String> openings) {
+    private static List<String> parts(ZipFile archive) {
         return archive.stream()
             .map(ZipEntry::getName)
             .filter(name -> name.endsWith(XML))
-            .filter(name -> openings.stream().anyMatch(name::startsWith))
+            .filter(name -> SLIDE_PARTS.stream().anyMatch(name::startsWith))
             .sorted()
             .toList();
     }
