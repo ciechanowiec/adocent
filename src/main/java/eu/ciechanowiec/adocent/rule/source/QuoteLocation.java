@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Where a quote found in an archived text file, workbook, stored message or page-described document
- * stands, measured against where its locator says.
+ * Where a quote found in an archived text file, workbook, stored message, page-described document or
+ * editable document stands, measured against where its locator says.
  *
  * <p>The quote is already known to be in the file. What is asked here is only whether the lines or
  * the cells the locator names carry it whole: a quote that is in the file somewhere else is support
@@ -16,7 +16,9 @@ import java.util.Optional;
  * address of a workbook is not asked about, and neither is one naming a sheet whose name, read
  * without regard to case, fits several sheets. In a stored message the locator names one message of
  * the thread by its sender and timestamp, and the message it names must carry the quote. In a
- * page-described document whose text layer was read it names pages, counted or printed.
+ * page-described document whose text layer was read it names pages, counted or printed, and in a
+ * word-processed document or an open-format text it names a section by the name or the typed number
+ * of its heading.
  *
  * @param item the source item carrying the quote and its locator
  * @param path the archive path of the source, as the entry writes it
@@ -84,6 +86,35 @@ record QuoteLocation(CitedItem item, String path, Path file) {
         return this.page()
             .flatMap(address -> pages.fault(address, quote, this.item().locator().orElseThrow().strip(), this.path()))
             .flatMap(this::placed);
+    }
+
+    /**
+     * Measures the quote of the item against the sections of an editable document.
+     *
+     * @param sections the sections of the archived document
+     * @param quote    the quote, collapsed as the sections are
+     * @return what is wrong with the locator, absent when it leads to the quote or is not assessed
+     */
+    Optional<LocatorFault> fault(SourceSections sections, String quote) {
+        return this.section()
+            .flatMap(
+                address -> sections.fault(address, quote, this.item().locator().orElseThrow().strip(), this.path())
+            )
+            .flatMap(this::placed);
+    }
+
+    /**
+     * Reads the locator of the item as a section address of an editable document.
+     *
+     * @return the address, absent when the file is not read by its sections or the locator is not a
+     *         section address of it
+     */
+    Optional<SectionAddress> section() {
+        List<String> names = List.of(this.path(), this.file().getFileName().toString());
+        return Optional.of(this.file())
+            .filter(SourceSections::headed)
+            .flatMap(_ -> this.item().locator())
+            .flatMap(written -> SectionAddress.read(written, names));
     }
 
     /**

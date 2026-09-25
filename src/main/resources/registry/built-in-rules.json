@@ -1551,8 +1551,8 @@
     "name": "QuoteLocated",
     "languages": "any",
     "severity": "error",
-    "summary": "Line locator of a quote found in an archived text file, sheet locator of a quote found in an archived workbook, message locator of a quote found in an archived stored message, or page locator of a quote found in the text of an archived PDF, naming lines, cells, a message or pages that do not carry the quote or that the file does not have",
-    "rationale": "The locator is the address that takes the reader to the quote, so a line locator of a text file must name lines, a sheet locator of a workbook must name cells, a message locator of a stored message must name a message, and a page locator of a PDF must name pages, counted in the file or printed on them, that carry the whole quote.",
+    "summary": "Line locator of a quote found in an archived text file, sheet locator of a quote found in an archived workbook, message locator of a quote found in an archived stored message, page locator of a quote found in the text of an archived PDF, or section locator of a quote found in an archived DOCX or ODT document, naming lines, cells, a message, pages or a section that do not carry the quote or that the file does not have",
+    "rationale": "The locator is the address that takes the reader to the quote, so a line locator of a text file must name lines, a sheet locator of a workbook must name cells, a message locator of a stored message must name a message, and a page locator of a PDF must name pages, counted in the file or printed on them, that carry the whole quote. A section locator of a DOCX or ODT document must name a section, by its native heading, that carries the whole quote.",
     "reference": "README-guideline-writing.adoc#quote-and-locator",
     "failingExample": "The service serializes the order.footnote:code[<<service>>, line 2: \"+def store_order(order):+\".]"
   },

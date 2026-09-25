@@ -80,7 +80,14 @@ record SourceLines(String collapsed, List<Integer> starts) {
         return split(read, PAGE);
     }
 
-    private static SourceLines split(String text, char ending) {
+    /**
+     * Reads the numbered parts of a text that a given character ends.
+     *
+     * @param text   the text to split
+     * @param ending the character that ends every part but the last
+     * @return the parts, collapsed as the whole-file search collapses the text
+     */
+    static SourceLines split(String text, char ending) {
         Matcher runs = RUN.matcher(text);
         StringBuilder collapsed = new StringBuilder(text.length());
         List<Integer> starts = new ArrayList<>(List.of(0));

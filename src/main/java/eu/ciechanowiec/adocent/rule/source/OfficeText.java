@@ -4,12 +4,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import java.util.StringJoiner;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
+import javax.xml.stream.XMLStreamException;
 
 /**
  * One archived container, read for the text it shows.
@@ -29,9 +32,9 @@ record OfficeText(Path file, ArchiveKind kind) {
 
     private static final String NOTHING = "";
 
-    private static final List<String> WORD_PARTS = List.of(
-        "word/document.xml", "word/footnotes.xml", "word/endnotes.xml"
-    );
+    private static final String WORD_BODY = "word/document.xml";
+
+    private static final List<String> WORD_PARTS = List.of(WORD_BODY, "word/footnotes.xml", "word/endnotes.xml");
 
     private static final List<String> SLIDE_PARTS = List.of("ppt/slides/slide", "ppt/notesSlides/");
 
@@ -39,31 +42,73 @@ record OfficeText(Path file, ArchiveKind kind) {
 
     private static final String XML = ".xml";
 
+    private static final String STYLES = "word/styles.xml";
+
     /**
      * Reads the text of the container.
      *
-     * @return the text of every part that holds any, joined with a space, and nothing at all
-     *         when the file is not a compressed folder to begin with
+     * <p>The body of a word-processed document and the one part of an open-format text are read
+     * paragraph by paragraph, and the text is those paragraphs joined, so that the sections cut out of
+     * them for a locator naming one are stretches of the very text the quote is searched in.
+     *
+     * @return the text of every part that holds any, joined with a space, with the sections of a
+     *         word-processed document or an open-format text, and nothing at all when the file is not
+     *         a compressed folder to begin with
      * @throws IOException when the container or one of its parts cannot be read
      */
-    String read() throws IOException {
+    ReadText read() throws IOException {
         try (ZipFile archive = new ZipFile(this.file().toFile())) {
-            StringJoiner text = new StringJoiner(SPACE);
+            Map<String, List<DocumentParagraph>> parts = new LinkedHashMap<>();
             for (String name : this.named(archive)) {
-                text.add(this.written(unpacked(archive, name)));
+                parts.put(name, this.written(unpacked(archive, name)));
             }
-            return text.toString();
+            String text = parts.values()
+                .stream()
+                .map(paragraphs -> XmlText.joined(paragraphs.stream().map(DocumentParagraph::text).toList()))
+                .collect(Collectors.joining(SPACE));
+            return ReadText.sectioned(text, this.sections(archive, parts));
         } catch (ZipException _) {
-            return NOTHING;
+            return ReadText.read(Optional.of(NOTHING));
         }
     }
 
-    private String written(String part) throws IOException {
+    /*
+     * The sections of the body of a word-processed document or an open-format text, and of no other
+     * container.
+     */
+    private Optional<SourceSections> sections(
+        ZipFile archive, Map<String, List<DocumentParagraph>> parts
+    ) throws IOException {
+        Optional<List<DocumentParagraph>> body = Optional.of(this.file())
+            .filter(SourceSections::headed)
+            .flatMap(_ -> Optional.ofNullable(parts.get(this.kind() == ArchiveKind.WORD ? WORD_BODY : OPEN_PART)));
+        return body.isPresent()
+            ? Optional.of(SourceSections.of(body.orElseThrow(), styles(archive)))
+            : Optional.empty();
+    }
+
+    private List<DocumentParagraph> written(String part) throws IOException {
         XmlText text = new XmlText(part);
         return switch (this.kind()) {
-            case WORD, SLIDES -> text.paragraphs();
-            default -> text.all();
+            case WORD, SLIDES -> text.styled();
+            default -> text.headed();
         };
+    }
+
+    /*
+     * The paragraph styles of a word-processed document, which an open-format text and a document
+     * keeping no styles part do without.
+     */
+    private static HeadingStyles styles(ZipFile archive) throws IOException {
+        Optional<ZipEntry> part = Optional.ofNullable(archive.getEntry(STYLES));
+        if (part.isEmpty()) {
+            return HeadingStyles.none();
+        }
+        try (InputStream read = archive.getInputStream(part.orElseThrow())) {
+            return HeadingStyles.read(read);
+        } catch (XMLStreamException exception) {
+            throw new IOException(exception);
+        }
     }
 
     private List<String> named(ZipFile archive) {

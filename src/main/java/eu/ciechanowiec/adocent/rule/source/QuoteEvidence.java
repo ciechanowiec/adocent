@@ -36,10 +36,11 @@ import java.util.stream.Collectors;
  *
  * <p>A quote found in a file read as written text is also measured against a locator naming lines of
  * that file, a quote found in a workbook against a locator naming its cells, and a quote found in a
- * stored message against a locator naming one message of the thread, and a quote found in the text
- * layer of a page-described document against a locator naming its pages, because the lines, the
- * cells, the messages and the pages are what such files are addressed by and flattening the text for
- * the search would otherwise lose them.
+ * stored message against a locator naming one message of the thread, a quote found in the text layer
+ * of a page-described document against a locator naming its pages, and a quote found in an editable
+ * document against a locator naming one of its sections, because the lines, the cells, the messages,
+ * the pages and the sections are what such files are addressed by and flattening the text for the
+ * search would otherwise lose them.
  *
  * @param reading the document and the project the quotes are read in
  */
@@ -103,8 +104,8 @@ record QuoteEvidence(SourceReading reading) {
     }
 
     /*
-     * The lines, cells, messages and pages of every quoted file, each taken only for a file some
-     * locator addresses by them.
+     * The lines, cells, messages, pages and sections of every quoted file, each taken only for a file
+     * some locator addresses by them.
      */
     private static Map<Path, Positions> positions(
         Collection<Quoted> quoted, Map<Path, CompletableFuture<Searched>> readings
@@ -121,6 +122,9 @@ record QuoteEvidence(SourceReading reading) {
         Map<Path, Optional<SourcePages>> paged = addressed(
             quoted, Quoted::paged, file -> searched(readings, file).pages()
         );
+        Map<Path, Optional<SourceSections>> sectioned = addressed(
+            quoted, Quoted::sectioned, file -> searched(readings, file).read().sections()
+        );
         return readings.keySet()
             .stream()
             .collect(
@@ -130,7 +134,8 @@ record QuoteEvidence(SourceReading reading) {
                         Optional.ofNullable(lined.get(file)).flatMap(Function.identity()),
                         Optional.ofNullable(gridded.get(file)).flatMap(Function.identity()),
                         Optional.ofNullable(threaded.get(file)).flatMap(Function.identity()),
-                        Optional.ofNullable(paged.get(file)).flatMap(Function.identity())
+                        Optional.ofNullable(paged.get(file)).flatMap(Function.identity()),
+                        Optional.ofNullable(sectioned.get(file)).flatMap(Function.identity())
                     )
                 )
             );
@@ -217,9 +222,17 @@ record QuoteEvidence(SourceReading reading) {
         }
 
         /*
-         * Only a quote found in text read line by line, cell by cell, message by message or page by
-         * page is measured against its locator, because only there does a line, a cell, a message or
-         * a page of the text stand where one of the file does.
+         * Whether the locator is a section address of an editable document, which is what the
+         * sections of such a document are kept for.
+         */
+        boolean sectioned() {
+            return this.location().section().isPresent();
+        }
+
+        /*
+         * Only a quote found in text read line by line, cell by cell, message by message, page by page
+         * or section by section is measured against its locator, because only there does a line, a
+         * cell, a message, a page or a section of the text stand where one of the file does.
          */
         QuoteCheck checked(Searched searched, Positions positions) {
             QuoteOutcome outcome = searched.outcome(this.quote());
@@ -236,12 +249,12 @@ record QuoteEvidence(SourceReading reading) {
     }
 
     /*
-     * The lines, cells, messages or pages of the file a quote was found in, each kept only when some
-     * locator of the document addresses the file by them.
+     * The lines, cells, messages, pages or sections of the file a quote was found in, each kept only
+     * when some locator of the document addresses the file by them.
      */
     private record Positions(
         Optional<SourceLines> lines, Optional<WorkbookCells> cells, Optional<MailMessages> messages,
-        Optional<SourcePages> pages
+        Optional<SourcePages> pages, Optional<SourceSections> sections
     ) {
 
         Optional<LocatorFault> fault(QuoteLocation location, String wanted) {
@@ -249,7 +262,8 @@ record QuoteEvidence(SourceReading reading) {
                 .flatMap(read -> location.fault(read, wanted))
                 .or(() -> this.cells().flatMap(grid -> location.fault(grid, wanted)))
                 .or(() -> this.messages().flatMap(thread -> location.fault(thread, wanted)))
-                .or(() -> this.pages().flatMap(document -> location.fault(document, wanted)));
+                .or(() -> this.pages().flatMap(document -> location.fault(document, wanted)))
+                .or(() -> this.sections().flatMap(document -> location.fault(document, wanted)));
         }
     }
 

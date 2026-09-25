@@ -128,24 +128,42 @@ class QuoteLocatedPdfCommandTest {
         return reported;
     }
 
+    /**
+     * Lints the included entry with the locator of its item replaced.
+     *
+     * @param run      the command run of the project
+     * @param language the language of the document
+     * @param reported the included entry, citing the archived file
+     * @param locator  the locator to write in place of the line locator
+     * @return the outcome of the run
+     */
     @SneakyThrows
-    private static Outcome located(CommandRun run, String language, String reported, String locator) {
+    static Outcome located(CommandRun run, String language, String reported, String locator) {
         Files.writeString(
             run.workingDirectory().resolve(INCLUDED), reported.replace(ITEM, ITEM.replace("line 1", locator))
         );
         return QuoteLocatedCommandTest.lint(run, language);
     }
 
-    /*
-     * The digest the entry records for the text archive it starts with.
+    /**
+     * Reads the digest the entry records for the text archive it starts with.
+     *
+     * @param entry the included entry
+     * @return the digest, in hexadecimal
      */
-    private static String recorded(String entry) {
+    static String recorded(String entry) {
         String recorded = entry.lines().filter(line -> line.startsWith("SHA-256::")).findFirst().orElseThrow();
         return recorded.substring(recorded.indexOf("`+") + 2, recorded.indexOf("+`"));
     }
 
+    /**
+     * Digests bytes the way an entry records them.
+     *
+     * @param bytes the bytes of an archived file
+     * @return the SHA-256 digest, in hexadecimal
+     */
     @SneakyThrows
-    private static String digest(byte[] bytes) {
+    static String digest(byte[] bytes) {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
     }
 }

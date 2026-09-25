@@ -218,8 +218,16 @@ class QuoteLocatedPdfTest {
         return located(root, archived(root, "report.pdf", document.bytes()), locator, quote);
     }
 
+    /**
+     * Archives a file in a project under a name.
+     *
+     * @param root  the project
+     * @param name  the name the file is archived under
+     * @param bytes the bytes of the file
+     * @return the archive path of the file
+     */
     @SneakyThrows
-    private static String archived(Path root, String name, byte[] bytes) {
+    static String archived(Path root, String name, byte[] bytes) {
         String archived = ".adocent/resources/sources/" + name;
         Path archive = root.resolve(archived);
         Files.createDirectories(archive.getParent());
@@ -227,7 +235,16 @@ class QuoteLocatedPdfTest {
         return archived;
     }
 
-    private static List<Finding> located(Path root, String archived, String locator, String quote) {
+    /**
+     * Runs the rule over a document quoting an archived file with a locator.
+     *
+     * @param root     the project
+     * @param archived the archive path of the file
+     * @param locator  the locator of the quote
+     * @param quote    the quote
+     * @return the findings of the rule
+     */
+    static List<Finding> located(Path root, String archived, String locator, String quote) {
         SourceReading reading = new SourceWorkspace(root).reading(document(archived, locator, quote));
         return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.document());
     }

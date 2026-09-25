@@ -15,15 +15,20 @@ import java.util.Optional;
  *
  * <p>A workbook is read cell by cell, and its cells are kept beside the text they make, so that a
  * locator naming cells is measured against the same reading the text came from. A stored message is
- * read message by message in the same way, for a locator naming a message.
+ * read message by message in the same way, for a locator naming a message, and a word-processed
+ * document or an open-format text is read with the sections of its body, for a locator naming a
+ * section.
  *
  * @param text       the text, or nothing when the source holds none a search could run over
  * @param recognized whether the text was recognized rather than read
  * @param cells      the cells the text was laid out from, for a workbook that yields text
  * @param messages   the messages the text was laid out from, for a stored message that yields text
+ * @param sections   the sections of the body the text was joined from, for a document that has them
+ *                   and yields text
  */
 record ReadText(
-    Optional<String> text, boolean recognized, Optional<WorkbookCells> cells, Optional<MailMessages> messages
+    Optional<String> text, boolean recognized, Optional<WorkbookCells> cells, Optional<MailMessages> messages,
+    Optional<SourceSections> sections
 ) {
 
     ReadText {
@@ -31,6 +36,7 @@ record ReadText(
         text = said;
         cells = cells.filter(_ -> said.isPresent());
         messages = messages.filter(_ -> said.isPresent());
+        sections = sections.filter(_ -> said.isPresent());
     }
 
     /**
@@ -40,7 +46,7 @@ record ReadText(
      * @return the reading
      */
     static ReadText read(Optional<String> text) {
-        return new ReadText(text, false, Optional.empty(), Optional.empty());
+        return new ReadText(text, false, Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     /**
@@ -50,7 +56,7 @@ record ReadText(
      * @return the reading
      */
     static ReadText gridded(WorkbookCells cells) {
-        return new ReadText(Optional.of(cells.text()), false, Optional.of(cells), Optional.empty());
+        return new ReadText(Optional.of(cells.text()), false, Optional.of(cells), Optional.empty(), Optional.empty());
     }
 
     /**
@@ -60,7 +66,21 @@ record ReadText(
      * @return the reading
      */
     static ReadText messaged(MailMessages messages) {
-        return new ReadText(Optional.of(messages.text()), false, Optional.empty(), Optional.of(messages));
+        return new ReadText(
+            Optional.of(messages.text()), false, Optional.empty(), Optional.of(messages), Optional.empty()
+        );
+    }
+
+    /**
+     * Keeps the text of a document container together with the sections of its body, when it has any.
+     *
+     * @param text     the text of the container
+     * @param sections the sections of the body the text was joined from, when the document is read by
+     *                 its sections
+     * @return the reading
+     */
+    static ReadText sectioned(String text, Optional<SourceSections> sections) {
+        return new ReadText(Optional.of(text), false, Optional.empty(), Optional.empty(), sections);
     }
 
     /**
@@ -70,6 +90,6 @@ record ReadText(
      * @return the reading
      */
     static ReadText recognized(Optional<String> text) {
-        return new ReadText(text, true, Optional.empty(), Optional.empty());
+        return new ReadText(text, true, Optional.empty(), Optional.empty(), Optional.empty());
     }
 }

@@ -108,7 +108,7 @@ record ExtractedText(Path file, RecognitionCache cache) {
     private ReadText contained(ArchiveKind kind) throws IOException {
         return WorkbookCells.gridded(this.file())
             ? ReadText.gridded(WorkbookCells.read(this.file()))
-            : ReadText.read(Optional.of(new OfficeText(this.file(), kind).read()));
+            : new OfficeText(this.file(), kind).read();
     }
 
     /*

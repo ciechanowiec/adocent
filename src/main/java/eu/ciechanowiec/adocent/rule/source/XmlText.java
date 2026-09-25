@@ -6,8 +6,13 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
@@ -19,8 +24,10 @@ import javax.xml.stream.XMLStreamReader;
  * <p>The two readings are the two ways the document formats hold text. A word-processed document and
  * a slide deck put the text of one paragraph in runs that split mid-word, so the runs of a paragraph
  * join without a separator and the paragraphs join with a space. An open-format text or presentation
- * keeps everything in one part, so all of its text is read. A workbook is read by its cells instead,
- * from parts opened here with the same refusals.
+ * keeps everything in one part, so all of its text is read. Either reading keeps the paragraphs apart,
+ * each with what it names about being a heading, so the sections of a document are cut out of the
+ * same paragraphs its text is joined from. A workbook is read by its cells instead, from parts opened
+ * here with the same refusals.
  *
  * <p>The part is parsed rather than searched, and the parser is given neither a document type nor an
  * external entity, so a container built to make the parser fetch something reaches nothing and a
@@ -40,65 +47,163 @@ record XmlText(String written) {
 
     private static final String SPACE = " ";
 
+    private static final String STYLE = "pStyle";
+
+    private static final String OUTLINE = "outlineLvl";
+
+    private static final String VALUE = "val";
+
+    private static final String CHANGE = "pPrChange";
+
+    private static final String HEADING = "h";
+
+    private static final String LEVEL = "outline-level";
+
+    private static final String NOTE = "note";
+
+    private static final Set<String> SPACED = Set.of("s", "tab", "line-break");
+
+    private static final int BODY = 9;
+
+    private static final Pattern DIGITS = Pattern.compile("[0-9]{1,3}");
+
     /**
-     * Reads the part as paragraphs of runs.
+     * Reads the part as paragraphs of runs, each with the style and the outline level it names for
+     * itself.
      *
-     * @return the text of the paragraphs, joined with a space
+     * <p>A paragraph element closes the paragraph being built, so the text before the first one and
+     * the text of a paragraph nested in another stand as paragraphs of their own, exactly as the text
+     * of the part is joined.
+     *
+     * @return the paragraphs, in the order they are written
      * @throws IOException when the part is not well-formed
      */
-    String paragraphs() throws IOException {
-        Collection<String> chunks = new ArrayList<>();
-        StringBuilder paragraph = new StringBuilder();
+    List<DocumentParagraph> styled() throws IOException {
+        List<DocumentParagraph> paragraphs = new ArrayList<>();
+        Building building = new Building();
         XMLStreamReader read = this.opened();
         try {
             while (read.hasNext()) {
-                paragraphed(read, chunks, paragraph);
+                paragraphed(read, paragraphs, building);
             }
         } catch (XMLStreamException exception) {
             throw new IOException(exception);
         }
-        chunks.add(paragraph.toString());
-        return joined(chunks);
+        paragraphs.add(building.closed());
+        return List.copyOf(paragraphs);
     }
 
     /*
-     * A paragraph element closes the paragraph being built, and every other event contributes to it
-     * whatever text it carries.
+     * A paragraph element closes the paragraph being built, the style and outline level a paragraph
+     * names are its own, and every other event contributes to it whatever text it carries. The
+     * properties a tracked change records as the ones a paragraph had before are passed over whole,
+     * since a paragraph changed from a heading to body text names no style of its own.
      */
     private static void paragraphed(
-        XMLStreamReader read, Collection<String> chunks, StringBuilder paragraph
+        XMLStreamReader read, Collection<DocumentParagraph> paragraphs, Building building
     ) throws XMLStreamException {
         String name = started(read);
         if (PARAGRAPH.equals(name)) {
-            chunks.add(paragraph.toString());
-            paragraph.setLength(0);
+            paragraphs.add(building.closed());
         } else {
-            paragraph.append(run(read, name));
+            propertied(read, name, building);
+        }
+    }
+
+    private static void propertied(XMLStreamReader read, String name, Building building) throws XMLStreamException {
+        if (STYLE.equals(name)) {
+            building.style(value(read, VALUE));
+        } else {
+            outlined(read, name, building);
+        }
+    }
+
+    private static void outlined(XMLStreamReader read, String name, Building building) throws XMLStreamException {
+        if (OUTLINE.equals(name)) {
+            building.outline(value(read, VALUE).flatMap(XmlText::number).map(XmlText::level));
+        } else {
+            changed(read, name, building);
+        }
+    }
+
+    private static void changed(XMLStreamReader read, String name, Building building) throws XMLStreamException {
+        if (CHANGE.equals(name)) {
+            skipped(read);
+        } else {
+            building.add(run(read, name));
+        }
+    }
+
+    /*
+     * Reads past the element the reader stands at, to its end.
+     */
+    private static void skipped(XMLStreamReader read) throws XMLStreamException {
+        int depth = 1;
+        while (depth > 0) {
+            int event = read.next();
+            if (event == XMLStreamConstants.START_ELEMENT) {
+                depth++;
+            } else if (event == XMLStreamConstants.END_ELEMENT) {
+                depth--;
+            }
         }
     }
 
     /**
-     * Reads every piece of text the part holds.
+     * Reads every piece of text the part holds, set apart at each heading of an open-format text.
      *
-     * @return the text, joined with a space
+     * <p>A heading is a paragraph of its own at the outline level it names, the first level when it
+     * names none, and the text between two headings is one paragraph that is no heading. The pieces
+     * of one paragraph are joined with a space, as the pieces of the whole part are. The name of a
+     * heading is its pieces joined as they are shown, without a space where only a change of format
+     * parts them, and without the note it may carry.
+     *
+     * @return the paragraphs, in the order they are written
      * @throws IOException when the part is not well-formed
      */
-    String all() throws IOException {
-        Collection<String> chunks = new ArrayList<>();
+    List<DocumentParagraph> headed() throws IOException {
+        Heading heading = new Heading();
         XMLStreamReader read = this.opened();
         try {
             while (read.hasNext()) {
-                if (read.next() == XMLStreamConstants.CHARACTERS) {
-                    chunks.add(read.getText());
-                }
+                heading.read(read, read.next());
             }
         } catch (XMLStreamException exception) {
             throw new IOException(exception);
         }
-        return joined(chunks);
+        return heading.closed();
     }
 
-    private static String joined(Collection<String> chunks) {
+    /*
+     * The value of the attribute of the element the reader stands at that has the local name given,
+     * whatever namespace the format writes it in.
+     */
+    private static Optional<String> value(XMLStreamReader read, String local) {
+        return IntStream.range(0, read.getAttributeCount())
+            .filter(index -> local.equals(read.getAttributeLocalName(index)))
+            .mapToObj(read::getAttributeValue)
+            .findFirst();
+    }
+
+    private static Optional<Integer> number(String written) {
+        return Optional.of(written.strip()).filter(DIGITS.asMatchPredicate()).map(Integer::valueOf);
+    }
+
+    /*
+     * A word-processed outline level counts from 0 for the first heading level, and its tenth level
+     * is body text rather than a heading.
+     */
+    private static int level(int outline) {
+        return outline < BODY ? outline + 1 : 0;
+    }
+
+    /**
+     * Joins the pieces of text of a part the way the text of the part is joined.
+     *
+     * @param chunks the pieces, in the order they are written
+     * @return the pieces holding any text, joined with a space
+     */
+    static String joined(Collection<String> chunks) {
         return chunks.stream().filter(chunk -> !chunk.isBlank()).collect(Collectors.joining(SPACE));
     }
 
@@ -142,5 +247,128 @@ record XmlText(String written) {
         List.of(XMLInputFactory.SUPPORT_DTD, XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES)
             .forEach(property -> factory.setProperty(property, false));
         return factory;
+    }
+
+    /*
+     * The paragraph being read, which takes the first style and the first outline level it names.
+     */
+    private static final class Building {
+
+        private final List<String> text;
+
+        private final AtomicReference<Optional<String>> style;
+
+        private final AtomicReference<Optional<Integer>> outline;
+
+        Building() {
+            this.text = new ArrayList<>();
+            this.style = new AtomicReference<>(Optional.empty());
+            this.outline = new AtomicReference<>(Optional.empty());
+        }
+
+        void add(String piece) {
+            this.text.add(piece);
+        }
+
+        void style(Optional<String> named) {
+            this.style.updateAndGet(kept -> kept.or(() -> named));
+        }
+
+        void outline(Optional<Integer> named) {
+            this.outline.updateAndGet(kept -> kept.or(() -> named));
+        }
+
+        DocumentParagraph closed() {
+            String written = String.join(NONE, this.text);
+            this.text.clear();
+            return new DocumentParagraph(
+                written, written, this.style.getAndSet(Optional.empty()), this.outline.getAndSet(Optional.empty())
+            );
+        }
+    }
+
+    /*
+     * The paragraphs of an open-format part being read, set apart at every heading.
+     */
+    private static final class Heading {
+
+        private final List<DocumentParagraph> paragraphs;
+
+        private final Collection<String> chunks;
+
+        private final List<String> name;
+
+        private final AtomicReference<Optional<Integer>> level;
+
+        private final AtomicInteger notes;
+
+        Heading() {
+            this.paragraphs = new ArrayList<>();
+            this.chunks = new ArrayList<>();
+            this.name = new ArrayList<>();
+            this.level = new AtomicReference<>(Optional.empty());
+            this.notes = new AtomicInteger();
+        }
+
+        void read(XMLStreamReader read, int event) {
+            switch (event) {
+                case XMLStreamConstants.CHARACTERS -> this.said(read.getText());
+                case XMLStreamConstants.START_ELEMENT -> this.opened(read);
+                case XMLStreamConstants.END_ELEMENT -> this.ended(read.getLocalName());
+                default -> {
+                    // No other event carries text or sets a heading apart.
+                }
+            }
+        }
+
+        /*
+         * A piece of text belongs to the text of the paragraph, and to the name of a heading unless a
+         * note it carries holds it.
+         */
+        private void said(String piece) {
+            this.chunks.add(piece);
+            if (this.notes.get() == 0) {
+                this.name.add(piece);
+            }
+        }
+
+        private void opened(XMLStreamReader read) {
+            String element = read.getLocalName();
+            if (HEADING.equals(element)) {
+                this.set();
+                this.level.set(Optional.of(value(read, LEVEL).flatMap(XmlText::number).orElse(1)));
+            } else if (NOTE.equals(element)) {
+                this.notes.incrementAndGet();
+            } else if (SPACED.contains(element)) {
+                this.name.add(SPACE);
+            }
+        }
+
+        private void ended(String element) {
+            if (HEADING.equals(element)) {
+                this.set();
+            } else if (NOTE.equals(element)) {
+                this.notes.decrementAndGet();
+            }
+        }
+
+        /*
+         * Closes the paragraph being read, and the next one is no heading until one opens.
+         */
+        private void set() {
+            this.paragraphs.add(
+                new DocumentParagraph(
+                    joined(this.chunks), String.join(NONE, this.name), Optional.empty(),
+                    this.level.getAndSet(Optional.empty())
+                )
+            );
+            this.chunks.clear();
+            this.name.clear();
+        }
+
+        List<DocumentParagraph> closed() {
+            this.set();
+            return List.copyOf(this.paragraphs);
+        }
     }
 }
