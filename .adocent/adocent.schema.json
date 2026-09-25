@@ -460,6 +460,7 @@
         "Source.StatusRequired",
         "Source.FileExists",
         "Source.DigestMatches",
+        "Source.EmailFields",
         "Source.QuoteFound",
         "Source.QuoteLocated",
         "Source.QuoteUnverifiable",

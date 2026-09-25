@@ -1524,6 +1524,17 @@
     "failingExample": "SHA-256:: `+0000000000000000000000000000000000000000000000000000000000000000+`"
   },
   {
+    "id": "Source.EmailFields",
+    "group": "Source",
+    "name": "EmailFields",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Email entry whose Sender or Sent on differs from the From or Date of the archived stored message",
+    "rationale": "An email entry records who sent the message and when, so its Sender and Sent on must name the sender and the sending time the archived message carries.",
+    "reference": "README-guideline-writing.adoc#source-type",
+    "failingExample": "Sender:: bob@example.com"
+  },
+  {
     "id": "Source.QuoteFound",
     "group": "Source",
     "name": "QuoteFound",

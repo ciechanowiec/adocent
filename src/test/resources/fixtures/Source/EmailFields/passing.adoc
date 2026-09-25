@@ -1,0 +1,22 @@
+= Mail Notes
+
+// adocent-fixture: source sample.eml
+
+[[sources]]
+== Sources
+
+. [[notice,The retention notice]]_The retention notice_
+[horizontal.source-fields]
+Title:: The retention notice
+Type:: Email
+Sender:: Registrar <registrar@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/sample.eml`
+
+. [[notice-local,The retention notice in local time]]_The retention notice in local time_
+[horizontal.source-fields]
+Title:: The retention notice in local time
+Type:: Email
+Sender:: registrar@EXAMPLE.invalid
+Sent on:: 15 June 2026 11:12:00 Europe/Warsaw
+Archived as:: `.adocent/resources/sources/sample.eml`

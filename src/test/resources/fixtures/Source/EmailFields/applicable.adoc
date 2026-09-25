@@ -1,0 +1,35 @@
+= Mail Notes
+
+// adocent-fixture: source sample.eml
+
+The example below is markup on display rather than an entry of this document:
+
+[source,asciidoc]
+----
+. [[shown,The shown notice]]_The shown notice_
+[horizontal.source-fields]
+Title:: The shown notice
+Type:: Email
+Sender:: Clerk <clerk@example.invalid>
+Sent on:: 16 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/sample.eml`
+----
+
+[[sources]]
+== Sources
+
+. [[paper,The printed notice]]_The printed notice_
+[horizontal.source-fields]
+Title:: The printed notice
+Type:: Email
+Sender:: Clerk <clerk@example.invalid>
+Sent on:: 16 June 2026 09:12 UTC
+Not archived:: paper copy kept by the registrar
+
+. [[notice,The retention notice]]_The retention notice_
+[horizontal.source-fields]
+Title:: The retention notice
+Type:: Email
+Sender:: Clerk <clerk@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/sample.eml`

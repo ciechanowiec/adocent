@@ -109,18 +109,12 @@ public record SourceChecks(ProjectRepository repository, ProjectEvidence evidenc
     }
 
     /*
-     * The rules that read the file the entry points at: whether it is there at all, and whether the
-     * bytes the citation rests on are pinned by the repository that keeps it.
+     * The rules that read the file the entry points at: whether it is there at all, whether an email
+     * entry records the sender and sending time of the message it holds, and whether the bytes the
+     * citation rests on are pinned by the repository that keeps it.
      */
     private List<BuiltInCheck> reached() {
-        return Stream.concat(
-            Stream.of(
-                new DigestMatches(this.repository()), new FileExists(
-                    this.repository()
-                )
-            ),
-            this.pinned().stream()
-        ).toList();
+        return Stream.concat(new ArchiveChecks(this.repository()).all().stream(), this.pinned().stream()).toList();
     }
 
     private List<BuiltInCheck> pinned() {

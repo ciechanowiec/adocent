@@ -102,12 +102,22 @@ record Mailbox(String name, String address) {
      * @return whether the addresses are the same and a display name written here is the message's
      */
     boolean covers(Mailbox sent) {
-        int at = this.address().lastIndexOf(AT);
-        int other = sent.address().lastIndexOf(AT);
-        boolean local = this.address().substring(0, at).equals(sent.address().substring(0, other));
-        boolean domain = this.address().substring(at + 1).equalsIgnoreCase(sent.address().substring(other + 1));
         boolean named = this.name().isEmpty() || this.name().equals(sent.name());
-        return local && domain && named;
+        return this.sameAddress(sent) && named;
+    }
+
+    /**
+     * Says whether this sender, as a source entry records it, agrees with the sender of a message.
+     *
+     * <p>The display name is compared only when both write one, so an entry is held only to the name
+     * a message shows and a message is held only to the name an entry records.
+     *
+     * @param sent the sender the message names
+     * @return whether the addresses are the same and the display names are, when both are written
+     */
+    boolean agrees(Mailbox sent) {
+        boolean unnamed = sent.name().isEmpty() && this.sameAddress(sent);
+        return unnamed || this.covers(sent);
     }
 
     /**
@@ -137,6 +147,13 @@ record Mailbox(String name, String address) {
      */
     String described() {
         return this.name().isEmpty() ? this.address() : "%s <%s>".formatted(this.name(), this.address());
+    }
+
+    private boolean sameAddress(Mailbox sent) {
+        int at = this.address().lastIndexOf(AT);
+        int other = sent.address().lastIndexOf(AT);
+        boolean local = this.address().substring(0, at).equals(sent.address().substring(0, other));
+        return local && this.address().substring(at + 1).equalsIgnoreCase(sent.address().substring(other + 1));
     }
 
     /*

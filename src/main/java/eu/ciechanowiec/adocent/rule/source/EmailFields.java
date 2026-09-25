@@ -1,0 +1,129 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
+import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Compares the sender and the sending time an email entry records with the message it archives.
+ *
+ * <p>An email entry names who sent the message and when, and a stored message carries both in its
+ * own {@code From} and {@code Date} headers, so the entry is held to the message the file holds. The
+ * address is compared with its domain in any letter case and the part before the at sign exactly, and
+ * a display name only when the entry records one and the message shows one. The sending time is read
+ * as the instant the entry's own date-and-time notation names and compared to the coarser of the two
+ * precisions, so an entry that leaves out the seconds is held to the minute.
+ *
+ * <p>Nothing is guessed. A value the field's shape does not accept is the concern of the rule about
+ * field shapes, a zone written as an abbreviation or unknown to the runtime names no instant, and a
+ * message whose headers name no one sender or no readable time, or that cannot be read at all, is not
+ * compared.
+ *
+ * @param repository the project that owns the archive
+ */
+record EmailFields(ProjectRepository repository) implements BuiltInCheck {
+
+    private static final String EMAIL = "Email";
+
+    private static final String SENDER = "Sender";
+
+    private static final String SENT = "Sent on";
+
+    /*
+     * The entry notation allows more spacing than a locator, a Polish year followed by its
+     * abbreviation and a zone right after the clock. The field's shape has already accepted the
+     * value, so the parts only need to be found. The zone is only one a written time reads, so an
+     * abbreviation that happens to be a region of the runtime's rules is never read as one.
+     */
+    private static final Pattern NOTATION = Pattern.compile(
+        "(?<day>[0-9]{1,2})\\s+(?<month>\\S+)\\s+(?<year>[0-9]{4})(?:\\s+(?:r\\.|roku))?\\s+"
+            + "(?<hour>[0-9]{2}):(?<minute>[0-9]{2})(?::(?<second>[0-9]{2}))?+ ?(?<zone>" + WrittenTime.ZONE + ")"
+    );
+
+    @Override
+    public RuleId id() {
+        return SourceReading.rule("EmailFields");
+    }
+
+    @Override
+    public List<Finding> findings(Document document) {
+        SourceReading reading = new SourceReading(document, this.repository());
+        return reading.archived()
+            .stream()
+            .filter(EmailFields::email)
+            .flatMap(entry -> this.compared(reading, entry))
+            .toList();
+    }
+
+    private static boolean email(BibliographyEntry entry) {
+        return new EntrySchema(entry).kind().map(SourceTypes::name).filter(EMAIL::equals).isPresent();
+    }
+
+    private Stream<Finding> compared(SourceReading reading, BibliographyEntry entry) {
+        String path = reading.named(entry).orElse("");
+        return reading.file(entry)
+            .filter(file -> ArchiveKind.of(file) == ArchiveKind.MAIL)
+            .flatMap(file -> new ExtractedText(file, new RecognitionCache(this.repository())).read().messages())
+            .flatMap(messages -> messages.messages().stream().findFirst())
+            .stream()
+            .flatMap(
+                message -> Stream.of(sender(reading, entry, message, path), sent(reading, entry, message, path))
+            )
+            .flatMap(Optional::stream);
+    }
+
+    private static Optional<Finding> sender(
+        SourceReading reading, BibliographyEntry entry, MailMessage message, String path
+    ) {
+        Language language = reading.document().language();
+        return Optional.ofNullable(entry.fields().get(SENDER))
+            .map(String::strip)
+            .filter(value -> FieldShape.MAILBOX.fits(value, language))
+            .flatMap(
+                value -> Mailbox.written(value)
+                    .flatMap(recorded -> message.sender().filter(from -> !recorded.agrees(from)))
+                    .map(
+                        from -> reading.found(
+                            entry, SENDER, "The \"%s\" value \"%s\" is not the sender of \"%s\", which is %s"
+                                .formatted(SENDER, value, path, from.described())
+                        )
+                    )
+            );
+    }
+
+    private static Optional<Finding> sent(
+        SourceReading reading, BibliographyEntry entry, MailMessage message, String path
+    ) {
+        Language language = reading.document().language();
+        return Optional.ofNullable(entry.fields().get(SENT))
+            .map(String::strip)
+            .filter(value -> FieldShape.MOMENT.fits(value, language))
+            .flatMap(
+                value -> timed(value)
+                    .filter(recorded -> !recorded.instants().isEmpty())
+                    .flatMap(recorded -> message.sent().filter(moment -> !recorded.names(moment)))
+                    .map(
+                        moment -> reading.found(
+                            entry, SENT, "The \"%s\" value \"%s\" is not when \"%s\" was sent, which is %s"
+                                .formatted(SENT, value, path, moment.described())
+                        )
+                    )
+            );
+    }
+
+    private static Optional<WrittenTime> timed(String value) {
+        return Stream.of(NOTATION.matcher(value))
+            .filter(Matcher::matches)
+            .flatMap(match -> WrittenTime.of(match).stream())
+            .findFirst();
+    }
+}

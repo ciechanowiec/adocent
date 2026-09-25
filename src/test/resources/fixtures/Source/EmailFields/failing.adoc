@@ -1,0 +1,24 @@
+= Mail Notes
+
+// adocent-fixture: source sample.eml
+
+Each entry below records a sender or a sending time the archived message does not carry.
+
+[[sources]]
+== Sources
+
+. [[notice,The retention notice]]_The retention notice_
+[horizontal.source-fields]
+Title:: The retention notice
+Type:: Email
+Sender:: Clerk <clerk@example.invalid>
+Sent on:: 15 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/sample.eml`
+
+. [[notice-late,The retention notice a day late]]_The retention notice a day late_
+[horizontal.source-fields]
+Title:: The retention notice a day late
+Type:: Email
+Sender:: Registrar <registrar@example.invalid>
+Sent on:: 16 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/sample.eml`

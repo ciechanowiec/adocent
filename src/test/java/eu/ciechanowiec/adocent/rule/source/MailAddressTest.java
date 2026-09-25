@@ -38,8 +38,8 @@ class MailAddressTest {
     )
     void readsTheSenderAndTheInstantALocatorNames(String locator, String instant, boolean seconds) {
         MailAddress address = MailAddress.read(locator).orElseThrow();
-        assertEquals(List.of(Instant.parse(instant)), address.instants());
-        assertEquals(seconds, address.seconds());
+        assertEquals(List.of(Instant.parse(instant)), address.time().instants());
+        assertEquals(seconds, address.time().seconds());
     }
 
     @ParameterizedTest
@@ -71,12 +71,13 @@ class MailAddressTest {
     void namesNoInstantForATimeTheRegionSkipsAndBothForATimeItRepeats() {
         assertEquals(
             List.of(),
-            MailAddress.read("anna.nowak@example.com, 29 March 2026 02:30 Europe/Warsaw").orElseThrow().instants()
+            MailAddress.read("anna.nowak@example.com, 29 March 2026 02:30 Europe/Warsaw").orElseThrow().time()
+                .instants()
         );
         assertEquals(
             List.of(Instant.parse("2026-10-25T00:30:00Z"), Instant.parse("2026-10-25T01:30:00Z")),
             MailAddress.read("anna.nowak@example.com, 25 października 2026 02:30 Europe/Warsaw").orElseThrow()
-                .instants()
+                .time().instants()
         );
     }
 

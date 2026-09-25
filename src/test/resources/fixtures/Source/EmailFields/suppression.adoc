@@ -1,0 +1,16 @@
+= Mail Notes
+
+// adocent-fixture: source sample.eml
+
+[[sources]]
+== Sources
+
+// adocent-disable Source.EmailFields
+. [[notice,The retention notice]]_The retention notice_
+[horizontal.source-fields]
+Title:: The retention notice
+Type:: Email
+Sender:: Clerk <clerk@example.invalid>
+Sent on:: 16 June 2026 09:12 UTC
+Archived as:: `.adocent/resources/sources/sample.eml`
+// adocent-enable Source.EmailFields
