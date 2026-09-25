@@ -1170,6 +1170,17 @@
     "failingExample": "The difference held at p = 0.000 across the runs."
   },
   {
+    "id": "Convention.Arithmetic",
+    "group": "Convention",
+    "name": "Arithmetic",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Calculation written out with operands and an equals sign whose stated result the operands do not give",
+    "rationale": "A conclusion follows from its premises. A calculation the document writes out in full, with its numbers, operators and stated result, states its own premises, so a result those numbers do not give, at the decimal places it is written to, is wrong on its face.",
+    "reference": "README-guideline-writing.adoc#citation-support-check",
+    "failingExample": "The two deliveries hold 20 boxes: 12 + 8 = 21."
+  },
+  {
     "id": "Readability.SentenceLength",
     "group": "Readability",
     "name": "SentenceLength",

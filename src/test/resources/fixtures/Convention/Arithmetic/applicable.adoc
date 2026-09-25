@@ -1,0 +1,9 @@
+= Title
+
+----
+The two deliveries hold 20 boxes: 12 + 8 = 21.
+----
+
+The ticket reads `12 + 8 = 21`.
+
+The two deliveries hold 20 boxes: 12 + 8 = 21.

@@ -427,6 +427,7 @@
         "Convention.QuotePunctuation",
         "Convention.SentenceSpacing",
         "Convention.DecimalPlaces",
+        "Convention.Arithmetic",
 
         "Readability.SentenceLength",
         "Readability.ParagraphSentences",
