@@ -1,0 +1,8 @@
+= Title
+
+The park has one gate.
+
+// adocent-disable Structure.AbstractPosition
+[abstract]
+The note describes when the park gate opens.
+// adocent-enable Structure.AbstractPosition

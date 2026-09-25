@@ -15,6 +15,26 @@ import tools.jackson.databind.JsonNode;
 
 class RestatementRetirementCommandTest {
 
+    private static final String OPENING = """
+        [abstract]
+        == Abstract
+
+        The cache is cleared whenever a record of the table changes.
+
+        == Gate Status
+
+        """;
+
+    private static final String SECTIONS = """
+        == Cache Behavior
+
+        . The cache is cleared whenever a record of the table changes.
+        . The cache stores report data. It holds no personal data.
+
+        """;
+
+    private static final String CLAIM = "The gate is open.footnote:";
+
     private static final String ENGLISH = "en";
 
     private static final String INCLUDED = "bibliography/entry.adoc";
@@ -43,19 +63,7 @@ class RestatementRetirementCommandTest {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, ENGLISH);
         Path file = root.resolve(INCLUDED);
         String original = Files.readString(file);
-        String sections = """
-            [abstract]
-            == Abstract
-
-            The cache is cleared whenever a record of the table changes.
-
-            == Cache Behavior
-
-            . The cache is cleared whenever a record of the table changes.
-            . The cache stores report data. It holds no personal data.
-
-            """;
-        Files.writeString(file, original.replace("== About the Document", sections + "== About the Document"));
+        Files.writeString(file, developed(original));
         assertEquals(List.of(), CitationFormCommandTest.findings(run, ENGLISH));
         Files.writeString(file, original.replace("The note describes the gate.", "The gate is is open."));
         run.configured("document:\n  about: |-\n    == About the Document\n\n    The gate is is open.\nrules: {}\n");
@@ -119,5 +127,13 @@ class RestatementRetirementCommandTest {
         Files.writeString(file, Files.readString(file).replace(previous, body));
         run.configured("document:\n  about: |-\n" + (heading + "\n\n" + body).indent(4) + "rules: {}\n");
         return run;
+    }
+
+    private static String developed(String original) {
+        String developed = original.replace(CLAIM, OPENING + CLAIM)
+            .replace("== About the Document", SECTIONS + "== About the Document");
+        assertTrue(developed.contains(OPENING + CLAIM), developed);
+        assertTrue(developed.contains(SECTIONS + "== About the Document"), developed);
+        return developed;
     }
 }

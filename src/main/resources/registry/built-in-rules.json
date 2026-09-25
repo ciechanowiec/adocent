@@ -180,6 +180,17 @@
     "failingExample": "== Configuration\n\n== Configuration"
   },
   {
+    "id": "Structure.AbstractPosition",
+    "group": "Structure",
+    "name": "AbstractPosition",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Abstract marked with the abstract style after a section heading, paragraph, list or earlier marked abstract",
+    "rationale": "A document opens with its abstract. An abstract the author marks with the native abstract style, as a block or as a section, therefore stands before every section heading, paragraph and list of the document body.",
+    "reference": "README-guideline-writing.adoc#write-an-abstract",
+    "failingExample": "The park has one gate.\n\n[abstract]\nThe note describes when the park gate opens."
+  },
+  {
     "id": "Structure.DocumentHeader",
     "group": "Structure",
     "name": "DocumentHeader",

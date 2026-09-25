@@ -333,6 +333,7 @@
         "Structure.HeadingPunctuation",
         "Structure.DeclarativeHeading",
         "Structure.DuplicateHeading",
+        "Structure.AbstractPosition",
         "Structure.DocumentHeader",
         "Structure.HTMLPreamble",
         "Structure.AboutSection",

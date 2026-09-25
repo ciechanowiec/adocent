@@ -3,16 +3,18 @@ package eu.ciechanowiec.adocent.api;
 import java.util.List;
 
 /**
- * Full native paragraph extents and locally supplied target documents for reference checks.
+ * Full native paragraph extents and locally supplied target documents for reference checks, together with
+ * the other native occurrence facts the structural checks read.
  *
  * @param paragraphs all native prose occurrences, including independent cells and attached paragraphs
  * @param documents  independently assessed local target documents
  * @param scopes     exact paragraph-to-sibling-list occurrence ownership
  * @param visuals    assessed native visual occurrences and their local figure context
+ * @param abstracts  assessed natively marked abstracts in native document order
  */
 public record ReferenceContext(
     List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes,
-    List<NativeVisual> visuals
+    List<NativeVisual> visuals, List<MarkedAbstract> abstracts
 ) {
 
     /**
@@ -23,6 +25,7 @@ public record ReferenceContext(
         documents = List.copyOf(documents);
         scopes = List.copyOf(scopes);
         visuals = List.copyOf(visuals);
+        abstracts = List.copyOf(abstracts);
     }
 
     /**
@@ -46,5 +49,20 @@ public record ReferenceContext(
         List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes
     ) {
         this(paragraphs, documents, scopes, List.of());
+    }
+
+    /**
+     * Preserves construction without native marked-abstract assessment.
+     *
+     * @param paragraphs native prose occurrences
+     * @param documents  supplied target facts
+     * @param scopes     native paragraph-to-list ownership
+     * @param visuals    native visual occurrences
+     */
+    public ReferenceContext(
+        List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes,
+        List<NativeVisual> visuals
+    ) {
+        this(paragraphs, documents, scopes, visuals, List.of());
     }
 }

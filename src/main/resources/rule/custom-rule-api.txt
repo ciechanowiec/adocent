@@ -166,12 +166,16 @@ public record HeaderCell(String text, int column, int width) {
 public record MarkupCell(TableCell cell, int firstLine, int lastLine, int lastColumn) {
 }
 
-public record ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes, List<NativeVisual> visuals) {
+public record ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes, List<NativeVisual> visuals, List<MarkedAbstract> abstracts) {
     ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents);
     ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes);
+    ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes, List<NativeVisual> visuals);
 }
 
 public record NativeVisual(VisualOrigin origin, VisualCaption caption, Optional<ImageAlternative> image) {
+}
+
+public record MarkedAbstract(int position, boolean opening) {
 }
 
 public record VisualOrigin(int position, SourceSpan span, boolean figure) {
