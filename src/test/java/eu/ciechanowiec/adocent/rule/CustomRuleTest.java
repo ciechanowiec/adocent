@@ -145,7 +145,7 @@ class CustomRuleTest {
         @Override
         public List<Finding> check(Document document) {
             return document.sentences().stream()
-                .filter(sentence -> sentence.text().contains(OBJECTED))
+                .filter(sentence -> sentence.wording().contains(OBJECTED))
                 .map(sentence -> Finding.at(sentence, MESSAGE))
                 .toList();
         }

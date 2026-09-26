@@ -19,6 +19,9 @@ import java.util.List;
 /**
  * The building of the model out of one expansion and one parse.
  *
+ * <p>The bibliography and the author wording are read first, as the {@link SourceReading}, because
+ * every sentence of the model carries its author wording.
+ *
  * <p>Two readings of the document meet here. The parsed tree gives the structure and the body prose,
  * and the retained sources give the inline markup the parse resolves away. Both readings are of the
  * same expanded sources, so a cross reference the sources name and a section the tree names are
@@ -38,12 +41,10 @@ record DocumentModel(SourceExpansion expansion, ParsedMarkup parsed, Language la
      */
     ParsedDocument built() {
         DocumentSource source = this.expansion().source();
-        ProseContext context = new ProseContext(
-            new NodeSpan(source), new AttributeText(this.parsed().attributes()), this.language()
-        );
-        DocumentMarkup markup = new DocumentMarkup(source, this.parsed(), context);
-        MarkupIndex index = markup.index();
-        MarkupTree tree = new MarkupTree(context, this.parsed().root(), index.anchors());
+        SourceReading reading = SourceReading.of(source, this.parsed(), this.language());
+        DocumentMarkup markup = new DocumentMarkup(this.parsed(), reading);
+        MarkupIndex index = markup.index(reading);
+        MarkupTree tree = new MarkupTree(reading.context(), this.parsed().root(), index.anchors());
         List<ReadBlock> blocks = tree.blocks();
         return new ParsedDocument(this.document(source, index, tree, blocks), markup.facts(blocks));
     }

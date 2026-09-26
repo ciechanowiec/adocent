@@ -1,30 +1,32 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Anchor;
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.MarkupIndex;
 import eu.ciechanowiec.adocent.facts.DocumentStructure;
-import eu.ciechanowiec.adocent.facts.SourceRecord;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
  * The one pass over the retained sources that finds every piece of inline markup.
  *
- * <p>Anchors, cross references, footnotes and bibliography entries are swept together rather than
- * one kind at a time, because a reference is resolved against the very anchors this same pass found.
- * A second pass could resolve a reference against a different reading of the sources, and there is
- * only one reading of them.
+ * <p>Anchors, cross references and footnotes are swept together rather than one kind at a time,
+ * because a reference is resolved against the very anchors this same pass found. A second pass could
+ * resolve a reference against a different reading of the sources, and there is only one reading of
+ * them.
  *
- * @param source    the expanded sources to sweep
- * @param records   source-field ownership from the existing parse
- * @param structure native ownership from that same parse
+ * <p>The bibliography is read before the sweep, because the author wording every footnote body is
+ * read through masks the bibliography, and the sweep is handed the entries that reading found.
+ *
+ * @param structure    native ownership from the existing parse
+ * @param bibliography the bibliography entries the sources declare
+ * @param context      what every piece of prose is built with, the expanded sources among it
  */
-record MarkupSweep(DocumentSource source, List<SourceRecord> records, DocumentStructure structure) {
+record MarkupSweep(DocumentStructure structure, List<BibliographyEntry> bibliography, ProseContext context) {
 
     MarkupSweep {
-        records = List.copyOf(records);
+        bibliography = List.copyOf(bibliography);
     }
 
     /**
@@ -33,16 +35,17 @@ record MarkupSweep(DocumentSource source, List<SourceRecord> records, DocumentSt
      * @return everything the sweep found
      */
     MarkupIndex index() {
+        DocumentSource source = this.context().spans().source();
         InlineMarkup markup = new InlineMarkup(
-            new SourceScan(this.source(), new VerbatimRegions(this.source()).lines()),
-            new ReferenceBoundaries(this.source(), this.structure().references().paragraphs())
+            new SourceScan(source, new VerbatimRegions(source).lines()),
+            new ReferenceBoundaries(source, this.structure().references().paragraphs())
         );
         List<Anchor> declared = markup.anchors();
         return new MarkupIndex(
             declared,
             markup.references(declared.stream().map(Anchor::id).collect(Collectors.toUnmodifiableSet())),
-            markup.footnotes(),
-            new Bibliography(this.source(), Optional.of(this.records())).all()
+            new FootnoteReading(this.context()).all(),
+            this.bibliography()
         );
     }
 }

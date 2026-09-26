@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.ListItem;
 import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.Placement;
+import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.TableCell;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -152,7 +154,7 @@ record TableCells(ProseContext context) {
     ProseContext inside(LocatedCell cell) {
         return new ProseContext(
             this.context().spans().within(cell.fragment()), this.context().attributes(),
-            this.context().language()
+            this.context().language(), this.context().wording()
         );
     }
 
@@ -180,11 +182,21 @@ record TableCells(ProseContext context) {
     private static Paragraph within(Paragraph paragraph, TableCell placed) {
         return paragraph.cell().isPresent() ? paragraph : new Paragraph(
             paragraph.text(),
-            paragraph.sentences(),
+            paragraph.sentences().stream().map(TableCells::within).toList(),
             paragraph.listItem(),
             Optional.of(placed),
             paragraph.continuations().stream().map(continuation -> within(continuation, placed)).toList(),
             paragraph.span()
         );
+    }
+
+    /*
+     * A sentence the nested document placed in its body is placed in the cell the nested document
+     * is written in. A sentence of a list item or of the bibliography keeps the nearer placement.
+     */
+    private static Sentence within(Sentence sentence) {
+        return sentence.placement() == Placement.BODY
+            ? new Sentence(sentence.text(), sentence.wording(), sentence.words(), Placement.TABLE_CELL, sentence.span())
+            : sentence;
     }
 }

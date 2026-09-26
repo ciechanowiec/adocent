@@ -46,8 +46,10 @@ record Sections(ProseContext context, List<Anchor> anchors) {
 
     private Section section(StructuralNode node) {
         SourceFragment fragment = this.heading(node);
+        String heading = this.context().attributes().filled(fragment.raw());
         return new Section(
-            this.context().attributes().filled(fragment.raw()),
+            heading,
+            this.context().heading(fragment, heading),
             node.getLevel(),
             this.anchorOf(node),
             this.under(node),

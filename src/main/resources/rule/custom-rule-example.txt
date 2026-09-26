@@ -24,7 +24,7 @@ public final class PartyNaming implements Rule {
     @Override
     public List<Finding> check(Document document) {
         return document.sentences().stream()
-                .filter(sentence -> sentence.text().contains("the client"))
+                .filter(sentence -> sentence.wording().contains("the client"))
                 .map(sentence -> Finding.at(sentence, "Write 'the customer'."))
                 .toList();
     }

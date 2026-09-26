@@ -19,6 +19,7 @@ import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.api.SourceClass;
 import eu.ciechanowiec.adocent.api.TableCell;
+import eu.ciechanowiec.adocent.api.Word;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Path;
 import java.util.List;
@@ -86,9 +87,10 @@ class DocumentParseTest {
             paragraph.sentences().stream().map(Sentence::span).toList()
         );
         assertEquals(
-            List.of("The", "first", "sentence", "of", "adocent", "lives", "here"),
-            paragraph.sentences().getFirst().words()
+            List.of("The", "first", "sentence", "of", "lives", "here"),
+            paragraph.sentences().getFirst().words().stream().map(Word::text).toList()
         );
+        assertEquals("The first sentence of lives here.", paragraph.sentences().getFirst().wording());
     }
 
     @Test
@@ -176,7 +178,7 @@ class DocumentParseTest {
     @Test
     void readsAFootnoteWithTheBibliographyEntriesItCites(@TempDir Path workspace) {
         Footnote footnote = new Fixtures(workspace).book().document().markup().footnotes().getFirst();
-        assertEquals("one", footnote.id());
+        assertEquals(Optional.of("one"), footnote.id());
         assertEquals(List.of("web-source"), footnote.citations());
         assertEquals(
             Optional.of("<<web-source>>, p. 12: \"+exact wording+\"."), footnote.body()

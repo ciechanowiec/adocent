@@ -376,7 +376,7 @@ embedded/                                  <1>
 [[rule-authoring]]
 === Rule Authoring
 
-. `adocent rule api` writes the xref:#adocent-jar[_adocent_ JAR's] xref:#custom-rule-api[custom rule API] as Java declarations and one complete example.
+. `adocent rule api` writes the xref:#adocent-jar[_adocent_ JAR's] xref:#custom-rule-api[custom rule API] as Java declarations, with a short description of every type and record component, and one complete example.
 . `adocent rule create <RuleName>` creates `.adocent/rules/<RuleName>.java`. The name must be PascalCase, and the xref:#rule-identity[rule ID] becomes `Project.<RuleName>`. The generated file conforms to the xref:#custom-rule-api[custom rule API], compiles without edits, and contains placeholder behavior for an author or an AI agent to replace.
 . `adocent rule create` requires an initialized xref:#project-repository[project repository] and refuses to overwrite an existing path. The generated file is a xref:#foreign-file[foreign file]. When the run succeeds, `rule create` writes the path it created, preceded by the xref:#command-output[success mark].
 . `adocent rule api` doesn't require a xref:#project-repository[project repository].
@@ -1656,7 +1656,7 @@ public final class PartyNaming implements Rule {
     @Override
     public List<Finding> check(Document document) {
         return document.sentences().stream()
-                .filter(sentence -> sentence.text().contains("the client"))
+                .filter(sentence -> sentence.wording().contains("the client"))
                 .map(sentence -> Finding.at(sentence, "Write 'the customer'."))
                 .toList();
     }
@@ -1688,25 +1688,30 @@ public final class PartyNaming implements Rule {
 |`DocumentReading` |Document attributes, xref:#included-file[included files], and render diagnostics
 |`RenderDiagnostic` |Severity, message, and place of one Asciidoctor warning or error
 |`DocumentBody` |Sections, paragraphs, list items, blocks, and table cells
-|`Section` |Heading text, level, anchor, subsections, and body
+|`Section` |Heading text as written, heading title as a sentence, level, anchor, subsections, and body
 |`Paragraph` |Text, sentences, containing list item, table-cell context, and continuations
-|`Sentence` |Text, words, and source span
+|`Sentence` |Text as written, author wording, words, placement, and source span
+|`Word` |Text and source span of one word of author wording
+|`Placement` |Body, list item, table cell, footnote, heading, or bibliography
 |`ListItem` |Marker, depth, paragraph header, siblings, and continuations
 |`Block` |Kind, language tag, original lines, and physical span
 |`BlockKind` |Listing or literal
 |`TableCell` |Text, row, column, and whether the row is a header
 |`MarkupIndex` |Anchors, references, footnotes, and bibliography entries
 |`Anchor` |Anchor ID, reference text, and source span
-|`Reference` |Target anchor ID, link text, and whether the target resolves
-|`Footnote` |Footnote ID, body, reuse status, and cited bibliography entries
+|`Reference` |Target anchor ID, link text, and whether any anchor of the document declares the target
+|`Footnote` |Footnote ID of a named footnote, whole body, reuse status, anchor IDs the body cross-references, and body sentences
 |`BibliographyEntry` |Anchor, label, fields, source class, source type, and status
 |`SourceClass` |Archived file, web source, writing request, source that can't be archived, or unclassified
 |`DocumentSource` |Expanded source lines, their count, the text they form, and the span of a stretch of one line
 |`SourceLine` |Path, one-based file-local line number, and text of one expanded line
 |`DocumentElement` |The source span of anything a xref:#finding[finding] can be raised against
-|`SourceSpan` |Path relative to the xref:#project-repository-root[project repository root] and one-based start and end line and column
+|`SourceSpan` |Path relative to the xref:#project-repository-root[project repository root] and one-based start and end line and column, both ends inclusive
 |===
-. Every element of the xref:#document[document] carries a `SourceSpan`, so a xref:#rule[rule] can always identify the location of the resulting xref:#finding[finding]. `Finding.at` takes an element of the document, a message that isn't blank, and an optional replacement text. xref:#adocent[_adocent_] fills in the xref:#rule-identity[rule ID] from the xref:#rule-descriptor[rule descriptor] of the rule that's running.
+. Every element of the xref:#document[document] carries a `SourceSpan`, so a xref:#rule[rule] can always identify the location of the resulting xref:#finding[finding]. `Finding.at` takes any element of the document, from the whole document down to one `Word`, a message that isn't blank, and an optional replacement text. xref:#adocent[_adocent_] fills in the xref:#rule-identity[rule ID] from the xref:#rule-descriptor[rule descriptor] of the rule that's running.
+. The wording of a `Sentence` is the author wording that the built-in wording rules read. It leaves out macros, URLs, monospaced text, attribute references, anchors, cross-reference targets, footnotes, and bibliography metadata, and it keeps the words that a link or a cross-reference shows. The words of a `Sentence` are the words of that wording, and each `Word` carries its own `SourceSpan`.
+. `Document.sentences()` gives the sentences of body prose, including list items, table cells, and bibliography entries. It excludes headings and footnote bodies: `Section.title()` holds a heading as one sentence, and `Footnote.sentences()` holds the sentences of a footnote body.
+. `MarkupIndex.footnotes()` holds every footnote, named or unnamed, with its whole body. The citations of a `Footnote` are the anchor IDs of every cross-reference that its body makes into the document, in both the angle-bracket form and the `xref` macro form.
 . xref:#adocent[_adocent_] parses the xref:#document[document] after pulling in the xref:#included-file[included files] and filling in the attributes, and before xref:#converting[conversion].
 . Every collection preserves AsciiDoc source order.
 . The xref:#custom-rule-api[custom rule API] represents any value that may be absent as an `Optional`.

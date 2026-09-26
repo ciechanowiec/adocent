@@ -44,8 +44,10 @@ public record Document(
      *
      * <p>The sentences are read out of the paragraphs, in the order the document writes them, so a
      * rule about wording reads all of the wording without walking the model itself. A sentence
-     * written in a table cell or on the line of a list item is one of these as much as a sentence
-     * standing in a paragraph of its own.
+     * written in a table cell, in a list item or in a bibliography entry is one of these as much as a
+     * sentence standing in a paragraph of its own, and its placement tells them apart. A heading is
+     * not one of these, and neither is the body of a footnote: their sentences are
+     * {@link Section#title()} and {@link Footnote#sentences()}.
      *
      * @return the sentences of the document, in the order they are written
      */

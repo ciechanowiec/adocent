@@ -26,7 +26,7 @@ public final class __RULE_NAME__ implements Rule {
     @Override
     public List<Finding> check(Document document) {
         return document.sentences().stream()
-                .filter(sentence -> sentence.text().contains(PLACEHOLDER))
+                .filter(sentence -> sentence.wording().contains(PLACEHOLDER))
                 .map(sentence -> Finding.at(sentence, "Replace this placeholder."))
                 .toList();
     }

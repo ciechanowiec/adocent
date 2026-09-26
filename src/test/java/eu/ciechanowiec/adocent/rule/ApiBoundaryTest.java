@@ -32,8 +32,8 @@ class ApiBoundaryTest {
     private static final Set<String> PINNED = Set.of(
         "Anchor", "BibliographyEntry", "Block", "BlockKind", "Document", "DocumentBody", "DocumentElement",
         "DocumentReading", "DocumentSource", "Finding", "Footnote", "Language", "ListItem", "MarkupIndex",
-        "Paragraph", "Reference", "RenderDiagnostic", "Rule", "RuleDescriptor", "RuleId", "Section", "Sentence",
-        "Severity", "SourceClass", "SourceLine", "SourceSpan", "TableCell"
+        "Paragraph", "Placement", "Reference", "RenderDiagnostic", "Rule", "RuleDescriptor", "RuleId", "Section",
+        "Sentence", "Severity", "SourceClass", "SourceLine", "SourceSpan", "TableCell", "Word"
     );
 
     @Test

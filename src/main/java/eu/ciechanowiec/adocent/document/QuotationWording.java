@@ -1,7 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.DocumentSource;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -27,29 +28,30 @@ public record QuotationWording(Set<String> evidence) {
     /**
      * Reads already declared citation and title originals from one document.
      *
-     * @param document the document supplying the original wording
+     * @param source       the expanded sources supplying the original wording
+     * @param bibliography the bibliography entries those sources declare
      */
-    public QuotationWording(Document document) {
-        this(cited(document));
+    public QuotationWording(DocumentSource source, List<BibliographyEntry> bibliography) {
+        this(cited(source, bibliography));
     }
 
     /**
      * Collects explicitly delimited citation payloads resolving to bibliography entries.
      *
-     * @param document the document supplying the citations
+     * @param source       the expanded sources supplying the citations
+     * @param bibliography the bibliography entries those sources declare
      * @return the exact payloads and declared source titles
      */
-    private static Set<String> cited(Document document) {
-        DocumentSource source = document.source();
+    private static Set<String> cited(DocumentSource source, List<BibliographyEntry> bibliography) {
         String written = source.text();
-        Set<String> sources = document.markup().bibliography().stream()
+        Set<String> sources = bibliography.stream()
             .map(entry -> entry.anchor().id()).collect(Collectors.toUnmodifiableSet());
         Set<Integer> excluded = new AuthorWording(source).excluded();
         Stream<String> citations = FootnoteMarkup.in(source, excluded).stream()
             .map(note -> new CitationBody(written.substring(note.bodyStart(), note.end() - 1), note.bodyStart()))
             .filter(body -> body.citation(sources)).flatMap(body -> body.items().stream())
             .flatMap(item -> item.quote().stream()).map(quote -> quote.replace("\\]", "]"));
-        Stream<String> titles = document.markup().bibliography().stream()
+        Stream<String> titles = bibliography.stream()
             .map(entry -> entry.fields().getOrDefault("Title", ""));
         return Stream.concat(citations, titles).filter(text -> !text.isBlank())
             .collect(Collectors.toUnmodifiableSet());

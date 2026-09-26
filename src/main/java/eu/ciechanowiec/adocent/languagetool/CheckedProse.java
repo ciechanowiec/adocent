@@ -3,11 +3,11 @@ package eu.ciechanowiec.adocent.languagetool;
 import eu.ciechanowiec.adocent.api.Anchor;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.Paragraph;
+import eu.ciechanowiec.adocent.api.Placement;
 import eu.ciechanowiec.adocent.api.Section;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.ParagraphShape;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -67,9 +67,7 @@ record CheckedProse(List<Sentence> sentences, boolean standing) {
      * @return the prose of that heading
      */
     static CheckedProse of(Section section) {
-        String heading = section.heading();
-        Sentence sentence = new Sentence(heading, words(heading), section.span());
-        return new CheckedProse(List.of(sentence), false);
+        return new CheckedProse(List.of(section.title()), false);
     }
 
     /**
@@ -81,7 +79,9 @@ record CheckedProse(List<Sentence> sentences, boolean standing) {
      * shows as often as it is referenced and is raised here, once, where the author wrote it.
      *
      * <p>The prose spans the reference text alone rather than the whole anchor, so a fault raised over
-     * it points at the words rather than at the identifier they are declared beside.
+     * it points at the words rather than at the identifier they are declared beside. The grammar check
+     * reads only the text and the span of a sentence, so the reference text stands as its own wording
+     * and carries no words of its own.
      *
      * @param anchor the anchor to read the reference text of
      * @param text   the reference text that anchor declares
@@ -93,15 +93,11 @@ record CheckedProse(List<Sentence> sentences, boolean standing) {
         SourceSpan where = new SourceSpan(
             whole.path(), whole.startLine(), opening, whole.startLine(), opening + text.length() - 1
         );
-        return new CheckedProse(List.of(new Sentence(text, words(text), where)), false);
+        return new CheckedProse(List.of(new Sentence(text, text, List.of(), Placement.BODY, where)), false);
     }
 
     @Override
     public List<Sentence> sentences() {
         return List.copyOf(this.sentences);
-    }
-
-    private static List<String> words(String text) {
-        return Arrays.stream(text.split("[^\\p{L}\\p{N}]+")).filter(word -> !word.isEmpty()).toList();
     }
 }

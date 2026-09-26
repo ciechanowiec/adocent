@@ -32,6 +32,10 @@ public record Finding(SourceSpan span, String message, Optional<String> replacem
     /**
      * Raises a finding against one element of the document.
      *
+     * <p>Any element of the document is accepted, from the whole document down to one word, because
+     * each of them carries its span. A finding about a stretch no element covers is built with the
+     * canonical constructor and a span from {@link DocumentSource#spanIn(int, int, int)}.
+     *
      * @param element the element the rule objects to
      * @param message what the rule objects to, which must not be blank
      * @return the finding, placed where the element was written

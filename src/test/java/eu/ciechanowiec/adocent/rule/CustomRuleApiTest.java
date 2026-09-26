@@ -68,6 +68,21 @@ class CustomRuleApiTest {
         assertTrue(WRITTEN.contains("public final class PartyNaming implements Rule {"));
     }
 
+    /*
+     * The declarations say what a type is but not what it means, so every type is described in the
+     * comment lines above it and every record component is named there with its meaning.
+     */
+    @Test
+    void describesEveryTypeAndEveryRecordComponent() {
+        assertEquals(Set.of(), new WrittenApi().undescribed());
+    }
+
+    @Test
+    void statesWhatFindingAtAcceptsAndHowColumnsAreCounted() {
+        assertTrue(WRITTEN.contains("// Anything Finding.at accepts: Anchor,"));
+        assertTrue(WRITTEN.contains("ends are inclusive"));
+    }
+
     @Test
     void namesEveryParameterOfEveryDeclaredMember() {
         assertTrue(WRITTEN.contains("List<Finding> check(Document document);"));

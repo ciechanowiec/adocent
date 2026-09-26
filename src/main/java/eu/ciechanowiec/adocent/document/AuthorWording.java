@@ -1,9 +1,10 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
-import eu.ciechanowiec.adocent.facts.NativeFacts;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceRecord;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -95,17 +96,31 @@ public record AuthorWording(
      * @param parsed the assembled document and its native facts
      */
     public AuthorWording(ParsedDocument parsed) {
+        this(parsed.document().source(), parsed.facts().sourceRecords(), parsed.document().markup().bibliography());
+    }
+
+    /**
+     * Masks only bibliography metadata owned by the given native records, before the model is built.
+     *
+     * <p>The model is built with this view at hand, so the view is read from exactly what the parsed
+     * document carries later and gives the same reading as the view read from that document.
+     *
+     * @param source       the expanded sources to read the wording of
+     * @param records      the native bibliography ownership of the same parse
+     * @param bibliography the bibliography entries the sources declare
+     */
+    public AuthorWording(DocumentSource source, List<SourceRecord> records, List<BibliographyEntry> bibliography) {
         this(
-            parsed.document().source(), Optional.of(metadata(parsed.facts())),
-            new QuotationWording(parsed.document()).evidence(),
-            parsed.document().markup().bibliography().stream()
+            source, Optional.of(metadata(records)),
+            new QuotationWording(source, bibliography).evidence(),
+            bibliography.stream()
                 .map(entry -> entry.fields().getOrDefault("Title", ""))
                 .filter(title -> !title.isBlank()).collect(Collectors.toUnmodifiableSet())
         );
     }
 
-    private static Set<Integer> metadata(NativeFacts facts) {
-        return facts.sourceRecords().stream()
+    private static Set<Integer> metadata(Collection<SourceRecord> records) {
+        return records.stream()
             .flatMap(
                 sourceRecord -> Stream.concat(
                     Stream.of(sourceRecord.position()), sourceRecord.fields().stream()

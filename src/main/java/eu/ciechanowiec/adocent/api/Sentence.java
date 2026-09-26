@@ -3,18 +3,26 @@ package eu.ciechanowiec.adocent.api;
 import java.util.List;
 
 /**
- * One sentence of body prose.
+ * One sentence of the document, read both as written and as the author wording a reader reads.
  *
- * <p>The text is the wording after attribute references have been filled in and after the line
- * breaks inside the sentence have been folded into single spaces, which is the sentence as a reader
- * meets it. The span, by contrast, covers the sentence as its author wrote it, so a finding about a
- * sentence points at the source rather than at the filled-in copy of it.
+ * <p>The text is the sentence as written, markup included, after attribute references have been
+ * filled in. The wording is the same sentence read through the author-wording view the built-in
+ * wording rules read: a macro, a URL, a monospaced span, an attribute reference, an anchor, the
+ * target of a cross reference, a footnote written inside the sentence and the metadata of a
+ * bibliography entry are all left out, while the words a cross reference or a link shows are kept.
+ * The words are the words of that wording, each with its own span, so a rule matching words never
+ * matches markup and places each finding at the word it objects to.
  *
- * @param text  the wording of the sentence
- * @param words the words of the sentence, in the order they are written
- * @param span  the place in the sources the sentence was written at
+ * <p>The span covers the sentence as its author wrote it, footnotes written inside it included.
+ *
+ * @param text      the sentence as written, markup included, with attribute references filled in
+ * @param wording   the author wording of the sentence, its whitespace runs folded to single spaces,
+ *                  empty when the sentence carries no author wording
+ * @param words     the words of the wording, in the order they are written, each with its own span
+ * @param placement where the sentence is written
+ * @param span      the place in the sources the sentence was written at
  */
-public record Sentence(String text, List<String> words, SourceSpan span)
+public record Sentence(String text, String wording, List<Word> words, Placement placement, SourceSpan span)
                       implements DocumentElement {
 
     /**
@@ -25,7 +33,7 @@ public record Sentence(String text, List<String> words, SourceSpan span)
     }
 
     @Override
-    public List<String> words() {
+    public List<Word> words() {
         return List.copyOf(this.words);
     }
 }

@@ -1,46 +1,92 @@
+// A rule: one public final class under .adocent/rules/ with a public no-argument constructor.
+// adocent compiles and loads it on every run and calls check once per linted document.
 public interface Rule {
+    // What the rule declares about itself, read once while the rule is loaded.
     RuleDescriptor descriptor();
+    // The findings for one document, in any order. The document is read-only.
     List<Finding> check(Document document);
 }
 
+// What a rule declares about itself, shown by `adocent rules`. Every custom finding has error severity.
+//   id:             the rule ID, which is Project.<RuleName> for a custom rule
+//   languages:      the languages of the documents the rule runs on, at least one
+//   summary:        what the rule flags
+//   rationale:      why the rule is worth running
+//   failingExample: one piece of text the rule rejects
 public record RuleDescriptor(RuleId id, Set<Language> languages, String summary, String rationale, String failingExample) {
+    // Whether the rule runs on a document of that language.
     boolean appliesTo(Language language);
 }
 
+// A rule ID, written Group.RuleName. A custom rule uses RuleId.of("Project", "<RuleName>").
+//   group: the group part, which is Project for a custom rule
+//   name:  the PascalCase name part
 public record RuleId(String group, String name) {
+    // Reads "Group.Name", or gives nothing when the text names no rule.
     static Optional<RuleId> written(String written);
+    // Names a rule ID, and stops the run when either part is not a name of its group.
     static RuleId of(String group, String name);
     int compareTo(RuleId other);
 }
 
+// The language a document is written in, Polish for a *.pl.adoc input and the configured default otherwise.
 public enum Language {
     ENGLISH,
     POLISH;
+    // The two-letter label: en or pl.
     String label();
 }
 
+// How much a finding weighs. A custom rule declares none: every custom finding is an error.
 public enum Severity {
     ERROR,
     WARNING;
+    // The label the command output uses: error or warning.
     String label();
 }
 
+// One complaint about one place. adocent fills in the rule ID of the rule that raised it.
+//   span:        the place in the sources the finding is about
+//   message:     what the rule objects to, never blank
+//   replacement: the wording that would satisfy the rule, when the rule can name one
+// For a place no element covers, use the constructor with a span from DocumentSource.spanIn.
 public record Finding(SourceSpan span, String message, Optional<String> replacement) {
+    // A finding at any element of the document, placed at the span of that element.
     static Finding at(DocumentElement element, String message);
     static Finding at(DocumentElement element, String message, String replacement);
 }
 
+// Anything Finding.at accepts: Anchor, BibliographyEntry, Block, Document, Footnote, ListItem, Paragraph,
+// Reference, Section, Sentence, SourceLine, TableCell and Word.
 public sealed interface DocumentElement {
+    // The place in the sources the element was written at.
     SourceSpan span();
 }
 
+// A place in the sources. Lines and columns count from 1 in the file the text was written in, and both
+// ends are inclusive: endColumn is the column of the last character, so the one-character word "a" at
+// column 5 spans 5-5. Every span of the model, word spans included, follows this convention.
+//   path:        the file the text was written in, relative to the project repository root, which names
+//                an included file rather than the file including it
+//   startLine:   the line the span starts on
+//   startColumn: the column of the first character
+//   endLine:     the line the span ends on
+//   endColumn:   the column of the last character
 public record SourceSpan(Path path, int startLine, int startColumn, int endLine, int endColumn) {
 }
 
+// One line of the sources exactly as written.
+//   path:   the file the line was written in, relative to the project repository root
+//   number: the line number in that file, from 1
+//   text:   the text of the line, without its line terminator
 public record SourceLine(Path path, int number, String text) {
+    // The span of the whole line.
     SourceSpan span();
 }
 
+// The class of a bibliography entry, decided by the fields it carries.
+// ARCHIVED_FILE needs "Archived as" and "SHA-256", WEB_SOURCE "URL" and "Accessed", REQUEST "Request of"
+// and "By", and NOT_ARCHIVABLE "Not archived". An entry matching none of these is UNCLASSIFIED.
 public enum SourceClass {
     ARCHIVED_FILE,
     WEB_SOURCE,
@@ -49,61 +95,188 @@ public enum SourceClass {
     UNCLASSIFIED
 }
 
+// The sources after every include was expanded, in the order the parser reads them. A line number
+// given to at or spanIn counts these expanded lines from 1, not the lines of one file.
+//   lines: the expanded lines, each naming the file and line number it was written at
 public record DocumentSource(List<SourceLine> lines) {
+    // The expanded lines joined by line feeds.
     String text();
+    // How many expanded lines there are.
     int count();
+    // The expanded line at that number, from 1.
     SourceLine at(int number);
+    // The span of columns startColumn to endColumn, both inclusive, of one expanded line.
     SourceSpan spanIn(int number, int startColumn, int endColumn);
 }
 
+// One parsed document. Every collection is in the order the document writes it.
+//   language: the language the document is checked in
+//   input:    the linted file, relative to the project repository root
+//   reading:  what reading the document produced besides the document
+//   body:     everything the parsed tree yielded
+//   markup:   the anchors, cross references, footnotes and bibliography entries
+//   source:   the expanded sources
+//   span:     the place the whole document covers
 public record Document(Language language, Path input, DocumentReading reading, DocumentBody body, MarkupIndex markup, DocumentSource source, SourceSpan span) {
+    // Every section, nested ones included, each after the section it is nested in. The title is none.
     List<Section> sections();
+    // Every sentence of body prose: paragraphs, admonitions, list items, table cells and bibliography
+    // entries. Headings and footnote bodies are not here: read Section.title and Footnote.sentences.
     List<Sentence> sentences();
 }
 
+// What reading the document produced besides the document.
+//   attributes:    the document attributes as the parse resolved them
+//   includedFiles: the files the document includes, relative to the project repository root
+//   diagnostics:   what expanding the includes and parsing the document complained about
 public record DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics) {
 }
 
+// One complaint of the include expansion or of Asciidoctor.
+//   severity: how serious the complaint is
+//   message:  the wording of the complaint
+//   where:    the place the complaint is about
 public record RenderDiagnostic(Severity severity, String message, SourceSpan where) {
 }
 
+// Everything the parsed tree yielded, each collection flat and in document order.
+//   sections:   the top-level sections, each carrying its subsections (Document.sections flattens them)
+//   paragraphs: every paragraph of body prose, in list items and table cells too
+//   listItems:  every list item
+//   blocks:     every listing and literal block
+//   cells:      every table cell
 public record DocumentBody(List<Section> sections, List<Paragraph> paragraphs, List<ListItem> listItems, List<Block> blocks, List<TableCell> cells) {
 }
 
-public record Section(String heading, int level, Optional<Anchor> anchor, List<Section> subsections, List<Paragraph> body, SourceSpan span) {
+// One section, named by its heading.
+//   heading:     the heading as written, markup included, with attribute references filled in
+//   title:       the heading as a Sentence placed HEADING, with its author wording and words; it is not one
+//                of Document.sentences
+//   level:       the section level: 1 for "== Heading", 2 for "=== Heading"
+//   anchor:      the anchor written for the section, when one is written
+//   subsections: the sections nested directly inside
+//   body:        the paragraphs written directly in the section
+//   span:        the heading text, without the equals signs
+public record Section(String heading, Sentence title, int level, Optional<Anchor> anchor, List<Section> subsections, List<Paragraph> body, SourceSpan span) {
 }
 
+// One paragraph of body prose.
+//   text:          the paragraph as written, with attribute references filled in
+//   sentences:     its sentences
+//   listItem:      the list item it is written in, when it is written in one
+//   cell:          the table cell it is written in, when it is written in one
+//   continuations: the paragraphs attached to it by a list continuation
+//   span:          the place the paragraph was written at
 public record Paragraph(String text, List<Sentence> sentences, Optional<ListItem> listItem, Optional<TableCell> cell, List<Paragraph> continuations, SourceSpan span) {
 }
 
-public record Sentence(String text, List<String> words, SourceSpan span) {
+// One sentence, read both as written and as the author wording the built-in wording rules read.
+//   text:      the sentence as written, markup and attached footnotes included, attribute references filled in
+//   wording:   the author wording, whitespace folded to single spaces: macros, URLs, `monospace`, attribute
+//              references, anchors, cross-reference targets, footnotes and bibliography metadata are left
+//              out, the words a link or cross reference shows are kept, and formatting marks such as * and
+//              _ stay; empty when nothing is left
+//   words:     the words of the wording, each with its own span
+//   placement: where the sentence is written
+//   span:      the sentence as written, attached footnotes included
+public record Sentence(String text, String wording, List<Word> words, Placement placement, SourceSpan span) {
 }
 
+// One word of author wording: letters and digits, with an apostrophe or hyphen between two runs of them
+// joining them into one word. Markup never yields a word.
+//   text: the word as written
+//   span: the word alone, on one line, both ends inclusive
+public record Word(String text, SourceSpan span) {
+}
+
+// Where a sentence is written. A list inside a table cell is LIST_ITEM. A BIBLIOGRAPHY sentence yields no
+// word from its metadata.
+public enum Placement {
+    BODY,
+    LIST_ITEM,
+    TABLE_CELL,
+    FOOTNOTE,
+    HEADING,
+    BIBLIOGRAPHY
+}
+
+// One list item.
+//   marker:        the marker the item is written with, such as * or .
+//   depth:         the nesting depth of its list, from 1
+//   header:        the paragraph written on the item's own line, when it carries one
+//   siblings:      the other items of the same list, each without header, siblings or continuations
+//   continuations: the paragraphs attached below the item's line
+//   span:          from the marker to the end of the item's own wording
 public record ListItem(String marker, int depth, Optional<Paragraph> header, List<ListItem> siblings, List<Paragraph> continuations, SourceSpan span) {
 }
 
+// One verbatim block.
+//   kind:        LISTING or LITERAL
+//   languageTag: the language declared by [source,<language>], when one is declared
+//   lines:       the lines inside the block, as written
+//   span:        the content lines, without the delimiters or the attribute line
 public record Block(BlockKind kind, Optional<String> languageTag, List<String> lines, SourceSpan span) {
 }
 
+// LISTING is delimited by ----, with or without [source]. LITERAL is delimited by .... or indented.
 public enum BlockKind {
     LISTING,
     LITERAL
 }
 
+// One table cell.
+//   text:   the cell as written, with attribute references filled in
+//   row:    the row, from 1, the header row counted
+//   column: the column, from 1
+//   header: whether the cell is in the header row
+//   span:   the cell text
 public record TableCell(String text, int row, int column, boolean header, SourceSpan span) {
 }
 
+// The inline markup of the document, found in the sources outside verbatim blocks.
+//   anchors:      every [[id]] or [[id,text]] anchor written in prose, those of bibliography entries included
+//   references:   every cross reference, in both forms <<id>> and xref:id[]
+//   footnotes:    every footnote, named or not, outside verbatim blocks, comments and bibliography entries
+//   bibliography: every bibliography entry
 public record MarkupIndex(List<Anchor> anchors, List<Reference> references, List<Footnote> footnotes, List<BibliographyEntry> bibliography) {
 }
 
+// An anchor written in the sources.
+//   id:            the identifier the anchor declares
+//   referenceText: the text a cross reference to it shows, when the anchor states one
+//   span:          the anchor as written
 public record Anchor(String id, Optional<String> referenceText, SourceSpan span) {
 }
 
+// A cross reference, written <<id>>, <<id,text>> or xref:id[text].
+//   target:   the target as written; for a reference to another file, the path with its #fragment
+//   linkText: the text the reference shows, when it states one
+//   resolved: whether any anchor of the document declares the target, a bibliography entry or any other;
+//             it is no proof that a bibliography entry does
+//   span:     the reference as written
 public record Reference(String target, Optional<String> linkText, boolean resolved, SourceSpan span) {
 }
 
-public record Footnote(String id, Optional<String> body, boolean reuse, List<String> citations, SourceSpan span) {
+// A footnote, named footnote:id[...] or unnamed footnote:[...].
+//   id:        the identifier declared or reused, absent for an unnamed footnote
+//   body:      the whole text inside the brackets as written, nested brackets included; absent for a reuse
+//   reuse:     whether it is written footnote:id[] and reuses an earlier footnote
+//   citations: the anchor IDs of every cross reference in the body into this document, in both forms
+//              <<id>> and xref:id[], whether or not an anchor or bibliography entry declares them;
+//              compare them with MarkupIndex.bibliography to find a missing entry
+//   sentences: the sentences of the body, placed FOOTNOTE, with their wording and words
+//   span:      the whole macro, from footnote: to the closing bracket
+public record Footnote(Optional<String> id, Optional<String> body, boolean reuse, List<String> citations, List<Sentence> sentences, SourceSpan span) {
 }
 
+// One entry of the bibliography section.
+//   anchor:      the anchor the entry declares, which a citation points at
+//   label:       the reference label of the entry
+//   fields:      the "Label:: value" field lines written under the entry, keyed by label in written order;
+//                empty when none are written
+//   sourceClass: the class the fields put the entry in, UNCLASSIFIED without matching fields
+//   type:        the value of the Type field, when written
+//   status:      the value of the Status field, when written
+//   span:        the entry as written
 public record BibliographyEntry(Anchor anchor, String label, Map<String, String> fields, SourceClass sourceClass, Optional<String> type, Optional<String> status, SourceSpan span) {
 }

@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.Placement;
 import eu.ciechanowiec.adocent.api.Sentence;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import org.languagetool.Languages;
@@ -29,11 +29,15 @@ import org.languagetool.tokenizers.SentenceTokenizer;
  * <p>Every sentence is measured against the source text rather than the filled-in copy of it, which
  * is what keeps the span of a sentence pointing at the wording its author wrote.
  *
- * @param fragment   the stretch of sources holding the prose
- * @param language   the language the document is written in
- * @param attributes the attributes to fill into each sentence
+ * <p>The wording and the words of each sentence are read off the author wording of the same stretch,
+ * which is offset for offset the written text, so the sentence boundaries the written text settles
+ * bound the wording as well.
+ *
+ * @param fragment  the stretch of sources holding the prose
+ * @param placement where the prose is written
+ * @param context   the attributes, the language and the author wording every piece of prose is built with
  */
-record Sentences(SourceFragment fragment, Language language, AttributeText attributes) {
+record Sentences(SourceFragment fragment, Placement placement, ProseContext context) {
 
     /**
      * Splits the prose into sentences.
@@ -43,14 +47,15 @@ record Sentences(SourceFragment fragment, Language language, AttributeText attri
     List<Sentence> all() {
         String raw = this.fragment().raw();
         String segmented = FootnoteMarkup.blanked(raw);
+        String wording = this.context().wording().of(this.fragment(), this.placement());
         List<Sentence> found = new ArrayList<>();
         int start = 0;
         int cursor = 0;
-        for (String piece : segmenter(this.language()).tokenize(segmented)) {
+        for (String piece : segmenter(this.context().language()).tokenize(segmented)) {
             cursor += piece.length();
             int end = FootnoteMarkup.attachedEnd(raw, cursor);
             if (end > start) {
-                this.sentence(raw, start, end).ifPresent(found::add);
+                this.sentence(raw, wording, start, end).ifPresent(found::add);
                 start = end;
             }
         }
@@ -65,14 +70,18 @@ record Sentences(SourceFragment fragment, Language language, AttributeText attri
         return Languages.getLanguageForShortCode(language.label()).getSentenceTokenizer();
     }
 
-    private Optional<Sentence> sentence(String raw, int start, int end) {
+    private Optional<Sentence> sentence(String raw, String wording, int start, int end) {
         int opening = opening(raw, start, end);
         int closing = closing(raw, opening, end);
         if (opening >= closing) {
             return Optional.empty();
         }
-        String text = this.attributes().filled(raw.substring(opening, closing));
-        return Optional.of(new Sentence(text, words(text), this.fragment().spanOf(opening, closing)));
+        String text = this.context().attributes().filled(raw.substring(opening, closing));
+        return Optional.of(
+            this.context().wording().sentence(
+                this.fragment(), wording, new WrittenSentence(opening, closing, text), this.placement()
+            )
+        );
     }
 
     private static int opening(CharSequence raw, int start, int end) {
@@ -89,11 +98,5 @@ record Sentences(SourceFragment fragment, Language language, AttributeText attri
             at -= 1;
         }
         return at;
-    }
-
-    private static List<String> words(String text) {
-        return Arrays.stream(text.split("[^\\p{L}\\p{N}]+"))
-            .filter(word -> !word.isEmpty())
-            .toList();
     }
 }

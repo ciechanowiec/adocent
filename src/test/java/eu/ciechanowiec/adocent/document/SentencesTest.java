@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.api.Placement;
 import eu.ciechanowiec.adocent.api.Sentence;
+import eu.ciechanowiec.adocent.api.Word;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -38,11 +40,9 @@ class SentencesTest {
     @Test
     void splitsPolishProseByThePolishSentenceBoundaries(@TempDir Path workspace) {
         DocumentSource source = new Fixtures(workspace).sources("Pierwsze zdanie. Drugie zdanie.\n");
-        List<Sentence> found = new Sentences(
-            new SourceFragment(source, 1, 1, 1, POLISH_END), Language.POLISH, NONE
-        ).all();
+        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, POLISH_END), Language.POLISH);
         assertEquals(List.of("Pierwsze zdanie.", "Drugie zdanie."), found.stream().map(Sentence::text).toList());
-        assertEquals(List.of("Drugie", "zdanie"), found.get(1).words());
+        assertEquals(List.of("Drugie", "zdanie"), found.get(1).words().stream().map(Word::text).toList());
     }
 
     /*
@@ -120,6 +120,14 @@ class SentencesTest {
     }
 
     private static List<Sentence> sentencesOf(SourceFragment fragment) {
-        return new Sentences(fragment, Language.ENGLISH, NONE).all();
+        return sentencesOf(fragment, Language.ENGLISH);
+    }
+
+    private static List<Sentence> sentencesOf(SourceFragment fragment, Language language) {
+        DocumentSource source = fragment.source();
+        ProseContext context = new ProseContext(
+            new NodeSpan(source), NONE, language, ProseWording.of(new AuthorWording(source))
+        );
+        return new Sentences(fragment, Placement.BODY, context).all();
     }
 }

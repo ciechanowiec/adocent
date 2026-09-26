@@ -14,8 +14,8 @@ import org.asciidoctor.ast.StructuralNode;
 /**
  * Native ownership and inline source markup assembled from the same existing parse.
  *
- * <p>The bibliography records and the structural ownership are read once, and both the inline markup
- * and the native facts of the document are assembled from that one reading.
+ * <p>The structural ownership is read once, and both the inline markup and the native facts of the
+ * document are assembled from that one reading and the bibliography records read before it.
  *
  * @param source    the expanded original source
  * @param parsed    the existing native parse
@@ -31,29 +31,26 @@ record DocumentMarkup(
     }
 
     /**
-     * Reads the bibliography records and the structural ownership out of the parsed tree.
+     * Reads the structural ownership out of the parsed tree.
      *
-     * @param source  the expanded original source
      * @param parsed  the existing native parse
-     * @param context shared source and language data
+     * @param reading the bibliography and the author wording read out of the same parse
      */
-    DocumentMarkup(DocumentSource source, ParsedMarkup parsed, ProseContext context) {
-        this(source, parsed, new SourceRecords(source, parsed.root()).all(), context);
-    }
-
-    private DocumentMarkup(
-        DocumentSource source, ParsedMarkup parsed, List<SourceRecord> records, ProseContext context
-    ) {
-        this(source, parsed, records, structure(parsed.root(), context, records));
+    DocumentMarkup(ParsedMarkup parsed, SourceReading reading) {
+        this(
+            reading.context().spans().source(), parsed, reading.records(),
+            structure(parsed.root(), reading.context(), reading.records())
+        );
     }
 
     /**
      * Sweeps the inline markup of the sources, bounding references by the native paragraphs.
      *
+     * @param reading the bibliography and the author wording read out of the same parse
      * @return the inline markup of the document
      */
-    MarkupIndex index() {
-        return new MarkupSweep(this.source(), this.records(), this.structure()).index();
+    MarkupIndex index(SourceReading reading) {
+        return new MarkupSweep(this.structure(), reading.bibliography(), reading.context()).index();
     }
 
     /**
