@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
@@ -121,8 +121,8 @@ record ConvertWorkspace(Path root) {
         return this.carried("source-record.adoc");
     }
 
-    Document parsed(SafePath document) {
-        return new DocumentParse(this.repository(), document, Language.ENGLISH).model();
+    ParsedDocument parsed(SafePath document) {
+        return new DocumentParse(this.repository(), document, Language.ENGLISH).parsed();
     }
 
     /**

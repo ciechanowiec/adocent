@@ -1,11 +1,12 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -27,13 +28,13 @@ public record AuthoredSentence(SourceFragment source, String text, int offset) {
     /**
      * Reads the unprotected sentences of each native body occurrence.
      *
-     * @param document the document to read
+     * @param parsed the document to read
      * @return complete original sentences in source order
      */
-    public static List<AuthoredSentence> of(Document document) {
-        DocumentSource masked = new AuthorWording(document).masked();
-        return document.markup().structure().stream()
-            .flatMap(structure -> structure.references().paragraphs().stream())
+    public static List<AuthoredSentence> of(ParsedDocument parsed) {
+        Document document = parsed.document();
+        DocumentSource masked = new AuthorWording(parsed).masked();
+        return parsed.facts().structure().references().paragraphs().stream()
             .flatMap(body -> in(fragment(document.source(), body), fragment(masked, body)).stream())
             .toList();
     }

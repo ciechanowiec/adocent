@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -104,7 +104,7 @@ class ReplacementProjectionTest {
         Path input = workspace.resolve("notes.adoc");
         Files.writeString(input, "= Notes\n\n" + sentence);
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
         return new LanguageToolCheck(document, NOTHING).raised().stream()
             .filter(
                 finding -> Set.of(GENERAL, AMERICAN, "EN_DIACRITICS_REPLACE_ORTHOGRAPHY", "EN_COMPOUNDS")

@@ -6,7 +6,7 @@ import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
-import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.DocumentCheck;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  * like the prose it is: the author edits lines rather than paragraphs, and the rhythm of the writing
  * goes with it. This document set writes paragraphs as continuous prose and reads diffs by word.
  */
-record OneSentencePerLine() implements BuiltInCheck {
+record OneSentencePerLine() implements DocumentCheck {
 
     private static final int RUN = 2;
 

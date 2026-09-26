@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.ParsedHeading;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -25,9 +25,9 @@ record DuplicateHeading() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        List<Heading> headings = new StructureReading(document).actualHeadings();
-        List<HeadingDisplay> displays = headings.stream().map(heading -> display(heading, document)).toList();
+    public List<Finding> findings(ParsedDocument parsed) {
+        List<Heading> headings = new StructureReading(parsed).actualHeadings();
+        List<HeadingDisplay> displays = headings.stream().map(heading -> display(heading, parsed)).toList();
         return IntStream.range(0, headings.size())
             .filter(
                 at -> IntStream.range(0, at).anyMatch(
@@ -38,11 +38,15 @@ record DuplicateHeading() implements BuiltInCheck {
             .mapToObj(at -> finding(headings.get(at), displays.get(at).visible())).toList();
     }
 
-    private static HeadingDisplay display(Heading heading, Document document) {
+    /*
+     * Every heading compared here is an actual heading, which the native tree owns, so its native
+     * rendering is always there to be read.
+     */
+    private static HeadingDisplay display(Heading heading, ParsedDocument parsed) {
         return new HeadingDisplay(
-            document.reading().headings().stream().flatMap(List::stream)
-                .filter(parsed -> parsed.position() == heading.index() + 1).map(ParsedHeading::rendered).findFirst()
-                .orElseGet(() -> new HeadingWording(heading.written(), document.reading().attributes()).normalized())
+            parsed.facts().headings().stream()
+                .filter(read -> read.position() == heading.index() + 1).map(ParsedHeading::rendered).findFirst()
+                .orElseThrow()
         );
     }
 

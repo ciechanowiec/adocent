@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.nio.file.Files;
@@ -59,10 +59,10 @@ record CitationWorkspace(Path root) {
      * @return the parsed model of it
      */
     @SneakyThrows
-    Document parsed(CharSequence text) {
+    ParsedDocument parsed(CharSequence text) {
         Path file = this.root().resolve(NAME);
         Files.writeString(file, text);
         ProjectRepository repository = new ProjectRepository(this.root());
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
     }
 }

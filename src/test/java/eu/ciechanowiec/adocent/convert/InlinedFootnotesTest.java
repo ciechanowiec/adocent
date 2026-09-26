@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.convert;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import java.nio.file.Path;
@@ -52,7 +52,7 @@ class InlinedFootnotesTest {
 
     @Test
     void keepsTheLastPreparedDefinitionForEachKnownReuse(@TempDir Path root) {
-        Document document = parsed(root);
+        ParsedDocument document = parsed(root);
         InlinedFootnotes inlined = inlined(document);
         assertEquals("footnote:[<<one>> Later body.]", inlined.at("one", "").orElseThrow());
         assertEquals("footnote:[<<two>> Second body.]", inlined.at("two", "").orElseThrow());
@@ -65,13 +65,13 @@ class InlinedFootnotesTest {
         assertEquals(List.of(), inlined.at("unknown", "").stream().toList());
     }
 
-    private static InlinedFootnotes inlined(Document document) {
+    private static InlinedFootnotes inlined(ParsedDocument document) {
         Map<CitedFootnote, String> bodies = new CitationReading(document).citations().stream()
             .collect(Collectors.toUnmodifiableMap(footnote -> footnote, CitedFootnote::body));
         return InlinedFootnotes.of(bodies);
     }
 
-    private static Document parsed(Path root) {
+    private static ParsedDocument parsed(Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         return workspace.parsed(workspace.written(DOCUMENT));
     }

@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 
 /**
@@ -12,12 +12,12 @@ import eu.ciechanowiec.adocent.rule.citation.CitationReading;
  * chosen.
  *
  * @param source    the document to convert, which names the directory a converter is called in
- * @param document  the parsed document a route that cannot read AsciiDoc is fed from
+ * @param parsed    the parsed document a route that cannot read AsciiDoc is fed from
  * @param pandoc    the Pandoc executable a DOCX conversion calls
  * @param resources the themes, fonts and reference documents the run is styled by
  */
 record Renderings(
-    SourceDocument source, Document document, PandocCommand pandoc, ConversionResources resources
+    SourceDocument source, ParsedDocument parsed, PandocCommand pandoc, ConversionResources resources
 ) {
 
     /**
@@ -28,9 +28,9 @@ record Renderings(
      */
     Rendering of(OutputFormat format) {
         return switch (format) {
-            case HTML -> new HtmlConversion(this.source(), new CitationTree(new CitationReading(this.document())));
+            case HTML -> new HtmlConversion(this.source(), new CitationTree(new CitationReading(this.parsed())));
             case PDF -> new PdfConversion(
-                this.source(), new CitationTree(new CitationReading(this.document())), this.resources()
+                this.source(), new CitationTree(new CitationReading(this.parsed())), this.resources()
             );
             case DOCX -> this.docx();
         };
@@ -42,7 +42,7 @@ record Renderings(
     private Rendering docx() {
         return new DocxConversion(
             this.source(),
-            new CitationTree(new CitationReading(this.document()), true),
+            new CitationTree(new CitationReading(this.parsed()), true),
             this.pandoc(),
             this.resources().reference()
         );

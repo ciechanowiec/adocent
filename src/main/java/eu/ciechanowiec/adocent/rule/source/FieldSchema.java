@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.Collection;
@@ -37,8 +37,8 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        SourceReading reading = new SourceReading(document, this.repository());
+    public List<Finding> findings(ParsedDocument parsed) {
+        SourceReading reading = new SourceReading(parsed, this.repository());
         return reading.entries().stream().flatMap(entry -> entry(reading, entry)).toList();
     }
 
@@ -50,7 +50,7 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
             .filter(field -> !EntrySchema.TITLE.equals(field))
             .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
         Collection<String> required = schema.required().stream().map(SchemaField::key).toList();
-        return SourceDateFields.fields(reading.document(), written).stream()
+        return SourceDateFields.fields(reading.parsed(), written).stream()
             .flatMap(field -> shaped(field, shapes, required, reading.document().language()));
     }
 

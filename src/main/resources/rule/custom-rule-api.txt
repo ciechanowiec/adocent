@@ -61,30 +61,13 @@ public record Document(Language language, Path input, DocumentReading reading, D
     List<Sentence> sentences();
 }
 
-public record DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics, Optional<List<SourceRecord>> sourceRecords, Optional<List<ParsedHeading>> headings) {
-    DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics);
-    DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics, Optional<List<SourceRecord>> sourceRecords);
-}
-
-public record ParsedHeading(int position, String rendered, Optional<String> identifier, boolean appendix, Optional<String> referenceText) {
-    ParsedHeading(int position, String rendered);
-    ParsedHeading(int position, String rendered, Optional<String> identifier, boolean appendix);
-}
-
-public record SourceRecord(int position, Optional<SourceFields> fields) {
-}
-
-public record SourceFields(Optional<Integer> position, boolean styled, List<SourceFieldValue> values, List<Integer> metadataLines) {
-}
-
-public record SourceFieldValue(List<Integer> positions, String key, String value, Optional<Boolean> singleLine) {
+public record DocumentReading(Map<String, String> attributes, List<Path> includedFiles, List<RenderDiagnostic> diagnostics) {
 }
 
 public record RenderDiagnostic(Severity severity, String message, SourceSpan where) {
 }
 
 public record DocumentBody(List<Section> sections, List<Paragraph> paragraphs, List<ListItem> listItems, List<Block> blocks, List<TableCell> cells) {
-    List<Block> diagrams();
 }
 
 public record Section(String heading, int level, Optional<Anchor> anchor, List<Section> subsections, List<Paragraph> body, SourceSpan span) {
@@ -99,20 +82,7 @@ public record Sentence(String text, List<String> words, SourceSpan span) {
 public record ListItem(String marker, int depth, Optional<Paragraph> header, List<ListItem> siblings, List<Paragraph> continuations, SourceSpan span) {
 }
 
-public record Block(BlockKind kind, Optional<String> languageTag, List<String> lines, SourceSpan span, Optional<BlockOrigin> origin) {
-    Block(BlockKind kind, Optional<String> languageTag, List<String> lines, SourceSpan span);
-}
-
-public record BlockOrigin(int position, boolean diagram, Optional<String> style, Optional<LanguageSupport> language, Optional<NativeContent> content) {
-    BlockOrigin(int position, boolean diagram);
-    BlockOrigin(int position, boolean diagram, Optional<String> style);
-    BlockOrigin(int position, boolean diagram, Optional<String> style, Optional<LanguageSupport> language);
-}
-
-public record LanguageSupport(String language, String highlighter, boolean supported) {
-}
-
-public record NativeContent(String text, List<String> substitutions) {
+public record Block(BlockKind kind, Optional<String> languageTag, List<String> lines, SourceSpan span) {
 }
 
 public enum BlockKind {
@@ -123,8 +93,7 @@ public enum BlockKind {
 public record TableCell(String text, int row, int column, boolean header, SourceSpan span) {
 }
 
-public record MarkupIndex(List<Anchor> anchors, List<Reference> references, List<Footnote> footnotes, List<BibliographyEntry> bibliography, Optional<DocumentStructure> structure) {
-    MarkupIndex(List<Anchor> anchors, List<Reference> references, List<Footnote> footnotes, List<BibliographyEntry> bibliography);
+public record MarkupIndex(List<Anchor> anchors, List<Reference> references, List<Footnote> footnotes, List<BibliographyEntry> bibliography) {
 }
 
 public record Anchor(String id, Optional<String> referenceText, SourceSpan span) {
@@ -137,58 +106,4 @@ public record Footnote(String id, Optional<String> body, boolean reuse, List<Str
 }
 
 public record BibliographyEntry(Anchor anchor, String label, Map<String, String> fields, SourceClass sourceClass, Optional<String> type, Optional<String> status, SourceSpan span) {
-}
-
-public record DocumentStructure(List<ProseBody> bodies, List<ListGroup> lists, List<TableGrid> tables, List<MarkupCell> cells, ReferenceContext references) {
-    DocumentStructure(List<ProseBody> bodies, List<ListGroup> lists, List<TableGrid> tables, List<MarkupCell> cells);
-}
-
-public record BodyParagraph(Paragraph paragraph, int position, int lineCount, int lastColumn) {
-    BodyParagraph(Paragraph paragraph, int position, int lineCount);
-}
-
-public record ProseBody(List<BodyParagraph> paragraphs) {
-}
-
-public record ListMember(ListItem item, int position, boolean attached, List<String> blockKinds) {
-    ListMember(ListItem item, int position, boolean attached);
-}
-
-public record ListGroup(List<ListMember> items, Optional<Paragraph> introduction, int depth, boolean ordered, int position, Optional<ListMember> parent, boolean afterContinuation) {
-}
-
-public record TableGrid(int columns, List<HeaderCell> headers, SourceSpan span) {
-}
-
-public record HeaderCell(String text, int column, int width) {
-}
-
-public record MarkupCell(TableCell cell, int firstLine, int lastLine, int lastColumn) {
-}
-
-public record ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes, List<NativeVisual> visuals, List<MarkedAbstract> abstracts) {
-    ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents);
-    ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes);
-    ReferenceContext(List<BodyParagraph> paragraphs, List<ReferenceDocument> documents, List<ReferenceScope> scopes, List<NativeVisual> visuals);
-}
-
-public record NativeVisual(VisualOrigin origin, VisualCaption caption, Optional<ImageAlternative> image) {
-}
-
-public record MarkedAbstract(int position, boolean opening) {
-}
-
-public record VisualOrigin(int position, SourceSpan span, boolean figure) {
-}
-
-public record ImageAlternative(Optional<String> alt, boolean associatedProse, boolean decorative, boolean assessed) {
-}
-
-public record ReferenceDocument(Path input, List<ParsedHeading> headings, List<Anchor> anchors) {
-}
-
-public record ReferenceScope(int paragraphPosition, int paragraphColumn, int listPosition, int listColumn) {
-}
-
-public record VisualCaption(Optional<String> text, boolean assessed) {
 }

@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -29,9 +29,9 @@ record AnchorFormat() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        List<MarkupLine> lines = new MarkupReading(document).lines();
-        List<BibliographyItem> entries = new BibliographyItems(document).all();
+    public List<Finding> findings(ParsedDocument parsed) {
+        List<MarkupLine> lines = new MarkupReading(parsed).lines();
+        List<BibliographyItem> entries = new BibliographyItems(parsed).all();
         return Stream.concat(
             IntStream.range(0, lines.size()).filter(position -> lines.get(position).prose()).boxed()
                 .flatMap(
@@ -40,7 +40,7 @@ record AnchorFormat() implements BuiltInCheck {
                 ),
             Stream.concat(
                 new ReferenceAttributes(lines).findings().stream(),
-                new AnchorPlacement(document).findings().stream()
+                new AnchorPlacement(parsed).findings().stream()
             )
         ).toList();
     }

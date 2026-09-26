@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.Document;
@@ -10,6 +11,8 @@ import eu.ciechanowiec.adocent.api.Rule;
 import eu.ciechanowiec.adocent.api.RuleDescriptor;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -55,6 +58,35 @@ class CustomRuleTest {
         assertEquals(List.of(), written().findings(document));
     }
 
+    @Test
+    @SneakyThrows
+    void compilesTheExampleRuleThatImportsOnlyTheApi(@TempDir Path workspace) {
+        ClassLoader loaded = compiled(workspace, example());
+        assertEquals(NAME, loaded.loadClass(NAME).getSimpleName());
+    }
+
+    @Test
+    void refusesARuleThatImportsTheInternalFactsAtTheImport(@TempDir Path workspace) {
+        String refusal = refused(workspace, "eu.ciechanowiec.adocent.facts.NativeFacts");
+        assertTrue(
+            refusal.contains(
+                ".adocent/rules/PartyNaming.java:8:37: package eu.ciechanowiec.adocent.facts does not exist"
+            ),
+            refusal
+        );
+    }
+
+    @Test
+    void refusesARuleThatImportsTheDocumentParse(@TempDir Path workspace) {
+        String refusal = refused(workspace, "eu.ciechanowiec.adocent.document.DocumentParse");
+        assertTrue(
+            refusal.contains(
+                ".adocent/rules/PartyNaming.java:8:40: package eu.ciechanowiec.adocent.document does not exist"
+            ),
+            refusal
+        );
+    }
+
     private static String prose(String party) {
         return """
             = Title
@@ -66,6 +98,27 @@ class CustomRuleTest {
     private static CustomRule written() {
         Rule rule = new PartyNaming();
         return new CustomRule(rule.descriptor(), rule, SOURCE);
+    }
+
+    private static String refused(Path workspace, String imported) {
+        String source = example().replace(
+            "import java.util.List;", "import %s;%nimport java.util.List;".formatted(imported)
+        );
+        FailedRunException refusal = assertThrows(FailedRunException.class, () -> compiled(workspace, source));
+        return String.valueOf(refusal.getMessage());
+    }
+
+    private static String example() {
+        return new CarriedResource("/rule/custom-rule-example.txt").text();
+    }
+
+    @SneakyThrows
+    private static ClassLoader compiled(Path workspace, String source) {
+        Path file = workspace.resolve(".adocent/rules").resolve(NAME + ".java");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, source);
+        ProjectRepository repository = new ProjectRepository(workspace);
+        return new RuleCompilation(repository, List.of(repository.required(file))).loaded();
     }
 
     @SneakyThrows

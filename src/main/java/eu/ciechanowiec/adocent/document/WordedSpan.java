@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 
 /**
  * The author-written wording that one stretch of a document covers.
@@ -24,11 +24,11 @@ public record WordedSpan(SpanText masked) {
     /**
      * Reads the wording of one document.
      *
-     * @param document the parsed document to read the wording of
+     * @param parsed the parsed document to read the wording of, with its native facts
      * @return the reading, ready to give the wording of any span of that document
      */
-    public static WordedSpan of(Document document) {
-        return new WordedSpan(new SpanText(new AuthorWording(document).masked()));
+    public static WordedSpan of(ParsedDocument parsed) {
+        return new WordedSpan(new SpanText(new AuthorWording(parsed).masked()));
     }
 
     /**

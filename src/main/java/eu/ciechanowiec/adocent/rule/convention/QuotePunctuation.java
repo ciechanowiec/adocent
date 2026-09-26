@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
 import java.util.List;
@@ -28,7 +28,7 @@ record QuotePunctuation() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return SWEEP.found(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        return SWEEP.found(parsed);
     }
 }

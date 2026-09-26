@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.rule.wording;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,7 +34,7 @@ class NativeHeadingWordingTest {
 
     @Test
     void excludesCellHeadingsAndInactiveBranches(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, """
                 == Actual Heading
 
@@ -64,9 +64,11 @@ class NativeHeadingWordingTest {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, header + "\n\nText.");
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(repository, repository.verified(input).orElseThrow(), Language.ENGLISH)
-            .model();
-        assertEquals(header.lines().count(), document.reading().headings().orElseThrow().getFirst().position());
+        ParsedDocument document = new DocumentParse(
+            repository, repository.verified(input).orElseThrow(), Language.ENGLISH
+        )
+            .parsed();
+        assertEquals(header.lines().count(), document.facts().headings().getFirst().position());
         assertEquals(1, new Wording(document).headings().size());
     }
 
@@ -74,7 +76,7 @@ class NativeHeadingWordingTest {
     @SneakyThrows
     void retainsTheOriginalIncludedHeadingLocation(@TempDir Path root) {
         Files.writeString(root.resolve("part.adoc"), "== Why Collection\n\nText.");
-        Document document = parsed(root, "include::part.adoc[]", Language.ENGLISH);
+        ParsedDocument document = parsed(root, "include::part.adoc[]", Language.ENGLISH);
         WordedHeading heading = new Wording(document).headings().getLast();
         assertEquals(Path.of("part.adoc"), heading.written().path());
         assertEquals(1, heading.written().number());
@@ -87,8 +89,10 @@ class NativeHeadingWordingTest {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= How to Sort Packaging\n\n== Examples\n\n====\n= How to Sort Packaging\n====");
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(repository, repository.verified(input).orElseThrow(), Language.ENGLISH)
-            .model();
+        ParsedDocument document = new DocumentParse(
+            repository, repository.verified(input).orElseThrow(), Language.ENGLISH
+        )
+            .parsed();
         assertEquals(
             List.of("How to Sort Packaging", "Examples"),
             new Wording(document).headings().stream().map(WordedHeading::wording).toList()
@@ -96,10 +100,10 @@ class NativeHeadingWordingTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String body, Language language) {
+    private static ParsedDocument parsed(Path root, String body, Language language) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Sample Document\n\n" + body);
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.verified(input).orElseThrow(), language).model();
+        return new DocumentParse(repository, repository.verified(input).orElseThrow(), language).parsed();
     }
 }

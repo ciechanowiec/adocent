@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -56,9 +56,9 @@ record StructureWorkspace(Path root) {
     List<String> messages(
         String yaml, CharSequence text, Function<EffectiveConfiguration, BuiltInCheck> check
     ) {
-        Document document = this.parsed(text);
+        ParsedDocument document = this.parsed(text);
         EffectiveConfiguration configuration = new EffectiveConfiguration(
-            new YamlText(yaml).parsed(), new RuleCatalog(), document.language()
+            new YamlText(yaml).parsed(), new RuleCatalog(), document.document().language()
         );
         return check.apply(configuration).findings(document).stream()
             .map(Finding::message)
@@ -83,10 +83,10 @@ record StructureWorkspace(Path root) {
      * @return the model of it
      */
     @SneakyThrows
-    Document parsed(CharSequence text) {
+    ParsedDocument parsed(CharSequence text) {
         Path file = this.root().resolve(NAME);
         Files.writeString(file, text);
         ProjectRepository repository = new ProjectRepository(this.root());
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
     }
 }

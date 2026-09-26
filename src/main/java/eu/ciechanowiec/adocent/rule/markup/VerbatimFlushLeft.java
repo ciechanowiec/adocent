@@ -5,7 +5,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceSpan;
-import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.DocumentCheck;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -19,7 +19,7 @@ import java.util.stream.Stream;
  * inset belongs to the theme, and the content starts at the first column. Indentation that only
  * some lines carry is the shape of the content and is left alone.
  */
-record VerbatimFlushLeft() implements BuiltInCheck {
+record VerbatimFlushLeft() implements DocumentCheck {
 
     private static final int FIRST = 1;
 

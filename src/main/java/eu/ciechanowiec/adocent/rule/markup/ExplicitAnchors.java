@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -18,9 +18,9 @@ record ExplicitAnchors() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        ReferenceTargets targets = new ReferenceTargets(document);
-        return MarkupReferences.of(document).allTargets().stream()
+    public List<Finding> findings(ParsedDocument parsed) {
+        ReferenceTargets targets = new ReferenceTargets(parsed);
+        return MarkupReferences.of(parsed).allTargets().stream()
             .filter(
                 reference -> targets.resolve(reference.occurrence())
                     .filter(target -> target.local() && !target.explicit()).isPresent()

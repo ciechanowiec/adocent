@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AnchorText;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -34,9 +35,10 @@ record SentenceSpacing() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         List<SourceLine> written = document.source().lines();
-        List<SourceLine> worded = new AuthorWording(document).masked().lines();
+        List<SourceLine> worded = new AuthorWording(parsed).masked().lines();
         AnchorText anchors = AnchorText.of(document);
         return IntStream.range(0, written.size())
             .mapToObj(index -> new ReadLine(written.get(index), worded.get(index), anchors))

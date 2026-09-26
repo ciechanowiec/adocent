@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.NativeVisual;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.NativeVisual;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -87,7 +87,7 @@ class FigureCommandTest {
     void requiresACaptionForAnActualDrawingAndKeepsItsIdentityAfterTitleRemoval(String language) {
         String original = "." + title(language) + NEWLINE + DRAWING;
         CommandRun run = this.prepared(language, original);
-        assertEquals(1, this.model(language).body().diagrams().size());
+        assertEquals(1, this.model(language).facts().diagrams().size());
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
         this.mutate(run, language, new Change(original, DRAWING), List.of(CAPTION));
     }
@@ -223,15 +223,15 @@ class FigureCommandTest {
     }
 
     private List<NativeVisual> visuals(String language) {
-        return this.model(language).markup().structure().orElseThrow().references().visuals();
+        return this.model(language).facts().structure().references().visuals();
     }
 
-    private Document model(String language) {
+    private ParsedDocument model(String language) {
         ProjectRepository repository = new ProjectRepository(this.root);
         return new DocumentParse(
             repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(language))),
             "pl".equals(language) ? Language.POLISH : Language.ENGLISH
-        ).model();
+        ).parsed();
     }
 
     private static Stream<Arguments> emptyAlternatives() {

@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
 import java.util.List;
@@ -31,9 +31,9 @@ record SectionBodyLength(EffectiveConfiguration configuration) implements BuiltI
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
         int cap = new ConfiguredSetting(this.configuration(), this.id()).value();
-        StructureReading reading = new StructureReading(document);
+        StructureReading reading = new StructureReading(parsed);
         DocumentSource masked = reading.masked();
         return reading.bodies().stream()
             .map(body -> finding(body, masked, cap))

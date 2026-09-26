@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -19,10 +19,10 @@ record SectionReferenceQualifier() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        ReferenceParagraphs contexts = new ReferenceParagraphs(document);
-        ReferenceTargets targets = new ReferenceTargets(document);
-        SectionAnchors sections = SectionAnchors.of(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        ReferenceParagraphs contexts = new ReferenceParagraphs(parsed);
+        ReferenceTargets targets = new ReferenceTargets(parsed);
+        SectionAnchors sections = SectionAnchors.of(parsed);
         return contexts.all().stream().filter(paragraph -> !contexts.navigation(paragraph)).flatMap(
             paragraph -> new SectionReferenceText(paragraph.fragment().raw(), targets, paragraph.references())
                 .defects().stream().filter(reference -> !self(paragraph, reference, targets, sections)).map(

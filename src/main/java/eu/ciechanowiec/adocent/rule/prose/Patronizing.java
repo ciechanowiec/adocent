@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import java.util.List;
@@ -24,8 +24,8 @@ record Patronizing() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return AuthoredSentence.of(document).stream()
+    public List<Finding> findings(ParsedDocument parsed) {
+        return AuthoredSentence.of(parsed).stream()
             .flatMap(
                 sentence -> new TaskEvaluation(sentence.text()).label().stream().map(match -> finding(sentence, match))
             )

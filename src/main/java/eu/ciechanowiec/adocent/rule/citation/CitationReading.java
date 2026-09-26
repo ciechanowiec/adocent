@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.document.CitationBody;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.document.FootnoteOccurrence;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,9 +24,9 @@ import java.util.stream.Collectors;
  * complete body is read from the original source, including wrapped lines and literal backticks.
  * Expanded offsets identify occurrences. The retained fragment maps findings back to original files.
  *
- * @param document the parsed document to read the citations of
+ * @param parsed the parsed document to read the citations of
  */
-public record CitationReading(Document document) {
+public record CitationReading(ParsedDocument parsed) {
 
     private static final String GROUP = "Citation";
 
@@ -55,7 +56,7 @@ public record CitationReading(Document document) {
         if (source.count() == 0) {
             return List.of();
         }
-        AuthorWording author = new AuthorWording(this.document());
+        AuthorWording author = new AuthorWording(this.parsed());
         SourceFragment fragment = new SourceFragment(
             source, 1, 1, source.count(), source.at(source.count()).text().length()
         );
@@ -114,6 +115,10 @@ public record CitationReading(Document document) {
 
     private static int boundary(Pattern pattern, CharSequence scanned) {
         return pattern.matcher(scanned).results().mapToInt(MatchResult::end).max().orElse(0);
+    }
+
+    Document document() {
+        return this.parsed().document();
     }
 
     private record LocatedCitation(SourceFragment source, Set<String> sources) {

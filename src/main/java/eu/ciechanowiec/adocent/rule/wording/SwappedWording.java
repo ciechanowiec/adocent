@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
 import java.util.regex.MatchResult;
@@ -57,11 +57,11 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
     /**
      * Finds every stretch of wording the corpus objects to.
      *
-     * @param document the document to read
+     * @param parsed the document to read
      * @return one finding for each match, at the columns the match covers
      */
-    public List<Finding> found(Document document) {
-        return new Wording(document).lines().stream().flatMap(this::on).toList();
+    public List<Finding> found(ParsedDocument parsed) {
+        return new Wording(parsed).lines().stream().flatMap(this::on).toList();
     }
 
     @Override

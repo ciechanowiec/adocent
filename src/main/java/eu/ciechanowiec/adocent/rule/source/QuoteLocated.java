@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -27,9 +27,9 @@ record QuoteLocated(ProjectEvidence evidence) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
         return this.evidence()
-            .quotes(document)
+            .quotes(parsed)
             .stream()
             .map(QuoteCheck::misplaced)
             .flatMap(Optional::stream)

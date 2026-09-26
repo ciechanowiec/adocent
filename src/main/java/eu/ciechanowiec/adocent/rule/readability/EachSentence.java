@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.WordedSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
 import java.util.List;
 import java.util.Optional;
@@ -24,13 +25,14 @@ record EachSentence(EffectiveConfiguration configuration, RuleId rule) {
     /**
      * Measures every sentence of one document.
      *
-     * @param document the document to walk
-     * @param measure  what to measure each sentence by
+     * @param parsed  the document to walk
+     * @param measure what to measure each sentence by
      * @return the findings the measurement raised, in the order the sentences are written
      */
-    List<Finding> measured(Document document, SentenceMeasure measure) {
+    List<Finding> measured(ParsedDocument parsed, SentenceMeasure measure) {
+        Document document = parsed.document();
         int cap = new ConfiguredSetting(this.configuration(), this.rule()).value();
-        WordedSpan wording = WordedSpan.of(document);
+        WordedSpan wording = WordedSpan.of(parsed);
         return document.sentences()
             .stream()
             .map(sentence -> measure.of(sentence, wording.wording(sentence.span()), cap))

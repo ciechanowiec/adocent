@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -32,11 +32,11 @@ record FunctionNotation(int position, SourceSpan span) {
     /**
      * Reads exact notation spans from intact complete native declarations.
      *
-     * @param document the document to read
+     * @param parsed the document to read
      * @return applications with their separate native occurrences
      */
-    static Set<FunctionNotation> of(Document document) {
-        return AuthoredSentence.of(document).stream().flatMap(
+    static Set<FunctionNotation> of(ParsedDocument parsed) {
+        return AuthoredSentence.of(parsed).stream().flatMap(
             sentence -> {
                 Matcher declaration = DECLARATION.matcher(sentence.text());
                 return declaration.matches() ? Stream.of(at(sentence, declaration.toMatchResult()))

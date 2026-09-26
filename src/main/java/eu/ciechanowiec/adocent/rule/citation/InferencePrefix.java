@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 
@@ -27,9 +28,10 @@ record InferencePrefix() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         ClaimSignals signals = ClaimSignals.inference(document.language());
-        return new ClaimScope(new CitationReading(document), signals)
+        return new ClaimScope(new CitationReading(parsed), signals)
             .unsupported()
             .stream()
             .map(InferencePrefix::finding)

@@ -3,9 +3,9 @@ package eu.ciechanowiec.adocent.rule.citation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -49,7 +49,7 @@ class CitationFormTest {
         }
     )
     void rejectsMissingLocatorsSeparatorsAndNonImageQuotations(String item, @TempDir Path root) {
-        Document document = document(root, "The gate is open.footnote:[" + item + END);
+        ParsedDocument document = document(root, "The gate is open.footnote:[" + item + END);
         List<Finding> findings = new FootnoteFormat().findings(document);
         assertEquals(1, findings.size());
         assertEquals(3, findings.getFirst().span().startLine());
@@ -59,7 +59,7 @@ class CitationFormTest {
     @ParameterizedTest
     @ValueSource(strings = {"\"Open.\"", "+Open.+", "\"++\"", "\"+  +\""})
     void rejectsMissingOrEmptyQuoteDelimiters(String quote, @TempDir Path root) {
-        Document document = document(root, "The gate is open.footnote:[<<source>>, line 1: " + quote + END);
+        ParsedDocument document = document(root, "The gate is open.footnote:[<<source>>, line 1: " + quote + END);
         assertEquals(1, new QuoteDelimiters().findings(document).size());
     }
 
@@ -77,7 +77,7 @@ class CitationFormTest {
         }
     )
     void preservesVisualImagesQuotedImagesAndRepeatedSourceItems(String item, @TempDir Path root) {
-        Document document = document(root, "The gate is open.footnote:[" + item + END);
+        ParsedDocument document = document(root, "The gate is open.footnote:[" + item + END);
         assertEquals(List.of(), new FootnoteFormat().findings(document));
         assertEquals(List.of(), new QuoteDelimiters().findings(document));
     }
@@ -85,7 +85,7 @@ class CitationFormTest {
     @Test
     void preservesAColonInsideAQuotedSectionLocator(@TempDir Path root) {
         String item = "<<source>>, section \"One: More\": \"+Open.+\"";
-        Document document = document(root, "The gate is open.footnote:[" + item + END);
+        ParsedDocument document = document(root, "The gate is open.footnote:[" + item + END);
         assertEquals(List.of(), new QuoteDelimiters().findings(document));
         assertEquals("Open.", new CitedItem(item, 0).quote().orElseThrow());
         assertEquals(List.of(), new FootnoteFormat().findings(document));
@@ -94,16 +94,16 @@ class CitationFormTest {
     @Test
     void rejectsAMissingSeparatorSpaceAfterAnUnquotedImageItem(@TempDir Path root) {
         String items = "<<image>>, the red region; <<source>>, line 1: \"+Open.+\"";
-        Document control = document(root, "The gate is open.footnote:[" + items + END);
+        ParsedDocument control = document(root, "The gate is open.footnote:[" + items + END);
         assertEquals(List.of(), new FootnoteFormat().findings(control));
-        Document changed = document(root, "The gate is open.footnote:[" + items.replace("; ", ";") + END);
+        ParsedDocument changed = document(root, "The gate is open.footnote:[" + items.replace("; ", ";") + END);
         assertEquals(1, new FootnoteFormat().findings(changed).size());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"<<source>>, section `+<<token>>+`: \"+Open.+\"", "<<image>>, region `+<<token>>+`"})
     void preservesProtectedTechnicalLocators(String item, @TempDir Path root) {
-        Document document = document(root, "The gate is open.footnote:[" + item + END);
+        ParsedDocument document = document(root, "The gate is open.footnote:[" + item + END);
         assertEquals(List.of(), new FootnoteFormat().findings(document));
         assertEquals(List.of(), new QuoteDelimiters().findings(document));
     }
@@ -111,13 +111,15 @@ class CitationFormTest {
     @Test
     void rejectsSeparateMarkersAcrossWrappedPayloadsButKeepsFragmentsAndOrdinaryNotes(@TempDir Path root) {
         String marker = "footnote:[" + ITEM + END;
-        Document adjacent = document(root, "The gate is\nopen." + marker + "\n" + marker);
+        ParsedDocument adjacent = document(root, "The gate is\nopen." + marker + "\n" + marker);
         assertEquals(1, new FootnoteFormat().findings(adjacent).size());
-        Document fragments = document(root, "The gate" + marker + " is\nopen." + marker);
+        ParsedDocument fragments = document(root, "The gate" + marker + " is\nopen." + marker);
         assertEquals(List.of(), new FootnoteFormat().findings(fragments));
-        Document ordinary = document(root, "The gate is open." + marker + "footnote:note[Is it open?]footnote:note[]");
+        ParsedDocument ordinary = document(
+            root, "The gate is open." + marker + "footnote:note[Is it open?]footnote:note[]"
+        );
         assertEquals(List.of(), new FootnoteFormat().findings(ordinary));
-        Document code = document(root, "The gate is open." + marker + " `config` " + marker);
+        ParsedDocument code = document(root, "The gate is open." + marker + " `config` " + marker);
         assertEquals(List.of(), new FootnoteFormat().findings(code));
     }
 
@@ -144,7 +146,7 @@ class CitationFormTest {
 
     @Test
     void keepsOrdinaryDefinitionsFromBecomingCitationReuses(@TempDir Path root) {
-        Document document = document(
+        ParsedDocument document = document(
             root, "A note.footnote:shared[Is it open?]\n\nAll gates open.footnote:shared[]\n\n"
                 + "The gate is open.footnote:shared[" + ITEM + END
         );
@@ -168,7 +170,7 @@ class CitationFormTest {
         assertEquals(wording, item.quote().orElseThrow());
     }
 
-    private static Document document(Path root, String body) {
+    private static ParsedDocument document(Path root, String body) {
         return new CitationWorkspace(root).parsed("= Notes\n\n" + body + "\n" + SOURCES);
     }
 }

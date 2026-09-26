@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -178,11 +178,11 @@ class TransitionMeaningCommandTest {
         run.document("documents/other.adoc", "= Other\n\n[[costs]]\n== Costs\n\nThe report lists costs.\n");
         QualifierRetirementCommandTest.configured(run, ENGLISH, NATIVE.replace(INCLUDE, ANNOUNCEMENT));
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(
+        ParsedDocument document = new DocumentParse(
             repository, repository.required(root.resolve(ArchiveIdentityCommandTest.document(ENGLISH))),
             Language.ENGLISH
-        ).model();
-        List<BodyParagraph> contexts = document.markup().structure().orElseThrow().references().paragraphs().stream()
+        ).parsed();
+        List<BodyParagraph> contexts = document.facts().structure().references().paragraphs().stream()
             .filter(body -> body.paragraph().text().contains("we will explain")).toList();
         assertEquals(2, contexts.size());
         assertTrue(contexts.getFirst().position() < contexts.getLast().position());

@@ -3,11 +3,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -147,7 +147,7 @@ class PatronizingTest {
 
     @Test
     void protectsTheDeclaredItalicTitleWithoutHidingAnOrdinaryLabel(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root,
             """
                 It's _simple_ for you to complete the task.
@@ -162,7 +162,7 @@ class PatronizingTest {
                 Type:: Report
                 """
         );
-        assertEquals("simple", document.markup().bibliography().getFirst().fields().get("Title"));
+        assertEquals("simple", document.document().markup().bibliography().getFirst().fields().get("Title"));
         List<Finding> findings = new Patronizing().findings(document);
         assertEquals(1, findings.size());
         assertEquals(new SourceSpan(INPUT, 5, 6, 5, SIMPLE_END), findings.getFirst().span());
@@ -170,7 +170,7 @@ class PatronizingTest {
 
     @Test
     void protectsTheCompleteProjectNameBesideTheSameOrdinaryLabel(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root,
             "It's Easy for You to complete the task.\n\nIt's easy for you to complete the task."
         );
@@ -183,17 +183,17 @@ class PatronizingTest {
     }
 
     private static List<Finding> found(Path root, String wording) {
-        Document document = parsed(root, wording);
+        ParsedDocument document = parsed(root, wording);
         return new ProseChecks(new Vocabulary(Set.of())).all().stream()
             .filter(check -> check.id().equals(new Patronizing().id()))
             .flatMap(check -> check.findings(document).stream()).toList();
     }
 
     @SneakyThrows
-    static Document parsed(Path root, String wording) {
+    static ParsedDocument parsed(Path root, String wording) {
         Path input = root.resolve(INPUT);
         Files.writeString(input, "= Title\n\n" + wording + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -38,8 +38,8 @@ record CodeInItalics() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new MarkupReading(document).prose().stream().flatMap(CodeInItalics::on).toList();
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new MarkupReading(parsed).prose().stream().flatMap(CodeInItalics::on).toList();
     }
 
     private static Stream<Finding> on(MarkupLine line) {

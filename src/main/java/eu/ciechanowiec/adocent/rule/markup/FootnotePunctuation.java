@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
@@ -48,8 +48,8 @@ record FootnotePunctuation() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new CitationReading(document).footnotes().stream()
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new CitationReading(parsed).footnotes().stream()
             .filter(footnote -> !footnote.body().isEmpty())
             .flatMap(footnote -> violation(footnote).stream().map(footnote::found))
             .toList();

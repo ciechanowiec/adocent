@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.ParsedHeading;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.IntStream;
 
 /**
  * One document as every rule about words reads it.
@@ -20,9 +20,9 @@ import java.util.stream.IntStream;
  * <p>A line that carries no wording at all is dropped rather than matched against, because a rule
  * that walked it would only ever match spaces.
  *
- * @param document the parsed document to read the wording of
+ * @param parsed the parsed document to read the wording of
  */
-public record Wording(Document document) {
+public record Wording(ParsedDocument parsed) {
 
     /**
      * Gives every line the document writes wording on.
@@ -30,7 +30,7 @@ public record Wording(Document document) {
      * @return the lines, in the order the document writes them, each masked down to its wording
      */
     public List<WordedLine> lines() {
-        return new AuthorWording(this.document())
+        return new AuthorWording(this.parsed())
             .masked()
             .lines()
             .stream()
@@ -43,19 +43,21 @@ public record Wording(Document document) {
      * Gives every heading the document writes.
      *
      * <p>Native ownership selects the lines. The source wording retains the author's case and
-     * diagnostic columns. Legacy models without native ownership retain their source-only reading.
+     * diagnostic columns.
      *
      * @return the headings, the document title among them, in the order the document writes them
      */
     public List<WordedHeading> headings() {
         DocumentSource written = this.document().source();
-        DocumentSource masked = new AuthorWording(this.document()).masked();
-        List<Integer> positions = this.document().reading().headings()
-            .map(headings -> headings.stream().map(ParsedHeading::position).toList())
-            .orElseGet(() -> IntStream.rangeClosed(1, written.count()).boxed().toList());
-        return positions.stream()
+        DocumentSource masked = new AuthorWording(this.parsed()).masked();
+        return this.parsed().facts().headings().stream()
+            .map(ParsedHeading::position)
             .map(number -> WordedHeading.of(written.at(number), masked.at(number)))
             .flatMap(Optional::stream)
             .toList();
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

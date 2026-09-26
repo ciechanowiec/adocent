@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -32,8 +32,8 @@ record SplitCodeDlist() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        MarkupReading reading = new MarkupReading(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        MarkupReading reading = new MarkupReading(parsed);
         Set<Integer> excluded = reading.excluded();
         return reading.prose()
             .stream()

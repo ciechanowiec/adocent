@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Block;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,19 +48,19 @@ class CodeTagCommandTest {
         String mutation = declaration + CODE;
         Files.writeString(file, original.replace(control, mutation));
         QualifierRetirementCommandTest.configured(run, language, mutation);
-        Block block = this.blocks(language).getFirst();
-        assertEquals(Optional.of("source"), block.origin().orElseThrow().style());
+        NativeBlock block = this.blocks(language).getFirst();
+        assertEquals(Optional.of("source"), block.origin().style());
         List<JsonNode> findings = CitationFormCommandTest.findings(run, language);
         assertEquals(List.of(RULE), findings.stream().map(row -> row.get("rule").asString()).toList());
         JsonNode finding = findings.getFirst();
         assertEquals(INCLUDED, finding.get("path").asString());
-        assertEquals(block.span().startLine(), finding.get("line").asInt());
+        assertEquals(block.block().span().startLine(), finding.get("line").asInt());
         assertEquals(1, finding.get("column").asInt());
         assertEquals("error", finding.get("severity").asString());
         assertEquals("Source block declares no nonblank language tag", finding.get("message").asString());
         Files.writeString(file, original);
         QualifierRetirementCommandTest.configured(run, language, control);
-        assertEquals(Optional.of("python"), this.blocks(language).getFirst().languageTag());
+        assertEquals(Optional.of("python"), this.blocks(language).getFirst().block().languageTag());
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
     }
 
@@ -92,18 +92,18 @@ class CodeTagCommandTest {
         assertEquals("bibliography/code.adoc", findings.getFirst().get("path").asString());
         assertEquals(3, findings.getFirst().get("line").asInt());
         assertEquals(1, findings.getFirst().get("column").asInt());
-        assertEquals(Optional.of("source"), this.blocks(ENGLISH).getFirst().origin().orElseThrow().style());
+        assertEquals(Optional.of("source"), this.blocks(ENGLISH).getFirst().origin().style());
         Files.writeString(entry, original);
         QualifierRetirementCommandTest.configured(run, ENGLISH, ":tag: python\n\n[source,{tag}]" + CODE);
         assertEquals(List.of(), CitationFormCommandTest.findings(run, ENGLISH));
     }
 
-    private List<Block> blocks(String language) {
+    private List<NativeBlock> blocks(String language) {
         ProjectRepository repository = new ProjectRepository(this.root);
         return new DocumentParse(
             repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(language))),
             "pl".equals(language) ? Language.POLISH : Language.ENGLISH
-        ).model().body().blocks();
+        ).parsed().facts().blocks();
     }
 
     private static Stream<Arguments> missingTags() {

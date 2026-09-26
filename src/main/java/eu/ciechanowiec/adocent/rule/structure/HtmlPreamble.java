@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -51,12 +52,13 @@ record HtmlPreamble(EffectiveConfiguration configuration) implements BuiltInChec
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         List<String> fragment = new FragmentLines(this.configuration()).of(KEY);
         List<String> header = new FragmentLines(this.configuration()).of("header").stream()
             .filter(line -> !line.isBlank())
             .toList();
-        List<StructureLine> lines = new StructureReading(document).lines();
+        List<StructureLine> lines = new StructureReading(parsed).lines();
         FragmentBlock block = new FragmentBlock(document.source(), fragment);
         int start = body(lines, header);
         if (fragment.isEmpty()) {

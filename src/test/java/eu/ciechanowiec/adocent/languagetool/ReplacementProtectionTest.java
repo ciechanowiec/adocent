@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -82,7 +82,7 @@ class ReplacementProtectionTest {
         Path input = workspace.resolve("notes.adoc");
         Files.writeString(input, "= Notes\n\n" + prose);
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
         return new LanguageToolCheck(document, vocabulary).raised().stream()
             .filter(finding -> Set.of("EN_SIMPLE_REPLACE", "EN_US_SIMPLE_REPLACE").contains(finding.rule().name()))
             .toList();

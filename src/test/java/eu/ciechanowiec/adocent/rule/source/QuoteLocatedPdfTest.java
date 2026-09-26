@@ -246,7 +246,7 @@ class QuoteLocatedPdfTest {
      */
     static List<Finding> located(Path root, String archived, String locator, String quote) {
         SourceReading reading = new SourceWorkspace(root).reading(document(archived, locator, quote));
-        return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.document());
+        return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.parsed());
     }
 
     private static String document(String archived, String locator, String quote) {

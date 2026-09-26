@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.fixture;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.output.FindingsJson;
@@ -64,9 +64,9 @@ record FixtureRun(Path workspace) {
     String findings(Path fixture, RuleId rule) {
         Path file = this.staged(fixture);
         ProjectRepository repository = new ProjectRepository(this.workspace());
-        Document document = new DocumentParse(
+        ParsedDocument document = new DocumentParse(
             repository, repository.required(file), spoken(fixture, rule)
-        ).model();
+        ).parsed();
         return named(raised(document, repository, rule), file);
     }
 
@@ -95,15 +95,15 @@ record FixtureRun(Path workspace) {
      * The configuration is the neutral one, so that a fixture rests on the defaults the catalog
      * declares rather than on values written beside it.
      */
-    private static String raised(Document document, ProjectRepository repository, RuleId rule) {
+    private static String raised(ParsedDocument document, ProjectRepository repository, RuleId rule) {
         EffectiveConfiguration configuration = new EffectiveConfiguration(
-            new YamlText(EMPTY).parsed(), new RuleCatalog(), document.language()
+            new YamlText(EMPTY).parsed(), new RuleCatalog(), document.document().language()
         );
         FixtureCheck check = new FixtureCheck(
             configuration,
             repository,
             rule,
-            new ProjectVocabulary(repository, document.language()).assembled()
+            new ProjectVocabulary(repository, document.document().language()).assembled()
         );
         return new FindingsJson(check.surviving(document)).text();
     }

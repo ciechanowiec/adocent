@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,7 +37,7 @@ class DiagramGeometryCommandTest {
         String original = block(BOXES, kind);
         CommandRun run = QualifierRetirementCommandTest.prepared(this.root, language, original);
         assertEquals(List.of(), findings(run, language));
-        assertEquals(1, model(language).body().diagrams().size());
+        assertEquals(1, model(language).facts().diagrams().size());
         mutate(
             run, language, new Change(original, block(BOXES.replace("store", "     "), kind)),
             List.of("Diagram.ElementLabels", "Diagram.ArrowEndpoints")
@@ -79,7 +79,7 @@ class DiagramGeometryCommandTest {
     void keepsParticipantNamesOutsideArrowGeometry(String language, String kind) {
         String body = block("client  server\n|       |\n|------>|\n|       |", kind);
         CommandRun run = QualifierRetirementCommandTest.prepared(this.root, language, body);
-        assertEquals(1, model(language).body().diagrams().size());
+        assertEquals(1, model(language).facts().diagrams().size());
         assertEquals(List.of(), findings(run, language));
     }
 
@@ -88,7 +88,7 @@ class DiagramGeometryCommandTest {
         String body = "The first arrow represents a request. The second arrow represents a reply.\n\n"
             + block(BOXES + "\n\n" + BOXES.replace("---->", "====>"), "literal");
         CommandRun run = QualifierRetirementCommandTest.prepared(this.root, ENGLISH, body);
-        assertEquals(List.of(), model(ENGLISH).body().diagrams());
+        assertEquals(List.of(), model(ENGLISH).facts().diagrams());
         assertEquals(List.of(), findings(run, ENGLISH));
     }
 
@@ -104,7 +104,7 @@ class DiagramGeometryCommandTest {
         Files.writeString(file, row + "\n");
         QualifierRetirementCommandTest.configured(run, ENGLISH, body.replace(include, row));
         List<JsonNode> found = findings(run, ENGLISH);
-        assertEquals(1, model(ENGLISH).body().diagrams().size());
+        assertEquals(1, model(ENGLISH).facts().diagrams().size());
         assertEquals(List.of("Diagram.ArrowDirection"), rules(found));
         JsonNode finding = found.getFirst();
         assertEquals("bibliography/row.adoc", finding.get("path").asString());
@@ -124,7 +124,7 @@ class DiagramGeometryCommandTest {
         String saved = Files.readString(input);
         Files.writeString(input, saved.replace(change.original(), change.changed()));
         QualifierRetirementCommandTest.configured(run, language, change.changed());
-        assertEquals(1, model(language).body().diagrams().size());
+        assertEquals(1, model(language).facts().diagrams().size());
         List<JsonNode> actual = findings(run, language);
         assertEquals(expected, rules(actual));
         assertEquals(
@@ -137,16 +137,16 @@ class DiagramGeometryCommandTest {
         );
         Files.writeString(input, saved);
         QualifierRetirementCommandTest.configured(run, language, change.original());
-        assertEquals(1, model(language).body().diagrams().size());
+        assertEquals(1, model(language).facts().diagrams().size());
         assertEquals(List.of(), findings(run, language));
     }
 
-    private Document model(String language) {
+    private ParsedDocument model(String language) {
         ProjectRepository repository = new ProjectRepository(this.root);
         return new DocumentParse(
             repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(language))),
             "pl".equals(language) ? Language.POLISH : Language.ENGLISH
-        ).model();
+        ).parsed();
     }
 
     private static List<JsonNode> findings(CommandRun run, String language) {

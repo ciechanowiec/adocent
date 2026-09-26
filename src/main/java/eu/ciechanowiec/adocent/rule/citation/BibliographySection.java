@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -28,9 +29,9 @@ import java.util.stream.Stream;
  * author wording view is not used, because it blanks the bibliography itself, which is exactly what
  * has to be read here.
  *
- * @param document the assembled document to read the bibliography of
+ * @param parsed the assembled document to read the bibliography of
  */
-record BibliographySection(Document document) {
+record BibliographySection(ParsedDocument parsed) {
 
     /**
      * The native attribute the guideline forbids the bibliography to be marked with.
@@ -49,7 +50,7 @@ record BibliographySection(Document document) {
      * @return the lines outside a verbatim block that are not comments
      */
     List<SourceLine> written() {
-        return new SourcesSection(this.document()).written();
+        return new SourcesSection(this.parsed()).written();
     }
 
     /**
@@ -58,7 +59,7 @@ record BibliographySection(Document document) {
      * @return that line, or nothing when the document marks no bibliography
      */
     Optional<SourceLine> anchor() {
-        return new SourcesSection(this.document()).anchor();
+        return new SourcesSection(this.parsed()).anchor();
     }
 
     /**
@@ -67,7 +68,7 @@ record BibliographySection(Document document) {
      * @return the malformed marker, corroborated heading or first explicit record
      */
     Optional<SourceLine> unmarked() {
-        return new SourcesSection(this.document()).unmarked();
+        return new SourcesSection(this.parsed()).unmarked();
     }
 
     /**
@@ -76,7 +77,7 @@ record BibliographySection(Document document) {
      * @return the first written heading after the anchor
      */
     Optional<SourceLine> heading() {
-        return new SourcesSection(this.document()).heading();
+        return new SourcesSection(this.parsed()).heading();
     }
 
     /**
@@ -85,7 +86,7 @@ record BibliographySection(Document document) {
      * @return every raw line the anchor is detached from its heading by
      */
     List<SourceLine> detached() {
-        return new SourcesSection(this.document()).detached();
+        return new SourcesSection(this.parsed()).detached();
     }
 
     /**
@@ -94,7 +95,7 @@ record BibliographySection(Document document) {
      * @return those headings, in the order they are written
      */
     List<SourceLine> trailing() {
-        return new SourcesSection(this.document()).following()
+        return new SourcesSection(this.parsed()).following()
             .stream()
             .filter(BibliographySection::titled)
             .toList();
@@ -106,10 +107,10 @@ record BibliographySection(Document document) {
      * @return those lines, in the order they are written
      */
     List<SourceLine> foreign() {
-        Set<Integer> owned = new BibliographyItems(this.document()).all().stream()
+        Set<Integer> owned = new BibliographyItems(this.parsed()).all().stream()
             .flatMap(item -> Stream.concat(Stream.of(item.position()), item.block().fieldLines().stream()))
             .collect(Collectors.toUnmodifiableSet());
-        Set<Integer> metadata = this.document().reading().sourceRecords().stream().flatMap(List::stream)
+        Set<Integer> metadata = this.parsed().facts().sourceRecords().stream()
             .flatMap(
                 sourceRecord -> Stream.concat(
                     Stream.of(sourceRecord.position()), sourceRecord.fields().stream()
@@ -117,7 +118,7 @@ record BibliographySection(Document document) {
                 )
             )
             .collect(Collectors.toUnmodifiableSet());
-        return new SourcesSection(this.document()).followingPositions()
+        return new SourcesSection(this.parsed()).followingPositions()
             .stream()
             .filter(position -> !owned.contains(position) && !metadata.contains(position))
             .map(this.source()::at)
@@ -153,5 +154,9 @@ record BibliographySection(Document document) {
 
     private static boolean titled(SourceLine line) {
         return title(line).isPresent();
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

@@ -4,10 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.NativeVisual;
-import eu.ciechanowiec.adocent.api.ReferenceContext;
+import eu.ciechanowiec.adocent.facts.NativeVisual;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -183,29 +182,15 @@ class NativeVisualTest {
         assertFalse(visuals.getLast().origin().figure());
     }
 
-    @Test
-    void keepsExistingReferenceContextConstructionUnassessed() {
-        ReferenceContext nativeContext = this.document(IMAGE + "[Map]").markup().structure().orElseThrow().references();
-        assertEquals(1, nativeContext.visuals().size());
-        ReferenceContext legacy = new ReferenceContext(
-            nativeContext.paragraphs(), nativeContext.documents(), nativeContext.scopes()
-        );
-        assertEquals(nativeContext.paragraphs(), legacy.paragraphs());
-        assertEquals(nativeContext.documents(), legacy.documents());
-        assertEquals(nativeContext.scopes(), legacy.scopes());
-        assertEquals(List.of(), legacy.visuals());
-        assertEquals(List.of(), new ReferenceContext(nativeContext.paragraphs(), nativeContext.documents()).visuals());
-    }
-
     private List<NativeVisual> visuals(String body) {
-        return this.document(body).markup().structure().orElseThrow().references().visuals();
+        return this.document(body).facts().structure().references().visuals();
     }
 
     @SneakyThrows
-    private Document document(String body) {
+    private ParsedDocument document(String body) {
         Path file = this.root.resolve("figure.adoc");
         Files.writeString(file, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
     }
 }

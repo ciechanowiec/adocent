@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
@@ -25,9 +26,10 @@ record ParagraphHeaderCase(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         CapitalizedWord capital = new CapitalizedWord(document.language(), this.vocabulary());
-        return new ParagraphHeaders(document).all().stream().flatMap(header -> this.on(header, capital)).toList();
+        return new ParagraphHeaders(parsed).all().stream().flatMap(header -> this.on(header, capital)).toList();
     }
 
     private Stream<Finding> on(ParagraphHeader header, CapitalizedWord capital) {

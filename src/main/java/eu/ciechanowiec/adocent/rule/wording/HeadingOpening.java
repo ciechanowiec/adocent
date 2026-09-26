@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -52,11 +52,11 @@ public record HeadingOpening(Pattern opener, String message) {
     /**
      * Finds every heading the corpus objects to.
      *
-     * @param document the document to read
+     * @param parsed the document to read
      * @return one finding for each heading that opens with a word of the corpus
      */
-    public List<Finding> found(Document document) {
-        return new Wording(document).headings().stream()
+    public List<Finding> found(ParsedDocument parsed) {
+        return new Wording(parsed).headings().stream()
             .map(this::on)
             .flatMap(Optional::stream)
             .toList();

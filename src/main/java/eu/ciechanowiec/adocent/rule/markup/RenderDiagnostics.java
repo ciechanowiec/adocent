@@ -4,7 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RenderDiagnostic;
 import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.DocumentCheck;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,7 +16,7 @@ import java.util.Optional;
  * of noise that nobody reads the build log to find. The parse already collected the complaints. This
  * rule is what puts them in the report beside every other finding, at the line they were raised on.
  */
-record RenderDiagnostics() implements BuiltInCheck {
+record RenderDiagnostics() implements DocumentCheck {
 
     @Override
     public RuleId id() {

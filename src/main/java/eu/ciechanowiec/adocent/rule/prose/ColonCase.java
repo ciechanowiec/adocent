@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -51,8 +51,8 @@ record ColonCase(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new ProseReading(document).lines().stream().flatMap(this::on).toList();
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new ProseReading(parsed).lines().stream().flatMap(this::on).toList();
     }
 
     private Stream<Finding> on(ProseLine line) {

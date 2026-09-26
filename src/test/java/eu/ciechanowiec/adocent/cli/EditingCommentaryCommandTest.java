@@ -4,12 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.Anchor;
-import eu.ciechanowiec.adocent.api.BodyParagraph;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.ParsedHeading;
-import eu.ciechanowiec.adocent.api.ReferenceDocument;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ParsedHeading;
+import eu.ciechanowiec.adocent.facts.ReferenceDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -200,12 +200,14 @@ class EditingCommentaryCommandTest {
             )
         );
         List<JsonNode> findings = findings(run);
-        Document document = model();
+        ParsedDocument document = model();
         assertEquals(
-            1, document.reading().headings().orElseThrow().stream()
+            1, document.facts().headings().stream()
                 .filter(heading -> heading.identifier().filter("_sources"::equals).isPresent()).count()
         );
-        assertEquals(1, document.markup().anchors().stream().filter(anchor -> "_sources".equals(anchor.id())).count());
+        assertEquals(
+            1, document.document().markup().anchors().stream().filter(anchor -> "_sources".equals(anchor.id())).count()
+        );
         assertExpected(
             findings, List.of(
                 new Expected(
@@ -241,7 +243,7 @@ class EditingCommentaryCommandTest {
             )
         );
         List<JsonNode> findings = findings(run);
-        List<ParsedHeading> headings = model().reading().headings().orElseThrow().stream()
+        List<ParsedHeading> headings = model().facts().headings().stream()
             .filter(heading -> heading.identifier().filter("sources"::equals).isPresent()).toList();
         assertEquals(2, headings.size());
         assertEquals("Sources", headings.getFirst().rendered());
@@ -279,12 +281,12 @@ class EditingCommentaryCommandTest {
     @SneakyThrows
     void bindsTheActualExplicitAnchorsToTheirNativeHeadings() {
         prepared(DECLARATION);
-        Document document = model();
-        List<ParsedHeading> headings = document.reading().headings().orElseThrow().stream()
+        ParsedDocument document = model();
+        List<ParsedHeading> headings = document.facts().headings().stream()
             .filter(heading -> heading.identifier().filter("sources"::equals).isPresent()).toList();
         assertEquals(1, headings.size());
-        assertEquals("[[sources]]", document.source().at(headings.getFirst().position() - 1).text());
-        List<ReferenceDocument> guides = document.markup().structure().orElseThrow().references().documents().stream()
+        assertEquals("[[sources]]", document.document().source().at(headings.getFirst().position() - 1).text());
+        List<ReferenceDocument> guides = document.facts().structure().references().documents().stream()
             .filter(candidate -> candidate.input().equals(Path.of(GUIDE))).toList();
         assertEquals(1, guides.size());
         ReferenceDocument guide = guides.getFirst();
@@ -307,7 +309,7 @@ class EditingCommentaryCommandTest {
         Path occurrence = this.root.resolve("bibliography/editing.adoc");
         Files.writeString(occurrence, editing + "\n");
         QualifierRetirementCommandTest.configured(run, ENGLISH, wording.replace(APPLICATION, editing));
-        List<BodyParagraph> contexts = model().markup().structure().orElseThrow().references().paragraphs().stream()
+        List<BodyParagraph> contexts = model().facts().structure().references().paragraphs().stream()
             .filter(body -> body.paragraph().text().contains("section to follow")).toList();
         assertEquals(2, contexts.size());
         assertTrue(contexts.getFirst().position() < contexts.getLast().position());
@@ -347,7 +349,7 @@ class EditingCommentaryCommandTest {
         Files.writeString(input, saved.replace(DECLARATION, other));
         QualifierRetirementCommandTest.configured(run, ENGLISH, other);
         assertEquals(
-            1, model().markup().structure().orElseThrow().references().documents().stream()
+            1, model().facts().structure().references().documents().stream()
                 .filter(candidate -> candidate.input().equals(Path.of(GUIDE))).count()
         );
         assertEquals(List.of(), findings(run));
@@ -383,12 +385,12 @@ class EditingCommentaryCommandTest {
         return run;
     }
 
-    private Document model() {
+    private ParsedDocument model() {
         ProjectRepository repository = new ProjectRepository(this.root);
         return new DocumentParse(
             repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(ENGLISH))),
             Language.ENGLISH
-        ).model();
+        ).parsed();
     }
 
     private static List<JsonNode> findings(CommandRun run) {

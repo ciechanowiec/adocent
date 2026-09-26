@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -36,8 +36,8 @@ class NativeTaskEvaluationTest {
         String tail = "for you to complete the task.";
         Files.writeString(root.resolve("tail.adoc"), tail + "\n");
         String wording = "It's simple\ninclude::tail.adoc[]";
-        Document document = PatronizingTest.parsed(root, wording);
-        BodyParagraph body = document.markup().structure().orElseThrow().references().paragraphs().getFirst();
+        ParsedDocument document = PatronizingTest.parsed(root, wording);
+        BodyParagraph body = document.facts().structure().references().paragraphs().getFirst();
         assertEquals(tail.length(), body.lastColumn());
         assertTrue(body.lastColumn() > body.paragraph().span().endColumn());
         assertEquals(
@@ -62,8 +62,8 @@ class NativeTaskEvaluationTest {
             It's not
             include::label.adoc[]
             for you to complete the task.""";
-        Document document = PatronizingTest.parsed(root, wording);
-        List<BodyParagraph> paragraphs = document.markup().structure().orElseThrow().references().paragraphs();
+        ParsedDocument document = PatronizingTest.parsed(root, wording);
+        List<BodyParagraph> paragraphs = document.facts().structure().references().paragraphs();
         assertEquals(2, paragraphs.size());
         assertTrue(paragraphs.getFirst().position() < paragraphs.getLast().position());
         assertEquals(

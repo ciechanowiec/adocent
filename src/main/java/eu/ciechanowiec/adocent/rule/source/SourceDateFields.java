@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -36,14 +37,14 @@ public record SourceDateFields() {
     /**
      * Reads an entry at its position in the expanded source, including entries from included files.
      *
-     * @param document the document holding the entry
-     * @param entry    the entry to read
+     * @param parsed the document holding the entry
+     * @param entry  the entry to read
      * @return the fields, with their original file and line positions
      * @throws IllegalArgumentException when the entry does not belong to this document reading
      */
-    public static List<SourceField> fields(Document document, BibliographyEntry entry) {
+    public static List<SourceField> fields(ParsedDocument parsed, BibliographyEntry entry) {
         Set<String> seen = new HashSet<>();
-        return occurrence(document, entry).fields().stream()
+        return occurrence(parsed, entry).fields().stream()
             .filter(field -> seen.add(field.key()))
             .toList();
     }
@@ -52,7 +53,8 @@ public record SourceDateFields() {
      * Repeated includes can create equal entries and equal original spans. The public entry object
      * belongs to one model encounter, whose corresponding item retains the expanded position.
      */
-    private static EntryBlock occurrence(Document document, BibliographyEntry entry) {
+    private static EntryBlock occurrence(ParsedDocument parsed, BibliographyEntry entry) {
+        Document document = parsed.document();
         List<BibliographyEntry> entries = document.markup().bibliography();
         int index = Optional.ofNullable(
             IntStream.range(0, entries.size()).collect(
@@ -64,23 +66,24 @@ public record SourceDateFields() {
             .orElseThrow(
                 () -> new IllegalArgumentException("The source entry does not belong to this document reading")
             );
-        return new BibliographyItems(document).declared().get(index).block();
+        return new BibliographyItems(parsed).declared().get(index).block();
     }
 
     /**
      * Gives the free-text source lines whose authored dates the prose date rule checks.
      *
-     * @param document the document to read
+     * @param parsed the document to read
      * @return the original lines, without typed date fields or exact identifiers
      */
-    public static Set<SourceLine> prose(Document document) {
+    public static Set<SourceLine> prose(ParsedDocument parsed) {
+        Document document = parsed.document();
         return document.markup().bibliography().stream()
-            .flatMap(entry -> prose(document, entry).stream())
+            .flatMap(entry -> prose(parsed, entry).stream())
             .collect(Collectors.toUnmodifiableSet());
     }
 
-    private static List<SourceLine> prose(Document document, BibliographyEntry entry) {
-        return authored(document, entry).stream()
+    private static List<SourceLine> prose(ParsedDocument parsed, BibliographyEntry entry) {
+        return authored(parsed, entry).stream()
             .filter(field -> !"Duration".equals(field.key()))
             .filter(field -> DESCRIPTIONS.contains(field.key()))
             .filter(
@@ -94,18 +97,19 @@ public record SourceDateFields() {
     /**
      * Gives unsubstituted author descriptions independently of exact source-position certainty.
      *
-     * @param document the document holding the records
+     * @param parsed the document holding the records
      * @return the free-text values with a proved line or their owning entry as diagnostic fallback
      */
-    public static List<SourceField> authored(Document document) {
-        return document.markup().bibliography().stream().flatMap(entry -> authored(document, entry).stream())
+    public static List<SourceField> authored(ParsedDocument parsed) {
+        Document document = parsed.document();
+        return document.markup().bibliography().stream().flatMap(entry -> authored(parsed, entry).stream())
             .filter(field -> DESCRIPTIONS.contains(field.key())).toList();
     }
 
-    private static List<SourceField> authored(Document document, BibliographyEntry entry) {
+    private static List<SourceField> authored(ParsedDocument parsed, BibliographyEntry entry) {
         Map<String, FieldShape> shapes = new EntrySchema(entry).ordered().orElseGet(List::of).stream()
             .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
-        return fields(document, entry).stream()
+        return fields(parsed, entry).stream()
             .filter(field -> !EXACT.contains(field.key()))
             .filter(
                 field -> shapes.get(field.key()) == FieldShape.TEXT || shapes.get(field.key()) == FieldShape.STANDING

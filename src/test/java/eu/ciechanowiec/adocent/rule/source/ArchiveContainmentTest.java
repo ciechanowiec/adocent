@@ -35,8 +35,8 @@ class ArchiveContainmentTest {
         Path file = workspace.archive(Path.of(path).normalize().toString(), EMPTY);
         SourceReading reading = workspace.reading(entry(path), Language.ENGLISH);
         assertEquals(Optional.of(file.normalize()), reading.file(reading.entries().getFirst()));
-        assertEquals(List.of(), new FileExists(reading.repository()).findings(reading.document()));
-        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.document()));
+        assertEquals(List.of(), new FileExists(reading.repository()).findings(reading.parsed()));
+        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()));
     }
 
     @ParameterizedTest
@@ -53,7 +53,7 @@ class ArchiveContainmentTest {
         SourceReading reading = workspace.reading(entry(path), Language.POLISH);
         assertEquals(Optional.empty(), reading.file(reading.entries().getFirst()));
         assertRejected(reading);
-        assertTrue(new DigestMatches(reading.repository()).findings(reading.document()).isEmpty());
+        assertTrue(new DigestMatches(reading.repository()).findings(reading.parsed()).isEmpty());
         assertTrue(new QuoteEvidence(reading).checks().isEmpty());
         assertTrue(new PinnedSources(reading, new GitState(reading.repository())).findings().isEmpty());
     }
@@ -112,7 +112,7 @@ class ArchiveContainmentTest {
         Files.createDirectories(root.resolve("bibliography"));
         Files.writeString(root.resolve("bibliography/entry.adoc"), entry("else.txt"));
         SourceReading reading = workspace.reading("include::../bibliography/entry.adoc[]\n", Language.ENGLISH);
-        Finding finding = new FileExists(reading.repository()).findings(reading.document()).getFirst();
+        Finding finding = new FileExists(reading.repository()).findings(reading.parsed()).getFirst();
         assertEquals(Path.of("bibliography/entry.adoc"), finding.span().path());
         assertEquals(5, finding.span().startLine());
         assertEquals(1, finding.span().startColumn());
@@ -141,7 +141,7 @@ class ArchiveContainmentTest {
         assertEquals(0, process.waitFor());
         SourceReading reading = workspace.reading(entry(ArchiveWorkspace.ARCHIVE), Language.ENGLISH);
         assertRejected(reading);
-        assertEquals(List.of(), new DigestMatches(reading.repository()).findings(reading.document()));
+        assertEquals(List.of(), new DigestMatches(reading.repository()).findings(reading.parsed()));
     }
 
     @Test
@@ -160,7 +160,7 @@ class ArchiveContainmentTest {
     }
 
     private static void assertRejected(SourceReading reading) {
-        List<Finding> findings = new FileExists(reading.repository()).findings(reading.document());
+        List<Finding> findings = new FileExists(reading.repository()).findings(reading.parsed());
         assertEquals(1, findings.size());
         assertTrue(findings.getFirst().message().contains("strictly inside .adocent/resources/sources/"));
         assertEquals(10, findings.getFirst().span().startLine());

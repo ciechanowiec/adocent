@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -244,11 +244,11 @@ class DirectWordsCommandTest {
         Files.writeString(action, ACTION + "\n");
         QualifierRetirementCommandTest.configured(run, ENGLISH, wording.replace("include::action.adoc[]", ACTION));
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(
+        ParsedDocument document = new DocumentParse(
             repository, repository.required(root.resolve(ArchiveIdentityCommandTest.document(ENGLISH))),
             Language.ENGLISH
-        ).model();
-        List<BodyParagraph> bodies = document.markup().structure().orElseThrow().references().paragraphs().stream()
+        ).parsed();
+        List<BodyParagraph> bodies = document.facts().structure().references().paragraphs().stream()
             .filter(body -> body.paragraph().text().contains(ACTION)).toList();
         assertEquals(2, bodies.size());
         assertTrue(bodies.getFirst().position() < bodies.getLast().position());

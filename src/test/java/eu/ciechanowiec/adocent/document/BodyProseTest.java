@@ -29,7 +29,7 @@ class BodyProseTest {
                 |===
                 """,
             Language.ENGLISH
-        ).body().cells();
+        ).document().body().cells();
         assertEquals(Fixtures.span("book.adoc 7:2-7:10"), cells.getFirst().span());
         assertEquals(Fixtures.span("book.adoc 7:13-7:17"), cells.getLast().span());
     }
@@ -51,7 +51,7 @@ class BodyProseTest {
                 |===
                 """,
             Language.ENGLISH
-        ).body().cells();
+        ).document().body().cells();
         assertEquals(Fixtures.span("book.adoc 8:2-8:10"), cells.getFirst().span());
         assertEquals(Fixtures.span("book.adoc 9:2-9:22"), cells.getLast().span());
     }
@@ -73,7 +73,7 @@ class BodyProseTest {
                 ----
                 """,
             Language.ENGLISH
-        ).body().paragraphs();
+        ).document().body().paragraphs();
         assertEquals(
             List.of("A titled paragraph", "The prose the title belongs to.", "A titled listing"),
             paragraphs.stream().map(Paragraph::text).toList()
@@ -95,7 +95,7 @@ class BodyProseTest {
                 ____
                 """,
             Language.ENGLISH
-        ).body().paragraphs();
+        ).document().body().paragraphs();
         assertEquals(List.of("A quoted sentence."), paragraphs.stream().map(Paragraph::text).toList());
         assertEquals(Fixtures.span("book.adoc 5:1-5:18"), paragraphs.getFirst().span());
     }
@@ -112,7 +112,7 @@ class BodyProseTest {
                 *** innermost item
                 """,
             Language.ENGLISH
-        ).body().listItems();
+        ).document().body().listItems();
         assertEquals(List.of(1, 2, 3), items.stream().map(ListItem::depth).toList());
         assertEquals(
             List.of("outer item", "inner item", "innermost item"),

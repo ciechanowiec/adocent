@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.readability;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentElement;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -33,9 +33,9 @@ record NominalizationDensity(EffectiveConfiguration configuration) implements Bu
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
         return new EachSentence(this.configuration(), this.id())
-            .measured(document, NominalizationDensity::finding);
+            .measured(parsed, NominalizationDensity::finding);
     }
 
     private static Optional<Finding> finding(DocumentElement sentence, CharSequence wording, int cap) {

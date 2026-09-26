@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -55,10 +55,11 @@ class BibliographyFormatTest {
         String text = CitationWorkspace.around("== Topic\n\nOrdinary prose.\n\ninclude::included.adoc[]");
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
         Files.writeString(included, original.replace("[[sources]]", marker));
-        Document changed = workspace.parsed(text);
+        ParsedDocument changed = workspace.parsed(text);
         assertFinding(new BibliographyFormat().findings(changed), INCLUDED, marker.isEmpty() ? 2 : 1, UNMARKED);
         assertEquals(
-            List.of("record"), changed.markup().bibliography().stream().map(entry -> entry.anchor().id()).toList()
+            List.of("record"), changed.document().markup().bibliography().stream().map(entry -> entry.anchor().id())
+                .toList()
         );
         Files.writeString(included, original);
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
@@ -75,12 +76,12 @@ class BibliographyFormatTest {
         String text = CitationWorkspace.around("== Topic\n\nOrdinary prose.\n\ninclude::included.adoc[]");
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
         Files.writeString(included, marker + "\n\n\n" + ENTRY);
-        Document changed = workspace.parsed(text);
+        ParsedDocument changed = workspace.parsed(text);
         assertFinding(
             new BibliographyFormat().findings(changed), INCLUDED, marker.isEmpty() ? 4 : 1,
             marker.isEmpty() ? UNMARKED : "The bibliography anchor has no section heading under it"
         );
-        assertEquals(1, changed.markup().bibliography().size());
+        assertEquals(1, changed.document().markup().bibliography().size());
         Files.writeString(included, original);
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(text)));
     }
@@ -105,7 +106,7 @@ class BibliographyFormatTest {
         String message = header.contains("[[[")
             ? "The explicit source record requires an outer ordered item opening with \"[[id,Reference Label]]\""
             : "The bibliography entry does not declare a valid one-line anchor";
-        Document document = new CitationWorkspace(root).parsed(CitationWorkspace.around(changed));
+        ParsedDocument document = new CitationWorkspace(root).parsed(CitationWorkspace.around(changed));
         List<Finding> findings = new BibliographyFormat().findings(document);
         assertEquals(
             List.of(8),
@@ -117,9 +118,9 @@ class BibliographyFormatTest {
                 .toList()
         );
         assertEquals(List.of(1), findings.stream().map(finding -> finding.span().startColumn()).distinct().toList());
-        assertEquals(List.of(), document.markup().bibliography());
+        assertEquals(List.of(), document.document().markup().bibliography());
         assertEquals(
-            3, document.reading().sourceRecords().orElseThrow().getFirst().fields().orElseThrow().values().size()
+            3, document.facts().sourceRecords().getFirst().fields().orElseThrow().values().size()
         );
         assertEquals(List.of(), raised(root, valid));
     }
@@ -128,7 +129,7 @@ class BibliographyFormatTest {
     void keepsUnrecognizedTripleHeadersAndUnmarkedFieldsForeign(@TempDir Path root) {
         String text = (SECTION + ENTRY).replace(". [[record,Record]]_Record_", ". [[[record")
             .replace("[horizontal.source-fields]", "[horizontal]");
-        Document document = new CitationWorkspace(root).parsed(CitationWorkspace.around(text));
+        ParsedDocument document = new CitationWorkspace(root).parsed(CitationWorkspace.around(text));
         List<Finding> findings = new BibliographyFormat().findings(document);
         assertEquals(
             List.of(8, 10, UNOWNED_REQUEST, UNOWNED_BY),
@@ -138,8 +139,8 @@ class BibliographyFormatTest {
             List.of("The line inside the bibliography is neither an entry item nor a field of one"),
             findings.stream().map(Finding::message).distinct().toList()
         );
-        assertEquals(List.of(), document.reading().sourceRecords().orElseThrow());
-        assertEquals(List.of(), document.markup().bibliography());
+        assertEquals(List.of(), document.facts().sourceRecords());
+        assertEquals(List.of(), document.document().markup().bibliography());
     }
 
     @ParameterizedTest
@@ -162,10 +163,11 @@ class BibliographyFormatTest {
         CitationWorkspace workspace = new CitationWorkspace(root);
         String valid = CitationWorkspace.around(SECTION + ENTRY);
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
-        Document changed = workspace.parsed(valid.replace("[[sources]]\n", "[[sources]]\n" + gap));
+        ParsedDocument changed = workspace.parsed(valid.replace("[[sources]]\n", "[[sources]]\n" + gap));
         assertFinding(new BibliographyFormat().findings(changed), "sources.adoc", 5, DETACHED);
         assertEquals(
-            List.of("record"), changed.markup().bibliography().stream().map(item -> item.anchor().id()).toList()
+            List.of("record"), changed.document().markup().bibliography().stream().map(item -> item.anchor().id())
+                .toList()
         );
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(valid)));
     }
@@ -180,9 +182,9 @@ class BibliographyFormatTest {
         String document = CitationWorkspace.around("== Body\n\nRoot prose.\n\ninclude::included.adoc[]");
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
         Files.writeString(included, (SECTION + ENTRY).replace("[[sources]]\n", "[[sources]]\n" + gap));
-        Document changed = workspace.parsed(document);
+        ParsedDocument changed = workspace.parsed(document);
         assertFinding(new BibliographyFormat().findings(changed), INCLUDED, 1, DETACHED);
-        assertEquals("Record", changed.markup().bibliography().getFirst().fields().get("Title"));
+        assertEquals("Record", changed.document().markup().bibliography().getFirst().fields().get("Title"));
         Files.writeString(included, SECTION + ENTRY);
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
     }
@@ -261,10 +263,10 @@ class BibliographyFormatTest {
     @SneakyThrows
     void treatsRepeatedInclusionOfOneEntryAsTwoEncounters(String section, @TempDir Path root) {
         Files.writeString(root.resolve("entry.adoc"), ENTRY);
-        Document document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root).parsed(
             CitationWorkspace.around(section + "include::entry.adoc[]\n\ninclude::entry.adoc[]")
         );
-        assertEquals(2, document.markup().bibliography().size());
+        assertEquals(2, document.document().markup().bibliography().size());
         List<Finding> findings = new BibliographyFormat().findings(document);
         assertEquals(section.startsWith("[[sources]]") ? 1 : 2, findings.size());
         assertFinding(

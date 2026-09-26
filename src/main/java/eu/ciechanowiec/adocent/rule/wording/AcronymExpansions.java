@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
-import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -44,12 +44,12 @@ public record AcronymExpansions(Set<String> terms) {
     /**
      * Reads the acronym expansions from a document's author-written wording.
      *
-     * @param document the document to read
+     * @param parsed the document to read
      * @return the acronyms the document expands
      */
-    public static AcronymExpansions of(Document document) {
+    public static AcronymExpansions of(ParsedDocument parsed) {
         return new AcronymExpansions(
-            new AcronymOccurrences(document).expansions().stream().flatMap(AcronymExpansions::spellings)
+            new AcronymOccurrences(parsed).expansions().stream().flatMap(AcronymExpansions::spellings)
                 .collect(Collectors.toUnmodifiableSet())
         );
     }

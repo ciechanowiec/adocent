@@ -1,7 +1,8 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
 import eu.ciechanowiec.adocent.api.Block;
-import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -12,9 +13,9 @@ import java.util.stream.IntStream;
  * Expanded occurrence positions retain repeated includes and content spanning physical files.
  * Original source lines keep the tabs and trailing whitespace that rendering can hide.
  *
- * @param document the document to read the drawings of
+ * @param parsed the document to read the drawings of
  */
-record Diagrams(Document document) {
+record Diagrams(ParsedDocument parsed) {
 
     /**
      * Gives every drawing of the document.
@@ -22,13 +23,14 @@ record Diagrams(Document document) {
      * @return the drawings, in the order they are written
      */
     List<DiagramBlock> all() {
-        return this.document().body().diagrams().stream().map(this::drawn).toList();
+        return this.parsed().facts().diagrams().stream().map(this::drawn).toList();
     }
 
     private DiagramBlock drawn(Block block) {
-        int first = block.origin().orElseThrow().position();
+        int first = this.parsed().facts().origin(block).orElseThrow().position();
+        DocumentSource source = this.parsed().document().source();
         return new DiagramBlock(
-            IntStream.range(0, block.lines().size()).mapToObj(offset -> this.document().source().at(first + offset))
+            IntStream.range(0, block.lines().size()).mapToObj(offset -> source.at(first + offset))
                 .map(DiagramLine::of).toList()
         );
     }

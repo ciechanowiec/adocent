@@ -2,9 +2,10 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.api.Anchor;
 import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.ParsedHeading;
-import eu.ciechanowiec.adocent.api.ReferenceDocument;
 import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ParsedHeading;
+import eu.ciechanowiec.adocent.facts.ReferenceDocument;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -12,15 +13,15 @@ import java.util.Optional;
 /**
  * The two independently established targets of a declaration about applying the writing guideline.
  *
- * @param document the current input with its assessed local reference documents
- * @param targets  the existing resolver and current-input facts
+ * @param parsed  the current input with its assessed local reference documents
+ * @param targets the existing resolver and current-input facts
  */
-record EditingTargets(Document document, ReferenceTargets targets) {
+record EditingTargets(ParsedDocument parsed, ReferenceTargets targets) {
 
     private static final Path GUIDE = Path.of("README-guideline-writing.adoc");
 
-    EditingTargets(Document document) {
-        this(document, new ReferenceTargets(document));
+    EditingTargets(ParsedDocument parsed) {
+        this(parsed, new ReferenceTargets(parsed));
     }
 
     /**
@@ -50,8 +51,7 @@ record EditingTargets(Document document, ReferenceTargets targets) {
      * @return whether a unique explicit guide section owns its anchor
      */
     boolean guideline(CrossReference reference) {
-        List<ReferenceDocument> guides = this.document().markup().structure().stream()
-            .flatMap(structure -> structure.references().documents().stream())
+        List<ReferenceDocument> guides = this.parsed().facts().structure().references().documents().stream()
             .filter(target -> target.input().equals(GUIDE)).toList();
         return guides.size() == 1 && this.guidePath(reference)
             && this.targets().resolve(reference).filter(target -> !target.local())
@@ -76,5 +76,9 @@ record EditingTargets(Document document, ReferenceTargets targets) {
         Anchor anchor = guide.anchors().stream()
             .filter(value -> heading.identifier().filter(value.id()::equals).isPresent()).findFirst().orElseThrow();
         return anchor.span().path().equals(GUIDE) && anchor.span().startLine() + 1 == heading.position();
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

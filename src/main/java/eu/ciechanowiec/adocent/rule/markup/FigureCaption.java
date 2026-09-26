@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -21,8 +21,8 @@ record FigureCaption() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return document.markup().structure().stream().flatMap(structure -> structure.references().visuals().stream())
+    public List<Finding> findings(ParsedDocument parsed) {
+        return parsed.facts().structure().references().visuals().stream()
             .filter(
                 visual -> visual.origin().figure() && visual.caption().assessed() && visual.caption().text().isEmpty()
             )

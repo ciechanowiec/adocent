@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -47,15 +47,15 @@ class NamedProseTest {
 
     @Test
     void leavesAMultilineFindingOutsideASingleLineName(@TempDir Path workspace) {
-        Document document = parsed(workspace, "Irregardless Records released the album.");
+        ParsedDocument document = parsed(workspace, "Irregardless Records released the album.");
         NamedProse named = new NamedProse(new Nonwords(), NAMED);
         assertTrue(
-            named.outside(document, new SourceSpan(Path.of("README.adoc"), 3, 1, 4, 8))
+            named.outside(document.document(), new SourceSpan(Path.of("README.adoc"), 3, 1, 4, 8))
         );
     }
 
     private static long findings(Path workspace, String prose) {
-        Document document = parsed(workspace, prose);
+        ParsedDocument document = parsed(workspace, prose);
         return Stream.of(new Nonwords())
             .map(NamedProseTest::named)
             .mapToLong(check -> check.findings(document).size())
@@ -67,10 +67,10 @@ class NamedProseTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path workspace, String prose) {
+    private static ParsedDocument parsed(Path workspace, String prose) {
         Path input = workspace.resolve("README.adoc");
         Files.writeString(input, "= Title%n%n%s%n".formatted(prose));
         ProjectRepository repository = new ProjectRepository(workspace);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

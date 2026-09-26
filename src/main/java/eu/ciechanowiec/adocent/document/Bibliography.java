@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceClass;
-import eu.ciechanowiec.adocent.api.SourceRecord;
+import eu.ciechanowiec.adocent.facts.SourceRecord;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;

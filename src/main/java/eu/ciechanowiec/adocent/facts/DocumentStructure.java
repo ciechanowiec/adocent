@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.api;
+package eu.ciechanowiec.adocent.facts;
 
 import java.util.List;
 
@@ -24,19 +24,5 @@ public record DocumentStructure(
         lists = List.copyOf(lists);
         tables = List.copyOf(tables);
         cells = List.copyOf(cells);
-    }
-
-    /**
-     * Preserves construction without the additional reference contexts.
-     *
-     * @param bodies direct prose bodies
-     * @param lists  native sibling groups
-     * @param tables native table grids
-     * @param cells  native cell contexts
-     */
-    public DocumentStructure(
-        List<ProseBody> bodies, List<ListGroup> lists, List<TableGrid> tables, List<MarkupCell> cells
-    ) {
-        this(bodies, lists, tables, cells, new ReferenceContext(List.of(), List.of()));
     }
 }

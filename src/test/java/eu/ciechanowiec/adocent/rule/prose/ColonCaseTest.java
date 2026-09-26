@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -88,9 +88,9 @@ class ColonCaseTest {
         Path file = root.resolve(NAME);
         Files.writeString(file, "= Title%n%n%s%n".formatted(prose));
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(
+        ParsedDocument document = new DocumentParse(
             repository, repository.required(file), Language.ENGLISH
-        ).model();
+        ).parsed();
         return new ColonCase(vocabulary).findings(document).stream()
             .map(Finding::message)
             .toList();

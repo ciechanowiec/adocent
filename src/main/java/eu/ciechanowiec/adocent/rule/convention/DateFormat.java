@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -30,8 +31,9 @@ record DateFormat(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new DateWording(document).findings(
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
+        return new DateWording(parsed).findings(
             this.vocabulary(), text -> DateNotation.defects(text, document.language()),
             ("'%%s' uses a date form outside the %s convention; "
                 + "use '%s', '%s', or a four-digit year as appropriate")

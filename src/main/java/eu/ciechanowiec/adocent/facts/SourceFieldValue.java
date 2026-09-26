@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.api;
+package eu.ciechanowiec.adocent.facts;
 
 import java.util.List;
 import java.util.Optional;

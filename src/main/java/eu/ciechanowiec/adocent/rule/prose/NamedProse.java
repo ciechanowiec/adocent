@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -27,11 +28,11 @@ record NamedProse(BuiltInCheck origin, Vocabulary vocabulary) implements BuiltIn
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
         return this.origin()
-            .findings(document)
+            .findings(parsed)
             .stream()
-            .filter(finding -> this.outside(document, finding.span()))
+            .filter(finding -> this.outside(parsed.document(), finding.span()))
             .toList();
     }
 

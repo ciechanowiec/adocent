@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -31,8 +31,8 @@ record CornerSupport() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new Diagrams(document).all().stream().flatMap(CornerSupport::unsupported).toList();
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new Diagrams(parsed).all().stream().flatMap(CornerSupport::unsupported).toList();
     }
 
     private static Stream<Finding> unsupported(DiagramBlock block) {

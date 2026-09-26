@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -51,7 +51,7 @@ record ArchiveWorkspace(Path root) {
         Files.createDirectories(file.getParent());
         Files.writeString(file, HEADING + entries);
         ProjectRepository repository = ProjectRepository.requiredAt(file);
-        Document document = new DocumentParse(repository, repository.required(file), language).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(file), language).parsed();
         return new SourceReading(document, repository);
     }
 }

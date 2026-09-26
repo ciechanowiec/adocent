@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.Comparator;
@@ -83,15 +83,15 @@ public record SourceChecks(ProjectRepository repository, ProjectEvidence evidenc
      * <p>Only what a check that runs would read is gathered, so a project that has turned the rules
      * about quotes off has no picture recognized on their account.
      *
-     * @param document the document the checks are about to read
-     * @param runs     which checks the run lets through
+     * @param parsed the document the checks are about to read, with its native facts
+     * @param runs   which checks the run lets through
      */
-    public void gathered(Document document, Predicate<? super BuiltInCheck> runs) {
+    public void gathered(ParsedDocument parsed, Predicate<? super BuiltInCheck> runs) {
         if (this.quoted().stream().anyMatch(runs)) {
-            this.evidence().quotesAhead(document);
+            this.evidence().quotesAhead(parsed);
         }
         if (this.pinned().stream().anyMatch(runs)) {
-            this.evidence().pinningAhead(document);
+            this.evidence().pinningAhead(parsed);
         }
     }
 

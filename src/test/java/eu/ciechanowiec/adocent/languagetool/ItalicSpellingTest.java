@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -83,7 +83,7 @@ class ItalicSpellingTest {
         Path input = root.resolve("document.pl.adoc");
         Files.writeString(input, "= Terminy\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(repository, repository.required(input), Language.POLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.POLISH).parsed();
         return new LanguageToolCheck(document, new Vocabulary(words)).raised().stream()
             .filter(finding -> "LanguageTool.MORFOLOGIK_RULE_PL_PL".equals(finding.rule().toString())).toList();
     }

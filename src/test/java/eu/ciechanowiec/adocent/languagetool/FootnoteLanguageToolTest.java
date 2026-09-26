@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -100,10 +100,10 @@ class FootnoteLanguageToolTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path workspace, String prose) {
+    private static ParsedDocument parsed(Path workspace, String prose) {
         Path input = workspace.resolve("README.adoc");
         Files.writeString(input, prose.formatted());
         ProjectRepository repository = new ProjectRepository(workspace);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

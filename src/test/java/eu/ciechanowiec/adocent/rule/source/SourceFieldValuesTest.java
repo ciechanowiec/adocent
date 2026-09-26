@@ -119,7 +119,7 @@ class SourceFieldValuesTest {
     void otherNeedsNoDateOrVersionWhenNeitherIsKnown(String description, @TempDir Path root) {
         String fields = "Title:: Record\nType:: Other\nDescription:: " + description + LINE_END + PAPER;
         SourceReading reading = reading(root, fields);
-        assertEquals(List.of(), new TypeSchema(reading.repository()).findings(reading.document()));
+        assertEquals(List.of(), new TypeSchema(reading.repository()).findings(reading.parsed()));
         assertEquals(description.isEmpty() ? 1 : 0, values(root, fields).size());
     }
 
@@ -130,7 +130,7 @@ class SourceFieldValuesTest {
             root.resolve("entry.adoc"), ENTRY + "Title:: Record\nType:: Other\nDescription:: \t\n" + PAPER
         );
         SourceReading reading = new SourceWorkspace(root).reading(OPENING + "include::entry.adoc[]\n");
-        List<Finding> found = new FieldSchema(reading.repository()).findings(reading.document());
+        List<Finding> found = new FieldSchema(reading.repository()).findings(reading.parsed());
         assertEquals(1, found.size());
         assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
         assertEquals(5, found.getFirst().span().startLine());
@@ -169,12 +169,12 @@ class SourceFieldValuesTest {
             new TypeSchema(reading.repository()), new FieldSchema(reading.repository()),
             new StatusRequired(reading.repository()), new ClassSchema(reading.repository())
         )
-            .flatMap(check -> check.findings(reading.document()).stream()).toList();
+            .flatMap(check -> check.findings(reading.parsed()).stream()).toList();
     }
 
     private static List<Finding> values(Path root, String fields) {
         SourceReading reading = reading(root, fields);
-        return new FieldSchema(reading.repository()).findings(reading.document());
+        return new FieldSchema(reading.repository()).findings(reading.parsed());
     }
 
     private static SourceReading reading(Path root, String fields) {

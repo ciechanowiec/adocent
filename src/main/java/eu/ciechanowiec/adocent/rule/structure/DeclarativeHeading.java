@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -30,9 +31,10 @@ record DeclarativeHeading(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         HeadingClause clause = new HeadingClause(document.language(), this.vocabulary());
-        return new StructureReading(document).actualHeadings().stream()
+        return new StructureReading(parsed).actualHeadings().stream()
             .map(
                 heading -> finding(heading).or(
                     () -> clause.predicate(heading.wording())

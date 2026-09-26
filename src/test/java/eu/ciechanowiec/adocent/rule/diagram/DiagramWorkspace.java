@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.diagram;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.nio.file.Files;
@@ -35,8 +35,8 @@ record DiagramWorkspace(Path root) {
      * @return the findings' messages
      */
     List<String> drawn(CharSequence text, BuiltInCheck check) {
-        Document document = this.parsed(text);
-        assertEquals(1, document.body().diagrams().size());
+        ParsedDocument document = this.parsed(text);
+        assertEquals(1, document.facts().diagrams().size());
         return check.findings(document).stream().map(Finding::message).toList();
     }
 
@@ -54,10 +54,10 @@ record DiagramWorkspace(Path root) {
     }
 
     @SneakyThrows
-    private Document parsed(CharSequence text) {
+    private ParsedDocument parsed(CharSequence text) {
         Path file = this.root().resolve(NAME);
         Files.writeString(file, text);
         ProjectRepository repository = new ProjectRepository(this.root());
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
     }
 }

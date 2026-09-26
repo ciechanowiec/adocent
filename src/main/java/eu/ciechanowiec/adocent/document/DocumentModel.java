@@ -10,11 +10,11 @@ import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RenderDiagnostic;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * The building of the model out of one expansion and one parse.
@@ -32,42 +32,36 @@ import java.util.Optional;
 record DocumentModel(SourceExpansion expansion, ParsedMarkup parsed, Language language, Path input) {
 
     /**
-     * Builds the model.
+     * Builds the model and the native facts of the same parse.
      *
-     * @return the document, with every collection in the order the document writes it
+     * @return the document, with every collection in the order the document writes it, and its facts
      */
-    Document built() {
+    ParsedDocument built() {
         DocumentSource source = this.expansion().source();
         ProseContext context = new ProseContext(
             new NodeSpan(source), new AttributeText(this.parsed().attributes()), this.language()
         );
-        DocumentReading reading = this.reading(source);
-        MarkupIndex index = this.markup(source, context, reading);
+        DocumentMarkup markup = new DocumentMarkup(source, this.parsed(), context);
+        MarkupIndex index = markup.index();
         MarkupTree tree = new MarkupTree(context, this.parsed().root(), index.anchors());
+        List<ReadBlock> blocks = tree.blocks();
+        return new ParsedDocument(this.document(source, index, tree, blocks), markup.facts(blocks));
+    }
+
+    private Document document(DocumentSource source, MarkupIndex index, MarkupTree tree, List<ReadBlock> blocks) {
         List<Paragraph> paragraphs = tree.paragraphs();
         return new Document(
             this.language(),
             this.input(),
-            reading,
+            new DocumentReading(this.parsed().attributes(), this.expansion().includedFiles(), this.complaints()),
             new DocumentBody(
-                tree.sections(), paragraphs, tree.listItems(), tree.blocks(), tree.cells(paragraphs)
+                tree.sections(), paragraphs, tree.listItems(), blocks.stream().map(ReadBlock::block).toList(),
+                tree.cells(paragraphs)
             ),
             index,
             source,
             this.whole(source)
         );
-    }
-
-    private DocumentReading reading(DocumentSource source) {
-        return new DocumentReading(
-            this.parsed().attributes(), this.expansion().includedFiles(), this.complaints(),
-            Optional.of(new SourceRecords(source, this.parsed().root()).all()),
-            Optional.of(new NativeHeadings(source, this.parsed().root(), this.parsed().attributes()).all())
-        );
-    }
-
-    private MarkupIndex markup(DocumentSource source, ProseContext context, DocumentReading reading) {
-        return new DocumentMarkup(source, this.parsed().root(), context, reading.sourceRecords().orElseThrow()).built();
     }
 
     private List<RenderDiagnostic> complaints() {

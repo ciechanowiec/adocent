@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.ParsedHeading;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -24,11 +24,11 @@ record SectionAnchors(List<Integer> headings, Map<Integer, Set<String>> named) {
     /**
      * Reads assessed native ownership without treating source scaffolding as a heading.
      *
-     * @param document the parsed input
+     * @param parsed the parsed input
      * @return the retained section ownership
      */
-    static SectionAnchors of(Document document) {
-        List<ParsedHeading> headings = document.reading().headings().orElseGet(List::of);
+    static SectionAnchors of(ParsedDocument parsed) {
+        List<ParsedHeading> headings = parsed.facts().headings();
         return new SectionAnchors(
             headings.stream().map(heading -> heading.position() - 1).toList(),
             headings.stream().collect(

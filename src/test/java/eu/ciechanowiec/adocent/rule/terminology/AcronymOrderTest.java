@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentReading;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.NativeFacts;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -150,7 +150,7 @@ class AcronymOrderTest {
 
     @Test
     void preservesFamiliarTermsNamesQuotesAndCode(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, """
                 DNA, GDP and PDF. PDFs. APIs. `GNI`.
 
@@ -186,17 +186,14 @@ class AcronymOrderTest {
     }
 
     @Test
-    void preservesOrderingForALegacyModelWithoutNativeHeadingFacts(@TempDir Path root) {
-        Document parsed = parsed(root, "== First\n\nGNI rose. gross national income (GNI) rose.");
-        Document legacy = new Document(
-            parsed.language(), parsed.input(), new DocumentReading(
-                parsed.reading().attributes(), parsed.reading().includedFiles(), parsed.reading().diagnostics()
-            ), parsed.body(), parsed.markup(), parsed.source(), parsed.span()
+    void placesNoSectionBoundaryWhenTheNativeHeadingsDoNotCoverEverySection(@TempDir Path root) {
+        ParsedDocument parsed = parsed(root, "== First\n\nGNI rose.\n\n== Second\n\nGNI fell.");
+        NativeFacts facts = parsed.facts();
+        ParsedDocument uncovered = new ParsedDocument(
+            parsed.document(), new NativeFacts(facts.sourceRecords(), List.of(), facts.blocks(), facts.structure())
         );
-        assertEquals(
-            List.of(1), new Acronyms(NONE).findings(legacy).stream()
-                .map(finding -> finding.span().startColumn()).toList()
-        );
+        assertEquals(2, new AcronymSections(parsed).offsets().size());
+        assertEquals(List.of(), new AcronymSections(uncovered).offsets());
     }
 
     private static List<Finding> raised(Path root, String prose) {
@@ -204,10 +201,10 @@ class AcronymOrderTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String prose) {
+    private static ParsedDocument parsed(Path root, String prose) {
         Path input = root.resolve("notes.adoc");
         Files.writeString(input, "= Notes\n\n" + prose + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

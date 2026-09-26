@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.convention;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,7 +56,7 @@ class RangesTest {
         Path input = workspace.resolve("schedule.adoc");
         Files.writeString(input, "= Schedule%n%nThe consultation runs %s.%n".formatted(interval));
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
         return new Ranges().findings(document).stream().map(Finding::message).toList();
     }
 }

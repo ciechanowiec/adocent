@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,7 +24,7 @@ class BuriedVerbTest {
         Files.writeString(file, "= Title\n\nThe analyst performs an\ninclude::action.adoc[]\n");
         Files.writeString(root.resolve("action.adoc"), "analysis of the data.\n");
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
         List<Finding> findings = new BuriedVerb().findings(document);
         assertEquals(1, findings.size());
         Finding finding = findings.getFirst();

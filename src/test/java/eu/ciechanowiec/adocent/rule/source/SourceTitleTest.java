@@ -45,10 +45,10 @@ class SourceTitleTest {
         SourceWorkspace workspace = new SourceWorkspace(root);
         String text = "= Notes\n\n== Topic\n\nProse.\n\ninclude::entry.adoc[]\n";
         SourceReading control = workspace.reading(text);
-        assertEquals(List.of(), new TypeSchema(control.repository()).findings(control.document()));
+        assertEquals(List.of(), new TypeSchema(control.repository()).findings(control.parsed()));
         Files.writeString(included, valid.replace("Title:: Annual Report", "Title::"));
         SourceReading changed = workspace.reading(text);
-        List<Finding> found = new TypeSchema(changed.repository()).findings(changed.document());
+        List<Finding> found = new TypeSchema(changed.repository()).findings(changed.parsed());
         assertEquals(1, found.size());
         assertEquals("The \"Title\" field must not be blank", found.getFirst().message());
         assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
@@ -56,7 +56,7 @@ class SourceTitleTest {
         assertEquals(1, found.getFirst().span().startColumn());
         Files.writeString(included, valid);
         SourceReading restored = workspace.reading(text);
-        assertEquals(List.of(), new TypeSchema(restored.repository()).findings(restored.document()));
+        assertEquals(List.of(), new TypeSchema(restored.repository()).findings(restored.parsed()));
     }
 
     @ParameterizedTest
@@ -86,8 +86,8 @@ class SourceTitleTest {
     @ValueSource(strings = {"Annual Report", "Museum Annual Report for 2026", "unknown"})
     void acceptsMatchingDistinctAndExplicitlyUnknownTitles(String title, @TempDir Path root) {
         SourceReading reading = new SourceWorkspace(root).reading(OPENED + ENTRY + "Title:: " + title + "\n" + REQUEST);
-        assertEquals(List.of(), new TypeSchema(reading.repository()).findings(reading.document()));
-        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.document()));
+        assertEquals(List.of(), new TypeSchema(reading.repository()).findings(reading.parsed()));
+        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()));
         assertTrue(new EntrySchema(reading.entries().getFirst()).required().contains(EntrySchema.TITLE));
     }
 
@@ -117,7 +117,7 @@ class SourceTitleTest {
     void reportsIncludedTitlesAtTheirOriginalLocation(String title, @TempDir Path root) {
         Files.writeString(root.resolve("entry.adoc"), ENTRY + title + REQUEST);
         SourceReading reading = new SourceWorkspace(root).reading(OPENED + "include::entry.adoc[]\n");
-        List<Finding> found = new TypeSchema(reading.repository()).findings(reading.document());
+        List<Finding> found = new TypeSchema(reading.repository()).findings(reading.parsed());
         assertEquals(1, found.size());
         assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
         assertEquals(title.isEmpty() ? 1 : 3, found.getFirst().span().startLine());
@@ -135,10 +135,10 @@ class SourceTitleTest {
         SourceWorkspace workspace = new SourceWorkspace(root);
         String text = "= Notes\n\ninclude::entry.adoc[]\n\n[[sources]]\n== Sources\n";
         SourceReading control = workspace.reading(text);
-        assertEquals(List.of(), new TypeSchema(control.repository()).findings(control.document()));
+        assertEquals(List.of(), new TypeSchema(control.repository()).findings(control.parsed()));
         Files.writeString(included, valid.replace("Title:: Annual Report\n", title));
         SourceReading changed = workspace.reading(text);
-        List<Finding> found = new TypeSchema(changed.repository()).findings(changed.document());
+        List<Finding> found = new TypeSchema(changed.repository()).findings(changed.parsed());
         assertEquals(1, found.size());
         assertEquals(title.isEmpty() ? MISSING : "The \"Title\" field must not be blank", found.getFirst().message());
         assertEquals(Path.of("entry.adoc"), found.getFirst().span().path());
@@ -146,12 +146,12 @@ class SourceTitleTest {
         assertEquals(1, found.getFirst().span().startColumn());
         Files.writeString(included, valid);
         SourceReading restored = workspace.reading(text);
-        assertEquals(List.of(), new TypeSchema(restored.repository()).findings(restored.document()));
+        assertEquals(List.of(), new TypeSchema(restored.repository()).findings(restored.parsed()));
     }
 
     private static List<String> messages(Path root, String fields) {
         SourceReading reading = new SourceWorkspace(root).reading(OPENED + ENTRY + fields);
-        return new TypeSchema(reading.repository()).findings(reading.document()).stream().map(Finding::message)
+        return new TypeSchema(reading.repository()).findings(reading.parsed()).stream().map(Finding::message)
             .toList();
     }
 }

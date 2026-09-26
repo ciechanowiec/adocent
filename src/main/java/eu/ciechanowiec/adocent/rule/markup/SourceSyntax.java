@@ -1,13 +1,14 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.api.Block;
-import eu.ciechanowiec.adocent.api.BlockOrigin;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.NativeContent;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.BlockOrigin;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.NativeContent;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Map;
@@ -51,12 +52,16 @@ record SourceSyntax() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return document.body().blocks().stream().flatMap(block -> finding(document.source(), block).stream()).toList();
+    public List<Finding> findings(ParsedDocument parsed) {
+        DocumentSource source = parsed.document().source();
+        return parsed.facts().blocks().stream().flatMap(read -> finding(source, read).stream()).toList();
     }
 
-    private static Optional<Finding> finding(DocumentSource source, Block block) {
-        Optional<BlockOrigin> origin = block.origin().filter(read -> read.style().filter(SOURCE::equals).isPresent());
+    private static Optional<Finding> finding(DocumentSource source, NativeBlock read) {
+        Block block = read.block();
+        Optional<BlockOrigin> origin = Optional.of(read.origin()).filter(
+            assessed -> assessed.style().filter(SOURCE::equals).isPresent()
+        );
         Optional<NativeContent> content = origin.flatMap(BlockOrigin::content)
             .filter(shown -> SHOWN.containsAll(shown.substitutions()));
         String language = block.languageTag().orElse("");

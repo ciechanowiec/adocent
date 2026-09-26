@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import java.util.List;
@@ -26,9 +26,9 @@ record OptionalPlurals() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        Set<FunctionNotation> notation = FunctionNotation.of(document);
-        DocumentSource masked = new AuthorWording(document).masked();
+    public List<Finding> findings(ParsedDocument parsed) {
+        Set<FunctionNotation> notation = FunctionNotation.of(parsed);
+        DocumentSource masked = new AuthorWording(parsed).masked();
         return IntStream.rangeClosed(1, masked.count()).boxed()
             .flatMap(position -> on(masked, position, notation)).toList();
     }

@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -126,10 +126,10 @@ class ReferenceDisplayTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String body) {
+    private static ParsedDocument parsed(Path root, String body) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

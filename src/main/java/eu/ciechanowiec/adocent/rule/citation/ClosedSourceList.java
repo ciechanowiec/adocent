@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Set;
@@ -33,21 +34,22 @@ record ClosedSourceList() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         List<BibliographyEntry> listed = document.markup().bibliography();
         Set<String> anchors = listed.stream()
             .map(entry -> entry.anchor().id())
             .collect(Collectors.toUnmodifiableSet());
-        Set<String> cited = cited(document);
+        Set<String> cited = cited(parsed);
         return Stream.concat(
-            unresolved(document, anchors),
+            unresolved(parsed, anchors),
             listed.stream().filter(entry -> !cited.contains(entry.anchor().id())).map(ClosedSourceList::unused)
         )
             .toList();
     }
 
-    private static Set<String> cited(Document document) {
-        return new CitationReading(document)
+    private static Set<String> cited(ParsedDocument parsed) {
+        return new CitationReading(parsed)
             .citations()
             .stream()
             .flatMap(footnote -> footnote.items().stream())
@@ -55,8 +57,8 @@ record ClosedSourceList() implements BuiltInCheck {
             .collect(Collectors.toUnmodifiableSet());
     }
 
-    private static Stream<Finding> unresolved(Document document, Set<String> anchors) {
-        return new CitationReading(document)
+    private static Stream<Finding> unresolved(ParsedDocument parsed, Set<String> anchors) {
+        return new CitationReading(parsed)
             .citations()
             .stream()
             .flatMap(

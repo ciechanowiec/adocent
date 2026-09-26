@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.english;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
@@ -61,8 +61,8 @@ record Contractions() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new Wording(document).lines().stream().flatMap(Contractions::on).toList();
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new Wording(parsed).lines().stream().flatMap(Contractions::on).toList();
     }
 
     private static Stream<Finding> on(WordedLine line) {

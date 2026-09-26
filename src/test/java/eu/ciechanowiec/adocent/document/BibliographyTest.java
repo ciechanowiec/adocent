@@ -112,6 +112,7 @@ class BibliographyTest {
     }
 
     private static List<BibliographyEntry> read(Path workspace) {
-        return new Fixtures(workspace).parsed("book.adoc", SOURCES, Language.ENGLISH).markup().bibliography();
+        return new Fixtures(workspace).parsed("book.adoc", SOURCES, Language.ENGLISH).document().markup()
+            .bibliography();
     }
 }

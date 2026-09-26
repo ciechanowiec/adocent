@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -37,12 +38,13 @@ record BannedCharacters(Map<String, String> swaps, String message) {
     /**
      * Finds every banned character the document writes as wording.
      *
-     * @param document   the document to read
+     * @param parsed     the document to read
      * @param vocabulary the declared names whose exact characters are preserved
      * @return one finding for each banned character, at the column it stands in
      */
-    List<Finding> found(Document document, Vocabulary vocabulary) {
-        AuthoredCharacters wording = new AuthoredCharacters(document);
+    List<Finding> found(ParsedDocument parsed, Vocabulary vocabulary) {
+        Document document = parsed.document();
+        AuthoredCharacters wording = new AuthoredCharacters(parsed);
         DocumentSource authored = wording.source();
         Stream<Finding> located = IntStream.rangeClosed(1, authored.count()).boxed()
             .flatMap(number -> this.on(authored.at(number), document.source().at(number).text(), vocabulary));

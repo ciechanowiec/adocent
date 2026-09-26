@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -50,16 +50,16 @@ class ProseTextTest {
 
     @Test
     void readsTheProseOfADocumentOnceForEveryRuleThatAsks(@TempDir Path root) {
-        Document document = parsed(root);
+        ParsedDocument document = parsed(root);
         assertSame(new ProseReading(document).lines(), new ProseReading(document).lines());
         assertSame(new ProseReading(document).paragraphs(), new ProseReading(document).paragraphs());
     }
 
     @SneakyThrows
-    private static Document parsed(Path root) {
+    private static ParsedDocument parsed(Path root) {
         Path file = root.resolve("document.adoc");
         Files.writeString(file, DOCUMENT);
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
     }
 }

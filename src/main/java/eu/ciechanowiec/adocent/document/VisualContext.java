@@ -1,8 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Block;
-import eu.ciechanowiec.adocent.api.BlockOrigin;
-import eu.ciechanowiec.adocent.api.VisualCaption;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.VisualCaption;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -48,7 +47,7 @@ record VisualContext(StructuralNode node, ProseContext context) {
             : new VisualCaption(Optional.empty(), !this.ambiguous(parent));
     }
 
-    Optional<Block> diagram() {
+    Optional<NativeBlock> diagram() {
         return drawing(this.node(), this.context());
     }
 
@@ -98,11 +97,11 @@ record VisualContext(StructuralNode node, ProseContext context) {
         return Optional.ofNullable(node.getTitle()).filter(value -> !value.isBlank());
     }
 
-    private static Optional<Block> drawing(StructuralNode node, ProseContext context) {
+    private static Optional<NativeBlock> drawing(StructuralNode node, ProseContext context) {
         if (!DRAWING_KINDS.contains(node.getContext())) {
             return Optional.empty();
         }
         return new Blocks(context.spans()).from(List.of(node)).stream()
-            .filter(block -> block.origin().filter(BlockOrigin::diagram).isPresent()).findFirst();
+            .flatMap(read -> read.assessed().stream()).filter(assessed -> assessed.origin().diagram()).findFirst();
     }
 }

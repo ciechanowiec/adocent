@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,9 +26,9 @@ class ReferenceCodeBoundaryTest {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, written);
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
         int expected = live ? 1 : 0;
-        assertEquals(expected, document.markup().references().size());
+        assertEquals(expected, document.document().markup().references().size());
         List<Finding> findings = new XrefTargets().findings(document);
         assertEquals(expected, findings.size());
         if (live) {

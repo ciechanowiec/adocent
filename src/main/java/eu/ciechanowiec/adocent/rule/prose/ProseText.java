@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -32,9 +33,9 @@ import java.util.stream.Stream;
  * a pass over every column of every line. The document is a value, so a document read twice is
  * remembered under the same key, and a lint run holds one document.
  *
- * @param document the parsed document to read the body prose of
+ * @param parsed the parsed document to read the body prose of
  */
-record ProseText(Document document) {
+record ProseText(ParsedDocument parsed) {
 
     /*
      * What a column carries when neither the parse nor the wording view keeps it, which is what
@@ -63,13 +64,14 @@ record ProseText(Document document) {
     }
 
     private Prose remembered() {
-        return READ.computeIfAbsent(this.document(), ProseText::read);
+        return READ.computeIfAbsent(this.parsed().document(), _ -> read(this.parsed()));
     }
 
-    private static Prose read(Document document) {
+    private static Prose read(ParsedDocument parsed) {
+        Document document = parsed.document();
         List<Paragraph> paragraphs = paragraphsOf(document);
         List<SourceSpan> spans = paragraphs.stream().map(Paragraph::span).toList();
-        Map<ProseAddress, SourceLine> masked = maskedIn(document);
+        Map<ProseAddress, SourceLine> masked = maskedIn(parsed);
         Map<ProseAddress, List<SourceSpan>> regions = regionsOf(spans);
         return new Prose(linesOf(document.source(), masked, regions), paragraphs);
     }
@@ -104,8 +106,8 @@ record ProseText(Document document) {
             .orElse("");
     }
 
-    private static Map<ProseAddress, SourceLine> maskedIn(Document document) {
-        return new AuthorWording(document)
+    private static Map<ProseAddress, SourceLine> maskedIn(ParsedDocument parsed) {
+        return new AuthorWording(parsed)
             .masked()
             .lines()
             .stream()

@@ -1,15 +1,15 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.ListGroup;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 
 /**
  * Actual native sibling groups, retaining independent parent and cell ownership.
  *
- * @param document the normal parsed document
+ * @param parsed the normal parsed document
  */
-record ListRuns(Document document) {
+record ListRuns(ParsedDocument parsed) {
 
     /**
      * Gives native ordered and unordered groups without regrouping source lines.
@@ -17,6 +17,6 @@ record ListRuns(Document document) {
      * @return groups from the assessed native reading
      */
     List<ListGroup> all() {
-        return this.document().markup().structure().stream().flatMap(structure -> structure.lists().stream()).toList();
+        return this.parsed().facts().structure().lists();
     }
 }

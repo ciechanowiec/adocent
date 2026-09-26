@@ -14,3 +14,5 @@ Every layer is binding, and a later layer may strengthen but never weaken an ear
 
 `README.adoc` is the authoritative product specification. Do not infer behavior that the specification
 does not define.
+
+Built-in-only parse facts go to `facts`, and `api` changes only for custom-rule authors.

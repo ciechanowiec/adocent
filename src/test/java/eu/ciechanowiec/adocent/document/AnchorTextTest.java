@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.document;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Path;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -27,14 +27,14 @@ class AnchorTextTest {
 
     @Test
     void readsASectionAsTheHeadingItIsNamedBy(@TempDir Path workspace) {
-        assertEquals(Optional.of("The Opening Part"), AnchorText.of(parsed(workspace)).at("intro"));
+        assertEquals(Optional.of("The Opening Part"), AnchorText.of(parsed(workspace).document()).at("intro"));
     }
 
     @Test
     void readsAnAnchorAsTheReferenceTextItDeclares(@TempDir Path workspace) {
         assertEquals(
             Optional.of("an initialization resource"),
-            AnchorText.of(parsed(workspace)).at("init-resource")
+            AnchorText.of(parsed(workspace).document()).at("init-resource")
         );
     }
 
@@ -44,7 +44,7 @@ class AnchorTextTest {
      */
     @Test
     void readsNothingOfAPlaceThatSuppliesNoWording(@TempDir Path workspace) {
-        AnchorText anchors = AnchorText.of(parsed(workspace));
+        AnchorText anchors = AnchorText.of(parsed(workspace).document());
         assertEquals(Optional.empty(), anchors.at("web-source"));
         assertEquals(Optional.empty(), anchors.at("other.adoc#absent"));
     }
@@ -55,7 +55,7 @@ class AnchorTextTest {
         assertEquals(Optional.empty(), AnchorText.none().at("intro"));
     }
 
-    private static Document parsed(Path workspace) {
+    private static ParsedDocument parsed(Path workspace) {
         return new Fixtures(workspace).parsed("README.adoc", DOCUMENT, Language.ENGLISH);
     }
 }

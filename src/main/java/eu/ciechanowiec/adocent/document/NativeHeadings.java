@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.ParsedHeading;
+import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,7 +49,7 @@ record NativeHeadings(DocumentSource source, StructuralNode root, Map<String, St
         return Optional.ofNullable(this.root().getTitle())
             .filter(title -> !title.isBlank())
             .filter(_ -> positions.size() == 1)
-            .map(title -> new ParsedHeading(positions.getFirst(), title));
+            .map(title -> new ParsedHeading(positions.getFirst(), title, Optional.empty(), false, Optional.empty()));
     }
 
     private static Stream<ParsedHeading> sections(StructuralNode parent) {

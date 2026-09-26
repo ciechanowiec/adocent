@@ -4,7 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
-import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.DocumentCheck;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
  *
  * @param configuration the effective configuration of the run, which carries the fragment
  */
-record HtmlFooter(EffectiveConfiguration configuration) implements BuiltInCheck {
+record HtmlFooter(EffectiveConfiguration configuration) implements DocumentCheck {
 
     private static final String KEY = "htmlFooter";
 

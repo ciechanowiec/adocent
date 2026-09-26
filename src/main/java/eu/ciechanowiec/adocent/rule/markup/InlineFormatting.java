@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.ParsedHeading;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -42,11 +42,11 @@ record InlineFormatting() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        List<MarkupLine> lines = new MarkupReading(document).lines();
-        Set<Integer> excluded = new AuthorWording(document).excluded();
-        List<ParagraphHeader> headers = new ParagraphHeaders(document).all();
-        Set<Integer> headings = document.reading().headings().stream().flatMap(List::stream)
+    public List<Finding> findings(ParsedDocument parsed) {
+        List<MarkupLine> lines = new MarkupReading(parsed).lines();
+        Set<Integer> excluded = new AuthorWording(parsed).excluded();
+        List<ParagraphHeader> headers = new ParagraphHeaders(parsed).all();
+        Set<Integer> headings = parsed.facts().headings().stream()
             .map(ParsedHeading::position).collect(Collectors.toUnmodifiableSet());
         return IntStream.range(0, lines.size()).filter(
             index -> !excluded.contains(index + 1) && !headings.contains(index + 1)

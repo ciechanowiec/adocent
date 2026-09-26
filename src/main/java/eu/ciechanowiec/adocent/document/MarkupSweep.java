@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Anchor;
 import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.DocumentStructure;
 import eu.ciechanowiec.adocent.api.MarkupIndex;
-import eu.ciechanowiec.adocent.api.SourceRecord;
+import eu.ciechanowiec.adocent.facts.DocumentStructure;
+import eu.ciechanowiec.adocent.facts.SourceRecord;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;

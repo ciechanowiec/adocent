@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -25,8 +25,8 @@ record LoneSubsection() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        List<Heading> sections = new StructureReading(document).sections();
+    public List<Finding> findings(ParsedDocument parsed) {
+        List<Heading> sections = new StructureReading(parsed).sections();
         return IntStream.range(0, sections.size())
             .mapToObj(at -> lone(sections, at))
             .flatMap(Optional::stream)

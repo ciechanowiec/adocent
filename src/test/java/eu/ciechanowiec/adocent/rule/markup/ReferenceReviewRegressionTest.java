@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,7 +27,7 @@ class ReferenceReviewRegressionTest {
     @SneakyThrows
     void preservesExpandedOccurrenceOwnershipForRepeatedContinuations(@TempDir Path root) {
         Files.writeString(root.resolve("reference.adoc"), "See xref:#amount[above].\n");
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, """
                 [[first]]
                 == First
@@ -63,7 +63,7 @@ class ReferenceReviewRegressionTest {
     @SneakyThrows
     void excludesOnlyTheSelfOccurrenceWhenAReferenceIsIncludedTwice(@TempDir Path root) {
         Files.writeString(root.resolve("reference.adoc"), "See xref:#first[].\n");
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, """
                 [[first]]
                 == First
@@ -87,8 +87,8 @@ class ReferenceReviewRegressionTest {
     @ParameterizedTest
     @ValueSource(strings = {"|===\n|xref:#missing[one |two]\n|===", ". xref:#missing[one\n. two]"})
     void rejectsFabricatedReferencesAcrossNativeCellsAndItems(String source, @TempDir Path root) {
-        Document document = parsed(root, source);
-        assertEquals(List.of(), document.markup().references());
+        ParsedDocument document = parsed(root, source);
+        assertEquals(List.of(), document.document().markup().references());
         assertEquals(List.of(), new XrefTargets().findings(document));
         assertEquals(List.of(), new AnchorReferenceText().findings(document));
         assertEquals(List.of(), new SelfReference().findings(document));
@@ -100,8 +100,8 @@ class ReferenceReviewRegressionTest {
     void distinguishesAnIncludedFileNamedAsAnIndependentTarget(@TempDir Path root) {
         Path part = root.resolve("part.adoc");
         Files.writeString(part, "[[target]]\n== Target\n\nSee xref:part.adoc#target[the target].\n");
-        Document document = parsed(root, "include::part.adoc[]");
-        assertEquals(1, document.markup().structure().orElseThrow().references().documents().size());
+        ParsedDocument document = parsed(root, "include::part.adoc[]");
+        assertEquals(1, document.facts().structure().references().documents().size());
         assertEquals(List.of(), new SelfReference().findings(document));
         Files.writeString(part, "[[target]]\n== Target\n\nSee xref:#target[the target].\n");
         assertEquals(1, new SelfReference().findings(parsed(root, "include::part.adoc[]")).size());
@@ -109,8 +109,8 @@ class ReferenceReviewRegressionTest {
 
     @Test
     void keepsWrappedReferencesWithinTheirNativeItem(@TempDir Path root) {
-        Document document = parsed(root, ". See xref:#missing[one\ncontinued].");
-        assertEquals(1, document.markup().references().size());
+        ParsedDocument document = parsed(root, ". See xref:#missing[one\ncontinued].");
+        assertEquals(1, document.document().markup().references().size());
         Finding finding = new XrefTargets().findings(document).getFirst();
         assertEquals(3, finding.span().startLine());
         assertEquals(7, finding.span().startColumn());
@@ -120,16 +120,16 @@ class ReferenceReviewRegressionTest {
     @SneakyThrows
     void doesNotAssessATargetDocumentNamedAcrossTwoCells(@TempDir Path root) {
         Files.writeString(root.resolve("other.adoc"), "= Other\n\n[[part]]\n== Part\n");
-        Document document = parsed(root, "|===\n|xref:other.adoc#part[one |two]\n|===");
-        assertEquals(List.of(), document.markup().references());
-        assertEquals(List.of(), document.markup().structure().orElseThrow().references().documents());
+        ParsedDocument document = parsed(root, "|===\n|xref:other.adoc#part[one |two]\n|===");
+        assertEquals(List.of(), document.document().markup().references());
+        assertEquals(List.of(), document.facts().structure().references().documents());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"[[dates,Payment Schedule]]", "[reftext=Payment Schedule]\n[[dates]]"})
     void distinguishesDisplayedLabelsFromActualSectionTitles(String declaration, @TempDir Path root) {
         String target = "\n\n" + declaration + "\n== Payment Dates\n";
-        Document concise = parsed(root, "See xref:#dates[]." + target);
+        ParsedDocument concise = parsed(root, "See xref:#dates[]." + target);
         assertEquals(List.of(), new SectionReferenceQualifier().findings(concise));
         assertEquals(1, new AnchorFormat().findings(concise).size());
         List<Finding> full = new SectionReferenceQualifier().findings(
@@ -188,10 +188,10 @@ class ReferenceReviewRegressionTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String body) {
+    private static ParsedDocument parsed(Path root, String body) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

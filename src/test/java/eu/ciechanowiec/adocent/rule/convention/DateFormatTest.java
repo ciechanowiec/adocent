@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.convention;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -27,7 +27,7 @@ class DateFormatTest {
         String name = "Release 2028-08-31";
         Files.writeString(input, "= Notes\n\nRead " + name + ".\n\nIt opens on 2028-08-31.\n");
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
         List<Finding> found = new DateFormat(new Vocabulary(Set.of(name))).findings(document);
         assertEquals(1, found.size());
         assertEquals(5, found.getFirst().span().startLine());
@@ -55,7 +55,7 @@ class DateFormatTest {
         Path file = workspace.resolve("empty.adoc");
         Files.writeString(file, "");
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
         assertEquals(List.of(), new DateFormat().findings(document));
     }
 
@@ -239,7 +239,7 @@ class DateFormatTest {
         Path file = workspace.resolve("dates.adoc");
         Files.writeString(file, "= Dates\n\n" + text + "\n");
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(file), language).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(file), language).parsed();
         return new DateFormat().findings(document);
     }
 }

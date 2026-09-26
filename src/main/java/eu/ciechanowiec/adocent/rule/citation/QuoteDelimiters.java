@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.stream.Stream;
@@ -25,8 +25,8 @@ record QuoteDelimiters() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new CitationReading(document)
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new CitationReading(parsed)
             .citations()
             .stream()
             .flatMap(footnote -> footnote.items().stream().flatMap(item -> finding(footnote, item)))

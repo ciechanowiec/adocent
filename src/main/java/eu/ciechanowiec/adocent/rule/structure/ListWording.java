@@ -1,11 +1,12 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.ListMember;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.document.QuotationLines;
+import eu.ciechanowiec.adocent.facts.ListMember;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -14,9 +15,9 @@ import org.languagetool.Languages;
 /**
  * The author-written portion of list items, with quotations and inline examples left intact.
  *
- * @param document the document owning the items
+ * @param parsed the document owning the items
  */
-record ListWording(Document document) {
+record ListWording(ParsedDocument parsed) {
 
     private static final Pattern QUOTED = Pattern.compile("\"[^\"\\n]*\"|\\x{201C}[^\\x{201D}\\n]*\\x{201D}");
 
@@ -38,7 +39,7 @@ record ListWording(Document document) {
      * @return whether a nested group's introduction belongs to the item's own wording
      */
     boolean nested(ListMember member) {
-        return new ListRuns(this.document()).all().stream().flatMap(group -> group.parent().stream())
+        return new ListRuns(this.parsed()).all().stream().flatMap(group -> group.parent().stream())
             .anyMatch(
                 parent -> parent.position() == member.position() && parent.item().span().equals(member.item().span())
             );
@@ -62,7 +63,7 @@ record ListWording(Document document) {
      * @return its wording, preserving character positions
      */
     String of(Paragraph paragraph) {
-        String text = new AuthorWording(this.document()).inline(FootnoteMarkup.blanked(paragraph.text()));
+        String text = new AuthorWording(this.parsed()).inline(FootnoteMarkup.blanked(paragraph.text()));
         StringBuilder masked = new StringBuilder(text);
         QUOTED.matcher(text).results().forEach(
             match -> masked.replace(
@@ -82,5 +83,9 @@ record ListWording(Document document) {
         return Languages.getLanguageForShortCode(this.document().language().label())
             .getSentenceTokenizer().tokenize(this.of(paragraph)).stream()
             .filter(piece -> !piece.isBlank()).count();
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

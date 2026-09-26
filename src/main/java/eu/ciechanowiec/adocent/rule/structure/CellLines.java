@@ -1,18 +1,18 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.MarkupCell;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.facts.MarkupCell;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.stream.IntStream;
 
 /**
  * Each native AsciiDoc cell as its own source context, preserving original columns.
  *
- * @param document the parsed document
- * @param lines    the existing expanded structure reading
+ * @param parsed the parsed document
+ * @param lines  the existing expanded structure reading
  */
-record CellLines(Document document, List<StructureLine> lines) {
+record CellLines(ParsedDocument parsed, List<StructureLine> lines) {
 
     CellLines {
         lines = List.copyOf(lines);
@@ -24,7 +24,7 @@ record CellLines(Document document, List<StructureLine> lines) {
      * @return the cell source contexts
      */
     List<List<StructureLine>> all() {
-        return this.document().markup().structure().stream().flatMap(structure -> structure.cells().stream())
+        return this.parsed().facts().structure().cells().stream()
             .map(this::read).toList();
     }
 

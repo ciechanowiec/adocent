@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleDescriptor;
 import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCheck;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolFinding;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -43,14 +43,14 @@ import java.util.stream.Stream;
  * that reads an archived source or asks Git what it holds needs the root those paths are resolved
  * against, and the document states its own path relative to that same root.
  *
- * @param document      the parsed document to check
+ * @param parsed        the parsed document to check, with its native facts
  * @param configuration the configuration values that apply to it
  * @param rules         the rules and repository of the project the document belongs to
  * @param vocabulary    the terms the document declares as its own, which the spelling rule
  *                      accepts and the rules about the case of a word read a name from
  */
 public record RuleExecution(
-    Document document,
+    ParsedDocument parsed,
     EffectiveConfiguration configuration,
     ProjectRuleSet rules,
     Vocabulary vocabulary
@@ -67,7 +67,7 @@ public record RuleExecution(
         BuiltInChecks checks = new BuiltInChecks(this.configuration(), this.rules().repository(), this.vocabulary());
         BuiltInRun ahead = this.run(checks.ahead());
         BuiltInRun deferred = this.run(checks.deferred());
-        checks.gathered(this.document(), deferred::runs);
+        checks.gathered(this.parsed(), deferred::runs);
         Gathered<List<RaisedFinding>> languageTool = Gathered.started(this::byLanguageTool, UNCHECKED);
         return Stream.of(ahead.raised(), this.byCustomRules(), languageTool.joined(), deferred.raised())
             .flatMap(List::stream)
@@ -75,11 +75,11 @@ public record RuleExecution(
     }
 
     private BuiltInRun run(List<BuiltInCheck> checks) {
-        return new BuiltInRun(this.document(), this.configuration(), checks);
+        return new BuiltInRun(this.parsed(), this.configuration(), checks);
     }
 
     private List<RaisedFinding> raisedBy(CustomRule rule) {
-        return rule.findings(this.document()).stream().map(finding -> named(rule, finding)).toList();
+        return rule.findings(this.parsed().document()).stream().map(finding -> named(rule, finding)).toList();
     }
 
     private List<RaisedFinding> byCustomRules() {
@@ -90,7 +90,7 @@ public record RuleExecution(
     }
 
     private List<RaisedFinding> byLanguageTool() {
-        return new LanguageToolCheck(this.document(), this.vocabulary()).raised().stream()
+        return new LanguageToolCheck(this.parsed(), this.vocabulary()).raised().stream()
             .filter(raised -> this.configuration().enabled(raised.rule()))
             .map(RuleExecution::named)
             .toList();
@@ -99,7 +99,7 @@ public record RuleExecution(
     private boolean runs(CustomRule rule) {
         RuleDescriptor declared = rule.descriptor();
         return this.configuration().enabled(declared.id())
-            && declared.appliesTo(this.document().language());
+            && declared.appliesTo(this.parsed().document().language());
     }
 
     private static RaisedFinding named(LanguageToolFinding raised) {

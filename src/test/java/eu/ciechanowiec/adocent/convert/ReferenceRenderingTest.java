@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.convert;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.nio.file.Files;
@@ -65,7 +65,7 @@ class ReferenceRenderingTest {
         String source = SOURCE.replace("report,Retention Report", "report" + label);
         Files.writeString(input, source);
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
         String docbook = new DocbookText(
             new SourceDocument(repository.required(input)),
             new CitationTree(new CitationReading(document), true)

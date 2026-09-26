@@ -222,7 +222,7 @@ class QuoteLocatedWorkbookTest {
 
     private static List<Finding> findings(Path root, String path, String locator, String quote) {
         SourceReading reading = new SourceWorkspace(root).reading(document(path, locator, quote));
-        return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.document());
+        return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.parsed());
     }
 
     private static String archived(Path root, String suffix) {

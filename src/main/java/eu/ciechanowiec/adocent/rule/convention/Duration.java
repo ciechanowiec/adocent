@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -21,8 +21,8 @@ record Duration(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new DateWording(document).findings(
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new DateWording(parsed).findings(
             this.vocabulary(), DurationNotation::defects,
             "'%s' gives a duration without ISO 8601 notation or explicit time units"
         );

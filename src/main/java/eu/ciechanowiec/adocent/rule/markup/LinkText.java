@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Locale;
@@ -46,8 +46,8 @@ record LinkText() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return ProseRun.in(new MarkupReading(document))
+    public List<Finding> findings(ParsedDocument parsed) {
+        return ProseRun.in(new MarkupReading(parsed))
             .stream()
             .flatMap(run -> Stream.concat(labels(run), bare(run)))
             .toList();

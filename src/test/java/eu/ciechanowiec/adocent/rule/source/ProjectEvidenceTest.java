@@ -59,10 +59,10 @@ class ProjectEvidenceTest {
         Files.writeString(archive, SENTENCE);
         SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
         ProjectEvidence evidence = new ProjectEvidence(reading.repository());
-        List<QuoteOutcome> first = outcomes(evidence.quotes(reading.document()));
+        List<QuoteOutcome> first = outcomes(evidence.quotes(reading.parsed()));
         Files.writeString(archive, OTHER);
         assertEquals(List.of(QuoteOutcome.VERIFIED), first);
-        assertEquals(first, outcomes(evidence.quotes(reading.document())));
+        assertEquals(first, outcomes(evidence.quotes(reading.parsed())));
     }
 
     @Test
@@ -73,8 +73,8 @@ class ProjectEvidenceTest {
         Files.writeString(archive, SENTENCE);
         SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
         ProjectEvidence evidence = new ProjectEvidence(reading.repository());
-        evidence.quotesAhead(reading.document());
-        assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes(evidence.quotes(reading.document())));
+        evidence.quotesAhead(reading.parsed());
+        assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes(evidence.quotes(reading.parsed())));
     }
 
     @Test
@@ -82,8 +82,8 @@ class ProjectEvidenceTest {
         new GitCommand(workspace).said("init", "-q");
         SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
         ProjectEvidence evidence = new ProjectEvidence(reading.repository());
-        evidence.pinningAhead(reading.document());
-        assertSame(evidence.pinning(reading.document()), evidence.pinning(reading.document()));
+        evidence.pinningAhead(reading.parsed());
+        assertSame(evidence.pinning(reading.parsed()), evidence.pinning(reading.parsed()));
     }
 
     @Test
@@ -119,11 +119,11 @@ class ProjectEvidenceTest {
         Files.writeString(archive, SENTENCE);
         SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
         SourceChecks checks = new SourceChecks(reading.repository());
-        checks.gathered(reading.document(), check -> QUOTED.contains(check.id().name()));
-        List<QuoteOutcome> outcomes = outcomes(checks.evidence().quotes(reading.document()));
+        checks.gathered(reading.parsed(), check -> QUOTED.contains(check.id().name()));
+        List<QuoteOutcome> outcomes = outcomes(checks.evidence().quotes(reading.parsed()));
         assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes);
         new GitCommand(workspace).said("init", "-q");
-        assertEquals(GitMode.DRAFT, checks.evidence().pinning(reading.document()).mode());
+        assertEquals(GitMode.DRAFT, checks.evidence().pinning(reading.parsed()).mode());
     }
 
     @Test
@@ -134,9 +134,9 @@ class ProjectEvidenceTest {
         Files.writeString(archive, SENTENCE);
         SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
         SourceChecks checks = new SourceChecks(reading.repository());
-        checks.gathered(reading.document(), _ -> false);
+        checks.gathered(reading.parsed(), _ -> false);
         Files.writeString(archive, OTHER);
-        assertEquals(List.of(QuoteOutcome.MISSING), outcomes(checks.evidence().quotes(reading.document())));
+        assertEquals(List.of(QuoteOutcome.MISSING), outcomes(checks.evidence().quotes(reading.parsed())));
     }
 
     private static List<QuoteOutcome> outcomes(List<QuoteCheck> checks) {

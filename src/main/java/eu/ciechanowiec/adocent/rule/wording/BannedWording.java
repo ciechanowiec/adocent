@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Set;
@@ -42,11 +42,11 @@ public record BannedWording(Pattern pattern, String message) {
     /**
      * Finds every stretch of wording the rule objects to.
      *
-     * @param document the document to read
+     * @param parsed the document to read
      * @return one finding for each match, at the columns the match covers
      */
-    public List<Finding> found(Document document) {
-        return this.found(document, NOTHING);
+    public List<Finding> found(ParsedDocument parsed) {
+        return this.found(parsed, NOTHING);
     }
 
     /**
@@ -57,12 +57,12 @@ public record BannedWording(Pattern pattern, String message) {
      * same wording written anywhere else is matched as it always was, which is what keeps the
      * exemption to the name rather than to the word the name happens to contain.
      *
-     * @param document the document to read
+     * @param parsed   the document to read
      * @param declared the vocabulary whose exact multiword names the rule passes over
      * @return one finding for each match outside those names, at the columns the match covers
      */
-    public List<Finding> found(Document document, Vocabulary declared) {
-        return new Wording(document).lines().stream().flatMap(line -> this.on(line, declared)).toList();
+    public List<Finding> found(ParsedDocument parsed, Vocabulary declared) {
+        return new Wording(parsed).lines().stream().flatMap(line -> this.on(line, declared)).toList();
     }
 
     private Stream<Finding> on(WordedLine line, Vocabulary declared) {

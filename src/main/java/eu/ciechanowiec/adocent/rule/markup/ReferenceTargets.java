@@ -3,9 +3,10 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.api.Anchor;
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.ParsedHeading;
-import eu.ciechanowiec.adocent.api.ReferenceDocument;
 import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ParsedHeading;
+import eu.ciechanowiec.adocent.facts.ReferenceDocument;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -14,13 +15,13 @@ import java.util.stream.Stream;
 /**
  * Resolution against native sections and explicit anchors from the input or supplied local documents.
  *
- * @param document the parsed input
- * @param current  the input target facts, gathered once for this check
+ * @param parsed  the parsed input and its native facts
+ * @param current the input target facts, gathered once for this check
  */
-record ReferenceTargets(Document document, ReferenceDocument current) {
+record ReferenceTargets(ParsedDocument parsed, ReferenceDocument current) {
 
-    ReferenceTargets(Document document) {
-        this(document, current(document));
+    ReferenceTargets(ParsedDocument parsed) {
+        this(parsed, current(parsed));
     }
 
     /**
@@ -41,20 +42,20 @@ record ReferenceTargets(Document document, ReferenceDocument current) {
         if (unsupported) {
             return Optional.empty();
         }
-        Path path = this.document().input().resolveSibling(parts[0]).normalize();
-        boolean sameDocument = path.equals(this.document().input());
+        Path path = this.input().resolveSibling(parts[0]).normalize();
+        boolean sameDocument = path.equals(this.input());
         return sameDocument ? resolved(parts[1], this.current(), true, false)
-            : this.document().markup().structure().stream()
-                .flatMap(structure -> structure.references().documents().stream())
+            : this.parsed().facts().structure().references().documents().stream()
                 .filter(target -> target.input().equals(path)).findFirst()
                 .flatMap(target -> resolved(parts[1], target, false, false));
     }
 
-    private static ReferenceDocument current(Document document) {
+    private static ReferenceDocument current(ParsedDocument parsed) {
+        Document document = parsed.document();
         return new ReferenceDocument(
-            document.input(), document.reading().headings().orElseGet(List::of),
+            document.input(), parsed.facts().headings(),
             Stream.concat(
-                new MarkupAnchors(new MarkupReading(document).lines()).all().stream().filter(AnchorMark::resolves)
+                new MarkupAnchors(new MarkupReading(parsed).lines()).all().stream().filter(AnchorMark::resolves)
                     .map(mark -> new Anchor(mark.id(), label(document, mark.id()), mark.span())),
                 document.markup().bibliography().stream().map(BibliographyEntry::anchor)
             ).toList()
@@ -93,5 +94,9 @@ record ReferenceTargets(Document document, ReferenceDocument current) {
             .filter(value -> value.identifier().isPresent()).toList();
         return titles.size() == 1
             ? resolved(titles.getFirst().identifier().orElseThrow(), target, local, false) : Optional.empty();
+    }
+
+    private Path input() {
+        return this.parsed().document().input();
     }
 }

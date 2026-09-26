@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Block;
 import eu.ciechanowiec.adocent.api.BlockKind;
-import eu.ciechanowiec.adocent.api.BlockOrigin;
-import eu.ciechanowiec.adocent.api.LanguageSupport;
+import eu.ciechanowiec.adocent.facts.BlockOrigin;
+import eu.ciechanowiec.adocent.facts.LanguageSupport;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -31,9 +31,9 @@ record Blocks(NodeSpan spans) {
      * Gathers every verbatim block among the given nodes.
      *
      * @param nodes the nodes of the parsed tree, in document order
-     * @return the verbatim blocks, in the order they are written
+     * @return the verbatim blocks with their native origins, in the order they are written
      */
-    List<Block> from(Collection<StructuralNode> nodes) {
+    List<ReadBlock> from(Collection<StructuralNode> nodes) {
         List<SourceContext> contexts = new SourceContexts(this.spans().source()).lines();
         return nodes.stream()
             .flatMap(node -> kind(node).map(kind -> this.block(node, kind, contexts)).stream())
@@ -50,7 +50,7 @@ record Blocks(NodeSpan spans) {
         return own.matches("^(?:-{4,}|\\.{4,}|`{3,}.*)$");
     }
 
-    private Block block(StructuralNode node, BlockKind kind, List<SourceContext> contexts) {
+    private ReadBlock block(StructuralNode node, BlockKind kind, List<SourceContext> contexts) {
         List<String> lines = NodeTree.linesOf(node);
         int reported = NodeSpan.reportedLine(node);
         int first = !lines.isEmpty() && delimiter(contexts.get(reported - 1))
@@ -70,9 +70,11 @@ record Blocks(NodeSpan spans) {
                     Optional.ofNullable(node.getStyle()), language(node), new NativeBlockContent(node).read()
                 )
             );
-        return new Block(
-            kind, Optional.ofNullable(node.getAttribute("language")).map(String::valueOf),
-            written, fragment.span(), origin
+        return new ReadBlock(
+            new Block(
+                kind, Optional.ofNullable(node.getAttribute("language")).map(String::valueOf), written, fragment.span()
+            ),
+            origin
         );
     }
 

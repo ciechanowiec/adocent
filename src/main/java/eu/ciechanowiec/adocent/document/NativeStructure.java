@@ -1,13 +1,13 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
-import eu.ciechanowiec.adocent.api.DocumentStructure;
-import eu.ciechanowiec.adocent.api.ListGroup;
-import eu.ciechanowiec.adocent.api.ListMember;
-import eu.ciechanowiec.adocent.api.MarkupCell;
 import eu.ciechanowiec.adocent.api.Paragraph;
-import eu.ciechanowiec.adocent.api.ProseBody;
-import eu.ciechanowiec.adocent.api.ReferenceContext;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.DocumentStructure;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ListMember;
+import eu.ciechanowiec.adocent.facts.MarkupCell;
+import eu.ciechanowiec.adocent.facts.ProseBody;
+import eu.ciechanowiec.adocent.facts.ReferenceContext;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -57,8 +57,10 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
                 nodes.stream().flatMap(
                     located -> new ReferenceProse(located.node(), located.context()).scopes(located.cell())
                 ).toList(),
-                nodes.stream().filter(located -> located.cell().isEmpty())
-                    .flatMap(located -> new NativeVisuals(located.node(), located.context()).read().stream()).toList()
+                nodes.stream().flatMap(
+                    located -> new ReferenceProse(located.node(), located.context()).visuals(located.cell())
+                ).toList(),
+                List.of()
             )
         );
     }
@@ -124,16 +126,19 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
             );
     }
 
+    private static ListMember member(ParsedItem raw, Located located) {
+        return new ListMember(
+            new ListItems(located.context()).item(raw), NodeSpan.reportedLine(raw.node()), !raw.node().getBlocks()
+                .isEmpty(),
+            raw.node().getBlocks().stream().map(StructuralNode::getContext).toList()
+        );
+    }
+
     private ListGroup list(Located located) {
         List<ListMember> items = NodeTree.itemsOf(located.node())
             .filter(raw -> !this.metadata().contains(NodeSpan.reportedLine(raw.node())))
-            .map(
-                raw -> new ListMember(
-                    new ListItems(located.context()).item(raw), NodeSpan.reportedLine(raw.node()),
-                    !raw.node().getBlocks().isEmpty(), raw.node().getBlocks().stream().map(StructuralNode::getContext)
-                        .toList()
-                )
-            ).toList();
+            .map(raw -> member(raw, located))
+            .toList();
         Optional<Paragraph> previous = located.previous().flatMap(node -> this.paragraph(node, located.context()));
         Optional<ParsedItem> parent = NodeTree.asItem(located.node().getParent());
         Optional<Paragraph> introduction = previous.or(
@@ -142,11 +147,7 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
         return new ListGroup(
             items, introduction, NodeTree.depthOf(located.node()) + 1,
             "olist".equals(located.node().getContext()), NodeSpan.reportedLine(located.node()),
-            parent.map(
-                raw -> new ListMember(
-                    new ListItems(located.context()).item(raw), NodeSpan.reportedLine(raw.node()), true
-                )
-            ),
+            parent.map(raw -> member(raw, located)),
             parent.isPresent() && previous.isPresent()
         );
     }

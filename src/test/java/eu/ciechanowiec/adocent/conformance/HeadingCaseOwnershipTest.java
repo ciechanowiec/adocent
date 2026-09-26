@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.english.EnglishChecks;
@@ -75,10 +75,10 @@ class HeadingCaseOwnershipTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String heading, Language language) {
+    private static ParsedDocument parsed(Path root, String heading, Language language) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "== " + heading + "\n\nText.");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.verified(input).orElseThrow(), language).model();
+        return new DocumentParse(repository, repository.verified(input).orElseThrow(), language).parsed();
     }
 }

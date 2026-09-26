@@ -3,9 +3,9 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
@@ -70,10 +70,10 @@ class DraftEvidenceCommandTest {
         CommandRun run = prepared(root, language, body, quote);
         assertEquals(List.of(), findings(run, language));
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(
+        ParsedDocument document = new DocumentParse(
             repository, repository.required(root.resolve(ArchiveIdentityCommandTest.document(language))),
             ENGLISH.equals(language) ? Language.ENGLISH : Language.POLISH
-        ).model();
+        ).parsed();
         List<CitedFootnote> citations = new CitationReading(document).footnotes();
         assertEquals(2, citations.size());
         assertTrue(citations.getFirst().citation());

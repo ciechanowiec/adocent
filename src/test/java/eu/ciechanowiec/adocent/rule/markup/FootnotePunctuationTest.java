@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -273,7 +273,7 @@ class FootnotePunctuationTest {
                 """
         );
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(repository, repository.required(input), language).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), language).parsed();
         return new FootnotePunctuation().findings(document);
     }
 }

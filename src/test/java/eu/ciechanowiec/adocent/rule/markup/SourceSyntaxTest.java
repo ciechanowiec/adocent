@@ -3,14 +3,14 @@ package eu.ciechanowiec.adocent.rule.markup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Block;
-import eu.ciechanowiec.adocent.api.BlockOrigin;
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentBody;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.NativeContent;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.BlockOrigin;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.NativeContent;
+import eu.ciechanowiec.adocent.facts.NativeFacts;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -91,23 +91,23 @@ class SourceSyntaxTest {
             }
             ----
             """;
-        Document document = this.parsed(written);
-        NativeContent content = document.body().blocks().getFirst().origin().orElseThrow().content().orElseThrow();
+        ParsedDocument document = this.parsed(written);
+        NativeContent content = document.facts().blocks().getFirst().origin().content().orElseThrow();
         assertEquals("{\n\"a\": 1\n}", content.text());
         assertEquals(List.of(), new SourceSyntax().findings(document));
-        Document faulty = this.parsed(written.replace("\"a\": 1", "\"a\": 1,"));
+        ParsedDocument faulty = this.parsed(written.replace("\"a\": 1", "\"a\": 1,"));
         List<Finding> findings = new SourceSyntax().findings(faulty);
         assertEquals(
-            List.of(faulty.body().blocks().getFirst().span().startLine()),
+            List.of(faulty.document().body().blocks().getFirst().span().startLine()),
             findings.stream().map(finding -> finding.span().startLine()).toList()
         );
     }
 
     @Test
     void placesAJsonFindingAtItsContentLineWhenTheNativeContentEqualsTheWrittenLines() {
-        Document document = this.parsed("[source,json]\n----\n{\n  \"a\": 1\n  // omitted\n}\n----\n");
+        ParsedDocument document = this.parsed("[source,json]\n----\n{\n  \"a\": 1\n  // omitted\n}\n----\n");
         Finding finding = new SourceSyntax().findings(document).getFirst();
-        assertEquals(document.body().blocks().getFirst().span().startLine() + 2, finding.span().startLine());
+        assertEquals(document.document().body().blocks().getFirst().span().startLine() + 2, finding.span().startLine());
         assertEquals(1, finding.span().startColumn());
         assertEquals("Source block declared as json is not valid JSON at content line 3, column 3", finding.message());
     }
@@ -136,10 +136,10 @@ class SourceSyntaxTest {
             {"order_number": "ORD-2026-00471"}
             ----
             """;
-        Document document = this.parsed(request + response);
+        ParsedDocument document = this.parsed(request + response);
         List<Finding> findings = new SourceSyntax().findings(document);
         assertEquals(
-            List.of(document.body().blocks().getFirst().span().startLine() + 5),
+            List.of(document.document().body().blocks().getFirst().span().startLine() + 5),
             findings.stream().map(finding -> finding.span().startLine()).toList()
         );
         assertTrue(
@@ -151,7 +151,7 @@ class SourceSyntaxTest {
     @SneakyThrows
     void placesAFindingInTheIncludedFileThatOwnsTheContent() {
         Files.writeString(this.root.resolve("body.json"), INVALID + "\n");
-        Document document = this.parsed("[source,json]\n----\ninclude::body.json[]\n----\n");
+        ParsedDocument document = this.parsed("[source,json]\n----\ninclude::body.json[]\n----\n");
         Finding finding = new SourceSyntax().findings(document).getFirst();
         assertEquals(this.root.resolve("body.json"), this.root.resolve(finding.span().path()));
         assertEquals(1, finding.span().startLine());
@@ -161,7 +161,9 @@ class SourceSyntaxTest {
     @SneakyThrows
     void placesAFindingAfterAnIncludeInsideTheBlockAtTheOuterLineThatHoldsIt() {
         Files.writeString(this.root.resolve("mid.json"), "\"b\": 2,\n\"c\": 3,\n");
-        Document document = this.parsed("[source,json]\n----\n{\n\"a\": 1,\ninclude::mid.json[]\n\"d\": 4,\n}\n----\n");
+        ParsedDocument document = this.parsed(
+            "[source,json]\n----\n{\n\"a\": 1,\ninclude::mid.json[]\n\"d\": 4,\n}\n----\n"
+        );
         Finding finding = new SourceSyntax().findings(document).getFirst();
         assertEquals(Path.of("document.adoc"), finding.span().path());
         assertEquals(9, finding.span().startLine());
@@ -171,28 +173,30 @@ class SourceSyntaxTest {
     @SneakyThrows
     void placesAFindingInsideAnIncludeWithinTheBlockInTheIncludedFile() {
         Files.writeString(this.root.resolve("mid.json"), "\"b\": 2,\n\"c\" 3,\n");
-        Document document = this.parsed("[source,json]\n----\n{\n\"a\": 1,\ninclude::mid.json[]\n\"d\": 4\n}\n----\n");
+        ParsedDocument document = this.parsed(
+            "[source,json]\n----\n{\n\"a\": 1,\ninclude::mid.json[]\n\"d\": 4\n}\n----\n"
+        );
         Finding finding = new SourceSyntax().findings(document).getFirst();
         assertEquals(Path.of("mid.json"), finding.span().path());
         assertEquals(2, finding.span().startLine());
     }
 
     @Test
-    void leavesLegacyBlocksWithoutNativeContentUnassessed() {
-        Document document = this.parsed("[source,json]" + DELIMITER + INVALID + DELIMITER);
-        Block block = document.body().blocks().getFirst();
-        BlockOrigin origin = block.origin().orElseThrow();
-        BlockOrigin legacy = new BlockOrigin(origin.position(), false, origin.style(), origin.language());
-        Block rebuiltBlock = new Block(
-            block.kind(), block.languageTag(), block.lines(), block.span(),
-            Optional.of(legacy)
+    void leavesABlockWithoutNativeContentUnassessed() {
+        ParsedDocument document = this.parsed("[source,json]" + DELIMITER + INVALID + DELIMITER);
+        NativeFacts facts = document.facts();
+        NativeBlock read = facts.blocks().getFirst();
+        BlockOrigin origin = read.origin();
+        BlockOrigin contentless = new BlockOrigin(
+            origin.position(), false, origin.style(), origin.language(), Optional.empty()
         );
-        DocumentBody body = new DocumentBody(List.of(), List.of(), List.of(), List.of(rebuiltBlock), List.of());
-        Document rebuilt = new Document(
-            document.language(), document.input(), document.reading(), body, document.markup(), document.source(),
-            document.span()
+        ParsedDocument rebuilt = new ParsedDocument(
+            document.document(),
+            new NativeFacts(
+                facts.sourceRecords(), facts.headings(), List.of(new NativeBlock(read.block(), contentless)),
+                facts.structure()
+            )
         );
-        assertTrue(legacy.content().isEmpty());
         assertEquals(1, new SourceSyntax().findings(document).size());
         assertEquals(List.of(), new SourceSyntax().findings(rebuilt));
     }
@@ -210,10 +214,10 @@ class SourceSyntaxTest {
     }
 
     @SneakyThrows
-    private Document parsed(String body) {
+    private ParsedDocument parsed(String body) {
         Path file = this.root.resolve("document.adoc");
         Files.writeString(file, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
     }
 }

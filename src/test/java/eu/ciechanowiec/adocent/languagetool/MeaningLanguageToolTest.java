@@ -106,7 +106,7 @@ class MeaningLanguageToolTest {
         Files.writeString(input, "= Notes\n\n" + prose + "\n");
         ProjectRepository repository = new ProjectRepository(root);
         return new LanguageToolCheck(
-            new DocumentParse(repository, repository.required(input), Language.ENGLISH).model(),
+            new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed(),
             new Vocabulary(Set.of())
         ).raised();
     }

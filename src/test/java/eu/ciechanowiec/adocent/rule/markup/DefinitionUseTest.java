@@ -3,9 +3,9 @@ package eu.ciechanowiec.adocent.rule.markup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -70,7 +70,7 @@ class DefinitionUseTest {
         }
     )
     void comparesTheNameToItsExplicitTarget(String use, @TempDir Path root) {
-        Document document = parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH);
+        ParsedDocument document = parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH);
         assertEquals(1, new DefinitionUse().findings(document).size());
         assertTrue(new DefinitionUse().findings(document).getFirst().message().contains("capitalization"));
     }
@@ -92,7 +92,7 @@ class DefinitionUseTest {
         }
     )
     void requiresTheFirstExplicitNameToLinkItsDefinition(String use, @TempDir Path root) {
-        Document document = parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH);
+        ParsedDocument document = parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH);
         assertEquals(1, new DefinitionUse().findings(document).size());
         assertTrue(new DefinitionUse().findings(document).getFirst().message().contains("definition"));
     }
@@ -121,14 +121,16 @@ class DefinitionUseTest {
 
     @Test
     void doesNotReadMereAnchoredEmphasisAsADefinition(@TempDir Path root) {
-        Document document = parsed(root, "The [[task]]_Task_ is late.\n\nUse xref:#task[task].", Language.ENGLISH);
+        ParsedDocument document = parsed(
+            root, "The [[task]]_Task_ is late.\n\nUse xref:#task[task].", Language.ENGLISH
+        );
         assertEquals(List.of(), new DefinitionInventory(document).terms());
         assertEquals(List.of(), new DefinitionUse().findings(document));
     }
 
     @Test
     void preservesAmbiguousDeclarations(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, DEFINITIONS + "\nA [[second]]_Approved Budget_ is a different limit.\n\n"
                 + "The defined term Approved Budget names the cap.", Language.ENGLISH
         );
@@ -137,7 +139,7 @@ class DefinitionUseTest {
 
     @Test
     void preservesADuplicateTarget(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, DEFINITIONS + "\n[[budget]]Another target.\n\n"
                 + "The team checks xref:#budget[approved budget].", Language.ENGLISH
         );
@@ -154,7 +156,7 @@ class DefinitionUseTest {
         }
     )
     void preservesThePolishNominalDefinitions(String use, @TempDir Path root) {
-        Document document = parsed(root, POLISH + use, Language.POLISH);
+        ParsedDocument document = parsed(root, POLISH + use, Language.POLISH);
         assertEquals(2, new DefinitionInventory(document).terms().size());
         assertEquals(List.of(), new DefinitionUse().findings(document));
     }
@@ -173,12 +175,12 @@ class DefinitionUseTest {
 
     @Test
     void recognizesNominalModifiersButNotAPolishProperty(@TempDir Path root) {
-        Document modified = parsed(
+        ParsedDocument modified = parsed(
             root,
             "A [[limit]]_Daily Limit_ is a legal limit.\n\nUse xref:#limit[daily limit].", Language.ENGLISH
         );
         assertEquals(1, new DefinitionUse().findings(modified).size());
-        Document property = parsed(
+        ParsedDocument property = parsed(
             root,
             "[[task]]_Zadanie_ jest spóźnione.\n\nSprawdź xref:#task[zadanie].", Language.POLISH
         );
@@ -192,7 +194,7 @@ class DefinitionUseTest {
         Files.writeString(
             root.resolve("other.adoc"), "= Other\n\nA [[budget]]_Approved Budget_ is a spending limit.\n"
         );
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, DEFINITIONS + "\nThe defined term xref:other.adoc#budget[approved budget] names a foreign cap.",
             Language.ENGLISH
         );
@@ -200,10 +202,10 @@ class DefinitionUseTest {
     }
 
     @SneakyThrows
-    static Document parsed(Path root, String body, Language language) {
+    static ParsedDocument parsed(Path root, String body, Language language) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Terms\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), language).model();
+        return new DocumentParse(repository, repository.required(input), language).parsed();
     }
 }

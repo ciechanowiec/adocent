@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.api;
+package eu.ciechanowiec.adocent.facts;
 
 /**
  * Membership evidence produced by an actual selected native syntax highlighter.

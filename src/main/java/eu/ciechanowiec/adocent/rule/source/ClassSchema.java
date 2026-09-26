@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentElement;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.Collection;
@@ -29,8 +29,8 @@ record ClassSchema(ProjectRepository repository) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new SourceReading(document, this.repository())
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new SourceReading(parsed, this.repository())
             .entries()
             .stream()
             .flatMap(entry -> finding(entry).stream())

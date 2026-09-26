@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.fixture;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.lint.BuiltInChecks;
 import eu.ciechanowiec.adocent.lint.RaisedFinding;
@@ -44,22 +44,22 @@ record FixtureCheck(
      * @param document the document to check
      * @return the findings that survive suppression, in the order a report writes them
      */
-    List<RaisedFinding> surviving(Document document) {
+    List<RaisedFinding> surviving(ParsedDocument document) {
         BuiltInRule declared = this.configuration().catalog().rule(this.rule()).orElseThrow(
             () -> new IllegalStateException("The catalog carries no %s".formatted(this.rule()))
         );
         return Optional.of(declared)
-            .filter(applicable -> applicable.appliesTo(document.language()))
+            .filter(applicable -> applicable.appliesTo(document.document().language()))
             .map(applicable -> this.surviving(applicable, document))
             .orElseGet(List::of);
     }
 
-    private List<RaisedFinding> surviving(BuiltInRule declared, Document document) {
+    private List<RaisedFinding> surviving(BuiltInRule declared, ParsedDocument document) {
         List<RaisedFinding> raised = this.checked().findings(document).stream()
             .map(finding -> new RaisedFinding(declared.id(), finding, declared.severity()))
             .toList();
         return new Suppressions(
-            document.source(), new RuleNames(new EffectiveRegistry(new RuleCatalog()))
+            document.document().source(), new RuleNames(new EffectiveRegistry(new RuleCatalog()))
         ).surviving(raised).stream().sorted().toList();
     }
 

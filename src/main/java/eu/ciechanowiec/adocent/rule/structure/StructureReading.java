@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -18,9 +19,9 @@ import java.util.function.BiFunction;
  * headings the two readings agree on. Asking for them here rather than assembling them in each rule
  * is what keeps eighteen rules reading one document the same way.
  *
- * @param document the parsed document to read
+ * @param parsed the parsed document to read
  */
-record StructureReading(Document document) {
+record StructureReading(ParsedDocument parsed) {
 
     private static final String GROUP = "Structure";
 
@@ -40,7 +41,7 @@ record StructureReading(Document document) {
      * @return the lines, each read as a structure rule reads it
      */
     List<StructureLine> lines() {
-        return new StructureSource(this.document()).lines();
+        return new StructureSource(this.parsed()).lines();
     }
 
     /**
@@ -59,7 +60,7 @@ record StructureReading(Document document) {
         List<StructureLine> written = this.lines();
         Collection<List<StructureLine>> found = new ArrayList<>();
         found.add(written);
-        found.addAll(new CellLines(this.document(), written).all());
+        found.addAll(new CellLines(this.parsed(), written).all());
         return List.copyOf(found);
     }
 
@@ -81,7 +82,7 @@ record StructureReading(Document document) {
      * @return the masked lines, line for line and column for column the lines they mask
      */
     DocumentSource masked() {
-        return new AuthorWording(this.document()).masked();
+        return new AuthorWording(this.parsed()).masked();
     }
 
     /**
@@ -96,13 +97,13 @@ record StructureReading(Document document) {
     /**
      * Gives headings owned by the native document, preserving malformed-markup checks separately.
      *
-     * @return actual heading occurrences, or the legacy source reading when ownership is absent
+     * @return actual heading occurrences
      */
     List<Heading> actualHeadings() {
         return this.headings().stream().filter(
-            heading -> this.document().reading().headings()
-                .map(parsed -> parsed.stream().anyMatch(item -> item.position() == heading.index() + 1))
-                .orElse(true)
+            heading -> this.parsed().facts().headings().stream().anyMatch(
+                item -> item.position() == heading.index() + 1
+            )
         ).toList();
     }
 
@@ -122,5 +123,9 @@ record StructureReading(Document document) {
      */
     List<Heading> sections() {
         return this.headings().stream().filter(heading -> heading.level() >= 2).toList();
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

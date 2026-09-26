@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.english;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
@@ -34,8 +34,8 @@ record ConsistentSpelling(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        List<WordedLine> lines = new Wording(document).lines();
+    public List<Finding> findings(ParsedDocument parsed) {
+        List<WordedLine> lines = new Wording(parsed).lines();
         return PAIRS.stream().map(pair -> pair.inconsistent(lines, MESSAGE, this.vocabulary())).flatMap(List::stream)
             .toList();
     }

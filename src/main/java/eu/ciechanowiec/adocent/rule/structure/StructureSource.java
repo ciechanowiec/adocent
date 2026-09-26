@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -21,9 +22,9 @@ import java.util.regex.Pattern;
  * is content of that block rather than a section of the document. Sweeping once is what keeps the
  * three answers consistent with each other.
  *
- * @param document the parsed document to read the sources of
+ * @param parsed the parsed document to read the sources of
  */
-record StructureSource(Document document) {
+record StructureSource(ParsedDocument parsed) {
 
     /*
      * The delimiters of the blocks that are not verbatim: an example, a sidebar, a quote, an open
@@ -42,7 +43,7 @@ record StructureSource(Document document) {
      */
     List<StructureLine> lines() {
         DocumentSource source = this.document().source();
-        AuthorWording worded = new AuthorWording(this.document());
+        AuthorWording worded = new AuthorWording(this.parsed());
         Set<Integer> hidden = worded.excluded();
         List<SourceLine> written = source.lines();
         List<SourceLine> masked = worded.masked().lines();
@@ -98,5 +99,9 @@ record StructureSource(Document document) {
         } else {
             blocks.push(token);
         }
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

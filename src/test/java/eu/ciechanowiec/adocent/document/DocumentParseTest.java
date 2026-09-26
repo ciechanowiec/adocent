@@ -8,7 +8,6 @@ import eu.ciechanowiec.adocent.api.Anchor;
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Block;
 import eu.ciechanowiec.adocent.api.BlockKind;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Footnote;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.ListItem;
@@ -20,6 +19,7 @@ import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.api.SourceClass;
 import eu.ciechanowiec.adocent.api.TableCell;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -50,7 +50,7 @@ class DocumentParseTest {
 
     @Test
     void readsEverySectionWithItsHeadingLevelAndAnchor(@TempDir Path workspace) {
-        List<Section> sections = new Fixtures(workspace).book().body().sections();
+        List<Section> sections = new Fixtures(workspace).book().document().body().sections();
         assertEquals(
             List.of("Introduction", "Included Chapter", "Sources"),
             sections.stream().map(Section::heading).toList()
@@ -65,14 +65,14 @@ class DocumentParseTest {
 
     @Test
     void placesAHeadingAtTheColumnItsWordingStartsAt(@TempDir Path workspace) {
-        Section section = new Fixtures(workspace).book().body().sections().getFirst();
+        Section section = new Fixtures(workspace).book().document().body().sections().getFirst();
         assertEquals(Fixtures.span("book.adoc 5:4-5:15"), section.span());
         assertEquals(5, section.body().size());
     }
 
     @Test
     void splitsAParagraphIntoTheSentencesItWasWrittenWith(@TempDir Path workspace) {
-        Paragraph paragraph = new Fixtures(workspace).book().body().paragraphs().getFirst();
+        Paragraph paragraph = new Fixtures(workspace).book().document().body().paragraphs().getFirst();
         assertEquals(
             "The first sentence of adocent lives here. A second sentence follows it.",
             paragraph.text()
@@ -93,14 +93,14 @@ class DocumentParseTest {
 
     @Test
     void readsInlineAdmonitionWordingWithoutTheLabelInFrontOfIt(@TempDir Path workspace) {
-        Paragraph paragraph = new Fixtures(workspace).book().body().paragraphs().get(1);
+        Paragraph paragraph = new Fixtures(workspace).book().document().body().paragraphs().get(1);
         assertEquals("An inline admonition carries wording too.", paragraph.text());
         assertEquals(Fixtures.span("book.adoc 9:7-9:47"), paragraph.span());
     }
 
     @Test
     void namesTheListItemThatAParagraphIsWrittenIn(@TempDir Path workspace) {
-        List<Paragraph> paragraphs = new Fixtures(workspace).book().body().paragraphs();
+        List<Paragraph> paragraphs = new Fixtures(workspace).book().document().body().paragraphs();
         Paragraph continuation = paragraphs.get(4);
         assertEquals("A continuation paragraph belongs to the second item.", continuation.text());
         assertEquals(Optional.of("*"), continuation.listItem().map(ListItem::marker));
@@ -110,7 +110,7 @@ class DocumentParseTest {
 
     @Test
     void readsListItemsWithTheirMarkersSiblingsAndContinuations(@TempDir Path workspace) {
-        List<ListItem> items = new Fixtures(workspace).book().body().listItems();
+        List<ListItem> items = new Fixtures(workspace).book().document().body().listItems();
         assertEquals(List.of("*", "*", "."), items.stream().map(ListItem::marker).toList());
         assertEquals(List.of(1, 1, 1), items.stream().map(ListItem::depth).toList());
         assertEquals(List.of(1, 1, 0), items.stream().map(item -> item.siblings().size()).toList());
@@ -127,7 +127,7 @@ class DocumentParseTest {
 
     @Test
     void readsListingAndLiteralBlocksWithTheLinesInsideThem(@TempDir Path workspace) {
-        List<Block> blocks = new Fixtures(workspace).book().body().blocks();
+        List<Block> blocks = new Fixtures(workspace).book().document().body().blocks();
         assertEquals(List.of(BlockKind.LISTING, BlockKind.LITERAL), blocks.stream().map(Block::kind).toList());
         assertEquals(Optional.of("java"), blocks.getFirst().languageTag());
         assertEquals(List.of("int answer = 42;"), blocks.getFirst().lines());
@@ -138,13 +138,13 @@ class DocumentParseTest {
 
     @Test
     void doesNotAssertAnIsolatedLiteralBoxIsADiagram(@TempDir Path workspace) {
-        List<Block> diagrams = new Fixtures(workspace).book().body().diagrams();
+        List<Block> diagrams = new Fixtures(workspace).book().facts().diagrams();
         assertEquals(List.of(), diagrams);
     }
 
     @Test
     void readsTableCellsWithTheirRowColumnAndHeaderFlag(@TempDir Path workspace) {
-        List<TableCell> cells = new Fixtures(workspace).book().body().cells();
+        List<TableCell> cells = new Fixtures(workspace).book().document().body().cells();
         assertEquals(List.of("Head A", "Head B", "Body A", "Body B"), cells.stream().map(TableCell::text).toList());
         assertEquals(List.of(1, 1, 2, 2), cells.stream().map(TableCell::row).toList());
         assertEquals(List.of(1, 2, 1, 2), cells.stream().map(TableCell::column).toList());
@@ -154,28 +154,28 @@ class DocumentParseTest {
 
     @Test
     void resolvesEveryReferenceAgainstTheAnchorsTheDocumentDeclares(@TempDir Path workspace) {
-        Document document = new Fixtures(workspace).book();
+        ParsedDocument document = new Fixtures(workspace).book();
         assertEquals(
             List.of("intro", "sources", "web-source"),
-            document.markup().anchors().stream().map(Anchor::id).toList()
+            document.document().markup().anchors().stream().map(Anchor::id).toList()
         );
         assertEquals(
-            Optional.of("Example Source"), document.markup().anchors().get(2).referenceText()
+            Optional.of("Example Source"), document.document().markup().anchors().get(2).referenceText()
         );
         assertEquals(
             List.of("intro", "missing", "web-source"),
-            document.markup().references().stream().map(Reference::target).toList()
+            document.document().markup().references().stream().map(Reference::target).toList()
         );
         assertEquals(
             List.of(true, false, true),
-            document.markup().references().stream().map(Reference::resolved).toList()
+            document.document().markup().references().stream().map(Reference::resolved).toList()
         );
-        assertEquals(Fixtures.span("book.adoc 34:19-34:29"), document.markup().references().get(1).span());
+        assertEquals(Fixtures.span("book.adoc 34:19-34:29"), document.document().markup().references().get(1).span());
     }
 
     @Test
     void readsAFootnoteWithTheBibliographyEntriesItCites(@TempDir Path workspace) {
-        Footnote footnote = new Fixtures(workspace).book().markup().footnotes().getFirst();
+        Footnote footnote = new Fixtures(workspace).book().document().markup().footnotes().getFirst();
         assertEquals("one", footnote.id());
         assertEquals(List.of("web-source"), footnote.citations());
         assertEquals(
@@ -186,7 +186,7 @@ class DocumentParseTest {
 
     @Test
     void readsTheReuseFormOfAFootnoteAsCarryingNoBodyOfItsOwn(@TempDir Path workspace) {
-        List<Footnote> footnotes = new Fixtures(workspace).book().markup().footnotes();
+        List<Footnote> footnotes = new Fixtures(workspace).book().document().markup().footnotes();
         assertEquals(2, footnotes.size());
         assertEquals(List.of(false, true), footnotes.stream().map(Footnote::reuse).toList());
         assertEquals(Optional.empty(), footnotes.get(1).body());
@@ -195,7 +195,7 @@ class DocumentParseTest {
 
     @Test
     void classifiesABibliographyEntryFromTheFieldsItCarries(@TempDir Path workspace) {
-        BibliographyEntry entry = new Fixtures(workspace).book().markup().bibliography().getFirst();
+        BibliographyEntry entry = new Fixtures(workspace).book().document().markup().bibliography().getFirst();
         assertEquals("web-source", entry.anchor().id());
         assertEquals("Example Source", entry.label());
         assertEquals(SourceClass.WEB_SOURCE, entry.sourceClass());
@@ -209,24 +209,24 @@ class DocumentParseTest {
 
     @Test
     void substitutesAttributesBeforeTheModelIsBuilt(@TempDir Path workspace) {
-        Document document = new Fixtures(workspace).book();
-        assertEquals("adocent", document.reading().attributes().get("owner"));
-        assertTrue(document.body().paragraphs().getFirst().text().contains("of adocent lives"));
+        ParsedDocument document = new Fixtures(workspace).book();
+        assertEquals("adocent", document.document().reading().attributes().get("owner"));
+        assertTrue(document.document().body().paragraphs().getFirst().text().contains("of adocent lives"));
     }
 
     @Test
     void reportsWordingOfAnIncludedFileByThatFilesOwnPath(@TempDir Path workspace) {
-        Document document = new Fixtures(workspace).book();
-        assertEquals(List.of(CHAPTER), document.reading().includedFiles());
-        assertEquals(Fixtures.span("chapter.adoc 1:4-1:19"), document.body().sections().get(1).span());
-        Paragraph inside = document.body().paragraphs().get(INCLUDED_PROSE);
+        ParsedDocument document = new Fixtures(workspace).book();
+        assertEquals(List.of(CHAPTER), document.document().reading().includedFiles());
+        assertEquals(Fixtures.span("chapter.adoc 1:4-1:19"), document.document().body().sections().get(1).span());
+        Paragraph inside = document.document().body().paragraphs().get(INCLUDED_PROSE);
         assertEquals("A sentence written in the included file.", inside.text());
         assertEquals(Fixtures.span("chapter.adoc 3:1-3:40"), inside.span());
     }
 
     @Test
     void reportsAMissingIncludedFileAsOneDiagnostic(@TempDir Path workspace) {
-        List<RenderDiagnostic> complaints = new Fixtures(workspace).book().reading().diagnostics();
+        List<RenderDiagnostic> complaints = new Fixtures(workspace).book().document().reading().diagnostics();
         assertEquals(1, complaints.size());
         assertEquals(Severity.ERROR, complaints.getFirst().severity());
         assertEquals(
@@ -237,11 +237,11 @@ class DocumentParseTest {
 
     @Test
     void namesTheInputAndSpansTheWholeOfTheExpandedSources(@TempDir Path workspace) {
-        Document document = new Fixtures(workspace).book();
-        assertEquals(BOOK, document.input());
-        assertEquals(Language.ENGLISH, document.language());
-        assertEquals(Fixtures.span("book.adoc 1:1-53:13"), document.span());
-        assertEquals(EXPANDED_LINES, document.source().count());
+        ParsedDocument document = new Fixtures(workspace).book();
+        assertEquals(BOOK, document.document().input());
+        assertEquals(Language.ENGLISH, document.document().language());
+        assertEquals(Fixtures.span("book.adoc 1:1-53:13"), document.document().span());
+        assertEquals(EXPANDED_LINES, document.document().source().count());
     }
 
     /*
@@ -253,27 +253,29 @@ class DocumentParseTest {
     void endsAParagraphSpanWhereTheFileItBeginsInEnds(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written("tail.adoc", STRADDLE_TAIL);
-        Document document = fixtures.parsed("straddle.adoc", STRADDLE, Language.ENGLISH);
-        Paragraph paragraph = document.body().paragraphs().getFirst();
+        ParsedDocument document = fixtures.parsed("straddle.adoc", STRADDLE, Language.ENGLISH);
+        Paragraph paragraph = document.document().body().paragraphs().getFirst();
         assertEquals(
             "A paragraph begins in one file and ends in the file it includes.", paragraph.text()
         );
         assertEquals(Fixtures.span("straddle.adoc 3:1-3:30"), paragraph.span());
-        assertEquals(Fixtures.span("straddle.adoc 1:1-3:30"), document.span());
+        assertEquals(Fixtures.span("straddle.adoc 1:1-3:30"), document.document().span());
     }
 
     @Test
     void readsAFileNamedForPolishAsPolishAndAnyOtherFileAsTheDefaultLanguage(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         assertEquals(
-            Language.POLISH, fixtures.parsed("translated.pl.adoc", "A line.\n", Language.ENGLISH).language()
+            Language.POLISH, fixtures.parsed("translated.pl.adoc", "A line.\n", Language.ENGLISH).document().language()
         );
-        assertEquals(Language.POLISH, fixtures.parsed("plain.adoc", "A line.\n", Language.POLISH).language());
+        assertEquals(
+            Language.POLISH, fixtures.parsed("plain.adoc", "A line.\n", Language.POLISH).document().language()
+        );
     }
 
     @Test
     void readsTheDocumentAsOnlyTheWordingItsAuthorWroteForAReader(@TempDir Path workspace) {
-        String wording = new AuthorWording(new Fixtures(workspace).book().source()).text();
+        String wording = new AuthorWording(new Fixtures(workspace).book().document().source()).text();
         assertTrue(wording.contains("The first sentence of"));
         assertFalse(wording.contains("A comment line nobody reads"));
         assertFalse(wording.contains("mvn clean package"));

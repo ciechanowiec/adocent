@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.api;
+package eu.ciechanowiec.adocent.facts;
 
 /**
  * A native header cell placed on the table's physical column grid.

@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Block;
 import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.LanguageSupport;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.LanguageSupport;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -46,7 +46,7 @@ class CodeLanguageCommandTest {
         CommandRun run = this.prepared(language, original);
         assertEquals(
             Optional.of(new LanguageSupport("python", CODERAY, true)),
-            this.blocks(language).getFirst().origin().orElseThrow().language()
+            this.blocks(language).getFirst().origin().language()
         );
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
         Path file = this.root.resolve(INCLUDED);
@@ -54,14 +54,14 @@ class CodeLanguageCommandTest {
         String mutation = code(UNKNOWN);
         Files.writeString(file, control.replace(original, mutation));
         this.configured(run, language, mutation);
-        Block block = this.blocks(language).getFirst();
+        NativeBlock block = this.blocks(language).getFirst();
         assertEquals(
-            Optional.of(new LanguageSupport(UNKNOWN, CODERAY, false)), block.origin().orElseThrow().language()
+            Optional.of(new LanguageSupport(UNKNOWN, CODERAY, false)), block.origin().language()
         );
         List<JsonNode> findings = CitationFormCommandTest.findings(run, language);
         assertEquals(List.of(RULE), rules(findings));
         assertEquals(INCLUDED, findings.getFirst().get("path").asString());
-        assertEquals(block.span().startLine(), findings.getFirst().get("line").asInt());
+        assertEquals(block.block().span().startLine(), findings.getFirst().get("line").asInt());
         assertEquals(1, findings.getFirst().get("column").asInt());
         assertEquals("error", findings.getFirst().get("severity").asString());
         assertEquals(
@@ -90,15 +90,15 @@ class CodeLanguageCommandTest {
         Files.writeString(this.root.resolve("bibliography/code.adoc"), code("{tag}") + "\n");
         String expanded = body.replace("include::code.adoc[]", code("{tag}"));
         this.configured(run, ENGLISH, expanded);
-        List<Block> blocks = this.blocks(ENGLISH);
+        List<NativeBlock> blocks = this.blocks(ENGLISH);
         assertEquals(2, blocks.size());
         assertEquals(
             Optional.of(new LanguageSupport("python", CODERAY, true)),
-            blocks.getFirst().origin().orElseThrow().language()
+            blocks.getFirst().origin().language()
         );
         assertEquals(
             Optional.of(new LanguageSupport(UNKNOWN, CODERAY, false)),
-            blocks.getLast().origin().orElseThrow().language()
+            blocks.getLast().origin().language()
         );
         List<JsonNode> findings = CitationFormCommandTest.findings(run, ENGLISH);
         assertEquals(List.of(RULE), rules(findings));
@@ -136,12 +136,12 @@ class CodeLanguageCommandTest {
         );
     }
 
-    private List<Block> blocks(String language) {
+    private List<NativeBlock> blocks(String language) {
         ProjectRepository repository = new ProjectRepository(this.root);
         return new DocumentParse(
             repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(language))),
             "pl".equals(language) ? Language.POLISH : Language.ENGLISH
-        ).model().body().blocks();
+        ).parsed().facts().blocks();
     }
 
     private static String code(String tag) {

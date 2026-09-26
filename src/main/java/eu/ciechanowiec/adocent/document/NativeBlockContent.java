@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.NativeContent;
+import eu.ciechanowiec.adocent.facts.NativeContent;
 import java.util.Optional;
 import org.asciidoctor.ast.Block;
 import org.asciidoctor.ast.StructuralNode;

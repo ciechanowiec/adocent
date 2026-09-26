@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.markup.EditingDeclarations;
 import java.util.List;
@@ -21,7 +21,7 @@ record EditingCommentary() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new EditingDeclarations(document).findings();
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new EditingDeclarations(parsed).findings();
     }
 }

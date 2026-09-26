@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 
@@ -26,7 +26,7 @@ record OffensiveTerms() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return SWEEP.found(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        return SWEEP.found(parsed);
     }
 }

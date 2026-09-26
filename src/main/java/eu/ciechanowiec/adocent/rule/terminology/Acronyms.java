@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
@@ -31,11 +31,11 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        String wording = new AuthorWording(document).text();
-        AcronymOccurrences occurrences = new AcronymOccurrences(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        String wording = new AuthorWording(parsed).text();
+        AcronymOccurrences occurrences = new AcronymOccurrences(parsed);
         List<AcronymExpansion> expansions = occurrences.expansions();
-        List<Integer> boundaries = new AcronymSections(document).offsets();
+        List<Integer> boundaries = new AcronymSections(parsed).offsets();
         Set<String> familiar = Stream.concat(
             new WordingCorpus(FAMILIAR).entries().stream(), this.vocabulary().accepted().stream()
         ).collect(Collectors.toUnmodifiableSet());

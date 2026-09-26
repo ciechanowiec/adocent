@@ -2,11 +2,12 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.ListGroup;
-import eu.ciechanowiec.adocent.api.ListMember;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.ClauseShape;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ListMember;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -29,11 +30,12 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        ListWording wording = new ListWording(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
+        ListWording wording = new ListWording(parsed);
         ClauseShape shape = new ClauseShape(document.language());
         CapitalizedWord capital = new CapitalizedWord(document.language(), this.vocabulary());
-        return new ListRuns(document).all().stream().filter(group -> candidate(group, wording, shape))
+        return new ListRuns(parsed).all().stream().filter(group -> candidate(group, wording, shape))
             .flatMap(group -> inGroup(group, wording, shape, capital)).distinct().toList();
     }
 

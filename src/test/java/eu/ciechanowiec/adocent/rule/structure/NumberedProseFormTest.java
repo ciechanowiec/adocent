@@ -32,7 +32,7 @@ class NumberedProseFormTest {
         ProjectRepository repository = new ProjectRepository(root);
         assertEquals(
             1, new NumberedParagraphs().findings(
-                new DocumentParse(repository, repository.required(file), language).model()
+                new DocumentParse(repository, repository.required(file), language).parsed()
             ).size()
         );
     }
@@ -48,7 +48,7 @@ class NumberedProseFormTest {
         ProjectRepository repository = new ProjectRepository(root);
         assertEquals(
             0, new NumberedParagraphs().findings(
-                new DocumentParse(repository, repository.required(file), language).model()
+                new DocumentParse(repository, repository.required(file), language).parsed()
             ).size()
         );
     }

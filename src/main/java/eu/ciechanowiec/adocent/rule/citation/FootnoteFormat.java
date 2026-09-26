@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Map;
@@ -31,8 +32,9 @@ record FootnoteFormat() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        CitationReading reading = new CitationReading(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
+        CitationReading reading = new CitationReading(parsed);
         Map<String, CitedFootnote> definitions = reading.definitions();
         Set<String> images = document.markup().bibliography().stream()
             .filter(entry -> entry.type().filter("Image"::equals).isPresent())

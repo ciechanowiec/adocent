@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.util.List;
 import java.util.Set;
@@ -18,9 +19,9 @@ import java.util.stream.IntStream;
 /**
  * Authored source characters, including ordinary notes, reference labels and known source descriptions.
  *
- * @param document the document whose original character positions are retained
+ * @param parsed the document whose original character positions are retained
  */
-public record AuthoredCharacters(Document document) {
+public record AuthoredCharacters(ParsedDocument parsed) {
 
     /**
      * Restores only authored contexts to the common position-preserving wording view.
@@ -28,11 +29,11 @@ public record AuthoredCharacters(Document document) {
      * @return the sources with syntax, quotations, exact titles and data still protected
      */
     public DocumentSource source() {
-        AuthorWording author = new AuthorWording(this.document());
+        AuthorWording author = new AuthorWording(this.parsed());
         DocumentSource original = this.document().source();
-        Set<SourceLine> fields = SourceDateFields.authored(this.document()).stream().filter(AuthoredCharacters::located)
+        Set<SourceLine> fields = SourceDateFields.authored(this.parsed()).stream().filter(AuthoredCharacters::located)
             .map(SourceField::line).collect(Collectors.toSet());
-        Set<Integer> entries = new BibliographyItems(this.document()).declared().stream()
+        Set<Integer> entries = new BibliographyItems(this.parsed()).declared().stream()
             .map(BibliographyItem::position).collect(Collectors.toSet());
         DocumentSource masked = author.masked();
         List<String> restored = IntStream.rangeClosed(1, original.count()).mapToObj(
@@ -40,7 +41,7 @@ public record AuthoredCharacters(Document document) {
                 ? author.inline(original.at(number).text()) : masked.at(number).text()
         ).toList();
         StringBuilder text = new StringBuilder(String.join("\n", restored));
-        new CitationReading(this.document()).footnotes().stream()
+        new CitationReading(this.parsed()).footnotes().stream()
             .filter(note -> !note.citation() && !note.reuse())
             .forEach(
                 note -> text.replace(
@@ -66,7 +67,7 @@ public record AuthoredCharacters(Document document) {
      * @return raw values whose findings belong to the known field or entry owner
      */
     public List<SourceField> unlocated() {
-        return SourceDateFields.authored(this.document()).stream().filter(field -> !located(field)).toList();
+        return SourceDateFields.authored(this.parsed()).stream().filter(field -> !located(field)).toList();
     }
 
     /**
@@ -76,7 +77,7 @@ public record AuthoredCharacters(Document document) {
      * @return its same-length authored character view
      */
     public String inline(String text) {
-        return this.withoutTitles(new AuthorWording(this.document()).inline(text));
+        return this.withoutTitles(new AuthorWording(this.parsed()).inline(text));
     }
 
     private static boolean located(SourceField field) {
@@ -99,5 +100,9 @@ public record AuthoredCharacters(Document document) {
                 .matcher(masked).replaceAll(match -> match.group().replaceAll("[^\n]", " "));
         }
         return masked;
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

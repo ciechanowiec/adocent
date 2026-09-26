@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -39,7 +39,7 @@ class ProtectedSpellingTest {
         Path input = workspace.resolve("notes.adoc");
         Files.writeString(input, text);
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
         List<LanguageToolFinding> spelling = new LanguageToolCheck(document, NOTHING).raised().stream()
             .filter(finding -> finding.rule().equals(SPELLING)).toList();
         assertEquals(1, spelling.size());

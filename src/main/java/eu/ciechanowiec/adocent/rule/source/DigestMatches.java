@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.api.BibliographyEntry;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
@@ -30,8 +30,8 @@ record DigestMatches(ProjectRepository repository) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        SourceReading reading = new SourceReading(document, this.repository());
+    public List<Finding> findings(ParsedDocument parsed) {
+        SourceReading reading = new SourceReading(parsed, this.repository());
         return reading.archived().stream().flatMap(entry -> mismatch(reading, entry).stream()).toList();
     }
 

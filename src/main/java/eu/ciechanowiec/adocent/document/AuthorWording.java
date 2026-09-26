@@ -1,8 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.facts.NativeFacts;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -91,27 +92,27 @@ public record AuthorWording(
     /**
      * Masks only bibliography metadata owned by the document's parsed records.
      *
-     * @param document the assembled document
+     * @param parsed the assembled document and its native facts
      */
-    public AuthorWording(Document document) {
+    public AuthorWording(ParsedDocument parsed) {
         this(
-            document.source(), metadata(document), new QuotationWording(document).evidence(),
-            document.markup().bibliography().stream().map(entry -> entry.fields().getOrDefault("Title", ""))
+            parsed.document().source(), Optional.of(metadata(parsed.facts())),
+            new QuotationWording(parsed.document()).evidence(),
+            parsed.document().markup().bibliography().stream()
+                .map(entry -> entry.fields().getOrDefault("Title", ""))
                 .filter(title -> !title.isBlank()).collect(Collectors.toUnmodifiableSet())
         );
     }
 
-    private static Optional<Set<Integer>> metadata(Document document) {
-        return document.reading().sourceRecords().map(
-            records -> records.stream()
-                .flatMap(
-                    sourceRecord -> Stream.concat(
-                        Stream.of(sourceRecord.position()), sourceRecord.fields().stream()
-                            .flatMap(fields -> fields.metadataLines().stream())
-                    )
+    private static Set<Integer> metadata(NativeFacts facts) {
+        return facts.sourceRecords().stream()
+            .flatMap(
+                sourceRecord -> Stream.concat(
+                    Stream.of(sourceRecord.position()), sourceRecord.fields().stream()
+                        .flatMap(fields -> fields.metadataLines().stream())
                 )
-                .collect(Collectors.toUnmodifiableSet())
-        );
+            )
+            .collect(Collectors.toUnmodifiableSet());
     }
 
     /**

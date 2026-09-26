@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.Collection;
 import java.util.List;
@@ -45,11 +46,12 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         List<String> fragment = new FragmentLines(this.configuration()).of(KEY);
-        StructureReading reading = new StructureReading(document);
+        StructureReading reading = new StructureReading(parsed);
         FragmentBlock block = new FragmentBlock(document.source(), fragment);
-        SourcesSection bibliography = new SourcesSection(document);
+        SourcesSection bibliography = new SourcesSection(parsed);
         return fragment.isEmpty() ? List.of() : raised(reading, block, bibliography);
     }
 

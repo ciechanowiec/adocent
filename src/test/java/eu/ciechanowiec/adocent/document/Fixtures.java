@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -109,14 +109,14 @@ record Fixtures(Path root) {
         );
     }
 
-    Document book() {
+    ParsedDocument book() {
         this.written("chapter.adoc", CHAPTER);
         return this.parsed(BOOK_NAME, BOOK, Language.ENGLISH);
     }
 
-    Document parsed(String name, CharSequence text, Language fallback) {
+    ParsedDocument parsed(String name, CharSequence text, Language fallback) {
         ProjectRepository repository = new ProjectRepository(this.root());
-        return new DocumentParse(repository, repository.required(this.written(name, text)), fallback).model();
+        return new DocumentParse(repository, repository.required(this.written(name, text)), fallback).parsed();
     }
 
     DocumentSource sources(CharSequence text) {

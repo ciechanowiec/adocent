@@ -73,7 +73,7 @@ record QuoteEvidence(SourceReading reading) {
             .archived()
             .stream()
             .collect(Collectors.toMap(entry -> entry.anchor().id(), Function.identity(), (first, _) -> first));
-        List<Quoted> quoted = new CitationReading(this.reading().document())
+        List<Quoted> quoted = new CitationReading(this.reading().parsed())
             .citations()
             .stream()
             .flatMap(footnote -> footnote.items().stream().map(item -> this.quoted(footnote, item, archived)))

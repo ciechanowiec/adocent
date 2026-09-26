@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.document.CrossReference;
 import eu.ciechanowiec.adocent.document.CrossReferences;
 import eu.ciechanowiec.adocent.document.ReferenceBoundaries;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,11 +20,11 @@ record MarkupReferences(List<MarkupLine> lines, ReferenceBoundaries boundaries) 
         lines = List.copyOf(lines);
     }
 
-    static MarkupReferences of(Document document) {
+    static MarkupReferences of(ParsedDocument parsed) {
+        Document document = parsed.document();
         return new MarkupReferences(
-            new MarkupReading(document).lines(), new ReferenceBoundaries(
-                document.source(), document.markup().structure().stream()
-                    .flatMap(structure -> structure.references().paragraphs().stream()).toList()
+            new MarkupReading(parsed).lines(), new ReferenceBoundaries(
+                document.source(), parsed.facts().structure().references().paragraphs()
             )
         );
     }

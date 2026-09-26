@@ -2,10 +2,11 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.ListGroup;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -37,13 +38,14 @@ record ContinuationContent() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        Set<Integer> excluded = new AuthorWording(document).excluded();
-        Stream<Finding> nativeChildren = new ListRuns(document).all().stream().filter(ListGroup::afterContinuation)
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
+        Set<Integer> excluded = new AuthorWording(parsed).excluded();
+        Stream<Finding> nativeChildren = new ListRuns(parsed).all().stream().filter(ListGroup::afterContinuation)
             .filter(group -> !closingPlus(document, group.position(), excluded))
             .map(group -> Finding.at(group.items().getFirst().item(), MESSAGE));
         return Stream.concat(
-            new StructureReading(document).parsedLists(ContinuationContent::over).stream(), nativeChildren
+            new StructureReading(parsed).parsedLists(ContinuationContent::over).stream(), nativeChildren
         )
             .distinct().toList();
     }

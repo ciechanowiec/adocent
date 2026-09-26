@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.HeaderCell;
 import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.api.TableGrid;
 import eu.ciechanowiec.adocent.document.CharacterReferences;
+import eu.ciechanowiec.adocent.facts.HeaderCell;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.TableGrid;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -27,8 +27,8 @@ record TableHeaders() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return document.markup().structure().stream().flatMap(structure -> structure.tables().stream())
+    public List<Finding> findings(ParsedDocument parsed) {
+        return parsed.facts().structure().tables().stream()
             .flatMap(table -> missing(table).stream()).toList();
     }
 

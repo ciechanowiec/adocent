@@ -1,12 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.CrossReference;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -18,9 +18,9 @@ import java.util.stream.IntStream;
  * <p>Reference identity stays with the markup facts that establish it. The prose rule receives only
  * findings, without a second resolver or access to an expanded public reference model.
  *
- * @param document the input whose native contexts and reference targets have been assessed
+ * @param parsed the input whose native contexts and reference targets have been assessed
  */
-public record EditingDeclarations(Document document) {
+public record EditingDeclarations(ParsedDocument parsed) {
 
     private static final Pattern OPENING = Pattern.compile("\\s*I(?:'ll| will)\\s+edit\\s+the\\s+");
 
@@ -38,9 +38,9 @@ public record EditingDeclarations(Document document) {
      * @return advice at the editing verb, without a replacement that would remove subject matter
      */
     public List<Finding> findings() {
-        EditingTargets targets = new EditingTargets(this.document());
-        DocumentSource masked = new AuthorWording(this.document()).masked();
-        return new ReferenceParagraphs(this.document()).all().stream()
+        EditingTargets targets = new EditingTargets(this.parsed());
+        DocumentSource masked = new AuthorWording(this.parsed()).masked();
+        return new ReferenceParagraphs(this.parsed()).all().stream()
             .filter(EditingDeclarations::complete)
             .filter(paragraph -> targets.current(paragraph.references().getFirst()))
             .filter(paragraph -> targets.guideline(paragraph.references().getLast()))

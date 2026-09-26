@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -42,10 +42,10 @@ record EnglishFindings(Path workspace, RuleId rule) {
     }
 
     @SneakyThrows
-    private Document parsed(String prose) {
+    private ParsedDocument parsed(String prose) {
         Path input = this.workspace().resolve(FILE);
         Files.writeString(input, "= Title%n%n%s".formatted(prose));
         ProjectRepository repository = new ProjectRepository(this.workspace());
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

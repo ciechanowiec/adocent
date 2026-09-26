@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.english;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
 import eu.ciechanowiec.adocent.rule.wording.WordedHeading;
@@ -50,8 +50,8 @@ record HeadingTitleCase(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new Wording(document).headings().stream()
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new Wording(parsed).headings().stream()
             .filter(heading -> !this.titled(heading))
             .map(HeadingTitleCase::at)
             .toList();

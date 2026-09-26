@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.NativeVisual;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.NativeVisual;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,7 +52,7 @@ class ImageAltProvenanceCommandTest {
         List<NativeVisual> visuals = new DocumentParse(
             repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(ENGLISH))),
             Language.ENGLISH
-        ).model().markup().structure().orElseThrow().references().visuals();
+        ).parsed().facts().structure().references().visuals();
         assertEquals(1, visuals.size());
         assertFalse(visuals.getFirst().image().orElseThrow().assessed());
         assertEquals(List.of(), CitationFormCommandTest.findings(run, ENGLISH));

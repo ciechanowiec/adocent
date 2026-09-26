@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -112,7 +112,7 @@ class DefinitionScopesTest {
     @SneakyThrows
     void recognizesAWrappedDeclarationAcrossAnInclude(@TempDir Path root) {
         Files.writeString(root.resolve("name.adoc"), "Budget_ is a spending limit.\n");
-        Document document = DefinitionUseTest.parsed(
+        ParsedDocument document = DefinitionUseTest.parsed(
             root,
             "A [[budget]]_Approved\ninclude::name.adoc[]\n\nThe team checks xref:#budget[approved budget].",
             Language.ENGLISH
@@ -126,7 +126,7 @@ class DefinitionScopesTest {
 
     @Test
     void cannotCompleteADeclarationAcrossIndependentItems(@TempDir Path root) {
-        Document document = DefinitionUseTest.parsed(
+        ParsedDocument document = DefinitionUseTest.parsed(
             root,
             """
                 . A [[budget]]_Approved
@@ -141,13 +141,13 @@ class DefinitionScopesTest {
 
     @Test
     void preservesWrappedCodeAndQuotedDeclarations(@TempDir Path root) {
-        Document document = DefinitionUseTest.parsed(
+        ParsedDocument document = DefinitionUseTest.parsed(
             root,
             "`A [[budget]]_Approved Budget_\nis a spending limit.`\n\nUse xref:#budget[approved budget].",
             Language.ENGLISH
         );
         assertEquals(List.of(), new DefinitionInventory(document).terms());
-        Document quoted = DefinitionUseTest.parsed(
+        ParsedDocument quoted = DefinitionUseTest.parsed(
             root,
             "____\n" + DEFINITION + "____\n\nUse xref:#budget[approved budget].", Language.ENGLISH
         );
@@ -158,11 +158,15 @@ class DefinitionScopesTest {
     void distinguishesWrappedMidSentenceAndNewSentenceCase(@TempDir Path root) {
         String definition = "A [[deposit]]_rental deposit_ is a sum held as security.\n\n";
         String use = "xref:#deposit[Rental deposit] secures payment.";
-        Document middle = DefinitionUseTest.parsed(root, definition + "The tenant pays a\n" + use, Language.ENGLISH);
+        ParsedDocument middle = DefinitionUseTest.parsed(
+            root, definition + "The tenant pays a\n" + use, Language.ENGLISH
+        );
         assertEquals(1, new DefinitionUse().findings(middle).size());
         assertEquals(6, new DefinitionUse().findings(middle).getFirst().span().startLine());
         assertEquals(1, new DefinitionUse().findings(middle).getFirst().span().startColumn());
-        Document initial = DefinitionUseTest.parsed(root, definition + "The tenant signs.\n" + use, Language.ENGLISH);
+        ParsedDocument initial = DefinitionUseTest.parsed(
+            root, definition + "The tenant signs.\n" + use, Language.ENGLISH
+        );
         assertEquals(List.of(), new DefinitionUse().findings(initial));
     }
 
@@ -171,7 +175,7 @@ class DefinitionScopesTest {
     void distinguishesIncludedMidSentenceAndNewSentenceCase(@TempDir Path root) {
         Files.writeString(root.resolve("use.adoc"), "xref:#deposit[Rental deposit] secures payment.\n");
         String definition = "A [[deposit]]_rental deposit_ is a sum held as security.\n\n";
-        Document middle = DefinitionUseTest.parsed(
+        ParsedDocument middle = DefinitionUseTest.parsed(
             root, definition + "The tenant pays a\ninclude::use.adoc[]", Language.ENGLISH
         );
         List<Finding> findings = new DefinitionUse().findings(middle);
@@ -179,7 +183,7 @@ class DefinitionScopesTest {
         assertEquals("use.adoc", findings.getFirst().span().path().getFileName().toString());
         assertEquals(1, findings.getFirst().span().startLine());
         assertEquals(1, findings.getFirst().span().startColumn());
-        Document initial = DefinitionUseTest.parsed(
+        ParsedDocument initial = DefinitionUseTest.parsed(
             root, definition + "The tenant signs.\ninclude::use.adoc[]", Language.ENGLISH
         );
         assertEquals(List.of(), new DefinitionUse().findings(initial));
@@ -208,7 +212,7 @@ class DefinitionScopesTest {
         }
     )
     void restartsPolishExplicitNamingInEachNativeParagraph(String body, @TempDir Path root) {
-        Document document = DefinitionUseTest.parsed(
+        ParsedDocument document = DefinitionUseTest.parsed(
             root,
             "[[limit]]_Limit Dnia_ to kwota przyjęta przez radę.\n\n" + body, Language.POLISH
         );

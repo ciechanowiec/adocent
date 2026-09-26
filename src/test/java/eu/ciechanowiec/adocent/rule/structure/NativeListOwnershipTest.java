@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.structure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.ListGroup;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -23,7 +23,7 @@ class NativeListOwnershipTest {
 
     @Test
     void keepsInlineCellsIndependent(@TempDir Path root) {
-        Document document = new StructureWorkspace(root).parsed(
+        ParsedDocument document = new StructureWorkspace(root).parsed(
             "= Title\n\n[cols=\"a,a\"]\n|===\na|. same a|. same\n|===\n"
         );
         assertEquals(2, new LoneListItem().findings(document).size());
@@ -34,7 +34,7 @@ class NativeListOwnershipTest {
                 .toList()
         );
         assertEquals(
-            List.of(1, 1), document.markup().structure().orElseThrow().lists().stream().map(ListGroup::depth).toList()
+            List.of(1, 1), document.facts().structure().lists().stream().map(ListGroup::depth).toList()
         );
     }
 
@@ -101,9 +101,11 @@ class NativeListOwnershipTest {
                 report. The clerk leaves.
                 . The office keeps the report.
                 """;
-        Document document = new StructureWorkspace(root).parsed(body);
+        ParsedDocument document = new StructureWorkspace(root).parsed(body);
         assertTrue(new GluedListItem().findings(document).isEmpty());
-        assertTrue(document.body().listItems().getFirst().header().orElseThrow().text().contains("The clerk signs"));
+        assertTrue(
+            document.document().body().listItems().getFirst().header().orElseThrow().text().contains("The clerk signs")
+        );
     }
 
     @Test
@@ -118,7 +120,7 @@ class NativeListOwnershipTest {
     @SneakyThrows
     void keepsRealProseAfterScaffoldingAcrossAnIncludeBoundary(String declaration, @TempDir Path root) {
         Files.writeString(root.resolve("scaffold.adoc"), declaration + "\n== Sources\n");
-        Document document = new StructureWorkspace(root).parsed(
+        ParsedDocument document = new StructureWorkspace(root).parsed(
             """
                 = Title
 
@@ -132,7 +134,7 @@ class NativeListOwnershipTest {
         );
         assertEquals(3, new NumberedParagraphs().findings(document).size());
         assertTrue(
-            document.markup().structure().orElseThrow().bodies().stream()
+            document.facts().structure().bodies().stream()
                 .flatMap(body -> body.paragraphs().stream()).anyMatch(owned -> owned.lineCount() == 3)
         );
     }
@@ -141,7 +143,7 @@ class NativeListOwnershipTest {
     @SneakyThrows
     void preservesMarkersInACellAcrossAnIncludedFile(@TempDir Path root) {
         Files.writeString(root.resolve("items.adoc"), "........ First item.\n........ Second item.\n");
-        Document document = new StructureWorkspace(root).parsed(
+        ParsedDocument document = new StructureWorkspace(root).parsed(
             """
                 = Title
 
@@ -163,7 +165,7 @@ class NativeListOwnershipTest {
     @SneakyThrows
     void keepsALaterNeighborOutsideACellThatCrossesAnInclude(@TempDir Path root) {
         Files.writeString(root.resolve("cell-items.adoc"), ". First item.\n");
-        Document document = new StructureWorkspace(root).parsed(
+        ParsedDocument document = new StructureWorkspace(root).parsed(
             """
                 = Title
 
@@ -183,12 +185,12 @@ class NativeListOwnershipTest {
         assertTrue(cells.get(1).stream().anyMatch(line -> line.written().text().contains("Neighbor")));
         assertEquals(". Final item.", cells.getFirst().getLast().written().text().stripTrailing());
         assertEquals(
-            List.of("document.adoc:8:1", "document.adoc:8:17"), document.body().listItems().stream()
+            List.of("document.adoc:8:1", "document.adoc:8:17"), document.document().body().listItems().stream()
                 .map(item -> item.span().path() + ":" + item.span().startLine() + ":" + item.span().startColumn())
                 .filter(position -> position.startsWith("document.adoc:8:")).toList()
         );
         assertTrue(
-            document.markup().structure().orElseThrow().cells().getFirst().cell().span().endLine()
+            document.facts().structure().cells().getFirst().cell().span().endLine()
                 < cells.getFirst().getLast().written().number()
         );
         assertEquals(List.of(), new NumberingDepth().findings(document));

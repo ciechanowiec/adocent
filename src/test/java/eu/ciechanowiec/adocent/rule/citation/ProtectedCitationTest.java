@@ -4,12 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Reference;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -46,7 +46,7 @@ class ProtectedCitationTest {
     @SneakyThrows
     void retainsProtectedPayloadsAndRepeatedSourceItemsAcrossIncludes(@TempDir Path root) {
         Files.writeString(root.resolve("claim.adoc"), WRAPPED);
-        Document document = new CitationWorkspace(root).parsed("= Notes\n\ninclude::claim.adoc[]\n" + SOURCES);
+        ParsedDocument document = new CitationWorkspace(root).parsed("= Notes\n\ninclude::claim.adoc[]\n" + SOURCES);
         CitedFootnote citation = new CitationReading(document).citations().getFirst();
         assertEquals(
             List.of("The `gate` is\nopen; <<literal>> and the path C:\\notes ends [here\\].", "The second passage."),
@@ -57,7 +57,7 @@ class ProtectedCitationTest {
                 .map(item -> item.reference().orElseThrow()).toList()
         );
         assertEquals(
-            List.of("record.v1", "record.v1"), document.markup().references().stream()
+            List.of("record.v1", "record.v1"), document.document().markup().references().stream()
                 .map(Reference::target).toList()
         );
         Path included = Path.of("claim.adoc");
@@ -91,7 +91,7 @@ class ProtectedCitationTest {
 
     @Test
     void classifiesResolvedOrdinaryReferencesAfterTheOptionalInferencePrefix(@TempDir Path root) {
-        Document document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root).parsed(
             """
                 = Notes
 
@@ -106,7 +106,7 @@ class ProtectedCitationTest {
         List<CitedFootnote> footnotes = new CitationReading(document).footnotes();
         assertEquals(List.of(false, false, false, true), footnotes.stream().map(CitedFootnote::citation).toList());
         assertEquals(
-            List.of("missing"), document.markup().references().stream()
+            List.of("missing"), document.document().markup().references().stream()
                 .filter(reference -> !reference.resolved()).map(Reference::target).toList()
         );
         assertFalse(footnotes.getLast().direct());
@@ -114,7 +114,7 @@ class ProtectedCitationTest {
 
     @Test
     void keepsCodePunctuationOutOfClaimBoundariesAndDoesNotHideLaterParagraphs(@TempDir Path root) {
-        Document document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root).parsed(
             """
                 = Notes
 
@@ -133,7 +133,7 @@ class ProtectedCitationTest {
 
     @Test
     void doesNotDiscoverMacrosInsideCodeOrJoinUnrelatedParagraphs(@TempDir Path root) {
-        Document document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root).parsed(
             """
                 = Notes
 
@@ -152,7 +152,7 @@ class ProtectedCitationTest {
 
     @Test
     void preservesEscapedAndDisplayedMacroTextAndRejectsExcludedClosers(@TempDir Path root) {
-        Document document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root).parsed(
             """
                 = Notes
 
@@ -175,9 +175,13 @@ class ProtectedCitationTest {
         String text = "= Notes\n\nA dangling +sign.\n  \n"
             + "A claim.footnote:[<<record.v1>>, p. 1: \"+Open.+\".]\n\n"
             + "A closing +sign and <<missing>>.\n" + SOURCES;
-        Document document = new CitationWorkspace(root).parsed(text);
+        ParsedDocument document = new CitationWorkspace(root).parsed(text);
         assertEquals(1, new CitationReading(document).citations().size());
-        assertTrue(document.markup().references().stream().anyMatch(reference -> "missing".equals(reference.target())));
+        assertTrue(
+            document.document().markup().references().stream().anyMatch(
+                reference -> "missing".equals(reference.target())
+            )
+        );
     }
 
     @Test
@@ -187,7 +191,7 @@ class ProtectedCitationTest {
         Files.writeString(
             root.resolve("second.adoc"), "footnote:[Inferred from: <<record.v1>>, p. 1: \"+Hosts.+\".]\n"
         );
-        Document document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root).parsed(
             "= Notes\n\ninclude::first.adoc[]\ninclude::second.adoc[]\n" + SOURCES
         );
         List<CitedFootnote> footnotes = new CitationReading(document).footnotes();

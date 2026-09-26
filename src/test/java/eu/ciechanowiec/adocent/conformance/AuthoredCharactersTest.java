@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.markup.MarkupChecks;
@@ -52,7 +52,7 @@ class AuthoredCharactersTest {
     )
     void checksEveryNamedQuotationCharacterAndPreservesItsLiteralCounterpart(int point, @TempDir Path root) {
         String character = Character.toString(point);
-        Document document = document(root, "Text " + character + " here and `" + character + "`." + SOURCES);
+        ParsedDocument document = document(root, "Text " + character + " here and `" + character + "`." + SOURCES);
         List<Finding> found = character("NoCurlyQuotes", NOTHING).findings(document);
         assertEquals(1, found.size());
         assertEquals(3, found.getFirst().span().startLine());
@@ -63,7 +63,7 @@ class AuthoredCharactersTest {
     @ValueSource(ints = {0x2010, 0x2011, 0x2013, 0x2014})
     void checksEveryNamedDashAndPreservesItsLiteralCounterpart(int point, @TempDir Path root) {
         String character = Character.toString(point);
-        Document document = document(root, "Text " + character + " here and `" + character + "`." + SOURCES);
+        ParsedDocument document = document(root, "Text " + character + " here and `" + character + "`." + SOURCES);
         List<Finding> found = character("NoDashes", NOTHING).findings(document);
         assertEquals(1, found.size());
         assertEquals(6, found.getFirst().span().startColumn());
@@ -76,10 +76,10 @@ class AuthoredCharactersTest {
     )
     void checksAuthoredHeadingsAndReferenceLabels(String context, @TempDir Path root) {
         String body = context.formatted(SEMICOLON + Character.toString(ELLIPSIS)) + SOURCES;
-        Document document = document(root, body);
+        ParsedDocument document = document(root, body);
         assertEquals(1, semicolons(document).size());
         assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
-        Document protectedDocument = document(root, "[quote]\n____\n" + body + "\n____\n");
+        ParsedDocument protectedDocument = document(root, "[quote]\n____\n" + body + "\n____\n");
         assertEquals(List.of(), semicolons(protectedDocument));
         assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(protectedDocument));
     }
@@ -92,7 +92,7 @@ class AuthoredCharactersTest {
     void checksLiveOrdinaryNotesWithinQuotationBlocksAndPreservesTheirLiterals(String note, @TempDir Path root) {
         String punctuation = SEMICOLON + Character.toString(ELLIPSIS);
         String body = "[quote]\n____\n" + note.formatted(punctuation) + "\n____" + SOURCES;
-        Document document = document(root, body);
+        ParsedDocument document = document(root, body);
         List<Finding> found = semicolons(document);
         assertEquals(1, found.size());
         int offset = body.indexOf(';');
@@ -102,7 +102,7 @@ class AuthoredCharactersTest {
         );
         assertEquals(offset - body.lastIndexOf('\n', offset), found.getFirst().span().startColumn());
         assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
-        Document literal = document(
+        ParsedDocument literal = document(
             root, "[quote]\n____\n" + note.formatted("`" + punctuation + "`")
                 + "\n____" + SOURCES
         );
@@ -115,10 +115,10 @@ class AuthoredCharactersTest {
         String phrase = "alpha; " + Character.toString(ELLIPSIS);
         String sentence = "Text.footnote:[The author says \"" + phrase + "\".]";
         String quoted = "[quote]\n____\n" + sentence + "\n____" + SOURCES;
-        Document document = document(root, quoted);
+        ParsedDocument document = document(root, quoted);
         assertEquals(1, semicolons(document).size());
         assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
-        Document evidenced = document(root, "[quote]\n____\n" + phrase + "\n____\n\n" + quoted);
+        ParsedDocument evidenced = document(root, "[quote]\n____\n" + phrase + "\n____\n\n" + quoted);
         assertEquals(List.of(), semicolons(evidenced));
         assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(evidenced));
     }
@@ -128,7 +128,7 @@ class AuthoredCharactersTest {
         String punctuation = SEMICOLON + Character.toString(ELLIPSIS);
         String sources = SOURCES.replace("Record", "Record" + punctuation)
             .replace("final", "final" + punctuation).replace(EXACT_TITLE, EXACT_TITLE + punctuation);
-        Document document = document(root, sources);
+        ParsedDocument document = document(root, sources);
         assertEquals(3, semicolons(document).size());
         assertEquals(3, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
         assertEquals(
@@ -149,7 +149,7 @@ class AuthoredCharactersTest {
         String sources = SOURCES.replace(
             "Status:: final", field.replace(SEMICOLON, SEMICOLON + Character.toString(ELLIPSIS))
         );
-        Document document = document(root, sources);
+        ParsedDocument document = document(root, sources);
         assertEquals(1, semicolons(document).size());
         assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
     }
@@ -161,7 +161,7 @@ class AuthoredCharactersTest {
             "Type:: Report", "Type:: " + fields + ":: Raw; "
                 + Character.toString(ELLIPSIS)
         );
-        Document document = document(root, source);
+        ParsedDocument document = document(root, source);
         assertEquals(List.of(), semicolons(document));
         assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(document));
     }
@@ -171,7 +171,7 @@ class AuthoredCharactersTest {
         String quoted = "colour; " + Character.toString(ELLIPSIS);
         String body = "The record says \"" + quoted + "\".footnote:[<<record>>, section \"One: More\": \"+"
             + quoted + "+\".]\n\nThe wording says \"other; " + Character.toString(ELLIPSIS) + "\".";
-        Document document = document(root, body + SOURCES);
+        ParsedDocument document = document(root, body + SOURCES);
         assertEquals(1, semicolons(document).size());
         List<Finding> characters = character(ELLIPSIS_RULE, NOTHING).findings(document);
         assertEquals(1, characters.size());
@@ -182,7 +182,7 @@ class AuthoredCharactersTest {
     void preservesDeclaredNameCharactersButChecksTheSameCharacterOutsideTheName(@TempDir Path root) {
         String name = "Riverside" + Character.toString(ELLIPSIS) + " Centre";
         Vocabulary names = new Vocabulary(Set.of(name));
-        Document document = document(root, name + " opens" + Character.toString(ELLIPSIS) + ".");
+        ParsedDocument document = document(root, name + " opens" + Character.toString(ELLIPSIS) + ".");
         List<Finding> findings = new MarkupChecks(names).all().stream()
             .filter(check -> ELLIPSIS_RULE.equals(check.id().name()))
             .flatMap(check -> check.findings(document).stream()).toList();
@@ -203,11 +203,11 @@ class AuthoredCharactersTest {
     void preservesCompleteNamesAndLongerTitlesWhenAShorterTitleOverlaps(@TempDir Path root) {
         String name = "Riverside" + Character.toString(ELLIPSIS) + " Centre";
         Vocabulary names = new Vocabulary(Set.of(name));
-        Document document = document(root, name + " opens.\n" + SOURCES.replace(EXACT_TITLE, "Riverside"));
+        ParsedDocument document = document(root, name + " opens.\n" + SOURCES.replace(EXACT_TITLE, "Riverside"));
         assertEquals(List.of(), character(ELLIPSIS_RULE, names).findings(document));
         String other = SOURCES.substring(SOURCES.indexOf(". [[record,"))
             .replace("[[record,Record]]", "[[other,Other]]").replace(EXACT_TITLE, name);
-        Document titles = document(root, name + " opens.\n" + SOURCES.replace(EXACT_TITLE, "Riverside") + other);
+        ParsedDocument titles = document(root, name + " opens.\n" + SOURCES.replace(EXACT_TITLE, "Riverside") + other);
         assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(titles));
     }
 
@@ -218,7 +218,7 @@ class AuthoredCharactersTest {
             "Status:: final", "ifdef::backend-html5[]\nStatus:: final, "
                 + name + "\nendif::[]"
         );
-        Document document = document(root, fields);
+        ParsedDocument document = document(root, fields);
         List<Finding> findings = new ProseChecks(new Vocabulary(Set.of(name))).all().stream()
             .filter(check -> "Semicolons".equals(check.id().name()))
             .flatMap(check -> check.findings(document).stream()).toList();
@@ -236,10 +236,10 @@ class AuthoredCharactersTest {
             "Type:: Report", "Type:: Recording\nMedium:: audio\n"
                 + field.replace(SEMICOLON, SEMICOLON + Character.toString(ELLIPSIS))
         );
-        Document document = document(root, source);
+        ParsedDocument document = document(root, source);
         assertEquals(1, semicolons(document).size());
         assertEquals(1, character(ELLIPSIS_RULE, NOTHING).findings(document).size());
-        Document restored = document(root, source.replace(SEMICOLON + Character.toString(ELLIPSIS), ","));
+        ParsedDocument restored = document(root, source.replace(SEMICOLON + Character.toString(ELLIPSIS), ","));
         assertEquals(List.of(), semicolons(restored));
         assertEquals(List.of(), character(ELLIPSIS_RULE, NOTHING).findings(restored));
     }
@@ -249,17 +249,17 @@ class AuthoredCharactersTest {
             .filter(rule -> name.equals(rule.id().name())).findFirst().orElseThrow();
     }
 
-    private static List<Finding> semicolons(Document document) {
+    private static List<Finding> semicolons(ParsedDocument document) {
         BuiltInCheck check = new ProseChecks(NOTHING).all().stream()
             .filter(rule -> "Semicolons".equals(rule.id().name())).findFirst().orElseThrow();
         return check.findings(document);
     }
 
     @SneakyThrows
-    private static Document document(Path root, String body) {
+    private static ParsedDocument document(Path root, String body) {
         Path input = root.resolve("notes.adoc");
         Files.writeString(input, "= Notes\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

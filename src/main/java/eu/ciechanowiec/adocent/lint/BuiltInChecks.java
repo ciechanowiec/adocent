@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.citation.CitationChecks;
@@ -86,11 +86,11 @@ public record BuiltInChecks(
     /**
      * Starts gathering, ahead of the checks, the evidence the checks that run will read.
      *
-     * @param document the document the checks are about to read
-     * @param runs     which checks the run lets through
+     * @param parsed the document the checks are about to read, with its native facts
+     * @param runs   which checks the run lets through
      */
-    public void gathered(Document document, Predicate<? super BuiltInCheck> runs) {
-        this.sources().gathered(document, runs);
+    public void gathered(ParsedDocument parsed, Predicate<? super BuiltInCheck> runs) {
+        this.sources().gathered(parsed, runs);
     }
 
     /*

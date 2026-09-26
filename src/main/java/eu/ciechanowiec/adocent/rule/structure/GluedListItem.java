@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -28,8 +29,9 @@ record GluedListItem() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        List<List<StructureLine>> readings = new StructureReading(document).readings();
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
+        List<List<StructureLine>> readings = new StructureReading(parsed).readings();
         SwallowedMarkup swallowed = SwallowedMarkup.of(document, readings.getFirst());
         return readings.stream()
             .flatMap(lines -> over(lines, swallowed).stream())

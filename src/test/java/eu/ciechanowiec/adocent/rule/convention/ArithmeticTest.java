@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.rule.convention;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -305,7 +305,7 @@ class ArithmeticTest {
         Path input = workspace.resolve("notes.adoc");
         Files.writeString(input, "= Notes\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(input), language).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), language).parsed();
         return new Arithmetic().findings(document);
     }
 }

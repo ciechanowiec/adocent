@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.rule.english;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -31,7 +31,7 @@ class DeclaredTitleSpellingTest {
     @ParameterizedTest
     @ValueSource(strings = {"_The Colour Manual_", "__The Colour Manual__"})
     void protectsExactItalicizedTitlesAcrossBothSpellingPaths(String mention, @TempDir Path workspace) {
-        Document document = parsed(workspace, "The report cites " + mention + ". The color is blue.", FIELDS);
+        ParsedDocument document = parsed(workspace, "The report cites " + mention + ". The color is blue.", FIELDS);
         assertEquals(List.of(), new AmericanSpelling(NOTHING).findings(document));
         assertEquals(List.of(), new ConsistentSpelling(NOTHING).findings(document));
         assertTrue(
@@ -45,7 +45,7 @@ class DeclaredTitleSpellingTest {
         strings = {"The Colour Manual", "_Some Colour Manual_", "_The colour Manual_", "_The Colour Manual Revised_"}
     )
     void preservesChecksOutsideTheCompleteMarkedTitle(String mention, @TempDir Path workspace) {
-        Document document = parsed(workspace, "The report cites " + mention + ". The color is blue.", FIELDS);
+        ParsedDocument document = parsed(workspace, "The report cites " + mention + ". The color is blue.", FIELDS);
         assertEquals(1, new AmericanSpelling(NOTHING).findings(document).size());
         assertEquals(1, new ConsistentSpelling(NOTHING).findings(document).size());
         assertTrue(
@@ -56,7 +56,7 @@ class DeclaredTitleSpellingTest {
 
     @Test
     void retainsOrdinaryWordsBesideTheProtectedTitle(@TempDir Path workspace) {
-        Document document = parsed(workspace, "The colour of _The Colour Manual_ matches the color.", FIELDS);
+        ParsedDocument document = parsed(workspace, "The colour of _The Colour Manual_ matches the color.", FIELDS);
         assertEquals(1, new AmericanSpelling(NOTHING).findings(document).size());
         assertEquals(1, new ConsistentSpelling(NOTHING).findings(document).size());
         assertEquals(5, new ConsistentSpelling(NOTHING).findings(document).getFirst().span().startColumn());
@@ -64,7 +64,7 @@ class DeclaredTitleSpellingTest {
 
     @Test
     void keepsPartialSingleWordItalicsAvailableToSpelling(@TempDir Path workspace) {
-        Document document = parsed(workspace, "The report cites _Colour_.", FIELDS);
+        ParsedDocument document = parsed(workspace, "The report cites _Colour_.", FIELDS);
         assertTrue(new AuthorWording(document).text().contains("_Colour_"));
         assertTrue(
             new LanguageToolCheck(document, NOTHING).raised().stream()
@@ -75,7 +75,7 @@ class DeclaredTitleSpellingTest {
     @Test
     void protectsAnEvidencedQuotationThatContainsAMarkedTitle(@TempDir Path workspace) {
         String original = "_The Colour Manual_ uses colour.";
-        Document document = parsed(
+        ParsedDocument document = parsed(
             workspace, "[quote]\n____\n" + original + "\n____\n\nThe notice quotes \"" + original + "\"", FIELDS
         );
         assertEquals(List.of(), new AmericanSpelling(NOTHING).findings(document));
@@ -88,7 +88,9 @@ class DeclaredTitleSpellingTest {
     @ParameterizedTest
     @ValueSource(strings = {"link:_Manual_/colour.adoc[Guide]", "xref:_Manual_/colour.adoc[Guide]"})
     void titleMatchingCannotExposeAMacroTarget(String reference, @TempDir Path workspace) {
-        Document document = parsed(workspace, "The note cites " + reference + ".", FIELDS.replace(TITLE, "Manual"));
+        ParsedDocument document = parsed(
+            workspace, "The note cites " + reference + ".", FIELDS.replace(TITLE, "Manual")
+        );
         assertEquals(List.of(), new AmericanSpelling(NOTHING).findings(document));
         assertTrue(new AuthorWording(document).masked().at(3).text().contains("Guide"));
         assertTrue(new AuthorWording(document).masked().at(3).text().contains("The note cites"));
@@ -97,7 +99,7 @@ class DeclaredTitleSpellingTest {
     @Test
     void protectsATitleContainingQuotationMarks(@TempDir Path workspace) {
         String title = "The \"Colour\" Manual";
-        Document document = parsed(workspace, "The note cites _" + title + "_.", FIELDS.replace(TITLE, title));
+        ParsedDocument document = parsed(workspace, "The note cites _" + title + "_.", FIELDS.replace(TITLE, title));
         assertEquals(List.of(), new AmericanSpelling(NOTHING).findings(document));
         assertTrue(
             new LanguageToolCheck(document, NOTHING).raised().stream()
@@ -107,8 +109,8 @@ class DeclaredTitleSpellingTest {
 
     @Test
     void keepsTheSourceOnlyViewSeparateFromDeclaredTitleEvidence(@TempDir Path workspace) {
-        Document document = parsed(workspace, "The report cites _The Colour Manual_.", FIELDS);
-        assertTrue(new AuthorWording(document.source()).text().contains("_The Colour Manual_"));
+        ParsedDocument document = parsed(workspace, "The report cites _The Colour Manual_.", FIELDS);
+        assertTrue(new AuthorWording(document.document().source()).text().contains("_The Colour Manual_"));
         assertTrue(new AuthorWording(document).masked().at(3).text().contains("The report cites"));
         assertEquals(
             "The report cites " + " ".repeat(TITLE.length() + 2) + ".",
@@ -119,24 +121,24 @@ class DeclaredTitleSpellingTest {
     @Test
     void usesKnownTitleValuesWithoutInventingTheirCharacterPositions(@TempDir Path workspace) {
         String fields = FIELDS.replace("Title:: " + TITLE, "ifdef::backend-html5[]\nTitle:: " + TITLE + "\nendif::[]");
-        Document document = parsed(workspace, "The report cites _The Colour Manual_. The color is blue.", fields);
+        ParsedDocument document = parsed(workspace, "The report cites _The Colour Manual_. The color is blue.", fields);
         assertEquals(
-            List.of(), document.reading().sourceRecords().orElseThrow().getFirst()
+            List.of(), document.facts().sourceRecords().getFirst()
                 .fields().orElseThrow().values().getFirst().positions()
         );
-        assertEquals(TITLE, document.markup().bibliography().getFirst().fields().get("Title"));
+        assertEquals(TITLE, document.document().markup().bibliography().getFirst().fields().get("Title"));
         assertEquals(List.of(), new AmericanSpelling(NOTHING).findings(document));
         assertEquals(List.of(), new ConsistentSpelling(NOTHING).findings(document));
     }
 
     @SneakyThrows
-    private static Document parsed(Path workspace, String sentence, String fields) {
+    private static ParsedDocument parsed(Path workspace, String sentence, String fields) {
         Path input = workspace.resolve("notes.adoc");
         Files.writeString(
             input, "= Notes\n\n" + sentence + "\n\n[[sources]]\n== Sources\n\n"
                 + ". [[record,Record]]_Record_\n" + fields
         );
         ProjectRepository repository = new ProjectRepository(workspace);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

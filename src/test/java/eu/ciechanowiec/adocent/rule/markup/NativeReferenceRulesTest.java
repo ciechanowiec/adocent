@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.rule.markup;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -53,7 +53,7 @@ class NativeReferenceRulesTest {
 
     @Test
     void retainsEachNativeReferenceItemExtent(@TempDir Path root) {
-        Document document = parsed(root, ". xref:#dates[]\n. xref:#terms[]" + TARGETS);
+        ParsedDocument document = parsed(root, ". xref:#dates[]\n. xref:#terms[]" + TARGETS);
         ReferenceParagraphs contexts = new ReferenceParagraphs(document);
         assertEquals(
             List.of("3:xref:#dates[]", "4:xref:#terms[]"), contexts.all().stream()
@@ -66,7 +66,7 @@ class NativeReferenceRulesTest {
                         "absent"
                     )
                 )
-                .toList(), document.markup().structure().toString()
+                .toList(), document.facts().structure().toString()
         );
     }
 
@@ -121,7 +121,7 @@ class NativeReferenceRulesTest {
 
     @Test
     void resolvesNaturalTitlesButKeepsExplicitFragmentsExact(@TempDir Path root) {
-        Document natural = parsed(root, "See the section xref:Payment Dates[]." + TARGETS);
+        ParsedDocument natural = parsed(root, "See the section xref:Payment Dates[]." + TARGETS);
         assertEquals(List.of(), new XrefTargets().findings(natural));
         assertEquals(List.of(), new SectionReferenceQualifier().findings(natural));
         assertEquals(1, new XrefTargets().findings(parsed(root, "See xref:#Payment Dates[]." + TARGETS)).size());
@@ -129,9 +129,9 @@ class NativeReferenceRulesTest {
 
     @Test
     void doesNotJoinAReferenceAcrossParagraphBoundaries(@TempDir Path root) {
-        Document document = parsed(root, "See xref:#missing[the\n\nother paragraph]." + TARGETS);
+        ParsedDocument document = parsed(root, "See xref:#missing[the\n\nother paragraph]." + TARGETS);
         assertEquals(List.of(), new XrefTargets().findings(document));
-        assertEquals(List.of(), document.markup().references());
+        assertEquals(List.of(), document.document().markup().references());
     }
 
     @Test
@@ -155,7 +155,7 @@ class NativeReferenceRulesTest {
     @SneakyThrows
     void distinguishesRepeatedIncludeOccurrencesForContainingHeadings(@TempDir Path root) {
         Files.writeString(root.resolve("reference.adoc"), "See xref:#first[the first section].\n");
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, """
                 [[first]]
                 == First
@@ -179,7 +179,7 @@ class NativeReferenceRulesTest {
     @SneakyThrows
     void keepsWholeParagraphOwnershipAcrossAnInclude(@TempDir Path root) {
         Files.writeString(root.resolve("part.adoc"), "xref:#dates[Payment\nDates] section.\n");
-        Document accepted = parsed(root, "See the\ninclude::part.adoc[]" + TARGETS);
+        ParsedDocument accepted = parsed(root, "See the\ninclude::part.adoc[]" + TARGETS);
         assertEquals(List.of(), new SectionReferenceQualifier().findings(accepted));
         Files.writeString(root.resolve("part.adoc"), "xref:#dates[Payment\nDates].\n");
         Finding found = new SectionReferenceQualifier().findings(
@@ -195,12 +195,12 @@ class NativeReferenceRulesTest {
     @SneakyThrows
     void checksSuppliedLocalTargetsWithoutFollowingTheirOutgoingReferences(@TempDir Path root) {
         Files.writeString(root.resolve("other.adoc"), "= Other\n\n" + TARGETS + "\nSee xref:book.adoc#dates[].\n");
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, """
                 See the section xref:other.adoc#dates[Payment Dates].
                 See the appendix xref:other.adoc#terms[]."""
         );
-        assertEquals(1, document.markup().structure().orElseThrow().references().documents().size());
+        assertEquals(1, document.facts().structure().references().documents().size());
         assertEquals(List.of(), new SectionReferenceQualifier().findings(document));
         List<Finding> changed = new SectionReferenceQualifier().findings(
             parsed(
@@ -224,7 +224,7 @@ class NativeReferenceRulesTest {
 
     @Test
     void usesNativeSectionKindDespiteNoncanonicalPlacement(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, """
                 See the section xref:#dates[].
 
@@ -250,10 +250,10 @@ class NativeReferenceRulesTest {
 
     @Test
     void retainsWrappedNonsectionTextAndRejectsWhitespaceOnlyText(@TempDir Path root) {
-        Document control = parsed(root, "[[żółć]]A defined term.\n\nSee xref:#żółć[the defined\nterm].");
+        ParsedDocument control = parsed(root, "[[żółć]]A defined term.\n\nSee xref:#żółć[the defined\nterm].");
         assertEquals(List.of(), new XrefTargets().findings(control));
         assertEquals(List.of(), new AnchorReferenceText().findings(control));
-        Document changed = parsed(root, "[[żółć]]A defined term.\n\nSee xref:#żółć[ \n ].");
+        ParsedDocument changed = parsed(root, "[[żółć]]A defined term.\n\nSee xref:#żółć[ \n ].");
         Finding finding = new AnchorReferenceText().findings(changed).getFirst();
         assertEquals(5, finding.span().startLine());
         assertEquals(5, finding.span().startColumn());
@@ -291,10 +291,10 @@ class NativeReferenceRulesTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String prose) {
+    private static ParsedDocument parsed(Path root, String prose) {
         Path path = root.resolve("book.adoc");
         Files.writeString(path, "= Book\n\n" + prose + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(path), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(path), Language.ENGLISH).parsed();
     }
 }

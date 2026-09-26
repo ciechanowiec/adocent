@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.SourceRecord;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceRecord;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -37,10 +37,10 @@ public record BibliographyItems(DocumentSource source, Optional<List<SourceRecor
     /**
      * Uses the ownership facts from the document's existing parse.
      *
-     * @param document the assembled document
+     * @param parsed the assembled document and its native facts
      */
-    public BibliographyItems(Document document) {
-        this(document.source(), document.reading().sourceRecords());
+    public BibliographyItems(ParsedDocument parsed) {
+        this(parsed.document().source(), Optional.of(parsed.facts().sourceRecords()));
     }
 
     /**

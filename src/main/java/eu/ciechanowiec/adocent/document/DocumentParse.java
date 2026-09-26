@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.nio.file.Path;
@@ -26,10 +27,19 @@ public record DocumentParse(ProjectRepository repository, SafePath input, Langua
      * @return the document model
      */
     public Document model() {
+        return this.parsed().document();
+    }
+
+    /**
+     * Reads the input file, and everything it includes, into the model and the native facts beside it.
+     *
+     * @return the document model together with the native facts of the same parse
+     */
+    public ParsedDocument parsed() {
         SourceExpansion expansion = new SourceExpansion(this.repository(), this.input());
         Path written = this.input().value();
         Path relative = this.repository().root().relativize(written);
-        Document document = new DocumentModel(
+        ParsedDocument document = new DocumentModel(
             expansion,
             new MarkupParse(expansion.source(), relative).performed(),
             new DocumentLanguage(written, this.fallback()).chosen(),

@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.document.RenderedDocument;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -35,9 +36,10 @@ record UnrenderedQuote() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         String shown = collapsed(new RenderedDocument(document.source()).visible());
-        return new CitationReading(document)
+        return new CitationReading(parsed)
             .citations()
             .stream()
             .flatMap(footnote -> footnote.items().stream().flatMap(item -> finding(footnote, item, shown)))

@@ -101,7 +101,7 @@ class DigestMatchesTest {
         workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         SourceReading reading = workspace.reading(entry(malformed), Language.ENGLISH);
         assertEquals(List.of(), findings(reading));
-        List<Finding> schema = new FieldSchema(reading.repository()).findings(reading.document());
+        List<Finding> schema = new FieldSchema(reading.repository()).findings(reading.parsed());
         assertEquals(1, schema.size());
         assertEquals(DIGEST_LINE, schema.getFirst().span().startLine());
     }
@@ -114,7 +114,7 @@ class DigestMatchesTest {
         SourceReading reading = workspace.reading(entries, Language.ENGLISH);
         assertEquals(List.of(), findings(reading));
         assertTrue(
-            new TypeSchema(reading.repository()).findings(reading.document()).stream()
+            new TypeSchema(reading.repository()).findings(reading.parsed()).stream()
                 .anyMatch(finding -> finding.message().contains("SHA-256"))
         );
         SourceReading missingPath = workspace.reading(
@@ -122,7 +122,7 @@ class DigestMatchesTest {
         );
         assertEquals(List.of(), findings(missingPath));
         assertTrue(
-            new TypeSchema(missingPath.repository()).findings(missingPath.document()).stream()
+            new TypeSchema(missingPath.repository()).findings(missingPath.parsed()).stream()
                 .anyMatch(finding -> finding.message().contains("Archived as"))
         );
     }
@@ -160,8 +160,8 @@ class DigestMatchesTest {
             ". [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: Record\n" + fields, Language.ENGLISH
         );
         assertEquals(List.of(), findings(reading));
-        assertEquals(List.of(), new FileExists(reading.repository()).findings(reading.document()));
-        assertEquals(List.of(), new TypeSchema(reading.repository()).findings(reading.document()));
+        assertEquals(List.of(), new FileExists(reading.repository()).findings(reading.parsed()));
+        assertEquals(List.of(), new TypeSchema(reading.repository()).findings(reading.parsed()));
     }
 
     @Test
@@ -172,17 +172,17 @@ class DigestMatchesTest {
             archived.strip() + "\nURL:: https://example.invalid/\n", Language.ENGLISH
         );
         assertEquals(List.of(), findings(mixed));
-        assertEquals(1, new ClassSchema(mixed.repository()).findings(mixed.document()).size());
+        assertEquals(1, new ClassSchema(mixed.repository()).findings(mixed.parsed()).size());
         SourceReading displayed = workspace.reading(
             "[source,asciidoc]\n----\n" + archived + "----\n", Language.ENGLISH
         );
         assertEquals(List.of(), displayed.entries());
         assertEquals(List.of(), findings(displayed));
-        assertEquals(List.of(), new FileExists(displayed.repository()).findings(displayed.document()));
+        assertEquals(List.of(), new FileExists(displayed.repository()).findings(displayed.parsed()));
     }
 
     private static List<Finding> findings(SourceReading reading) {
-        return new DigestMatches(reading.repository()).findings(reading.document());
+        return new DigestMatches(reading.repository()).findings(reading.parsed());
     }
 
     private static String entry(String digest) {

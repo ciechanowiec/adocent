@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.english;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -37,7 +37,7 @@ class DeclaredNameSpellingTest {
     @Test
     void excludesExactNamesBeforeChoosingOrdinarySpelling(@TempDir Path workspace) {
         String body = "The " + NAME + " opens. The center opens. A centre opens.";
-        Document document = parsed(workspace, body);
+        ParsedDocument document = parsed(workspace, body);
         List<Finding> findings = new ConsistentSpelling(DECLARING).findings(document);
         assertEquals(1, findings.size());
         assertEquals(body.lastIndexOf("centre") + 1, findings.getFirst().span().startColumn());
@@ -45,7 +45,7 @@ class DeclaredNameSpellingTest {
 
     @Test
     void quoteBlocksCannotChooseOrdinarySpelling(@TempDir Path workspace) {
-        Document document = parsed(workspace, "[quote]\n____\nThe colour is blue.\n____\n\nThe color is blue.");
+        ParsedDocument document = parsed(workspace, "[quote]\n____\nThe colour is blue.\n____\n\nThe color is blue.");
         assertEquals(List.of(), new AmericanSpelling(NOTHING).findings(document));
         assertEquals(List.of(), new ConsistentSpelling(NOTHING).findings(document));
     }
@@ -100,7 +100,7 @@ class DeclaredNameSpellingTest {
 
     @SneakyThrows
     private static List<String> raised(Path workspace, String sentence, Vocabulary vocabulary) {
-        Document document = parsed(workspace, sentence);
+        ParsedDocument document = parsed(workspace, sentence);
         return new AmericanSpelling(vocabulary).findings(document)
             .stream()
             .map(Finding::message)
@@ -108,10 +108,10 @@ class DeclaredNameSpellingTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path workspace, String sentence) {
+    private static ParsedDocument parsed(Path workspace, String sentence) {
         Path written = workspace.resolve("notes.adoc");
         Files.writeString(written, "= Notes%n%n%s%n".formatted(sentence));
         ProjectRepository repository = new ProjectRepository(workspace);
-        return new DocumentParse(repository, repository.required(written), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(written), Language.ENGLISH).parsed();
     }
 }

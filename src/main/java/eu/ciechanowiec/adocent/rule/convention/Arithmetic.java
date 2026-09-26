@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -37,10 +38,11 @@ record Arithmetic() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         NumberNotation notation = document.language() == Language.POLISH ? NumberNotation.POLISH
             : NumberNotation.ENGLISH;
-        DocumentSource masked = new AuthorWording(document).masked();
+        DocumentSource masked = new AuthorWording(parsed).masked();
         CalculationLines lines = new CalculationLines(masked, document.source());
         return IntStream.rangeClosed(1, masked.count())
             .boxed()

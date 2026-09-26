@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.api.SourceSpan;
@@ -8,6 +7,7 @@ import eu.ciechanowiec.adocent.document.AnchorText;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -86,10 +86,10 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * warmed before the rest are lent, so that the language is loaded once rather than by every engine
  * the threads start at the same moment.
  *
- * @param document   the parsed document to check
+ * @param parsed     the parsed document to check
  * @param vocabulary the spellings the document's spelling rule accepts
  */
-public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
+public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
 
     private static final String OPENED = "<suggestion>";
 
@@ -118,16 +118,16 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * @throws FailedRunException when the engine cannot read a sentence
      */
     public List<LanguageToolFinding> raised() {
-        AcronymExpansions expansions = AcronymExpansions.of(this.document());
+        AcronymExpansions expansions = AcronymExpansions.of(this.parsed());
         Checking checking = new Checking(
-            new LanguageToolCatalog(this.document().language()),
+            new LanguageToolCatalog(this.parsed().document().language()),
             new SentenceReadings(
-                new SpanText(this.document().source()),
-                WordedSpan.of(this.document()),
-                AnchorText.of(this.document())
+                new SpanText(this.parsed().document().source()),
+                WordedSpan.of(this.parsed()),
+                AnchorText.of(this.parsed().document())
             ),
             expansions,
-            IgnoredSpellings.of(this.document().language(), this.vocabulary(), expansions)
+            IgnoredSpellings.of(this.parsed().document().language(), this.vocabulary(), expansions)
         );
         new LanguageToolEngines().warmed(checking.ignored());
         return this.checked()
@@ -201,11 +201,11 @@ public record LanguageToolCheck(Document document, Vocabulary vocabulary) {
      * order the two are walked in reaches nothing that is reported.
      */
     private Stream<CheckedProse> checked() {
-        Stream<CheckedProse> paragraphs = this.document().body().paragraphs().stream().map(
-            paragraph -> CheckedProse.of(paragraph, this.document().language())
+        Stream<CheckedProse> paragraphs = this.parsed().document().body().paragraphs().stream().map(
+            paragraph -> CheckedProse.of(paragraph, this.parsed().document().language())
         );
-        Stream<CheckedProse> headings = this.document().sections().stream().map(CheckedProse::of);
-        Stream<CheckedProse> labels = this.document()
+        Stream<CheckedProse> headings = this.parsed().document().sections().stream().map(CheckedProse::of);
+        Stream<CheckedProse> labels = this.parsed().document()
             .markup()
             .anchors()
             .stream()

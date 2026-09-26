@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -31,7 +31,7 @@ class NativeParagraphHeaderTest {
             "The `*.csv` files"}
     )
     void acceptsSentenceCaseNamesAndIdentifiers(String header, @TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, ". *" + header + "*\n+\nThe paragraph explains the term.\n. Another paragraph."
         );
         assertEquals(List.of(), new InlineFormatting().findings(document));
@@ -90,11 +90,11 @@ class NativeParagraphHeaderTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String body) {
+    private static ParsedDocument parsed(Path root, String body) {
         Path file = root.resolve("document.adoc");
         Files.writeString(file, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
     }
 
     @Test
@@ -116,11 +116,11 @@ class NativeParagraphHeaderTest {
     @SneakyThrows
     void rejectsAnAbsorbedBodyAcrossAnIncludeBoundary(@TempDir Path root) {
         Files.writeString(root.resolve("header.adoc"), ". *Scope*\n");
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root,
             "include::header.adoc[]\nThe absorbed body follows.\n+\nA real continuation.\n. Sibling."
         );
-        Paragraph header = document.body().listItems().getFirst().header().orElseThrow();
+        Paragraph header = document.document().body().listItems().getFirst().header().orElseThrow();
         assertEquals("*Scope* The absorbed body follows.", header.text());
         assertEquals(header.span().startLine(), header.span().endLine());
         assertEquals(

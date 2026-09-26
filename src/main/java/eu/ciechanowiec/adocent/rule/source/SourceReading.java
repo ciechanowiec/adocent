@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceClass;
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
@@ -27,10 +28,10 @@ import java.util.Optional;
  * project or passing through a symbolic link reaches nothing. The normalized relative path must
  * also name a regular file strictly inside the canonical source archive.
  *
- * @param document   the parsed document to read the sources of
+ * @param parsed     the parsed document to read the sources of
  * @param repository the project the archived sources are kept in
  */
-record SourceReading(Document document, ProjectRepository repository) {
+record SourceReading(ParsedDocument parsed, ProjectRepository repository) {
 
     /**
      * The field an entry of the archived file class names its archived copy in.
@@ -90,7 +91,7 @@ record SourceReading(Document document, ProjectRepository repository) {
      * @return the fields, in the order they are written
      */
     List<SourceField> written(BibliographyEntry entry) {
-        return SourceDateFields.fields(this.document(), entry);
+        return SourceDateFields.fields(this.parsed(), entry);
     }
 
     /**
@@ -164,5 +165,9 @@ record SourceReading(Document document, ProjectRepository repository) {
         return opened.isEmpty() || opened.charAt(opened.length() - 1) != MONOSPACE
             ? opened
             : opened.substring(0, opened.length() - 1);
+    }
+
+    Document document() {
+        return this.parsed().document();
     }
 }

@@ -1,10 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.ListGroup;
-import eu.ciechanowiec.adocent.api.ListMember;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ListMember;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -14,9 +15,9 @@ import java.util.stream.IntStream;
 /**
  * Headers owned by native ordered items with an attached body or nested children.
  *
- * @param document the parsed document
+ * @param parsed the parsed document
  */
-record ParagraphHeaders(Document document) {
+record ParagraphHeaders(ParsedDocument parsed) {
 
     private static final Pattern HEADER = Pattern.compile(
         "^(?:\\[\\[[^]]*]]|\\[#[^]]*])?\\s*(\\*{1,2})([^*]+)\\1\\s*$"
@@ -30,7 +31,7 @@ record ParagraphHeaders(Document document) {
      * @return the structurally owned bold headers
      */
     List<ParagraphHeader> all() {
-        return this.document().markup().structure().stream().flatMap(structure -> structure.lists().stream())
+        return this.parsed().facts().structure().lists().stream()
             .filter(ListGroup::ordered).flatMap(group -> group.items().stream()).filter(ListMember::attached)
             .flatMap(
                 member -> member.item().header().stream()
@@ -71,5 +72,9 @@ record ParagraphHeaders(Document document) {
                 span.path(), span.startLine(), opening, span.startLine(), span.startColumn() + match.end() - 1
             ), column, position
         );
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

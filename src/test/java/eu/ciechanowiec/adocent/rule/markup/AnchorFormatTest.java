@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -60,14 +60,14 @@ class AnchorFormatTest {
     void resolvesNativeTargetsWhileRejectingTheirNoncanonicalNotation(String declaration, @TempDir Path root) {
         Files.writeString(root.resolve("target.adoc"), declaration + "\n");
         String prose = "include::target.adoc[]\n\nSee xref:#native-target[the term].";
-        Document document = parsed(root, prose);
+        ParsedDocument document = parsed(root, prose);
         assertEquals(List.of(), new XrefTargets().findings(document));
         List<Finding> notation = new AnchorFormat().findings(document);
         assertEquals(1, notation.size());
         assertEquals(Path.of("target.adoc"), notation.getFirst().span().path());
         assertEquals(1, notation.getFirst().span().startLine());
         assertEquals(1, notation.getFirst().span().startColumn());
-        Document changed = parsed(root, prose.replace("xref:#native-target", "xref:#absent-target"));
+        ParsedDocument changed = parsed(root, prose.replace("xref:#native-target", "xref:#absent-target"));
         List<Finding> unresolved = new XrefTargets().findings(changed);
         assertEquals(1, unresolved.size());
         assertEquals(Path.of("document.adoc"), unresolved.getFirst().span().path());
@@ -82,7 +82,7 @@ class AnchorFormatTest {
 
     @Test
     void resolvesWholeUnicodeAndPunctuatedTargetsWithoutReadingOtherDocumentNames(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, """
                 [[źródło-2026]]A term.
 
@@ -93,7 +93,7 @@ class AnchorFormatTest {
                 xref:manual.pdf[the manual]. xref:other.adoc[another document]."""
         );
         assertEquals(List.of(), new XrefTargets().findings(document));
-        Document changed = parsed(root, "[[źródło-2026]]A term.\n\nxref:#źródło-2026-more[another term].");
+        ParsedDocument changed = parsed(root, "[[źródło-2026]]A term.\n\nxref:#źródło-2026-more[another term].");
         List<Finding> findings = new XrefTargets().findings(changed);
         assertEquals(1, findings.size());
         assertEquals(5, findings.getFirst().span().startLine());
@@ -106,19 +106,19 @@ class AnchorFormatTest {
 
     @Test
     void doesNotResolveACommaEmptyCandidateThroughEitherAnchorProjection(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, SOURCES.replace("report,Annual Report", "report,")
                 + "\nxref:#report[the report]."
         );
-        assertEquals(List.of(), document.markup().bibliography());
+        assertEquals(List.of(), document.document().markup().bibliography());
         assertEquals(1, new XrefTargets().findings(document).size());
-        assertEquals(1, new BibliographyItems(document.source()).all().size());
+        assertEquals(1, new BibliographyItems(document.document().source()).all().size());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"quotes", "q", "attributes", "macros", "normal"})
     void reportsReferencesToQualifiedPassCatalogGhosts(String selector, @TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root, "Text pass:" + selector + "[text [[ghost,Ghost]]] [[after]]Following text.\n\n"
                 + "xref:#ghost[the ghost]. xref:#after[after]."
         );
@@ -233,10 +233,10 @@ class AnchorFormatTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String prose) {
+    private static ParsedDocument parsed(Path root, String prose) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Anchor Example\n\n" + prose + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

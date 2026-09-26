@@ -2,16 +2,15 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentStructure;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.MarkedAbstract;
-import eu.ciechanowiec.adocent.api.MarkupIndex;
-import eu.ciechanowiec.adocent.api.ReferenceContext;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.DocumentStructure;
+import eu.ciechanowiec.adocent.facts.MarkedAbstract;
+import eu.ciechanowiec.adocent.facts.NativeFacts;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ReferenceContext;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,13 +77,13 @@ class OpeningAbstractTest {
 
     @Test
     void reportsEveryMarkedAbstractAfterTheFirstAtItsNativeLine(@TempDir Path root) {
-        Document document = new StructureWorkspace(root).parsed(TITLE + BLOCK + SECTION + GATE + "\n" + SECTION);
+        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + BLOCK + SECTION + GATE + "\n" + SECTION);
         assertEquals(
             List.of(
                 new MarkedAbstract(OPENING_LINE, true), new MarkedAbstract(SUMMARY_LINE, false),
                 new MarkedAbstract(REPEATED_LINE, false)
             ),
-            document.markup().structure().orElseThrow().references().abstracts()
+            document.facts().structure().references().abstracts()
         );
         assertEquals(
             List.of(SUMMARY_LINE, REPEATED_LINE),
@@ -93,28 +92,24 @@ class OpeningAbstractTest {
     }
 
     @Test
-    void readsNothingFromAnUnassessedContext(@TempDir Path root) {
-        Document parsed = new StructureWorkspace(root).parsed(TITLE + GATE + "\n" + BLOCK);
-        MarkupIndex markup = parsed.markup();
-        DocumentStructure structure = markup.structure().orElseThrow();
+    void readsNothingFromAContextWithoutMarkedAbstracts(@TempDir Path root) {
+        ParsedDocument parsed = new StructureWorkspace(root).parsed(TITLE + GATE + "\n" + BLOCK);
+        NativeFacts facts = parsed.facts();
+        DocumentStructure structure = facts.structure();
         ReferenceContext references = structure.references();
-        ReferenceContext legacy = new ReferenceContext(
-            references.paragraphs(), references.documents(), references.scopes(), references.visuals()
+        ReferenceContext unmarked = new ReferenceContext(
+            references.paragraphs(), references.documents(), references.scopes(), references.visuals(), List.of()
         );
-        Document unassessed = new Document(
-            parsed.language(), parsed.input(), parsed.reading(), parsed.body(),
-            new MarkupIndex(
-                markup.anchors(), markup.references(), markup.footnotes(), markup.bibliography(),
-                Optional.of(
-                    new DocumentStructure(
-                        structure.bodies(), structure.lists(), structure.tables(), structure.cells(), legacy
-                    )
+        ParsedDocument unassessed = new ParsedDocument(
+            parsed.document(),
+            new NativeFacts(
+                facts.sourceRecords(), facts.headings(), facts.blocks(),
+                new DocumentStructure(
+                    structure.bodies(), structure.lists(), structure.tables(), structure.cells(), unmarked
                 )
-            ),
-            parsed.source(), parsed.span()
+            )
         );
         assertEquals(1, new OpeningAbstract().findings(parsed).size());
-        assertEquals(List.of(), legacy.abstracts());
         assertEquals(List.of(), new OpeningAbstract().findings(unassessed));
     }
 }

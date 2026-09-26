@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.WordedSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
 import java.util.List;
@@ -30,9 +31,10 @@ record OpenerRuns(EffectiveConfiguration configuration) implements BuiltInCheck 
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         int cap = new ConfiguredSetting(this.configuration(), this.id()).value();
-        WordedSpan wording = WordedSpan.of(document);
+        WordedSpan wording = WordedSpan.of(parsed);
         return document.body()
             .paragraphs()
             .stream()

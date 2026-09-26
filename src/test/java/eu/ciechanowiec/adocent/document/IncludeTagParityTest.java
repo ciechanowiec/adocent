@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RenderDiagnostic;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -93,7 +93,7 @@ class IncludeTagParityTest {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written(FILE, file);
         String book = "= Title%n%n[source,python]%n----%ninclude::%s[%s]%n----%n".formatted(FILE, attributes);
-        Document document = fixtures.parsed(Fixtures.BOOK_NAME, book, Language.ENGLISH);
+        ParsedDocument document = fixtures.parsed(Fixtures.BOOK_NAME, book, Language.ENGLISH);
         Collection<LogRecord> raised = new ArrayList<>();
         StructuralNode root = new AsciidoctorEngine().loaded(
             book, Options.builder().safe(SafeMode.SAFE).baseDir(workspace.toFile()).build(), raised
@@ -101,15 +101,15 @@ class IncludeTagParityTest {
         assertEquals(nativeLines(root), expandedLines(document), attributes);
         assertEquals(
             raised.stream().map(LogRecord::getMessage).map(message -> kind(message, NATIVE_KINDS)).toList(),
-            document.reading().diagnostics().stream().map(RenderDiagnostic::message)
+            document.document().reading().diagnostics().stream().map(RenderDiagnostic::message)
                 .map(message -> kind(message, ADOCENT_KINDS)).toList(),
             attributes
         );
     }
 
-    private static List<String> expandedLines(Document document) {
+    private static List<String> expandedLines(ParsedDocument document) {
         Path named = Path.of(FILE);
-        return document.source().lines().stream()
+        return document.document().source().lines().stream()
             .filter(line -> line.path().equals(named))
             .map(SourceLine::text)
             .toList();
@@ -221,14 +221,14 @@ class IncludeTagParityTest {
         fixtures.written(FILE, REGIONS);
         fixtures.written("nested.adoc", ABSENT + "\n");
         fixtures.written("nested.py", ABSENT + "\n");
-        Document document = fixtures.parsed(Fixtures.BOOK_NAME, book, Language.ENGLISH);
+        ParsedDocument document = fixtures.parsed(Fixtures.BOOK_NAME, book, Language.ENGLISH);
         Collection<LogRecord> raised = new ArrayList<>();
         new AsciidoctorEngine().loaded(
             book, Options.builder().safe(SafeMode.SAFE).baseDir(workspace.toFile()).build(), raised
         );
         assertEquals(
             raised.stream().map(LogRecord::getMessage).map(message -> kind(message, NATIVE_KINDS)).toList(),
-            document.reading().diagnostics().stream().map(RenderDiagnostic::message)
+            document.document().reading().diagnostics().stream().map(RenderDiagnostic::message)
                 .map(message -> kind(message, ADOCENT_KINDS)).toList(),
             book
         );

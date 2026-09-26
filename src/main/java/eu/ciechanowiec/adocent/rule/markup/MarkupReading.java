@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.api.BibliographyEntry;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -16,9 +17,9 @@ import java.util.stream.Collectors;
  * live markup from displayed examples. The checks of source characters use a separate authored view
  * so that ordinary notes and source descriptions can be checked without changing notation scope.
  *
- * @param document the parsed document to read
+ * @param parsed the parsed document to read
  */
-record MarkupReading(Document document) {
+record MarkupReading(ParsedDocument parsed) {
 
     private static final String GROUP = "Markup";
 
@@ -56,7 +57,7 @@ record MarkupReading(Document document) {
      * @return the numbers of the comment, attribute, block-attribute, verbatim and bibliography lines
      */
     Set<Integer> excluded() {
-        return new AuthorWording(this.document()).excluded();
+        return new AuthorWording(this.parsed()).excluded();
     }
 
     /**
@@ -76,5 +77,9 @@ record MarkupReading(Document document) {
             .map(BibliographyEntry::anchor)
             .map(Anchor::id)
             .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

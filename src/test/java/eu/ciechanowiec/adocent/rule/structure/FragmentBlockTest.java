@@ -51,6 +51,6 @@ class FragmentBlockTest {
     }
 
     private static DocumentSource source(Path root) {
-        return new StructureWorkspace(root).parsed(DOCUMENT).source();
+        return new StructureWorkspace(root).parsed(DOCUMENT).document().source();
     }
 }

@@ -48,18 +48,18 @@ class SourceOccurrenceTest {
         List<BibliographyEntry> entries = reading.entries();
         assertEquals(entries.getFirst(), entries.getLast());
         assertEquals(
-            SECOND_BY_LINE, SourceDateFields.fields(reading.document(), entries.getLast()).getLast().line().number()
+            SECOND_BY_LINE, SourceDateFields.fields(reading.parsed(), entries.getLast()).getLast().line().number()
         );
-        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.document()));
+        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()));
         SourceReading changed = new SourceWorkspace(root).reading(SOURCE.formatted(""));
-        List<Finding> findings = new FieldSchema(changed.repository()).findings(changed.document());
+        List<Finding> findings = new FieldSchema(changed.repository()).findings(changed.parsed());
         assertEquals(1, findings.size());
         assertEquals("The \"By\" field must not be blank", findings.getFirst().message());
         assertEquals(Path.of("sources.adoc"), findings.getFirst().span().path());
         assertEquals(SECOND_BY_LINE, findings.getFirst().span().startLine());
         assertEquals(1, findings.getFirst().span().startColumn());
         SourceReading restored = new SourceWorkspace(root).reading(SOURCE.formatted("email"));
-        assertEquals(List.of(), new FieldSchema(restored.repository()).findings(restored.document()));
+        assertEquals(List.of(), new FieldSchema(restored.repository()).findings(restored.parsed()));
     }
 
     @ParameterizedTest
@@ -70,9 +70,9 @@ class SourceOccurrenceTest {
         SourceReading reading = new SourceWorkspace(root).reading(SOURCE.formatted("email"));
         assertEquals(2, reading.entries().size());
         assertEquals(List.of("", ""), reading.entries().stream().map(BibliographyEntry::label).toList());
-        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.document()));
+        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()));
         SourceReading changed = new SourceWorkspace(root).reading(SOURCE.formatted(""));
-        List<Finding> findings = new FieldSchema(changed.repository()).findings(changed.document());
+        List<Finding> findings = new FieldSchema(changed.repository()).findings(changed.parsed());
         assertEquals(1, findings.size());
         assertEquals(SECOND_BY_LINE, findings.getFirst().span().startLine());
         assertEquals("The \"By\" field must not be blank", findings.getFirst().message());
@@ -90,7 +90,7 @@ class SourceOccurrenceTest {
         BibliographyEntry entry = foreign.entries().getFirst();
         assertEquals(reading.entries().getFirst(), entry);
         IllegalArgumentException failure = assertThrows(
-            IllegalArgumentException.class, () -> SourceDateFields.fields(reading.document(), entry)
+            IllegalArgumentException.class, () -> SourceDateFields.fields(reading.parsed(), entry)
         );
         assertEquals("The source entry does not belong to this document reading", failure.getMessage());
     }

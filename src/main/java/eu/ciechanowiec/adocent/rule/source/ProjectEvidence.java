@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
@@ -47,60 +47,60 @@ public final class ProjectEvidence {
     /**
      * Starts searching the quotes of a document in their sources, unless the search is under way.
      *
-     * @param document the document whose quotes are searched for
+     * @param parsed the document whose quotes are searched for
      */
-    public void quotesAhead(Document document) {
-        this.searched(document);
+    public void quotesAhead(ParsedDocument parsed) {
+        this.searched(parsed);
     }
 
     /**
      * Starts asking version control about a document and its sources, unless it is being asked.
      *
-     * @param document the document whose sources are asked about
+     * @param parsed the document whose sources are asked about
      */
-    public void pinningAhead(Document document) {
-        this.asked(document);
+    public void pinningAhead(ParsedDocument parsed) {
+        this.asked(parsed);
     }
 
     /**
      * Gives every checkable quote of a document, searched for in the source it was taken from.
      *
-     * @param document the document whose quotes are searched for
+     * @param parsed the document whose quotes are searched for
      * @return one check per checkable quote, in the order the quotes are written
      * @throws FailedRunException when the search stops the run
      */
-    List<QuoteCheck> quotes(Document document) {
-        return this.searched(document).joined();
+    List<QuoteCheck> quotes(ParsedDocument parsed) {
+        return this.searched(parsed).joined();
     }
 
     /**
      * Gives what version control says about a document and its archived sources.
      *
-     * @param document the document whose sources are asked about
+     * @param parsed the document whose sources are asked about
      * @return the state of the document and the sources left unpinned
      * @throws FailedRunException when asking stops the run
      */
-    GitAnswer pinning(Document document) {
-        return this.asked(document).joined();
+    GitAnswer pinning(ParsedDocument parsed) {
+        return this.asked(parsed).joined();
     }
 
-    private Gathered<List<QuoteCheck>> searched(Document document) {
-        return gathered(this.quotes, document, () -> new QuoteEvidence(this.reading(document)).checks());
+    private Gathered<List<QuoteCheck>> searched(ParsedDocument parsed) {
+        return gathered(this.quotes, parsed, () -> new QuoteEvidence(this.reading(parsed)).checks());
     }
 
-    private Gathered<GitAnswer> asked(Document document) {
-        return gathered(this.pinnings, document, () -> GitAnswer.of(this.reading(document)));
+    private Gathered<GitAnswer> asked(ParsedDocument parsed) {
+        return gathered(this.pinnings, parsed, () -> GitAnswer.of(this.reading(parsed)));
     }
 
-    private SourceReading reading(Document document) {
-        return new SourceReading(document, this.repository);
+    private SourceReading reading(ParsedDocument parsed) {
+        return new SourceReading(parsed, this.repository);
     }
 
     private static <T> Gathered<T> gathered(
-        ConcurrentMap<Path, Gathered<T>> kept, Document document, Gathering<T> gathering
+        ConcurrentMap<Path, Gathered<T>> kept, ParsedDocument parsed, Gathering<T> gathering
     ) {
         Function<Path, Gathered<T>> started = _ -> Gathered.started(gathering::gathered, UNREAD);
-        return kept.computeIfAbsent(document.input(), started);
+        return kept.computeIfAbsent(parsed.document().input(), started);
     }
 
     /*

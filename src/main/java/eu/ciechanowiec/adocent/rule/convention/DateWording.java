@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.QuotationLines;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import eu.ciechanowiec.adocent.rule.source.SourceDateFields;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
@@ -23,9 +24,9 @@ import java.util.stream.Stream;
 /**
  * Dates written for readers, with exact quotations and source titles left out.
  *
- * @param document the document whose wording is read
+ * @param parsed the document whose wording is read
  */
-record DateWording(Document document) {
+record DateWording(ParsedDocument parsed) {
 
     /**
      * Checks located wording and retained field values without inventing character positions.
@@ -52,7 +53,7 @@ record DateWording(Document document) {
     }
 
     private Stream<Finding> owned(Vocabulary vocabulary, Function<String, List<MatchResult>> defects, String message) {
-        AuthoredCharacters wording = new AuthoredCharacters(this.document());
+        AuthoredCharacters wording = new AuthoredCharacters(this.parsed());
         return wording.unlocated().stream()
             .filter(field -> !"Duration".equals(field.key())).flatMap(
                 field -> defects.apply(withoutTitles(wording.inline(field.value()), this.titles())).stream()
@@ -73,8 +74,8 @@ record DateWording(Document document) {
      */
     private SourceFragment fragment() {
         DocumentSource original = this.document().source();
-        DocumentSource masked = new AuthorWording(this.document()).masked();
-        Set<SourceLine> fields = SourceDateFields.prose(this.document());
+        DocumentSource masked = new AuthorWording(this.parsed()).masked();
+        Set<SourceLine> fields = SourceDateFields.prose(this.parsed());
         Set<Integer> quotes = new QuotationLines(original).lines();
         List<String> titles = this.titles();
         DocumentSource wording = new DocumentSource(
@@ -111,7 +112,7 @@ record DateWording(Document document) {
     ) {
         SourceLine selected = fields.contains(original)
             ? new SourceLine(
-                original.path(), original.number(), new AuthorWording(this.document()).inline(original.text())
+                original.path(), original.number(), new AuthorWording(this.parsed()).inline(original.text())
             )
             : masked;
         return new SourceLine(original.path(), original.number(), withoutTitles(selected.text(), titles));
@@ -123,5 +124,9 @@ record DateWording(Document document) {
             text = text.replace(title, " ".repeat(title.length()));
         }
         return text;
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

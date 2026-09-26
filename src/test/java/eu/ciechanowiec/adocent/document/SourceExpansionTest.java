@@ -3,11 +3,11 @@ package eu.ciechanowiec.adocent.document;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.api.RenderDiagnostic;
 import eu.ciechanowiec.adocent.api.Severity;
 import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
 import java.util.List;
@@ -40,11 +40,11 @@ class SourceExpansionTest {
         Path deepest = Path.of(DEEP);
         fixtures.written(DEEP, "the deepest line\n");
         fixtures.written("chapter.adoc", "include::deep.adoc[]\n");
-        Document document = fixtures.parsed(BOOK, "include::chapter.adoc[]\n", Language.ENGLISH);
-        assertEquals(List.of(Path.of("chapter.adoc"), deepest), document.reading().includedFiles());
-        assertEquals(1, document.source().count());
-        assertEquals(deepest, document.source().at(1).path());
-        assertEquals("the deepest line", document.source().at(1).text());
+        ParsedDocument document = fixtures.parsed(BOOK, "include::chapter.adoc[]\n", Language.ENGLISH);
+        assertEquals(List.of(Path.of("chapter.adoc"), deepest), document.document().reading().includedFiles());
+        assertEquals(1, document.document().source().count());
+        assertEquals(deepest, document.document().source().at(1).path());
+        assertEquals("the deepest line", document.document().source().at(1).text());
     }
 
     @Test
@@ -54,7 +54,7 @@ class SourceExpansionTest {
         Path input = fixtures.written(BOOK, "include::../outside.adoc[]\n");
         ProjectRepository repository = new ProjectRepository(nested);
         List<RenderDiagnostic> complaints = new DocumentParse(repository, repository.required(input), Language.ENGLISH)
-            .model().reading().diagnostics();
+            .parsed().document().reading().diagnostics();
         assertEquals(1, complaints.size());
         assertEquals(
             "The included file ../outside.adoc leaves the project repository",
@@ -66,34 +66,34 @@ class SourceExpansionTest {
     void refusesAnIncludeThatNamesTheFileIncludingIt(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written("chapter.adoc", "include::book.adoc[]\n");
-        Document document = fixtures.parsed(BOOK, "include::chapter.adoc[]\n", Language.ENGLISH);
-        assertEquals(1, document.reading().diagnostics().size());
+        ParsedDocument document = fixtures.parsed(BOOK, "include::chapter.adoc[]\n", Language.ENGLISH);
+        assertEquals(1, document.document().reading().diagnostics().size());
         assertEquals(
             "The included file book.adoc is included by the file it includes",
-            document.reading().diagnostics().getFirst().message()
+            document.document().reading().diagnostics().getFirst().message()
         );
     }
 
     @Test
     void reportsARefusalWhereTheDirectiveWasWritten(@TempDir Path workspace) {
-        Document document = new Fixtures(workspace).parsed(
+        ParsedDocument document = new Fixtures(workspace).parsed(
             BOOK, "= Title\n\ninclude::absent.adoc[leveloffset=+1]\n", Language.ENGLISH
         );
         assertEquals(
-            Fixtures.span("book.adoc 3:1-3:36"), document.reading().diagnostics().getFirst().where()
+            Fixtures.span("book.adoc 3:1-3:36"), document.document().reading().diagnostics().getFirst().where()
         );
-        assertTrue(document.reading().includedFiles().isEmpty());
+        assertTrue(document.document().reading().includedFiles().isEmpty());
     }
 
     @Test
     void takesOnlyTheLinesTheTagNames(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written(CHAPTER, REGIONS);
-        Document document = fixtures.parsed(BOOK, "include::chapter.adoc[tag=wanted]\n", Language.ENGLISH);
-        assertEquals(1, document.source().count());
-        assertEquals(Path.of(CHAPTER), document.source().at(1).path());
-        assertEquals(3, document.source().at(1).number());
-        assertEquals("inside the region", document.source().at(1).text());
+        ParsedDocument document = fixtures.parsed(BOOK, "include::chapter.adoc[tag=wanted]\n", Language.ENGLISH);
+        assertEquals(1, document.document().source().count());
+        assertEquals(Path.of(CHAPTER), document.document().source().at(1).path());
+        assertEquals(3, document.document().source().at(1).number());
+        assertEquals("inside the region", document.document().source().at(1).text());
     }
 
     /*
@@ -105,11 +105,11 @@ class SourceExpansionTest {
     void takesOnlyTheLinesTheRangeNamesAndKeepsTheirOwnNumbers(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written(CHAPTER, REGIONS);
-        Document document = fixtures.parsed(BOOK, "include::chapter.adoc[lines=3..-1]\n", Language.ENGLISH);
-        assertEquals(3, document.source().count());
+        ParsedDocument document = fixtures.parsed(BOOK, "include::chapter.adoc[lines=3..-1]\n", Language.ENGLISH);
+        assertEquals(3, document.document().source().count());
         assertEquals(
             List.of(3, 4, 5),
-            IntStream.rangeClosed(1, 3).mapToObj(document.source()::at).map(SourceLine::number).toList()
+            IntStream.rangeClosed(1, 3).mapToObj(document.document().source()::at).map(SourceLine::number).toList()
         );
     }
 
@@ -117,12 +117,12 @@ class SourceExpansionTest {
     void refusesADirectiveCarryingAnAttributeItCannotHonour(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written(CHAPTER, REGIONS);
-        Document document = fixtures.parsed(BOOK, "include::chapter.adoc[bogus=1]\n", Language.ENGLISH);
+        ParsedDocument document = fixtures.parsed(BOOK, "include::chapter.adoc[bogus=1]\n", Language.ENGLISH);
         assertEquals(
             "The included file chapter.adoc is asked for with the unsupported include attribute bogus",
-            document.reading().diagnostics().getFirst().message()
+            document.document().reading().diagnostics().getFirst().message()
         );
-        assertEquals(0, document.source().count());
+        assertEquals(0, document.document().source().count());
     }
 
     /*
@@ -134,12 +134,12 @@ class SourceExpansionTest {
     void refusesATagSelectorItCannotHonour(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written(CHAPTER, REGIONS);
-        Document document = fixtures.parsed(BOOK, "include::chapter.adoc[tags=*]\n", Language.ENGLISH);
+        ParsedDocument document = fixtures.parsed(BOOK, "include::chapter.adoc[tags=*]\n", Language.ENGLISH);
         assertEquals(
             "The included file chapter.adoc is asked for with the unsupported include tag *",
-            document.reading().diagnostics().getFirst().message()
+            document.document().reading().diagnostics().getFirst().message()
         );
-        assertEquals(0, document.source().count());
+        assertEquals(0, document.document().source().count());
     }
 
     /*
@@ -152,7 +152,7 @@ class SourceExpansionTest {
     void complainsAboutAnUndeclaredTagAtTheDirective(Language language, @TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written(CHAPTER, REGIONS);
-        Document document = fixtures.parsed(BOOK, "= Title\n\ninclude::chapter.adoc[tag=Wanted]\n", language);
+        ParsedDocument document = fixtures.parsed(BOOK, "= Title\n\ninclude::chapter.adoc[tag=Wanted]\n", language);
         assertEquals(
             List.of(
                 new RenderDiagnostic(
@@ -161,10 +161,11 @@ class SourceExpansionTest {
                     Fixtures.span("book.adoc 3:1-3:33")
                 )
             ),
-            document.reading().diagnostics()
+            document.document().reading().diagnostics()
         );
         assertEquals(
-            List.of(Path.of(BOOK)), document.source().lines().stream().map(SourceLine::path).distinct().toList()
+            List.of(Path.of(BOOK)), document.document().source().lines().stream().map(SourceLine::path).distinct()
+                .toList()
         );
     }
 
@@ -177,19 +178,21 @@ class SourceExpansionTest {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written(DEEP, "// tag::kept[]\nkept line\n");
         fixtures.written(CHAPTER, "intro\ninclude::deep.adoc[tag=kept]\n");
-        Document document = fixtures.parsed(
+        ParsedDocument document = fixtures.parsed(
             BOOK, "include::chapter.adoc[]\n\ninclude::chapter.adoc[]\n", Language.ENGLISH
         );
         String unclosed = "The included file deep.adoc leaves the tag 'kept' opened at line 1 unclosed";
         assertEquals(
             List.of(unclosed, unclosed),
-            document.reading().diagnostics().stream().map(RenderDiagnostic::message).toList()
+            document.document().reading().diagnostics().stream().map(RenderDiagnostic::message).toList()
         );
         assertEquals(
             List.of(Fixtures.span("chapter.adoc 2:1-2:28"), Fixtures.span("chapter.adoc 2:1-2:28")),
-            document.reading().diagnostics().stream().map(RenderDiagnostic::where).toList()
+            document.document().reading().diagnostics().stream().map(RenderDiagnostic::where).toList()
         );
-        assertEquals(2, document.source().lines().stream().filter(line -> "kept line".equals(line.text())).count());
+        assertEquals(
+            2, document.document().source().lines().stream().filter(line -> "kept line".equals(line.text())).count()
+        );
     }
 
     /*
@@ -200,12 +203,12 @@ class SourceExpansionTest {
     void refusesATagNameHoldingAnAttributeReferenceWithoutClaimingItMissing(@TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written(CHAPTER, REGIONS);
-        Document document = fixtures.parsed(
+        ParsedDocument document = fixtures.parsed(
             BOOK, "= Title\n:t: wanted\n\ninclude::chapter.adoc[tag={t}]\n", Language.ENGLISH
         );
         assertEquals(
             List.of("The included file chapter.adoc is asked for with the unsupported include tag {t}"),
-            document.reading().diagnostics().stream().map(RenderDiagnostic::message).toList()
+            document.document().reading().diagnostics().stream().map(RenderDiagnostic::message).toList()
         );
     }
 
@@ -218,9 +221,9 @@ class SourceExpansionTest {
     void complainsAboutNoDirectiveTheParseDoesNotReach(String around, @TempDir Path workspace) {
         Fixtures fixtures = new Fixtures(workspace);
         fixtures.written(CHAPTER, REGIONS);
-        Document document = fixtures.parsed(
+        ParsedDocument document = fixtures.parsed(
             BOOK, "= Title\n\n" + around.formatted("include::chapter.adoc[tag=Wanted]"), Language.ENGLISH
         );
-        assertEquals(List.of(), document.reading().diagnostics());
+        assertEquals(List.of(), document.document().reading().diagnostics());
     }
 }

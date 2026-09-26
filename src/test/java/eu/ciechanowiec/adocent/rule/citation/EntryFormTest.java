@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -176,8 +176,8 @@ class EntryFormTest {
     }
 
     private static List<Finding> lastForm(Path root, String items) {
-        Document document = new CitationWorkspace(root).parsed(CitationWorkspace.around(OPENED + items));
-        return new EntryForm(new BibliographyItems(document.source()).all().getLast()).findings();
+        ParsedDocument document = new CitationWorkspace(root).parsed(CitationWorkspace.around(OPENED + items));
+        return new EntryForm(new BibliographyItems(document.document().source()).all().getLast()).findings();
     }
 
     private static List<String> raised(Path root, String entry) {

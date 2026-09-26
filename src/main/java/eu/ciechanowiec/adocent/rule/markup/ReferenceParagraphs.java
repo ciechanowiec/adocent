@@ -1,12 +1,13 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
 import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.ListGroup;
-import eu.ciechanowiec.adocent.api.ListMember;
-import eu.ciechanowiec.adocent.api.ReferenceScope;
 import eu.ciechanowiec.adocent.document.CrossReferences;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ListMember;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ReferenceScope;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -15,10 +16,10 @@ import java.util.regex.Pattern;
 /**
  * Native paragraph and sibling-list scopes for reference checks, retained once per check.
  *
- * @param document   the parsed input
+ * @param parsed     the parsed input
  * @param paragraphs complete native reference contexts
  */
-record ReferenceParagraphs(Document document, List<ReferenceParagraph> paragraphs) {
+record ReferenceParagraphs(ParsedDocument parsed, List<ReferenceParagraph> paragraphs) {
 
     private static final Pattern SEPARATORS = Pattern.compile("(?i)[\\s,;:.()]*(?:(?:and|or|i|lub)[\\s,;:.()]*)*");
 
@@ -28,11 +29,10 @@ record ReferenceParagraphs(Document document, List<ReferenceParagraph> paragraph
         paragraphs = List.copyOf(paragraphs);
     }
 
-    ReferenceParagraphs(Document document) {
+    ReferenceParagraphs(ParsedDocument parsed) {
         this(
-            document, document.markup().structure().stream()
-                .flatMap(structure -> structure.references().paragraphs().stream())
-                .map(body -> paragraph(document, body)).distinct().toList()
+            parsed, parsed.facts().structure().references().paragraphs().stream()
+                .map(body -> paragraph(parsed.document(), body)).distinct().toList()
         );
     }
 
@@ -85,9 +85,7 @@ record ReferenceParagraphs(Document document, List<ReferenceParagraph> paragraph
      * @return the exact same-parent sibling group owning this occurrence
      */
     Optional<ListGroup> group(ReferenceParagraph paragraph) {
-        return this.document().markup().structure().stream().flatMap(
-            structure -> structure.references().scopes().stream()
-        )
+        return this.parsed().facts().structure().references().scopes().stream()
             .filter(
                 scope -> scope.paragraphPosition() == paragraph.fragment().firstLine()
                     && scope.paragraphColumn() == paragraph.fragment().firstColumn()
@@ -96,7 +94,7 @@ record ReferenceParagraphs(Document document, List<ReferenceParagraph> paragraph
     }
 
     private List<ListGroup> groups() {
-        return this.document().markup().structure().stream().flatMap(structure -> structure.lists().stream()).toList();
+        return this.parsed().facts().structure().lists();
     }
 
     private static boolean matches(ReferenceScope scope, ListGroup group) {

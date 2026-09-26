@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 
 /**
@@ -12,9 +12,9 @@ import java.util.List;
  * each rule is what keeps prose rules reading one document the same way. A rule about wording
  * reads the lines of body prose, while a rule about a sentence can read the parsed paragraphs.
  *
- * @param document the parsed document to read
+ * @param parsed the parsed document to read
  */
-record ProseReading(Document document) {
+record ProseReading(ParsedDocument parsed) {
 
     private static final String GROUP = "Prose";
 
@@ -34,7 +34,7 @@ record ProseReading(Document document) {
      * @return the lines, each masked down to its body prose
      */
     List<ProseLine> lines() {
-        return new ProseText(this.document()).lines();
+        return new ProseText(this.parsed()).lines();
     }
 
     /**
@@ -43,6 +43,6 @@ record ProseReading(Document document) {
      * @return the paragraphs, in the order the document writes them
      */
     List<Paragraph> paragraphs() {
-        return new ProseText(this.document()).paragraphs();
+        return new ProseText(this.parsed()).paragraphs();
     }
 }

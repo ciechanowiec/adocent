@@ -55,9 +55,9 @@ class SourceStatusTest {
     @ValueSource(strings = {"", " \t ", "released", "Draft", "finalized"})
     void rejectsInvalidStatusWithoutCallingItMissing(String value, @TempDir Path root) {
         SourceReading reading = reading(root, CONTRACT + "Status:: " + value + "\n" + PAPER);
-        assertEquals(1, new FieldSchema(reading.repository()).findings(reading.document()).size());
-        assertEquals(List.of(), new StatusRequired(reading.repository()).findings(reading.document()));
-        assertEquals(List.of(), new TypeSchema(reading.repository()).findings(reading.document()));
+        assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size());
+        assertEquals(List.of(), new StatusRequired(reading.repository()).findings(reading.parsed()));
+        assertEquals(List.of(), new TypeSchema(reading.repository()).findings(reading.parsed()));
         assertEquals(1, findings(reading(root, "Status:: " + value + "\n" + REQUEST)).size());
     }
 
@@ -67,7 +67,7 @@ class SourceStatusTest {
         List<Finding> found = findings(contract);
         assertEquals(1, found.size());
         assertTrue(found.getFirst().message().contains("states no \"Status\""));
-        assertEquals(List.of(), new TypeSchema(contract.repository()).findings(contract.document()));
+        assertEquals(List.of(), new TypeSchema(contract.repository()).findings(contract.parsed()));
         assertEquals(List.of(), findings(reading(root, "Type:: Report\n" + PAPER)));
         assertEquals(List.of(), findings(reading(root, "Type:: Report\nStatus:: unknown\n" + PAPER)));
         assertEquals(List.of(), findings(reading(root, REQUEST)));
@@ -128,6 +128,6 @@ class SourceStatusTest {
             new TypeSchema(reading.repository()), new FieldSchema(reading.repository()),
             new StatusRequired(reading.repository()), new ClassSchema(reading.repository())
         )
-            .flatMap(check -> check.findings(reading.document()).stream()).toList();
+            .flatMap(check -> check.findings(reading.parsed()).stream()).toList();
     }
 }

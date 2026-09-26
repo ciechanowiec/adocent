@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.Block;
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentBody;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.diagram.DiagramChecks;
@@ -68,7 +68,7 @@ class DiagramIdentityCommandTest {
         assertCharsetLocation(
             findings.getFirst(), INCLUDED, location(Character.toString(drawing.stripLeading().codePointAt(0)))
         );
-        assertEquals(1, model(language).body().diagrams().size());
+        assertEquals(1, model(language).facts().diagrams().size());
         restored(run, language, block(drawing, kind), block(ASCII, kind));
     }
 
@@ -76,7 +76,7 @@ class DiagramIdentityCommandTest {
     @ValueSource(strings = {LITERAL, "listing"})
     void recognisesAnUntitledConnectedDrawing(String kind) {
         assertEquals(List.of(), findings(prepared(ENGLISH, block(SMALL, kind)), ENGLISH));
-        assertEquals(1, model(ENGLISH).body().diagrams().size());
+        assertEquals(1, model(ENGLISH).facts().diagrams().size());
     }
 
     @ParameterizedTest
@@ -93,7 +93,7 @@ class DiagramIdentityCommandTest {
     )
     void leavesUnsupportedShapesAndLiteralOutputUnclassified(String text) {
         assertEquals(List.of(), findings(prepared(ENGLISH, block(text, LITERAL)), ENGLISH));
-        assertEquals(List.of(), model(ENGLISH).body().diagrams());
+        assertEquals(List.of(), model(ENGLISH).facts().diagrams());
     }
 
     @ParameterizedTest
@@ -111,7 +111,7 @@ class DiagramIdentityCommandTest {
     void preservesAnOrdinaryUnicodeStatusBox() {
         String output = new CarriedResource("/fixtures/Diagram/Charset/status-unicode.txt").text().stripTrailing();
         assertEquals(List.of(), findings(prepared(ENGLISH, block(output, LITERAL)), ENGLISH));
-        assertEquals(List.of(), model(ENGLISH).body().diagrams());
+        assertEquals(List.of(), model(ENGLISH).facts().diagrams());
     }
 
     @ParameterizedTest
@@ -121,7 +121,7 @@ class DiagramIdentityCommandTest {
             : "= Museum\n\n" + block(ASCII, LITERAL);
         String written = "[source," + language + "]\n----\n" + content + "\n----";
         assertEquals(List.of(), findings(prepared(ENGLISH, written), ENGLISH));
-        assertEquals(List.of(), model(ENGLISH).body().diagrams());
+        assertEquals(List.of(), model(ENGLISH).facts().diagrams());
     }
 
     @Test
@@ -134,7 +134,7 @@ class DiagramIdentityCommandTest {
                 "Diagram.CornerSupport", "Diagram.JunctionSupport"
             ), rules(findings)
         );
-        assertEquals(1, model(ENGLISH).body().diagrams().size());
+        assertEquals(1, model(ENGLISH).facts().diagrams().size());
         assertEquals(List.of(9, 9, 9, 9, 9), findings.stream().map(row -> row.get("column").asInt()).toList());
     }
 
@@ -142,7 +142,7 @@ class DiagramIdentityCommandTest {
     void keepsExistingSequenceGeometryActiveForActualParticipantAndArrowStructure() {
         List<JsonNode> findings = findings(prepared(ENGLISH, block(SEQUENCE, LITERAL)), ENGLISH);
         assertEquals(List.of("Diagram.LifelineAlignment"), rules(findings));
-        assertEquals(1, model(ENGLISH).body().diagrams().size());
+        assertEquals(1, model(ENGLISH).facts().diagrams().size());
     }
 
     @Test
@@ -154,7 +154,7 @@ class DiagramIdentityCommandTest {
             List.of(2, SMALL.lines().toList().get(1).length() + 1),
             findings.stream().map(row -> row.get("column").asInt()).toList()
         );
-        assertEquals(drawing.lines().toList(), model(ENGLISH).body().diagrams().getFirst().lines());
+        assertEquals(drawing.lines().toList(), model(ENGLISH).facts().diagrams().getFirst().lines());
     }
 
     @Test
@@ -167,13 +167,11 @@ class DiagramIdentityCommandTest {
         Path drawing = this.root.resolve("bibliography/drawing.adoc");
         Files.writeString(drawing, UNICODE + "\n");
         QualifierRetirementCommandTest.configured(run, ENGLISH, body.replace(APPLICATION, UNICODE));
-        List<Block> blocks = model(ENGLISH).body().blocks();
+        List<NativeBlock> blocks = model(ENGLISH).facts().blocks();
         assertEquals(2, blocks.size());
-        assertTrue(blocks.getFirst().origin().orElseThrow().diagram());
-        assertFalse(blocks.getLast().origin().orElseThrow().diagram());
-        assertTrue(
-            blocks.getFirst().origin().orElseThrow().position() < blocks.getLast().origin().orElseThrow().position()
-        );
+        assertTrue(blocks.getFirst().origin().diagram());
+        assertFalse(blocks.getLast().origin().diagram());
+        assertTrue(blocks.getFirst().origin().position() < blocks.getLast().origin().position());
         List<JsonNode> original = findings(run, ENGLISH);
         assertEquals(List.of(CHARSET), rules(original));
         assertCharsetLocation(
@@ -187,8 +185,8 @@ class DiagramIdentityCommandTest {
         String saved = Files.readString(input);
         Files.writeString(input, saved.replace(body, changed));
         QualifierRetirementCommandTest.configured(run, ENGLISH, changed.replace(APPLICATION, UNICODE));
-        Document two = model(ENGLISH);
-        assertEquals(2, two.body().diagrams().size());
+        ParsedDocument two = model(ENGLISH);
+        assertEquals(2, two.facts().diagrams().size());
         assertEquals(
             2, new DiagramChecks().all().stream()
                 .filter(check -> "Charset".equals(check.id().name()))
@@ -210,7 +208,7 @@ class DiagramIdentityCommandTest {
         Path source = this.root.resolve("bibliography/row.adoc");
         Files.writeString(source, row + "\n");
         QualifierRetirementCommandTest.configured(run, ENGLISH, body.replace(included, row));
-        Block drawing = model(ENGLISH).body().diagrams().getFirst();
+        Block drawing = model(ENGLISH).facts().diagrams().getFirst();
         assertEquals(Path.of(INCLUDED), drawing.span().path());
         assertEquals(drawing.span().startLine(), drawing.span().endLine());
         List<JsonNode> original = findings(run, ENGLISH);
@@ -223,19 +221,6 @@ class DiagramIdentityCommandTest {
         Files.writeString(source, row + "\n");
         QualifierRetirementCommandTest.configured(run, ENGLISH, body.replace(included, row));
         assertEquals(original, findings(run, ENGLISH));
-    }
-
-    @Test
-    void preservesLegacyConstructionWithoutInventingNativeDrawingEvidence() {
-        prepared(ENGLISH, block(SMALL, LITERAL));
-        Block nativeBlock = model(ENGLISH).body().diagrams().getFirst();
-        Block legacy = new Block(
-            nativeBlock.kind(), nativeBlock.languageTag(), nativeBlock.lines(), nativeBlock.span()
-        );
-        DocumentBody body = new DocumentBody(List.of(), List.of(), List.of(), List.of(legacy), List.of());
-        assertEquals(nativeBlock.lines(), legacy.lines());
-        assertTrue(legacy.origin().isEmpty());
-        assertEquals(List.of(), body.diagrams());
     }
 
     private CommandRun prepared(String language, String body) {
@@ -255,12 +240,12 @@ class DiagramIdentityCommandTest {
         return findings.stream().map(row -> row.get("rule").asString()).toList();
     }
 
-    private Document model(String language) {
+    private ParsedDocument model(String language) {
         ProjectRepository repository = new ProjectRepository(this.root);
         return new DocumentParse(
             repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(language))),
             "pl".equals(language) ? Language.POLISH : Language.ENGLISH
-        ).model();
+        ).parsed();
     }
 
     @SneakyThrows

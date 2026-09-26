@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -117,7 +117,7 @@ class GitDocumentTest {
         Files.delete(root.resolve(ArchiveWorkspace.ARCHIVE));
         SourceReading reading = read(root, ROOT);
         assertTrue(GitAnswer.of(reading).unpinned().isEmpty());
-        assertEquals(1, new FileExists(reading.repository()).findings(reading.document()).size());
+        assertEquals(1, new FileExists(reading.repository()).findings(reading.parsed()).size());
     }
 
     @Test
@@ -154,8 +154,10 @@ class GitDocumentTest {
 
     private static SourceReading read(Path root, String input) {
         ProjectRepository repository = new ProjectRepository(root);
-        Document document = new DocumentParse(repository, repository.required(root.resolve(input)), Language.ENGLISH)
-            .model();
+        ParsedDocument document = new DocumentParse(
+            repository, repository.required(root.resolve(input)), Language.ENGLISH
+        )
+            .parsed();
         return new SourceReading(document, repository);
     }
 

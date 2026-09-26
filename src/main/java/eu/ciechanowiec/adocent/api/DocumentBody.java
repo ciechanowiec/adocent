@@ -34,16 +34,4 @@ public record DocumentBody(
         blocks = List.copyOf(blocks);
         cells = List.copyOf(cells);
     }
-
-    /**
-     * Gives blocks whose native content establishes a supported drawing.
-     *
-     * <p>Literal or listing syntax alone supplies no diagram identity. Legacy blocks without assessed
-     * origin facts remain unclassified.
-     *
-     * @return recognised drawings, in the order they are written
-     */
-    public List<Block> diagrams() {
-        return this.blocks().stream().filter(block -> block.origin().filter(BlockOrigin::diagram).isPresent()).toList();
-    }
 }

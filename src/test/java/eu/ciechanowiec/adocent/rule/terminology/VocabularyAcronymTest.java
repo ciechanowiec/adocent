@@ -2,10 +2,10 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -100,10 +100,10 @@ class VocabularyAcronymTest {
     }
 
     @SneakyThrows
-    private static Document document(Path workspace, String prose) {
+    private static ParsedDocument document(Path workspace, String prose) {
         Path written = workspace.resolve(FILE);
         Files.writeString(written, "= Notes%n%n%s%n".formatted(prose));
         ProjectRepository repository = new ProjectRepository(workspace);
-        return new DocumentParse(repository, repository.required(written), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(written), Language.ENGLISH).parsed();
     }
 }

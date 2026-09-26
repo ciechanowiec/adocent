@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceLine;
-import eu.ciechanowiec.adocent.api.SourceRecord;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceRecord;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -65,10 +65,10 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
     /**
      * Includes explicit records discovered by the document's existing parse.
      *
-     * @param document the assembled document
+     * @param parsed the assembled document and its native facts
      */
-    public SourcesSection(Document document) {
-        this(document.source(), document.reading().sourceRecords());
+    public SourcesSection(ParsedDocument parsed) {
+        this(parsed.document().source(), Optional.of(parsed.facts().sourceRecords()));
     }
 
     /**

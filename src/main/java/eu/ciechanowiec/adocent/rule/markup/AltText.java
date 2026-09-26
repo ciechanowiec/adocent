@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.ImageAlternative;
-import eu.ciechanowiec.adocent.api.NativeVisual;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ImageAlternative;
+import eu.ciechanowiec.adocent.facts.NativeVisual;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -37,12 +37,11 @@ record AltText() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        List<NativeVisual> visuals = document.markup().structure().stream()
-            .flatMap(structure -> structure.references().visuals().stream())
+    public List<Finding> findings(ParsedDocument parsed) {
+        List<NativeVisual> visuals = parsed.facts().structure().references().visuals().stream()
             .filter(visual -> visual.image().isPresent()).toList();
         Set<Integer> assessed = visuals.stream().map(visual -> visual.origin().position()).collect(Collectors.toSet());
-        List<MarkupLine> lines = new MarkupReading(document).lines();
+        List<MarkupLine> lines = new MarkupReading(parsed).lines();
         Stream<Finding> nativeFindings = visuals.stream().filter(visual -> missing(visual.image().orElseThrow()))
             .map(visual -> new Finding(visual.origin().span(), MESSAGE, Optional.empty()));
         Stream<Finding> legacy = IntStream.range(0, lines.size()).filter(index -> !assessed.contains(index + 1))

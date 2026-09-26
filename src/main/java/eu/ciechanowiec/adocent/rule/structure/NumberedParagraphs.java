@@ -1,13 +1,14 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.ListGroup;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.ClauseShape;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.Collection;
 import java.util.List;
@@ -35,10 +36,11 @@ record NumberedParagraphs() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        ListWording wording = new ListWording(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
+        ListWording wording = new ListWording(parsed);
         ClauseShape shape = new ClauseShape(document.language());
-        Set<ItemPlace> fragments = new ListRuns(document).all().stream()
+        Set<ItemPlace> fragments = new ListRuns(parsed).all().stream()
             .filter(group -> GenuineList.candidate(group, wording, shape))
             .flatMap(group -> group.items().stream()).flatMap(
                 member -> member.item().header().stream()
@@ -46,18 +48,16 @@ record NumberedParagraphs() implements BuiltInCheck {
                     .map(paragraph -> new ItemPlace(member.position(), paragraph.span()))
             )
             .collect(Collectors.toUnmodifiableSet());
-        Stream<Finding> forms = new ListRuns(document).all().stream().filter(ListGroup::ordered)
+        Stream<Finding> forms = new ListRuns(parsed).all().stream().filter(ListGroup::ordered)
             .flatMap(group -> group.items().stream()).flatMap(member -> member.item().header().stream())
             .filter(paragraph -> shape.finite(wording.of(paragraph)))
             .flatMap(paragraph -> form(paragraph, wording).stream());
-        return Stream.concat(bodies(document, fragments, wording), forms).distinct().toList();
+        return Stream.concat(bodies(parsed, fragments, wording), forms).distinct().toList();
     }
 
-    private static Stream<Finding> bodies(Document document, Set<ItemPlace> fragments, ListWording wording) {
-        List<StructureLine> source = new StructureReading(document).lines();
-        return document.markup().structure().stream().flatMap(
-            structure -> structure.bodies().stream()
-        )
+    private static Stream<Finding> bodies(ParsedDocument parsed, Set<ItemPlace> fragments, ListWording wording) {
+        List<StructureLine> source = new StructureReading(parsed).lines();
+        return parsed.facts().structure().bodies().stream()
             .flatMap(
                 body -> numbered(
                     body.paragraphs().stream().filter(owned -> prose(owned, source)).filter(

@@ -1,11 +1,12 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -15,9 +16,9 @@ import java.util.stream.Stream;
 /**
  * Acronym occurrences in the expanded authored source, retaining native prose boundaries.
  *
- * @param document the parsed document
+ * @param parsed the parsed document
  */
-public record AcronymOccurrences(Document document) {
+public record AcronymOccurrences(ParsedDocument parsed) {
 
     private static final Pattern USED = Pattern.compile("(?<![\\p{L}\\p{N}_])(\\p{Lu}{3,5}s?)(?![\\p{L}\\p{N}_])");
 
@@ -36,12 +37,11 @@ public record AcronymOccurrences(Document document) {
      * @return the expansions at their original offsets
      */
     public List<AcronymExpansion> expansions() {
-        DocumentSource masked = new AuthorWording(this.document()).masked();
+        DocumentSource masked = new AuthorWording(this.parsed()).masked();
         Stream<SourceFragment> lines = IntStream.rangeClosed(1, masked.count()).mapToObj(
             line -> new SourceFragment(masked, line, 1, 1, masked.at(line).text().length())
         );
-        Stream<SourceFragment> paragraphs = this.document().markup().structure().stream()
-            .flatMap(structure -> structure.references().paragraphs().stream())
+        Stream<SourceFragment> paragraphs = this.parsed().facts().structure().references().paragraphs().stream()
             .map(paragraph -> fragment(masked, paragraph));
         return Stream.concat(lines, paragraphs).flatMap(this::within).distinct().toList();
     }
@@ -64,7 +64,7 @@ public record AcronymOccurrences(Document document) {
     }
 
     private String wording() {
-        return new AuthorWording(this.document()).text();
+        return new AuthorWording(this.parsed()).text();
     }
 
     /**
@@ -89,5 +89,9 @@ public record AcronymOccurrences(Document document) {
         DocumentSource source = this.document().source();
         return new SourceFragment(source, 1, 1, source.count(), source.at(source.count()).text().length())
             .spanOf(match.start(), match.end());
+    }
+
+    private Document document() {
+        return this.parsed().document();
     }
 }

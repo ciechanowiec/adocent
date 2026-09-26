@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
 import java.util.List;
@@ -29,9 +29,9 @@ record HeadingLength(EffectiveConfiguration configuration) implements BuiltInChe
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
         int cap = new ConfiguredSetting(this.configuration(), this.id()).value();
-        return new StructureReading(document).actualHeadings().stream()
+        return new StructureReading(parsed).actualHeadings().stream()
             .map(heading -> finding(heading, cap))
             .flatMap(Optional::stream)
             .toList();

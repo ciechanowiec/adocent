@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import java.nio.file.Files;
@@ -59,7 +59,7 @@ class ExportCitationTest {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         workspace.written("claim.adoc", CLAIM);
         SafePath input = workspace.written(SOURCE);
-        Document document = workspace.parsed(input);
+        ParsedDocument document = workspace.parsed(input);
         String wordSource = new DocbookText(
             new SourceDocument(input), new CitationTree(new CitationReading(document), true)
         ).rendered();
@@ -80,7 +80,7 @@ class ExportCitationTest {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         workspace.written("claim.adoc", CLAIM);
         SafePath input = workspace.written(SOURCE);
-        Document document = workspace.parsed(input);
+        ParsedDocument document = workspace.parsed(input);
         SourceDocument source = new SourceDocument(input);
         Path target = root.resolve("notes.html");
         new HtmlConversion(source, new CitationTree(new CitationReading(document))).into(target);
@@ -112,7 +112,7 @@ class ExportCitationTest {
             .replace("include::claim.adoc[]", "== Parent\n\ninclude::chapter.adoc[leveloffset=+1]");
         SafePath input = workspace.written(inputText);
         Files.setLastModifiedTime(input.value(), FileTime.from(Instant.parse("2004-05-06T07:08:09Z")));
-        Document document = workspace.parsed(input);
+        ParsedDocument document = workspace.parsed(input);
         Path repaired = root.resolve("repaired.html");
         Path nativeOutput = root.resolve("native.html");
         new HtmlConversion(new SourceDocument(input), new CitationTree(new CitationReading(document))).into(repaired);

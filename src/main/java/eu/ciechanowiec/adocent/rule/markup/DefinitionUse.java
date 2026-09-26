@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.HashSet;
 import java.util.List;
@@ -21,9 +22,10 @@ record DefinitionUse() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        DefinitionInventory inventory = new DefinitionInventory(document);
-        ReferenceTargets targets = new ReferenceTargets(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
+        DefinitionInventory inventory = new DefinitionInventory(parsed);
+        ReferenceTargets targets = new ReferenceTargets(parsed);
         DefinitionMentions mentions = new DefinitionMentions(inventory.terms(), targets, document.language());
         return inventory.passages().stream().flatMap(passage -> findings(passage, mentions, targets)).toList();
     }

@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.api.Block;
-import eu.ciechanowiec.adocent.api.BlockOrigin;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -24,20 +24,21 @@ record LanguageTaggedListing() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return document.body()
+    public List<Finding> findings(ParsedDocument parsed) {
+        return parsed.facts()
             .blocks()
             .stream()
-            .filter(block -> block.origin().flatMap(BlockOrigin::style).filter("source"::equals).isPresent())
-            .flatMap(block -> finding(block).stream())
+            .filter(read -> read.origin().style().filter("source"::equals).isPresent())
+            .flatMap(read -> finding(read).stream())
             .toList();
     }
 
-    private static Optional<Finding> finding(Block block) {
+    private static Optional<Finding> finding(NativeBlock read) {
+        Block block = read.block();
         if (block.languageTag().filter(tag -> !tag.isBlank()).isEmpty()) {
             return Optional.of(Finding.at(block, "Source block declares no nonblank language tag"));
         }
-        return block.origin().flatMap(BlockOrigin::language).filter(fact -> !fact.supported()).map(
+        return read.origin().language().filter(fact -> !fact.supported()).map(
             fact -> Finding.at(
                 block, "Source language '%s' is unsupported by the selected %s highlighter"
                     .formatted(fact.language(), fact.highlighter())

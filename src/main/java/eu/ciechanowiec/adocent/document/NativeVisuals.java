@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Block;
-import eu.ciechanowiec.adocent.api.ImageAlternative;
-import eu.ciechanowiec.adocent.api.NativeVisual;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
-import eu.ciechanowiec.adocent.api.VisualOrigin;
+import eu.ciechanowiec.adocent.facts.ImageAlternative;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.NativeVisual;
+import eu.ciechanowiec.adocent.facts.VisualOrigin;
 import java.util.Map;
 import java.util.Optional;
 import org.asciidoctor.ast.StructuralNode;
@@ -55,14 +55,14 @@ record NativeVisuals(StructuralNode node, ProseContext context) {
         return new ImageAlternative(alt, ownership.associatedProse(), ownership.decorative(), authored.isPresent());
     }
 
-    private NativeVisual diagram(Block block, VisualContext ownership) {
-        SourceSpan span = block.span();
+    private NativeVisual diagram(NativeBlock drawing, VisualContext ownership) {
+        SourceSpan span = drawing.block().span();
         SourceSpan point = new SourceSpan(
             span.path(), span.startLine(), span.startColumn(), span.startLine(),
             span.startColumn()
         );
         return new NativeVisual(
-            new VisualOrigin(block.origin().orElseThrow().position(), point, true),
+            new VisualOrigin(drawing.origin().position(), point, true),
             ownership.caption(), Optional.empty()
         );
     }

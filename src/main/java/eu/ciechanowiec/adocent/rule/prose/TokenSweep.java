@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.regex.MatchResult;
@@ -34,11 +34,11 @@ record TokenSweep(Pattern pattern, String message, BiPredicate<ProseLine, MatchR
     /**
      * Finds every stretch of body prose the corpus objects to.
      *
-     * @param document the document to read
+     * @param parsed the document to read
      * @return one finding for each match, at the columns the match covers
      */
-    List<Finding> found(Document document) {
-        return new ProseReading(document).lines().stream().flatMap(this::on).toList();
+    List<Finding> found(ParsedDocument parsed) {
+        return new ProseReading(parsed).lines().stream().flatMap(this::on).toList();
     }
 
     private Stream<Finding> on(ProseLine line) {

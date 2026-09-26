@@ -1,8 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
 import eu.ciechanowiec.adocent.api.Paragraph;
-import eu.ciechanowiec.adocent.api.ReferenceScope;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.NativeVisual;
+import eu.ciechanowiec.adocent.facts.ReferenceScope;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -47,6 +48,16 @@ record ReferenceProse(StructuralNode node, ProseContext context) {
             return Optional.of(structural);
         }
         return Optional.ofNullable(node.getParent()).flatMap(ReferenceProse::owner);
+    }
+
+    /**
+     * Gives the native visual occurrence of the node, which a node inside a table cell never has.
+     *
+     * @param cell the table cell the node is written in, absent for a node outside every cell
+     * @return the visual the node establishes, or nothing
+     */
+    Stream<NativeVisual> visuals(Optional<LocatedCell> cell) {
+        return cell.isPresent() ? Stream.empty() : new NativeVisuals(this.node(), this.context()).read().stream();
     }
 
     Stream<BodyParagraph> paragraphs() {

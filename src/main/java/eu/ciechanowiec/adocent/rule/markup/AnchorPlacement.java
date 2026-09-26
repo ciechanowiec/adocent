@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.document.AnchorDeclaration;
 import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -12,9 +12,9 @@ import java.util.stream.IntStream;
 /**
  * Direct source placement of canonical anchors, independent of the native parser's permissive attachment.
  *
- * @param document the parsed input
+ * @param parsed the parsed input
  */
-record AnchorPlacement(Document document) {
+record AnchorPlacement(ParsedDocument parsed) {
 
     /**
      * Reports block anchors off their section heading and ordinary anchors not directly on text.
@@ -22,8 +22,8 @@ record AnchorPlacement(Document document) {
      * @return placement defects at declaration openings
      */
     List<Finding> findings() {
-        List<MarkupLine> lines = new MarkupReading(this.document()).lines();
-        Optional<Integer> bibliography = new SourcesSection(this.document()).anchorPosition();
+        List<MarkupLine> lines = new MarkupReading(this.parsed()).lines();
+        Optional<Integer> bibliography = new SourcesSection(this.parsed()).anchorPosition();
         return IntStream.range(0, lines.size()).filter(
             index -> bibliography.filter(position -> position == index + 1).isEmpty()
         ).filter(index -> lines.get(index).prose()).boxed().flatMap(
@@ -41,7 +41,7 @@ record AnchorPlacement(Document document) {
 
     private boolean direct(AnchorMark anchor, int position) {
         if (standalone(anchor.line())) {
-            return this.document().reading().headings().stream().flatMap(List::stream)
+            return this.parsed().facts().headings().stream()
                 .anyMatch(
                     heading -> heading.position() == position + 1
                         && heading.identifier().filter(anchor.id()::equals).isPresent()

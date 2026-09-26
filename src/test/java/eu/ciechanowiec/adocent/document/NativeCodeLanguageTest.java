@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.LanguageSupport;
+import eu.ciechanowiec.adocent.facts.LanguageSupport;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

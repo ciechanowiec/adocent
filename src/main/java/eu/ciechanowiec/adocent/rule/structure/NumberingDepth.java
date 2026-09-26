@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.ListGroup;
-import eu.ciechanowiec.adocent.api.ListMember;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ListMember;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -26,11 +26,11 @@ record NumberingDepth() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        List<Finding> nativeItems = new ListRuns(document).all().stream()
+    public List<Finding> findings(ParsedDocument parsed) {
+        List<Finding> nativeItems = new ListRuns(parsed).all().stream()
             .flatMap(group -> group.items().stream().flatMap(item -> finding(group, item).stream())).distinct()
             .toList();
-        Stream<Finding> raw = new StructureReading(document).readings().stream().flatMap(List::stream)
+        Stream<Finding> raw = new StructureReading(parsed).readings().stream().flatMap(List::stream)
             .filter(StructureLine::markup).flatMap(line -> raw(line).stream())
             .filter(finding -> nativeItems.stream().noneMatch(item -> sameOpening(item.span(), finding.span())));
         return Stream.concat(nativeItems.stream(), raw).distinct().toList();

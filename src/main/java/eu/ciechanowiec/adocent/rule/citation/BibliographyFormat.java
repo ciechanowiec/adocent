@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentElement;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
@@ -9,6 +8,7 @@ import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.SourcesSection;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Map;
@@ -42,16 +42,16 @@ record BibliographyFormat() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        BibliographySection section = new BibliographySection(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        BibliographySection section = new BibliographySection(parsed);
         return Stream.of(
             section.forbidden().stream().map(BibliographyFormat::refused),
             section.unmarked().stream().map(BibliographyFormat::unmarked),
             marked(section),
             section.trailing().stream().map(BibliographyFormat::trailing),
             section.foreign().stream().map(BibliographyFormat::foreign),
-            entries(document),
-            new SourceRecordForm(document).findings().stream()
+            entries(parsed),
+            new SourceRecordForm(parsed).findings().stream()
         )
             .flatMap(found -> found)
             .toList();
@@ -116,8 +116,8 @@ record BibliographyFormat() implements BuiltInCheck {
         );
     }
 
-    private static Stream<Finding> entries(Document document) {
-        List<BibliographyItem> written = new BibliographyItems(document).all();
+    private static Stream<Finding> entries(ParsedDocument parsed) {
+        List<BibliographyItem> written = new BibliographyItems(parsed).all();
         Map<String, Integer> labels = first(written);
         return IntStream.range(0, written.size()).boxed()
             .flatMap(

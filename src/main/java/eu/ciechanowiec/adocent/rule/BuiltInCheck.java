@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 
 /**
@@ -17,6 +17,11 @@ import java.util.List;
  * <p>A rule that reads a numeric setting is built with the effective configuration of the run, so
  * the value it reads is the value the project repository resolved rather than a figure written into
  * the check.
+ *
+ * <p>Most built-in rules implement this interface directly, because they read native facts of the
+ * parse, mainly through the author-wording view, which masks bibliography metadata by the native
+ * source records, and through the helpers built on it. A rule that needs only the public view of the
+ * document, which is what a custom rule reads, is a {@link DocumentCheck}.
  */
 public interface BuiltInCheck {
 
@@ -28,10 +33,10 @@ public interface BuiltInCheck {
     RuleId id();
 
     /**
-     * Checks one document.
+     * Checks one document with the native facts of its parse at hand.
      *
-     * @param document the parsed document, which the rule reads and never changes
+     * @param parsed the parsed document and its native facts, which the rule reads and never changes
      * @return the findings the rule raises, in the order it raises them
      */
-    List<Finding> findings(Document document);
+    List<Finding> findings(ParsedDocument parsed);
 }

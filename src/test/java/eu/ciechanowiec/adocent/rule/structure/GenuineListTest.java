@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.rule.structure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -124,7 +124,7 @@ class GenuineListTest {
 
     @Test
     void readsStandaloneTableCellsSeparately(@TempDir Path root) {
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root,
             """
                 [cols="a,a"]
@@ -212,11 +212,11 @@ class GenuineListTest {
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String body, Language language) {
+    private static ParsedDocument parsed(Path root, String body, Language language) {
         Path file = root.resolve("document.adoc");
         Files.writeString(file, "= Title\n\n== Section\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(file), language).model();
+        return new DocumentParse(repository, repository.required(file), language).parsed();
     }
 
     @ParameterizedTest
@@ -225,17 +225,19 @@ class GenuineListTest {
     void keepsWholeNativeSentencesAcrossIncludedFiles(String citation, @TempDir Path root) {
         Files.writeString(root.resolve("first.adoc"), ". Participants" + citation + "\n");
         Files.writeString(root.resolve("second.adoc"), ". Visitors\n");
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root,
             "include::first.adoc[]\nreceive materials.\ninclude::second.adoc[]\nreceive leaflets.", Language.ENGLISH
         );
         assertEquals(
             List.of("Participants" + citation + " receive materials.", "Visitors receive leaflets."),
-            document.body().listItems().stream().map(item -> item.header().orElseThrow().text()).toList()
+            document.document().body().listItems().stream().map(item -> item.header().orElseThrow().text()).toList()
         );
         assertEquals(
             "Participants receive materials.", new ListWording(document)
-                .of(document.body().listItems().getFirst().header().orElseThrow()).strip().replaceAll("\\s+", " ")
+                .of(document.document().body().listItems().getFirst().header().orElseThrow()).strip().replaceAll(
+                    "\\s+", " "
+                )
         );
         assertEquals(List.of(), RULE.findings(document));
         assertEquals(List.of(), new NumberedParagraphs().findings(document));
@@ -247,7 +249,7 @@ class GenuineListTest {
     void checksSentenceFormBeyondTheClippedSourceSpan(String subject, String object, @TempDir Path root) {
         Files.writeString(root.resolve("first.adoc"), ". " + subject + "\n");
         Files.writeString(root.resolve("second.adoc"), ". Visitors\n");
-        Document document = parsed(
+        ParsedDocument document = parsed(
             root,
             "include::first.adoc[]\nreceive " + object + "\ninclude::second.adoc[]\nreceive leaflets.", Language.ENGLISH
         );

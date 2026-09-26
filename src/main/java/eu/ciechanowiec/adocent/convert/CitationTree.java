@@ -51,7 +51,7 @@ final class CitationTree extends Treeprocessor {
         List<CitedFootnote> citations = reading.citations();
         this.bodies = citations.stream().map(footnote -> normalized(footnote.body()))
             .collect(Collectors.toUnmodifiableSet());
-        this.labels = docx ? LabeledReferences.of(reading.document().markup().bibliography())
+        this.labels = docx ? LabeledReferences.of(reading.parsed().document().markup().bibliography())
             : new LabeledReferences(Map.of());
         this.inlined = InlinedFootnotes.of(
             docx ? citations.stream().collect(

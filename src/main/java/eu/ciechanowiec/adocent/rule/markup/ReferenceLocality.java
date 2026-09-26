@@ -3,9 +3,10 @@ package eu.ciechanowiec.adocent.rule.markup;
 import eu.ciechanowiec.adocent.api.Anchor;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.ListGroup;
 import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -26,9 +27,10 @@ record ReferenceLocality() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        ReferenceParagraphs contexts = new ReferenceParagraphs(document);
-        ReferenceTargets targets = new ReferenceTargets(document);
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
+        ReferenceParagraphs contexts = new ReferenceParagraphs(parsed);
+        ReferenceTargets targets = new ReferenceTargets(parsed);
         List<ReferenceParagraph> paragraphs = contexts.all();
         return paragraphs.stream().flatMap(
             paragraph -> paragraph.references().stream()

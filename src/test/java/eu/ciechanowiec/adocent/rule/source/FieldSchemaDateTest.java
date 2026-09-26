@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,7 +35,7 @@ class FieldSchemaDateTest {
                 + "\n" + fields + "\nNot archived:: paper copy\n"
         );
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
         List<Finding> found = new FieldSchema(repository).findings(document);
         assertEquals(1, found.size());
         assertTrue(found.getFirst().message().contains("Sender".equals(field) ? "an email address" : "31 August 2028"));
@@ -126,7 +126,7 @@ class FieldSchemaDateTest {
         Path input = workspace.resolve("dates.adoc");
         Files.writeString(input, "= Dates\n\nThe museum publishes a notice.\n\ninclude::references.adoc[]\n");
         ProjectRepository repository = new ProjectRepository(workspace);
-        Document document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).model();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
         List<Finding> found = new FieldSchema(repository).findings(document);
         assertEquals(1, found.size());
         assertEquals("references.adoc", found.getFirst().span().path().getFileName().toString());

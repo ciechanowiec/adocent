@@ -5,11 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.api.Block;
-import eu.ciechanowiec.adocent.api.BlockOrigin;
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentBody;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.BlockOrigin;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.NativeFacts;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -38,9 +39,9 @@ class LanguageTaggedListingTest {
     @ParameterizedTest
     @ValueSource(strings = {"[source]", "[source,\"\"]", "[source,\" \"]", "[source,language=\" \"]"})
     void rejectsMissingAndBlankTagsWithoutLosingNativeSourceIdentity(String attributes) {
-        Document document = this.parsed(attributes + "\n----\n" + CONTENT + "\n----");
-        Block block = document.body().blocks().getFirst();
-        assertEquals(Optional.of(SOURCE), block.origin().orElseThrow().style());
+        ParsedDocument document = this.parsed(attributes + "\n----\n" + CONTENT + "\n----");
+        Block block = document.document().body().blocks().getFirst();
+        assertEquals(Optional.of(SOURCE), document.facts().origin(block).orElseThrow().style());
         assertTrue(block.languageTag().orElse("").isBlank());
         assertEquals(1, new LanguageTaggedListing().findings(document).size());
         assertEquals(block.span(), new LanguageTaggedListing().findings(document).getFirst().span());
@@ -48,7 +49,7 @@ class LanguageTaggedListingTest {
 
     @Test
     void usesNativeResolutionAndPositionalPrecedenceAtEachOccurrence() {
-        Document document = this.parsed(
+        ParsedDocument document = this.parsed(
             ":tag: python\n\n[source,{tag}]\n----\n" + CONTENT + "\n----\n\n"
                 + ":tag:\n\n[source,{tag}]\n----\n" + CONTENT + "\n----\n\n"
                 + "[source,python,language=notalanguage]\n----\n" + CONTENT + "\n----\n\n"
@@ -56,54 +57,55 @@ class LanguageTaggedListingTest {
         );
         assertEquals(
             List.of(Optional.of(PYTHON), Optional.empty(), Optional.of(PYTHON), Optional.of(PYTHON)),
-            document.body().blocks().stream().map(Block::languageTag).toList()
+            tags(document)
         );
         assertEquals(
-            List.of(Optional.of(SOURCE)), document.body().blocks().stream()
-                .map(block -> block.origin().orElseThrow().style()).distinct().toList()
+            List.of(Optional.of(SOURCE)), styles(document)
         );
         assertEquals(1, new LanguageTaggedListing().findings(document).size());
         assertEquals(
-            document.body().blocks().get(1).span(), new LanguageTaggedListing().findings(document).getFirst().span()
+            document.document().body().blocks().get(1).span(), new LanguageTaggedListing().findings(document).getFirst()
+                .span()
         );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"text", "python", "py", "notalanguage"})
     void checksPresenceWithoutCertifyingLanguageMembership(String tag) {
-        Document document = this.parsed("[source," + tag + "]\n----\n" + CONTENT + "\n----");
-        assertEquals(Optional.of(tag), document.body().blocks().getFirst().languageTag());
+        ParsedDocument document = this.parsed("[source," + tag + "]\n----\n" + CONTENT + "\n----");
+        assertEquals(Optional.of(tag), document.document().body().blocks().getFirst().languageTag());
         assertEquals(List.of(), new LanguageTaggedListing().findings(document));
     }
 
     @Test
     void retainsDefaultLanguageAndCloakedLiteralSourceIdentity() {
-        Document document = this.parsed(
+        ParsedDocument document = this.parsed(
             ":source-language: python\n\n----\n" + CONTENT + "\n----\n\n"
                 + "[source]\n....\n" + CONTENT + "\n...."
         );
-        assertEquals(2, document.body().blocks().size());
+        assertEquals(2, document.document().body().blocks().size());
         assertEquals(
             List.of(Optional.of(PYTHON), Optional.of(PYTHON)),
-            document.body().blocks().stream().map(Block::languageTag).toList()
+            tags(document)
         );
         assertEquals(
-            List.of(Optional.of(SOURCE)), document.body().blocks().stream()
-                .map(block -> block.origin().orElseThrow().style()).distinct().toList()
+            List.of(Optional.of(SOURCE)), styles(document)
         );
         assertEquals(List.of(), new LanguageTaggedListing().findings(document));
     }
 
     @Test
     void doesNotInferCodeFromListingDelimitersOrPrintedAttributes() {
-        Document document = this.parsed(
+        ParsedDocument document = this.parsed(
             "----\n" + CONTENT + "\n----\n\n....\nready\n....\n\n"
                 + "[source,asciidoc]\n-----\n[source]\n----\n" + CONTENT + "\n----\n-----"
         );
-        assertEquals(3, document.body().blocks().size());
+        assertEquals(3, document.document().body().blocks().size());
         assertEquals(
             List.of(Optional.of("listing"), Optional.of("literal"), Optional.of(SOURCE)),
-            document.body().blocks().stream().map(block -> block.origin().orElseThrow().style()).toList()
+            document.document().body().blocks().stream().map(
+                block -> document.facts().origin(block).orElseThrow().style()
+            ).toList()
         );
         assertEquals(List.of(), new LanguageTaggedListing().findings(document));
     }
@@ -112,16 +114,18 @@ class LanguageTaggedListingTest {
     @SneakyThrows
     void retainsEachIncludedOccurrenceAndItsPhysicalContentOwner() {
         Files.writeString(this.root.resolve("code.adoc"), "[source,{tag}]\n----\n" + CONTENT + "\n----\n");
-        Document document = this.parsed(
+        ParsedDocument document = this.parsed(
             ":tag: python\n\ninclude::code.adoc[]\n\n:tag:\n\ninclude::code.adoc[]"
         );
-        List<Block> blocks = document.body().blocks();
+        List<Block> blocks = document.document().body().blocks();
         assertEquals(2, blocks.size());
         assertEquals(blocks.getFirst().span(), blocks.getLast().span());
         assertEquals(Path.of("code.adoc"), blocks.getLast().span().path());
         assertEquals(3, blocks.getLast().span().startLine());
         assertTrue(
-            blocks.getFirst().origin().orElseThrow().position() < blocks.getLast().origin().orElseThrow().position()
+            document.facts().origin(blocks.getFirst()).orElseThrow().position() < document.facts().origin(
+                blocks.getLast()
+            ).orElseThrow().position()
         );
         assertEquals(1, new LanguageTaggedListing().findings(document).size());
         assertEquals(blocks.getLast().span(), new LanguageTaggedListing().findings(document).getFirst().span());
@@ -129,9 +133,11 @@ class LanguageTaggedListingTest {
 
     @Test
     void retainsNativeSourceStyleAndPhysicalContentWithinAParsedCell() {
-        Document document = this.parsed("[cols=\"a\"]\n|===\n|[source,python]\n----\n" + CONTENT + "\n----\n|===");
-        Block block = document.body().blocks().getFirst();
-        assertEquals(Optional.of(SOURCE), block.origin().orElseThrow().style());
+        ParsedDocument document = this.parsed(
+            "[cols=\"a\"]\n|===\n|[source,python]\n----\n" + CONTENT + "\n----\n|==="
+        );
+        Block block = document.document().body().blocks().getFirst();
+        assertEquals(Optional.of(SOURCE), document.facts().origin(block).orElseThrow().style());
         assertEquals(Optional.of(PYTHON), block.languageTag());
         assertEquals(7, block.span().startLine());
         assertEquals(List.of(CONTENT), block.lines());
@@ -140,41 +146,43 @@ class LanguageTaggedListingTest {
 
     @Test
     void keepsAnEmptyVerbatimBlockWithoutInventingContentOrigin() {
-        Document document = this.parsed("----\n----");
-        Block block = document.body().blocks().getFirst();
+        ParsedDocument document = this.parsed("----\n----");
+        Block block = document.document().body().blocks().getFirst();
         assertEquals(List.of(), block.lines());
-        assertEquals(Optional.empty(), block.origin());
+        assertEquals(Optional.empty(), document.facts().origin(block));
         assertEquals(List.of(), new LanguageTaggedListing().findings(document));
     }
 
     @Test
-    void preservesLegacyConstructionWithoutInventingCodeIntentOrLosingDiagramIdentity() {
-        Document original = this.parsed("[source]\n----\n" + CONTENT + "\n----");
-        Block parsed = original.body().blocks().getFirst();
-        Block legacy = new Block(parsed.kind(), parsed.languageTag(), parsed.lines(), parsed.span());
-        BlockOrigin origin = new BlockOrigin(5, true);
-        assertTrue(legacy.origin().isEmpty());
-        assertTrue(origin.style().isEmpty());
-        assertTrue(origin.language().isEmpty());
-        assertTrue(new BlockOrigin(5, true, Optional.of(SOURCE)).language().isEmpty());
-        assertFalse(parsed.origin().orElseThrow().diagram());
-        Block drawing = new Block(
-            parsed.kind(), parsed.languageTag(), parsed.lines(), parsed.span(), Optional.of(origin)
+    void neitherInfersCodeIntentFromADrawingOriginNorLosesItsDiagramIdentity() {
+        ParsedDocument original = this.parsed("[source]\n----\n" + CONTENT + "\n----");
+        Block block = original.document().body().blocks().getFirst();
+        NativeFacts facts = original.facts();
+        assertFalse(facts.origin(block).orElseThrow().diagram());
+        BlockOrigin drawing = new BlockOrigin(5, true, Optional.empty(), Optional.empty(), Optional.empty());
+        ParsedDocument document = new ParsedDocument(
+            original.document(),
+            new NativeFacts(
+                facts.sourceRecords(), facts.headings(), List.of(new NativeBlock(block, drawing)), facts.structure()
+            )
         );
-        DocumentBody body = new DocumentBody(List.of(), List.of(), List.of(), List.of(legacy, drawing), List.of());
-        Document document = new Document(
-            original.language(), original.input(), original.reading(), body, original.markup(), original.source(),
-            original.span()
-        );
-        assertEquals(List.of(drawing), body.diagrams());
+        assertEquals(List.of(block), document.facts().diagrams());
         assertEquals(List.of(), new LanguageTaggedListing().findings(document));
     }
 
+    private static List<Optional<String>> tags(ParsedDocument document) {
+        return document.document().body().blocks().stream().map(Block::languageTag).toList();
+    }
+
+    private static List<Optional<String>> styles(ParsedDocument document) {
+        return document.facts().blocks().stream().map(read -> read.origin().style()).distinct().toList();
+    }
+
     @SneakyThrows
-    private Document parsed(String body) {
+    private ParsedDocument parsed(String body) {
         Path file = this.root.resolve("document.adoc");
         Files.writeString(file, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).model();
+        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
     }
 }

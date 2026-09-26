@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.rule.convention;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -89,7 +89,7 @@ class TemporalNotationTest {
         strings = {"Status:: final\n2028-08-31", "ifdef::backend-html5[]\nStatus:: final 2028-08-31\nendif::[]"}
     )
     void checksKnownRawDateFieldsWithoutInventingCoordinates(String field, @TempDir Path root) {
-        Document document = document(root, sources(field), Language.ENGLISH);
+        ParsedDocument document = document(root, sources(field), Language.ENGLISH);
         List<Finding> found = new DateFormat().findings(document);
         assertEquals(1, found.size());
         assertTrue(found.getFirst().message().contains("Field 'Status'"));
@@ -110,7 +110,7 @@ class TemporalNotationTest {
     void preservesIncludedLocationsAndExactNamesForEachTemporalRule(String value, String rule, @TempDir Path root) {
         Path included = root.resolve("details.adoc");
         Files.writeString(included, "Read `" + value + "`.\n\nText " + value + ".\n");
-        Document document = document(root, "include::details.adoc[]", Language.ENGLISH);
+        ParsedDocument document = document(root, "include::details.adoc[]", Language.ENGLISH);
         List<Finding> found = new DateChecks(NOTHING).all().stream()
             .filter(check -> check.id().name().equals(rule)).flatMap(check -> check.findings(document).stream())
             .toList();
@@ -132,7 +132,7 @@ class TemporalNotationTest {
         String body = "Read Original " + value + ".\n\nThe notice says \"" + value
             + "\".\n\n[quote]\n____\n" + value + "\n____\n\n"
             + sources("Status:: final").replace("Title:: Record", "Title:: Original " + value);
-        Document document = document(root, body, Language.ENGLISH);
+        ParsedDocument document = document(root, body, Language.ENGLISH);
         assertEquals(
             List.of(), new DateChecks(NOTHING).all().stream()
                 .filter(check -> check.id().name().equals(rule)).flatMap(check -> check.findings(document).stream())
@@ -160,7 +160,7 @@ class TemporalNotationTest {
     )
     void leavesLocatedAndUnlocatedTypedDurationsToTheirSchema(String field, @TempDir Path root) {
         String text = sources(field).replace("Type:: Report", "Type:: Recording\nMedium:: audio");
-        Document document = document(root, text, Language.ENGLISH);
+        ParsedDocument document = document(root, text, Language.ENGLISH);
         assertEquals(List.of(), new Duration(NOTHING).findings(document));
         assertEquals(List.of(), new DateFormat().findings(document));
     }
@@ -171,10 +171,10 @@ class TemporalNotationTest {
     }
 
     @SneakyThrows
-    private static Document document(Path root, String body, Language language) {
+    private static ParsedDocument document(Path root, String body, Language language) {
         Path input = root.resolve("notes.adoc");
         Files.writeString(input, "= Notes\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), language).model();
+        return new DocumentParse(repository, repository.required(input), language).parsed();
     }
 }

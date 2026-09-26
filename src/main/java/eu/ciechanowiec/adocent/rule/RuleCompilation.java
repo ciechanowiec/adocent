@@ -25,6 +25,7 @@ import javax.tools.Diagnostic;
 import javax.tools.DiagnosticCollector;
 import javax.tools.FileObject;
 import javax.tools.JavaCompiler;
+import javax.tools.JavaFileManager;
 import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
@@ -34,9 +35,10 @@ import org.jspecify.annotations.Nullable;
  * One compilation of every custom rule file of a project repository.
  *
  * <p>The files are compiled together and in one step, because a rule may mention a class another
- * rule file declares. Nothing is on the classpath but the adocent JAR, so the custom rule API and the
- * Java standard library are all a rule can import, and the release is fixed at the version the
- * specification names rather than taken from whichever compiler is running.
+ * rule file declares. Nothing is on the classpath but the adocent JAR, and every adocent package in
+ * it but the custom rule API is hidden from the compilation, so importing one is a compilation error.
+ * The release is fixed at the version the specification names rather than taken from whichever
+ * compiler is running.
  *
  * <p>The class files go to a temporary directory of the process rather than into the project
  * repository, because a run writes nothing into a repository it was asked only to read. The
@@ -64,8 +66,8 @@ record RuleCompilation(ProjectRepository repository, List<SafePath> sources) {
      * <p>A repository that keeps no custom rule is compiled by doing nothing, because a compilation
      * task that is given no file to compile is an error rather than an empty result. The loader is
      * dedicated to the run, and it delegates to the loader of adocent itself for everything it does
-     * not hold, which is what makes the custom rule API and the Java standard library the only
-     * things a rule can reach.
+     * not hold. What a rule can reach is settled by the compilation, which sees no adocent package but
+     * the custom rule API.
      *
      * @return the loader holding the compiled classes
      * @throws FailedRunException when the runtime carries no compiler or the compilation fails
@@ -102,8 +104,9 @@ record RuleCompilation(ProjectRepository repository, List<SafePath> sources) {
         Iterable<? extends JavaFileObject> units = reading.getJavaFileObjectsFromPaths(
             this.sources().stream().map(SafePath::value).toList()
         );
+        JavaFileManager hiding = new ApiOnlyFiles(reading).reading();
         boolean compiled = compiler.getTask(
-            new StringWriter(), reading, reported, options(output), List.of(), units
+            new StringWriter(), hiding, reported, options(output), List.of(), units
         ).call();
         if (!compiled) {
             throw new FailedRunException(this.refusal(reported));
@@ -117,8 +120,8 @@ record RuleCompilation(ProjectRepository repository, List<SafePath> sources) {
     }
 
     /*
-     * The JAR that adocent itself runs from is the only entry, so a rule compiles against the custom
-     * rule API and against nothing else adocent depends on.
+     * The JAR that adocent itself runs from is the only entry. It holds every adocent package, and the
+     * file manager the compilation reads through hides all of them but the custom rule API.
      */
     private static String classpath() {
         CodeSource carrying = Rule.class.getProtectionDomain().getCodeSource();

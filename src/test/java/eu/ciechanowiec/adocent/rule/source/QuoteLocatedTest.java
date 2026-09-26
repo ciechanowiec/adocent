@@ -241,7 +241,7 @@ class QuoteLocatedTest {
     }
 
     private static List<Finding> located(SourceReading reading) {
-        return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.document());
+        return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.parsed());
     }
 
     private static String document(String archived, String locator, String quote) {

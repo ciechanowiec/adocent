@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.ConfiguredLanguage;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
@@ -50,15 +50,15 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
      *                            cannot finish
      */
     public void produced(Collection<OutputFormat> formats) {
-        Document document = this.parsed();
-        new LocalReferences(this.rules().repository(), this.input(), document).verified();
+        ParsedDocument parsed = this.parsed();
+        new LocalReferences(this.rules().repository(), this.input(), parsed.document()).verified();
         ConversionResources resources = new ConversionResources(
             this.rules().repository(),
             new ConfiguredConversion(this.rules().configuration()),
             new StagedResources()
         );
         Renderings renderings = new Renderings(
-            new SourceDocument(this.input()), document, this.pandoc(), resources
+            new SourceDocument(this.input()), parsed, this.pandoc(), resources
         );
         ordered(formats).forEach(
             format -> new OutputFile(this.rules().repository(), this.input(), format)
@@ -66,12 +66,12 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
         );
     }
 
-    private Document parsed() {
+    private ParsedDocument parsed() {
         return new DocumentParse(
             this.rules().repository(),
             this.input(),
             new ConfiguredLanguage(this.rules().configuration()).fallback()
-        ).model();
+        ).parsed();
     }
 
     /*

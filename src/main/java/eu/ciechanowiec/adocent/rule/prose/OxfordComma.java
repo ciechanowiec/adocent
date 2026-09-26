@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -38,8 +38,8 @@ record OxfordComma() implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
-        return new ProseReading(document).lines().stream().flatMap(OxfordComma::on).toList();
+    public List<Finding> findings(ParsedDocument parsed) {
+        return new ProseReading(parsed).lines().stream().flatMap(OxfordComma::on).toList();
     }
 
     private static Stream<Finding> on(ProseLine line) {

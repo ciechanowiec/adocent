@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.api;
+package eu.ciechanowiec.adocent.facts;
 
 /**
  * Exact expanded occurrence ownership of a paragraph by one native sibling list.

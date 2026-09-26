@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.api.Anchor;
-import eu.ciechanowiec.adocent.api.Block;
 import eu.ciechanowiec.adocent.api.ListItem;
 import eu.ciechanowiec.adocent.api.Paragraph;
 import eu.ciechanowiec.adocent.api.Section;
@@ -73,11 +72,11 @@ record MarkupTree(ProseContext context, StructuralNode root, List<Anchor> anchor
     }
 
     /**
-     * Gives every listing and literal block.
+     * Gives every listing and literal block, each with its native origin.
      *
      * @return the blocks, in the order they are written
      */
-    List<Block> blocks() {
+    List<ReadBlock> blocks() {
         return new Blocks(this.context().spans()).from(new NodeTree(this.root()).withCells());
     }
 

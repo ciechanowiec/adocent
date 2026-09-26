@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.TableCell;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -58,10 +58,10 @@ class TableHeadersTest {
     @Test
     void projectsVerticalSpansToPhysicalBodyColumns(@TempDir Path root) {
         String table = "[cols=\"1,1,1\",options=\"header\"]\n|===\n.2+|Group |Name |Status\n|Item |Ready\n|===";
-        Document document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
         assertEquals(List.of(), new TableHeaders().findings(document));
         assertEquals(
-            List.of(1, 2, 3, 2, 3), document.body().paragraphs().stream()
+            List.of(1, 2, 3, 2, 3), document.document().body().paragraphs().stream()
                 .flatMap(paragraph -> paragraph.cell().stream()).map(TableCell::column).toList()
         );
     }
@@ -70,9 +70,9 @@ class TableHeadersTest {
     @ValueSource(strings = {"<i></i>", "<em></em>", "<i> </i>", "<svg></svg>", "<svg><g></g></svg>"})
     void refusesEmptyPassthroughFormattingAsAHeader(String formatting, @TempDir Path root) {
         String table = "[cols=\"1,1\",options=\"header\"]\n|===\n|pass:[" + formatting + "] |Name\n|Ready |Item\n|===";
-        Document document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
         assertEquals(
-            formatting, document.markup().structure().orElseThrow().tables().getFirst().headers().getFirst().text()
+            formatting, document.facts().structure().tables().getFirst().headers().getFirst().text()
         );
         assertEquals(1, new TableHeaders().findings(document).size());
     }
@@ -80,10 +80,10 @@ class TableHeadersTest {
     @Test
     void retainsActualNativeFontIconRendering(@TempDir Path root) {
         String table = "[cols=\"1,1\",options=\"header\"]\n|===\n|icon:check[] |Name\n|Ready |Item\n|===";
-        Document document = new StructureWorkspace(root).parsed("= Title\n:icons: font\n\n" + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root).parsed("= Title\n:icons: font\n\n" + table + NEWLINE);
         assertEquals(
             "<span class=\"icon\"><i class=\"fa fa-check\"></i></span>",
-            document.markup().structure().orElseThrow().tables().getFirst().headers().getFirst().text()
+            document.facts().structure().tables().getFirst().headers().getFirst().text()
         );
         assertEquals(List.of(), new TableHeaders().findings(document));
     }
@@ -93,9 +93,9 @@ class TableHeadersTest {
     void retainsExplicitSvgDrawingContent(String shape, @TempDir Path root) {
         String graphic = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">" + shape + "</svg>";
         String table = "[cols=\"1,1\",options=\"header\"]\n|===\n|pass:[" + graphic + "] |Name\n|Ready |Item\n|===";
-        Document document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
         assertEquals(
-            graphic, document.markup().structure().orElseThrow().tables().getFirst().headers().getFirst().text()
+            graphic, document.facts().structure().tables().getFirst().headers().getFirst().text()
         );
         assertEquals(List.of(), new TableHeaders().findings(document));
     }
@@ -105,9 +105,9 @@ class TableHeadersTest {
         String graphic = "<svg width=\"10\" height=\"10\">" + " ".repeat(LONG_SVG_PREFIX)
             + "<rect width=\"10\" height=\"10\"/></svg>";
         String table = "[cols=\"1,1\",options=\"header\"]\n|===\n|pass:[" + graphic + "] |Name\n|Ready |Item\n|===";
-        Document document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
         assertEquals(
-            graphic, document.markup().structure().orElseThrow().tables().getFirst().headers().getFirst().text()
+            graphic, document.facts().structure().tables().getFirst().headers().getFirst().text()
         );
         assertEquals(List.of(), new TableHeaders().findings(document));
     }

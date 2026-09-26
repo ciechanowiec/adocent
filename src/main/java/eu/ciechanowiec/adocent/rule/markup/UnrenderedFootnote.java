@@ -6,7 +6,7 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.RenderedDocument;
-import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.DocumentCheck;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  * defect is only visible in what the renderer produced, so this is the one markup rule that reads the
  * rendered page rather than the source, and it reports at the source line the macro was written on.
  */
-record UnrenderedFootnote() implements BuiltInCheck {
+record UnrenderedFootnote() implements DocumentCheck {
 
     private static final Pattern LITERAL = Pattern.compile("footnote:([\\w-]*)\\[");
 

@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
 import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolEngines;
@@ -46,9 +47,10 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
      */
     public List<RaisedFinding> findings() {
         new LanguageToolEngines().warmingAhead(this.language());
-        Document document = this.parsed();
+        ParsedDocument parsed = this.parsed();
+        Document document = parsed.document();
         List<RaisedFinding> raised = new RuleExecution(
-            document,
+            parsed,
             this.effective(document),
             this.rules(),
             new ProjectVocabulary(this.rules().repository(), document.language()).assembled()
@@ -65,8 +67,8 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
         return new DocumentLanguage(this.input().value(), this.fallback()).chosen();
     }
 
-    private Document parsed() {
-        return new DocumentParse(this.rules().repository(), this.input(), this.fallback()).model();
+    private ParsedDocument parsed() {
+        return new DocumentParse(this.rules().repository(), this.input(), this.fallback()).parsed();
     }
 
     private Language fallback() {

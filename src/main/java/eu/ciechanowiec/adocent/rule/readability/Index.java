@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.WordedSpan;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
 import java.util.Collection;
@@ -39,10 +40,11 @@ record Index(EffectiveConfiguration configuration) implements BuiltInCheck {
     }
 
     @Override
-    public List<Finding> findings(Document document) {
+    public List<Finding> findings(ParsedDocument parsed) {
+        Document document = parsed.document();
         int cap = new ConfiguredSetting(this.configuration(), this.id()).value();
         List<Sentence> sentences = document.sentences();
-        List<String> words = words(sentences, WordedSpan.of(document));
+        List<String> words = words(sentences, WordedSpan.of(parsed));
         return Optional.of(words)
             .filter(read -> !read.isEmpty() && !sentences.isEmpty())
             .map(read -> new RoundedMean(index(read, sentences.size())))

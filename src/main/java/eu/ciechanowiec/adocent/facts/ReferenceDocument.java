@@ -1,5 +1,6 @@
-package eu.ciechanowiec.adocent.api;
+package eu.ciechanowiec.adocent.facts;
 
+import eu.ciechanowiec.adocent.api.Anchor;
 import java.nio.file.Path;
 import java.util.List;
 

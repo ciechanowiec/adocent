@@ -1,12 +1,13 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.BodyParagraph;
 import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.CrossReferences;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.BodyParagraph;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -27,23 +28,23 @@ record DefinitionInventory(Document document, List<DefinitionPassage> passages) 
         passages = List.copyOf(passages);
     }
 
-    DefinitionInventory(Document document) {
-        this(document, passages(document));
+    DefinitionInventory(ParsedDocument parsed) {
+        this(parsed.document(), passages(parsed));
     }
 
-    private static List<DefinitionPassage> passages(Document document) {
-        AuthorWording wording = new AuthorWording(document);
+    private static List<DefinitionPassage> passages(ParsedDocument parsed) {
+        Document document = parsed.document();
+        AuthorWording wording = new AuthorWording(parsed);
         DocumentSource masked = wording.masked();
-        return document.markup().structure().stream()
-            .flatMap(structure -> structure.references().paragraphs().stream()).map(
-                body -> {
-                    SourceFragment fragment = fragment(document.source(), body);
-                    return new DefinitionPassage(
-                        new ReferenceParagraph(fragment, new CrossReferences(fragment.raw()).all()),
-                        fragment(masked, body).raw(), wording.inline(fragment.raw()), body.paragraph().sentences()
-                    );
-                }
-            ).distinct().toList();
+        return parsed.facts().structure().references().paragraphs().stream().map(
+            body -> {
+                SourceFragment fragment = fragment(document.source(), body);
+                return new DefinitionPassage(
+                    new ReferenceParagraph(fragment, new CrossReferences(fragment.raw()).all()),
+                    fragment(masked, body).raw(), wording.inline(fragment.raw()), body.paragraph().sentences()
+                );
+            }
+        ).distinct().toList();
     }
 
     private static SourceFragment fragment(DocumentSource source, BodyParagraph body) {
