@@ -202,7 +202,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
      */
     private Stream<CheckedProse> checked() {
         Stream<CheckedProse> paragraphs = this.parsed().document().body().paragraphs().stream().map(
-            paragraph -> CheckedProse.of(paragraph, this.parsed().document().language())
+            CheckedProse::of
         );
         Stream<CheckedProse> headings = this.parsed().document().sections().stream().map(CheckedProse::of);
         Stream<CheckedProse> labels = this.parsed().document()

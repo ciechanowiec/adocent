@@ -1,8 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -16,31 +14,15 @@ import java.util.Set;
  * ends, or the subject it states reads a standing paragraph and leaves a fragment alone, while a rule
  * about wording reads both.
  *
+ * <p>Whether wording carries a subject and a finite verb doesn't decide it. A list item such as
+ * {@code the client terminates the contract,} can finish the sentence its introduction starts, so
+ * only the written shape tells a standing item from one that continues its introduction.
+ *
  * @param paragraph the paragraph to read the shape of
- * @param language  the optional language for bounded finite-clause recognition
  */
-public record ParagraphShape(Paragraph paragraph, Optional<Language> language) {
+public record ParagraphShape(Paragraph paragraph) {
 
     private static final Set<Character> TERMINATION = Set.of('.', '!', '?');
-
-    /**
-     * Preserves the source-shape reading for callers without a document language.
-     *
-     * @param paragraph the paragraph to classify
-     */
-    public ParagraphShape(Paragraph paragraph) {
-        this(paragraph, Optional.empty());
-    }
-
-    /**
-     * Uses the document language for definite finite clauses despite incomplete casing or punctuation.
-     *
-     * @param paragraph        the paragraph to classify
-     * @param selectedLanguage the document language
-     */
-    public ParagraphShape(Paragraph paragraph, Language selectedLanguage) {
-        this(paragraph, Optional.of(selectedLanguage));
-    }
 
     /**
      * Tells whether the paragraph stands as a sentence of its own.
@@ -52,9 +34,7 @@ public record ParagraphShape(Paragraph paragraph, Optional<Language> language) {
             .listItem()
             .filter(item -> item.span().startLine() == this.paragraph().span().startLine())
             .isPresent();
-        boolean independent = !onItemLine || this.sentenceShaped()
-            || this.language().filter(selected -> new ClauseShape(selected).finite(this.paragraph().text()))
-                .isPresent();
+        boolean independent = !onItemLine || this.sentenceShaped();
         return this.paragraph().cell().isEmpty() && independent;
     }
 

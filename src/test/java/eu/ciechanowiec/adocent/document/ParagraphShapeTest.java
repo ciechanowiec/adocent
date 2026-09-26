@@ -58,19 +58,19 @@ class ParagraphShapeTest {
     @ParameterizedTest
     @CsvSource({"ENGLISH, participants receive materials", "POLISH, uczestnicy otrzymują materiały"})
     @SneakyThrows
-    void recognizesDefiniteNumberedProseWithoutSentenceMarks(Language language, String prose, @TempDir Path root) {
+    void readsAnUnmarkedClauseItemAsContinuingItsIntroduction(Language language, String prose, @TempDir Path root) {
         Path file = root.resolve(NAME);
         Files.writeString(file, "= Title\n\n. " + prose + "\n");
         ProjectRepository repository = new ProjectRepository(root);
         Paragraph paragraph = new DocumentParse(repository, repository.required(file), language).model().body()
             .paragraphs().getFirst();
-        assertTrue(new ParagraphShape(paragraph, language).standing());
+        assertFalse(new ParagraphShape(paragraph).standing());
     }
 
     @Test
     void retainsARealFragmentWithTheLanguageAwareReading(@TempDir Path root) {
         Paragraph paragraph = parsed(root, ". training materials,").body().paragraphs().getFirst();
-        assertFalse(new ParagraphShape(paragraph, Language.ENGLISH).standing());
+        assertFalse(new ParagraphShape(paragraph).standing());
     }
 
     private static ParagraphShape shape(Path root, String prose) {

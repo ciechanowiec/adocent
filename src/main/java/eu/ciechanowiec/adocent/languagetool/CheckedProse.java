@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.document.ParagraphShape;
 import eu.ciechanowiec.adocent.facts.Anchor;
-import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.Section;
 import eu.ciechanowiec.adocent.facts.Sentence;
@@ -48,11 +47,10 @@ record CheckedProse(List<Sentence> sentences, boolean standing) {
      * for every rule.
      *
      * @param paragraph the paragraph to read
-     * @param language  the document language
      * @return the prose of that paragraph
      */
-    static CheckedProse of(Paragraph paragraph, Language language) {
-        return new CheckedProse(paragraph.sentences(), new ParagraphShape(paragraph, language).standing());
+    static CheckedProse of(Paragraph paragraph) {
+        return new CheckedProse(paragraph.sentences(), new ParagraphShape(paragraph).standing());
     }
 
     /**

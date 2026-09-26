@@ -68,12 +68,14 @@ class GenuineListTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"the supplier prepares the materials", "participants receive materials"})
-    void rejectsDefiniteClausesDisguisedAsFragments(String sentence, @TempDir Path root) {
-        assertEquals(
-            1, RULE.findings(parsed(root, "The fee includes:\n\n. " + sentence + ",\n. lunch.", Language.ENGLISH))
-                .size()
+    @ValueSource(strings = {"the supplier prepares the materials", "the client terminates the contract"})
+    void acceptsClauseItemsThatFinishTheIntroduction(String clause, @TempDir Path root) {
+        ParsedDocument document = parsed(
+            root, "The agreement ends when one of the following events happens:\n\n. " + clause
+                + ",\n. the deadline passes.", Language.ENGLISH
         );
+        assertEquals(List.of(), RULE.findings(document));
+        assertEquals(List.of(), new NumberedParagraphs().findings(document));
     }
 
     @Test

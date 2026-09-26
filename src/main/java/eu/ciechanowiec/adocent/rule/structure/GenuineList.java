@@ -18,7 +18,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Formatting and bounded clause checks for actual native fragment-list groups.
+ * Formatting and sentence-block checks for actual native fragment-list groups.
  *
  * @param vocabulary exact project names and spellings
  */
@@ -36,7 +36,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         ClauseShape shape = new ClauseShape(document.language());
         CapitalizedWord capital = new CapitalizedWord(document.language(), this.vocabulary());
         return new ListRuns(parsed).all().stream().filter(group -> candidate(group, wording, shape))
-            .flatMap(group -> inGroup(group, wording, shape, capital)).distinct().toList();
+            .flatMap(group -> inGroup(group, wording, capital)).distinct().toList();
     }
 
     static boolean introduced(ListGroup group, ListWording wording) {
@@ -53,9 +53,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         return !items.isEmpty() && form;
     }
 
-    private static Stream<Finding> inGroup(
-        ListGroup group, ListWording wording, ClauseShape shape, CapitalizedWord capital
-    ) {
+    private static Stream<Finding> inGroup(ListGroup group, ListWording wording, CapitalizedWord capital) {
         return IntStream.range(0, group.items().size()).mapToObj(
             index -> {
                 ListMember member = group.items().get(index);
@@ -65,7 +63,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
                             index == 0 && !introduced(group, wording)
                                 ? Optional.of("introduce the fragment list with a sentence or phrase ending in a colon")
                                 : Optional.<String>empty(),
-                            issue(member, index == group.items().size() - 1, wording, shape),
+                            issue(member, index == group.items().size() - 1, wording),
                             capital.ordinary(wording.initial(item)).map(
                                 word -> "write the common opening word '" + word + "' in lowercase"
                             )
@@ -82,9 +80,9 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         );
     }
 
-    private static Optional<String> issue(ListMember member, boolean last, ListWording wording, ClauseShape shape) {
+    private static Optional<String> issue(ListMember member, boolean last, ListWording wording) {
         Paragraph item = member.item().header().orElseThrow();
-        if (shape.finite(wording.of(item)) || wording.sentences(item) > 1 || continued(item, wording)) {
+        if (wording.sentences(item) > 1 || continued(item, wording)) {
             return Optional.of(
                 "use a fragment, or keep the explanation as numbered prose after a period-ended introduction"
             );
