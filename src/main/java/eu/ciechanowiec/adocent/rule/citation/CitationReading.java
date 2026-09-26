@@ -34,7 +34,9 @@ public record CitationReading(ParsedDocument parsed) {
 
     private static final Pattern CELL = Pattern.compile("\\|");
 
-    private static final Pattern PARAGRAPH = Pattern.compile("\\n\\h*\\n|(?m)^(?:[.*]+ |={1,6} )");
+    private static final Pattern PARAGRAPH = Pattern.compile(
+        "\\n\\h*\\n|(?m)^(?:[.*]+ |={1,6} )|(?m)^(?:\\+|\\|===)\\h*$"
+    );
 
     /**
      * Names one rule of the citation group.

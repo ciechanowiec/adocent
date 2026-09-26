@@ -62,6 +62,36 @@ class CitationReadingTest {
     }
 
     @Test
+    void keepsAnAttachedTableRowOutOfTheNextRowsClaim(@TempDir Path root) {
+        String text = """
+            = Notes
+
+            . The steps are:
+            +
+            [cols="3,2",options="header"]
+            |===
+            |Step |Month
+            |Order |Mayfootnote:plan[<<source>>, line 1: "+order in May+".]
+            |Assembly |after step two
+            |Delivery |Junefootnote:plan[]
+            |===
+            . The order is fixed.
+
+            [[sources]]
+            == Sources
+
+            . [[source,Record]]_Record_
+            [horizontal.source-fields]
+            Title:: Record
+            Type:: Report
+            """;
+        List<CitedFootnote> notes = new CitationReading(new CitationWorkspace(root).parsed(text)).footnotes();
+        assertEquals(
+            List.of("May", "June"), notes.stream().map(note -> note.claim().strip()).toList()
+        );
+    }
+
+    @Test
     void readsNoFootnoteOutOfAMarkerWhoseBracketIsNeverClosed(@TempDir Path root) {
         CitationReading reading = new CitationReading(new CitationWorkspace(root).parsed(UNCLOSED));
         assertEquals(List.of(), reading.footnotes());
