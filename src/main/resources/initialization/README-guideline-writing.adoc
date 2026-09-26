@@ -233,7 +233,7 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 ====
 
 [[dates-and-times]]
-=== Dates with Named Months, Times with Explicit Zones
+=== Dates with Named Months and Clear Times
 
 . Full dates in prose use the day, full month name in the document's language, and four-digit year. Examples are `31 August 2028` and `31 sierpnia 2028`. Month names follow the spelling and grammar of that language. The day has no leading zero or ordinal suffix. Headings, captions, tables, and fields in the xref:#source-list[source list] use the same format. A date known only to the month or year appears, for example, as `August 2028`, `sierpień 2028`, or `2028`.
 . Quotations, exact source titles, identifiers, and machine-readable data preserve their original or required date format, including ISO dates where applicable.
@@ -1047,7 +1047,7 @@ A project's _Approved Budget_ is the spending limit authorized by its board. The
 [[acronyms-and-abbreviations]]
 ==== Unfamiliar Acronyms Expanded at First Use
 
-An acronym is expanded at its first occurrence in the document and at its first occurrence in each top-level section, in the form _Expanded Form (ACRONYM)_. In AsciiDoc, a top-level section has a `==` heading. After each expansion, the acronym is used until another required expansion. Acronyms more recognizable than their expansions, such as DNA, GDP, and PDF, need not be expanded, except where the expansion adds information the reader needs.
+An acronym is expanded at its first occurrence in the document and at its first occurrence in each top-level section, in the form _Expanded Form (ACRONYM)_. After each expansion, the acronym is used until another required expansion. Acronyms more recognizable than their expansions, such as DNA, GDP, and PDF, need not be expanded, except where the expansion adds information the reader needs.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2495,7 +2495,7 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 
 . The xref:#quote[quote] retains the source's wording even when that wording doesn't follow the document's language rules.
 
-. A closing square bracket inside a xref:#quote[quote] is written as `\]` so it doesn't end the footnote. The exported quotation displays only `]`. The backslash is source notation and isn't part of the quoted wording.
+. A closing square bracket inside a xref:#quote[quote] is written as `\]` so it doesn't end the footnote.
 
 . A footnote whose body doesn't open with a reference to an entry in the xref:#source-list[source list] is an ordinary footnote, and no rule of this section restricts it.
 . A claim based on a xref:#web-source[web source] uses a xref:#citation-footnote[citation footnote] to cite the source's entry in the xref:#source-list[source list]. The entry gives the web address in its xref:#source-url[`URL`] field. A direct link to the web source doesn't replace the citation footnote.
@@ -2578,8 +2578,6 @@ The council https://council.example.com/waste/schedule[collects household waste 
 ----
 
 (The link text carries the information about the collection schedule.)
-
-This example illustrates link text only. A source-derived claim also requires its citation footnote and source-list entry.
 ====
 
 . A link that leads the reader away from the document ends with `^`. In HTML, this requests a separate browsing context. The browser decides whether to use a tab or a window.
