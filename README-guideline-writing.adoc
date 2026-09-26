@@ -955,7 +955,7 @@ A positive difference means spending above budget.
 [[cross-references]]
 === Named or Numbered Targets for Cross-References
 
-. [[general-cross-reference-requirements]]In every document format, a [[cross-reference]]_cross-reference_ targets another document or a specific part of a document, such as a section, table, figure, or defined term. A cross-reference across sections identifies its target by number, title, or concise descriptive wording. The words _above_ and _below_ are permitted only when the target is in the same paragraph or list. For a reference using above or below, the same list means one group of sibling items under the same parent. A nested list is a separate list for this purpose.
+. [[general-cross-reference-requirements]]In every document format, a [[cross-reference]]_cross-reference_ targets another document or a specific part of a document, such as a section, table, figure, or defined term. A cross-reference across sections identifies its target by number, title, or concise descriptive wording. The words _above_ and _below_ are permitted only when the target is in the same paragraph or list.
 +
 [.bad-example]
 .{bad-icon} Bad example: xref:#cross-reference[cross-reference] to another section
@@ -1762,9 +1762,7 @@ Each arrow points from a supervisor to the role they supervise.
 [[alt-text-and-captions]]
 === Captions and Text Alternatives for Every Figure
 
-. A figure is a standalone visual that conveys information, including an image, chart, or ASCII diagram. An inline icon or decorative image isn't a figure. A title attached to the visual, or to an example block containing only that visual and its explanation, may serve as its caption.
-
-. Every figure has a caption that states what the figure shows. Every figure also carries a textual equivalent: alt text for short captions, or accompanying prose for figures that carry information not reproducible in alt text. A reader using a screen reader or reading a print copy without the figure should be able to extract the same information from the text alone.
+Every figure has a caption that states what the figure shows. An inline icon or a decorative image isn't a figure. Every figure also carries a textual equivalent: alt text for short captions, or accompanying prose for figures that carry information not reproducible in alt text. A reader using a screen reader or reading a print copy without the figure should be able to extract the same information from the text alone.
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1978,9 +1976,7 @@ A [[numbered-paragraph]]_numbered paragraph_ is a paragraph written as an item o
 [[number-every-paragraph]]
 ==== Numbered Paragraphs in Sections with Multiple Paragraphs
 
-. When the body of a section contains two or more paragraphs, its paragraphs are xref:#numbered-paragraph[numbered paragraphs]. One opening paragraph may remain unnumbered when it introduces their shared purpose, scope, or conditions. That introduction ends with a period. A section whose body is a single paragraph is written as plain prose.
-
-. The section-body count includes its direct prose paragraphs and numbered prose items. Paragraphs inside a table cell, example block, or list continuation don't add to that count.
+When the body of a section contains two or more paragraphs, its paragraphs are xref:#numbered-paragraph[numbered paragraphs]. One opening paragraph may remain unnumbered when it introduces their shared purpose, scope, or conditions. That introduction ends with a period. A section whose body is a single paragraph is written as plain prose.
 
 [.bad-example]
 .{bad-icon} Bad example
