@@ -4,7 +4,6 @@ import eu.ciechanowiec.adocent.document.ParagraphShape;
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
-import eu.ciechanowiec.adocent.facts.Placement;
 import eu.ciechanowiec.adocent.facts.Section;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
@@ -79,9 +78,7 @@ record CheckedProse(List<Sentence> sentences, boolean standing) {
      * shows as often as it is referenced and is raised here, once, where the author wrote it.
      *
      * <p>The prose spans the reference text alone rather than the whole anchor, so a fault raised over
-     * it points at the words rather than at the identifier they are declared beside. The grammar check
-     * reads only the text and the span of a sentence, so the reference text stands as its own wording
-     * and carries no words of its own.
+     * it points at the words rather than at the identifier they are declared beside.
      *
      * @param anchor the anchor to read the reference text of
      * @param text   the reference text that anchor declares
@@ -93,7 +90,7 @@ record CheckedProse(List<Sentence> sentences, boolean standing) {
         SourceSpan where = new SourceSpan(
             whole.path(), whole.startLine(), opening, whole.startLine(), opening + text.length() - 1
         );
-        return new CheckedProse(List.of(new Sentence(text, text, List.of(), Placement.BODY, where)), false);
+        return new CheckedProse(List.of(new Sentence(text, where)), false);
     }
 
     @Override

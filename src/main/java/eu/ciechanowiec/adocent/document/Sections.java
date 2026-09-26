@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.Section;
+import eu.ciechanowiec.adocent.facts.Sentence;
 import java.util.List;
 import java.util.Optional;
 import org.asciidoctor.ast.ContentNode;
@@ -49,7 +50,7 @@ record Sections(ProseContext context, List<Anchor> anchors) {
         String heading = this.context().attributes().filled(fragment.raw());
         return new Section(
             heading,
-            this.context().heading(fragment, heading),
+            new Sentence(heading, fragment.spanOf(0, fragment.raw().length())),
             node.getLevel(),
             this.anchorOf(node),
             this.under(node),

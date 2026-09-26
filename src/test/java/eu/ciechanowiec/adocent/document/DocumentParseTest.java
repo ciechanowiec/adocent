@@ -8,7 +8,6 @@ import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Block;
 import eu.ciechanowiec.adocent.facts.BlockKind;
-import eu.ciechanowiec.adocent.facts.Footnote;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ListItem;
 import eu.ciechanowiec.adocent.facts.Paragraph;
@@ -20,7 +19,6 @@ import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.facts.SourceClass;
 import eu.ciechanowiec.adocent.facts.TableCell;
-import eu.ciechanowiec.adocent.facts.Word;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -86,11 +84,6 @@ class DocumentParseTest {
             List.of(Fixtures.span("book.adoc 7:1-7:41"), Fixtures.span("book.adoc 7:43-7:71")),
             paragraph.sentences().stream().map(Sentence::span).toList()
         );
-        assertEquals(
-            List.of("The", "first", "sentence", "of", "lives", "here"),
-            paragraph.sentences().getFirst().words().stream().map(Word::text).toList()
-        );
-        assertEquals("The first sentence of lives here.", paragraph.sentences().getFirst().wording());
     }
 
     @Test
@@ -173,26 +166,6 @@ class DocumentParseTest {
             document.document().markup().references().stream().map(Reference::resolved).toList()
         );
         assertEquals(Fixtures.span("book.adoc 34:19-34:29"), document.document().markup().references().get(1).span());
-    }
-
-    @Test
-    void readsAFootnoteWithTheBibliographyEntriesItCites(@TempDir Path workspace) {
-        Footnote footnote = new Fixtures(workspace).book().document().markup().footnotes().getFirst();
-        assertEquals(Optional.of("one"), footnote.id());
-        assertEquals(List.of("web-source"), footnote.citations());
-        assertEquals(
-            Optional.of("<<web-source>>, p. 12: \"+exact wording+\"."), footnote.body()
-        );
-        assertFalse(footnote.reuse());
-    }
-
-    @Test
-    void readsTheReuseFormOfAFootnoteAsCarryingNoBodyOfItsOwn(@TempDir Path workspace) {
-        List<Footnote> footnotes = new Fixtures(workspace).book().document().markup().footnotes();
-        assertEquals(2, footnotes.size());
-        assertEquals(List.of(false, true), footnotes.stream().map(Footnote::reuse).toList());
-        assertEquals(Optional.empty(), footnotes.get(1).body());
-        assertEquals(List.of(), footnotes.get(1).citations());
     }
 
     @Test

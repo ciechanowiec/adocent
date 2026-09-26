@@ -44,7 +44,6 @@ record MarkupSweep(DocumentStructure structure, List<BibliographyEntry> bibliogr
         return new MarkupIndex(
             declared,
             markup.references(declared.stream().map(Anchor::id).collect(Collectors.toUnmodifiableSet())),
-            new FootnoteReading(this.context()).all(),
             this.bibliography()
         );
     }

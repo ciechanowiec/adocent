@@ -6,11 +6,11 @@ package eu.ciechanowiec.adocent.facts;
  * <p>Every element of the model carries the place in the AsciiDoc sources it was written at, which
  * is the whole of what raising a finding needs: a rule hands the element it objected to, and adocent
  * reads the location off it. The set of elements is closed, because the model is the model adocent
- * parses and a project repository adds nothing to it. The smallest element is a {@link Word}.
+ * parses and a project repository adds nothing to it.
  */
 public sealed interface DocumentElement
-    permits Anchor, BibliographyEntry, Block, Document, Footnote, ListItem, Paragraph, Reference,
-    Section, Sentence, SourceLine, TableCell, Word {
+    permits Anchor, BibliographyEntry, Block, Document, ListItem, Paragraph, Reference, Section, Sentence,
+    SourceLine, TableCell {
 
     /**
      * Gives the place in the sources this element was written at.

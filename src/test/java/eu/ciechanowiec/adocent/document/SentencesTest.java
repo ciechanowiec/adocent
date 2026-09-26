@@ -4,9 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.Placement;
 import eu.ciechanowiec.adocent.facts.Sentence;
-import eu.ciechanowiec.adocent.facts.Word;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +40,6 @@ class SentencesTest {
         DocumentSource source = new Fixtures(workspace).sources("Pierwsze zdanie. Drugie zdanie.\n");
         List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, POLISH_END), Language.POLISH);
         assertEquals(List.of("Pierwsze zdanie.", "Drugie zdanie."), found.stream().map(Sentence::text).toList());
-        assertEquals(List.of("Drugie", "zdanie"), found.get(1).words().stream().map(Word::text).toList());
     }
 
     /*
@@ -124,10 +121,6 @@ class SentencesTest {
     }
 
     private static List<Sentence> sentencesOf(SourceFragment fragment, Language language) {
-        DocumentSource source = fragment.source();
-        ProseContext context = new ProseContext(
-            new NodeSpan(source), NONE, language, ProseWording.of(new AuthorWording(source))
-        );
-        return new Sentences(fragment, Placement.BODY, context).all();
+        return new Sentences(fragment, new ProseContext(new NodeSpan(fragment.source()), NONE, language)).all();
     }
 }

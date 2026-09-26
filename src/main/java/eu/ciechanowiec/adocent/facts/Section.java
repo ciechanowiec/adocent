@@ -10,12 +10,12 @@ import java.util.Optional;
  * written anchor carries none here either, because an identifier the parser invented for it stands
  * nowhere in the sources and a finding could not point at it.
  *
- * <p>A heading is not a sentence of {@link Document#sentences()}. Its author wording and its words are
- * read from the title, a sentence placed as {@link Placement#HEADING}.
+ * <p>A heading is not a sentence of {@link Document#sentences()}. The title reads it as one sentence
+ * spanning the heading wording without the marks of its level.
  *
  * @param heading     the heading as written, markup included, after attribute references have been
  *                    filled in
- * @param title       the heading read as one sentence of author wording, with its words
+ * @param title       the heading read as one sentence
  * @param level       the one-based level of the heading, where a part title is level one
  * @param anchor      the anchor written for the section, when one is written
  * @param subsections the sections nested directly inside this one, in the order they are written
