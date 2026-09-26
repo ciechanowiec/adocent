@@ -7,10 +7,13 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Sentence form stays observable when the writer omits its normal marks.
@@ -50,6 +53,30 @@ class NumberedProseFormTest {
             0, new NumberedParagraphs().findings(
                 new DocumentParse(repository, repository.required(file), language).parsed()
             ).size()
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("introductions")
+    @SneakyThrows
+    void acceptsAColonOnlyWhereTheItemIntroducesANestedGenuineList(
+        String body, long expected, @TempDir Path root
+    ) {
+        Path file = root.resolve("document.adoc");
+        Files.writeString(file, "= Title\n\n" + body + "\n");
+        ProjectRepository repository = new ProjectRepository(root);
+        assertEquals(
+            expected, new NumberedParagraphs().findings(
+                new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed()
+            ).stream().filter(finding -> finding.message().startsWith("Numbered prose")).count()
+        );
+    }
+
+    private static Stream<Arguments> introductions() {
+        String opening = ". The pool accepts one of these sizes:\n";
+        return Stream.of(
+            Arguments.of(opening + ".. large, for batch work,\n.. small, for tests.", 0L),
+            Arguments.of(opening + "\nThe sizes differ.", 1L)
         );
     }
 }

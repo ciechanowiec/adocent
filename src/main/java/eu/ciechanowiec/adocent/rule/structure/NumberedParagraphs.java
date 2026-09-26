@@ -48,10 +48,24 @@ record NumberedParagraphs() implements BuiltInCheck {
                     .map(paragraph -> new ItemPlace(member.position(), paragraph.span()))
             )
             .collect(Collectors.toUnmodifiableSet());
+        Set<ItemPlace> introductions = new ListRuns(parsed).all().stream()
+            .filter(group -> GenuineList.candidate(group, wording, shape)).flatMap(group -> group.parent().stream())
+            .flatMap(
+                parent -> parent.item().header().stream()
+                    .map(paragraph -> new ItemPlace(parent.position(), paragraph.span()))
+            )
+            .collect(Collectors.toUnmodifiableSet());
         Stream<Finding> forms = new ListRuns(parsed).all().stream().filter(ListGroup::ordered)
-            .flatMap(group -> group.items().stream()).flatMap(member -> member.item().header().stream())
-            .filter(paragraph -> shape.finite(wording.of(paragraph)))
-            .flatMap(paragraph -> form(paragraph, wording).stream());
+            .flatMap(group -> group.items().stream()).flatMap(
+                member -> member.item().header().stream().filter(paragraph -> shape.finite(wording.of(paragraph)))
+                    .flatMap(
+                        paragraph -> form(
+                            paragraph, wording, introductions.contains(
+                                new ItemPlace(member.position(), paragraph.span())
+                            )
+                        ).stream()
+                    )
+            );
         return Stream.concat(bodies(parsed, fragments, wording), forms).distinct().toList();
     }
 
@@ -91,11 +105,12 @@ record NumberedParagraphs() implements BuiltInCheck {
             && paragraphs.stream().skip(1).allMatch(paragraph -> paragraph.listItem().isPresent());
     }
 
-    private static Optional<Finding> form(Paragraph paragraph, ListWording wording) {
+    private static Optional<Finding> form(Paragraph paragraph, ListWording wording, boolean introduction) {
         String text = wording.of(paragraph).strip();
         boolean capital = FIRST_LETTER.matcher(text).results().findFirst()
             .map(match -> Character.isUpperCase(match.group().codePointAt(0))).orElse(true);
-        boolean ended = END.matcher(text).find();
+        boolean introducing = introduction && text.endsWith(":");
+        boolean ended = END.matcher(text).find() || introducing;
         return capital && ended ? Optional.empty() : Optional.of(
             Finding.at(
                 paragraph,
