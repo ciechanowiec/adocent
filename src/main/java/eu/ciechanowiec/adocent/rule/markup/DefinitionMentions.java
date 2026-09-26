@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;

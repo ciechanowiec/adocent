@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 
 /**
  * The text and original bounds of a real numbered-item header.

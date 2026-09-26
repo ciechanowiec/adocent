@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.config;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.Arrays;
 import java.util.Optional;
 import tools.jackson.databind.JsonNode;

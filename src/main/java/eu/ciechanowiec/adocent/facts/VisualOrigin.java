@@ -1,7 +1,5 @@
 package eu.ciechanowiec.adocent.facts;
 
-import eu.ciechanowiec.adocent.api.SourceSpan;
-
 /**
  * One assessed native visual occurrence and its positive figure-use evidence.
  *

@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.SourceLine;
-import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;

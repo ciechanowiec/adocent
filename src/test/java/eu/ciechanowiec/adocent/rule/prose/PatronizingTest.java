@@ -3,11 +3,11 @@ package eu.ciechanowiec.adocent.rule.prose;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;

@@ -19,7 +19,6 @@ final class ProjectLayout {
 
     private static final List<String> DIRECTORIES = List.of(
         ADOCENT,
-        ".adocent/rules",
         RESOURCES,
         ".adocent/resources/visuals",
         ".adocent/resources/sources",
@@ -29,7 +28,6 @@ final class ProjectLayout {
     private static final List<String> CONTROLLED = List.of(
         "README-guideline-writing.adoc",
         ".adocent/adocent.schema.json",
-        ".adocent/rules/.gitkeep",
         ".adocent/resources/visuals/.gitkeep",
         ".adocent/resources/sources/.gitkeep",
         ".adocent/resources/conversion/.gitkeep"

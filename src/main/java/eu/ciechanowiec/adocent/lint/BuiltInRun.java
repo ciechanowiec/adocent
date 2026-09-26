@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;

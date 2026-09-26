@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;

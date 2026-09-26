@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.Section;
+import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ParsedHeading;
+import eu.ciechanowiec.adocent.facts.Section;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
 import java.util.List;
 import java.util.stream.IntStream;

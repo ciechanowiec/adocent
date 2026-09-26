@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.TableCell;
+import eu.ciechanowiec.adocent.facts.TableCell;
 import org.asciidoctor.ast.Cell;
 
 /**

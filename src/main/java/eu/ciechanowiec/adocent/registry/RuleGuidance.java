@@ -1,7 +1,5 @@
 package eu.ciechanowiec.adocent.registry;
 
-import java.util.Optional;
-
 /**
  * What the catalog says about one built-in rule beyond what the rule does.
  *
@@ -13,7 +11,5 @@ import java.util.Optional;
  * @param reference      where the rule is written down, in the guideline or in the specification
  * @param failingExample a short piece of AsciiDoc the rule rejects
  */
-public record RuleGuidance(
-    Optional<String> rationale, Optional<String> reference, Optional<String> failingExample
-) {
+public record RuleGuidance(String rationale, String reference, String failingExample) {
 }

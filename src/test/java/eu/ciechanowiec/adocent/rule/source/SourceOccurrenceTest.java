@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import eu.ciechanowiec.adocent.api.BibliographyEntry;
-import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.Finding;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;

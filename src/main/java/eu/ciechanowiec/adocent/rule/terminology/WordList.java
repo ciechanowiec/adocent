@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.rule.wording.SwappedWording;

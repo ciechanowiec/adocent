@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
-import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 

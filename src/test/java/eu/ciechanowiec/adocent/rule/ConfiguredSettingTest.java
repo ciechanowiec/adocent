@@ -3,10 +3,10 @@ package eu.ciechanowiec.adocent.rule;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.YamlText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import org.junit.jupiter.api.Test;

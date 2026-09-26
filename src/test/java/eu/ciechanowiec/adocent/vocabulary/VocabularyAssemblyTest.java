@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.vocabulary;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;

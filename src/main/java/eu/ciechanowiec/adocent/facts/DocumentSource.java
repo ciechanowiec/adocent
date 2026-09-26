@@ -1,0 +1,79 @@
+package eu.ciechanowiec.adocent.facts;
+
+import eu.ciechanowiec.adocent.host.FailedRunException;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * The AsciiDoc sources of one document after every include directive has been expanded.
+ *
+ * <p>The lines are the lines Asciidoctor is handed, in the order it is handed them, and each of them
+ * still names the file and the line number it was written at. A line number of this source is
+ * therefore an address Asciidoctor understands, while the line it addresses is an address a reader of
+ * the sources understands, and the whole of the mapping between the two lives here.
+ *
+ * @param lines the expanded lines, in the order Asciidoctor reads them
+ */
+public record DocumentSource(List<SourceLine> lines) {
+
+    /**
+     * Copies the lines so that the sources stay the sources they were read as.
+     */
+    public DocumentSource {
+        lines = List.copyOf(lines);
+    }
+
+    @Override
+    public List<SourceLine> lines() {
+        return List.copyOf(this.lines);
+    }
+
+    /**
+     * Gives the expanded sources as the one text Asciidoctor parses.
+     *
+     * @return the lines joined by line feeds
+     */
+    public String text() {
+        return this.lines().stream().map(SourceLine::text).collect(Collectors.joining("\n"));
+    }
+
+    /**
+     * Counts the expanded lines.
+     *
+     * @return how many lines the expanded sources hold
+     */
+    public int count() {
+        return this.lines().size();
+    }
+
+    /**
+     * Finds one expanded line by the number Asciidoctor addresses it with.
+     *
+     * @param number the one-based number of the line in the expanded sources
+     * @return the line written at that position
+     * @throws FailedRunException when the expanded sources hold no line at that position
+     */
+    public SourceLine at(int number) {
+        List<SourceLine> read = this.lines();
+        if (number < 1 || number > read.size()) {
+            throw new FailedRunException(
+                "The document sources hold no line numbered %d".formatted(number)
+            );
+        }
+        return read.get(number - 1);
+    }
+
+    /**
+     * Gives the span of a stretch of one expanded line.
+     *
+     * @param number      the one-based number of the line in the expanded sources
+     * @param startColumn the one-based column the stretch starts at
+     * @param endColumn   the one-based column of the last character of the stretch
+     * @return the span of that stretch, stated against the file the line was written in
+     * @throws FailedRunException when the expanded sources hold no line at that position
+     */
+    public SourceSpan spanIn(int number, int startColumn, int endColumn) {
+        SourceLine line = this.at(number);
+        return new SourceSpan(line.path(), line.number(), startColumn, line.number(), endColumn);
+    }
+}

@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.Set;

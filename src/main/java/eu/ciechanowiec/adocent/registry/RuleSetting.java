@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.registry;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 
 /**
  * The one setting a rule declares, together with the value it takes when nothing configures it.

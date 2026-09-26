@@ -32,7 +32,7 @@ class InitializationResourceTest {
         List<String> named = Stream.concat(layout.controlledFiles().stream(), layout.initializedFiles().stream())
             .toList();
         assertTrue(named.stream().allMatch(relative -> copyable(relative, workspace)));
-        assertEquals(8, named.size());
+        assertEquals(7, named.size());
     }
 
     @Test

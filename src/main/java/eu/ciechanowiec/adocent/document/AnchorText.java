@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Document;
+import eu.ciechanowiec.adocent.facts.Document;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;

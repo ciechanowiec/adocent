@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.facts;
 
-import eu.ciechanowiec.adocent.api.Block;
 import java.util.List;
 import java.util.Optional;
 

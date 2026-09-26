@@ -59,9 +59,8 @@ class VersionDeclarationTest {
     void leavesEveryCommandThatReadsNoConfigurationStanding(@TempDir Path workspace) {
         CommandRun run = mismatched(workspace);
         assertEquals(ExitCode.COMPLETED, run.perform("--version").code());
-        assertEquals(ExitCode.COMPLETED, run.perform("rule", "api").code());
+        assertEquals(ExitCode.COMPLETED, run.perform("completion").code());
         assertEquals(ExitCode.COMPLETED, run.perform("init").code());
-        assertEquals(ExitCode.COMPLETED, run.perform("rule", "create", "PartyNaming").code());
         assertEquals(ExitCode.COMPLETED, run.perform("lint", "--help").code());
     }
 

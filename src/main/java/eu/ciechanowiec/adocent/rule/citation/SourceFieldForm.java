@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.document.EntryBlock;
+import eu.ciechanowiec.adocent.facts.Finding;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;

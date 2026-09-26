@@ -1,8 +1,7 @@
 package eu.ciechanowiec.adocent.output;
 
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.RuleDescriptor;
-import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolEntry;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.RegisteredRule;
@@ -15,7 +14,7 @@ import java.util.stream.Collectors;
 /*
  * One rule of the effective registry, read the same way whatever its origin.
  *
- * A built-in rule and a custom rule declare themselves in different types, and the effective
+ * A built-in rule and a LanguageTool rule declare themselves in different types, and the effective
  * registry output states both in one shape. Reading each origin into this shape once is what lets
  * the writing of a rule be written once, rather than once per origin with the field names repeated.
  */
@@ -27,22 +26,9 @@ record RuleShape(RegisteredRule registered, RuleFacts facts, RuleProse prose) {
             new RuleFacts(rule.severity(), rule.setting()),
             new RuleProse(
                 Optional.of(rule.summary()),
-                rule.guidance().rationale(),
-                rule.guidance().reference(),
-                rule.guidance().failingExample()
-            )
-        );
-    }
-
-    static RuleShape of(RuleDescriptor descriptor) {
-        return new RuleShape(
-            new RegisteredRule(descriptor.id(), RuleOrigin.PROJECT, descriptor.languages()),
-            new RuleFacts(Severity.ERROR, Optional.empty()),
-            new RuleProse(
-                Optional.of(descriptor.summary()),
-                Optional.of(descriptor.rationale()),
-                Optional.empty(),
-                Optional.of(descriptor.failingExample())
+                Optional.of(rule.guidance().rationale()),
+                Optional.of(rule.guidance().reference()),
+                Optional.of(rule.guidance().failingExample())
             )
         );
     }

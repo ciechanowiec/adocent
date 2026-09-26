@@ -31,7 +31,7 @@ class AdocentTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "init", "lint", "convert", "rules", "rule", "rule api", "rule create", "completion"
+            "init", "lint", "convert", "rules", "completion"
         }
     )
     void reportsUsageOfEveryPublicCommandWithoutRunningIt(String command, @TempDir Path workspace) {
@@ -137,10 +137,10 @@ class AdocentTest {
 
     /*
      * A run can be stopped by something no command declares: a class whose static initializer throws,
-     * a library raising an unchecked exception of its own, a custom rule answering with something that
-     * is not what it says it is. The exit code the operating system sees has to mean the same thing
-     * then as it does for a failure adocent states itself, because a caller reading it cannot tell the
-     * two apart and the specification gives 1 to a lint that found errors.
+     * a library raising an unchecked exception of its own, a value that is not what it says it is. The
+     * exit code the operating system sees has to mean the same thing then as it does for a failure
+     * adocent states itself, because a caller reading it cannot tell the two apart and the
+     * specification gives 1 to a lint that found errors.
      *
      * What raises the failure matters less than where: past every catch a command states, on the
      * ordinary path of a run that was going to complete. A stream that cannot be written to raises one
@@ -201,7 +201,7 @@ class AdocentTest {
             ),
             workspace,
             new ContainerBoundary(new RuntimeImageReference(NO_REFERENCE))
-        ).execute("rule", "api");
+        ).execute("completion");
         return new Outcome(code, "", reported.toString(StandardCharsets.UTF_8));
     }
 

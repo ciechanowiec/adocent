@@ -50,7 +50,7 @@ class InitializationTest {
     void reportsTheCountsOfWhatItWrote(@TempDir Path workspace) {
         repositoryAt(workspace);
         assertEquals(
-            "Replaced 6 controlled files, created or retained 2 initialized files",
+            "Replaced 5 controlled files, created or retained 2 initialized files",
             new Initialization(workspace).performed()
         );
     }
@@ -80,7 +80,7 @@ class InitializationTest {
     void neitherWritesNorDeletesAForeignFile(@TempDir Path workspace) {
         repositoryAt(workspace);
         new Initialization(workspace).performed();
-        Path foreign = workspace.resolve(".adocent/rules/NoShouting.java");
+        Path foreign = workspace.resolve(".adocent/notes.txt");
         Files.writeString(foreign, HAND_EDIT);
         new Initialization(workspace).performed();
         assertEquals(HAND_EDIT, Files.readString(foreign));
@@ -99,7 +99,7 @@ class InitializationTest {
     void refusesARegularFileWhereADirectoryBelongs(@TempDir Path workspace) {
         repositoryAt(workspace);
         Files.createDirectory(workspace.resolve(".adocent"));
-        Files.writeString(workspace.resolve(".adocent/rules"), HAND_EDIT);
+        Files.writeString(workspace.resolve(".adocent/resources"), HAND_EDIT);
         assertThrows(FailedRunException.class, () -> new Initialization(workspace).performed());
     }
 
@@ -142,7 +142,7 @@ class InitializationTest {
     void writesTheControlledGitkeepFilesEmpty(@TempDir Path workspace) {
         repositoryAt(workspace);
         new Initialization(workspace).performed();
-        assertEquals(0, Files.size(workspace.resolve(".adocent/rules/.gitkeep")));
+        assertEquals(0, Files.size(workspace.resolve(".adocent/resources/visuals/.gitkeep")));
     }
 
     @Test

@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule;
 
-import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 
 /**

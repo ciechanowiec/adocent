@@ -1,12 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.SourceLine;
-import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;

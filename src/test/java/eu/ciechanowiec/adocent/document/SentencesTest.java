@@ -2,11 +2,11 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.Placement;
-import eu.ciechanowiec.adocent.api.Sentence;
-import eu.ciechanowiec.adocent.api.Word;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.Placement;
+import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.facts.Word;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;

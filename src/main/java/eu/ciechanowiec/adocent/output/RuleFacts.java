@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.output;
 
-import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.registry.RuleSetting;
 import java.util.Optional;
 

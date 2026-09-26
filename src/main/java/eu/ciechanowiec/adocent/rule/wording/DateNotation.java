@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;

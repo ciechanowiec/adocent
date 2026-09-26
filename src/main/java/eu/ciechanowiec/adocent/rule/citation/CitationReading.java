@@ -1,14 +1,14 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.CitationBody;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.document.FootnoteOccurrence;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;

@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolEngines;
 import java.io.IOException;

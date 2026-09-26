@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.MarkupIndex;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.DocumentStructure;
+import eu.ciechanowiec.adocent.facts.MarkupIndex;
 import eu.ciechanowiec.adocent.facts.NativeFacts;
 import eu.ciechanowiec.adocent.facts.ReferenceContext;
 import eu.ciechanowiec.adocent.facts.SourceRecord;

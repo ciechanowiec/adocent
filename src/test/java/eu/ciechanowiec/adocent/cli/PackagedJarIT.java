@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.JarVersion;
-import eu.ciechanowiec.adocent.rule.CustomRuleApi;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -59,13 +58,6 @@ class PackagedJarIT {
         Outcome outcome = ran(workspace, "--version");
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertEquals(new JarVersion().reported(), outcome.output().lines().findFirst().orElse(""));
-    }
-
-    @Test
-    void writesTheCustomRuleApiItCarries(@TempDir Path workspace) {
-        Outcome outcome = ran(workspace, "rule", "api");
-        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
-        assertEquals(new CustomRuleApi().text().strip(), outcome.output().strip());
     }
 
     @SneakyThrows

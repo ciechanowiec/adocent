@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Anchor;
-import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.Reference;
+import eu.ciechanowiec.adocent.facts.Anchor;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Reference;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

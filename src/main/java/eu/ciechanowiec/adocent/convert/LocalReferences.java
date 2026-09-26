@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.document.VerbatimRegions;
+import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;

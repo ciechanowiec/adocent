@@ -1,13 +1,13 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.Sentence;
-import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AnchorText;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;

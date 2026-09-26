@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.Placement;
-import eu.ciechanowiec.adocent.api.Sentence;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.Placement;
+import eu.ciechanowiec.adocent.facts.Sentence;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

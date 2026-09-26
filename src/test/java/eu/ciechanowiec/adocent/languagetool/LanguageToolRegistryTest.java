@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.languagetool;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;

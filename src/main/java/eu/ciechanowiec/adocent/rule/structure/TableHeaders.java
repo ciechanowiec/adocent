@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.document.CharacterReferences;
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.HeaderCell;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.TableGrid;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;

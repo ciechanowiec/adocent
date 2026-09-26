@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.Paragraph;
-import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.ListGroup;
 import eu.ciechanowiec.adocent.facts.ListMember;
+import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;

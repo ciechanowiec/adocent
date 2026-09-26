@@ -1,7 +1,5 @@
 package eu.ciechanowiec.adocent.facts;
 
-import eu.ciechanowiec.adocent.api.Paragraph;
-
 /**
  * One native paragraph occurrence, including repeated includes at separate native positions.
  *

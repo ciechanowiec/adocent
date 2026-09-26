@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.CarriedDirectory;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import java.nio.file.Path;

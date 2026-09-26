@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
-import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

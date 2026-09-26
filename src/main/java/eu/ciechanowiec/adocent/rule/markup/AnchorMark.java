@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AnchorDeclaration;
 import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.AnchorIdentifier;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.Optional;
 
 /**

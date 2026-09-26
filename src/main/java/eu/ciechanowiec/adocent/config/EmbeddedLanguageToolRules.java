@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.config;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolRule;
 import java.util.Arrays;

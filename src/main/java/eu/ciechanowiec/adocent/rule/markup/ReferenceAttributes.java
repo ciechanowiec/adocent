@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.facts.Finding;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;

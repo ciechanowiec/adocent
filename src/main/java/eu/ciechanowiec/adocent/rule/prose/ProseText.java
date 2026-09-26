@@ -1,12 +1,12 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.Paragraph;
-import eu.ciechanowiec.adocent.api.SourceLine;
-import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;

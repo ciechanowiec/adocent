@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Anchor;
-import eu.ciechanowiec.adocent.api.Document;
 import eu.ciechanowiec.adocent.document.CrossReference;
+import eu.ciechanowiec.adocent.facts.Anchor;
+import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import eu.ciechanowiec.adocent.facts.ReferenceDocument;

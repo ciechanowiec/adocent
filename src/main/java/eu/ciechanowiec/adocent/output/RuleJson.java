@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.output;
 
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.registry.RuleSetting;
 import java.util.Arrays;
 import java.util.Comparator;

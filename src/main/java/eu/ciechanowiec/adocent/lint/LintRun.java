@@ -1,12 +1,12 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.config.ConfiguredLanguage;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
 import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;

@@ -1,15 +1,14 @@
 package eu.ciechanowiec.adocent.config;
 
-import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 
 /**
  * Whether a name written where a rule is expected names a rule at all.
  *
  * <p>A configuration entry and a suppression directive address a rule the same way, so both are
- * answered here. The two open groups answer differently from the closed ones: a custom rule is in the
- * effective registry by the time anything is read, while a LanguageTool rule is known to the pinned
- * engine rather than to the registry, and is asked of that instead.
+ * answered here. A built-in rule is in the effective registry, while a LanguageTool rule is known to
+ * the pinned engine rather than to the registry, and is asked of that instead.
  *
  * @param registry     the rules available to the run
  * @param languageTool what the pinned LanguageTool version declares
@@ -37,6 +36,6 @@ public record RuleNames(EffectiveRegistry registry, LanguageToolRules languageTo
         if (written.startsWith(UPSTREAM)) {
             return this.languageTool().declares(written.substring(UPSTREAM.length()));
         }
-        return RuleId.written(written).flatMap(this.registry()::originOf).isPresent();
+        return RuleId.written(written).flatMap(this.registry()::rule).isPresent();
     }
 }

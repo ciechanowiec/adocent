@@ -1,7 +1,5 @@
 package eu.ciechanowiec.adocent.facts;
 
-import eu.ciechanowiec.adocent.api.Block;
-
 /**
  * A verbatim block of the document paired with its native origin.
  *

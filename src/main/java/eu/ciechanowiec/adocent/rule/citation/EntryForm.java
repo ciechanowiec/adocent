@@ -1,10 +1,10 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.document.AnchorDeclaration;
 import eu.ciechanowiec.adocent.document.AnchorIdentifier;
 import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.EntryBlock;
+import eu.ciechanowiec.adocent.facts.Finding;
 import java.util.List;
 import java.util.stream.Stream;
 

@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.Placement;
-import eu.ciechanowiec.adocent.api.Sentence;
-import eu.ciechanowiec.adocent.api.Word;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Placement;
+import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.facts.Word;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
  * The author wording of the prose the model is built of, read through {@link AuthorWording}.
  *
  * <p>A sentence of the model carries both the text its author wrote and the wording a reader reads,
- * and the second is read off the author-wording view the built-in wording rules read, so a custom
- * rule and a built-in one agree about which characters are wording. That view keeps every line and
+ * and the second is read off the author-wording view the built-in wording rules read, so every rule
+ * agrees about which characters are wording. That view keeps every line and
  * column of the sources it masks, so an offset into a stretch of the sources addresses the same
  * character in the masked stretch and a word read off the one is placed by the other.
  *

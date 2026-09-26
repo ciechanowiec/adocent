@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.SourceClass;
 import eu.ciechanowiec.adocent.config.BuiltInDefaults;
+import eu.ciechanowiec.adocent.facts.SourceClass;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;

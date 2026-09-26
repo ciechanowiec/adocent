@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.facts.SourceLine;
 import java.util.regex.Pattern;
 
 /**

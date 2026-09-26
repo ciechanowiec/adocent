@@ -30,12 +30,6 @@ final class CommandGrammar {
 
     static final String RULES = "rules";
 
-    static final String RULE = "rule";
-
-    static final String API = "api";
-
-    static final String CREATE = "create";
-
     static final String COMPLETION = "completion";
 
     static final String FORMAT_OPTION = "--to";
@@ -68,7 +62,6 @@ final class CommandGrammar {
         root.addSubcommand(LINT, this.lintCommand());
         root.addSubcommand(CONVERT, this.convertCommand());
         root.addSubcommand(RULES, this.rulesCommand());
-        root.addSubcommand(RULE, this.ruleCommand());
         root.addSubcommand(COMPLETION, this.completionCommand());
         return root;
     }
@@ -122,27 +115,6 @@ final class CommandGrammar {
             "adocent convert README.adoc --to pdf --to html"
         );
         specification.addOption(formatOption());
-        return specification;
-    }
-
-    private CommandSpec ruleCommand() {
-        CommandSpec specification = this.command(
-            RULE, "Author a custom rule of this project repository.", "adocent rule create NoShouting"
-        );
-        specification.addSubcommand(
-            API, this.command(
-                API, "Write the custom rule API and one complete example.", "adocent rule api"
-            )
-        );
-        CommandSpec create = this.command(
-            CREATE,
-            "Create a custom rule carrying placeholder behavior.",
-            "adocent rule create NoShouting"
-        );
-        create.addPositional(
-            parameter("<RuleName>", "PascalCase name the custom rule takes.")
-        );
-        specification.addSubcommand(CREATE, create);
         return specification;
     }
 
@@ -204,19 +176,13 @@ final class CommandGrammar {
     }
 
     private static PositionalParamSpec documentParameter() {
-        return parameter(
-            DOCUMENT_LABEL, "Path of the AsciiDoc document, ending in .adoc."
-        );
-    }
-
-    private static PositionalParamSpec parameter(String label, String description) {
         return PositionalParamSpec.builder()
             .index("0")
-            .paramLabel(label)
+            .paramLabel(DOCUMENT_LABEL)
             .type(String.class)
             .arity("1")
             .required(true)
-            .description(description)
+            .description("Path of the AsciiDoc document, ending in .adoc.")
             .build();
     }
 }

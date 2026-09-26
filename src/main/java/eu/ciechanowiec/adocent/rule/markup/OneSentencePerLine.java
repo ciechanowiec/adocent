@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.Paragraph;
-import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.api.Sentence;
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
+import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Paragraph;
+import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.rule.DocumentCheck;
 import java.util.List;
 import java.util.regex.Pattern;

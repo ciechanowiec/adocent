@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.RuleId;
 
 /**
  * One finding a LanguageTool rule raised, together with the rule that raised it.

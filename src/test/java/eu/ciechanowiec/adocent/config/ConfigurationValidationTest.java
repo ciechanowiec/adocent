@@ -75,7 +75,7 @@ class ConfigurationValidationTest {
 
     @Test
     @SneakyThrows
-    void refusesACustomRuleTheRepositoryDoesNotDeclare(@TempDir Path workspace) {
+    void refusesARuleOfTheProjectGroup(@TempDir Path workspace) {
         configured(workspace, "rules:\n  Project.NoShouting: off\n");
         FailedRunException failure = assertThrows(
             FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
@@ -167,14 +167,14 @@ class ConfigurationValidationTest {
         repositoryAt(workspace);
         Files.createDirectories(workspace.resolve(".adocent"));
         Files.writeString(
-            workspace.resolve(CONFIGURATION), "version: 0.0.0\nrules:\n  Project.NoShouting: off\n"
+            workspace.resolve(CONFIGURATION), "version: 0.0.0\nrules:\n  LanguageTool.NO_SUCH_RULE_IS_DECLARED: off\n"
         );
         FailedRunException failure = assertThrows(
             FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
         );
         String reported = String.valueOf(failure.getMessage());
         assertTrue(reported.contains("0.0.0"), reported);
-        assertFalse(reported.contains("Project.NoShouting"), reported);
+        assertFalse(reported.contains("NO_SUCH_RULE_IS_DECLARED"), reported);
     }
 
     @SneakyThrows

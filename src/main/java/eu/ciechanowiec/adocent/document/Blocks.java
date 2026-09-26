@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Block;
-import eu.ciechanowiec.adocent.api.BlockKind;
+import eu.ciechanowiec.adocent.facts.Block;
+import eu.ciechanowiec.adocent.facts.BlockKind;
 import eu.ciechanowiec.adocent.facts.BlockOrigin;
 import eu.ciechanowiec.adocent.facts.LanguageSupport;
 import java.util.Collection;

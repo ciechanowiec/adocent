@@ -28,8 +28,7 @@ class UncontestedRootCommandTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"init", "lint README.adoc", "convert README.adoc --to html", "rules",
-            "rule create PartyNaming"}
+        strings = {"init", "lint README.adoc", "convert README.adoc --to html", "rules"}
     )
     void refusesEveryCommandThatWorksOnARootCarryingTheRefusedDirectory(
         String command, @TempDir Path workspace
@@ -41,8 +40,7 @@ class UncontestedRootCommandTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"init", "lint README.adoc", "convert README.adoc --to html", "rules",
-            "rule create PartyNaming"}
+        strings = {"init", "lint README.adoc", "convert README.adoc --to html", "rules"}
     )
     void refusesEveryCommandThatWorksOnARootCarryingTheRefusedFile(
         String command, @TempDir Path workspace
@@ -68,7 +66,7 @@ class UncontestedRootCommandTest {
     void leavesEveryCommandThatWorksOnNoRepositoryStanding(@TempDir Path workspace) {
         CommandRun run = contestedByDirectory(workspace);
         assertEquals(ExitCode.COMPLETED, run.perform("--version").code());
-        assertEquals(ExitCode.COMPLETED, run.perform("rule", "api").code());
+        assertEquals(ExitCode.COMPLETED, run.perform("completion").code());
     }
 
     @ParameterizedTest
@@ -77,13 +75,6 @@ class UncontestedRootCommandTest {
         Outcome outcome = contestedByDirectory(workspace).perform(command, "--help");
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertTrue(outcome.output().contains(command), outcome.output());
-    }
-
-    @Test
-    void leavesTheHelpOfARuleCommandStanding(@TempDir Path workspace) {
-        Outcome outcome = contestedByDirectory(workspace).perform("rule", "create", "--help");
-        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
-        assertFalse(outcome.output().isEmpty());
     }
 
     /*
@@ -96,7 +87,7 @@ class UncontestedRootCommandTest {
     void refusesBeforeTheControlledFilesAreCompared(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace);
         Files.createDirectory(workspace.resolve(DIRECTORY_PATH));
-        Outcome outcome = run.perform("rule", "create", "PartyNaming");
+        Outcome outcome = run.perform("lint", DOCUMENT);
         assertEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
         assertTrue(outcome.diagnostics().contains(DIRECTORY_PATH), outcome.diagnostics());
         assertFalse(outcome.diagnostics().contains("adocent init"), outcome.diagnostics());

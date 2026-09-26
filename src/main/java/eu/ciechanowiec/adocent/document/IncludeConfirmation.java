@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.RenderDiagnostic;
-import eu.ciechanowiec.adocent.api.Severity;
-import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.facts.RenderDiagnostic;
+import eu.ciechanowiec.adocent.facts.Severity;
+import eu.ciechanowiec.adocent.facts.SourceLine;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;

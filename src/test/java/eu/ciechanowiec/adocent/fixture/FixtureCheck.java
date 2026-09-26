@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.fixture;
 
-import eu.ciechanowiec.adocent.api.RuleId;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.lint.BuiltInChecks;
 import eu.ciechanowiec.adocent.lint.RaisedFinding;

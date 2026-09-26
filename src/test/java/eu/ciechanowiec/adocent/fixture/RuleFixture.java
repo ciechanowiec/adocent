@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.fixture;
 
-import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;

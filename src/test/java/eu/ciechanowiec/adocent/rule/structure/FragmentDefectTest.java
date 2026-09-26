@@ -2,9 +2,9 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Language;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.YamlText;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.nio.file.Path;
 import java.util.Collection;

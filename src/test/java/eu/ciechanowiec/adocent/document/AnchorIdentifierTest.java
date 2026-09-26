@@ -2,8 +2,8 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Anchor;
-import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.facts.Anchor;
+import eu.ciechanowiec.adocent.facts.SourceLine;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;

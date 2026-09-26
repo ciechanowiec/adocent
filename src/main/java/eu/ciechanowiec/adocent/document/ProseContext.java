@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.ListItem;
-import eu.ciechanowiec.adocent.api.Paragraph;
-import eu.ciechanowiec.adocent.api.Placement;
-import eu.ciechanowiec.adocent.api.Sentence;
-import eu.ciechanowiec.adocent.api.TableCell;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.ListItem;
+import eu.ciechanowiec.adocent.facts.Paragraph;
+import eu.ciechanowiec.adocent.facts.Placement;
+import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.facts.TableCell;
 import java.util.List;
 import java.util.Optional;
 

@@ -1,8 +1,8 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.CrossReference;
 import eu.ciechanowiec.adocent.document.ReferenceText;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 
 /**
  * A reference occurrence with its original column and unambiguous expanded source position.

@@ -99,7 +99,6 @@ adocent init
 |===
 |Purpose |Component
 |Java execution |Java 25 runtime
-|xref:#custom-rule[Custom rule] compilation |Java 25 Development Kit (JDK)
 |AsciiDoc conversion |AsciidoctorJ with the AsciidoctorJ PDF backend
 |xref:#converting[DOCX conversion] |Pandoc
 |Optical character recognition |PP-OCRv6 small text detection and text recognition models, run inside the Java process through the Open Neural Network Exchange (ONNX) Runtime
@@ -155,7 +154,7 @@ adocent init
 . An [[initialized-file]]_initialized file_ is a file marked `initialized` in the layout, which xref:#initialization[`init`] writes only when the target path doesn't exist, so the xref:#project-repository[project repository] keeps later edits.
 . The xref:#configuration-file[configuration file] and `.adocent/vocabulary.txt` are xref:#initialized-file[initialized files].
 . A [[foreign-file]]_foreign file_ is any other file under `.adocent/`.
-. The xref:#project-repository[project repository] owns every xref:#foreign-file[foreign file], and xref:#initialization[`init`] neither writes nor deletes a foreign file.
+. The xref:#project-repository[project repository] owns every xref:#foreign-file[foreign file], and xref:#initialization[`init`] neither writes nor deletes a foreign file. A foreign file that neither this specification, the xref:#configuration-file[configuration file], nor a xref:#document[document] names has no effect on any run.
 . The [[cache-directory]]_cache directory_ is `.adocent/cache/`, where xref:#linting[`lint`] keeps what a later run can reuse. Every file under it is a xref:#foreign-file[foreign file] that `lint` writes. The first write creates the directory together with a `.gitignore` in it containing the line `*`, so Git tracks nothing under the cache directory and the root `.gitignore` of the project repository stays untouched. The project repository may delete the cache directory at any time, and no xref:#finding[finding] depends on its presence.
 . The xref:#project-repository[project repository] layout is:
 +
@@ -166,46 +165,40 @@ adocent init
 └── .adocent/                                  <3>
     ├── adocent.schema.json        controlled  <4>
     ├── adocent.yaml               initialized <5>
-    ├── rules/                                 <6>
-    │   ├── .gitkeep               controlled  <7>
-    │   └── <custom rules>         foreign     <8>
-    ├── vocabulary.txt             initialized <9>
-    ├── resources/                             <10>
-    │   ├── visuals/                           <11>
+    ├── vocabulary.txt             initialized <6>
+    ├── resources/                             <7>
+    │   ├── visuals/                           <8>
+    │   │   ├── .gitkeep           controlled  <9>
+    │   │   └── <files>            foreign     <10>
+    │   ├── sources/                           <11>
     │   │   ├── .gitkeep           controlled  <12>
     │   │   └── <files>            foreign     <13>
-    │   ├── sources/                           <14>
-    │   │   ├── .gitkeep           controlled  <15>
-    │   │   └── <files>            foreign     <16>
-    │   └── conversion/                        <17>
-    │       ├── .gitkeep           controlled  <18>
-    │       └── <files>            foreign     <19>
-    └── cache/                                 <20>
-        ├── .gitignore             foreign     <21>
-        └── recognition/<files>    foreign     <22>
+    │   └── conversion/                        <14>
+    │       ├── .gitkeep           controlled  <15>
+    │       └── <files>            foreign     <16>
+    └── cache/                                 <17>
+        ├── .gitignore             foreign     <18>
+        └── recognition/<files>    foreign     <19>
 ----
 <1> xref:#project-repository-root[project repository root]
 <2> xref:#controlled-file[controlled file] containing the Writing Guideline
-<3> directory containing the files that configure or extend xref:#adocent[_adocent_]
+<3> directory containing the files that configure xref:#adocent[_adocent_]
 <4> xref:#controlled-file[controlled] xref:#configuration-schema[configuration schema]
 <5> initialized xref:#configuration-file[configuration file]
-<6> directory containing xref:#custom-rule[custom rules]
-<7> xref:#controlled-file[controlled file] retaining the `rules` directory in Git
-<8> xref:#foreign-file[foreign] xref:#custom-rule[custom rules]
-<9> initialized project xref:#vocabulary[vocabulary] file
-<10> directory containing resources used by xref:#document[documents]
-<11> directory containing visuals used by xref:#document[documents]
-<12> xref:#controlled-file[controlled file] retaining the `visuals` directory in Git
-<13> xref:#foreign-file[foreign] visuals
-<14> directory containing archived sources
-<15> xref:#controlled-file[controlled file] retaining the `sources` directory in Git
-<16> xref:#foreign-file[foreign] archived sources
-<17> directory containing xref:#converting[conversion] resources
-<18> xref:#controlled-file[controlled file] retaining the `conversion` directory in Git
-<19> xref:#foreign-file[foreign] PDF theme, fonts, and DOCX reference document named by xref:#converting[`convert`]
-<20> xref:#cache-directory[cache directory], written by xref:#linting[`lint`]
-<21> foreign file ignoring the cache directory in Git, written by `lint`
-<22> foreign xref:#recognition-cache[recognition cache] entries, written by `lint`
+<6> initialized project xref:#vocabulary[vocabulary] file
+<7> directory containing resources used by xref:#document[documents]
+<8> directory containing visuals used by xref:#document[documents]
+<9> xref:#controlled-file[controlled file] retaining the `visuals` directory in Git
+<10> xref:#foreign-file[foreign] visuals
+<11> directory containing archived sources
+<12> xref:#controlled-file[controlled file] retaining the `sources` directory in Git
+<13> xref:#foreign-file[foreign] archived sources
+<14> directory containing xref:#converting[conversion] resources
+<15> xref:#controlled-file[controlled file] retaining the `conversion` directory in Git
+<16> xref:#foreign-file[foreign] PDF theme, fonts, and DOCX reference document named by xref:#converting[`convert`]
+<17> xref:#cache-directory[cache directory], written by xref:#linting[`lint`]
+<18> foreign file ignoring the cache directory in Git, written by `lint`
+<19> foreign xref:#recognition-cache[recognition cache] entries, written by `lint`
 
 . A file's path relative to the xref:#project-repository-root[project repository root] determines whether the file is xref:#controlled-file[controlled], xref:#initialized-file[initialized], or xref:#foreign-file[foreign]. Every controlled `.gitkeep` is empty.
 . xref:#document[Documents] use `.adocent/resources/visuals/` for visuals and `.adocent/resources/sources/` for archived sources. These paths aren't configurable.
@@ -230,8 +223,6 @@ initialization/
     ├── adocent.schema.json
     ├── adocent.yaml
     ├── vocabulary.txt
-    ├── rules/
-    │   └── .gitkeep
     └── resources/
         ├── visuals/
         │   └── .gitkeep
@@ -318,7 +309,6 @@ embedded/                                  <1>
 |xref:#linting[`lint`] |Container
 |xref:#converting[`convert`] |Container
 |xref:#effective-registry-queries[`rules`] |Container
-|xref:#rule-authoring[`rule`] |xref:#host[Host]
 |===
 . Every xref:#container-command[container command] executes as the section xref:#container-start[] defines. Every xref:#commands[public command] accepts `--help`, and its short form `-h`, without starting Docker.
 . `adocent` alone names no xref:#commands[public command] and returns `2`, reporting the accepted commands and the option that writes the usage.
@@ -373,20 +363,6 @@ embedded/                                  <1>
 . `adocent rules` writes the complete xref:#effective-registry[effective registry].
 . `rules` accepts one specific option, `--json`, which selects the form of the output as the section xref:#command-output[] defines.
 
-[[rule-authoring]]
-=== Rule Authoring
-
-. `adocent rule api` writes the xref:#adocent-jar[_adocent_ JAR's] xref:#custom-rule-api[custom rule API] as Java declarations, with a short description of every type and record component, and one complete example.
-. `adocent rule create <RuleName>` creates `.adocent/rules/<RuleName>.java`. The name must be PascalCase, and the xref:#rule-identity[rule ID] becomes `Project.<RuleName>`. The generated file conforms to the xref:#custom-rule-api[custom rule API], compiles without edits, and contains placeholder behavior for an author or an AI agent to replace.
-. `adocent rule create` requires an initialized xref:#project-repository[project repository] and refuses to overwrite an existing path. The generated file is a xref:#foreign-file[foreign file]. When the run succeeds, `rule create` writes the path it created, preceded by the xref:#command-output[success mark].
-. `adocent rule api` doesn't require a xref:#project-repository[project repository].
-. The rule-authoring workflow has four steps:
-+
-.. run `adocent rule api`,
-.. run `adocent rule create <RuleName>`,
-.. edit the generated file,
-.. run xref:#linting[`adocent lint README.adoc`].
-
 [[version-reporting]]
 === Version Reporting
 
@@ -400,7 +376,7 @@ embedded/                                  <1>
 . `adocent completion` writes a shell completion script to standard output and returns `0`. It accepts no specific option and requires no xref:#project-repository[project repository].
 . `adocent completion` isn't a xref:#commands[public command]. The xref:#installation[installer] runs it, a reader installing by hand may run it, and `adocent --help` doesn't list it, because setting up a shell isn't work on a xref:#document[document].
 . The script is generated from the same xref:#commands[command] grammar the run parses its own argument vector with, so the names it completes are the names _adocent_ accepts.
-. The script completes every xref:#commands[public command], every subcommand of xref:#rule-authoring[`rule`], every option name, and the paths a xref:#document[document] argument takes. A completion asked for on an empty word offers the options of the command as well as its subcommands.
+. The script completes every xref:#commands[public command], every option name, and the paths a xref:#document[document] argument takes. A completion asked for on an empty word offers the options of the command as well as its subcommands.
 . The script is written for `bash`. A `zsh` shell reads it after `bashcompinit`, which the block the xref:#installation[installer] writes arranges.
 . Read the script into the current shell as follows:
 +
@@ -809,7 +785,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 . When an entry supplies no value for a setting, the omitted setting follows the xref:#configuration-resolution-sequence[configuration resolution sequence] independently of whether the entry enables or disables the named xref:#rule[rule].
 . If `languages.pl.rules` in the example used `Readability.SentenceLength: on` instead of a settings mapping, the xref:#rule[rule] would remain enabled and `maxWords` would be `35`. Without the top-level value, `maxWords` would be `45`.
 . Only the xref:#rule[rules] listed under xref:#numeric-settings[numeric settings] accept a settings mapping, and each listed rule currently declares exactly one setting. A rule's mapping must assign the declared setting, so an empty mapping is invalid.
-. A xref:#rule[rule] that declares no setting takes only `on` or `off`, and so does every xref:#custom-rule[custom rule], because a xref:#rule-descriptor[rule descriptor] declares no setting. A xref:#languagetool-group[LanguageTool category] also takes only `on` or `off`.
+. A xref:#rule[rule] that declares no setting takes only `on` or `off`. A xref:#languagetool-group[LanguageTool category] also takes only `on` or `off`.
 . A key under `rules` is either a xref:#rule-identity[rule ID] or `LanguageTool.category.<NAME>`. The eleven xref:#rule-identity[built-in groups] have no such switch of their own, so a built-in rule is turned on and off one rule at a time.
 . An entry that names one xref:#rule[rule] takes precedence over a xref:#languagetool-group[LanguageTool category] entry that covers that rule.
 . [[unknown-rule-id-configuration]]An unknown xref:#rule-identity[rule ID] stops the run regardless of the unknown rule ID's location in the xref:#configuration-file[configuration file]. xref:#adocent[_adocent_] checks a LanguageTool xref:#rule-identity[rule ID] against the LanguageTool version embedded in the xref:#adocent-jar[_adocent_ JAR].
@@ -837,7 +813,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 
 . A [[rule]]_rule_ is one named check that xref:#adocent[_adocent_] can run against a xref:#document[document].
 . The [[effective-registry]]_effective registry_ is the set of xref:#rule[rules] available to one xref:#linting[lint run].
-. The xref:#effective-registry[effective registry] contains the eleven built-in groups, the xref:#languagetool-group[`LanguageTool` group], and the xref:#custom-rules[`Project` group] that xref:#adocent[_adocent_] compiles from the xref:#project-repository[project repository].
+. The xref:#effective-registry[effective registry] contains the eleven built-in groups and the xref:#languagetool-group[`LanguageTool` group].
 
 [[rule-identity]]
 === Rule Identity
@@ -862,7 +838,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |xref:#english-group[`English`] |Language |English usage
 |xref:#polish-group[`Polish`] |Language |Polish usage
 |===
-. The eleven groups above are closed, so a xref:#project-repository[project repository] can't add a xref:#rule[rule] to any of them. The `LanguageTool` group and the `Project` group are open, as the sections xref:#languagetool-group[] and xref:#custom-rules[] describe.
+. The eleven groups above are closed, so a xref:#project-repository[project repository] can't add a xref:#rule[rule] to any of them. The `LanguageTool` group is open, as the section xref:#languagetool-group[] describes.
 
 [[rule-severity-and-suppressions]]
 === Rule Severity and Suppressions
@@ -883,7 +859,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |`Source.QuoteUnverifiable` |warning |A reader has to inspect a source whose text couldn't be extracted
 |`Source.QuoteOcr` |warning |An optical character recognition miss isn't proof that an image or a scanned PDF lacks the quoted wording
 |===
-. Every xref:#languagetool-group[LanguageTool rule] and xref:#custom-rule[custom rule] has xref:#rule-severity[rule severity] `error`. Rule severity is part of a rule's contract and isn't configurable. When an author accepts a xref:#finding[finding] on purpose, a xref:#suppression[suppression] at the applicable line records the decision, regardless of the rule severity.
+. Every xref:#languagetool-group[LanguageTool rule] has xref:#rule-severity[rule severity] `error`. Rule severity is part of a rule's contract and isn't configurable. When an author accepts a xref:#finding[finding] on purpose, a xref:#suppression[suppression] at the applicable line records the decision, regardless of the rule severity.
 . Every built-in xref:#rule[rule] is on by default for each xref:#document-language[document language] to which the rule applies.
 
 [[rule-language]]
@@ -1615,108 +1591,6 @@ Irregardless of the warning, the gate is is open.
 . xref:#adocent[_adocent_] tracks the open ranges of each xref:#rule[rule] separately. The run stops when a xref:#suppression-directive[suppression directive] turns off a rule whose range is already open, enables a rule with no open range, or leaves a range open at the end of the file.
 . The run also stops when a xref:#suppression-directive[suppression directive] names an unknown xref:#rule-identity[rule ID], names no xref:#rule[rule] at all, or creates a leftover xref:#suppression[suppression] that no xref:#finding[finding] needs. A rule that the xref:#configuration-file[configuration file] already turned off can raise no finding to silence.
 
-[[custom-rules]]
-== Custom Rules
-
-A [[custom-rule]]_custom rule_ is a Java class that the xref:#project-repository[project repository] keeps under `.adocent/rules/` and that xref:#adocent[_adocent_] compiles inside the xref:#runtime-image[runtime image] on every run.
-
-[[custom-rule-api]]
-=== The Custom Rule API
-
-. Each xref:#custom-rule[custom rule] is stored in one Unicode Transformation Format (UTF) 8-bit `.java` file that contains one public final class.
-. The class implements `eu.ciechanowiec.adocent.api.Rule` and has a public constructor that takes no arguments.
-. `.adocent/rules/` contains no subdirectory and no file that isn't a `.java` file.
-. xref:#adocent[_adocent_] compiles the files in alphabetical order and loads them together in a dedicated class loader, for example:
-+
-[source,java]
-----
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.Rule;
-import eu.ciechanowiec.adocent.api.RuleDescriptor;
-import eu.ciechanowiec.adocent.api.RuleId;
-
-import java.util.List;
-import java.util.Set;
-
-public final class PartyNaming implements Rule {
-
-    @Override
-    public RuleDescriptor descriptor() {
-        return new RuleDescriptor(
-                RuleId.of("Project", "PartyNaming"),
-                Set.of(Language.ENGLISH),
-                "Use the project repository's defined name for the customer party.",
-                "One party name prevents a contract role from appearing to change.",
-                "The client approves the delivery."
-        );
-    }
-
-    @Override
-    public List<Finding> check(Document document) {
-        return document.sentences().stream()
-                .filter(sentence -> sentence.wording().contains("the client"))
-                .map(sentence -> Finding.at(sentence, "Write 'the customer'."))
-                .toList();
-    }
-}
-----
-. A [[rule-descriptor]]_rule descriptor_ is the `RuleDescriptor` value that a xref:#custom-rule[custom rule] returns from `descriptor()`.
-. A xref:#rule-descriptor[rule descriptor] declares:
-+
-.. xref:#rule-identity[rule ID],
-.. applicable languages,
-.. summary,
-.. rationale,
-.. one failing example reported by `adocent rules`.
-. Every string of the xref:#rule-descriptor[rule descriptor] must be present and must not be blank. Every xref:#rule-identity[rule ID] takes the form `Project.<PascalCaseName>`, and no two xref:#custom-rule[custom rules] may share one. A custom rule is configured, suppressed, and included with the custom rule's descriptor details in the xref:#command-output[command output] of `adocent rules` exactly like a built-in rule.
-. `adocent rule api` writes the custom rule API of the installed xref:#adocent-jar[_adocent_ JAR] version. xref:#adocent[_adocent_] compiles a xref:#custom-rule[custom rule] with `--release 25`, and puts nothing on the classpath except the xref:#adocent-jar[_adocent_ JAR]. _adocent_ hides every _adocent_ package except `eu.ciechanowiec.adocent.api` from the compilation, so importing one is a compilation error.
-. For a compilation error, xref:#adocent[_adocent_] reports the path, line, column, and message produced by the Java compiler. A xref:#rule[rule] that fails to compile, or that throws from the rule's constructor, xref:#rule-descriptor[rule descriptor], or `check` method, ends the run with `2`. Compilation or loading failure ends the run even when the xref:#configuration-file[configuration file] turns the rule off, because _adocent_ compiles and loads every file under `.adocent/rules/` before selecting rules to execute.
-. A xref:#custom-rule[custom rule] runs as trusted code and can read or write every file of the xref:#project-repository[project repository] mounted in the xref:#container-start[container].
-
-[[custom-rule-document]]
-=== Document
-
-. A xref:#custom-rule[custom rule] reads an immutable, parsed xref:#document[document].
-. The xref:#custom-rule-api[custom rule API] exposes the following types for reading the xref:#document[document]:
-+
-[cols="<1,<3",options="header"]
-|===
-|Type |Exposed data
-|`Document` |Language, input path, and the reading, body, markup, and source below, plus every section and sentence flattened out of the body
-|`DocumentReading` |Document attributes, xref:#included-file[included files], and render diagnostics
-|`RenderDiagnostic` |Severity, message, and place of one Asciidoctor warning or error
-|`DocumentBody` |Sections, paragraphs, list items, blocks, and table cells
-|`Section` |Heading text as written, heading title as a sentence, level, anchor, subsections, and body
-|`Paragraph` |Text, sentences, containing list item, table-cell context, and continuations
-|`Sentence` |Text as written, author wording, words, placement, and source span
-|`Word` |Text and source span of one word of author wording
-|`Placement` |Body, list item, table cell, footnote, heading, or bibliography
-|`ListItem` |Marker, depth, paragraph header, siblings, and continuations
-|`Block` |Kind, language tag, original lines, and physical span
-|`BlockKind` |Listing or literal
-|`TableCell` |Text, row, column, and whether the row is a header
-|`MarkupIndex` |Anchors, references, footnotes, and bibliography entries
-|`Anchor` |Anchor ID, reference text, and source span
-|`Reference` |Target anchor ID, link text, and whether any anchor of the document declares the target
-|`Footnote` |Footnote ID of a named footnote, whole body, reuse status, anchor IDs the body cross-references, and body sentences
-|`BibliographyEntry` |Anchor, label, fields, source class, source type, and status
-|`SourceClass` |Archived file, web source, writing request, source that can't be archived, or unclassified
-|`DocumentSource` |Expanded source lines, their count, the text they form, and the span of a stretch of one line
-|`SourceLine` |Path, one-based file-local line number, and text of one expanded line
-|`DocumentElement` |The source span of anything a xref:#finding[finding] can be raised against
-|`SourceSpan` |Path relative to the xref:#project-repository-root[project repository root] and one-based start and end line and column, both ends inclusive
-|===
-. Every element of the xref:#document[document] carries a `SourceSpan`, so a xref:#rule[rule] can always identify the location of the resulting xref:#finding[finding]. `Finding.at` takes any element of the document, from the whole document down to one `Word`, a message that isn't blank, and an optional replacement text. xref:#adocent[_adocent_] fills in the xref:#rule-identity[rule ID] from the xref:#rule-descriptor[rule descriptor] of the rule that's running.
-. The wording of a `Sentence` is the author wording that the built-in wording rules read. It leaves out macros, URLs, monospaced text, attribute references, anchors, cross-reference targets, footnotes, and bibliography metadata, and it keeps the words that a link or a cross-reference shows. The words of a `Sentence` are the words of that wording, and each `Word` carries its own `SourceSpan`.
-. `Document.sentences()` gives the sentences of body prose, including list items, table cells, and bibliography entries. It excludes headings and footnote bodies: `Section.title()` holds a heading as one sentence, and `Footnote.sentences()` holds the sentences of a footnote body.
-. `MarkupIndex.footnotes()` holds every footnote, named or unnamed, with its whole body. The citations of a `Footnote` are the anchor IDs of every cross-reference that its body makes into the document, in both the angle-bracket form and the `xref` macro form.
-. xref:#adocent[_adocent_] parses the xref:#document[document] after pulling in the xref:#included-file[included files] and filling in the attributes, and before xref:#converting[conversion].
-. Every collection preserves AsciiDoc source order.
-. The xref:#custom-rule-api[custom rule API] represents any value that may be absent as an `Optional`.
-. The xref:#custom-rule-api[custom rule API] exposes no internal Asciidoctor or LanguageTool object.
-
 == Vocabulary
 
 A [[vocabulary]]_vocabulary_ is the set of terms that a xref:#document[document] declares as its own.
@@ -1773,7 +1647,7 @@ Really Simple Security
 . xref:#adocent[_adocent_] writes successful command output to standard output and operational diagnostics to standard error.
 . A [[command-report]]_command report_ is the form of command output written for a person to read. A [[machine-answer]]_machine answer_ is the form written for a program to read, and it's JSON.
 . xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] write the xref:#command-report[command report], and write the xref:#machine-answer[machine answer] instead when `--json` is written. Both forms state the same run, and `--json` selects between them and changes nothing else. xref:#converting[`convert`] writes the xref:#command-report[command report] and accepts no such option, because a conversion produces files rather than an answer.
-. The [[success-mark]]_success mark_ is a heavy check mark followed by one space. xref:#initialization[`init`] and xref:#rule-authoring[`rule create`] write their sentence unchanged, preceded by the xref:#success-mark[success mark]. xref:#version-reporting[`adocent --version`], xref:#rule-authoring[`adocent rule api`], and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
+. The [[success-mark]]_success mark_ is a heavy check mark followed by one space. xref:#initialization[`init`] writes its sentence unchanged, preceded by the xref:#success-mark[success mark]. xref:#version-reporting[`adocent --version`] and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
 . A xref:#command-report[command report] of xref:#linting[`lint`] writes each xref:#finding[finding] on two lines, grouped under the path of the file the finding was raised against. The first line states the line and the column, the xref:#rule-severity[rule severity], and the xref:#rule-identity[rule ID]. The second line states the message.
 . A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], the summary of xref:#effective-registry-queries[`rules`] counts the rules and the rules a xref:#linting[lint run] executes, and the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats]. Every summary states how long the run took.
 . A xref:#command-report[command report] carries no field that the xref:#machine-answer[machine answer] of the same run doesn't carry.

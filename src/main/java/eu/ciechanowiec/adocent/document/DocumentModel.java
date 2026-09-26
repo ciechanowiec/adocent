@@ -1,16 +1,16 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.DocumentBody;
-import eu.ciechanowiec.adocent.api.DocumentReading;
-import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.MarkupIndex;
-import eu.ciechanowiec.adocent.api.Paragraph;
-import eu.ciechanowiec.adocent.api.RenderDiagnostic;
-import eu.ciechanowiec.adocent.api.SourceLine;
-import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.DocumentBody;
+import eu.ciechanowiec.adocent.facts.DocumentReading;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkupIndex;
+import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RenderDiagnostic;
+import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;

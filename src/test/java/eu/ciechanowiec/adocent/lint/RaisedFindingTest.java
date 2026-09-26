@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.api.Severity;
-import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.Severity;
+import eu.ciechanowiec.adocent.facts.SourceLine;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
@@ -47,7 +47,7 @@ class RaisedFindingTest {
 
     private static RaisedFinding raised(int line, Severity severity) {
         return new RaisedFinding(
-            RuleId.of("Project", "PartyNaming"),
+            RuleId.of("English", "Contractions"),
             Finding.at(new SourceLine(PATH, line, "A sentence."), "Say it differently."),
             severity
         );

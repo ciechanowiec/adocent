@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.api.Severity;
-import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.Severity;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.nio.file.Path;
 import java.util.Comparator;
 

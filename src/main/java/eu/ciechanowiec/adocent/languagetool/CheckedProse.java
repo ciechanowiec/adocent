@@ -1,13 +1,13 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.api.Anchor;
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.Paragraph;
-import eu.ciechanowiec.adocent.api.Placement;
-import eu.ciechanowiec.adocent.api.Section;
-import eu.ciechanowiec.adocent.api.Sentence;
-import eu.ciechanowiec.adocent.api.SourceSpan;
 import eu.ciechanowiec.adocent.document.ParagraphShape;
+import eu.ciechanowiec.adocent.facts.Anchor;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.Paragraph;
+import eu.ciechanowiec.adocent.facts.Placement;
+import eu.ciechanowiec.adocent.facts.Section;
+import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.List;
 
 /**

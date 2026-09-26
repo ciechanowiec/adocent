@@ -1,12 +1,12 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.api.BibliographyEntry;
-import eu.ciechanowiec.adocent.api.Document;
-import eu.ciechanowiec.adocent.api.SourceLine;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceLine;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;

@@ -12,11 +12,9 @@ class SuppressionCommandTest {
 
     private static final String DOCUMENT = "README.adoc";
 
-    private static final String RULE = "PartyNaming";
+    private static final String IDENTIFIER = "English.Contractions";
 
-    private static final String IDENTIFIER = "Project.PartyNaming";
-
-    private static final String PROSE = "The client asked for a report.";
+    private static final String PROSE = "The report is not ready.";
 
     private static final String HEADING = "= Title\n\n";
 
@@ -24,7 +22,7 @@ class SuppressionCommandTest {
      * The wording the included file carries. It states one sentence over two lines, so that the
      * line the include stands on does not end a sentence the line above it already ended.
      */
-    private static final String CONTINUED = "The client read the report\nthat evening.\n";
+    private static final String CONTINUED = "The draft is not the report\nit replaced.\n";
 
     private static final String TYPOS = "LanguageTool.category.TYPOS";
 
@@ -62,7 +60,6 @@ class SuppressionCommandTest {
     @Test
     void readsADirectiveWrittenWithLeadingWhitespace(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
-        run.rule(RULE, RuleSource.flagging(RULE, "client").text());
         run.configured(
             "rules:%n  %s: off%n  %s: off%n  %s: off%n".formatted(TYPOS, TYPOGRAPHY, SPACING)
                 + CommandRun.FRAGMENT_RULES
@@ -80,12 +77,10 @@ class SuppressionCommandTest {
     @Test
     void readsEveryRuleOfACommaSeparatedList(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
-        run.rule(RULE, RuleSource.flagging(RULE, "client").text());
-        run.rule("Wording", RuleSource.flagging("Wording", "report").text());
         run.document(
             DOCUMENT,
-            HEADING + "// adocent-disable-next-line %s, Project.Wording%n%s%n"
-                .formatted(IDENTIFIER, PROSE)
+            HEADING + "// adocent-disable-next-line %s, Prose.TooWordy%nThe report is not ready to utilize.%n"
+                .formatted(IDENTIFIER)
         );
         Outcome outcome = run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
         assertEquals(ExitCode.COMPLETED, outcome.code());
@@ -178,7 +173,7 @@ class SuppressionCommandTest {
     @Test
     void stopsWhenADirectiveNamesAnUnknownRule(@TempDir Path workspace) {
         Outcome outcome = linted(
-            workspace, HEADING + "// adocent-disable-next-line Project.Missing%n%s%n".formatted(PROSE)
+            workspace, HEADING + "// adocent-disable-next-line Prose.Missing%n%s%n".formatted(PROSE)
         );
         assertEquals(ExitCode.FAILED, outcome.code());
         assertTrue(outcome.diagnostics().contains("which is no rule of this run"));
@@ -207,7 +202,6 @@ class SuppressionCommandTest {
     @Test
     void stopsWhenASuppressionNamesARuleTheConfigurationTurnedOff(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
-        run.rule(RULE, RuleSource.flagging(RULE, "client").text());
         run.configured("rules:%n  %s: off%n".formatted(IDENTIFIER));
         run.document(
             DOCUMENT,
@@ -221,7 +215,6 @@ class SuppressionCommandTest {
     @Test
     void stopsARangeAtTheEndOfTheFileThatOpenedIt(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
-        run.rule(RULE, RuleSource.flagging(RULE, "client").text());
         run.document("chapter.adoc", CONTINUED);
         run.document(
             DOCUMENT,
@@ -236,7 +229,6 @@ class SuppressionCommandTest {
 
     private static Outcome linted(Path workspace, CharSequence content) {
         CommandRun run = LintCommandTest.prepared(workspace);
-        run.rule(RULE, RuleSource.flagging(RULE, "client").text());
         run.document(DOCUMENT, content);
         return run.perform("lint", DOCUMENT, CommandGrammar.JSON_OPTION);
     }

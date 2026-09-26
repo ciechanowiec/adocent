@@ -1,11 +1,9 @@
 /**
- * The custom rules of a project repository, compiled and loaded on every run.
+ * The built-in rules, the contract each of them meets, and the rule set one run establishes.
  *
- * <p>A custom rule is Java source the project wrote, so this package is where adocent turns text on
- * disk into code it can call: it lists the files, compiles them against the custom rule API alone,
- * loads them apart from adocent's own classes, and calls them the way foreign code is called. The
- * rules that come out are values the rest of adocent reads, and nothing outside this package needs
- * to know that they were compiled at all.
+ * <p>Every rule of the eleven closed groups lives in a subpackage of its group and is run through the
+ * contract declared here. The rule set gathers what a run has to know about a project repository
+ * before it can name a rule: the repository, the effective registry, and the validated configuration.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.rule;

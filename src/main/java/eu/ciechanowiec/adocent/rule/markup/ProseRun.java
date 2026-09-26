@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.SourceSpan;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;

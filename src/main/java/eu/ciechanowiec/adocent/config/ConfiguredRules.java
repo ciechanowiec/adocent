@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.config;
 
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 import java.util.Optional;
@@ -14,9 +14,8 @@ import tools.jackson.databind.JsonNode;
  * <p>The configuration schema already fixes the shape of an entry: which keys are allowed, that a
  * value is a toggle or a settings mapping, and that a rule declaring no setting takes only a toggle.
  * What the schema cannot know is checked here, because it depends on the release rather than on the
- * file: whether a LanguageTool rule exists in the pinned version, whether a custom rule was compiled
- * from this repository, and whether an entry written under a language could ever affect a document of
- * that language.
+ * file: whether a LanguageTool rule exists in the pinned version, and whether an entry written under a
+ * language could ever affect a document of that language.
  *
  * <p>Applicability is asked of every kind of key. An entry that can never affect a document is the
  * same mistake whichever kind of rule it names, and the kind waved through is the kind the author is

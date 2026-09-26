@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.config.RuleNames;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Collection;
 import java.util.LinkedHashMap;

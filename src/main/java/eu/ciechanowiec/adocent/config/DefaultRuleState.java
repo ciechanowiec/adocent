@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.config;
 
-import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import java.util.Set;
 
 /**

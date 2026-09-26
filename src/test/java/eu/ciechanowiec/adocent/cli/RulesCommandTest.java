@@ -13,9 +13,10 @@ import tools.jackson.databind.JsonNode;
 
 class RulesCommandTest {
 
-    private static final String RULE = "PartyNaming";
-
-    private static final String IDENTIFIER = "Project.PartyNaming";
+    /*
+     * A built-in rule that declares English alone and no setting.
+     */
+    private static final String IDENTIFIER = "English.Contractions";
 
     private static final String ENGLISH = "en";
 
@@ -45,31 +46,29 @@ class RulesCommandTest {
     private static final String DOCUMENTED = "LanguageTool.UPPERCASE_SENTENCE_START";
 
     @Test
-    void writesEveryFieldOfACustomRule(@TempDir Path workspace) {
+    void writesEveryFieldOfABuiltInRule(@TempDir Path workspace) {
         JsonNode rule = written(workspace);
         assertEquals(IDENTIFIER, rule.get("id").asString());
-        assertEquals("Project", rule.get("group").asString());
-        assertEquals(RULE, rule.get("name").asString());
-        assertEquals("project", rule.get("origin").asString());
+        assertEquals("English", rule.get("group").asString());
+        assertEquals("Contractions", rule.get("name").asString());
+        assertEquals("builtIn", rule.get("origin").asString());
         assertEquals("error", rule.get("severity").asString());
-        assertEquals("Flags a word.", rule.get("summary").asString());
-        assertEquals("The word is wrong.", rule.get("rationale").asString());
-        assertEquals("the word", rule.get("failingExample").asString());
+        assertFalse(rule.get("summary").asString().isBlank());
     }
 
     @Test
     void writesAnUnavailableValueAsNull(@TempDir Path workspace) {
-        assertTrue(written(workspace).get("reference").isNull());
+        assertTrue(named(prepared(workspace), DOCUMENTED).get("rationale").isNull());
     }
 
     @Test
-    void writesTheDeclaredLanguagesOfACustomRule(@TempDir Path workspace) {
-        assertEquals(List.of(ENGLISH, POLISH), languages(prepared(workspace)));
+    void writesTheDeclaredLanguagesOfARuleThatDeclaresBoth(@TempDir Path workspace) {
+        assertEquals(List.of(ENGLISH, POLISH), languages(prepared(workspace), INDEX));
     }
 
     @Test
     void writesTheEnabledStateOfBothLanguages(@TempDir Path workspace) {
-        JsonNode enabled = written(workspace).get("enabled");
+        JsonNode enabled = named(prepared(workspace), INDEX).get("enabled");
         assertTrue(enabled.get(ENGLISH).asBoolean());
         assertTrue(enabled.get(POLISH).asBoolean());
     }
@@ -78,11 +77,11 @@ class RulesCommandTest {
     void writesTheApplicabilityOfBothLanguages(@TempDir Path workspace) {
         JsonNode applicable = written(workspace).get("applicable");
         assertTrue(applicable.get(ENGLISH).asBoolean());
-        assertTrue(applicable.get(POLISH).asBoolean());
+        assertFalse(applicable.get(POLISH).asBoolean());
     }
 
     @Test
-    void writesNoSettingForACustomRule(@TempDir Path workspace) {
+    void writesNoSettingForARuleThatDeclaresNone(@TempDir Path workspace) {
         JsonNode rule = written(workspace);
         assertTrue(rule.get("defaultSettings").isEmpty());
         assertTrue(rule.get("effectiveSettings").get(ENGLISH).isEmpty());
@@ -134,9 +133,7 @@ class RulesCommandTest {
 
     @Test
     void writesOnlyOneLanguageForARuleThatDeclaresOne(@TempDir Path workspace) {
-        CommandRun run = LintCommandTest.prepared(workspace);
-        run.rule(RULE, RuleSource.englishOnly(RULE, "client").text());
-        assertEquals(List.of(ENGLISH), languages(run));
+        assertEquals(List.of(ENGLISH), languages(prepared(workspace), IDENTIFIER));
     }
 
     /*
@@ -152,16 +149,14 @@ class RulesCommandTest {
         assertEquals(IDENTIFIER, named(run, IDENTIFIER).get("id").asString());
     }
 
-    private static List<String> languages(CommandRun run) {
-        return StreamSupport.stream(named(run, IDENTIFIER).get("languages").spliterator(), false)
+    private static List<String> languages(CommandRun run, String identifier) {
+        return StreamSupport.stream(named(run, identifier).get("languages").spliterator(), false)
             .map(JsonNode::asString)
             .toList();
     }
 
     private static CommandRun prepared(Path workspace) {
-        CommandRun run = LintCommandTest.prepared(workspace);
-        run.rule(RULE, RuleSource.flagging(RULE, "client").text());
-        return run;
+        return LintCommandTest.prepared(workspace);
     }
 
     /*

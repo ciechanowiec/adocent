@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.readability;
 
-import eu.ciechanowiec.adocent.api.Finding;
-import eu.ciechanowiec.adocent.api.Sentence;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Sentence;
 import java.util.Optional;
 
 /**

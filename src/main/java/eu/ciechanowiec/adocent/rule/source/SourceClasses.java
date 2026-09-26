@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.api.SourceClass;
+import eu.ciechanowiec.adocent.facts.SourceClass;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;

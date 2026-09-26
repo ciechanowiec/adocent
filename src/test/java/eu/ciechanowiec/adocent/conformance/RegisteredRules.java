@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.conformance;
 
-import eu.ciechanowiec.adocent.api.RuleId;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.util.Set;

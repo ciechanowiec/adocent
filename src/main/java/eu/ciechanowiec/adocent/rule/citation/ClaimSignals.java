@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.Language;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import java.util.Comparator;
 import java.util.LinkedHashMap;

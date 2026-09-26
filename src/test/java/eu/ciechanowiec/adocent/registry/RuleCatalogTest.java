@@ -4,11 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.Severity;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -128,11 +129,8 @@ class RuleCatalogTest {
         assertTrue(
             new RuleCatalog().rules().stream()
                 .map(BuiltInRule::guidance)
-                .allMatch(
-                    guidance -> guidance.rationale().isPresent()
-                        && guidance.reference().isPresent()
-                        && guidance.failingExample().isPresent()
-                )
+                .flatMap(guidance -> Stream.of(guidance.rationale(), guidance.reference(), guidance.failingExample()))
+                .noneMatch(String::isBlank)
         );
     }
 

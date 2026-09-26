@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.report;
 
-import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.facts.Severity;
 import java.util.stream.Stream;
 
 /**

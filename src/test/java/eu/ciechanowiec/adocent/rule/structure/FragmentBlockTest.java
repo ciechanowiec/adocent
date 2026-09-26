@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.DocumentSource;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.OptionalInt;

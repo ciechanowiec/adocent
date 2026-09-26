@@ -13,7 +13,6 @@ final class PlainInvocation {
             case CommandGrammar.INIT -> new InitRequest();
             case CommandGrammar.RULES -> new RulesRequest(CommandGrammar.json(command));
             case CommandGrammar.COMPLETION -> new CompletionRequest();
-            case CommandGrammar.RULE -> new RuleInvocation().of(command);
             default -> throw new FailedRunException(Invocation.NO_COMMAND);
         };
     }

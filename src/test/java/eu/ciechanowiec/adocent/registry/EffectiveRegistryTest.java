@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.api.Language;
-import eu.ciechanowiec.adocent.api.RuleId;
-import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.Severity;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -17,7 +17,7 @@ class EffectiveRegistryTest {
     private static final int BUILT_IN_RULES = 152;
 
     @Test
-    void holdsEveryBuiltInRuleWhenNothingOpenContributes() {
+    void holdsEveryBuiltInRule() {
         assertEquals(BUILT_IN_RULES, new EffectiveRegistry(new RuleCatalog()).rules().size());
     }
 
@@ -25,7 +25,8 @@ class EffectiveRegistryTest {
     void marksABuiltInRuleWithItsOrigin() {
         assertEquals(
             Optional.of(RuleOrigin.BUILT_IN),
-            new EffectiveRegistry(new RuleCatalog()).originOf(new RuleId("Prose", "Repetition"))
+            new EffectiveRegistry(new RuleCatalog()).rule(new RuleId("Prose", "Repetition"))
+                .map(RegisteredRule::origin)
         );
     }
 
@@ -33,19 +34,7 @@ class EffectiveRegistryTest {
     void knowsNoRuleOutsideTheRegistry() {
         assertEquals(
             Optional.empty(),
-            new EffectiveRegistry(new RuleCatalog()).originOf(new RuleId("Project", "NoShouting"))
-        );
-    }
-
-    @Test
-    void holdsWhatTheOpenGroupsContribute() {
-        RegisteredRule custom = new RegisteredRule(
-            new RuleId("Project", "NoShouting"), RuleOrigin.PROJECT, Set.of(Language.ENGLISH)
-        );
-        EffectiveRegistry registry = new EffectiveRegistry(new RuleCatalog(), List.of(custom));
-        assertEquals(BUILT_IN_RULES + 1, registry.rules().size());
-        assertEquals(
-            Optional.of(RuleOrigin.PROJECT), registry.originOf(new RuleId("Project", "NoShouting"))
+            new EffectiveRegistry(new RuleCatalog()).rule(new RuleId("Project", "NoShouting"))
         );
     }
 
@@ -83,7 +72,6 @@ class EffectiveRegistryTest {
     void namesEachOriginForTheCommandOutput() {
         assertEquals("languageTool", RuleOrigin.LANGUAGE_TOOL.label());
         assertEquals("builtIn", RuleOrigin.BUILT_IN.label());
-        assertEquals("project", RuleOrigin.PROJECT.label());
         assertEquals("error", Severity.ERROR.label());
         assertEquals("warning", Severity.WARNING.label());
     }

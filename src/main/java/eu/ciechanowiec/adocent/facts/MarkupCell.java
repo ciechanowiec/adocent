@@ -1,7 +1,5 @@
 package eu.ciechanowiec.adocent.facts;
 
-import eu.ciechanowiec.adocent.api.TableCell;
-
 /**
  * The expanded source context of one native AsciiDoc table cell.
  *

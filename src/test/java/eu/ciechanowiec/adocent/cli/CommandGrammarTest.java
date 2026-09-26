@@ -61,17 +61,6 @@ class CommandGrammarTest {
     }
 
     @Test
-    void acceptsTheRuleApiCommand(@TempDir Path workspace) {
-        assertPerformed(CommandRun.inRepositoryAt(workspace).perform("rule", "api"));
-    }
-
-    @Test
-    void acceptsTheRuleCreationCommand(@TempDir Path workspace) {
-        CommandRun run = CommandRun.inRepositoryAt(workspace).initialized();
-        assertPerformed(run.perform("rule", "create", "NoShouting"));
-    }
-
-    @Test
     void rejectsACommandOutsideTheClosedSet(@TempDir Path workspace) {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("publish");
         assertRejected(outcome);
@@ -84,8 +73,8 @@ class CommandGrammarTest {
     }
 
     @Test
-    void rejectsRuleAuthoringWithoutASubcommand(@TempDir Path workspace) {
-        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("rule");
+    void rejectsTheRuleAuthoringCommand(@TempDir Path workspace) {
+        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform("rule", "api");
         assertRejected(outcome);
     }
 

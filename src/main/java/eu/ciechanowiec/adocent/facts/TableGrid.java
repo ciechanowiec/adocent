@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.facts;
 
-import eu.ciechanowiec.adocent.api.SourceSpan;
 import java.util.List;
 
 /**

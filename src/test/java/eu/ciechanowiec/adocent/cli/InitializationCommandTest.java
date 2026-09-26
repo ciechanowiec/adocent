@@ -24,7 +24,7 @@ class InitializationCommandTest {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform(INIT);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertEquals(
-            "Replaced 6 controlled files, created or retained 2 initialized files",
+            "Replaced 5 controlled files, created or retained 2 initialized files",
             outcome.output().strip()
         );
         assertTrue(outcome.diagnostics().isEmpty());

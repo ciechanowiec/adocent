@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.report;
 
-import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.facts.Severity;
 
 /**
  * One rule as a reader meets it in a listing of the effective registry.

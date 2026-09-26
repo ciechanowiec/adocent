@@ -14,7 +14,6 @@ class ProjectLayoutTest {
         strings = {
             "README-guideline-writing.adoc",
             ".adocent/adocent.schema.json",
-            ".adocent/rules/.gitkeep",
             ".adocent/resources/visuals/.gitkeep",
             ".adocent/resources/sources/.gitkeep",
             ".adocent/resources/conversion/.gitkeep"
@@ -34,6 +33,7 @@ class ProjectLayoutTest {
     @ValueSource(
         strings = {
             ".adocent/rules/NoShouting.java",
+            ".adocent/rules/.gitkeep",
             ".adocent/resources/visuals/diagram.png",
             ".adocent/resources/conversion/theme.yml",
             ".adocent/anything.txt"
@@ -50,14 +50,14 @@ class ProjectLayoutTest {
     }
 
     @Test
-    void namesSixControlledFilesAndTwoInitializedFiles() {
+    void namesFiveControlledFilesAndTwoInitializedFiles() {
         ProjectLayout layout = new ProjectLayout();
-        assertEquals(6, layout.controlledFiles().size());
+        assertEquals(5, layout.controlledFiles().size());
         assertEquals(2, layout.initializedFiles().size());
     }
 
     @Test
     void namesEveryDirectoryTheLayoutNeeds() {
-        assertEquals(6, new ProjectLayout().directories().size());
+        assertEquals(5, new ProjectLayout().directories().size());
     }
 }

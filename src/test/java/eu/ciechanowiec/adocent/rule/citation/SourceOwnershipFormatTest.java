@@ -2,7 +2,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.api.Finding;
+import eu.ciechanowiec.adocent.facts.Finding;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;

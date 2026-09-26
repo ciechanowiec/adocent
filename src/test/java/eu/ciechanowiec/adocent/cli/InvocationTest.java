@@ -11,8 +11,8 @@ import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.ParseResult;
 
 /*
- * The closed grammar cannot produce a command name that reading an invocation does not know, so these
- * two tests build a grammar that can, and prove the reading refuses rather than guesses.
+ * The closed grammar cannot produce a command name that reading an invocation does not know, so this
+ * test builds a grammar that can, and proves the reading refuses rather than guesses.
  */
 class InvocationTest {
 
@@ -23,18 +23,6 @@ class InvocationTest {
         CommandSpec root = named(CommandGrammar.ROOT);
         root.addSubcommand(UNKNOWN, named(UNKNOWN));
         ParseResult parsed = new CommandLine(root).parseArgs(UNKNOWN);
-        Invocation invocation = new Invocation(workspace);
-        assertThrows(FailedRunException.class, () -> invocation.of(parsed));
-    }
-
-    @Test
-    void refusesARuleSubcommandTheGrammarDoesNotKnow(@TempDir Path workspace) {
-        CommandSpec authoring = named(CommandGrammar.RULE);
-        authoring.addSubcommand(UNKNOWN, named(UNKNOWN));
-        CommandSpec root = named(CommandGrammar.ROOT);
-        root.addSubcommand(CommandGrammar.RULE, authoring);
-        ParseResult parsed = new CommandLine(root)
-            .parseArgs(CommandGrammar.RULE, UNKNOWN);
         Invocation invocation = new Invocation(workspace);
         assertThrows(FailedRunException.class, () -> invocation.of(parsed));
     }

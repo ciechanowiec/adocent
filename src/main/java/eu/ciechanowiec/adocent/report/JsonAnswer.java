@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.report;
 
-import eu.ciechanowiec.adocent.api.Severity;
+import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Arrays;
 import java.util.Map;

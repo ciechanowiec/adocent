@@ -1,11 +1,11 @@
 /**
- * The facts a parse yields for the built-in rules alone, kept beside the public document.
+ * The parsed document every rule reads, and the findings a rule raises against it.
  *
- * <p>This package is internal and is not a part of the custom rule API. A custom rule is compiled
- * against the API package only, so nothing here is reachable from it, and a fact a built-in rule
- * reads here can change shape without breaking any rule a project repository writes. A fact that
- * an author of a custom rule needs is promoted by designing a new public shape in the API package,
- * never by exposing one of these records.
+ * <p>The document types are the model adocent parses, read-only and complete: a rule asks the model
+ * what the document says and where it says it, and raises a finding against any element of it. The
+ * native facts of the parse sit beside that model rather than inside it, reached through a parsed
+ * document, so a rule that needs only what the document says is not handed the rest. No type here
+ * names an Asciidoctor or a LanguageTool object.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.facts;

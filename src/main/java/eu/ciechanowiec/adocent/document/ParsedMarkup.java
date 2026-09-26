@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.api.RenderDiagnostic;
+import eu.ciechanowiec.adocent.facts.RenderDiagnostic;
 import java.util.List;
 import java.util.Map;
 import org.asciidoctor.ast.StructuralNode;

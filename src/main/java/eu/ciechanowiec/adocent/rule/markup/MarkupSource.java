@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.api.DocumentSource;
 import eu.ciechanowiec.adocent.document.SourceContexts;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import java.util.List;
 
 /**

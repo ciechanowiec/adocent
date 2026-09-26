@@ -27,8 +27,6 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
 
     private static final String GIT_MARKER = ".git";
 
-    private static final String RULES = ".adocent/rules";
-
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
 
     /*
@@ -78,10 +76,6 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
 
     void withoutFragmentRules() {
         this.configured("rules:\n" + FRAGMENT_RULES);
-    }
-
-    void rule(String name, CharSequence source) {
-        this.written(this.workingDirectory().resolve(RULES).resolve(name + ".java"), source);
     }
 
     void configured(CharSequence content) {

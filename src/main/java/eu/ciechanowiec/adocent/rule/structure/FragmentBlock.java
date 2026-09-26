@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
-import eu.ciechanowiec.adocent.api.DocumentSource;
-import eu.ciechanowiec.adocent.api.SourceLine;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.SourceLine;
 import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Deque;

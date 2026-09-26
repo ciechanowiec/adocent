@@ -261,17 +261,13 @@
       }
     },
     "ruleKey": {
-      "description": "A rule key is a rule identifier or a LanguageTool category switch. The eleven built-in groups are closed, so the schema enumerates their rule identifiers. The `Project` and `LanguageTool` groups are open, so the schema checks only the form of their rule identifiers. At run time, adocent resolves those identifiers against the effective registry.",
+      "description": "A rule key is a rule identifier or a LanguageTool category switch. The eleven built-in groups are closed, so the schema enumerates their rule identifiers. The `LanguageTool` group is open, so the schema checks only the form of its rule identifiers. At run time, adocent resolves those identifiers against the pinned LanguageTool version.",
       "anyOf": [
         {
           "$ref": "#/$defs/builtInRuleId"
         },
         {
           "$ref": "#/$defs/languageToolCategoryId"
-        },
-        {
-          "title": "Custom rule identifier",
-          "pattern": "^Project\\.[A-Z][A-Za-z0-9]*$"
         },
         {
           "title": "LanguageTool rule identifier",

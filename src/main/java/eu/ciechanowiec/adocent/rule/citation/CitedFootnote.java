@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
-import eu.ciechanowiec.adocent.api.Finding;
 import eu.ciechanowiec.adocent.document.CitationBody;
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.Finding;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

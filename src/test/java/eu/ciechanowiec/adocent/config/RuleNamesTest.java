@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 
 /*
  * Whether a written name names a rule, asked of the two groups that answer differently: the registry
- * answers for a built-in or a custom rule, and the pinned engine answers for an upstream one.
+ * answers for a built-in rule, and the pinned engine answers for an upstream one.
  */
 class RuleNamesTest {
 
