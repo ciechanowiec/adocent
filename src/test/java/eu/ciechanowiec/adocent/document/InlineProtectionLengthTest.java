@@ -16,8 +16,9 @@ class InlineProtectionLengthTest {
 
     @Test
     void masksALongPassthroughWithoutChangingTheFollowingReferenceOrItsColumns() {
-        String source = "\"+" + PAYLOAD + "+\" <<actual>>";
-        String expected = "\"" + " ".repeat(PAYLOAD.length() + 2) + "\" <<actual>>";
+        String quoted = PAYLOAD.strip();
+        String source = "\"+" + quoted + "+\" <<actual>>";
+        String expected = "\"" + " ".repeat(quoted.length() + 2) + "\" <<actual>>";
         assertEquals(expected, AnchorDeclarations.withoutPassthrough(source));
     }
 

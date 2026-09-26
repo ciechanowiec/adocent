@@ -19,7 +19,7 @@ public record AnchorDeclarations(SourceLine line, String scanned) {
 
     private static final Pattern PASSTHROUGH = Pattern.compile(
         "(\\+{2,3}|\\$\\$).*?\\1|pass:(?:[a-z]+(?:,[a-z-]+)*)?\\[(?:]|.*?[^\\\\]])"
-            + "|(?<![\\w\\\\+])\\+(?!\\+)(?:[^+\\n\\x00]|\\n(?!\\h*\\n))++\\+(?![\\w+])"
+            + "|(?<![\\w\\\\+])\\+(?![+\\s])(?:[^+\\n\\x00]|\\n(?!\\h*\\n))++(?<!\\s)\\+(?![\\w+])"
     );
 
     private static final int OPENING = 2;

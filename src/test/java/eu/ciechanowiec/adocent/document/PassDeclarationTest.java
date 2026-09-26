@@ -48,6 +48,12 @@ class PassDeclarationTest {
     }
 
     @Test
+    void leavesAListContinuationMarkerOutOfConstrainedPassthrough() {
+        String written = "+\nThe pool holds ten.footnote:pool[<<manual>>, page 3: \"+~10 connections+\".]";
+        assertEquals(written.indexOf("footnote:"), AnchorDeclarations.withoutPassthrough(written).indexOf("footnote:"));
+    }
+
+    @Test
     void stopsAtAnEmptyQualifiedMacrosOwnClosingBracket(@TempDir Path root) {
         ParsedDocument document = read(root, "pass:quotes[] [[after]]\n");
         assertEquals(List.of("after"), document.document().markup().anchors().stream().map(Anchor::id).toList());
