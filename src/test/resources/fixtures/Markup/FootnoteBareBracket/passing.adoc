@@ -11,3 +11,5 @@ The pool is sized by hand.footnote:[See xref:#pool[the pool section] for the def
 The pool is sized by hand.footnote:[The default is thirty
 
 The pool is sized by hand.footnote:[See the table [3
+
+The pool is sized by hand.footnote:[The size field reads [ten in every row.]

@@ -40,8 +40,10 @@ public record MacroBody(String text, int start) {
      * Gives where the author left a bracket that ends the macro body early.
      *
      * <p>A macro writes its own opening bracket directly after its target, never after a space, so a
-     * space-preceded opening bracket inside a body is text the author meant literally. Asciidoctor
-     * reads it as markup and closes the body at the next unescaped closing bracket instead.
+     * space-preceded opening bracket inside a body is text the author meant literally. When the author
+     * also closes it literally, Asciidoctor ends the body at that closing bracket instead of the later
+     * one the author meant. A literal opening bracket that nothing closes before the body's own
+     * closing bracket truncates nothing.
      *
      * @return the offset of that bracket, or nothing when the body holds none
      */
@@ -68,10 +70,16 @@ public record MacroBody(String text, int start) {
 
     private OptionalInt truncating(int index) {
         int close = this.text().indexOf(CLOSING, index);
-        if (close > 0 && this.text().charAt(close - 1) != ESCAPE) {
-            return OptionalInt.of(index);
+        boolean unescaped = close > 0 && this.text().charAt(close - 1) != ESCAPE;
+        return unescaped && this.laterClose(close + 1) ? OptionalInt.of(index) : OptionalInt.empty();
+    }
+
+    private boolean laterClose(int from) {
+        int index = from;
+        while (index < this.text().length() && this.text().charAt(index) != CLOSING) {
+            index = this.past(index);
         }
-        return OptionalInt.empty();
+        return index < this.text().length();
     }
 
     private boolean opensNothing(int index) {
