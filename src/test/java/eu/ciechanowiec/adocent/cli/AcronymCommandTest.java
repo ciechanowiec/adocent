@@ -49,7 +49,7 @@ class AcronymCommandTest {
     @ParameterizedTest
     @ValueSource(strings = {"en", "pl"})
     @SneakyThrows
-    void acceptsUtcSpellingWithoutWaivingItsIntroduction(String language, @TempDir Path root) {
+    void acceptsUtcWithoutAnIntroduction(String language, @TempDir Path root) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
@@ -57,12 +57,7 @@ class AcronymCommandTest {
         String sentence = wording(language, "The museum opens at 17:00 UTC.", "Muzeum otwiera się o 17:00 UTC.");
         configure(run, wording(language, "== About the Document", "== Opis dokumentu"), sentence);
         Files.writeString(input, original.replace(previous, sentence));
-        List<JsonNode> findings = CitationFormCommandTest.findings(run, language);
-        assertEquals(
-            List.of("Terminology.Acronyms"), findings.stream().map(finding -> finding.get("rule").asString()).toList()
-        );
-        assertEquals(INCLUDED, findings.getFirst().get("path").asString());
-        assertEquals(sentence.indexOf("UTC") + 1, findings.getFirst().get("column").asInt());
+        assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
     }
 
     @ParameterizedTest

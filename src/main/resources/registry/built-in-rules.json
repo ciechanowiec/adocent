@@ -1005,17 +1005,6 @@
     "failingExample": "The exhibition opens on 2028-08-31."
   },
   {
-    "id": "Convention.TimeZone",
-    "group": "Convention",
-    "name": "TimeZone",
-    "languages": "any",
-    "severity": "error",
-    "summary": "Recognizable time of day without an explicit zone",
-    "rationale": "An explicit temporal value retains its units and timezone so the reader can interpret it without guessing.",
-    "reference": "README-guideline-writing.adoc#dates-and-times",
-    "failingExample": "The museum opens at 17:00."
-  },
-  {
     "id": "Convention.Duration",
     "group": "Convention",
     "name": "Duration",

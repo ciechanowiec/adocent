@@ -12,7 +12,7 @@ import java.util.stream.Stream;
  * <p>The group is closed: the rules named here are the convention rules adocent has, and a run reads
  * a document with all of them or with the subset the configuration leaves enabled. They are
  * assembled in two batches, one for the rules that read a date or a time of day and one for the
- * rules that read how a value or a sentence is notated, so that no one type has to name seventeen
+ * rules that read how a value or a sentence is notated, so that no one type has to name sixteen
  * others. No convention rule reads a numeric setting, so none of them is given the configuration to
  * read one from.
  *

@@ -18,13 +18,12 @@ class TemporalCommandTest {
     @ParameterizedTest
     @ValueSource(strings = {"en", "pl"})
     @SneakyThrows
-    void changesTheDefaultVerdictForAuthoredClockAndSourceDateMutations(String language, @TempDir Path root) {
+    void acceptsAZonelessClockAndReportsASourceDateMutation(String language, @TempDir Path root) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
         String previous = wording(language, "The note describes the gate.", "Ten opis dotyczy bramy.");
-        String sentence = "pl".equals(language) ? "Muzeum otwiera się o 17:00 +00:00."
-            : "The museum opens at 17:00 +00:00.";
+        String sentence = wording(language, "The museum opens at 17:00.", "Muzeum otwiera się o 17:00.");
         String heading = wording(language, "== About the Document", "== Opis dokumentu");
         String month = wording(language, "August 2028", "sierpień 2028");
         String control = original.replace(previous, sentence).replace(
@@ -33,15 +32,6 @@ class TemporalCommandTest {
         run.configured("document:\n  about: |-\n" + (heading + "\n\n" + sentence).indent(4) + "rules: {}\n");
         Files.writeString(input, control);
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
-        String changedSentence = sentence.replace(" +00:00", "");
-        run.configured("document:\n  about: |-\n" + (heading + "\n\n" + changedSentence).indent(4) + "rules: {}\n");
-        assertMutation(
-            run, language, new Mutation(
-                control.replace(sentence, changedSentence),
-                "Convention.TimeZone", wording(language, "at 17:00", "o 17:00")
-            )
-        );
-        run.configured("document:\n  about: |-\n" + (heading + "\n\n" + sentence).indent(4) + "rules: {}\n");
         assertMutation(
             run, language, new Mutation(
                 control.replace(month, "2028-08"),

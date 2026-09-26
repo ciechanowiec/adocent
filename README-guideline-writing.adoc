@@ -96,9 +96,7 @@ The study compares two watering schedules for bean plants grown in the same gree
 [.good-example]
 .{good-icon} Good example: short notice without an abstract
 ====
-Example assumption: all author-written times in this example use Coordinated Universal Time (UTC).
-
-The town library will close at 16:00 UTC on 3 October 2026 for maintenance.
+The town library will close at 16:00 on 3 October 2026 for maintenance.
 ====
 
 [[distribute-by-domain-not-by-prompt]]
@@ -239,13 +237,13 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 
 . Full dates in prose use the day, full month name in the document's language, and four-digit year. Examples are `31 August 2028` and `31 sierpnia 2028`. Month names follow the spelling and grammar of that language. The day has no leading zero or ordinal suffix. Headings, captions, tables, and fields in the xref:#source-list[source list] use the same format. A date known only to the month or year appears, for example, as `August 2028`, `sierpień 2028`, or `2028`.
 . Quotations, exact source titles, identifiers, and machine-readable data preserve their original or required date format, including ISO dates where applicable.
-. Times include a timezone offset or the timezone name. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
+. Times include a timezone offset or the timezone name when readers could be in different timezones or the timezone isn't clear from context. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
 // The numeric date and inconsistent time form are deliberate faults.
-// adocent-disable-next-line Convention.DateFormat, Convention.Clock, Convention.DateCase, Convention.DateSpacing, Convention.TimeZone
+// adocent-disable-next-line Convention.DateFormat, Convention.Clock, Convention.DateCase, Convention.DateSpacing
 The public hearing begins on 2026-05-19 at 5pm.
 
 (The supplied notice identifies the timezone as Europe/Warsaw.)
@@ -857,17 +855,13 @@ Heading: "Payment Deadline." Body: "Payment is due 30 days after the invoice is 
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Example assumption: all author-written times in this example use Coordinated Universal Time (UTC).
-
-The rainfall gauge is emptied at 09:00 UTC each day, and the rainfall is recorded in millimeters. Seeds are stored in sealed bags in a cool room.
+The rainfall gauge is emptied at 09:00 each day, and the rainfall is recorded in millimeters. Seeds are stored in sealed bags in a cool room.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Example assumption: all author-written times in this example use UTC.
-
-The rainfall gauge is emptied at 09:00 UTC each day. The rainfall is recorded in millimeters.
+The rainfall gauge is emptied at 09:00 each day. The rainfall is recorded in millimeters.
 
 Seeds are stored in sealed bags in a cool room.
 ====
@@ -1096,19 +1090,15 @@ The wording is specific enough to have one clear meaning in context. It describe
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Example assumption: all author-written times in this example use Coordinated Universal Time (UTC).
-
 The membership offers flexible access and a seamless experience in modern facilities.
 
-(The supplied membership terms allow swimming-pool use from 06:00 UTC to 22:00 UTC every day, include two exercise classes in the monthly fee, and permit cancellations up to 12 hours before a class.)
+(The supplied membership terms allow swimming-pool use from 06:00 to 22:00 every day, include two exercise classes in the monthly fee, and permit cancellations up to 12 hours before a class.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Example assumption: all author-written times in this example use UTC.
-
-Members can use the swimming pool from 06:00 UTC to 22:00 UTC every day. The monthly fee includes two exercise classes, and bookings can be canceled up to 12 hours before a class.
+Members can use the swimming pool from 06:00 to 22:00 every day. The monthly fee includes two exercise classes, and bookings can be canceled up to 12 hours before a class.
 ====
 
 [[plain-names-for-plain-things]]
@@ -1295,7 +1285,7 @@ The findings will guide the later allocation of resources.
 [[tense-and-mood]]
 ==== Verb Tenses That Match Event Times
 
-Current conditions and recurring processes are described in the present tense, for example "The shop opens at 09:00 UTC." Example assumption: all author-written times in this example use UTC. Completed events are described in the past tense, for example "The study measured rainfall during May." Planned events are described in the future tense, for example "The council will review the proposal in June." Instructions take the imperative, for example "Sign the application before submitting it."
+Current conditions and recurring processes are described in the present tense, for example "The shop opens at 09:00." Completed events are described in the past tense, for example "The study measured rainfall during May." Planned events are described in the future tense, for example "The council will review the proposal in June." Instructions take the imperative, for example "Sign the application before submitting it."
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1560,17 +1550,13 @@ The document contains no commentary about applying this guideline. A statement s
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Example assumption: all author-written times in this example use UTC.
-
-Following the guideline, I'll use direct verbs and keep this concise. Here is a description of the proposed opening hours. The proposal extends library opening hours to 20:00 UTC on weekdays.
+Following the guideline, I'll use direct verbs and keep this concise. Here is a description of the proposed opening hours. The proposal extends library opening hours to 20:00 on weekdays.
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-Example assumption: all author-written times in this example use UTC.
-
-The proposal extends library opening hours to 20:00 UTC on weekdays.
+The proposal extends library opening hours to 20:00 on weekdays.
 ====
 
 [[inclusive-language]]
@@ -1647,8 +1633,6 @@ The author replaces straight quotation marks with typographic quotation marks an
 .{good-icon} Good example
 ====
 [subs="specialcharacters"]
-// The invitation is quoted verbatim, and a quotation keeps its original time form.
-// adocent-disable-next-line Convention.TimeZone
 The invitation reads "Doors open at 18:00." The evening's program begins with "Welcome..."
 ====
 
@@ -2170,14 +2154,12 @@ The museum records each borrowed object when it arrives. The record names its ow
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Example assumption: all author-written times in this example use Coordinated Universal Time (UTC).
-
 [source,asciidoc]
 ----
 == Meeting Times
 
-. *Opening time* The meeting begins at 09:00 UTC.
-. *Closing time* The meeting ends at 12:00 UTC.
+. *Opening time* The meeting begins at 09:00.
+. *Closing time* The meeting ends at 12:00.
 ----
 
 (The headers repeat the short statements.)
@@ -2186,14 +2168,12 @@ Example assumption: all author-written times in this example use Coordinated Uni
 [.good-example]
 .{good-icon} Good example
 ====
-Example assumption: all author-written times in this example use UTC.
-
 [source,asciidoc]
 ----
 == Meeting Times
 
-. The meeting begins at 09:00 UTC.
-. The meeting ends at 12:00 UTC.
+. The meeting begins at 09:00.
+. The meeting ends at 12:00.
 ----
 ====
 
@@ -2523,11 +2503,9 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 [.bad-example]
 .{bad-icon} Bad example
 ====
-Example assumption: all author-written times in this example use UTC.
-
 [source,asciidoc]
 ----
-The museum https://museum.example.com/visit[opens at 10:00 UTC^].
+The museum https://museum.example.com/visit[opens at 10:00^].
 ----
 
 (The link opens the web page but provides no xref:#citation-footnote[citation footnote].)
@@ -2536,11 +2514,9 @@ The museum https://museum.example.com/visit[opens at 10:00 UTC^].
 [.good-example]
 .{good-icon} Good example
 ====
-Example assumption: all author-written times in this example use UTC.
-
 [source,asciidoc]
 ----
-The museum opens at 10:00 UTC.footnote:opening-hours[<<visitor-information>>, Opening hours: "+The museum opens at 10:00.+".]
+The museum opens at 10:00.footnote:opening-hours[<<visitor-information>>, Opening hours: "+The museum opens at 10:00.+".]
 ----
 
 (The `visitor-information` entry in the xref:#source-list[source list] records `https://museum.example.com/visit` in its xref:#source-url[`URL`] field.)

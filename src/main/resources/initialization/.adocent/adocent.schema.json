@@ -412,7 +412,6 @@
         "Terminology.RASSyndrome",
 
         "Convention.DateFormat",
-        "Convention.TimeZone",
         "Convention.Duration",
         "Convention.Clock",
         "Convention.DateCase",

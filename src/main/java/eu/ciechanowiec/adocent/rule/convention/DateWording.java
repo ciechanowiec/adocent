@@ -11,7 +11,6 @@ import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import eu.ciechanowiec.adocent.rule.source.SourceDateFields;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
-import eu.ciechanowiec.adocent.rule.wording.TimeNotation;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
@@ -96,7 +95,6 @@ record DateWording(Document document) {
             .filter(
                 title -> DateNotation.defects(title, this.document().language()).stream()
                     .anyMatch(match -> match.start() > 0 || match.end() < title.length())
-                    || !TimeNotation.defects(title).isEmpty()
                     || !DurationNotation.defects(title).isEmpty()
             )
             .distinct()

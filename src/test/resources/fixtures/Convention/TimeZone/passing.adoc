@@ -1,3 +1,0 @@
-= Title
-
-The museum opens at 17:00 UTC.

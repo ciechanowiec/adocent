@@ -44,8 +44,16 @@ public record DateNotation() {
         "(?:" + FULL + "|(?:" + MONTH + ")" + GAP + "[0-9]{4}|[0-9]{4})"
     );
 
+    /**
+     * Existing offset and named-zone forms, including common abbreviations and nested region names.
+     */
+    private static final String ZONE
+        = "(?:(?:UTC|GMT)(?:[+-]\\d{2}:?\\d{2})?|Z|CET|CEST|EET|EEST|WET|WEST"
+            + "|EST|EDT|CST|CDT|MST|MDT|PST|PDT|[+-]\\d{2}:?\\d{2}"
+            + "|[A-Za-z_]+(?:/[A-Za-z_+-]+)+)";
+
     private static final Pattern MOMENT = Pattern.compile(
-        FULL + " \\d{2}:\\d{2}(?::\\d{2})? ?" + TimeNotation.ZONE
+        FULL + " \\d{2}:\\d{2}(?::\\d{2})? ?" + ZONE
     );
 
     private static final String POLISH_YEAR = "[0-9]{4}(?:[ \\t]+(?:r\\.|roku))?";
@@ -57,7 +65,7 @@ public record DateNotation() {
     );
 
     private static final Pattern POLISH_MOMENT = Pattern.compile(
-        POLISH_FULL + " \\d{2}:\\d{2}(?::\\d{2})? ?" + TimeNotation.ZONE
+        POLISH_FULL + " \\d{2}:\\d{2}(?::\\d{2})? ?" + ZONE
     );
 
     private static final String ANY_MONTH = RECOGNIZED_MONTH + "|" + POLISH_RECOGNIZED_MONTH;

@@ -27,29 +27,6 @@ class TemporalNotationTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|', value = {
-            "at 17:00.|1", "at 17:00:25.|1", "at 5 p.m. today.|1", "o 17:00.|1", "godz. 17:00.|1",
-            "time: 17:00.|1", "at 17:00 UTC.|0", "at 17:00 (UTC).|0", "o 17:00 (Europe/Warsaw).|0",
-            "at 17:00 ( +02:00 ).|0", "at 17:00 (local).|1", "at 17:00 UTC+02:00.|0", "at 17:00 GMT-0500.|0",
-            "o 17:00 +02:00.|0",
-            "at 17:00 -0500.|0",
-            "at 17:00 Europe/Warsaw.|0", "at 17:00 America/Argentina/Buenos_Aires.|0", "at 17:00 CET.|0",
-            "at 17:00:25Z.|0", "at 17:00<nl>UTC.|0", "The score was 17:00.|0", "The score stood at 10:20.|0",
-            "The ratio is fixed at 10:20.|0",
-            "The duration stands at 10:20.|0", "The score was announced at 17:00.|1",
-            "The score was 10:20, and the meeting starts at 17:00.|1", "The meeting starts at 10:20.|1",
-            "The ratio is 17:00.|0",
-            "The duration is 17:00.|0", "Read part_17:00.|0", "Read `at 17:00`.|0",
-            "[quote]<nl>____<nl>at 17:00.<nl>____|0", "----<nl>at 17:00.<nl>----|0"
-        }
-    )
-    void distinguishesClockExpressionsFromOtherColonValues(String text, int expected, @TempDir Path root) {
-        Document document = document(root, text.replace("<nl>", "\n"), Language.ENGLISH);
-        assertEquals(expected, new TimeZone(NOTHING).findings(document).size(), text);
-    }
-
-    @ParameterizedTest
-    @CsvSource(
-        delimiter = '|', value = {
             "lasted 30.|1", "duration: 01:30.|1", "czas trwania: 30.|1", "trwało 30.|1",
             "duration: P30.|1", "Duration: pending.|0", "Duration: perhaps two hours.|0",
             "Duration: postponed.|0", "Duration: PTpending.|0", "Duration: time pending.|0",
@@ -128,7 +105,7 @@ class TemporalNotationTest {
     }
 
     @ParameterizedTest
-    @CsvSource(delimiter = '|', value = {"at 17:00|TimeZone", "duration: 30|Duration", "2028-08-31|DateFormat"})
+    @CsvSource(delimiter = '|', value = {"duration: 30|Duration", "2028-08-31|DateFormat"})
     @SneakyThrows
     void preservesIncludedLocationsAndExactNamesForEachTemporalRule(String value, String rule, @TempDir Path root) {
         Path included = root.resolve("details.adoc");
@@ -150,7 +127,7 @@ class TemporalNotationTest {
     }
 
     @ParameterizedTest
-    @CsvSource(delimiter = '|', value = {"at 17:00|TimeZone", "duration: 30|Duration", "2028-08-31|DateFormat"})
+    @CsvSource(delimiter = '|', value = {"duration: 30|Duration", "2028-08-31|DateFormat"})
     void preservesEvidencedOriginalsAndExactTitles(String value, String rule, @TempDir Path root) {
         String body = "Read Original " + value + ".\n\nThe notice says \"" + value
             + "\".\n\n[quote]\n____\n" + value + "\n____\n\n"
