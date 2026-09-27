@@ -1,14 +1,11 @@
 package eu.ciechanowiec.adocent.rule.readability;
 
-import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
@@ -35,19 +32,11 @@ record Abstractness(String word) {
 
     private static final String FUNCTION_WORDS = "readability/function-words-en";
 
-    private static final Pattern GRADE = Pattern.compile("\\d+");
-
-    private static final String COMMENT = "#";
-
-    private static final String COLUMNS = "\t";
-
-    private static final int SIDES = 2;
-
     private static final List<Map.Entry<String, String>> SINGULARS = List.of(
         Map.entry("ies", "y"), Map.entry("es", ""), Map.entry("s", "")
     );
 
-    private static final Map<String, Integer> GRADES = assembled();
+    private static final Map<String, Integer> GRADES = new GradeList(List.of(BASE, CURATED)).assembled();
 
     private static final Set<String> FUNCTION = Set.copyOf(
         new WordingCorpus(FUNCTION_WORDS).entries()
@@ -84,39 +73,5 @@ record Abstractness(String word) {
 
     private static String singular(String written, Map.Entry<String, String> ending) {
         return written.substring(0, written.length() - ending.getKey().length()) + ending.getValue();
-    }
-
-    private static Map<String, Integer> assembled() {
-        return Stream.of(BASE, CURATED)
-            .flatMap(Abstractness::read)
-            .collect(
-                Collectors.toUnmodifiableMap(
-                    Map.Entry::getKey, Map.Entry::getValue, (_, later) -> later
-                )
-            );
-    }
-
-    /*
-     * The curated list is read after the base one and writes over it, which is what makes it a list
-     * of corrections rather than a second list of its own.
-     */
-    private static Stream<Map.Entry<String, Integer>> read(String carried) {
-        return new CarriedResource(carried).text()
-            .lines()
-            .map(String::strip)
-            .filter(line -> !line.isEmpty() && !line.startsWith(COMMENT))
-            .map(Abstractness::entry)
-            .flatMap(Optional::stream);
-    }
-
-    private static Optional<Map.Entry<String, Integer>> entry(String line) {
-        String[] columns = line.split(COLUMNS, SIDES);
-        return columns.length == SIDES && GRADE.matcher(columns[1].strip()).matches()
-            ? Optional.of(
-                Map.entry(
-                    columns[0].strip().toLowerCase(Locale.ROOT), Integer.valueOf(columns[1].strip())
-                )
-            )
-            : Optional.empty();
     }
 }

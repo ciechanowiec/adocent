@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.rule.readability;
 
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import java.util.List;
@@ -10,7 +9,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.languagetool.AnalyzedToken;
@@ -44,17 +42,9 @@ record PolishAbstractness(String word) {
         "(?:prep|conj|comp|qub|ppron12|ppron3|siebie|interp|num|brev|interj).*"
     );
 
-    private static final Pattern GRADE = Pattern.compile("\\d+");
-
-    private static final String COMMENT = "#";
-
-    private static final String COLUMNS = "\t";
-
-    private static final int SIDES = 2;
-
     private static final WordReadings READINGS = new WordReadings(Language.POLISH);
 
-    private static final Map<String, Integer> GRADES = assembled();
+    private static final Map<String, Integer> GRADES = new GradeList(List.of(ESTIMATED, HUMAN)).assembled();
 
     private static final Set<String> FUNCTION = Set.copyOf(new WordingCorpus(FUNCTION_WORDS).entries());
 
@@ -111,31 +101,5 @@ record PolishAbstractness(String word) {
 
     private static String lemma(AnalyzedToken reading) {
         return WordReadings.lemma(reading).toLowerCase(Locale.ROOT);
-    }
-
-    /*
-     * The human list is read after the estimated one and writes over it, so an estimate never
-     * replaces a rating people gave.
-     */
-    private static Map<String, Integer> assembled() {
-        return Stream.of(ESTIMATED, HUMAN)
-            .flatMap(PolishAbstractness::read)
-            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue, (_, later) -> later));
-    }
-
-    private static Stream<Map.Entry<String, Integer>> read(String carried) {
-        return new CarriedResource(carried).text()
-            .lines()
-            .map(String::strip)
-            .filter(line -> !line.isEmpty() && !line.startsWith(COMMENT))
-            .map(PolishAbstractness::entry)
-            .flatMap(Optional::stream);
-    }
-
-    private static Optional<Map.Entry<String, Integer>> entry(String line) {
-        String[] columns = line.split(COLUMNS, SIDES);
-        return columns.length == SIDES && GRADE.matcher(columns[1].strip()).matches()
-            ? Optional.of(Map.entry(columns[0].strip().toLowerCase(Locale.ROOT), Integer.valueOf(columns[1].strip())))
-            : Optional.empty();
     }
 }
