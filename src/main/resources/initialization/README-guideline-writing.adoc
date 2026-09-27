@@ -909,7 +909,7 @@ The agreement ends when one of the following events happens:
 . [[list-introductions]]A sentence or phrase immediately introduces the genuine list and ends with a colon. The introduction identifies the set or supplies the grammatical beginning that each item completes. A table cell may use a concise label. A parent item introducing a nested genuine list serves as its introduction and ends with a colon.
 . Each item begins with a lowercase letter and ends with a comma, except that the final item ends with a period. An item introducing a nested genuine list ends with a colon instead. A proper noun, acronym, quoted label, or case-sensitive token keeps its required capitalization.
 . Every level contains at least two items. A lone item's content is written in prose. The rule mirrors the xref:#no-lone-subsection[rule against lone subsections].
-. For AsciiDoc list markers, see the xref:#numbering-hierarchy[numbering hierarchy].
+. In AsciiDoc, list markers follow the xref:#numbering-hierarchy[numbering hierarchy].
 
 [[exhaustive-lists]]
 ==== Complete Lists or Clearly Marked Samples
@@ -970,7 +970,7 @@ The appeal follows the procedure discussed earlier.
 The appeal follows the submission procedure in §5.3.
 ====
 
-. In AsciiDoc documents, a xref:#cross-reference[cross-reference] follows the xref:#general-cross-reference-requirements[general requirements]. For targets within the document, the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[] add requirements for the target's anchor and the cross-reference markup.
+. In AsciiDoc, a xref:#cross-reference[cross-reference] follows the xref:#general-cross-reference-requirements[general requirements]. For targets within the document, the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[] add requirements for the target's anchor and the cross-reference markup.
 
 [[section-reference-qualifiers]]
 === Section Labels Beside Titles in Cross-References
@@ -1931,7 +1931,7 @@ Call commit to persist the changes.
 Call `commit` to persist the changes.
 ====
 
-. In AsciiDoc source, inline code is enclosed in backticks. Code blocks are tagged with a language for syntax highlighting.
+. In AsciiDoc, inline code is enclosed in backticks. Code blocks are tagged with a language for syntax highlighting.
 +
 [.good-example]
 .{good-icon} Good example: AsciiDoc source
@@ -2058,7 +2058,7 @@ Orders received by noon are packed the same day. Later orders are packed the nex
 
 . [[numbering-hierarchy]]xref:#numbered-paragraph[Numbered paragraphs] and xref:#genuine-list[genuine lists] share one hierarchy of at most seven levels. Every level uses ordered markers.
 +
-In AsciiDoc source, an item's marker has one dot for each nesting level:
+In AsciiDoc, an item's marker has one dot for each nesting level:
 +
 [source,asciidoc]
 ----
