@@ -25,7 +25,8 @@ record InlineChecks(Vocabulary vocabulary) {
             new AsteriskInCode(),
             new PlusDelimiterInCode(),
             new ParagraphHeaderCase(this.vocabulary()),
-            new SplitCodeDlist()
+            new SplitCodeDlist(),
+            new LanguageSpanSpelling(this.vocabulary())
         );
     }
 }

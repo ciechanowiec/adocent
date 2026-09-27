@@ -1,0 +1,9 @@
+= Title
+
+The example below is text on display rather than prose:
+
+----
+The invoice header reads [.lang-pl]#Terminy płatnośći# above the table.
+----
+
+The invoice header reads [.lang-pl]#Terminy płatnośći# above the table.

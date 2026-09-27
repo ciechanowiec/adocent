@@ -455,6 +455,17 @@
     "failingExample": "Set `namespace:: value` in the configuration file."
   },
   {
+    "id": "Markup.LanguageSpanSpelling",
+    "group": "Markup",
+    "name": "LanguageSpanSpelling",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Misspelled word in wording marked as written in another language",
+    "rationale": "Wording marked with a language role is read by the dictionary of that language rather than of the document, so an example in another language stays checked for typing slips instead of being reported as misspelled or left unread.",
+    "reference": "README-guideline-writing.adoc#other-language-wording",
+    "failingExample": "The invoice header reads [.lang-pl]#Terminy p\u0142atno\u015b\u0107i#."
+  },
+  {
     "id": "Markup.LinkText",
     "group": "Markup",
     "name": "LinkText",

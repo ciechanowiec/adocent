@@ -1,0 +1,3 @@
+= Title
+
+The invoice header reads [.lang-pl]#Terminy płatnośći# above the table.

@@ -52,6 +52,7 @@ public record AuthorWording(
     );
 
     private static final List<Pattern> INLINE = List.of(
+        LanguageMarks.SPAN,
         Pattern.compile("\\b\\p{Alpha}[\\p{Alnum}+_-]*:[^\\s\\[]*\\[[^]]*]"),
         Pattern.compile("\\b(?:https?|ftp)://\\S+"),
         Pattern.compile("\\bmailto:\\S+"),
@@ -180,7 +181,9 @@ public record AuthorWording(
         DocumentSource source = wording.source();
         Set<Integer> silent = wording.excludedIn();
         String[] footnotes = FootnoteMarkup.blanked(source, silent).split("\n", -1);
-        Set<Integer> quotes = new QuotationLines(source).lines();
+        Set<Integer> quotes = Stream.concat(
+            new QuotationLines(source).lines().stream(), new LanguageMarks(source).blocks().keySet().stream()
+        ).collect(Collectors.toUnmodifiableSet());
         String claims = IntStream.rangeClosed(1, source.count())
             .mapToObj(
                 number -> silent.contains(number) ? blank(footnotes[number - 1]) : notation(footnotes[number - 1])

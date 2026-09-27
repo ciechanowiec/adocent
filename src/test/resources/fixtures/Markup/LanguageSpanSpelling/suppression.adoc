@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.LanguageSpanSpelling
+The invoice header reads [.lang-pl]#Terminy płatnośći# above the table.

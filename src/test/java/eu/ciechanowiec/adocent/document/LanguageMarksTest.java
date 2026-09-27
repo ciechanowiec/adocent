@@ -1,0 +1,81 @@
+package eu.ciechanowiec.adocent.document;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.SourceLine;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.function.UnaryOperator;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Which wording a language role marks, and how the rest of the document stops reading it.
+ */
+class LanguageMarksTest {
+
+    private static final Path FILE = Path.of("document.adoc");
+
+    private static final String POLISH = "pl";
+
+    @Test
+    void keepsOnlyTheContentOfSpansMarkedWithTheLanguage() {
+        DocumentSource source = source("The header reads [.lang-pl]#Terminy płatności# and [.lang-de]_Zahlung_.");
+        String kept = new LanguageMarks(source).in(POLISH, UnaryOperator.identity()).getFirst().text();
+        assertEquals("Terminy płatności", kept.strip());
+        assertEquals(source.at(1).text().indexOf("Terminy"), kept.indexOf("Terminy"));
+    }
+
+    @Test
+    void readsEveryDelimiterAMarkMayUse() {
+        DocumentSource source = source(
+            "A [.lang-pl]_sekcja_, a [.lang-pl]*sekcja*, a [.lang-pl]__sekcja__ and a pre[.lang-pl]##fiks##."
+        );
+        String kept = new LanguageMarks(source).in(POLISH, UnaryOperator.identity()).getFirst().text();
+        assertEquals(List.of("sekcja", "sekcja", "sekcja", "fiks"), List.of(kept.strip().split("\\s+")));
+    }
+
+    @Test
+    void masksTheNotationInsideAMarkedSpan() {
+        DocumentSource source = source("See [.lang-pl]#plik `config.yml` w katalogu#.");
+        String kept = new LanguageMarks(source).in(POLISH, new AuthorWording(source)::inline).getFirst().text();
+        assertFalse(kept.contains("config"));
+        assertTrue(kept.contains("plik") && kept.contains("katalogu"));
+    }
+
+    @Test
+    void marksEveryLineOfABlockWithALanguageRole() {
+        DocumentSource source = source(
+            "Intro.", "", "[.lang-pl]", "____", "Najemca płaci czynsz.", "Termin mija jutro.", "____", "", "Outro."
+        );
+        Map<Integer, String> blocks = new LanguageMarks(source).blocks();
+        assertEquals(Map.of(5, POLISH, 6, POLISH), blocks);
+    }
+
+    @Test
+    void marksAParagraphWithALanguageRoleUpToItsEnd() {
+        DocumentSource source = source("[.lang-pl]", "Najemca płaci czynsz.", "Termin mija jutro.", "", "Outro.");
+        assertEquals(Map.of(2, POLISH, 3, POLISH), new LanguageMarks(source).blocks());
+    }
+
+    @Test
+    void hidesMarkedWordingFromTheWordingOfTheDocument() {
+        DocumentSource source = source(
+            "The header reads [.lang-pl]#Terminy płatności#.", "[.lang-pl]", "Najemca płaci."
+        );
+        DocumentSource masked = new AuthorWording(source).masked();
+        assertFalse(masked.at(1).text().contains("płatności"));
+        assertTrue(masked.at(1).text().contains("The header reads"));
+        assertTrue(masked.at(3).text().isBlank());
+    }
+
+    private static DocumentSource source(String... lines) {
+        return new DocumentSource(
+            IntStream.range(0, lines.length).mapToObj(index -> new SourceLine(FILE, index + 1, lines[index])).toList()
+        );
+    }
+}

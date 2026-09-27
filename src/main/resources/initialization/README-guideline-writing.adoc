@@ -236,9 +236,7 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 [[dates-and-times]]
 === Dates with Named Months and Clear Times
 
-// The Polish dates are examples of the Polish form, which English spelling and date rules don't read.
-// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US, Convention.DateFormat
-. Full dates in prose use the day, full month name in the document's language, and four-digit year. Examples are _31 August 2028_ and _31 sierpnia 2028_. Month names follow the spelling and grammar of that language. The day has no leading zero or ordinal suffix. Headings, captions, tables, and fields in the xref:#source-list[source list] use the same format. A date known only to the month or year appears, for example, as _August 2028_, _sierpień 2028_, or _2028_.
+. Full dates in prose use the day, full month name in the document's language, and four-digit year. Examples are _31 August 2028_ and [.lang-pl]_31 sierpnia 2028_. Month names follow the spelling and grammar of that language. The day has no leading zero or ordinal suffix. Headings, captions, tables, and fields in the xref:#source-list[source list] use the same format. A date known only to the month or year appears, for example, as _August 2028_, [.lang-pl]_sierpień 2028_, or _2028_.
 . Quotations, exact source titles, identifiers, and machine-readable data preserve their original or required date format, including ISO dates where applicable.
 . Times include a timezone offset or the timezone name when readers could be in different timezones or the timezone isn't clear from context. Durations are written in the ISO 8601 form `P30D` or with explicit units such as _30 calendar days_. Relative references - _yesterday_, _next week_, _Q3_, etc. - are avoided unless the reference point is the document's effective date and that date is stated.
 
@@ -979,9 +977,7 @@ The appeal follows the submission procedure in §5.3.
 
 . In running prose, a xref:#cross-reference[cross-reference] that displays a section title has a word naming the kind of target beside it. The word appears once, not on both sides of the title. A title that already identifies the target, such as _Section 2_ or _Appendix A_, needs no added word. A list containing only cross-references, such as a table of contents, can show section titles without the added word.
 .. In English, _section_ or _appendix_ appears before or after the title, whichever fits the target: _the section Payment Dates_ or _the Payment Dates section_. A group may share a plural: _the sections Payment Dates and Late Payments_.
-// The Polish words are examples of the Polish form, which English spelling doesn't read.
-// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US
-.. In Polish, _sekcja_ or _załącznik_ appears before the title and is inflected to fit the sentence, while the title stays in the nominative: _w sekcji Terminy płatności_. A group may share a plural: _w sekcjach Terminy płatności i Opóźnione płatności_.
+.. In Polish, [.lang-pl]_sekcja_ or [.lang-pl]_załącznik_ appears before the title and is inflected to fit the sentence, while the title stays in the nominative: [.lang-pl]_w sekcji Terminy płatności_. A group may share a plural: [.lang-pl]_w sekcjach Terminy płatności i Opóźnione płatności_.
 
 . A xref:#cross-reference[cross-reference] uses concise link text when the full title makes the sentence harder to read. The link text identifies the target and fits the surrounding sentence. For example, _Follow the payment schedule_ can carry a cross-reference to a section titled _Payment Dates and Methods_. The heading remains informative in the table of contents. The link text fits the passage where it appears.
 
@@ -1096,6 +1092,33 @@ The colour of the label was recognised by the team travelling to the theatre.
 .{good-icon} Good example
 ====
 The color of the label was recognized by the team traveling to the theater.
+====
+
+
+[[other-language-wording]]
+==== Wording in Another Language Marked as Such
+
+. A word, phrase, or passage written in a language other than the document's language is marked with its language. The mark tells a reader which language the wording belongs to, and it tells a checking tool to read the wording with the spelling and grammar of that language rather than of the document. A borrowed word that the document's language spells as its own needs no mark.
+. In AsciiDoc, the mark is the role `lang-` followed by the language code. A span with no formatting carries the role in front of a pair of `#` characters, as in `+[.lang-pl]#Terminy płatności#+`, and a pair of `##` characters marks a span inside a word. The role also stands in front of italic text, as in `+[.lang-pl]_31 sierpnia 2028_+`, when the wording is italicized for its own reason. A `[.lang-pl]` line directly above a paragraph or a delimited block marks the whole block.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+[source,asciidoc]
+----
+The invoice header reads Terminy płatności above the table.
+----
+
+(The Polish title isn't marked, so an English spelling check reports both of its words.)
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+[source,asciidoc]
+----
+The invoice header reads [.lang-pl]#Terminy płatności# above the table.
+----
 ====
 
 [[concrete-vocabulary]]
@@ -1733,7 +1756,7 @@ Poor plant growth has different causes. For example, a plant may get too little 
 [[diagrams-and-prose]]
 === ASCII Diagrams for Relationships, Prose for Behavior
 
-. [[visual-explanation-rule]]The document uses diagrams when they make relationships clearer than prose. It describes behavior in prose, stating what happens, in what order, and under what conditions.
+. [[visual-explanation-rule]]The document uses diagrams when they make relationships clearer than prose. It describes in prose what happens, in what order, and under what conditions.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2304,9 +2327,7 @@ In `+[[annual-report,Riverside Museum Annual Report 2026]]+`, `annual-report` is
 
 (Both anchors contain only their IDs.)
 ====
-// The Polish title is an example of a heading in Polish, which English spelling doesn't read.
-// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US
-. [[anchor-id-format]]An anchor ID is a lowercase kebab-case name in the document's language, and it names the content, not the content's position. Letters with diacritics are replaced with their base ASCII letters, for example _terminy-platnosci_ for _Terminy płatności_. An explicit ID survives retitling. An auto-generated ID is derived from the heading text, so renaming the heading silently breaks every xref:#cross-reference[cross-reference] that targets it.
+. [[anchor-id-format]]An anchor ID is a lowercase kebab-case name in the document's language, and it names the content, not the content's position. Letters with diacritics are replaced with their base ASCII letters, for example `terminy-platnosci` for [.lang-pl]_Terminy płatności_. An explicit ID survives retitling. An auto-generated ID is derived from the heading text, so renaming the heading silently breaks every xref:#cross-reference[cross-reference] that targets it.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2409,9 +2430,7 @@ The application must arrive by xref:#submission-date[the submission date].
 [[bibliography-markup]]
 === Source List Entries with Anchors and Fields
 
-// The Polish title is the Polish form of the section title, which English spelling doesn't read.
-// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_EN_US
-. The xref:#source-list[source list] is the document's final section, titled _Sources_ in English and _Źródła_ in Polish, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a xref:#reference-label[reference label], in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
+. The xref:#source-list[source list] is the document's final section, titled _Sources_ in English and [.lang-pl]_Źródła_ in Polish, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a xref:#reference-label[reference label], in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
 . The xref:#reference-label[reference label] gives enough context to recognize the source and stays readable when repeated in citations. It includes identifying details, such as the source's subject, author or organization, and year, without reproducing the full entry. The reference label is unique among the entries and different from the anchor ID. The item line carries the reference label alone, in italics.
 +
@@ -2600,7 +2619,7 @@ The council https://council.example.com/waste/schedule[collects household waste 
 [[inline-formatting-semantics]]
 === Distinct Uses for Italics, Bold, and Monospaced Text
 
-[[inline-markup-roles]]Each inline mark has one role. A monospaced span marks technical literals, such as paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, or identifiers, as the xref:#technical-literal-formatting[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold is used only for xref:#paragraph-header[paragraph headers].
+[[inline-markup-roles]]Each inline mark has one role. A monospaced span marks technical literals, such as paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, or identifiers, as the xref:#technical-literal-formatting[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold is used only for xref:#paragraph-header[paragraph headers]. A span without formatting, written between `#` characters, carries only a language mark under the xref:#other-language-wording[rule for wording in another language] and never highlights text.
 
 [.bad-example]
 .{bad-icon} Bad example

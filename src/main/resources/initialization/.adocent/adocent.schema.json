@@ -355,6 +355,7 @@
         "Markup.PlusDelimiterInCode",
         "Markup.ParagraphHeaderCase",
         "Markup.SplitCodeDlist",
+        "Markup.LanguageSpanSpelling",
         "Markup.LinkText",
         "Markup.ExternalLinkTarget",
         "Markup.AltText",
