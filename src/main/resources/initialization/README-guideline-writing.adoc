@@ -1098,7 +1098,7 @@ The color of the label was recognized by the team traveling to the theater.
 [[other-language-wording]]
 ==== Wording in Another Language Marked as Such
 
-. A word, phrase, or passage written in a language other than the document's language is marked with its language. The mark tells a reader which language the wording belongs to, and it tells a checking tool to read the wording with the spelling and grammar of that language rather than of the document. A borrowed word that the document's language spells as its own needs no mark.
+. A word, phrase, or passage written in a language other than the document's language is marked with its language. The mark tells a reader which language the wording belongs to, and it tells a checking tool to read the wording with the spelling and grammar of that language rather than of the document. A word that came from another language but is now an ordinary word of the document's language, listed in its dictionaries, needs no mark. For example, _software_ in a Polish document and _kindergarten_ in an English one are left unmarked.
 . In AsciiDoc, the mark is the role `lang-` followed by the language code. A span with no formatting carries the role in front of a pair of `#` characters, as in `+[.lang-pl]#Terminy płatności#+`, and a pair of `##` characters marks a span inside a word. The role also stands in front of italic text, as in `+[.lang-pl]_31 sierpnia 2028_+`, when the wording is italicized for its own reason. A `[.lang-pl]` line directly above a paragraph or a delimited block marks the whole block.
 
 [.bad-example]
