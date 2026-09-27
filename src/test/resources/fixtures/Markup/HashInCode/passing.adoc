@@ -1,0 +1,7 @@
+= Title
+
+A pair of `+#+` characters opens a highlighted span, and a pair of `+##+` characters highlights part of a word.
+
+The name `a#b` holds a hash character between two letters, and `x\#y` escapes one.
+
+The span `#mark#` writes a hash character at each end of its content.

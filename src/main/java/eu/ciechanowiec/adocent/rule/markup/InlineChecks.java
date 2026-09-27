@@ -23,6 +23,7 @@ record InlineChecks(Vocabulary vocabulary) {
             new InlineFormatting(),
             new CodeInItalics(),
             new AsteriskInCode(),
+            new HashInCode(),
             new PlusDelimiterInCode(),
             new ParagraphHeaderCase(this.vocabulary()),
             new SplitCodeDlist(),

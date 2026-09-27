@@ -1,0 +1,3 @@
+= Title
+
+A pair of `#` characters opens a highlighted span, and a pair of `##` characters highlights part of a word.

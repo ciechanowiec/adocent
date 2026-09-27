@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.HashInCode
+A pair of `#` characters opens a highlighted span.

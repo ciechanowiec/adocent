@@ -352,6 +352,7 @@
         "Markup.InlineFormatting",
         "Markup.CodeInItalics",
         "Markup.AsteriskInCode",
+        "Markup.HashInCode",
         "Markup.PlusDelimiterInCode",
         "Markup.ParagraphHeaderCase",
         "Markup.SplitCodeDlist",
