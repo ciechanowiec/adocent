@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 record Exclamation() implements BuiltInCheck {
 
     private static final String SHOUT
-        = "\\w+!(?=\\s|$)";
+        = "[\\p{L}\\p{N}_]+!(?=\\s|$)";
 
     private static final TokenSweep SWEEP = new TokenSweep(
         Pattern.compile(SHOUT),

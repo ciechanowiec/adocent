@@ -867,6 +867,8 @@ xref:#configuration-validation[Configuration validation] applies the following c
 
 Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` for both. A rule that doesn't apply to the xref:#document-language[document language] doesn't run.
 
+A rule that applies to both languages reads a document with the words, word forms, and grammar of the xref:#document-language[document language]. It reads a word in any alphabet, so a letter with a diacritic belongs to its word. A rule that applies to one language checks a norm that has no reliable counterpart in the other language.
+
 [[rule-coverage-and-findings]]
 === Rule Coverage and Findings
 
@@ -1162,7 +1164,7 @@ Precision rules catch a word whose sense the sentence can't support:
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
 |`Prose.Uncomparables` |en |Degree modifier on an absolute adjective
-|`Prose.Hyperbole` |en |Repeated terminal punctuation used for emphasis
+|`Prose.Hyperbole` |any |Repeated terminal punctuation used for emphasis
 |`Prose.Malapropisms` |en |Phrase whose words don't carry the intended sense
 |`Prose.Oxymorons` |en |Pairing whose two halves contradict
 |`Prose.Nonwords` |en |Form that isn't standard English
@@ -1189,7 +1191,7 @@ Precision rules catch a word whose sense the sentence can't support:
 |`Prose.GenderedTerms` |en |Occupation or role term carrying a gender the role doesn't have
 |`Prose.OffensiveTerms` |en |Term that demeans a group
 |`Prose.Cursing` |en |Profanity
-|`Prose.Exclamation` |en |Exclamation point in body text
+|`Prose.Exclamation` |any |Exclamation point in body text
 |===
 
 . First-person pronouns do not by themselves establish whether identifying the authors' involvement matters to the meaning. The lint verdict does not classify that relevance, the intended actor of an instruction, or a general requirement for third-person description. Material author involvement, reader-addressed instructions, and direct commands retain the writing guideline's permissions. Independent grammar and spelling checks remain active; accepted pronouns do not certify writing compliance.
@@ -1475,7 +1477,6 @@ Diagram rules inspect recognised native drawings in literal or listing blocks. B
 |`Polish.InterrogativeHeadings` |pl |Heading opening with an interrogative word
 |`Polish.BadWords` |pl |Filler phrase that carries no content
 |`Polish.Substitutions` |pl |Common misspelling of a fixed phrase
-|`Polish.Repetition` |pl |Word repeated immediately
 |===
 
 [[languagetool-group]]

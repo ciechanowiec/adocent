@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 record Repetition() implements BuiltInCheck {
 
     private static final String TWICE
-        = "\\b(\\p{Alpha}+)\\s+\\1\\b";
+        = "(?U)\\b(\\p{L}+)\\s+\\1\\b";
 
     /*
      * Only a repetition the author wrote unbroken is a repetition. Markup between the two words is

@@ -689,7 +689,7 @@
     "id": "Prose.Hyperbole",
     "group": "Prose",
     "name": "Hyperbole",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Repeated terminal punctuation used for emphasis",
     "rationale": "Repeating terminal punctuation raises the volume of a sentence without changing what it says.",
@@ -821,7 +821,7 @@
     "id": "Prose.Exclamation",
     "group": "Prose",
     "name": "Exclamation",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Exclamation point in body text",
     "rationale": "An exclamation point asks the reader to supply emphasis the sentence did not earn.",
@@ -1709,16 +1709,5 @@
     "rationale": "Each of these is a fixed phrase written in a spelling Polish does not have, and a reader who meets one stops trusting the rest of the page.",
     "reference": "README-guideline-writing.adoc#strict-nomenclature",
     "failingExample": "Napewno warto to sprawdzi\u0107 conajmniej dwa razy."
-  },
-  {
-    "id": "Polish.Repetition",
-    "group": "Polish",
-    "name": "Repetition",
-    "languages": "pl",
-    "severity": "error",
-    "summary": "Word repeated immediately",
-    "rationale": "An immediate repetition is almost always a typing slip that survived review, and either way the second copy of the word carries nothing.",
-    "reference": "README-guideline-writing.adoc#no-restatement",
-    "failingExample": "Ten parametr jest jest ustawiany podczas startu."
   }
 ]

@@ -1,3 +1,0 @@
-= Tytuł
-
-Ten parametr jest jest ustawiany podczas startu.

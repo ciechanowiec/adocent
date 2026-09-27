@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Pula oprozniana jest w jedna sekunde!!
+The example below is text on display rather than prose:
+
+----
+The pool drains in one second!!
+----
+
+The guests met at the café!!

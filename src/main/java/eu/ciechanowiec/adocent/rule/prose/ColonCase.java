@@ -32,13 +32,13 @@ import java.util.stream.Stream;
  */
 record ColonCase(Vocabulary vocabulary) implements BuiltInCheck {
 
-    private static final Pattern AFTER_COLON = Pattern.compile("(?<!:):\\s+([A-Z][\\w.]*)");
+    private static final Pattern AFTER_COLON = Pattern.compile("(?<!:):\\s+(\\p{Lu}[\\p{L}\\p{N}_.]*)");
 
-    private static final Pattern SHOUTED = Pattern.compile("[A-Z][A-Z0-9_.]+");
+    private static final Pattern SHOUTED = Pattern.compile("\\p{Lu}[\\p{Lu}\\p{N}_.]+");
 
-    private static final Pattern INTERNAL = Pattern.compile("[a-z][A-Z]");
+    private static final Pattern INTERNAL = Pattern.compile("\\p{Ll}\\p{Lu}");
 
-    private static final Pattern QUALIFIED = Pattern.compile("[A-Z][a-z]+\\.[a-z]+");
+    private static final Pattern QUALIFIED = Pattern.compile("\\p{Lu}\\p{Ll}+\\.\\p{Ll}+");
 
     /*
      * The group the word after the colon is matched in, which is the part the finding is placed at.

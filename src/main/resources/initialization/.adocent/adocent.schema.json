@@ -474,8 +474,7 @@
         "Polish.HeadingSentenceCase",
         "Polish.InterrogativeHeadings",
         "Polish.BadWords",
-        "Polish.Substitutions",
-        "Polish.Repetition"
+        "Polish.Substitutions"
       ]
     }
   }

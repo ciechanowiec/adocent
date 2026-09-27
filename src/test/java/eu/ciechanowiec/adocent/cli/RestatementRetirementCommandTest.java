@@ -88,7 +88,7 @@ class RestatementRetirementCommandTest {
         );
         List<JsonNode> findings = CitationFormCommandTest.findings(permitted, "pl");
         assertTrue(
-            findings.stream().anyMatch(finding -> "Polish.Repetition".equals(finding.get("rule").asString())), findings
+            findings.stream().anyMatch(finding -> "Prose.Repetition".equals(finding.get("rule").asString())), findings
                 .toString()
         );
     }

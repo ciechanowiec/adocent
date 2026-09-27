@@ -30,8 +30,7 @@ public record PolishChecks(Vocabulary vocabulary) {
             new HeadingSentenceCase(this.vocabulary()),
             new InterrogativeHeadings(),
             new BadWords(),
-            new Substitutions(),
-            new Repetition()
+            new Substitutions()
         );
     }
 
