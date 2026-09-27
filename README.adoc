@@ -282,7 +282,7 @@ embedded/                                  <1>
 <12> directory containing the concreteness list that `Readability.ConcreteVocabulary` scores words against
 <13> English word concreteness scores
 <14> curated English concreteness overrides, applied after the scores above
-<15> Polish word concreteness scores rated by people, from ANPW_R (Imbir 2016, CC BY 4.0)
+<15> Polish word concreteness scores rated by people, from `ANPW_R` (Imbir 2016, CC BY 4.0)
 <16> estimated Polish word concreteness scores, which the scores rated by people override
 <17> directory containing xref:#converting[conversion] resources
 <18> default PDF theme
@@ -871,7 +871,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 
 . Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` for both. A rule that doesn't apply to the xref:#document-language[document language] doesn't run.
 . A rule that applies to both languages reads a document with the words, word forms, and grammar of the xref:#document-language[document language]. It reads a word in any alphabet, so a letter with a diacritic belongs to its word. A rule that applies to one language checks a norm that has no reliable counterpart in the other language.
-. [[language-marks]]Wording that an author marks with a `lang-` role is written in the marked language. The mark is `+[.lang-pl]+` in front of a span, as in `+[.lang-pl]#Terminy płatności#+`, or a `+[.lang-pl]+` line directly above a paragraph or a delimited block. A span may use `#`, `_`, or `*` delimiters, single or doubled, and lies within one source line.
+. [[language-marks]]Wording that an author marks with a `lang-` role is written in the marked language. The mark is `+[.lang-pl]+` in front of a span, as in `+[.lang-pl]#Terminy płatności#+`, or a `+[.lang-pl]+` line directly above a paragraph or a delimited block. A span may use `#`, `_`, or `+*+` delimiters, single or doubled, and lies within one source line.
 . The rules of the xref:#document-language[document language] don't read marked wording. `Markup.LanguageSpanSpelling` checks its spelling with the dictionary of the marked language, and `Convention.DateFormat` reads its dates in the notation of that language. Wording marked with a language other than English or Polish is read by neither. Rules that read the grammar of a whole sentence, such as `Prose.BuriedVerb`, still read marked words as part of their sentence.
 
 [[rule-coverage-and-findings]]

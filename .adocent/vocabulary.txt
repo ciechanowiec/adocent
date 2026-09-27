@@ -23,5 +23,4 @@ DNA
 
 # Familiar economics abbreviation named in the acronym convention.
 GDP
-ANPW_R
 Imbir
