@@ -20,6 +20,7 @@ class WordReadingsTest {
     void readsAKnownWordWithItsLemmaAndTag() {
         assertTrue(POLISH.reads("pliki", "subst:pl", "plik"));
         assertFalse(POLISH.reads("pliki", "verb", "plik"));
+        assertFalse(POLISH.reads("pliki", "subst:pl", "stół"));
     }
 
     @Test
