@@ -13,23 +13,11 @@ import java.util.regex.Pattern;
  * @param written    the original paragraph source
  * @param targets    the available target facts
  * @param references live source references
+ * @param words      the qualifier words of the document language
  */
-record SectionReferenceText(String written, ReferenceTargets targets, List<CrossReference> references) {
-
-    private static final Pattern SEPARATOR = Pattern.compile(
-        "(?i)\\s*(?:,\\s*(?:(?:and|or)\\s+)?|(?:and|or)\\s+)"
-    );
-
-    private static final String SINGULAR = "section|chapter|appendix";
-
-    private static final String PLURAL = "sections|chapters|appendices";
-
-    private static final String IDENTIFIER = "(?:[0-9]+(?:\\.[0-9]+)*|[a-z]|[ivxlcdm]+)";
-
-    private static final Pattern IDENTIFIED = Pattern.compile(
-        "(?i)^(?:(?:section|chapter)\\s+" + IDENTIFIER + "\\b|appendix(?:\\s+"
-            + IDENTIFIER + "\\b|\\s*[:.-]|$))"
-    );
+record SectionReferenceText(
+    String written, ReferenceTargets targets, List<CrossReference> references, QualifierWords words
+) {
 
     SectionReferenceText {
         references = List.copyOf(references);
@@ -52,9 +40,10 @@ record SectionReferenceText(String written, ReferenceTargets targets, List<Cross
     }
 
     private List<CrossReference> inGroup(List<CrossReference> group) {
-        Optional<String> sharedBefore = group.size() > 1 ? this.before(group.getFirst().start(), PLURAL) : Optional
-            .empty();
-        Optional<String> sharedAfter = group.size() > 1 ? this.after(group.getLast().end(), PLURAL) : Optional.empty();
+        String plural = this.words().plural();
+        Optional<String> sharedBefore = group.size() > 1 ? this.before(group.getFirst().start(), plural)
+            : Optional.empty();
+        Optional<String> sharedAfter = group.size() > 1 ? this.after(group.getLast().end(), plural) : Optional.empty();
         return group.stream().filter(
             reference -> this.targets().resolve(reference)
                 .filter(target -> target.heading().isPresent())
@@ -83,18 +72,19 @@ record SectionReferenceText(String written, ReferenceTargets targets, List<Cross
     private boolean defective(
         CrossReference reference, ReferenceTarget target, List<Optional<String>> shared
     ) {
-        Optional<String> before = shared.getFirst().or(() -> this.before(reference.start(), SINGULAR));
-        Optional<String> after = shared.getLast().or(() -> this.after(reference.end(), SINGULAR));
-        boolean wrong = wrong(before, after, target.heading().orElseThrow().appendix());
+        String singular = this.words().singular();
+        Optional<String> before = shared.getFirst().or(() -> this.before(reference.start(), singular));
+        Optional<String> after = shared.getLast().or(() -> this.after(reference.end(), singular));
+        boolean wrong = this.wrong(before, after, target.heading().orElseThrow().appendix());
         boolean doubled = before.isPresent() && after.isPresent();
-        boolean missing = before.isEmpty() && after.isEmpty() && !IDENTIFIED.matcher(
+        boolean missing = before.isEmpty() && after.isEmpty() && !this.words().identified().matcher(
             ReferenceWords.plain(target.heading().orElseThrow().rendered())
         ).find();
         return wrong || doubled || missing;
     }
 
-    private static boolean wrong(Optional<String> before, Optional<String> after, boolean appendix) {
-        String allowed = appendix ? "appendix|appendices" : "section|sections";
+    private boolean wrong(Optional<String> before, Optional<String> after, boolean appendix) {
+        String allowed = appendix ? this.words().appendix() : this.words().section();
         return before.filter(word -> !word.matches(allowed)).isPresent()
             || after.filter(word -> !word.matches(allowed)).isPresent();
     }
@@ -102,7 +92,7 @@ record SectionReferenceText(String written, ReferenceTargets targets, List<Cross
     private int last(int first) {
         int last = first;
         while (
-            last + 1 < this.references().size() && SEPARATOR.matcher(
+            last + 1 < this.references().size() && this.words().separator().matcher(
                 this.written().substring(
                     this.references().get(last).end(), this.references().get(last + 1).start()
                 )
@@ -114,13 +104,16 @@ record SectionReferenceText(String written, ReferenceTargets targets, List<Cross
     }
 
     private Optional<String> before(int offset, String words) {
-        return Pattern.compile("(?i)\\b(" + words + ")\\s+$")
+        return Pattern.compile("(?iu)\\b(" + words + ")\\s+$")
             .matcher(this.written().substring(0, offset).replace("*", "").replace("_", ""))
             .results().map(match -> match.group(1).toLowerCase(Locale.ROOT)).findFirst();
     }
 
     private Optional<String> after(int offset, String words) {
-        return Pattern.compile("(?i)^\\s+(" + words + ")\\b")
+        if (!this.words().trailing()) {
+            return Optional.empty();
+        }
+        return Pattern.compile("(?iu)^\\s+(" + words + ")\\b")
             .matcher(this.written().substring(offset).replace("*", "").replace("_", ""))
             .results().map(match -> match.group(1).toLowerCase(Locale.ROOT)).findFirst();
     }

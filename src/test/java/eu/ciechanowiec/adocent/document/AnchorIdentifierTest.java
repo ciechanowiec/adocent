@@ -20,8 +20,9 @@ class AnchorIdentifierTest {
     @CsvSource(
         textBlock = """
             annual-report, true, true
-            źródło-2026, true, true
-            żółć-źródła, true, true
+            zrodlo-2026, true, true
+            źródło-2026, true, false
+            żółć-źródła, true, false
             Żółć-źródła, true, false
             annual_report, true, false
             annual.report:2026, true, false

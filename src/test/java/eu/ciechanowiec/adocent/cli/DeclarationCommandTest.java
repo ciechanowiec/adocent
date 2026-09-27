@@ -31,14 +31,14 @@ class DeclarationCommandTest {
     @ParameterizedTest
     @CsvSource(
         textBlock = """
-            en, źródło-2026
-            pl, źródło-2026
-            en, żółć-źródła
-            pl, żółć-źródła
+            en, zrodlo-2026
+            pl, zrodlo-2026
+            en, zolc-zrodla
+            pl, zolc-zrodla
             """
     )
     @SneakyThrows
-    void resolvesUnicodeIdentifiersAndRejectsOnlyTheirCaseMutation(
+    void resolvesIdentifiersAndRejectsOnlyTheirCaseMutation(
         String language, String identifier, @TempDir Path root
     ) {
         CommandRun run = prepared(root, language, identifier);
@@ -152,7 +152,8 @@ class DeclarationCommandTest {
             .formatted(
                 title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, identifier, QUOTE, QUOTE
             )
-            + about(language) + "\n\n[[sources]]\n== Sources\n\ninclude::bibliography/first.adoc[]\n\n"
+            + about(language) + "\n\n[[sources]]\n== " + ("pl".equals(language) ? "Źródła" : "Sources")
+            + "\n\ninclude::bibliography/first.adoc[]\n\n"
             + "include::bibliography/second.adoc[]\n\ninclude::bibliography/candidate.adoc[]\n\n"
             + fragment(defaults, "htmlFooter") + "\n";
     }

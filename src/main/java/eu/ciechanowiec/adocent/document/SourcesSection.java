@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceRecord;
@@ -42,7 +43,9 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
 
     private static final Pattern HEADING = Pattern.compile("^(=+)\\s+(\\S.*)$");
 
-    private static final String TITLE = "Sources";
+    private static final String ENGLISH_TITLE = "Sources";
+
+    private static final String POLISH_TITLE = "Źródła";
 
     private static final int TITLE_OFFSET = 2;
 
@@ -69,6 +72,16 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
      */
     public SourcesSection(ParsedDocument parsed) {
         this(parsed.document().source(), Optional.of(parsed.facts().sourceRecords()));
+    }
+
+    /**
+     * Gives the title the bibliography section is written under in one document language.
+     *
+     * @param language the language of the document
+     * @return the title of the bibliography section
+     */
+    public static String title(Language language) {
+        return language == Language.POLISH ? POLISH_TITLE : ENGLISH_TITLE;
     }
 
     /**
@@ -227,8 +240,12 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
         return records.stream().findFirst().flatMap(
             first -> written.reversed().stream().filter(number -> number < first)
                 .filter(number -> title(this.source().at(number)).isPresent()).findFirst()
-                .filter(number -> title(this.source().at(number)).filter(TITLE::equals).isPresent())
+                .filter(number -> title(this.source().at(number)).filter(SourcesSection::bibliographic).isPresent())
         );
+    }
+
+    private static boolean bibliographic(String title) {
+        return ENGLISH_TITLE.equals(title) || POLISH_TITLE.equals(title);
     }
 
     private List<Integer> recordsIn(List<Integer> written) {

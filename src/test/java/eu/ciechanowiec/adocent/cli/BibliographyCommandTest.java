@@ -303,8 +303,8 @@ class BibliographyCommandTest {
             case "uppercase" -> original.replace("[[sources]]", "[[Sources]]");
             case "label" -> original.replace("[[sources]]", "[[sources,]]");
             case "broken" -> original.replace("[[sources]]", "[[sources]");
-            case "headless" -> original.replace("== Sources", "");
-            case "absent" -> original.replace("[[sources]]", "").replace("== Sources", "");
+            case "headless" -> original.replaceAll("== (?:Sources|Źródła)", "");
+            case "absent" -> original.replace("[[sources]]", "").replaceAll("== (?:Sources|Źródła)", "");
             case null, default -> throw new IllegalArgumentException("Unknown bibliography mutation: " + mutation);
         };
     }
@@ -404,12 +404,12 @@ class BibliographyCommandTest {
         Files.writeString(
             root.resolve(SECTION), """
                 [[sources]]
-                == Sources
+                == %s
 
                 include::first.adoc[]
 
                 include::second.adoc[]
-                """
+                """.formatted("pl".equals(language) ? "Źródła" : "Sources")
         );
         run.document("notes.%s.adoc".formatted(language), text(language));
         git.perform("add", ".");

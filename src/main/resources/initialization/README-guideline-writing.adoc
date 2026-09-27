@@ -68,6 +68,7 @@ endif::[]
 . This guideline sets requirements for [[utilitarian-non-fiction]]_utilitarian non-fiction_ - prose intended to convey accurate information. It covers document abstracts, evidence, organization, wording, examples, and final review, with additional conventions for AsciiDoc. The requirements promote precise claims, consistent terminology, and explanations that preserve meaning.
 . The guideline applies across fields, including law, science, accounting, business, marketing, technology, politics, and public administration. It covers documents whose purpose is to convey accurate information: reports, analyses, agreements, proposals, instructions, notices, product descriptions, policy papers, and other practical prose.
 . The writing rules describe what the document must contain and how it must be written.
+. The rules apply to documents in any language, and the examples are written in English. A rule whose application differs between languages states the difference for each language it covers. A rule limited to one language names that language in its heading. Language norms that the guideline doesn't address follow the standard norms of the document's language.
 
 [[document-focus]]
 == Abstracts and Subject Coverage
@@ -972,9 +973,11 @@ The appeal follows the submission procedure in §5.3.
 . In AsciiDoc documents, a xref:#cross-reference[cross-reference] follows the xref:#general-cross-reference-requirements[general requirements]. For targets within the document, the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[] add requirements for the target's anchor and the cross-reference markup.
 
 [[section-reference-qualifiers]]
-=== Section Labels Beside Titles in English Cross-References
+=== Section Labels Beside Titles in Cross-References
 
-. In running English prose, a xref:#cross-reference[cross-reference] that displays a section title has _section_ or _appendix_ before or after it, whichever fits the target. The identifying word appears on one side, not both: _the section Payment Dates_ or _the Payment Dates section_. A group may share a plural: _the sections Payment Dates and Late Payments_. A title that already identifies the target, such as _Section 2_ or _Appendix A_, needs no added word. A list containing only cross-references, such as a table of contents, can show section titles without adding _section_ or _appendix_.
+. In running prose, a xref:#cross-reference[cross-reference] that displays a section title has a word naming the kind of target beside it. The word appears once, not on both sides of the title. A title that already identifies the target, such as _Section 2_ or _Appendix A_, needs no added word. A list containing only cross-references, such as a table of contents, can show section titles without the added word.
+.. In English, _section_ or _appendix_ appears before or after the title, whichever fits the target: _the section Payment Dates_ or _the Payment Dates section_. A group may share a plural: _the sections Payment Dates and Late Payments_.
+.. In Polish, _sekcja_ or _załącznik_ appears before the title and is inflected to fit the sentence, while the title stays in the nominative: _w sekcji Terminy płatności_. A group may share a plural: _w sekcjach Terminy płatności i Opóźnione płatności_.
 
 . A xref:#cross-reference[cross-reference] uses concise link text when the full title makes the sentence harder to read. The link text identifies the target and fits the surrounding sentence. For example, _Follow the payment schedule_ can carry a cross-reference to a section titled _Payment Dates and Methods_. The heading remains informative in the table of contents. The link text fits the passage where it appears.
 
@@ -2295,7 +2298,7 @@ In `+[[annual-report,Riverside Museum Annual Report 2026]]+`, `annual-report` is
 
 (Both anchors contain only their IDs.)
 ====
-. [[anchor-id-format]]An anchor ID is a lowercase kebab-case name in the document's language, and it names the content, not the content's position. An explicit ID survives retitling. An auto-generated ID is derived from the heading text, so renaming the heading silently breaks every xref:#cross-reference[cross-reference] that targets it.
+. [[anchor-id-format]]An anchor ID is a lowercase kebab-case name in the document's language, and it names the content, not the content's position. Letters with diacritics are replaced with their base ASCII letters, for example _terminy-platnosci_ for _Terminy płatności_. An explicit ID survives retitling. An auto-generated ID is derived from the heading text, so renaming the heading silently breaks every xref:#cross-reference[cross-reference] that targets it.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2398,7 +2401,7 @@ The application must arrive by xref:#submission-date[the submission date].
 [[bibliography-markup]]
 === Source List Entries with Anchors and Fields
 
-. The xref:#source-list[source list] is the document's final section, titled _Sources_, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a xref:#reference-label[reference label], in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
+. The xref:#source-list[source list] is the document's final section, titled _Sources_ in English and _Źródła_ in Polish, with the block anchor `+[[sources]]+` directly above its heading. Each source is one ordered-list item whose anchor contains both its ID and a xref:#reference-label[reference label], in the form `+[[id,Reference Label]]+`. The xref:#anchor-reference-text[non-section-reference rule] still requires explicit link text for any `xref` that targets the entry. The anchor ID is lowercase kebab-case, under the xref:#anchor-id-format[anchor-naming rules]. The native https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[AsciiDoc bibliography attribute^], `[bibliography]`, isn't used, because its rendering bypasses the reference labels.
 
 . The xref:#reference-label[reference label] gives enough context to recognize the source and stays readable when repeated in citations. It includes identifying details, such as the source's subject, author or organization, and year, without reproducing the full entry. The reference label is unique among the entries and different from the anchor ID. The item line carries the reference label alone, in italics.
 +

@@ -315,7 +315,7 @@
     "id": "Markup.SectionReferenceQualifier",
     "group": "Markup",
     "name": "SectionReferenceQualifier",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Full-title section reference in prose missing a section qualifier or carrying qualifiers on both sides",
     "rationale": "A section title needs a clear place in the sentence; a shared qualifier or concise link text keeps references readable.",

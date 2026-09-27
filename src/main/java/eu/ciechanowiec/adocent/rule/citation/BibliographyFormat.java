@@ -31,11 +31,6 @@ import java.util.stream.Stream;
  */
 record BibliographyFormat() implements BuiltInCheck {
 
-    /*
-     * The title the bibliography section is written under.
-     */
-    private static final String TITLE = "Sources";
-
     @Override
     public RuleId id() {
         return CitationReading.rule("BibliographyFormat");
@@ -44,10 +39,11 @@ record BibliographyFormat() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         BibliographySection section = new BibliographySection(parsed);
+        String title = SourcesSection.title(parsed.document().language());
         return Stream.of(
             section.forbidden().stream().map(BibliographyFormat::refused),
-            section.unmarked().stream().map(BibliographyFormat::unmarked),
-            marked(section),
+            section.unmarked().stream().map(line -> unmarked(line, title)),
+            marked(section, title),
             section.trailing().stream().map(BibliographyFormat::trailing),
             section.foreign().stream().map(BibliographyFormat::foreign),
             entries(parsed),
@@ -70,36 +66,39 @@ record BibliographyFormat() implements BuiltInCheck {
      * The anchor names the section under it, so an anchor with nothing under it names nothing, and
      * an anchor separated from its heading names whatever came between them instead.
      */
-    private static Stream<Finding> marked(BibliographySection section) {
+    private static Stream<Finding> marked(BibliographySection section, String title) {
         return section.anchor()
             .stream()
-            .flatMap(anchor -> section.heading().isEmpty() ? Stream.of(headless(anchor)) : titled(section, anchor));
+            .flatMap(
+                anchor -> section.heading().isEmpty() ? Stream.of(headless(anchor)) : titled(section, anchor, title)
+            );
     }
 
     private static Finding headless(DocumentElement anchor) {
         return Finding.at(anchor, "The bibliography anchor has no section heading under it");
     }
 
-    private static Finding unmarked(DocumentElement line) {
+    private static Finding unmarked(DocumentElement line, String title) {
         return Finding.at(
-            line, "The source records require a \"Sources\" section with \"[[sources]]\" directly above its heading"
+            line, "The source records require a \"%s\" section with \"[[sources]]\" directly above its heading"
+                .formatted(title)
         );
     }
 
-    private static Stream<Finding> titled(BibliographySection section, SourceLine anchor) {
+    private static Stream<Finding> titled(BibliographySection section, SourceLine anchor, String title) {
         SourceLine heading = section.heading().orElse(anchor);
         String written = BibliographySection.title(heading).orElse("");
         return Stream.concat(
             section.detached().isEmpty()
                 ? Stream.empty()
                 : Stream.of(Finding.at(anchor, "The bibliography anchor is detached from its section heading")),
-            TITLE.equals(written)
+            title.equals(written)
                 ? Stream.empty()
                 : Stream.of(
                     Finding.at(
                         heading,
                         "The bibliography section is titled \"%s\" rather than \"%s\""
-                            .formatted(written, TITLE)
+                            .formatted(written, title)
                     )
                 )
         );

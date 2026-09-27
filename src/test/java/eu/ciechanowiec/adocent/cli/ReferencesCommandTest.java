@@ -35,7 +35,7 @@ class ReferencesCommandTest {
         == Opis dokumentu
 
         . [[lista-kart]]Lista zawiera karty.
-        . Temat to xref:#dostawa[Dostawa,role="jump\\]tag"].
+        . Zasady podaje sekcja xref:#dostawa[Dostawa,role="jump\\]tag"].
 
         [[dostawa]]
         === Dostawa
@@ -82,11 +82,8 @@ class ReferencesCommandTest {
             )
         );
         assertRules(run, language, List.of("Markup.ReferenceLocality"));
-        boolean english = "en".equals(language);
-        if (english) {
-            changed(run, original, language, body.replace("section xref:", "xref:"));
-            assertRules(run, language, List.of("Markup.SectionReferenceQualifier"));
-        }
+        changed(run, original, language, body.replace(selected(language, "section xref:", "sekcja xref:"), "xref:"));
+        assertRules(run, language, List.of("Markup.SectionReferenceQualifier"));
         changed(run, original, language, body);
         assertRules(run, language, List.of());
     }

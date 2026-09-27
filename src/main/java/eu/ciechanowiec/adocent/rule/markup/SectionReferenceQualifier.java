@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Requires section or appendix identification beside full section titles in English running prose.
+ * Requires section or appendix identification beside full section titles in running prose.
  */
 record SectionReferenceQualifier() implements BuiltInCheck {
 
@@ -23,8 +23,9 @@ record SectionReferenceQualifier() implements BuiltInCheck {
         ReferenceParagraphs contexts = new ReferenceParagraphs(parsed);
         ReferenceTargets targets = new ReferenceTargets(parsed);
         SectionAnchors sections = SectionAnchors.of(parsed);
+        QualifierWords words = QualifierWords.of(parsed.document().language());
         return contexts.all().stream().filter(paragraph -> !contexts.navigation(paragraph)).flatMap(
-            paragraph -> new SectionReferenceText(paragraph.fragment().raw(), targets, paragraph.references())
+            paragraph -> new SectionReferenceText(paragraph.fragment().raw(), targets, paragraph.references(), words)
                 .defects().stream().filter(reference -> !self(paragraph, reference, targets, sections)).map(
                     reference -> new Finding(
                         paragraph.span(reference),

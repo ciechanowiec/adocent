@@ -48,6 +48,21 @@ class SectionReferenceQualifierTest {
         == Section 3: Payments
         """;
 
+    private static final String POLISH_TARGETS = """
+
+        [[terminy]]
+        == Terminy płatności
+
+        [[oplaty]]
+        == Opłaty
+
+        [[zalacznik]]
+        == Załącznik: wzór umowy
+
+        [[numerowana]]
+        == Sekcja 2: Pomiary
+        """;
+
     @ParameterizedTest
     @ValueSource(
         strings = {
@@ -137,12 +152,48 @@ class SectionReferenceQualifierTest {
         assertEquals(5, finding.span().startColumn());
     }
 
-    @SneakyThrows
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Zasady opisano w sekcji xref:#terminy[].",
+            "Zobacz sekcję xref:#terminy[].",
+            "Zasady opisano w sekcjach xref:#terminy[] i xref:#oplaty[].",
+            "Wzór podano w xref:#zalacznik[].",
+            "Zobacz xref:#numerowana[].",
+            "Zobacz xref:#terminy[harmonogram płatności]."
+        }
+    )
+    void acceptsPolishQualifiersBeforeTheTitle(String prose, @TempDir Path workspace) {
+        assertEquals(List.of(), polish(workspace, prose), prose);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Zobacz xref:#terminy[].",
+            "Zobacz xref:#terminy[] w sekcji.",
+            "Zobacz rozdział xref:#terminy[].",
+            "Zasady opisano w sekcji xref:#terminy[]. Zobacz też xref:#oplaty[]."
+        }
+    )
+    void reportsTheUnqualifiedPolishReference(String prose, @TempDir Path workspace) {
+        assertEquals(1, polish(workspace, prose).size(), prose);
+    }
+
     private static List<Finding> findings(Path workspace, String prose) {
-        Path input = workspace.resolve("agreement.adoc");
-        Files.writeString(input, "= Agreement\n\n" + prose + "\n" + TARGETS);
+        return checked(workspace, "agreement.adoc", "= Agreement\n\n" + prose + "\n" + TARGETS, Language.ENGLISH);
+    }
+
+    private static List<Finding> polish(Path workspace, String prose) {
+        return checked(workspace, "umowa.pl.adoc", "= Umowa\n\n" + prose + "\n" + POLISH_TARGETS, Language.POLISH);
+    }
+
+    @SneakyThrows
+    private static List<Finding> checked(Path workspace, String name, String text, Language language) {
+        Path input = workspace.resolve(name);
+        Files.writeString(input, text);
         ProjectRepository repository = new ProjectRepository(workspace);
-        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), language).parsed();
         return new SectionReferenceQualifier().findings(document);
     }
 }

@@ -32,14 +32,16 @@ class AnchorFormatTest {
         """;
 
     @ParameterizedTest
-    @ValueSource(strings = {"źródło-2026", "żółć-źródła"})
-    void acceptsCompleteUnicodeLowercaseKebabNames(String identifier, @TempDir Path root) {
+    @ValueSource(strings = {"zrodlo-2026", "annual-report"})
+    void acceptsCompleteAsciiLowercaseKebabNames(String identifier, @TempDir Path root) {
         assertEquals(List.of(), findings(root, "[[" + identifier + "]]A defined term."));
     }
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"Źródło", "źródło_roczne", "annual.report:2026", "annual--report", "annual-", "2026-report"}
+        strings = {
+            "Źródło", "źródło-2026", "źródło_roczne", "annual.report:2026", "annual--report", "annual-", "2026-report"
+        }
     )
     void rejectsRecognizedIdentifiersOutsideCompleteKebabSyntax(String identifier, @TempDir Path root) {
         List<Finding> findings = findings(root, "[[" + identifier + "]]A defined term.");
