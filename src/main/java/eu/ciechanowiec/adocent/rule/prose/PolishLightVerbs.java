@@ -98,13 +98,15 @@ record PolishLightVerbs(AuthoredSentence sentence) {
         return PAIRS.entrySet().stream()
             .filter(
                 pair -> READINGS.of(verb).stream().anyMatch(
-                    reading -> WordReadings.tagged(reading, "verb") && pair.getKey().contains(reading.getLemma())
+                    reading -> WordReadings.tagged(reading, "verb") && pair.getKey().contains(
+                        WordReadings.lemma(reading)
+                    )
                 )
             )
             .flatMap(
                 pair -> READINGS.of(noun).stream()
                     .filter(reading -> WordReadings.tagged(reading, "subst"))
-                    .map(reading -> pair.getValue().get(reading.getLemma()))
+                    .map(reading -> pair.getValue().get(WordReadings.lemma(reading)))
                     .flatMap(Stream::ofNullable)
             )
             .findFirst();

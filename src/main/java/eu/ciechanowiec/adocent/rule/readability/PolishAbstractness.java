@@ -96,7 +96,10 @@ record PolishAbstractness(String word) {
     private static boolean function(String written, List<AnalyzedToken> readings) {
         return FUNCTION.contains(written)
             || readings.stream().anyMatch(reading -> FUNCTION.contains(lemma(reading)))
-            || readings.stream().anyMatch(reading -> FUNCTION_TAG.matcher(reading.getPOSTag()).matches());
+            || readings.stream().anyMatch(
+                reading -> Optional.ofNullable(reading.getPOSTag()).filter(tag -> FUNCTION_TAG.matcher(tag).matches())
+                    .isPresent()
+            );
     }
 
     private static Optional<Integer> listed(String written, List<AnalyzedToken> readings) {
@@ -107,7 +110,7 @@ record PolishAbstractness(String word) {
     }
 
     private static String lemma(AnalyzedToken reading) {
-        return Optional.ofNullable(reading.getLemma()).orElse("").toLowerCase(Locale.ROOT);
+        return WordReadings.lemma(reading).toLowerCase(Locale.ROOT);
     }
 
     /*

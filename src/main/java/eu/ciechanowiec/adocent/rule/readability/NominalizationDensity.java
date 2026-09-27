@@ -69,7 +69,7 @@ record NominalizationDensity(EffectiveConfiguration configuration) implements Bu
         return !readings.isEmpty()
             && readings.stream().allMatch(reading -> WordReadings.tagged(reading, "subst") || verbal(reading))
             && readings.stream().anyMatch(
-                reading -> verbal(reading) || ABSTRACT_LEMMA.matcher(reading.getLemma()).matches()
+                reading -> verbal(reading) || ABSTRACT_LEMMA.matcher(WordReadings.lemma(reading)).matches()
             );
     }
 

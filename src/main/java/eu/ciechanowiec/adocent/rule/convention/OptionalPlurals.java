@@ -72,6 +72,6 @@ record OptionalPlurals() implements BuiltInCheck {
         String inflected = stem + match.group(ENDING);
         return READINGS.of(stem).stream()
             .filter(reading -> WordReadings.tagged(reading, "subst:sg"))
-            .anyMatch(reading -> READINGS.reads(inflected, "subst:pl", reading.getLemma()));
+            .anyMatch(reading -> READINGS.reads(inflected, "subst:pl", WordReadings.lemma(reading)));
     }
 }

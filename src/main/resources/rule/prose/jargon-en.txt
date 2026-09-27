@@ -36,7 +36,7 @@ added value
 value creation
 (?:creat|build|deliver)(?:e|es|ed|ing) value for (?:our |the )?(?:customers|clients|stakeholders|shareholders|society|communities|the community)
 customer[- ]centric(?:ity)?
-customers? at the (?:centre|center)
+customers? at the (?:centre|center) of (?:everything|all|our)
 holistic approach
 (?:innovation|business|startup) ecosystems?
 culture of (?:openness|innovation|feedback|trust|excellence)

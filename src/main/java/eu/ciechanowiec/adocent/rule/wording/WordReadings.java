@@ -62,7 +62,17 @@ public record WordReadings(Language language) {
      */
     public boolean reads(String word, String prefix, String lemma) {
         return this.of(word).stream()
-            .anyMatch(token -> tagged(token, prefix) && lemma.equals(token.getLemma()));
+            .anyMatch(token -> tagged(token, prefix) && lemma.equals(lemma(token)));
+    }
+
+    /**
+     * Gives the lemma of a reading, or nothing written when the dictionary names none.
+     *
+     * @param token the reading
+     * @return the lemma, possibly empty
+     */
+    public static String lemma(AnalyzedToken token) {
+        return Optional.ofNullable(token.getLemma()).orElse("");
     }
 
     /**
