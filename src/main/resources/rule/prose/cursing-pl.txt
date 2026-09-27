@@ -1,0 +1,10 @@
+kurw\p{L}*
+skurw\p{L}*
+chuj\p{L}*
+(?:s|wy|od|za|roz|prze|po|w)?pierdol\p{L}*
+(?:s|wy|od|za|roz|prze|po|w)?pierdal\p{L}*
+(?:za|wy|od|roz|przy|po|s)?jeb\p{L}*
+gówn\p{L}*
+dup(?:a|y|ie|ę|ą|o|ek|ka|ki)
+cip(?:a|y|ie|ę|ą|o|ka|ki|ek)
+pizd\p{L}*

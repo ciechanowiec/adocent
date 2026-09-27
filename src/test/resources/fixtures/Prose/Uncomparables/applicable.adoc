@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Identyfikator jest very unique w puli.
+The example below is text on display rather than prose:
+
+----
+The identifier is very unique within the pool.
+----
+
+The identifier is very unique within the pool.

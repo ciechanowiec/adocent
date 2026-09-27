@@ -1,0 +1,19 @@
+na wagę złota
+strzał\p{L}* w dziesiątkę
+wisienk\p{L}* na torcie
+kropl\p{L}* w morzu
+w dzisiejszym,? (?:dynamicznie|szybko) zmieniającym się świecie
+gra warta świeczki
+nie od dziś wiadomo
+nie ulega wątpliwości
+jak powszechnie wiadomo
+postaw\p{L}* kropkę nad i
+ostatni gwóźdź do trumny
+szyt\p{L}* na miarę
+(?:wychodz\p{L}*|wyjś\p{L}*|wysz\p{L}*) naprzeciw (?:oczekiwaniom|potrzebom)
+w pełnym tego słowa znaczeniu
+da\p{L}* zielone światło
+jak po maśle
+rzuc\p{L}* (?:nowe )?światło na
+sedno sprawy
+na pierwszy rzut oka

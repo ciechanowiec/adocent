@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Adres e-mail jest aktualny.
+The example below is text on display rather than prose:
+
+----
+The e-mail address is current.
+----
+
+The e-mail address is current.

@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import java.util.List;
 
 /**
@@ -14,9 +15,11 @@ import java.util.List;
  */
 record Cliches() implements BuiltInCheck {
 
-    private static final TokenSweep SWEEP = new TokenSweep(
-        ProseCorpus.words("cliches"),
-        "Cliche '%s' carries no information of its own"
+    private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
+        language -> new TokenSweep(
+            ProseCorpus.words(ProseCorpus.of("cliches", language)),
+            "Cliche '%s' carries no information of its own"
+        )
     );
 
     @Override
@@ -26,6 +29,6 @@ record Cliches() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

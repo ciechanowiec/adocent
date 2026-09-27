@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import java.util.List;
 
 /**
@@ -15,9 +16,11 @@ import java.util.List;
  */
 record Archaisms() implements BuiltInCheck {
 
-    private static final TokenSweep SWEEP = new TokenSweep(
-        ProseCorpus.words("archaisms"),
-        "'%s' is archaic, and no practitioner says it aloud today"
+    private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
+        language -> new TokenSweep(
+            ProseCorpus.words(ProseCorpus.of("archaisms", language)),
+            "'%s' is archaic, and no practitioner says it aloud today"
+        )
     );
 
     @Override
@@ -27,6 +30,6 @@ record Archaisms() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

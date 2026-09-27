@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-More research is needed w sprawie przelaczania.
+The example below is text on display rather than prose:
+
+----
+More research is needed on the failover path.
+----
+
+More research is needed on the failover path.

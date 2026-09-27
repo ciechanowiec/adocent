@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
 import java.util.List;
@@ -16,10 +17,12 @@ import java.util.List;
  */
 record Abbreviations() implements BuiltInCheck {
 
-    private static final SwappedWording SWEEP = SwappedWording.of(
-        "terminology/abbreviations",
-        WordingCase.ANY,
-        "'%s' shortens a word that prose writes out as '%s'"
+    private static final Bilingual<SwappedWording> SWEEP = Bilingual.of(
+        language -> SwappedWording.of(
+            "terminology/abbreviations-%s".formatted(language.label()),
+            WordingCase.ANY_SCRIPT,
+            "'%s' shortens a word that prose writes out as '%s'"
+        )
     );
 
     @Override
@@ -29,6 +32,6 @@ record Abbreviations() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

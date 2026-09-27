@@ -1,0 +1,15 @@
+albowiem
+atoli
+aliści
+azali
+azaliż
+iżby
+jeno
+wżdy
+zaiste
+onegdaj
+ongiś
+tedy
+wszelako
+iście
+jakow(?:y|a|e|ego|ej|emu|ym|ymi|ych|ą)

@@ -1,1 +1,10 @@
-[ ]
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Prose.OffensiveTerms",
+    "message": "'gay agenda' demeans a group and belongs in no document",
+    "line": 9,
+    "column": 29,
+    "severity": "error"
+  }
+]

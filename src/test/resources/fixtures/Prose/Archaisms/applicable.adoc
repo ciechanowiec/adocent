@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Enclosed please find raport puli.
+The example below is text on display rather than prose:
+
+----
+Enclosed please find the pool report.
+----
+
+Enclosed please find the pool report.

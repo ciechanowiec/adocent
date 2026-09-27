@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Whilst pula sie oprozniala, sonda zglaszala ostrzezenie.
+The example below is text on display rather than prose:
+
+----
+Whilst the pool drains, the probe reports a warning.
+----
+
+Whilst the pool drains, the probe reports a warning.

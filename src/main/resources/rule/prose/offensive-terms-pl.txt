@@ -1,0 +1,7 @@
+ciot(?:a|y|ę|ą|o|om|ami)
+czarnuch\p{L}*
+ciapat\p{L}*
+żydek|żydk\p{L}*
+kacap\p{L}*
+szwab(?:y|ów|a|om|ami|ach|em|ie)?
+lesb(?:a|y|ie|ę|ą|o)

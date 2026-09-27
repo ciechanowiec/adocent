@@ -1,0 +1,14 @@
+na asap-?ie
+asap
+za?sync\p{L}* się
+syncnijmy się
+ogarn\p{L}* temat\p{L}*
+na tapecie
+na callu
+(?:s|prze)?forward\p{L}*
+follow-?up\p{L}*
+insight\p{L}*
+quick win\p{L}*
+win-win
+za?adres(?:ować|uj\p{L}*|owa\p{L}*) (?:problem|kwesti|temat|potrzeb)\p{L}*
+(?:s|prze)?procesow(?:ać|ane|ana|any|anie|ał|ała|ali|uje|ujemy|ują|ujesz|ywać)

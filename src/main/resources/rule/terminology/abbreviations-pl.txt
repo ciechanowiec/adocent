@@ -1,0 +1,15 @@
+repo=repozytorium
+konfig|konfiga|konfigu=konfiguracja
+config=konfiguracja
+info=informacja
+apk(?:a|i|ce|ę|ą|om|ami|ach)|apek=aplikacja
+appk(?:a|i|ce|ę|ą)=aplikacja
+prezk(?:a|i|ę|ą|ce)=prezentacja
+speck(?:a|i|ę|ą|ce)=specyfikacja
+komp(?:a|ie|em|y|ów)?=komputer
+env=środowisko
+prod=środowisko produkcyjne
+param(?:y|ów|ami|ach)?=parametr
+tmp=tymczasowy
+impl=implementacja
+libk(?:a|i|ę|ą)=biblioteka

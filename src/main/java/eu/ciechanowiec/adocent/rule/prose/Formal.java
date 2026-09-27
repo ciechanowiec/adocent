@@ -1,10 +1,12 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -19,9 +21,11 @@ import java.util.stream.Stream;
  */
 record Formal() implements BuiltInCheck {
 
-    private static final SwapSweep SWEEP = SwapSweep.of(
-        "formal",
-        "Legalism '%s' where the practitioner's word '%s' is due"
+    private static final Bilingual<SwapSweep> SWEEP = Bilingual.of(
+        language -> SwapSweep.of(
+            ProseCorpus.of("formal", language),
+            "Legalism '%s' where the practitioner's word '%s' is due"
+        )
     );
 
     private static final Map<String, String> START = Map.of(
@@ -36,9 +40,19 @@ record Formal() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return Stream.concat(
-            SWEEP.found(parsed).stream(),
-            AuthoredSentence.of(parsed).stream().flatMap(Formal::in)
+            SWEEP.in(parsed).found(parsed).stream(),
+            english(parsed).flatMap(Formal::in)
         ).toList();
+    }
+
+    /*
+     * The transitive and passive constructions are English grammar, so a Polish document is read with
+     * the corpus alone.
+     */
+    private static Stream<AuthoredSentence> english(ParsedDocument parsed) {
+        return parsed.document().language() == Language.ENGLISH
+            ? AuthoredSentence.of(parsed).stream()
+            : Stream.empty();
     }
 
     private static Stream<Finding> in(AuthoredSentence sentence) {

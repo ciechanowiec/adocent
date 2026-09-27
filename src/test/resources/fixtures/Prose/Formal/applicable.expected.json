@@ -1,1 +1,10 @@
-[ ]
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Prose.Formal",
+    "message": "Legalism 'Whilst' where the practitioner's word 'while' is due",
+    "line": 9,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -4,10 +4,11 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import java.util.List;
 
 /**
- * Rejects a form that is not standard English.
+ * Rejects a form that is not standard in the language of the document.
  *
  * <p>A form outside the standard costs the reader a stop to work out what was meant, and it puts the
  * whole sentence in doubt while they do. The standard form is the same length and carries the same
@@ -15,9 +16,11 @@ import java.util.List;
  */
 record Nonwords() implements BuiltInCheck {
 
-    private static final SwapSweep SWEEP = SwapSweep.of(
-        "nonwords",
-        "'%s' is not standard English, where '%s' is"
+    private static final Bilingual<SwapSweep> SWEEP = Bilingual.of(
+        language -> SwapSweep.of(
+            ProseCorpus.of("nonwords", language),
+            "'%s' isn't a standard form of the language, where '%s' is"
+        )
     );
 
     @Override
@@ -27,6 +30,6 @@ record Nonwords() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

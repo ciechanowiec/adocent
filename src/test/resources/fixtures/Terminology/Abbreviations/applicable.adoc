@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Parser czyta atrybut, zanim uruchomienie sie zacznie.
+The example below is text on display rather than prose:
+
+----
+The parser reads the attr before the run starts.
+----
+
+The parser reads the attr before the run starts.

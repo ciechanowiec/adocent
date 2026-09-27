@@ -1,0 +1,14 @@
+(?:OAuth ?2|Oauth)=OAuth 2.0
+(?:WiFi|wifi)=Wi-Fi
+[\.]+apk=APK
+3\-D=3D
+Google (?:I\-O|IO)=Google I/O
+Ajax=AJAX
+authN=uwierzytelnianie
+authZ=autoryzacja
+Container Engine=Kubernetes Engine
+HTTPs=HTTPS
+k8s=Kubernetes
+SHA1=SHA-1
+url=URL
+regex=wyrażenie regularne

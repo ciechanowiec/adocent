@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Zespol wybiera low-hanging fruit na poczatek.
+The example below is text on display rather than prose:
+
+----
+The team picks the low-hanging fruit first.
+----
+
+The team picks the low-hanging fruit first.

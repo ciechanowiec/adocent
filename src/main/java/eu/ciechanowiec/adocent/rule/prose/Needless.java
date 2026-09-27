@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import java.util.List;
 
 /**
@@ -14,9 +15,11 @@ import java.util.List;
  */
 record Needless() implements BuiltInCheck {
 
-    private static final SwapSweep SWEEP = SwapSweep.of(
-        "needless",
-        "'%s' is the longer variant of '%s'"
+    private static final Bilingual<SwapSweep> SWEEP = Bilingual.of(
+        language -> SwapSweep.of(
+            ProseCorpus.of("needless", language),
+            "'%s' is the longer variant of '%s'"
+        )
     );
 
     @Override
@@ -26,6 +29,6 @@ record Needless() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

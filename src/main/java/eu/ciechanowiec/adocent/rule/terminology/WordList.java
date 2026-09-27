@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
@@ -22,10 +23,12 @@ import java.util.List;
  */
 record WordList(Vocabulary vocabulary) implements BuiltInCheck {
 
-    private static final SwappedWording SWEEP = SwappedWording.of(
-        "terminology/word-list",
-        WordingCase.EXACT,
-        "'%s' is outside the spelling the word list fixes, which is '%s'"
+    private static final Bilingual<SwappedWording> SWEEP = Bilingual.of(
+        language -> SwappedWording.of(
+            "terminology/word-list-%s".formatted(language.label()),
+            WordingCase.EXACT,
+            "'%s' is outside the spelling the word list fixes, which is '%s'"
+        )
     );
 
     @Override
@@ -37,6 +40,6 @@ record WordList(Vocabulary vocabulary) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
         NamedWording names = new NamedWording(document, this.vocabulary());
-        return SWEEP.found(parsed).stream().filter(finding -> names.outside(finding.span())).toList();
+        return SWEEP.in(parsed).found(parsed).stream().filter(finding -> names.outside(finding.span())).toList();
     }
 }

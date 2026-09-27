@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-A number of polaczen pozostaje otwartych.
+The example below is text on display rather than prose:
+
+----
+A number of connections stay open for the whole run.
+----
+
+A number of connections stay open for the whole run.

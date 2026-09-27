@@ -49,10 +49,10 @@ record SwapSweep(Pattern pattern, List<String> replacements, String message) {
             .toList();
         return new SwapSweep(
             Pattern.compile(
-                "\\b(?:%s)\\b".formatted(
+                ProseCorpus.WHOLE.formatted(
                     entries.stream().map(sides -> "(%s)".formatted(sides[0])).collect(Collectors.joining("|"))
                 ),
-                Pattern.CASE_INSENSITIVE
+                ProseCorpus.CASELESS
             ),
             entries.stream().map(sides -> sides[1]).toList(),
             message
