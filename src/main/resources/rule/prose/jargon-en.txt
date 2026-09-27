@@ -31,3 +31,18 @@ take this offline
 elephant in the room
 on my plate
 (?:in|within) the ballpark of
+operational excellence
+added value
+value creation
+(?:creat|build|deliver)(?:e|es|ed|ing) value for (?:our |the )?(?:customers|clients|stakeholders|shareholders|society|communities|the community)
+customer[- ]centric(?:ity)?
+customers? at the (?:centre|center)
+holistic approach
+(?:innovation|business|startup) ecosystems?
+culture of (?:openness|innovation|feedback|trust|excellence)
+institutional capacity
+capacity[- ]building
+synergy of (?:competencies|competences|skills)
+best[- ]in[- ]class
+world[- ]class
+thought leadership

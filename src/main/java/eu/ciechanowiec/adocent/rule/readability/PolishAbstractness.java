@@ -90,7 +90,7 @@ record PolishAbstractness(String word) {
         List<AnalyzedToken> readings = READINGS.of(written);
         return Optional.of(written)
             .filter(candidate -> !function(candidate, readings))
-            .flatMap(candidate -> graded(candidate, readings));
+            .flatMap(candidate -> listed(candidate, readings));
     }
 
     private static boolean function(String written, List<AnalyzedToken> readings) {
@@ -99,7 +99,7 @@ record PolishAbstractness(String word) {
             || readings.stream().anyMatch(reading -> FUNCTION_TAG.matcher(reading.getPOSTag()).matches());
     }
 
-    private static Optional<Integer> graded(String written, List<AnalyzedToken> readings) {
+    private static Optional<Integer> listed(String written, List<AnalyzedToken> readings) {
         return Stream.concat(Stream.of(written), readings.stream().map(PolishAbstractness::lemma))
             .filter(GRADES::containsKey)
             .findFirst()

@@ -18,7 +18,6 @@ doskonałoś\p{L}* operacyjn\p{L}*
 potencjał\p{L}* instytucjonaln\p{L}*
 orientacj\p{L}* na klienta
 klient\p{L}* w centrum
-proaktywn\p{L}*
 holistyczn\p{L}* podejści\p{L}*
 podejści\p{L}* holistyczn\p{L}*
 empowerment\p{L}*

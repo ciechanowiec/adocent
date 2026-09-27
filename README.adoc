@@ -808,7 +808,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |`Readability.ParagraphLength.maxMeanWords` |`40`
 |`Readability.OpenerRuns.max` |`4`
 |`Readability.NominalizationDensity.max` |`7`
-|`Readability.ConcreteVocabulary.maxMeanAbstractness` |`70` for English and `58` for Polish
+|`Readability.ConcreteVocabulary.maxMeanAbstractness` |`68` for English and `58` for Polish
 |`Readability.Index.max` |`45` for English and `65` for Polish
 |===
 
@@ -1324,7 +1324,8 @@ Convention rules check the typographic form of dates, times, quantities, and quo
 . `Readability.NominalizationDensity` counts an English word by its ending: _-tion_, _-sion_, _-ment_, _-ance_, _-ence_, _-ity_, and _-ness_, with their plurals. It counts a Polish word through the dictionary: a word counts when every reading is a noun and one reading is a verbal noun, such as _analizowanie_, or a noun whose lemma ends in _-ość_, _-cja_, _-sja_, or _-zja_. A word that also reads as a verb or an adverb, such as _zostanie_ or _zdecydowanie_, a noun whose case ending only resembles a verbal noun, such as _ekranie_, and a proper name aren't counted. The count estimates how many words name actions and qualities.
 . `Readability.ConcreteVocabulary` scores each word against the concreteness list of the xref:#document-language[document language] bundled in the xref:#adocent-jar[_adocent_ JAR], and skips a sentence that holds fewer than five scored words.
 . A Polish word is looked up as written and then by the base forms the Polish dictionary reads it as, so every inflected form of a listed word is scored. Prepositions, conjunctions, particles, pronouns, numerals, and a short list of auxiliary and quantifying words such as `być`, `mieć`, `móc`, and `każdy` carry no score, as English function words don't. The noun of a multi-word preposition, such as `ciągu` in `w ciągu` or `podstawie` in `na podstawie`, carries no score either.
-. The Polish scores are compressed toward the middle of the scale: people rated concrete Polish words higher and abstract ones lower than English raters rated their counterparts. The Polish cap is therefore `58` rather than `70`. On a calibration set of 76 Polish sentences, the cap of `58` reports the sentences built from abstract values and management vocabulary and none of the contract, report, instruction, or policy sentences. A sentence that pairs abstract words with ordinary nouns, as in `Innowacyjność i elastyczność to fundament naszej przewagi na rynku.`, stays below the cap. The Polish lists of `Prose.Jargon` and `Prose.Cliches` name the typical phrases of such sentences instead. `Readability.Index` adds the average number of words per sentence to the percentage of words longer than six letters.
+. The Polish scores are compressed toward the middle of the scale: people rated concrete Polish words higher and abstract ones lower than English raters rated their counterparts. The Polish cap is therefore `58`, below the English cap of `68`. Both caps were calibrated on a set of 76 Polish sentences and their English counterparts. In each language, the cap reports none of the contract, report, instruction, or policy sentences. The Polish cap reports the sentences built from abstract values and management vocabulary, and the English cap reports the most abstract of them. A sentence that pairs abstract words with ordinary nouns, as in `Innowacyjność i elastyczność to fundament naszej przewagi na rynku.`, stays below the cap. The lists of `Prose.Jargon` and `Prose.Cliches` name the typical phrases of such sentences instead.
+. `Readability.Index` adds the average number of words per sentence to the percentage of words longer than six letters.
 
 [[diagram-group]]
 === Diagram
