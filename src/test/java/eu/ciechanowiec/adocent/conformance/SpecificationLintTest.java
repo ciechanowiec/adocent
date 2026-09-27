@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
@@ -31,7 +33,14 @@ class SpecificationLintTest {
     private static final Path RECORD
         = Path.of("target", "conformance", "specification-findings.txt");
 
+    /*
+     * Linting the whole specification takes about a minute on an otherwise idle machine, which leaves
+     * the project-wide ceiling no headroom once the machine does other work. The reading is about the
+     * run finishing with a well-formed result rather than about its speed, so this one run is given
+     * three minutes.
+     */
     @Test
+    @Timeout(value = 3, unit = TimeUnit.MINUTES)
     @SneakyThrows
     void reachesAVerdictOverTheSpecificationAndWritesOneWellFormedResult(@TempDir Path workspace) {
         Completion completion = SpecificationRun.over(workspace)
