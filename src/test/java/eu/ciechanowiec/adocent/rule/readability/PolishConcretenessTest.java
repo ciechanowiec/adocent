@@ -1,0 +1,60 @@
+package eu.ciechanowiec.adocent.rule.readability;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.config.YamlText;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.registry.RuleCatalog;
+import eu.ciechanowiec.adocent.rule.PolishText;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * How the concreteness rule reads a Polish sentence against the Polish cap.
+ *
+ * <p>The sentences come from the set the Polish cap was calibrated on. Sentences built from abstract
+ * values and management vocabulary are reported. Contract clauses, reports and instructions, whose
+ * legal or ordinary words the Polish norms rate in the middle of the scale, are not.
+ */
+class PolishConcretenessTest {
+
+    @TempDir
+    private Path root;
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Kierujemy się wartościami, takimi jak uczciwość, odpowiedzialność i pasja.",
+            "Autor analizuje sens cierpienia w kontekście nadziei i odpowiedzialności moralnej.",
+            "Nowa marka odzwierciedla naszą tożsamość, ambicje i zaangażowanie w zrównoważony rozwój.",
+            "Priorytetem jest optymalizacja procesów oraz maksymalizacja wartości dla interesariuszy."
+        }
+    )
+    void objectsToASentenceBuiltFromAbstractWords(String sentence) {
+        assertEquals(1, new PolishText(this.root).checked(rule(), sentence).size(), sentence);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Wykonawca ponosi odpowiedzialność za szkody wyrządzone przez podwykonawców jak za własne działania.",
+            "Naruszenie obowiązku zachowania tajemnicy uprawnia drugą stronę do rozwiązania umowy bez wypowiedzenia.",
+            "Poufność informacji obowiązuje strony także po wygaśnięciu umowy, bez ograniczenia w czasie.",
+            "Analiza wyników wskazuje na związek między poziomem wykształcenia a zadowoleniem z pracy.",
+            "Serwer zapisuje każde zapytanie w dzienniku, który leży w katalogu domowym użytkownika."
+        }
+    )
+    void acceptsLegalReportAndInstructionSentences(String sentence) {
+        assertEquals(List.of(), new PolishText(this.root).checked(rule(), sentence), sentence);
+    }
+
+    private static ConcreteVocabulary rule() {
+        return new ConcreteVocabulary(
+            new EffectiveConfiguration(new YamlText("{}").parsed(), new RuleCatalog(), Language.POLISH)
+        );
+    }
+}

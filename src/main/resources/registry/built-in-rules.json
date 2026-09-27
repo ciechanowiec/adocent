@@ -1253,7 +1253,7 @@
     "id": "Readability.ConcreteVocabulary",
     "group": "Readability",
     "name": "ConcreteVocabulary",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Sentence whose mean word abstractness is above its configured cap",
     "rationale": "Prose the reader can picture is prose the reader can check, and a sentence made of abstract words gives nothing to picture and therefore nothing to disagree with.",
@@ -1262,7 +1262,7 @@
     "setting": {
       "name": "maxMeanAbstractness",
       "en": 70,
-      "pl": 70
+      "pl": 58
     }
   },
   {

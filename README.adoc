@@ -251,20 +251,22 @@ embedded/                                  <1>
 │       └── <vocabulary files>             <11>
 ├── readability/                           <12>
 │   ├── abstractness_en.tsv                <13>
-│   └── abstractness_extra_en.tsv          <14>
-├── conversion/                            <15>
-│   ├── basic.yml                          <16>
-│   ├── common-style.rb                    <17>
-│   ├── NotoEmoji-Regular.ttf              <18>
-│   ├── reference.docx                     <19>
-│   ├── NotoSansKR-Regular-subset.ttf       <20>
-│   ├── NotoSansHebrew-Regular-subset.ttf   <21>
-│   ├── NotoSansKR-OFL.txt                  <22>
-│   ├── NotoSansHebrew-OFL.txt              <23>
-│   └── marker-fonts.txt                    <24>
-└── reading/                               <25>
-    ├── code-languages.rb                  <26>
-    └── include-confirmation.rb            <27>
+│   ├── abstractness_extra_en.tsv          <14>
+│   ├── abstractness_pl.tsv                <15>
+│   └── abstractness_estimated_pl.tsv      <16>
+├── conversion/                            <17>
+│   ├── basic.yml                          <18>
+│   ├── common-style.rb                    <19>
+│   ├── NotoEmoji-Regular.ttf              <20>
+│   ├── reference.docx                     <21>
+│   ├── NotoSansKR-Regular-subset.ttf       <22>
+│   ├── NotoSansHebrew-Regular-subset.ttf   <23>
+│   ├── NotoSansKR-OFL.txt                  <24>
+│   ├── NotoSansHebrew-OFL.txt              <25>
+│   └── marker-fonts.txt                    <26>
+└── reading/                               <27>
+    ├── code-languages.rb                  <28>
+    └── include-confirmation.rb            <29>
 ----
 <1> root directory for xref:#embedded-resource[embedded resources]
 <2> directory containing vocabulary files
@@ -278,21 +280,23 @@ embedded/                                  <1>
 <10> directory containing Polish vocabulary files
 <11> terms accepted only in Polish xref:#document[documents]
 <12> directory containing the concreteness list that `Readability.ConcreteVocabulary` scores words against
-<13> word concreteness scores
-<14> curated concreteness overrides, applied after the scores above
-<15> directory containing xref:#converting[conversion] resources
-<16> default PDF theme
-<17> PDF styling extension loaded into the PDF backend
-<18> emoji font
-<19> default DOCX reference document
-<20> Korean consonant marker font
-<21> Hebrew numeral marker font
-<22> Korean marker font licence
-<23> Hebrew marker font licence
-<24> marker font sources and subset preparation
-<25> directory containing extensions loaded into the parse that `lint` reads a xref:#document[document] with
-<26> extension recording which source languages the selected syntax highlighter supports
-<27> include processor that tells which `include::` directives the parse reaches, answering each with the lines `lint` already took
+<13> English word concreteness scores
+<14> curated English concreteness overrides, applied after the scores above
+<15> Polish word concreteness scores rated by people, from ANPW_R (Imbir 2016, CC BY 4.0)
+<16> estimated Polish word concreteness scores, which the scores rated by people override
+<17> directory containing xref:#converting[conversion] resources
+<18> default PDF theme
+<19> PDF styling extension loaded into the PDF backend
+<20> emoji font
+<21> default DOCX reference document
+<22> Korean consonant marker font
+<23> Hebrew numeral marker font
+<24> Korean marker font licence
+<25> Hebrew marker font licence
+<26> marker font sources and subset preparation
+<27> directory containing extensions loaded into the parse that `lint` reads a xref:#document[document] with
+<28> extension recording which source languages the selected syntax highlighter supports
+<29> include processor that tells which `include::` directives the parse reaches, answering each with the lines `lint` already took
 
 [[commands]]
 == Commands
@@ -804,7 +808,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |`Readability.ParagraphLength.maxMeanWords` |`40`
 |`Readability.OpenerRuns.max` |`4`
 |`Readability.NominalizationDensity.max` |`7`
-|`Readability.ConcreteVocabulary.maxMeanAbstractness` |`70`
+|`Readability.ConcreteVocabulary.maxMeanAbstractness` |`70` for English and `58` for Polish
 |`Readability.Index.max` |`45` for English and `65` for Polish
 |===
 
@@ -1119,7 +1123,7 @@ Block and character rules check verbatim blocks, the line breaks inside a paragr
 
 Prose rules check sentences and cover xref:#anti-fluff[fluff], xref:#precision[imprecision], xref:#voice-and-person[voice and person], and the xref:#prose-mechanics[punctuation and wording mechanics].
 
-A prose rule that reads a list of wording reads the list of the xref:#document-language[document language]. The Polish lists hold established Polish forms: wordy phrases such as `w dniu dzisiejszym`, pleonasms such as `cofać się do tyłu`, officialese such as `niniejszy`, office idioms, worn phrases, archaisms, Internet abbreviations, profanity, slurs, nonstandard forms such as `poszłem`, absolute adjectives, and the apology `potrzebne są dalsze badania`. An entry covers the inflected forms of its words. No Polish list repeats a phrase of `Polish.BadWords` or `Polish.Substitutions`, so one phrase produces one xref:#finding[finding]. In a Polish document, `Prose.Uncomparables` reads a degree modifier such as `bardzo`, `bardziej`, or `najbardziej` before an absolute adjective or its adverb, as in `bardzo optymalny`, and a comparative built on such an adjective, as in `najoptymalniejszy`. `Prose.Formal` reads its list alone in a Polish document, because its transitive and passive constructions are English grammar.
+A prose rule that reads a list of wording reads the list of the xref:#document-language[document language]. The Polish lists hold established Polish forms: wordy phrases such as `w dniu dzisiejszym`, pleonasms such as `cofać się do tyłu`, officialese such as `niniejszy`, office idioms and management phrases such as `wartość dodana` and `synergia kompetencji`, worn phrases and marketing phrases such as `kompleksowe rozwiązania`, archaisms, Internet abbreviations, profanity, slurs, nonstandard forms such as `poszłem`, absolute adjectives, and the apology `potrzebne są dalsze badania`. An entry covers the inflected forms of its words. No Polish list repeats a phrase of `Polish.BadWords` or `Polish.Substitutions`, so one phrase produces one xref:#finding[finding]. In a Polish document, `Prose.Uncomparables` reads a degree modifier such as `bardzo`, `bardziej`, or `najbardziej` before an absolute adjective or its adverb, as in `bardzo optymalny`, and a comparative built on such an adjective, as in `najoptymalniejszy`. `Prose.Formal` reads its list alone in a Polish document, because its transitive and passive constructions are English grammar.
 
 [[anti-fluff]]
 ==== Anti-Fluff
@@ -1314,11 +1318,13 @@ Convention rules check the typographic form of dates, times, quantities, and quo
 |`Readability.ParagraphLength` |any |Mean paragraph above its configured word cap
 |`Readability.OpenerRuns` |any |Run of sentences opening with the same word above its configured cap
 |`Readability.NominalizationDensity` |any |Sentence holding more abstract nouns built from verbs than its configured cap
-|`Readability.ConcreteVocabulary` |en |Sentence whose mean word abstractness is above its configured cap
+|`Readability.ConcreteVocabulary` |any |Sentence whose mean word abstractness is above its configured cap
 |`Readability.Index` |any |Readability index above its configured cap
 |===
 . `Readability.NominalizationDensity` counts an English word by its ending: _-tion_, _-sion_, _-ment_, _-ance_, _-ence_, _-ity_, and _-ness_, with their plurals. It counts a Polish word through the dictionary: a word counts when every reading is a noun and one reading is a verbal noun, such as _analizowanie_, or a noun whose lemma ends in _-ość_, _-cja_, _-sja_, or _-zja_. A word that also reads as a verb or an adverb, such as _zostanie_ or _zdecydowanie_, a noun whose case ending only resembles a verbal noun, such as _ekranie_, and a proper name aren't counted. The count estimates how many words name actions and qualities.
-. `Readability.ConcreteVocabulary` scores each word against the concreteness list bundled in the xref:#adocent-jar[_adocent_ JAR], and skips a sentence that holds fewer than five scored words. `Readability.Index` adds the average number of words per sentence to the percentage of words longer than six letters.
+. `Readability.ConcreteVocabulary` scores each word against the concreteness list of the xref:#document-language[document language] bundled in the xref:#adocent-jar[_adocent_ JAR], and skips a sentence that holds fewer than five scored words.
+. A Polish word is looked up as written and then by the base forms the Polish dictionary reads it as, so every inflected form of a listed word is scored. Prepositions, conjunctions, particles, pronouns, numerals, and a short list of auxiliary and quantifying words such as `być`, `mieć`, `móc`, and `każdy` carry no score, as English function words don't. The noun of a multi-word preposition, such as `ciągu` in `w ciągu` or `podstawie` in `na podstawie`, carries no score either.
+. The Polish scores are compressed toward the middle of the scale: people rated concrete Polish words higher and abstract ones lower than English raters rated their counterparts. The Polish cap is therefore `58` rather than `70`. On a calibration set of 76 Polish sentences, the cap of `58` reports the sentences built from abstract values and management vocabulary and none of the contract, report, instruction, or policy sentences. A sentence that pairs abstract words with ordinary nouns, as in `Innowacyjność i elastyczność to fundament naszej przewagi na rynku.`, stays below the cap. The Polish lists of `Prose.Jargon` and `Prose.Cliches` name the typical phrases of such sentences instead. `Readability.Index` adds the average number of words per sentence to the percentage of words longer than six letters.
 
 [[diagram-group]]
 === Diagram

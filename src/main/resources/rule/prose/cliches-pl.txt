@@ -17,3 +17,18 @@ jak po maśle
 rzuc\p{L}* (?:nowe )?światło na
 sedno sprawy
 na pierwszy rzut oka
+kompleksow\p{L}* rozwiąza\p{L}*
+innowacyjn\p{L}* rozwiąza\p{L}*
+długofalow\p{L}* relacj\p{L}*
+przewag\p{L}* konkurencyjn\p{L}*
+inspirowa\p{L}* (?:zmian\p{L}*|do działania)
+dynamicznie rozwijając\p{L}* się
+myśle\p{L}* nieszablonowo
+wyj\p{L}* poza schemat\p{L}*
+zmieni\p{L}* świat na lepsze
+zmienia\p{L}* świat na lepsze
+z pasją
+dna (?:firmy|marki|organizacji)
+szeroko pojęt\p{L}*
+wiodąc\p{L}* (?:dostawc\p{L}*|firm\p{L}*|producent\p{L}*)
+fundament\p{L}* nasz\p{L}* (?:przewagi|sukcesu|działalności|strategii|marki)

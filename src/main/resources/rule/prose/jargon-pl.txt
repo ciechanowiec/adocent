@@ -12,3 +12,18 @@ quick win\p{L}*
 win-win
 za?adres(?:ować|uj\p{L}*|owa\p{L}*) (?:problem|kwesti|temat|potrzeb)\p{L}*
 (?:s|prze)?procesow(?:ać|ane|ana|any|anie|ał|ała|ali|uje|ujemy|ują|ujesz|ywać)
+wartoś\p{L}* dodan\p{L}*(?! brutto)
+synergi\p{L}* (?:kompetencji|działań|zespołu|zespołów|biznesow\p{L}*)
+doskonałoś\p{L}* operacyjn\p{L}*
+potencjał\p{L}* instytucjonaln\p{L}*
+orientacj\p{L}* na klienta
+klient\p{L}* w centrum
+proaktywn\p{L}*
+holistyczn\p{L}* podejści\p{L}*
+podejści\p{L}* holistyczn\p{L}*
+empowerment\p{L}*
+mindset\p{L}*
+ekosystem\p{L}* (?:innowacji|biznesow\p{L}*|startupow\p{L}*)
+kultur\p{L}* (?:otwartości|innowacyjności|feedbacku|zaufania|doskonałości)
+budow(?:ać|anie|ania|aniu|aniem|ę|y|ie|a) wartości
+tworz(?:yć|enie|enia|eniu|eniem) wartości

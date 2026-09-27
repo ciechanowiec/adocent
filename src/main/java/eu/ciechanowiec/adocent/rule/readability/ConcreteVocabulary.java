@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.readability;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -36,11 +37,10 @@ record ConcreteVocabulary(EffectiveConfiguration configuration) implements Built
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return new EachSentence(this.configuration(), this.id())
-            .measured(parsed, ConcreteVocabulary::finding);
+            .measured(parsed, (sentence, wording, cap) -> finding(sentence, graded(wording, parsed), cap));
     }
 
-    private static Optional<Finding> finding(DocumentElement sentence, String wording, int cap) {
-        List<Integer> grades = graded(wording);
+    private static Optional<Finding> finding(DocumentElement sentence, List<Integer> grades, int cap) {
         return Optional.of(grades)
             .filter(scored -> scored.size() >= GRADED_FLOOR)
             .map(scored -> new RoundedMean(mean(scored)))
@@ -48,14 +48,11 @@ record ConcreteVocabulary(EffectiveConfiguration configuration) implements Built
             .map(mean -> said(sentence, mean, grades.size(), cap));
     }
 
-    private static List<Integer> graded(String wording) {
-        return new ProseWords(wording)
-            .all()
-            .stream()
-            .map(Abstractness::new)
-            .map(Abstractness::grade)
-            .flatMap(Optional::stream)
-            .toList();
+    private static List<Integer> graded(String wording, ParsedDocument parsed) {
+        List<String> words = new ProseWords(wording).all();
+        return parsed.document().language() == Language.POLISH
+            ? PolishAbstractness.graded(words)
+            : words.stream().map(Abstractness::new).map(Abstractness::grade).flatMap(Optional::stream).toList();
     }
 
     private static double mean(Collection<Integer> grades) {
