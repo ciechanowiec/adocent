@@ -65,7 +65,7 @@ endif::[]
 |===
 
 == Abstract
-. This guideline sets requirements for [[utilitarian-non-fiction]]_utilitarian non-fiction_ - prose intended to convey accurate information. It covers document abstracts, evidence, organization, wording, examples, and final review, with additional conventions for AsciiDoc. The requirements promote precise claims, consistent terminology, and explanations that preserve meaning.
+. This guideline sets requirements for [[utilitarian-non-fiction]]_utilitarian non-fiction_ - prose intended to convey accurate information. It covers document abstracts, evidence, organization, wording, examples, and final review, with additional conventions for https://asciidoc.org[AsciiDoc^]. The requirements promote precise claims, consistent terminology, and explanations that preserve meaning.
 . The guideline applies across fields, including law, science, accounting, business, marketing, technology, politics, and public administration. It covers documents whose purpose is to convey accurate information: reports, analyses, agreements, proposals, instructions, notices, product descriptions, policy papers, and other practical prose.
 . The writing rules describe what the document must contain and how it must be written.
 . The rules apply to documents in any language, and the examples are written in English. A rule whose application differs between languages states the difference for each language it covers. A rule limited to one language names that language in its heading. Language norms that the guideline doesn't address follow the standard norms of the document's language.
