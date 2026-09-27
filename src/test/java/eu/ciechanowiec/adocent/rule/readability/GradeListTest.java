@@ -31,6 +31,8 @@ class GradeListTest {
 
     @Test
     void letsALaterListCorrectAnEarlierOne() {
-        assertEquals(Map.of("stół", TABLE, "dom", CORRECTED_HOUSE), new GradeList(List.of(SAMPLE, CORRECTIONS)).assembled());
+        assertEquals(
+            Map.of("stół", TABLE, "dom", CORRECTED_HOUSE), new GradeList(List.of(SAMPLE, CORRECTIONS)).assembled()
+        );
     }
 }
