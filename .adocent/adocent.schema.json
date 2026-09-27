@@ -407,6 +407,7 @@
         "Terminology.AnimalLabels",
         "Terminology.GroupTerms",
         "Terminology.RASSyndrome",
+        "Terminology.TermForm",
 
         "Convention.DateFormat",
         "Convention.Duration",

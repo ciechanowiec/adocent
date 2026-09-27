@@ -1,0 +1,11 @@
+= Title
+
+The Error Log is rotated daily.
+
+The example below is text on display rather than prose:
+
+----
+Operators check the error log after a restart.
+----
+
+Operators check the error log after a restart.

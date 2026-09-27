@@ -1,0 +1,5 @@
+= Title
+
+The error log is rotated daily. Error log entries are kept for a month.
+
+The long-term plan covers the user journeys, and in the long term each user journey ends at checkout.

@@ -39,7 +39,7 @@ class PolishCorpusTest {
         "Prose.Archaisms", "Prose.Slang", "Prose.Cursing", "Prose.OffensiveTerms", "Prose.Nonwords",
         "Prose.Uncomparables", "Prose.Apologizing", "Terminology.Abbreviations", "Terminology.WordList",
         "Prose.BuriedVerb", "Prose.Patronizing", "Prose.ParentheticalInformation", "Prose.EditingCommentary",
-        "Readability.NominalizationDensity"
+        "Readability.NominalizationDensity", "Terminology.TermForm"
     );
 
     @TempDir

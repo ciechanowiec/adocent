@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Terminology.TermForm",
+    "message": "'error log' conflicts with the document's form 'Error Log'",
+    "line": 3,
+    "column": 53,
+    "severity": "error"
+  },
+  {
+    "path": "failing.adoc",
+    "rule": "Terminology.TermForm",
+    "message": "'full page cache' conflicts with the document's form 'full-page cache'",
+    "line": 5,
+    "column": 71,
+    "severity": "error"
+  }
+]

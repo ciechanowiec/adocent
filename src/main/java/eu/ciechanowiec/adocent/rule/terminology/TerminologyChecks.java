@@ -45,7 +45,8 @@ public record TerminologyChecks(Vocabulary vocabulary) {
             new DenizenLabels(),
             new AnimalLabels(),
             new GroupTerms(),
-            new RasSyndrome()
+            new RasSyndrome(),
+            new TermForm(this.vocabulary())
         );
     }
 

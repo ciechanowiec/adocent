@@ -1,0 +1,5 @@
+= Title
+
+The Error Log is rotated daily. Operators check the error log after a restart.
+
+The full-page cache holds copies of public pages. A purge empties the full page cache.

@@ -1005,6 +1005,17 @@
     "failingExample": "The form asks for a PIN number."
   },
   {
+    "id": "Terminology.TermForm",
+    "group": "Terminology",
+    "name": "TermForm",
+    "languages": "any",
+    "severity": "error",
+    "summary": "One multiword term written in different forms in one document",
+    "rationale": "A reader who meets the same words capitalized, hyphenated or spelled another way has to decide whether the document means the same thing, and nothing in the text tells them it does.",
+    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "failingExample": "The Error Log is rotated daily. Operators check the error log after a restart."
+  },
+  {
     "id": "Convention.DateFormat",
     "group": "Convention",
     "name": "DateFormat",
