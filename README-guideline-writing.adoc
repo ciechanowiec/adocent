@@ -2619,7 +2619,7 @@ The council https://council.example.com/waste/schedule[collects household waste 
 [[inline-formatting-semantics]]
 === Distinct Uses for Italics, Bold, and Monospaced Text
 
-[[inline-markup-roles]]Each inline mark has one role. A monospaced span marks technical literals, such as paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, or identifiers, as the xref:#technical-literal-formatting[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold is used only for xref:#paragraph-header[paragraph headers]. A span without formatting, written between `#` characters, carries only a language mark under the xref:#other-language-wording[rule for wording in another language] and never highlights text.
+[[inline-markup-roles]]Each inline mark has one role. A monospaced span marks technical literals, such as paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, or identifiers, as the xref:#technical-literal-formatting[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold is used only for xref:#paragraph-header[paragraph headers].
 
 [.bad-example]
 .{bad-icon} Bad example
