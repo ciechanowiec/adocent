@@ -54,9 +54,11 @@ record NominalizationDensity(EffectiveConfiguration configuration) implements Bu
     }
 
     private static long counted(CharSequence wording, boolean polish) {
-        return polish
-            ? WORD.matcher(wording).results().map(MatchResult::group).filter(NominalizationDensity::nominal).count()
-            : NOMINALIZATION.matcher(wording).results().count();
+        if (polish) {
+            return WORD.matcher(wording).results().map(MatchResult::group).filter(NominalizationDensity::nominal)
+                .count();
+        }
+        return NOMINALIZATION.matcher(wording).results().count();
     }
 
     /*

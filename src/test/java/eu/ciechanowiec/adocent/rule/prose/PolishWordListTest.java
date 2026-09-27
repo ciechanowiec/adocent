@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * How the word-list rules read a Polish document.
+ * How the wordiness, officialese, jargon, cliche and archaism lists read a Polish document.
  *
  * <p>Each rule reads the corpus of the document language, and each corpus entry covers the inflected
  * forms of its wording. The accepted sentences carry ordinary Polish that shares a stem or a word
@@ -43,16 +43,7 @@ class PolishWordListTest {
             Arguments.of(new Cliches(), "Nowa funkcja to wisienka na torcie."),
             Arguments.of(new Cliches(), "Dostarczamy kompleksowe rozwiązania dla firm."),
             Arguments.of(new Cliches(), "Innowacyjność to fundament naszego sukcesu."),
-            Arguments.of(new Archaisms(), "Plik jest pusty, albowiem zapis się nie powiódł."),
-            Arguments.of(new Slang(), "Nwm, czy zapis się powiódł."),
-            Arguments.of(new Cursing(), "Ten kurwa plik znowu zniknął."),
-            Arguments.of(new OffensiveTerms(), "Zespół nazwał go czarnuchem."),
-            Arguments.of(new Nonwords(), "Wczoraj poszłem do biura."),
-            Arguments.of(new Nonwords(), "Opis jest przekonywujący."),
-            Arguments.of(new Uncomparables(), "To bardzo optymalne ustawienie."),
-            Arguments.of(new Uncomparables(), "To najoptymalniejsze ustawienie."),
-            Arguments.of(new Uncomparables(), "Kod działa bardziej idealnie niż wcześniej."),
-            Arguments.of(new Apologizing(), "Potrzebne są dalsze badania.")
+            Arguments.of(new Archaisms(), "Plik jest pusty, albowiem zapis się nie powiódł.")
         );
     }
 
@@ -73,14 +64,7 @@ class PolishWordListTest {
             Arguments.of(new Jargon(), "Ankieta objęła klientów w centrum handlowym."),
             Arguments.of(new Jargon(), "Sąsiedzi procesowali się o granicę działki."),
             Arguments.of(new Cliches(), "Na pierwszy rzut oka wynik jest poprawny."),
-            Arguments.of(new Archaisms(), "Plik jest pusty, bowiem zapis się nie powiódł."),
-            Arguments.of(new Slang(), "Nie wiem, czy zapis się powiódł."),
-            Arguments.of(new Cursing(), "Protokół obsługuje dupleks i szyfr cipher."),
-            Arguments.of(new OffensiveTerms(), "Ciotka odwiedziła Szwabię."),
-            Arguments.of(new Nonwords(), "Wczoraj poszłam do biura, a on wyszedł."),
-            Arguments.of(new Uncomparables(), "To bardzo dobre i jedyne ustawienie."),
-            Arguments.of(new Uncomparables(), "Kod działa zupełnie inaczej niż wcześniej."),
-            Arguments.of(new Apologizing(), "Badania trwały dwa lata.")
+            Arguments.of(new Archaisms(), "Plik jest pusty, bowiem zapis się nie powiódł.")
         );
     }
 

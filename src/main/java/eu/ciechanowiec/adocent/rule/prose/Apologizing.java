@@ -25,9 +25,8 @@ record Apologizing() implements BuiltInCheck {
 
     private static final TokenSweep POLISH = new TokenSweep(
         Pattern.compile(
-            "(?:potrzebne|konieczne|niezbędne) są (?:dalsze|dodatkowe) badania"
-                + "|(?:wymaga|wymagają|potrzeba) (?:to )?(?:dalszych|dodatkowych) badań",
-            ProseCorpus.CASELESS
+            ProseCorpus.CASELESS + "(?:potrzebne|konieczne|niezbędne) są (?:dalsze|dodatkowe) badania"
+                + "|(?:wymaga|wymagają|potrzeba) (?:to )?(?:dalszych|dodatkowych) badań"
         ),
         MESSAGE
     );

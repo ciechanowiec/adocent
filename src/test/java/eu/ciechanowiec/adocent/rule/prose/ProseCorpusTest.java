@@ -42,7 +42,7 @@ class ProseCorpusTest {
         names().forEach(
             name -> {
                 Pattern shaped = ProseCorpus.shaped("^(?:%s)$", name);
-                assertTrue(shaped.pattern().startsWith("^"), name);
+                assertTrue(shaped.pattern().startsWith(ProseCorpus.CASELESS + "^"), name);
                 assertFalse(ProseCorpus.cased(name).pattern().isBlank(), name);
             }
         );

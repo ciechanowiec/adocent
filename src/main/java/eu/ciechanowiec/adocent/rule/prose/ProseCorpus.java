@@ -32,9 +32,9 @@ record ProseCorpus(String name) {
     static final String WHOLE = "(?<![\\p{L}\\p{N}_])(?:%s)(?![\\p{L}\\p{N}_])";
 
     /**
-     * Matching without regard to case, in every alphabet.
+     * The inline flag that matches without regard to case, in every alphabet.
      */
-    static final int CASELESS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
+    static final String CASELESS = "(?iu)";
 
     /**
      * Reads a corpus as an expression matching any of its entries as a whole word.
@@ -59,7 +59,7 @@ record ProseCorpus(String name) {
      */
     static Pattern shaped(String shape, String name) {
         return Pattern.compile(
-            shape.formatted(new ProseCorpus(name).joined()), CASELESS
+            CASELESS + shape.formatted(new ProseCorpus(name).joined())
         );
     }
 

@@ -30,14 +30,12 @@ record Patronizing() implements BuiltInCheck {
      */
     private static final List<Pattern> POLISH = List.of(
         Pattern.compile(
-            "^\\s*(?:(?:to|twoje)\\s+)?zadanie\\s+(?:jest|będzie)\\s+" + LABEL
-                + "\\s+do\\s+(?:wykonania|ukończenia|zrobienia)(?:\\s+dla\\s+(?:ciebie|was|użytkownika))?[.!]\\s*$",
-            ProseCorpus.CASELESS
+            ProseCorpus.CASELESS + "^\\s*(?:(?:to|twoje)\\s+)?zadanie\\s+(?:jest|będzie)\\s+" + LABEL
+                + "\\s+do\\s+(?:wykonania|ukończenia|zrobienia)(?:\\s+dla\\s+(?:ciebie|was|użytkownika))?[.!]\\s*$"
         ),
         Pattern.compile(
-            "^\\s*(?:wykonanie|ukończenie|zrobienie)\\s+(?:(?:tego|twojego)\\s+)?zadania\\s+(?:jest|będzie)\\s+"
-                + LABEL + "(?:\\s+dla\\s+(?:ciebie|was|użytkownika))?[.!]\\s*$",
-            ProseCorpus.CASELESS
+            ProseCorpus.CASELESS + "^\\s*(?:wykonanie|ukończenie|zrobienie)\\s+(?:(?:tego|twojego)\\s+)?zadania"
+                + "\\s+(?:jest|będzie)\\s+" + LABEL + "(?:\\s+dla\\s+(?:ciebie|was|użytkownika))?[.!]\\s*$"
         )
     );
 
