@@ -1129,13 +1129,13 @@ Anti-fluff rules remove wording that fills space without carrying content:
 [cols="<2,^1,<4",options="header"]
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
-|`Prose.Patronizing` |en |Label that tells the reader a task is undemanding
-|`Prose.EditingCommentary` |en |Explicit commentary about applying the writing guideline to this document
+|`Prose.Patronizing` |any |Label that tells the reader a task is undemanding
+|`Prose.EditingCommentary` |any |Explicit commentary about applying the writing guideline to this document
 |`Prose.TooWordy` |any |Phrase with a shorter equivalent of the same meaning
 |`Prose.Cliches` |any |Worn phrase carrying no information of its own
 |`Prose.Jargon` |any |Office idiom in place of a plain statement
 |`Prose.Apologizing` |any |Apology standing in for a stated gap
-|`Prose.BuriedVerb` |en |Complete ordinary action phrase with a direct-verb equivalent
+|`Prose.BuriedVerb` |any |Complete ordinary action phrase with a direct-verb equivalent
 |===
 . `Prose.EditingCommentary` checks one complete native English paragraph of the form _I'll_ or _I will edit the <section reference> section to follow <guideline reference>._ Both references must be explicit `xref` macros. The section label must be its complete plain native heading title; the guideline label is _the writing guideline_ or _the guideline_. The first must resolve to a unique explicit native section of this exact input, including normalized same-input paths. Its sole anchor must stand directly before that heading. The second must resolve to a unique explicit section of the controlled root `README-guideline-writing.adoc`, with the same direct association. The fixed guide has no includes; this association does not generalize to arbitrary foreign documents.
 . The editing finding identifies _edit_ and proposes no automatic replacement. Full native context must remain intact apart from the two reference namings. Quotations, code, protected text and exact declared names retain their scope. Wrapping and repeated include occurrences keep their own context and physical locations. Other documents or guidelines, unresolved or ambiguous targets, bare deictics, negative or conditional statements, reported wording, and additional clauses remain unclassified by this finite check. That absence does not certify commentary as acceptable. Title-target association and broader editing syntax remain recognition work; general service intent still lacks an established request/content relation.
@@ -1146,6 +1146,9 @@ Anti-fluff rules remove wording that fills space without carrying content:
 . `Prose.BuriedVerb` checks complete ordinary constructions pairing _perform_ with _an analysis of_ or _an assessment of_, and _make_ with _a decision about_. Each object is a determiner followed by a single common noun. A subject is a personal pronoun or the same bounded noun construction. The English tagger must retain a common-noun reading and no proper-noun reading. A sentence may coordinate another supported action with _and_. The sentence ends with a period or exclamation mark.
 . Supported action verbs include present and past forms, modal auxiliaries, contracted negatives, progressive forms with a separate copula, and perfect forms with a separate auxiliary. The advice preserves qualification and does not propose replacing the action noun alone. The rule reports that noun at its physical source location. Full native sentences retain wrapping and separate include occurrences; any protected passage prevents classification, and exact declared names retain their existing protection. Artifact nouns, necessary action modifiers, technical bare terms such as _analysis of variance_, causative complements such as _makes a decision available_, and other unmatched tails establish no finding.
 . General nominal suffixes do not establish an action or a redundant light verb. In particular, providing a version, documentation, a physical solution, or a notification can supply an artifact, and performing a resolution can enact a narrative part. General support provision does not establish the actor's direct support role, even when a means clause is present. These meanings remain unclassified. Additional noun constructions, conditional prefixes, subject-auxiliary contractions, and unsupported clause forms remain recognition work. Passing those forms does not certify their wording.
+. In a Polish document, `Prose.EditingCommentary` checks the same complete paragraph in the form _Zredaguję_, _Przeredaguję_, _Poprawię_, _Edytuję_, or _Dostosuję sekcję <section reference> zgodnie z <guideline reference>._, with _według_ or _tak, aby była zgodna z_ also accepted before the guideline reference. The guideline label is _wytycznymi_ or _wytycznych_, optionally followed by _pisania_ or _redakcyjnymi_. The target and context requirements are those of the English form.
+. In a Polish document, `Prose.Patronizing` checks a complete sentence stating that the task is easy to complete, as in _To zadanie jest proste do wykonania._, and one stating that completing the task is easy, as in _Wykonanie tego zadania jest banalne._ The labels are _łatwe_, _proste_, _banalne_, _trywialne_, and _nieskomplikowane_. A bare _Zadanie jest proste._ remains accepted, as its English counterpart does.
+. In a Polish document, `Prose.BuriedVerb` checks a light verb followed directly by the noun that names its action: _dokonać_ or _dokonywać_, _przeprowadzić_ or _przeprowadzać_, _podjąć_ or _podejmować_, and _wykonać_ or _wykonywać_, each paired with its own nouns, as in _dokonać analizy_ for _przeanalizować_ and _podjąć decyzję_ for _zdecydować_. The dictionary must read the first word as a form of the light verb and the second as the noun. A noun followed by a word that reads only as an adjective, as in _analizy statystycznej_, carries a modifier the direct verb would lose and is left alone.
 . `Prose.TooWordy` no longer rejects the bare _make an adjustment/assumption/attempt/examination_ or _make a decision_ prefixes. They can begin a causative predicate whose remaining words determine the action. The narrower complete decision construction remains checked by `Prose.BuriedVerb`.
 . Token presence does not establish whether qualification changes meaning, uncertainty states a real bound, or a label explains a technical property. The lint verdict does not classify general vague promotion, hedging, unnecessary qualifiers, or semantic pleonasm. The writing guideline's contextual obligations still apply.
 
@@ -1209,7 +1212,7 @@ Prose-mechanics rules cover punctuation, word repetition, editing markers, and h
 [cols="<2,^1,<4",options="header"]
 |===
 |xref:#rule-identity[Rule ID] |Language |What the rule checks
-|`Prose.ParentheticalInformation` |en |Ordinary supplemental relative clause enclosed in parentheses
+|`Prose.ParentheticalInformation` |any |Ordinary supplemental relative clause enclosed in parentheses
 |`Prose.Semicolons` |any |Semicolon in authored prose
 |`Prose.ColonCase` |any |Capitalized common word directly after a colon
 |`Prose.OxfordComma` |en |Flat series of three or more items missing the final comma
@@ -1219,6 +1222,7 @@ Prose-mechanics rules cover punctuation, word repetition, editing markers, and h
 |===
 
 . `Prose.ParentheticalInformation` recognizes one complete supplemental _who_ or _which_ relative clause in a complete native English host sentence. The subject and each predicate object are a determiner followed by one noun. Both predicates must have a supported finite verb reading; _doesn't/don't/didn't_ may precede a base verb. The sentence ends with a period or exclamation mark. The finding identifies the parenthetical aside and asks for a separate sentence if the information matters, or omission if it is unnecessary. It does not decide importance or propose an automatic edit.
+. In a Polish document, `Prose.ParentheticalInformation` recognizes a relative clause opening with a form of _który_ directly after the opening parenthesis and holding a word that the dictionary reads as a finite or past verb, as in _Serwer (który obsługuje zapytania) uruchamia się rano._ The parentheses follow a word, text follows them, and the sentence ends with a period or exclamation mark. Abbreviations, quantities, and notation in parentheses establish no finding.
 . Full original sentence wording must equal its protected-text view. Code, quotations, mathematical notation in `stem` macros, and other protected passages cannot disappear to manufacture a host or relative clause. Existing exact names remain protected. Native wrapping and repeated include occurrences keep their ownership and physical source locations. Acronym expansions, quantities, accounting notation and logical operands are not rejected merely for containing parentheses. Other ordinary aside shapes, modified noun phrases, additional clauses and unrecognized verb forms remain recognition work.
 . No general affirmative-before-negative verdict is supplied. A shared grammatical subject does not establish that no earlier prose or title has already supplied the affirmative account, and a syntactically positive predicate can convey a negation. Native ordering is available, but classification of the preceding concept account remains open contextual-recognition work. The writing guideline's ordering duty is unchanged.
 
@@ -1309,10 +1313,11 @@ Convention rules check the typographic form of dates, times, quantities, and quo
 |`Readability.ParagraphSentences` |any |Paragraph above its configured sentence cap
 |`Readability.ParagraphLength` |any |Mean paragraph above its configured word cap
 |`Readability.OpenerRuns` |any |Run of sentences opening with the same word above its configured cap
-|`Readability.NominalizationDensity` |en |Sentence holding more abstract nouns built from verbs than its configured cap
+|`Readability.NominalizationDensity` |any |Sentence holding more abstract nouns built from verbs than its configured cap
 |`Readability.ConcreteVocabulary` |en |Sentence whose mean word abstractness is above its configured cap
 |`Readability.Index` |any |Readability index above its configured cap
 |===
+. `Readability.NominalizationDensity` counts an English word by its ending: _-tion_, _-sion_, _-ment_, _-ance_, _-ence_, _-ity_, and _-ness_, with their plurals. It counts a Polish word through the dictionary: a word counts when every reading is a noun and one reading is a verbal noun, such as _analizowanie_, or a noun whose lemma ends in _-ość_, _-cja_, _-sja_, or _-zja_. A word that also reads as a verb or an adverb, such as _zostanie_ or _zdecydowanie_, a noun whose case ending only resembles a verbal noun, such as _ekranie_, and a proper name aren't counted. The count estimates how many words name actions and qualities.
 . `Readability.ConcreteVocabulary` scores each word against the concreteness list bundled in the xref:#adocent-jar[_adocent_ JAR], and skips a sentence that holds fewer than five scored words. `Readability.Index` adds the average number of words per sentence to the percentage of words longer than six letters.
 
 [[diagram-group]]

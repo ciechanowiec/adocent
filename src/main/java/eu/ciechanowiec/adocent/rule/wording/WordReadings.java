@@ -5,7 +5,9 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import org.languagetool.AnalyzedToken;
 import org.languagetool.Languages;
 
@@ -14,11 +16,14 @@ import org.languagetool.Languages;
  *
  * <p>A reading pairs a lemma with the part-of-speech tag the dictionary of the language gives the
  * written form. A word the dictionary doesn't know has no reading with a tag, so a rule asking for
- * one reads such a word as establishing nothing.
+ * one reads such a word as establishing nothing. A word once read is remembered for the rest of the
+ * process, because a rule counting words of a long document meets the same words again and again.
  *
  * @param language the language whose dictionary supplies the readings
  */
 public record WordReadings(Language language) {
+
+    private static final Map<String, List<AnalyzedToken>> READ = new ConcurrentHashMap<>();
 
     /**
      * Gives every tagged reading of a word, read in lowercase.
@@ -27,6 +32,15 @@ public record WordReadings(Language language) {
      * @return the readings, each with a tag, or none for an unknown word
      */
     public List<AnalyzedToken> of(String word) {
+        String key = "%s:%s".formatted(this.language().label(), word.toLowerCase(Locale.ROOT));
+        return Optional.ofNullable(READ.get(key)).orElseGet(() -> remembered(key, this.read(word)));
+    }
+
+    private static List<AnalyzedToken> remembered(String key, List<AnalyzedToken> read) {
+        return Optional.ofNullable(READ.putIfAbsent(key, read)).orElse(read);
+    }
+
+    private List<AnalyzedToken> read(String word) {
         try {
             return Languages.getLanguageForShortCode(this.language().label()).getTagger()
                 .tag(List.of(word.toLowerCase(Locale.ROOT))).stream()

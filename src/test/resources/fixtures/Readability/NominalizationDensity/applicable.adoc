@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-System zapisuje rekord w tabeli i zwraca odpowiedz do klienta.
+The example below is text on display rather than prose:
+
+----
+The implementation of the validation of the configuration required the completion of the migration and the resolution of the extension without any deviation.
+----
+
+The implementation of the validation of the configuration required the completion of the migration and the resolution of the extension without any deviation.

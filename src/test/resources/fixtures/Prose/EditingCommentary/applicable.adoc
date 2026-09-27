@@ -1,4 +1,4 @@
-= Tytul
+= Title
 
 == Introduction
 

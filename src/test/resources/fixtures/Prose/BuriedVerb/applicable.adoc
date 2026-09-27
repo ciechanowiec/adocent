@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Szkielet wykonuje rozwiazywanie zaleznosci i dostarcza powiadomienia o zmianach stanu.
+The example below is text on display rather than prose:
+
+----
+The committee performs an assessment of the bids and makes a decision about the award.
+----
+
+The committee performs an assessment of the bids and makes a decision about the award.

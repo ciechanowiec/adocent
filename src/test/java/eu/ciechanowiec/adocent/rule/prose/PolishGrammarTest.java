@@ -1,0 +1,91 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.PolishText;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+/**
+ * How the rules that read Polish grammar recognize their constructions.
+ *
+ * <p>Each rule reads a construction the dictionary establishes: a light verb and the noun naming its
+ * action, a label on a named task, and a relative clause with a verb enclosed in parentheses. The
+ * accepted sentences share words with those constructions without forming them.
+ */
+class PolishGrammarTest {
+
+    private static final String SOURCES = "\n\n[[zrodla]]\n== Źródła\n\nRejestr wymienia źródła.";
+
+    @TempDir
+    private Path root;
+
+    static Stream<Arguments> rejected() {
+        return Stream.of(
+            Arguments.of(new BuriedVerb(), "Zespół dokonał analizy danych."),
+            Arguments.of(new BuriedVerb(), "Kierownik podjął decyzję o wdrożeniu."),
+            Arguments.of(new BuriedVerb(), "Przeprowadź weryfikację konfiguracji przed startem."),
+            Arguments.of(new BuriedVerb(), "Należy wykonać aktualizację systemu."),
+            Arguments.of(new Patronizing(), "To zadanie jest proste do wykonania."),
+            Arguments.of(new Patronizing(), "Wykonanie tego zadania jest banalne."),
+            Arguments.of(new ParentheticalInformation(), "Serwer (który obsługuje zapytania) uruchamia się rano."),
+            Arguments.of(new ParentheticalInformation(), "Plik (którego nikt nie otwierał) trafił do archiwum.")
+        );
+    }
+
+    static Stream<Arguments> accepted() {
+        return Stream.of(
+            Arguments.of(new BuriedVerb(), "Zespół dokonał szczegółowej analizy danych."),
+            Arguments.of(new BuriedVerb(), "Zespół dokonał analizy statystycznej."),
+            Arguments.of(new BuriedVerb(), "Przewodnik przeprowadził gości przez muzeum."),
+            Arguments.of(new BuriedVerb(), "Analiza danych trwała dwa dni."),
+            Arguments.of(new Patronizing(), "Zadanie jest proste."),
+            Arguments.of(new Patronizing(), "Algorytm jest prosty do zaimplementowania w każdym języku."),
+            Arguments.of(new ParentheticalInformation(), "Produkt krajowy brutto (PKB) wzrósł o 2%."),
+            Arguments.of(new ParentheticalInformation(), "Serwer (który obsługuje zapytania)."),
+            Arguments.of(new ParentheticalInformation(), "Serwer (którykolwiek z listy) uruchamia się rano.")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("rejected")
+    void objectsToTheConstruction(BuiltInCheck check, String text) {
+        List<Finding> found = new PolishText(this.root).checked(check, text);
+        assertEquals(1, found.size(), text);
+    }
+
+    @ParameterizedTest
+    @MethodSource("accepted")
+    void leavesOtherSentencesAlone(BuiltInCheck check, String text) {
+        assertEquals(List.of(), new PolishText(this.root).checked(check, text), text);
+    }
+
+    @Test
+    @SneakyThrows
+    void objectsToAPolishEditingDeclaration() {
+        Files.writeString(
+            this.root.resolve("README-guideline-writing.adoc"),
+            "= Guideline\n\n[[direct-verbs]]\n== Direct Verbs\n\nVerbs are direct.\n"
+        );
+        String body = "== Wstęp\n\nZredaguję sekcję xref:#zrodla[Źródła] zgodnie z "
+            + "xref:README-guideline-writing.adoc#direct-verbs[wytycznymi]." + SOURCES;
+        List<Finding> found = new PolishText(this.root).checked(new EditingCommentary(), body);
+        assertEquals(1, found.size(), found.toString());
+    }
+
+    @Test
+    void leavesAPolishStatementAboutAnotherDocumentAlone() {
+        String body = "== Wstęp\n\nZredaguję sekcję xref:#zrodla[Źródła] zgodnie z uwagami." + SOURCES;
+        assertEquals(List.of(), new PolishText(this.root).checked(new EditingCommentary(), body));
+    }
+}

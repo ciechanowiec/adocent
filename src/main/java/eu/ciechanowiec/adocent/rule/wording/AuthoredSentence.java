@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,10 +14,11 @@ import java.util.Optional;
 import org.languagetool.Languages;
 
 /**
- * A complete native English sentence whose original wording contains no protected passage.
+ * A complete native sentence whose original wording contains no protected passage.
  *
  * <p>The original sentence decides its extent. Removing protected text must not join the remaining
- * words into another assertion. The expanded fragment keeps each include occurrence and places a
+ * words into another assertion. The sentences are split the way the document language splits them. The expanded
+ * fragment keeps each include occurrence and places a
  * matched word at its physical source location even when the sentence wraps or crosses files.
  *
  * @param source the full native paragraph occurrence
@@ -35,7 +37,9 @@ public record AuthoredSentence(SourceFragment source, String text, int offset) {
         Document document = parsed.document();
         DocumentSource masked = new AuthorWording(parsed).masked();
         return parsed.facts().structure().references().paragraphs().stream()
-            .flatMap(body -> in(fragment(document.source(), body), fragment(masked, body)).stream())
+            .flatMap(
+                body -> in(fragment(document.source(), body), fragment(masked, body), document.language()).stream()
+            )
             .toList();
     }
 
@@ -57,11 +61,15 @@ public record AuthoredSentence(SourceFragment source, String text, int offset) {
         );
     }
 
-    private static List<AuthoredSentence> in(SourceFragment written, SourceFragment masked) {
+    private static List<AuthoredSentence> in(SourceFragment written, SourceFragment masked, Language language) {
         List<AuthoredSentence> sentences = new ArrayList<>();
         String wording = masked.raw();
         int start = 0;
-        for (String sentence : Languages.getLanguageForShortCode("en").getSentenceTokenizer().tokenize(written.raw())) {
+        for (
+            String sentence : Languages.getLanguageForShortCode(language.label()).getSentenceTokenizer().tokenize(
+                written.raw()
+            )
+        ) {
             if (sentence.equals(wording.substring(start, start + sentence.length()))) {
                 sentences.add(new AuthoredSentence(written, sentence, start));
             }

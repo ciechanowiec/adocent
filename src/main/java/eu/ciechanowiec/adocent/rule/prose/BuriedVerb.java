@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -10,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * Rejects complete ordinary noun constructions that can express their action with a direct verb.
@@ -32,11 +34,14 @@ record BuriedVerb() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        boolean polish = parsed.document().language() == Language.POLISH;
         return AuthoredSentence.of(parsed).stream()
-            .flatMap(
-                sentence -> new DirectWording(sentence.text()).actions().stream().map(match -> found(sentence, match))
-            )
+            .flatMap(sentence -> polish ? new PolishLightVerbs(sentence).found() : english(sentence))
             .toList();
+    }
+
+    private static Stream<Finding> english(AuthoredSentence sentence) {
+        return new DirectWording(sentence.text()).actions().stream().map(match -> found(sentence, match));
     }
 
     private static Finding found(AuthoredSentence sentence, MatchResult match) {

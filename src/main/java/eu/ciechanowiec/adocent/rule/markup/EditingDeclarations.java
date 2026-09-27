@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
@@ -22,15 +23,7 @@ import java.util.stream.IntStream;
  */
 public record EditingDeclarations(ParsedDocument parsed) {
 
-    private static final Pattern OPENING = Pattern.compile("\\s*I(?:'ll| will)\\s+edit\\s+the\\s+");
-
-    private static final Pattern RELATION = Pattern.compile("\\s+section\\s+to\\s+follow\\s+");
-
     private static final Pattern ENDING = Pattern.compile("\\.\\s*");
-
-    private static final Pattern SECTION_LABEL = Pattern.compile("[A-Za-z]+(?:\\s+[A-Za-z]+)*");
-
-    private static final Pattern GUIDE_LABEL = Pattern.compile("the\\s+(?:writing\\s+)?guideline");
 
     /**
      * Reports only complete declarations with intact authored context and established target identity.
@@ -40,39 +33,46 @@ public record EditingDeclarations(ParsedDocument parsed) {
     public List<Finding> findings() {
         EditingTargets targets = new EditingTargets(this.parsed());
         DocumentSource masked = new AuthorWording(this.parsed()).masked();
+        DeclarationForm form = DeclarationForm.of(this.parsed().document().language());
         return new ReferenceParagraphs(this.parsed()).all().stream()
-            .filter(EditingDeclarations::complete)
+            .filter(paragraph -> complete(paragraph, form))
             .filter(paragraph -> targets.current(paragraph.references().getFirst()))
             .filter(paragraph -> targets.guideline(paragraph.references().getLast()))
             .filter(paragraph -> intact(paragraph, masked))
-            .map(
-                paragraph -> new Finding(
-                    paragraph.fragment().spanOf(
-                        paragraph.fragment().raw().indexOf("edit"), paragraph.fragment().raw().indexOf("edit") + 4
-                    ), "Remove the commentary about editing this section to apply the writing guideline",
-                    Optional.empty()
-                )
-            ).toList();
+            .map(paragraph -> found(paragraph, form))
+            .toList();
     }
 
-    private static boolean complete(ReferenceParagraph paragraph) {
+    private static Finding found(ReferenceParagraph paragraph, DeclarationForm form) {
+        String text = paragraph.fragment().raw();
+        Matcher opening = form.opening().matcher(text.substring(0, paragraph.references().getFirst().start()));
+        int start = opening.matches() ? opening.start("verb") : 0;
+        int end = opening.matches() ? opening.end("verb") : 0;
+        return new Finding(
+            paragraph.fragment().spanOf(start, end),
+            "Remove the commentary about editing this section to apply the writing guideline", Optional.empty()
+        );
+    }
+
+    private static boolean complete(ReferenceParagraph paragraph, DeclarationForm form) {
         List<CrossReference> references = paragraph.references();
         String text = paragraph.fragment().raw();
-        return paired(references) && labels(references) && structure(text, references);
+        return paired(references) && labels(references, form) && structure(text, references, form);
     }
 
     private static boolean paired(List<CrossReference> references) {
         return references.size() == 2 && references.stream().allMatch(CrossReference::macro);
     }
 
-    private static boolean labels(List<CrossReference> references) {
-        return SECTION_LABEL.matcher(references.getFirst().text()).matches()
-            && GUIDE_LABEL.matcher(references.getLast().text()).matches();
+    private static boolean labels(List<CrossReference> references, DeclarationForm form) {
+        return form.sectionLabel().matcher(references.getFirst().text()).matches()
+            && form.guideLabel().matcher(references.getLast().text()).matches();
     }
 
-    private static boolean structure(String text, List<CrossReference> references) {
-        return OPENING.matcher(text.substring(0, references.getFirst().start())).matches()
-            && RELATION.matcher(text.substring(references.getFirst().end(), references.getLast().start())).matches()
+    private static boolean structure(String text, List<CrossReference> references, DeclarationForm form) {
+        return form.opening().matcher(text.substring(0, references.getFirst().start())).matches()
+            && form.relation().matcher(text.substring(references.getFirst().end(), references.getLast().start()))
+                .matches()
             && ENDING.matcher(text.substring(references.getLast().end())).matches();
     }
 
