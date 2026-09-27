@@ -68,7 +68,7 @@ public record LanguageMarks(DocumentSource source) {
      * @return the lines, each keeping only the wording marked with that code
      */
     public List<SourceLine> in(String code, UnaryOperator<String> notated) {
-        Reading reading = new Reading(code, notated, this.blocks(), new VerbatimRegions(this.source()).lines());
+        MarkedLines reading = new MarkedLines(code, notated, this.blocks(), new VerbatimRegions(this.source()).lines());
         return IntStream.rangeClosed(1, this.source().count())
             .mapToObj(number -> reading.line(this.source().at(number)))
             .toList();
@@ -135,7 +135,7 @@ public record LanguageMarks(DocumentSource source) {
      * One reading of the source for one language: which lines a block marks and which lines are
      * literal, read once and applied to every line.
      */
-    private record Reading(
+    private record MarkedLines(
         String code, UnaryOperator<String> notated, Map<Integer, String> blocks, Set<Integer> literal
     ) {
 
