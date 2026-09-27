@@ -74,42 +74,6 @@ public record LanguageMarks(DocumentSource source) {
             .toList();
     }
 
-    /*
-     * The role and the delimiters of every span are blanked before the notation is masked, so the
-     * masking reads the content of a span as the wording it is rather than as a span it protects.
-     */
-    private static String spans(String text, String code, UnaryOperator<String> notated) {
-        List<MatchResult> found = SPAN.matcher(text).results().toList();
-        StringBuilder bare = new StringBuilder(text);
-        found.forEach(match -> outside(bare, match, content(match)));
-        String masked = notated.apply(bare.toString());
-        StringBuilder kept = new StringBuilder(blank(text));
-        found.stream()
-            .filter(match -> code.equals(match.group("code")))
-            .forEach(
-                match -> content(match).ifPresent(
-                    group -> kept.replace(
-                        match.start(group), match.end(group), masked.substring(match.start(group), match.end(group))
-                    )
-                )
-            );
-        return kept.toString();
-    }
-
-    private static void outside(StringBuilder bare, MatchResult match, Optional<Integer> group) {
-        int from = group.map(match::start).orElse(match.end());
-        int to = group.map(match::end).orElse(match.end());
-        bare.replace(match.start(), from, blank(bare.substring(match.start(), from)));
-        bare.replace(to, match.end(), blank(bare.substring(to, match.end())));
-    }
-
-    private static Optional<Integer> content(MatchResult match) {
-        return IntStream.rangeClosed(CODE + 1, match.groupCount())
-            .filter(group -> Optional.ofNullable(match.group(group)).isPresent())
-            .boxed()
-            .findFirst();
-    }
-
     private void after(int role, String code, Map<Integer, String> marked) {
         int first = role + 1;
         if (first > this.source().count()) {
@@ -125,10 +89,6 @@ public record LanguageMarks(DocumentSource source) {
 
     private static boolean ended(String text, boolean fenced, String delimiter) {
         return fenced ? text.equals(delimiter) : text.isEmpty();
-    }
-
-    private static String blank(CharSequence text) {
-        return text.toString().replaceAll("[^\n]", " ");
     }
 
     /*
@@ -155,6 +115,46 @@ public record LanguageMarks(DocumentSource source) {
                 return this.notated().apply(written.text());
             }
             return spans(written.text(), this.code(), this.notated());
+        }
+
+        /*
+         * The role and the delimiters of every span are blanked before the notation is masked, so the
+         * masking reads the content of a span as the wording it is rather than as a span it protects.
+         */
+        private static String spans(String text, String code, UnaryOperator<String> notated) {
+            List<MatchResult> found = SPAN.matcher(text).results().toList();
+            StringBuilder bare = new StringBuilder(text);
+            found.forEach(match -> outside(bare, match, content(match)));
+            String masked = notated.apply(bare.toString());
+            StringBuilder kept = new StringBuilder(blank(text));
+            found.stream()
+                .filter(match -> code.equals(match.group("code")))
+                .forEach(
+                    match -> content(match).ifPresent(
+                        group -> kept.replace(
+                            match.start(group), match.end(group), masked.substring(match.start(group), match.end(group))
+                        )
+                    )
+                );
+            return kept.toString();
+        }
+
+        private static void outside(StringBuilder bare, MatchResult match, Optional<Integer> group) {
+            int from = group.map(match::start).orElse(match.end());
+            int to = group.map(match::end).orElse(match.end());
+            bare.replace(match.start(), from, blank(bare.substring(match.start(), from)));
+            bare.replace(to, match.end(), blank(bare.substring(to, match.end())));
+        }
+
+        private static Optional<Integer> content(MatchResult match) {
+            return IntStream.rangeClosed(CODE + 1, match.groupCount())
+                .filter(group -> Optional.ofNullable(match.group(group)).isPresent())
+                .boxed()
+                .findFirst();
+        }
+
+        private static String blank(CharSequence text) {
+            return text.toString().replaceAll("[^\n]", " ");
         }
     }
 }
