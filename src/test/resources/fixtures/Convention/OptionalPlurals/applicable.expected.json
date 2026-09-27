@@ -1,1 +1,10 @@
-[ ]
+[
+  {
+    "path": "applicable.adoc",
+    "rule": "Convention.OptionalPlurals",
+    "message": "'report(s)' writes the plural ending in parentheses",
+    "line": 9,
+    "column": 22,
+    "severity": "error"
+  }
+]

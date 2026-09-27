@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Ponowienie czeka od 10 do 20 sekund.
+The example below is text on display rather than prose:
+
+----
+The retry waits between 10 - 20 seconds.
+----
+
+The cache holds from 50-80 entries.

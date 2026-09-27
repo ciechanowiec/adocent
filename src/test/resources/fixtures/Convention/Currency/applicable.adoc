@@ -1,3 +1,9 @@
-= Tytul
+= Title
 
-Licencja kosztuje 40 USD rocznie.
+The example below is text on display rather than prose:
+
+----
+The license costs $40 dollars a year.
+----
+
+The support plan costs $90 USD a month.

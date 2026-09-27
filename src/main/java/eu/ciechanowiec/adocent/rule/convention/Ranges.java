@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -14,17 +15,28 @@ import java.util.regex.Pattern;
  * <p>A date has two internal hyphens, neither of which replaces a word introducing an interval.
  * The date-shaped token is excluded before matching a range so that its year and month cannot be
  * mistaken for the endpoints. A timestamp keeps the same date prefix.
+ *
+ * <p>A Polish range is introduced by {@code między} or {@code pomiędzy}. The word {@code od} is left
+ * alone, because {@code od 2-3 lat} also says since when something has lasted, which the dash
+ * doesn't carry.
  */
 record Ranges() implements BuiltInCheck {
 
     /*
-     * The two words are matched case for case. Neither the specification nor the guideline names a
-     * case for them, so the rule reads the lowercase forms a range is ordinarily introduced with and
+     * The words are matched case for case. Neither the specification nor the guideline names a case
+     * for them, so the rule reads the lowercase forms a range is ordinarily introduced with and
      * leaves a capitalized one alone.
      */
-    private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile("(?:from|between)\\s(?!\\d{4}-\\d{2}-\\d{2}(?!\\d))\\d+\\s?-\\s?\\d+"),
-        "'%s' introduces a range with a word the dash already carries"
+    private static final String RANGE = "\\s(?!\\d{4}-\\d{2}-\\d{2}(?!\\d))\\d+\\s?-\\s?\\d+";
+
+    private static final String MESSAGE = "'%s' introduces a range with a word the dash already carries";
+
+    private static final BannedWording ENGLISH = new BannedWording(
+        Pattern.compile("(?:from|between)" + RANGE), MESSAGE
+    );
+
+    private static final BannedWording POLISH = new BannedWording(
+        Pattern.compile("(?<![\\p{L}\\p{N}_])(?:między|pomiędzy)" + RANGE), MESSAGE
     );
 
     @Override
@@ -34,6 +46,6 @@ record Ranges() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return (parsed.document().language() == Language.POLISH ? POLISH : ENGLISH).found(parsed);
     }
 }
