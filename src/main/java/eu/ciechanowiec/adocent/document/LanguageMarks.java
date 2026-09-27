@@ -140,16 +140,18 @@ public record LanguageMarks(DocumentSource source) {
     ) {
 
         private SourceLine line(SourceLine written) {
+            return new SourceLine(written.path(), written.number(), this.kept(written));
+        }
+
+        private String kept(SourceLine written) {
             String text = written.text();
-            String kept;
             if (this.literal().contains(written.number())) {
-                kept = blank(text);
-            } else if (this.code().equals(this.blocks().get(written.number()))) {
-                kept = this.notated().apply(text);
-            } else {
-                kept = spans(text, this.code(), this.notated());
+                return blank(text);
             }
-            return new SourceLine(written.path(), written.number(), kept);
+            if (this.code().equals(this.blocks().get(written.number()))) {
+                return this.notated().apply(text);
+            }
+            return spans(text, this.code(), this.notated());
         }
     }
 }
