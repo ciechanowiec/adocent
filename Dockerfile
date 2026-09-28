@@ -118,6 +118,33 @@ RUN set -eux; \
     grep -qx 'eu/ciechanowiec/adocent/cli/Adocent.class' /tmp/entries.txt; \
     rm /tmp/entries.txt
 
+# Every run starts a fresh virtual machine, and most of a short run goes to loading and linking the
+# classes of the parser, the grammar engine and the rules. A training run here lints the writing
+# guideline the image carries with the flags of the entry point below, and the virtual machine keeps
+# those classes loaded and linked in an ahead-of-time cache that every later run starts from. A run
+# measured shorter by about a third of a second, on a one-paragraph document and on a long one alike.
+# The cache records the libraries and the JAR it was trained on, which is why it is made only after
+# both are final. The guideline yields findings outside this repository, so a lint that reports them
+# is a training run that worked, and only a run that failed stops the build.
+RUN set -euf; \
+    java="java -XX:InitialRAMPercentage=12.5 -XX:TieredStopAtLevel=1 -Djava.io.tmpdir=/tmp -Duser.home=/tmp \
+        -Dadocent.models=/opt/adocent/models --enable-native-access=ALL-UNNAMED \
+        --sun-misc-unsafe-memory-access=allow -cp /opt/adocent/adocent.jar:/opt/adocent/lib/*"; \
+    mkdir /tmp/training; \
+    cd /tmp/training; \
+    git init --quiet; \
+    $java eu.ciechanowiec.adocent.cli.Adocent init > /dev/null; \
+    git add --all; \
+    git -c user.name=adocent -c user.email=adocent@localhost commit --quiet --message training; \
+    status=0; \
+    $java -XX:AOTCacheOutput=/opt/adocent/adocent.aot eu.ciechanowiec.adocent.cli.Adocent \
+        lint README-guideline-writing.adoc --json > /dev/null 2>&1 || status=$?; \
+    test "${status}" -le 1; \
+    test -s /opt/adocent/adocent.aot; \
+    cd /; \
+    set +f; \
+    rm -rf /tmp/* /tmp/.[!.]*
+
 # The container runs under the numeric identity owning the project repository root on a host system
 # that shares its kernel with it, and under the identity below on every other one. Neither names an
 # account inside the image, so neither has a home directory of its own. This points the home
@@ -153,6 +180,11 @@ USER 65534:65534
 # once and a heap that grows into that a step at a time collects garbage at every step. The ceiling
 # the runtime sets on its own, a quarter, is left where it is.
 #
+# The cache made above is read by every run. A virtual machine that finds the cache unusable, which
+# a changed flag or library would cause, warns about it on standard output, where a run writes its
+# JSON report, so those warnings are turned off and such a run simply starts the way it would have
+# started without the cache.
+#
 # The just-in-time compiler stops at its first tier. A run lasts seconds, and a profile of one showed
 # the second tier spending about as much processor time compiling the code of the parser, the grammar
 # engine and the rules as the run spent executing it, on the same processors the run was executing
@@ -160,6 +192,9 @@ USER 65534:65534
 # either length measured shorter under it, a one-paragraph document by about a third and a long
 # report by about a tenth, with the findings the same.
 ENTRYPOINT ["java", \
+    "-XX:AOTCache=/opt/adocent/adocent.aot", \
+    "-Xlog:aot*=off", \
+    "-Xlog:cds*=off", \
     "-XX:InitialRAMPercentage=12.5", \
     "-XX:TieredStopAtLevel=1", \
     "-Djava.io.tmpdir=/tmp", \
