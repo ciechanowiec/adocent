@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCheck;
@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  * The rules a document is actually checked with, and what they raised.
  *
  * <p>A rule runs only when the configuration leaves it on for the document's language and the rule
- * itself declares that language. Both halves of that gate are asked here and nowhere else, so a rule
+ * itself declares that language. The shared selection supplies that gate, so a rule
  * that is off and a rule that does not apply are skipped in exactly the same way and neither can
  * reach a document it was never meant to read.
  *
@@ -40,15 +40,15 @@ import java.util.stream.Stream;
  * asks Git what it holds needs the root those paths are resolved against, and the document states its
  * own path relative to that same root.
  *
- * @param parsed        the parsed document to check, with its native facts
- * @param configuration the configuration values that apply to it
- * @param rules         the rules and repository of the project the document belongs to
- * @param vocabulary    the terms the document declares as its own, which the spelling rule
- *                      accepts and the rules about the case of a word read a name from
+ * @param parsed     the parsed document to check, with its native facts
+ * @param selection  the rules selected for its language and configuration
+ * @param rules      the rules and repository of the project the document belongs to
+ * @param vocabulary the terms the document declares as its own, which the spelling rule
+ *                   accepts and the rules about the case of a word read a name from
  */
 public record RuleExecution(
     ParsedDocument parsed,
-    EffectiveConfiguration configuration,
+    RuleSelection selection,
     ProjectRuleSet rules,
     Vocabulary vocabulary
 ) {
@@ -61,7 +61,9 @@ public record RuleExecution(
      * @return the findings the rules raised, in the order the rules raised them
      */
     public List<RaisedFinding> raised() {
-        BuiltInChecks checks = new BuiltInChecks(this.configuration(), this.rules().repository(), this.vocabulary());
+        BuiltInChecks checks = new BuiltInChecks(
+            this.selection().configuration(), this.rules().repository(), this.vocabulary()
+        );
         BuiltInRun ahead = this.run(checks.ahead());
         BuiltInRun deferred = this.run(checks.deferred());
         checks.gathered(this.parsed(), deferred::runs);
@@ -72,12 +74,12 @@ public record RuleExecution(
     }
 
     private BuiltInRun run(List<BuiltInCheck> checks) {
-        return new BuiltInRun(this.parsed(), this.configuration(), checks);
+        return new BuiltInRun(this.parsed(), this.selection(), checks);
     }
 
     private List<RaisedFinding> byLanguageTool() {
         return new LanguageToolCheck(this.parsed(), this.vocabulary()).raised().stream()
-            .filter(raised -> this.configuration().enabled(raised.rule()))
+            .filter(raised -> this.selection().contains(raised.rule()))
             .map(RuleExecution::named)
             .toList();
     }

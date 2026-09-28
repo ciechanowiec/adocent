@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
@@ -22,11 +22,11 @@ import java.util.Optional;
  * the slowest of them takes. What the checks raised is handed back in the order the checks are
  * asked in, so what a run reports is the same however many threads read.
  *
- * @param parsed        the parsed document to check, with its native facts
- * @param configuration the configuration values that apply to it
- * @param checks        the checks to run, in the order they are asked
+ * @param parsed    the parsed document to check, with its native facts
+ * @param selection the rules selected for its language and configuration
+ * @param checks    the checks to run, in the order they are asked
  */
-record BuiltInRun(ParsedDocument parsed, EffectiveConfiguration configuration, List<BuiltInCheck> checks) {
+record BuiltInRun(ParsedDocument parsed, RuleSelection selection, List<BuiltInCheck> checks) {
 
     BuiltInRun {
         checks = List.copyOf(checks);
@@ -64,9 +64,8 @@ record BuiltInRun(ParsedDocument parsed, EffectiveConfiguration configuration, L
     }
 
     private Optional<BuiltInRule> declared(BuiltInCheck check) {
-        return this.configuration().catalog().rule(check.id())
-            .filter(declared -> declared.appliesTo(this.parsed().document().language()))
-            .filter(declared -> this.configuration().enabled(declared.id()));
+        return this.selection().configuration().catalog().rule(check.id())
+            .filter(declared -> this.selection().contains(declared.id()));
     }
 
     /*

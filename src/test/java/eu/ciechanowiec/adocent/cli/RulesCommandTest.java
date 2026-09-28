@@ -90,9 +90,9 @@ class RulesCommandTest {
     }
 
     @Test
-    void writesTheEffectiveSettingsOfARuleThatIsTurnedOff(@TempDir Path workspace) {
+    void writesTheEffectiveSettingsOfARuleAvailableOnlyInPolish(@TempDir Path workspace) {
         CommandRun run = prepared(workspace);
-        run.configured("rules:%n  %s: off%n".formatted(INDEX));
+        run.configured("languages:%n  en:%n    rules:%n      %s: off%n".formatted(INDEX));
         JsonNode rule = named(run, INDEX);
         assertFalse(rule.get("enabled").get(ENGLISH).asBoolean());
         assertEquals(ENGLISH_MAX, rule.get("effectiveSettings").get(ENGLISH).get("max").asInt());

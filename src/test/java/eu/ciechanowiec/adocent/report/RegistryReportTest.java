@@ -33,7 +33,7 @@ class RegistryReportTest {
     );
 
     private static final ReportedRule CITATION = new ReportedRule(
-        "Citation.Overreach", "Citation", Severity.WARNING, List.of()
+        "Citation.Overreach", "Citation", Severity.WARNING, List.of("pl")
     );
 
     @Test
@@ -51,18 +51,18 @@ class RegistryReportTest {
     }
 
     @Test
-    void saysThatARuleNoLanguageRunsIsOff() {
-        String line = lineOf(written(List.of(CITATION)), "Citation.Overreach");
-        assertTrue(line.contains("off"), line);
-        assertFalse(line.contains("en"), line);
+    void omitsARuleNoLanguageRunsFromTheListingAndCounts() {
+        ReportedRule disabled = new ReportedRule("Citation.Overreach", "Citation", Severity.WARNING, List.of());
+        String report = String.join("\n", written(List.of(disabled)));
+        assertFalse(report.contains("Citation"), report);
+        assertTrue(report.contains("0 rules available · English: 0 rules · Polish: 0 rules"), report);
     }
 
     @Test
-    void countsTheRulesAndTheOnesALintRunExecutes() {
+    void countsAvailableIdentitiesOnceOverallAndOncePerLanguage() {
         List<String> lines = written(List.of(NONWORDS, BURIED, CITATION));
         String summary = lines.get(lines.size() - 2);
-        assertTrue(summary.contains("3 rules in the effective registry"), summary);
-        assertTrue(summary.contains("2 of them executed by a lint run"), summary);
+        assertTrue(summary.contains("3 rules available · English: 2 rules · Polish: 2 rules"), summary);
     }
 
     @Test

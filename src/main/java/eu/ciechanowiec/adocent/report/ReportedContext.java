@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
  * part the run has nothing to say about is left out rather than written as a zero.
  *
  * @param language  the label of the language the document was read in
- * @param rules     how many rules the run executed
+ * @param rules     how many distinct rules were selected for the document language
  * @param words     how many words the body sentences write
  * @param sentences how many body sentences the document holds
  * @param pages     about how many pages the document takes once printed
@@ -45,7 +45,7 @@ public record ReportedContext(
     public String written() {
         return Stream.of(
             Optional.of(this.named()),
-            Optional.of(new Counted(this.rules(), "rule").written()),
+            Optional.of(new Counted(this.rules(), "applied rule").written()),
             Optional.of(this.prose()).filter(_ -> this.sentences() > 0),
             Optional.of("about %s".formatted(new Counted(this.pages(), "printed page").written()))
         ).flatMap(Optional::stream).collect(Collectors.joining(SEPARATOR));

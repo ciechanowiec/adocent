@@ -366,7 +366,8 @@ embedded/                                  <1>
 [[effective-registry-queries]]
 === Effective Registry
 
-. `adocent rules` writes the complete xref:#effective-registry[effective registry].
+. `adocent rules` lists the xref:#available-rule[available rules] under the current project configuration and reports their total, their English count, and their Polish count.
+. A rule available for both languages appears once and contributes once to the total and once to each language count. A rule unavailable in both languages is absent from the listing and all counts.
 . `rules` accepts one specific option, `--json`, which selects the form of the output as the section xref:#command-output[] defines.
 
 [[version-reporting]]
@@ -818,7 +819,10 @@ xref:#configuration-validation[Configuration validation] applies the following c
 == Rules
 
 . A [[rule]]_rule_ is one named check that xref:#adocent[_adocent_] can run against a xref:#document[document].
-. The [[effective-registry]]_effective registry_ is the set of xref:#rule[rules] available to one xref:#linting[lint run].
+. The [[effective-registry]]_effective registry_ is the catalog of xref:#rule[rules] recognized by this release for configuration and checking.
+. An [[available-rule]]_available rule_ is a cataloged rule that the current project configuration enables for a language and that can run under the normal checking policy. A disabled rule or a rule with no reachable normal checking pattern is unavailable for that language.
+. An [[applied-rule]]_applied rule_ is an xref:#available-rule[available rule] selected to check a particular xref:#document[document] in its xref:#document-language[document language]. The applied count includes rules that produce no findings. It counts each xref:#rule-identity[rule ID] once across built-in and LanguageTool rules, regardless of the number of checking patterns or findings.
+. xref:#effective-registry-queries[`rules`] and xref:#linting[`lint`] use the same rule selection. The applied count equals the available count for the document language under the same configuration. Calculating the count reuses the configuration and engine metadata linting already needs, performs no additional document analysis, and loads no other language. Counting introduces no measurable lint slowdown beyond normal timing variation.
 . The xref:#effective-registry[effective registry] contains the eleven built-in groups and the xref:#languagetool-group[`LanguageTool` group].
 
 [[rule-identity]]
@@ -1516,15 +1520,15 @@ Diagram rules inspect recognised native drawings in literal or listing blocks. B
 [[languagetool-group]]
 === LanguageTool
 
-. xref:#adocent[_adocent_] embeds the open source LanguageTool rules and exposes them as `LanguageTool.<upstream-id>`. _adocent_ excludes the premium and server-only rules. xref:#effective-registry-queries[`adocent rules`] includes every embedded LanguageTool rule.
+. xref:#adocent[_adocent_] embeds the open source LanguageTool rules and exposes them as `LanguageTool.<upstream-id>`. _adocent_ excludes the premium and server-only rules. xref:#effective-registry-queries[`adocent rules`] includes only the xref:#available-rule[available rules].
 . Every applicable LanguageTool registry entry is configured on unless a default exception below leaves it off. Configuration admits findings from the normal runtime scope; an on entry does not establish that every upstream pattern executes or that a guideline obligation is enforced. A configuration override changes this admission, not the runtime scope.
-. Normal checking uses LanguageTool's `DEFAULT` level. Picky-tagged patterns remain unreachable, including `PASSIVE_VOICE`, `PASSIVE_VOICE_SIMPLE`, and the output patterns of `REP_PASSIVE_VOICE`. Upstream category gates also remain in effect: admitting a category in Adocent does not activate a category that LanguageTool leaves inactive. The catalog retains these IDs for inspection and configuration; some have no reachable normal pattern.
+. Normal checking uses LanguageTool's `DEFAULT` level. Picky-tagged patterns remain unreachable, including `PASSIVE_VOICE`, `PASSIVE_VOICE_SIMPLE`, and the output patterns of `REP_PASSIVE_VOICE`. Upstream category gates also remain in effect: admitting a category in Adocent does not activate a category that LanguageTool leaves inactive. The configuration catalog retains these IDs, but the listing and counts omit any ID with no reachable normal pattern.
 . The normal scope excludes `DATE_FUTURE_VERB_PAST` and `DATE_FUTURE_VERB_PAST_US`, whose comparison with today's machine date cannot establish completion relative to a report. It also excludes both `AGREEMENT_THEIR_HIS` patterns, both `PL_ELLIPSIS` patterns, and English `DASH_RULE` patterns 5 and 6, which respectively reject permitted singular _their_, required three-period ellipses, and required plain-hyphen ranges. These exclusions apply before matching and cannot be reversed by an on setting. The Polish `DASH_RULE` retains its distinct upstream scope. Other calendar, grammar and punctuation rules retain their existing boundaries.
 . `ABLE_TO_PASSIVE` pattern 1 is also outside the normal scope. It demands avoiding a passive construction after _able to_ without checking the actor permissions or whether the capability and aspect carry necessary meaning. Removing that mandatory objection does not approve every wordy passive. The `BY_PASSIVE_PARTICIPLE_BE` grammar pattern and the overlapping `BY_BUY` correction retain their existing scope.
 . `TIRED_INTENSIFIERS` and `EN_REDUNDANCY_REPLACE` are outside the normal scope. Their token and phrase lists do not establish whether removal preserves meaning. A necessary degree, technical property, temporal distinction, or the attachment of a following phrase can carry information. The upstream messages' qualifications are not matching predicates. Independent grammar, spelling, and immediate-word repetition checks remain active.
 . `IT_IS_OBVIOUS` is outside the normal scope. Its _it is/it's obvious_ predicate does not distinguish a claim about task difficulty from an apparent route, or determine whether the sentence explains that appearance. The message's request for specificity does not establish a defect. `Prose.Patronizing` retains its separately defined complete task-evaluation constructions.
 . `IN_ORDER_TO` is outside the normal scope. Its three-token predicate cannot distinguish a removable purpose phrase from _in order_ describing an arrangement followed by _to_ giving its purpose. The exclusion covers only that upstream identity and introduces no general attachment classifier.
-. `LanguageTool.APOSTROPHE_S` is outside the normal scope. LanguageTool 6.8 misreads the plural _selectors_ in _The script matching more of the request's selectors wins._ as a missing possessive, suggests _selector's_, and reports the literal message `TBD`. The whole rule identity is excluded before matching, so an explicit on setting cannot reactivate it. Its catalog entry remains available for inspection and configuration, consistent with other excluded rules.
+. `LanguageTool.APOSTROPHE_S` is outside the normal scope. LanguageTool 6.8 misreads the plural _selectors_ in _The script matching more of the request's selectors wins._ as a missing possessive, suggests _selector's_, and reports the literal message `TBD`. The whole rule identity is excluded before matching, so an explicit on setting cannot reactivate it. Its catalog entry remains recognized for configuration, but the rule is absent from the listing and counts.
 . A matched rule must also retain a cataloged identity, survive source-wording and other documented filters, and be admitted by configuration before it produces an error. A closed subset of entry-specific emitted IDs projects to its existing parent: `EN_SIMPLE_REPLACE` admits `bussines`, `bussiness`, `add-ob`, `add-obs`, `add-om`, `add-oms`, and `aerogrammes`; `EN_US_SIMPLE_REPLACE` admits `aeroplane` and `aeroplanes`. These nine emitted IDs retain upstream matching, case handling, messages and suggestions. Their findings use the parent ID, its category and its error severity; existing parent and category settings govern admission. Dynamic child IDs are not new configuration keys.
 . These lexical replacements share the authored-wording, exact declared-title, vocabulary-name, accepted-spelling and expanded-acronym protections of spelling checks. A complete exact vocabulary name may be enclosed in paired single or double underscores at word boundaries. Escaped delimiters and underscores embedded in a larger token do not establish name boundaries. A component outside a complete exact name remains checked. No vocabulary declaration or additional metadata is required to detect an ordinary misspelling.
 . Other entry-specific IDs from both replacement families remain unprojected, including sense-dependent expressions, name corrections and brand substitutions. Entry-specific IDs from `EN_DIACRITICS_REPLACE_ORTHOGRAPHY` and `EN_COMPOUNDS` also remain without a catalog projection. Their parent entries being on does not make those matches findings. No whole-family activation or compatibility is promised.
@@ -1684,8 +1688,8 @@ Really Simple Security
 . xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] write the xref:#command-report[command report], and write the xref:#machine-answer[machine answer] instead when `--json` is written. Both forms state the same run, and `--json` selects between them and changes nothing else. xref:#converting[`convert`] writes the xref:#command-report[command report] and accepts no such option, because a conversion produces files rather than an answer.
 . The [[success-mark]]_success mark_ is a heavy check mark followed by one space. xref:#version-reporting[`adocent --version`] and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
 . A xref:#command-report[command report] of xref:#linting[`lint`] writes each xref:#finding[finding] on two lines, grouped under the path of the file the finding was raised against. The first line states the line and the column, the xref:#rule-severity[rule severity], and the xref:#rule-identity[rule ID]. The second line states the message.
-. A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], and names the number of files the findings reach when that number is more than one. The summary of xref:#effective-registry-queries[`rules`] counts the rules and the rules a xref:#linting[lint run] executes, the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats], and the summary of xref:#initialization[`init`] counts the created, updated, and unchanged xref:#project-files[project files] and names the xref:#adocent-jar[_adocent_ JAR] version they now match. Every summary states how long the run took.
-. The summary of xref:#linting[`lint`] also states, on one line, what the run read and ran: the xref:#document-language[document language], the rules the run executed, the words and sentences of its prose, and about how many pages it takes once printed. The line leaves out the prose when the document holds no sentence.
+. A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], and names the number of files the findings reach when that number is more than one. The summary of xref:#effective-registry-queries[`rules`] states the total xref:#available-rule[available rules] and the available English and Polish counts, the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats], and the summary of xref:#initialization[`init`] counts the created, updated, and unchanged xref:#project-files[project files] and names the xref:#adocent-jar[_adocent_ JAR] version they now match. Every summary states how long the run took.
+. The summary of xref:#linting[`lint`] also states, on one line, what the run read and ran: the xref:#document-language[document language], one combined xref:#applied-rule[applied rule] count, the words and sentences of its prose, and about how many pages it takes once printed. The line leaves out the prose when the document holds no sentence.
 . The printed pages are an estimate, not a count: xref:#adocent[_adocent_] gives each block of the sources the height the bundled PDF theme lays it out at on an A4 page and doesn't convert the document. On documents that the bundled theme converts, the estimate usually lands within a tenth of the real count. Images, a custom theme, or page breaks the sources force can move it further.
 . A command report and a diagnostic write a path inside the directory the run was started in relative to that directory, and any other path in full. Inside the xref:#runtime-image[runtime image] that directory is the xref:#project-repository[project repository] root, so a diagnostic a xref:#container-command[container command] writes names its path relative to that root.
 . A xref:#command-report[command report] carries no field that the xref:#machine-answer[machine answer] of the same run doesn't carry.
@@ -1696,7 +1700,7 @@ Really Simple Security
 |Field |Content
 |`document` |Path of the input file, relative to the xref:#project-repository[project repository] root
 |`language` |xref:#document-language[Document language], `en` or `pl`
-|`rules` |Number of rules of the xref:#effective-registry[effective registry] the run executed
+|`rules` |Combined number of distinct xref:#applied-rule[applied rules] for the document language
 |`words` |Number of words in the sentences of the xref:#document[document] prose
 |`sentences` |Number of sentences of the xref:#document[document] prose
 |`pages` |Estimated number of A4 pages the xref:#document[document] takes as PDF output, at least `1`
@@ -1737,7 +1741,7 @@ Really Simple Security
   ]
 }
 ----
-. The xref:#machine-answer[machine answer] of xref:#effective-registry-queries[`rules`] is an array ordered by xref:#rule-identity[rule ID].
+. The xref:#machine-answer[machine answer] of xref:#effective-registry-queries[`rules`] is an array of xref:#available-rule[available rules], ordered by xref:#rule-identity[rule ID]. Each ID appears once. The array length is the total available count; the entries whose `enabled.en` or `enabled.pl` value is true give the corresponding language count.
 . Each xref:#rule[rule] is a JSON object with the following fields. An unavailable field value is `null` rather than omitted.
 +
 [cols="<3,<5",options="header"]
@@ -1748,7 +1752,7 @@ Really Simple Security
 |`name` |Name part of the xref:#rule-identity[rule ID]
 |`origin` |Source of the rule
 |`languages` |Languages declared by the rule
-|`enabled` |Object with `en` and `pl` fields containing the effective enabled state
+|`enabled` |Object with `en` and `pl` fields stating whether the rule is available under configuration and normal checking policy
 |`applicable` |Object with `en` and `pl` fields stating whether the rule applies
 |`defaultSettings` |Settings declared by the rule
 |`effectiveSettings` |Object with `en` and `pl` fields containing the effective settings, including when the rule is off or doesn't apply

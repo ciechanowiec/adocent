@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.output;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.registry.RuleSetting;
@@ -12,12 +13,12 @@ import tools.jackson.core.JsonGenerator;
 /*
  * One rule of the effective registry written as one JSON object.
  *
- * Both languages are answered for every rule, including a rule that is off and a rule that does not
- * apply, so reading the output tells an author what would happen in either language without running
+ * Both languages are answered for every available rule, including a language where it is off or
+ * cannot run, so reading the output tells an author what would happen in either language without running
  * the command twice. That is why the configuration is held here for each language rather than for
  * the one language some document happens to be written in.
  */
-record RuleJson(RuleShape shape, EffectiveConfiguration english, EffectiveConfiguration polish) {
+record RuleJson(RuleShape shape, RuleSelection english, RuleSelection polish) {
 
     private static final String ENABLED = "enabled";
 
@@ -54,8 +55,8 @@ record RuleJson(RuleShape shape, EffectiveConfiguration english, EffectiveConfig
     private void states(JsonGenerator generator) {
         RuleId identifier = this.shape().registered().id();
         generator.writeObjectPropertyStart(ENABLED);
-        generator.writeBooleanProperty(Language.ENGLISH.label(), this.english().enabled(identifier));
-        generator.writeBooleanProperty(Language.POLISH.label(), this.polish().enabled(identifier));
+        generator.writeBooleanProperty(Language.ENGLISH.label(), this.english().contains(identifier));
+        generator.writeBooleanProperty(Language.POLISH.label(), this.polish().contains(identifier));
         generator.writeEndObject();
         generator.writeObjectPropertyStart(APPLICABLE);
         Arrays.stream(Language.values()).forEach(
@@ -75,8 +76,8 @@ record RuleJson(RuleShape shape, EffectiveConfiguration english, EffectiveConfig
         this.shape().facts().setting().ifPresent(setting -> declared(generator, setting));
         generator.writeEndObject();
         generator.writeObjectPropertyStart(EFFECTIVE_SETTINGS);
-        this.resolved(generator, Language.ENGLISH, this.english());
-        this.resolved(generator, Language.POLISH, this.polish());
+        this.resolved(generator, Language.ENGLISH, this.english().configuration());
+        this.resolved(generator, Language.POLISH, this.polish().configuration());
         generator.writeEndObject();
     }
 

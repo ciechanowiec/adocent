@@ -1,15 +1,19 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.languagetool.Tag;
 import org.languagetool.rules.Rule;
+import org.languagetool.rules.patterns.RepeatedPatternRuleTransformer.RepeatedPatternRule;
 
 /**
  * Every LanguageTool rule this release exposes for one language.
@@ -39,6 +43,47 @@ public record LanguageToolCatalog(Language language) {
      * time, of which the effective registry output alone has several thousand.
      */
     private static final Map<Language, Map<String, LanguageToolRule>> READ = new ConcurrentHashMap<>();
+
+    private static final Map<Language, Set<RuleId>> AVAILABLE = new ConcurrentHashMap<>();
+
+    /*
+     * These families emit only entry-specific IDs, none of which has a catalog projection.
+     * The two replacement families with reviewed projections remain available under their parent.
+     */
+    private static final Set<String> UNPROJECTED = Set.of("EN_DIACRITICS_REPLACE_ORTHOGRAPHY", "EN_COMPOUNDS");
+
+    /**
+     * Gives the identities that can produce findings under the normal checking policy.
+     *
+     * <p>The engine supplies category and exact-pattern activation. DEFAULT level also filters
+     * picky patterns, including the output patterns of a repeated-rule wrapper. The pinned
+     * artifacts declare no goal-specific tone rules, a boundary checked against both engines.
+     * This reads only metadata from the engine linting already starts and analyzes no text.
+     *
+     * @return the available rule IDs of this language, each stated once
+     */
+    public Set<RuleId> available() {
+        return AVAILABLE.computeIfAbsent(this.language(), LanguageToolCatalog::available);
+    }
+
+    private static Set<RuleId> available(Language language) {
+        return new LanguageToolEngine().startedFor(language).getAllActiveRules().stream()
+            .filter(LanguageToolCatalog::exposed)
+            .filter(LanguageToolCatalog::normal)
+            .filter(rule -> !UNPROJECTED.contains(rule.getId()))
+            .map(LanguageToolRule::of)
+            .map(LanguageToolRule::id)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static boolean normal(Rule rule) {
+        return normalLevel(rule) && (!(rule instanceof RepeatedPatternRule repeated)
+            || repeated.getWrappedRules().stream().anyMatch(LanguageToolCatalog::normalLevel));
+    }
+
+    private static boolean normalLevel(Rule rule) {
+        return !rule.hasTag(Tag.picky);
+    }
 
     /**
      * Gives every rule of the language, in the order the engine declares them.

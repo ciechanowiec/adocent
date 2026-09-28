@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.output;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
+import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolRegistry;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
@@ -31,10 +32,12 @@ public record RegistryJson(ProjectRuleSet rules) {
     }
 
     private void written(JsonGenerator generator) {
-        EffectiveConfiguration english = this.resolved(Language.ENGLISH);
-        EffectiveConfiguration polish = this.resolved(Language.POLISH);
+        RuleSelection english = RuleSelection.of(this.resolved(Language.ENGLISH));
+        RuleSelection polish = RuleSelection.of(this.resolved(Language.POLISH));
         generator.writeStartArray();
-        this.shapes().forEach(shape -> new RuleJson(shape, english, polish).written(generator));
+        this.shapes().stream()
+            .filter(shape -> english.contains(shape.registered().id()) || polish.contains(shape.registered().id()))
+            .forEach(shape -> new RuleJson(shape, english, polish).written(generator));
         generator.writeEndArray();
     }
 

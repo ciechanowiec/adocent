@@ -50,7 +50,7 @@ class ReportedLintTest {
     @Test
     void readsWhatTheRunReadAndRan() {
         assertEquals(
-            "English · 94 rules · 2,140 words in 132 sentences · about 57 printed pages",
+            "English · 94 applied rules · 2,140 words in 132 sentences · about 57 printed pages",
             ReportedLint.of(SPECIFIED).context().written()
         );
     }

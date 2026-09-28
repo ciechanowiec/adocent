@@ -101,7 +101,7 @@ class FindingsReportTest {
 
     @Test
     void statesWhatTheRunReadAndRanUnderTheVerdict() {
-        String expected = "  English · 94 rules · 2,140 words in 132 sentences · about 1 printed page";
+        String expected = "  English · 94 applied rules · 2,140 words in 132 sentences · about 1 printed page";
         assertEquals(expected, written(List.of()).get(1));
         assertEquals(expected, written(List.of(REPEATED)).get(written(List.of(REPEATED)).size() - 2));
     }

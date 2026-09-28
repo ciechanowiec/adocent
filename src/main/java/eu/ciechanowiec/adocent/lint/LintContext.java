@@ -13,7 +13,7 @@ import eu.ciechanowiec.adocent.rule.readability.ProseMeasure;
  *
  * @param document the path of the document, relative to the root of the project repository
  * @param language the language the document was read in
- * @param rules    how many rules of the effective registry the run executed
+ * @param rules    how many distinct rules were selected for the document language
  * @param prose    how much prose the document holds
  * @param pages    about how many pages the document takes once printed, as A4 PDF output
  */

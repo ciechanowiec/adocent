@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.report;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +35,7 @@ public record RegistryReport(List<ReportedRule> rules, Elapsed elapsed) {
      * Copies the rules so that a listing states the rules it was written from.
      */
     public RegistryReport {
-        rules = List.copyOf(rules);
+        rules = rules.stream().filter(ReportedRule::runs).toList();
     }
 
     @Override
@@ -78,15 +79,18 @@ public record RegistryReport(List<ReportedRule> rules, Elapsed elapsed) {
     }
 
     private Stream<String> summary(Decoration decoration) {
-        String stated = "%s in the effective registry, %d of them executed by a lint run"
-            .formatted(new Counted(this.rules().size(), RULE).written(), this.executed());
+        String stated = "%s available · English: %s · Polish: %s".formatted(
+            new Counted(this.rules().size(), RULE).written(),
+            new Counted(this.available(Language.ENGLISH), RULE).written(),
+            new Counted(this.available(Language.POLISH), RULE).written()
+        );
         return Stream.of(
             decoration.succeeded() + decoration.green(stated),
             decoration.faint(INDENT + "Registry read in %s".formatted(this.elapsed().written()))
         );
     }
 
-    private long executed() {
-        return this.rules().stream().filter(ReportedRule::runs).count();
+    private int available(Language language) {
+        return (int) this.rules().stream().filter(rule -> rule.enabled().contains(language.label())).count();
     }
 }

@@ -20,7 +20,7 @@ import java.util.Set;
  * sentence of some length as the shorter sentence it opens with, and what it asks for in answer
  * costs a reader more than what it objects to.
  *
- * <p>A rule of either kind stays in the registry rather than being excluded from it, so a project
+ * <p>A rule of either kind stays recognized for configuration, so a project
  * wanting the rule may turn it on, and a project holding the opposite house style may turn a rule of
  * the first kind on and the built-in rule it argues with off.
  *
