@@ -10,6 +10,7 @@ import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 class RulesCommandTest {
 
@@ -124,7 +125,7 @@ class RulesCommandTest {
 
     @Test
     void writesTheRulesOrderedByRuleId(@TempDir Path workspace) {
-        JsonNode rules = LintCommandTest.parsed(listed(prepared(workspace)));
+        JsonNode rules = new ObjectMapper().readTree(listed(prepared(workspace)).output());
         List<String> identifiers = StreamSupport.stream(rules.spliterator(), false)
             .map(rule -> rule.get("id").asString())
             .toList();
@@ -174,7 +175,7 @@ class RulesCommandTest {
     private static JsonNode named(CommandRun run, String identifier) {
         Outcome outcome = listed(run);
         assertEquals(ExitCode.COMPLETED, outcome.code());
-        return StreamSupport.stream(LintCommandTest.parsed(outcome).spliterator(), false)
+        return StreamSupport.stream(new ObjectMapper().readTree(outcome.output()).spliterator(), false)
             .filter(rule -> identifier.equals(rule.get("id").asString()))
             .findFirst()
             .orElseThrow();

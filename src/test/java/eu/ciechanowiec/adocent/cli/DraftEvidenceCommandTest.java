@@ -22,7 +22,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 class DraftEvidenceCommandTest {
 
@@ -252,7 +251,8 @@ class DraftEvidenceCommandTest {
     private static List<JsonNode> findings(CommandRun run, String language) {
         Outcome outcome = run.perform("lint", ArchiveIdentityCommandTest.document(language), "--json");
         assertTrue(outcome.diagnostics().isEmpty(), outcome.diagnostics());
-        List<JsonNode> findings = new ObjectMapper().readTree(outcome.output()).valueStream().toList();
+        List<JsonNode> findings = LintCommandTest.findings(outcome.output()).valueStream()
+            .toList();
         boolean errors = findings.stream().anyMatch(row -> "error".equals(row.get("severity").asString()));
         assertEquals(errors ? ExitCode.ERROR_FINDINGS : ExitCode.COMPLETED, outcome.code(), outcome.output());
         return findings;

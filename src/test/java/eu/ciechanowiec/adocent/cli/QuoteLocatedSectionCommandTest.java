@@ -11,7 +11,6 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * The default command rejects a section locator of an archived word-processed document or open-format
@@ -81,7 +80,7 @@ class QuoteLocatedSectionCommandTest {
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         String control = QuoteLocatedCommandTest.lint(run, language).output();
-        assertEquals(0, new ObjectMapper().readTree(control).size(), control);
+        assertEquals(0, LintCommandTest.findings(control).size(), control);
         String archive = ".adocent/resources/sources/terms" + suffix;
         byte[] document = bytes(suffix, GATE, ROAD);
         byte[] moved = bytes(suffix, ROAD, GATE);

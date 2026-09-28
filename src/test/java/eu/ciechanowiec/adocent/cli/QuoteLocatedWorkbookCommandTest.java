@@ -17,7 +17,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * The default command rejects a sheet locator that names cells not carrying a quote the archived
@@ -74,7 +73,7 @@ class QuoteLocatedWorkbookCommandTest {
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         String control = lint(run, language).output();
-        assertEquals(0, new ObjectMapper().readTree(control).size(), control);
+        assertEquals(0, LintCommandTest.findings(control).size(), control);
         byte[] bytes = workbook(OPEN);
         Files.write(root.resolve(WORKBOOK), bytes);
         String sheeted = original.replace(ARCHIVE, WORKBOOK).replace(recorded(original), digest(bytes));

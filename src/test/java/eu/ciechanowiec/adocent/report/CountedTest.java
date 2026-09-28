@@ -23,6 +23,6 @@ class CountedTest {
     void writesEveryOtherAmountInThePlural() {
         assertEquals("0 findings", new Counted(0, "finding").written());
         assertEquals("6 errors", new Counted(SEVERAL, "error").written());
-        assertEquals("4303 rules", new Counted(EVERY_RULE_OF_THE_REGISTRY, "rule").written());
+        assertEquals("4,303 rules", new Counted(EVERY_RULE_OF_THE_REGISTRY, "rule").written());
     }
 }

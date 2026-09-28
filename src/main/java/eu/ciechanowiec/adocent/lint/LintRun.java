@@ -5,15 +5,19 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
 import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.document.PrintedPages;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolEngines;
+import eu.ciechanowiec.adocent.registry.RegisteredRule;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
+import eu.ciechanowiec.adocent.rule.readability.ProseMeasure;
 import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * One lint run over one document.
@@ -42,25 +46,41 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
      * twice. The two are one finding, so the identical ones are folded together before the list is
      * ordered rather than being reported as though the author had written the fault twice.
      *
-     * @return the findings that survive suppression, in the order the output states them
+     * @return the findings that survive suppression, in the order the output states them, and what
+     *         the run read and ran to find them
      * @throws FailedRunException when a rule or a suppression directive stops the run
      */
-    public List<RaisedFinding> findings() {
+    public LintResult result() {
         new LanguageToolEngines().warmingAhead(this.language());
         ParsedDocument parsed = this.parsed();
         Document document = parsed.document();
+        EffectiveConfiguration effective = this.effective(document);
         List<RaisedFinding> raised = new RuleExecution(
             parsed,
-            this.effective(document),
+            effective,
             this.rules(),
             new ProjectVocabulary(this.rules().repository(), document.language()).assembled()
         ).raised();
-        return new Suppressions(document.source(), new RuleNames(this.rules().registry()))
-            .surviving(raised)
-            .stream()
-            .distinct()
-            .sorted()
-            .toList();
+        List<RaisedFinding> surviving = new Suppressions(
+            document.source(), new RuleNames(this.rules().registry())
+        ).surviving(raised).stream().distinct().sorted().toList();
+        return new LintResult(surviving, this.context(parsed, effective));
+    }
+
+    /*
+     * A rule counts as run under the same two conditions the registry report reads: it applies to the
+     * language of the document, and the effective configuration has it on.
+     */
+    private LintContext context(ParsedDocument parsed, EffectiveConfiguration effective) {
+        Language language = parsed.document().language();
+        Predicate<RegisteredRule> runs = rule -> rule.appliesTo(language) && effective.enabled(rule.id());
+        return new LintContext(
+            parsed.document().input().toString(),
+            language,
+            (int) this.rules().registry().rules().stream().filter(runs).count(),
+            ProseMeasure.of(parsed),
+            PrintedPages.of(parsed.document().source())
+        );
     }
 
     private Language language() {

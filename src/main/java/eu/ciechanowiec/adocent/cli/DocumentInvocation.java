@@ -17,13 +17,15 @@ record DocumentInvocation(DocumentArgument documents) {
     CommandRequest of(ParseResult command) {
         SafePath document = this.documents().resolved(command.matchedPositionalValue(0, ""));
         return CommandGrammar.CONVERT.equals(command.commandSpec().name())
-            ? conversion(command, document)
-            : new LintRequest(document, CommandGrammar.json(command));
+            ? this.conversion(command, document)
+            : new LintRequest(document, CommandGrammar.json(command), this.documents().shown());
     }
 
-    private static ConvertRequest conversion(ParseResult command, SafePath document) {
+    private ConvertRequest conversion(ParseResult command, SafePath document) {
         return ConvertRequest.of(
-            document, command.matchedOptionValue(CommandGrammar.FORMAT_OPTION, List.of())
+            document,
+            command.matchedOptionValue(CommandGrammar.FORMAT_OPTION, List.of()),
+            this.documents().shown()
         );
     }
 }

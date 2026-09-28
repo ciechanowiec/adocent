@@ -86,6 +86,7 @@ class UncontestedRootCommandTest {
     @SneakyThrows
     void refusesBeforeTheControlledFilesAreCompared(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace);
+        run.document(DOCUMENT);
         Files.createDirectory(workspace.resolve(DIRECTORY_PATH));
         Outcome outcome = run.perform("lint", DOCUMENT);
         assertEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
@@ -115,7 +116,7 @@ class UncontestedRootCommandTest {
         run.document("notes.txt", "Notes\n");
         Outcome outcome = run.perform(CommandGrammar.LINT, "notes.txt");
         assertEquals(ExitCode.FAILED, outcome.code());
-        assertTrue(outcome.diagnostics().contains("names no document"), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains("is not an AsciiDoc document"), outcome.diagnostics());
         assertFalse(outcome.diagnostics().contains(DIRECTORY_PATH), outcome.diagnostics());
     }
 

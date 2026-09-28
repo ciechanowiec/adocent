@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.vocabulary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Files;
@@ -33,8 +34,9 @@ class VocabularyFileTest {
         FailedRunException failure = assertThrows(
             FailedRunException.class, new VocabularyFile(unreadable)::terms
         );
-        assertEquals(
-            "The vocabulary file %s cannot be read".formatted(unreadable), failure.getMessage()
+        String diagnostic = String.valueOf(failure.getMessage());
+        assertTrue(
+            diagnostic.startsWith("The vocabulary file %s cannot be read: ".formatted(unreadable)), diagnostic
         );
     }
 

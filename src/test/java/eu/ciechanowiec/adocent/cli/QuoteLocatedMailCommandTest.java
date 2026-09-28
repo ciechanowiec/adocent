@@ -13,7 +13,6 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * The default command rejects a message locator naming a message of an archived thread that does not
@@ -89,7 +88,7 @@ class QuoteLocatedMailCommandTest {
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         String control = QuoteLocatedCommandTest.lint(run, language).output();
-        assertEquals(0, new ObjectMapper().readTree(control).size(), control);
+        assertEquals(0, LintCommandTest.findings(control).size(), control);
         String mailed = mailed(root, original);
         String thread = thread(GATE, ROAD);
         String moved = thread(ROAD, GATE);

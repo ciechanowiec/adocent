@@ -10,7 +10,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * Default English and Polish verdicts distinguish committed errors from draft warnings.
@@ -33,7 +32,7 @@ class CommittedArchiveCommandTest {
         String document = ArchiveIdentityCommandTest.document(language);
         Outcome control = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, control.code());
-        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        assertEquals(0, LintCommandTest.findings(control.output()).size());
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         int line = ArchiveIdentityCommandTest.fieldLine(original, "Archived as");
@@ -73,7 +72,7 @@ class CommittedArchiveCommandTest {
             result.code(),
             result.output() + result.diagnostics()
         );
-        JsonNode findings = new ObjectMapper().readTree(result.output());
+        JsonNode findings = LintCommandTest.findings(result.output());
         assertEquals(1, findings.size(), result.output());
         JsonNode finding = findings.get(0);
         assertEquals(draft ? "Source.GitPinnedDraft" : "Source.GitPinned", finding.get("rule").asString());

@@ -14,24 +14,32 @@ import org.junit.jupiter.api.Test;
  * The answer read here is the one the specification writes down, so what is proven is that a report
  * is drawn from the contract rather than from a shape this package invented for itself.
  */
-class ReportedFindingTest {
+class ReportedLintTest {
 
     private static final String SPECIFIED = """
-        [
-          {
-            "path": "README.adoc",
-            "line": 64,
-            "column": 5,
-            "rule": "Prose.Nonwords",
-            "severity": "error",
-            "message": "'irregardless' is not standard English, where 'regardless' is"
-          }
-        ]
+        {
+          "document": "README.adoc",
+          "language": "en",
+          "rules": 94,
+          "words": 2140,
+          "sentences": 132,
+          "pages": 57,
+          "findings": [
+            {
+              "path": "README.adoc",
+              "rule": "Prose.Nonwords",
+              "message": "'irregardless' is not standard English, where 'regardless' is",
+              "line": 64,
+              "column": 5,
+              "severity": "error"
+            }
+          ]
+        }
         """;
 
     @Test
     void readsEveryFieldOfTheFindingTheSpecificationWritesDown() {
-        ReportedFinding found = ReportedFinding.listedIn(SPECIFIED).getFirst();
+        ReportedFinding found = ReportedLint.of(SPECIFIED).findings().getFirst();
         assertEquals("README.adoc", found.path());
         assertEquals("Prose.Nonwords", found.rule());
         assertEquals(Severity.ERROR, found.severity());
@@ -40,15 +48,24 @@ class ReportedFindingTest {
     }
 
     @Test
-    void readsAnEmptyAnswerAsNoFindingAtAll() {
-        assertEquals(List.of(), ReportedFinding.listedIn("[]"));
+    void readsWhatTheRunReadAndRan() {
+        assertEquals(
+            "English · 94 rules · 2,140 words in 132 sentences · about 57 printed pages",
+            ReportedLint.of(SPECIFIED).context().written()
+        );
+    }
+
+    @Test
+    void readsAnEmptyListOfFindingsAsNoFindingAtAll() {
+        String empty = SPECIFIED.replaceAll("(?s)\"findings\": \\[.*]", "\"findings\": []");
+        assertEquals(List.of(), ReportedLint.of(empty).findings());
     }
 
     @Test
     void weighsAnErrorAndNotAWarning() {
-        ReportedFinding error = ReportedFinding.listedIn(SPECIFIED).getFirst();
-        ReportedFinding warning = ReportedFinding
-            .listedIn(SPECIFIED.replace("\"error\"", "\"warning\""))
+        ReportedFinding error = ReportedLint.of(SPECIFIED).findings().getFirst();
+        ReportedFinding warning = ReportedLint.of(SPECIFIED.replace("\"error\"", "\"warning\""))
+            .findings()
             .getFirst();
         assertTrue(error.weighs());
         assertEquals(Severity.WARNING, warning.severity());
@@ -56,9 +73,15 @@ class ReportedFindingTest {
     }
 
     @Test
+    void handsOutNoFindingListACallerCanChange() {
+        List<ReportedFinding> handed = ReportedLint.of(SPECIFIED).findings();
+        assertTrue(handed.getClass().getName().contains("Immutable"), handed.getClass().getName());
+    }
+
+    @Test
     void stopsTheRunWhenTheAnswerIsNoJsonAtAll() {
         FailedRunException failure = assertThrows(
-            FailedRunException.class, () -> ReportedFinding.listedIn("Linting README.adoc")
+            FailedRunException.class, () -> ReportedLint.of("Linting README.adoc")
         );
         String diagnostic = String.valueOf(failure.getMessage());
         assertTrue(diagnostic.contains("cannot read"), diagnostic);
@@ -66,9 +89,15 @@ class ReportedFindingTest {
 
     @Test
     void stopsTheRunWhenTheAnswerIsJsonOfAnotherShape() {
-        FailedRunException failure = assertThrows(
-            FailedRunException.class, () -> ReportedFinding.listedIn("{\"path\": \"README.adoc\"}")
-        );
+        FailedRunException failure = assertThrows(FailedRunException.class, () -> ReportedLint.of("[]"));
+        String diagnostic = String.valueOf(failure.getMessage());
+        assertTrue(diagnostic.contains("cannot read"), diagnostic);
+    }
+
+    @Test
+    void stopsTheRunWhenTheFindingsAreNoArray() {
+        String single = SPECIFIED.replaceAll("(?s)\"findings\": \\[(.*)]", "\"findings\": $1");
+        FailedRunException failure = assertThrows(FailedRunException.class, () -> ReportedLint.of(single));
         String diagnostic = String.valueOf(failure.getMessage());
         assertTrue(diagnostic.contains("cannot read"), diagnostic);
     }
@@ -77,7 +106,7 @@ class ReportedFindingTest {
     void stopsTheRunWhenAFindingIsMissingAField() {
         FailedRunException failure = assertThrows(
             FailedRunException.class,
-            () -> ReportedFinding.listedIn("[{\"path\": \"README.adoc\"}]")
+            () -> ReportedLint.of(SPECIFIED.replace("\"rule\": \"Prose.Nonwords\",", ""))
         );
         String diagnostic = String.valueOf(failure.getMessage());
         assertTrue(diagnostic.contains("rule"), diagnostic);
@@ -87,7 +116,7 @@ class ReportedFindingTest {
     void stopsTheRunWhenAFindingNamesASeverityAdocentNeverWrites() {
         FailedRunException failure = assertThrows(
             FailedRunException.class,
-            () -> ReportedFinding.listedIn(SPECIFIED.replace("\"error\"", "\"disaster\""))
+            () -> ReportedLint.of(SPECIFIED.replace("\"error\"", "\"disaster\""))
         );
         String diagnostic = String.valueOf(failure.getMessage());
         assertTrue(diagnostic.contains("disaster"), diagnostic);

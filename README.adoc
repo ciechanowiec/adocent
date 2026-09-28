@@ -335,7 +335,7 @@ embedded/                                  <1>
 
 . A [[document]]_document_ is the complete AsciiDoc unit that `lint` or xref:#converting[`convert`] processes from one `.adoc` input path, including content incorporated through `include::`.
 . `adocent lint <path>` accepts exactly one input path that names a xref:#document[document].
-. A missing path, an additional path, a directory, or a path whose filename doesn't end in `.adoc` stops the run.
+. A missing path, an additional path, a path that names no existing file, a directory, or a path whose filename doesn't end in `.adoc` stops the run. The diagnostic states which of these it is.
 . xref:#adocent[_adocent_] runs the xref:#effective-registry[effective registry] over the xref:#document[document].
 . Before linting, xref:#adocent[_adocent_] verifies that the input belongs to a xref:#project-repository[project repository] and applies xref:#project-path-safety[project path safety] to the input.
 . `lint` accepts one specific option, `--json`, which selects the form of the output as the section xref:#command-output[] defines. The xref:#effective-configuration[effective configuration] alone determines the enabled rules and the settings used by each enabled rule, and `--json` changes neither.
@@ -1682,10 +1682,25 @@ Really Simple Security
 . xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] write the xref:#command-report[command report], and write the xref:#machine-answer[machine answer] instead when `--json` is written. Both forms state the same run, and `--json` selects between them and changes nothing else. xref:#converting[`convert`] writes the xref:#command-report[command report] and accepts no such option, because a conversion produces files rather than an answer.
 . The [[success-mark]]_success mark_ is a heavy check mark followed by one space. xref:#initialization[`init`] writes its sentence unchanged, preceded by the xref:#success-mark[success mark]. xref:#version-reporting[`adocent --version`] and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
 . A xref:#command-report[command report] of xref:#linting[`lint`] writes each xref:#finding[finding] on two lines, grouped under the path of the file the finding was raised against. The first line states the line and the column, the xref:#rule-severity[rule severity], and the xref:#rule-identity[rule ID]. The second line states the message.
-. A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], the summary of xref:#effective-registry-queries[`rules`] counts the rules and the rules a xref:#linting[lint run] executes, and the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats]. Every summary states how long the run took.
+. A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], and names the number of files the findings reach when that number is more than one. The summary of xref:#effective-registry-queries[`rules`] counts the rules and the rules a xref:#linting[lint run] executes, and the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats]. Every summary states how long the run took.
+. The summary of xref:#linting[`lint`] also states, on one line, what the run read and ran: the xref:#document-language[document language], the rules the run executed, the words and sentences of its prose, and about how many pages it takes once printed. The line leaves out the prose when the document holds no sentence.
+. The printed pages are an estimate, not a count: xref:#adocent[_adocent_] gives each block of the sources the height the bundled PDF theme lays it out at on an A4 page and doesn't convert the document. On documents that the bundled theme converts, the estimate usually lands within a tenth of the real count. Images, a custom theme, or page breaks the sources force can move it further.
+. A command report and a diagnostic write a path inside the directory the run was started in relative to that directory, and any other path in full. Inside the xref:#runtime-image[runtime image] that directory is the xref:#project-repository[project repository] root, so a diagnostic a xref:#container-command[container command] writes names its path relative to that root.
 . A xref:#command-report[command report] carries no field that the xref:#machine-answer[machine answer] of the same run doesn't carry.
-. The xref:#machine-answer[machine answer] of xref:#linting[`lint`] is one array of xref:#finding[findings].
-. The array is empty when a run finds nothing.
+. The xref:#machine-answer[machine answer] of xref:#linting[`lint`] is one JSON object with the following fields:
++
+[cols="<2,<5",options="header"]
+|===
+|Field |Content
+|`document` |Path of the input file, relative to the xref:#project-repository[project repository] root
+|`language` |xref:#document-language[Document language], `en` or `pl`
+|`rules` |Number of rules of the xref:#effective-registry[effective registry] the run executed
+|`words` |Number of words in the sentences of the xref:#document[document] prose
+|`sentences` |Number of sentences of the xref:#document[document] prose
+|`pages` |Estimated number of A4 pages the xref:#document[document] takes as PDF output, at least `1`
+|`findings` |Array of xref:#finding[findings]
+|===
+. The `findings` array is empty when a run finds nothing.
 . Each xref:#finding[finding] is a JSON object with the following fields:
 +
 [cols="<2,<2",options="header"]
@@ -1701,16 +1716,24 @@ Really Simple Security
 +
 [source,json]
 ----
-[
-  {
-    "path": "README.adoc",
-    "line": 64,
-    "column": 5,
-    "rule": "Prose.Repetition",
-    "severity": "error",
-    "message": "'is is' repeats the same word twice in a row"
-  }
-]
+{
+  "document": "README.adoc",
+  "language": "en",
+  "rules": 94,
+  "words": 2140,
+  "sentences": 132,
+  "pages": 11,
+  "findings": [
+    {
+      "path": "README.adoc",
+      "rule": "Prose.Repetition",
+      "message": "'is is' repeats the same word twice in a row",
+      "line": 64,
+      "column": 5,
+      "severity": "error"
+    }
+  ]
+}
 ----
 . The xref:#machine-answer[machine answer] of xref:#effective-registry-queries[`rules`] is an array ordered by xref:#rule-identity[rule ID].
 . Each xref:#rule[rule] is a JSON object with the following fields. An unavailable field value is `null` rather than omitted.

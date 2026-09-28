@@ -54,16 +54,24 @@ class ContainerDispatchTest {
      * inside the runtime image answers a lint run with.
      */
     private static final String FINDING = """
-        [
-          {
-            "path": "README.adoc",
-            "line": 64,
-            "column": 5,
-            "rule": "Prose.Nonwords",
-            "severity": "error",
-            "message": "'irregardless' is not standard English"
-          }
-        ]
+        {
+          "document": "README.adoc",
+          "language": "en",
+          "rules": 94,
+          "words": 12,
+          "sentences": 2,
+          "pages": 1,
+          "findings": [
+            {
+              "path": "README.adoc",
+              "line": 64,
+              "column": 5,
+              "rule": "Prose.Nonwords",
+              "severity": "error",
+              "message": "'irregardless' is not standard English"
+            }
+          ]
+        }
         """;
 
     @Test

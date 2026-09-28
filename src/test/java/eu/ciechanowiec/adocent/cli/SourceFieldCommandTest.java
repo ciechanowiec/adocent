@@ -12,7 +12,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * Default English and Polish verdicts distinguish supplied blank source fields from valid values.
@@ -48,7 +47,7 @@ class SourceFieldCommandTest {
         String document = "documents/notes.%s.adoc".formatted(language);
         Outcome control = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        assertEquals(0, LintCommandTest.findings(control.output()).size());
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         String key = key(kind);
@@ -56,7 +55,7 @@ class SourceFieldCommandTest {
         Files.writeString(included, changed);
         Outcome rejected = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
-        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        JsonNode findings = LintCommandTest.findings(rejected.output());
         int line = original.lines().takeWhile(text -> !text.startsWith(key + "::")).toList().size() + 1;
         assertFindings(findings, line, kind);
         Outcome plain = run.perform(LINT, document);
@@ -81,12 +80,12 @@ class SourceFieldCommandTest {
         String document = "documents/notes.%s.adoc".formatted(language);
         Outcome control = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        assertEquals(0, LintCommandTest.findings(control.output()).size());
         String field = original.lines().filter(line -> line.startsWith(key + "::")).findFirst().orElseThrow();
         Files.writeString(included, original.replace(field, field.replace("`", "")));
         Outcome rejected = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
-        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        JsonNode findings = LintCommandTest.findings(rejected.output());
         assertEquals(1, findings.size(), findings.toString());
         int line = original.lines().takeWhile(text -> !text.startsWith(key + "::")).toList().size() + 1;
         assertFinding(findings.get(0), line, "Source.FieldSchema");

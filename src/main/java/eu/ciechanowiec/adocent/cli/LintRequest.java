@@ -3,13 +3,15 @@ package eu.ciechanowiec.adocent.cli;
 import eu.ciechanowiec.adocent.container.ContainerCommand;
 import eu.ciechanowiec.adocent.host.ControlledFiles;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.host.ShownPath;
+import eu.ciechanowiec.adocent.lint.LintResult;
 import eu.ciechanowiec.adocent.lint.LintRun;
 import eu.ciechanowiec.adocent.lint.RaisedFinding;
-import eu.ciechanowiec.adocent.output.FindingsJson;
+import eu.ciechanowiec.adocent.output.LintJson;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
 import eu.ciechanowiec.adocent.report.FindingsReport;
-import eu.ciechanowiec.adocent.report.ReportedFinding;
+import eu.ciechanowiec.adocent.report.ReportedLint;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.util.List;
 import java.util.Optional;
@@ -23,21 +25,22 @@ import java.util.Optional;
  *
  * @param document the document to check
  * @param json     whether the person asked for the machine answer rather than the report
+ * @param shown    how the report names the document to the person who asked for it
  */
-public record LintRequest(SafePath document, boolean json) implements CommandRequest {
+public record LintRequest(SafePath document, boolean json, ShownPath shown) implements CommandRequest {
 
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
         new ControlledFiles(environment.workingDirectory()).verified();
-        List<RaisedFinding> found = new LintRun(
+        LintResult result = new LintRun(
             ProjectRuleSet.of(environment.workingDirectory()), this.document()
-        ).findings();
+        ).result();
         environment.write(
             this.presented(
-                new FindingsJson(found).text(), environment.elapsed(), environment.decoration()
+                new LintJson(result).text(), environment.elapsed(), environment.decoration()
             )
         );
-        return found.stream().anyMatch(RaisedFinding::weighs)
+        return result.findings().stream().anyMatch(RaisedFinding::weighs)
             ? ExitCode.ERROR_FINDINGS
             : ExitCode.COMPLETED;
     }
@@ -52,9 +55,7 @@ public record LintRequest(SafePath document, boolean json) implements CommandReq
         if (this.json() || produced.isBlank()) {
             return produced;
         }
-        return new FindingsReport(
-            ReportedFinding.listedIn(produced), this.name(), elapsed
-        ).text(decoration);
+        return new FindingsReport(ReportedLint.of(produced), this.name(), elapsed).text(decoration);
     }
 
     @Override
@@ -77,6 +78,6 @@ public record LintRequest(SafePath document, boolean json) implements CommandReq
     }
 
     private String name() {
-        return this.document().value().getFileName().toString();
+        return this.shown().of(this.document().value());
     }
 }

@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import java.io.IOException;
+import eu.ciechanowiec.adocent.host.TextFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -32,14 +32,8 @@ public record VocabularyFile(Path path) {
     }
 
     private List<VocabularyTerm> read() {
-        try {
-            return new VocabularyText(
-                this.path().toString(), Files.readString(this.path())
-            ).terms();
-        } catch (IOException exception) {
-            throw new FailedRunException(
-                "The vocabulary file %s cannot be read".formatted(this.path()), exception
-            );
-        }
+        return new VocabularyText(
+            this.path().toString(), new TextFile("vocabulary file", this.path()).text()
+        ).terms();
     }
 }

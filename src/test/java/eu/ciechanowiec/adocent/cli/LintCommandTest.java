@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,23 @@ class LintCommandTest {
         Outcome outcome = linted(run);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertEquals(0, parsed(outcome).size());
+    }
+
+    /*
+     * The answer says what the run read and ran beside what it found, so an empty list of findings
+     * still tells a reader that one sentence of six words was looked at.
+     */
+    @Test
+    void writesWhatTheRunReadAndRan(@TempDir Path workspace) {
+        CommandRun run = prepared(workspace);
+        run.document(DOCUMENT, CLEAN);
+        JsonNode answer = new ObjectMapper().readTree(linted(run).output());
+        assertEquals(DOCUMENT, answer.get("document").asString());
+        assertEquals("en", answer.get("language").asString());
+        assertEquals(1, answer.get("pages").asInt());
+        assertTrue(answer.get("rules").asInt() > 0, answer.toString());
+        assertEquals(6, answer.get("words").asInt());
+        assertEquals(1, answer.get("sentences").asInt());
     }
 
     @Test
@@ -102,6 +120,13 @@ class LintCommandTest {
     }
 
     static JsonNode parsed(Outcome outcome) {
-        return new ObjectMapper().readTree(outcome.output());
+        return findings(outcome.output());
+    }
+
+    /*
+     * The findings of a lint answer, which is where every reading of what a run raised starts.
+     */
+    static JsonNode findings(String answer) {
+        return new ObjectMapper().readTree(answer).required("findings");
     }
 }

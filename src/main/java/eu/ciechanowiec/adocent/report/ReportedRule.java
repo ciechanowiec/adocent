@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.report;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 
@@ -74,12 +76,26 @@ public record ReportedRule(String id, String group, Severity severity, List<Stri
      * that language, which is the same pair of answers a lint run reads before executing a rule.
      */
     private static ReportedRule of(JsonNode entry) {
-        List<String> applicable = JsonAnswer.affirmed(entry, APPLICABLE).toList();
+        List<String> applicable = affirmed(entry, APPLICABLE).toList();
         return new ReportedRule(
             JsonAnswer.text(entry, ID),
             JsonAnswer.text(entry, GROUP),
             JsonAnswer.weight(entry, SEVERITY),
-            JsonAnswer.affirmed(entry, ENABLED).filter(applicable::contains).toList()
+            affirmed(entry, ENABLED).filter(applicable::contains).toList()
         );
+    }
+
+    /**
+     * Reads a field holding an object of answers.
+     *
+     * @param entry the entry to read
+     * @param field the name of the field
+     * @return the name of every field of that object whose value is true
+     * @throws FailedRunException when the entry carries no such field
+     */
+    private static Stream<String> affirmed(JsonNode entry, String field) {
+        return JsonAnswer.required(entry, field).propertyStream()
+            .filter(property -> property.getValue().booleanValue())
+            .map(Map.Entry::getKey);
     }
 }

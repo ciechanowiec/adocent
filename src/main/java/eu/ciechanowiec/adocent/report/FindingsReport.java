@@ -14,14 +14,16 @@ import java.util.stream.Stream;
  * findings keep the order the run wrote them, which is the order of the source.
  *
  * <p>The report closes with what a reader wants after having read it: how many findings there are, how
- * many of them stop a build, and how long the run took. The last of those is why the summary exists at
- * all, since a run of this kind is long enough that a reader wonders afterwards whether it was.
+ * many of them stop a build, what the run read and ran, and how long it took. The last two are why the
+ * summary exists even for a run that found nothing, since a reader of an empty report wonders whether
+ * anything was looked at, and a run of this kind is long enough that a reader wonders afterwards
+ * whether it was.
  *
- * @param findings the findings the run raised, in the order it wrote them
+ * @param lint     the run, as it answered
  * @param document the document the run was asked about
  * @param elapsed  how long the run took
  */
-public record FindingsReport(List<ReportedFinding> findings, String document, Elapsed elapsed) {
+public record FindingsReport(ReportedLint lint, String document, Elapsed elapsed) {
 
     private static final String INDENT = "  ";
 
@@ -38,18 +40,6 @@ public record FindingsReport(List<ReportedFinding> findings, String document, El
     private static final String WARNING = "warning";
 
     private static final long NONE = 0;
-
-    /**
-     * Copies the findings so that a report states the findings it was written from.
-     */
-    public FindingsReport {
-        findings = List.copyOf(findings);
-    }
-
-    @Override
-    public List<ReportedFinding> findings() {
-        return List.copyOf(this.findings);
-    }
 
     /**
      * Writes the report.
@@ -89,6 +79,7 @@ public record FindingsReport(List<ReportedFinding> findings, String document, El
     private Stream<String> summary(Decoration decoration) {
         return Stream.of(
             this.verdict(decoration),
+            decoration.faint(INDENT + this.lint().context().written()),
             decoration.faint(INDENT + "Lint took %s".formatted(this.elapsed().written()))
         );
     }
@@ -98,8 +89,9 @@ public record FindingsReport(List<ReportedFinding> findings, String document, El
             return decoration.succeeded()
                 + decoration.green("No findings in %s".formatted(this.document()));
         }
-        String stated = "%s in %s: %s".formatted(
-            new Counted(this.findings().size(), FINDING).written(), this.document(), this.weights()
+        String stated = "%s in %s%s: %s".formatted(
+            new Counted(this.findings().size(), FINDING).written(), this.document(), this.spread(),
+            this.weights()
         );
         return this.errors() == NONE
             ? decoration.warned() + decoration.yellow(stated)
@@ -118,6 +110,19 @@ public record FindingsReport(List<ReportedFinding> findings, String document, El
             .filter(counted -> counted.amount() > NONE)
             .map(Counted::written)
             .collect(Collectors.joining(SEPARATOR));
+    }
+
+    /*
+     * The files are counted only where the findings reach past the document itself, because a run
+     * whose findings all sit in one file has said which file under the findings already.
+     */
+    private String spread() {
+        long files = this.grouped().size();
+        return files > 1 ? " across %s".formatted(new Counted(files, "file").written()) : NOTHING;
+    }
+
+    private List<ReportedFinding> findings() {
+        return this.lint().findings();
     }
 
     private long errors() {

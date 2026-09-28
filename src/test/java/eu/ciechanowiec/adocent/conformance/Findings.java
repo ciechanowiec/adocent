@@ -27,12 +27,13 @@ record Findings(String written) {
     private static final String MESSAGE = "message";
 
     /**
-     * Says whether the run wrote one JSON array, which is the whole shape the output has.
+     * Says whether the run wrote one JSON object holding an array of findings, which is the whole
+     * shape the output has.
      *
      * <p>Malformed output is answered rather than thrown, so that a reading of it reports what the
      * run wrote instead of ending in a parse failure that says nothing about the run.
      *
-     * @return whether the output parses, and parses as an array
+     * @return whether the output parses, and parses as an object with an array of findings
      */
     boolean wellFormed() {
         try {
@@ -97,6 +98,6 @@ record Findings(String written) {
     }
 
     private JsonNode parsed() {
-        return new ObjectMapper().readTree(this.written());
+        return new ObjectMapper().readTree(this.written()).required("findings");
     }
 }

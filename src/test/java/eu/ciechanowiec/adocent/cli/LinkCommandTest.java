@@ -12,7 +12,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * The default pipeline reads a wrapped link as one link, accepts it with its caret, and reports a
@@ -64,7 +63,7 @@ class LinkCommandTest {
     @SneakyThrows
     void leavesTheDefaultAboutFragmentWithoutLinkFindings(@TempDir Path root) {
         Outcome outcome = defaultDocumentLinted(root);
-        List<String> rules = new ObjectMapper().readTree(outcome.output()).valueStream()
+        List<String> rules = LintCommandTest.findings(outcome.output()).valueStream()
             .map(row -> row.get("rule").asString())
             .filter(rule -> rule.startsWith("Markup."))
             .toList();

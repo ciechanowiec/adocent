@@ -5,8 +5,7 @@ import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
-import java.io.IOException;
-import java.nio.file.Files;
+import eu.ciechanowiec.adocent.host.TextFile;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -142,12 +141,6 @@ record LocalReferences(ProjectRepository repository, SafePath input, Document do
     }
 
     private static List<String> read(Path file) {
-        try {
-            return Files.readAllLines(file);
-        } catch (IOException exception) {
-            throw new FailedRunException(
-                "The file %s cannot be read as UTF-8 text".formatted(file), exception
-            );
-        }
+        return new TextFile("file", file).lines();
     }
 }

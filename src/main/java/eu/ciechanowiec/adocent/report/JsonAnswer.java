@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.report;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.stream.Stream;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -38,6 +37,35 @@ record JsonAnswer(JsonNode root) {
             throw new FailedRunException(UNREADABLE);
         }
         return new JsonAnswer(read);
+    }
+
+    /**
+     * Reads one answer that is a single object.
+     *
+     * @param json the text the command answered with
+     * @return the object the command answered with
+     * @throws FailedRunException when the text is no JSON object
+     */
+    static JsonNode object(String json) {
+        JsonNode read = new ObjectMapper().readTree(json);
+        if (!read.isObject()) {
+            throw new FailedRunException(UNREADABLE);
+        }
+        return read;
+    }
+
+    /**
+     * Reads a value holding an array, as an answer of its own.
+     *
+     * @param value the value to read, taken from a field of a larger answer
+     * @return the array the value is
+     * @throws FailedRunException when the value is no array
+     */
+    static JsonAnswer listing(JsonNode value) {
+        if (!value.isArray()) {
+            throw new FailedRunException(UNREADABLE);
+        }
+        return new JsonAnswer(value);
     }
 
     /**
@@ -95,20 +123,14 @@ record JsonAnswer(JsonNode root) {
     }
 
     /**
-     * Reads a field holding an object of answers.
+     * Reads a field the answer has to carry, whatever it holds.
      *
      * @param entry the entry to read
      * @param field the name of the field
-     * @return the name of every field of that object whose value is true
+     * @return what the field holds
      * @throws FailedRunException when the entry carries no such field
      */
-    static Stream<String> affirmed(JsonNode entry, String field) {
-        return required(entry, field).propertyStream()
-            .filter(property -> property.getValue().booleanValue())
-            .map(Map.Entry::getKey);
-    }
-
-    private static JsonNode required(JsonNode entry, String field) {
+    static JsonNode required(JsonNode entry, String field) {
         JsonNode value = entry.path(field);
         if (value.isMissingNode()) {
             throw new FailedRunException("The answer of the run names no %s".formatted(field));

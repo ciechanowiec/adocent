@@ -12,7 +12,6 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * The default command rejects a page locator of an archived report naming a page that neither counts
@@ -81,7 +80,7 @@ class QuoteLocatedPdfCommandTest {
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         String control = QuoteLocatedCommandTest.lint(run, language).output();
-        assertEquals(0, new ObjectMapper().readTree(control).size(), control);
+        assertEquals(0, LintCommandTest.findings(control).size(), control);
         byte[] report = report(GATE, ROAD);
         byte[] moved = report(ROAD, GATE);
         String reported = reported(root, original, report);

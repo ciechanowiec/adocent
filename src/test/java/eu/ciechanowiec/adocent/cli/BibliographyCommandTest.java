@@ -14,7 +14,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * Default verdicts preserve included bibliography positions in English and Polish.
@@ -75,7 +74,7 @@ class BibliographyCommandTest {
         String document = "notes.%s.adoc".formatted(language);
         Outcome control = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        assertEquals(0, LintCommandTest.findings(control.output()).size());
         Path first = root.resolve("bibliography/first.adoc");
         String original = Files.readString(first);
         Files.writeString(first, fieldMutation(original, mutation));
@@ -85,7 +84,7 @@ class BibliographyCommandTest {
             expected.isEmpty() ? ExitCode.COMPLETED : ExitCode.ERROR_FINDINGS,
             changed.code(), changed.output() + changed.diagnostics()
         );
-        JsonNode findings = new ObjectMapper().readTree(changed.output());
+        JsonNode findings = LintCommandTest.findings(changed.output());
         assertEquals(
             expected, StreamSupport.stream(findings.spliterator(), false)
                 .map(BibliographyCommandTest::identity).sorted().toList(), changed.output()
@@ -123,7 +122,7 @@ class BibliographyCommandTest {
         String document = "notes.%s.adoc".formatted(language);
         Outcome control = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        assertEquals(0, LintCommandTest.findings(control.output()).size());
         String path = Map.of(
             "outside", SECTION, RECOVERED_VARIANT, SECTION,
             "first_detached", "bibliography/first.adoc"
@@ -136,7 +135,7 @@ class BibliographyCommandTest {
         Files.writeString(changed, discoveryMutation(original, mutation));
         Outcome rejected = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
-        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        JsonNode findings = LintCommandTest.findings(rejected.output());
         assertEquals(
             discoveryFindings(mutation, language), StreamSupport.stream(findings.spliterator(), false)
                 .map(BibliographyCommandTest::identity).sorted().toList(), rejected.output()
@@ -280,13 +279,13 @@ class BibliographyCommandTest {
         String document = "notes.%s.adoc".formatted(language);
         Outcome control = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        assertEquals(0, LintCommandTest.findings(control.output()).size());
         Path section = root.resolve(SECTION);
         String original = Files.readString(section);
         Files.writeString(section, recovered(original, mutation));
         Outcome changed = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.ERROR_FINDINGS, changed.code(), changed.output() + changed.diagnostics());
-        JsonNode findings = new ObjectMapper().readTree(changed.output());
+        JsonNode findings = LintCommandTest.findings(changed.output());
         assertEquals(
             expected(mutation), StreamSupport.stream(findings.spliterator(), false)
                 .map(BibliographyCommandTest::identity).toList(), changed.output()
@@ -350,13 +349,13 @@ class BibliographyCommandTest {
         String document = "notes.%s.adoc".formatted(language);
         Outcome control = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(control.output()).size());
+        assertEquals(0, LintCommandTest.findings(control.output()).size());
         Path changed = root.resolve("duplicate".equals(mutation) ? SECOND : SECTION);
         String original = Files.readString(changed);
         Files.writeString(changed, mutated(original, mutation));
         Outcome rejected = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
-        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        JsonNode findings = LintCommandTest.findings(rejected.output());
         assertEquals(1, findings.size(), rejected.output());
         assertFinding(findings.get(0), mutation);
         Files.writeString(changed, original);

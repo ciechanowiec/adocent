@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The text of a file an expansion reads, and the stop a file that is not UTF-8 text makes.
+ * The text of a file an expansion reads, and the stop a file that cannot be read makes.
  */
 class IncludedTextTest {
 
@@ -32,6 +32,19 @@ class IncludedTextTest {
     void stopsTheRunOnAFileThatIsNotUtf8Text(@TempDir Path workspace) {
         Path file = Files.write(workspace.resolve("binary.adoc"), new byte[] {-1});
         FailedRunException stopped = assertThrows(FailedRunException.class, () -> new IncludedText(file).lines());
-        assertEquals("The file %s cannot be read as UTF-8 text".formatted(file), stopped.getMessage());
+        assertEquals(
+            "The file %s is not UTF-8 text. Save it with UTF-8 encoding".formatted(file), stopped.getMessage()
+        );
+    }
+
+    /*
+     * A file that is not there is named as missing rather than as unreadable text, because the fix it
+     * asks for is a path, not an encoding.
+     */
+    @Test
+    void namesAMissingFileAsMissing(@TempDir Path workspace) {
+        Path file = workspace.resolve("absent.adoc");
+        FailedRunException stopped = assertThrows(FailedRunException.class, () -> new IncludedText(file).lines());
+        assertEquals("The file %s does not exist".formatted(file), stopped.getMessage());
     }
 }

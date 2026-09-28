@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.report.ConversionReport;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
@@ -32,8 +33,9 @@ import java.util.stream.Stream;
  *
  * @param document the document to convert
  * @param formats  the requested output formats, each named at most once
+ * @param shown    how the report names the document and its output files to the person who asked
  */
-public record ConvertRequest(SafePath document, Set<OutputFormat> formats)
+public record ConvertRequest(SafePath document, Set<OutputFormat> formats, ShownPath shown)
                             implements CommandRequest {
 
     private static final String SEPARATOR = ", ";
@@ -49,14 +51,15 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats)
      *
      * @param document the document to convert
      * @param written  the values given to the format option
+     * @param shown    how the report names the document and its output files
      * @return the request naming the document and the distinct formats
      * @throws FailedRunException when a written value names no output format
      */
-    public static ConvertRequest of(SafePath document, Collection<String> written) {
+    public static ConvertRequest of(SafePath document, Collection<String> written, ShownPath shown) {
         Set<OutputFormat> formats = written.stream()
             .map(OutputFormat::named)
             .collect(Collectors.toCollection(() -> EnumSet.noneOf(OutputFormat.class)));
-        return new ConvertRequest(document, formats);
+        return new ConvertRequest(document, formats, shown);
     }
 
     @Override
@@ -101,8 +104,8 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats)
     private List<ProducedFile> written() {
         Path input = this.document().value();
         return this.ordered()
-            .map(format -> format.filename(input))
-            .map(name -> new ProducedFile(name, sized(input.resolveSibling(name))))
+            .map(format -> input.resolveSibling(format.filename(input)))
+            .map(file -> new ProducedFile(this.shown().of(file), sized(file)))
             .toList();
     }
 
@@ -120,7 +123,7 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats)
     }
 
     private String name() {
-        return this.document().value().getFileName().toString();
+        return this.shown().of(this.document().value());
     }
 
     private String labels() {

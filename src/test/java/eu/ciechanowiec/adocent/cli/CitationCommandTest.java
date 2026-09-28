@@ -15,7 +15,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * Complete default commands retain wrapped citation quotes and ordinary-reference note classification.
@@ -40,11 +39,11 @@ class CitationCommandTest {
         Files.writeString(input, wrapped);
         Outcome control = run.perform(LINT, name, JSON);
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(control.output()).size(), control.output());
+        assertEquals(0, LintCommandTest.findings(control.output()).size(), control.output());
         Files.writeString(input, wrapped.replace("is open.+\"", "is closed.+\""));
         Outcome rejected = run.perform(LINT, name, JSON);
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
-        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        JsonNode findings = LintCommandTest.findings(rejected.output());
         JsonNode quote = findings.valueStream().filter(
             finding -> "Source.QuoteFound".equals(finding.get("rule").asString())
         )
@@ -75,7 +74,7 @@ class CitationCommandTest {
         String text = protectedDocument(root);
         Outcome outcome = run.perform(LINT, ArchiveIdentityCommandTest.document(language), JSON);
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(outcome.output()).size(), outcome.output());
+        assertEquals(0, LintCommandTest.findings(outcome.output()).size(), outcome.output());
         assertEquals(text, Files.readString(root.resolve(INCLUDED)));
     }
 
@@ -127,7 +126,9 @@ class CitationCommandTest {
     }
 
     private static List<String> rules(Outcome outcome) {
-        return StreamSupport.stream(new ObjectMapper().readTree(outcome.output()).spliterator(), false)
+        return StreamSupport.stream(
+            LintCommandTest.findings(outcome.output()).spliterator(), false
+        )
             .map(finding -> finding.get("rule").asString()).sorted().toList();
     }
 }

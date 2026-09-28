@@ -25,6 +25,8 @@ class FindingsReportTest {
 
     private static final Decoration DECORATED = new Decoration(true);
 
+    private static final ReportedContext CONTEXT = new ReportedContext("en", 94, 2140, 132, 1);
+
     private static final ReportedFinding REPEATED = new ReportedFinding(
         DOCUMENT, "Prose.Repetition", "'is is' repeats the same word twice in a row", 58, 1,
         Severity.ERROR
@@ -84,7 +86,24 @@ class FindingsReportTest {
     void saysThatARunFoundNothingRatherThanListingNothing() {
         List<String> lines = written(List.of());
         assertEquals("No findings in " + DOCUMENT, lines.getFirst());
-        assertEquals(2, lines.size(), String.join("\n", lines));
+        assertEquals(3, lines.size(), String.join("\n", lines));
+    }
+
+    /*
+     * The files are counted in the verdict only where the findings reach past one file, because the
+     * file of findings that all sit in one is already named above them.
+     */
+    @Test
+    void countsTheFilesTheFindingsReachWhenThereIsMoreThanOne() {
+        assertTrue(summary(written(List.of(REPEATED, INCLUDED))).contains("across 2 files"));
+        assertFalse(summary(written(List.of(REPEATED, ROUNDED))).contains("across"));
+    }
+
+    @Test
+    void statesWhatTheRunReadAndRanUnderTheVerdict() {
+        String expected = "  English · 94 rules · 2,140 words in 132 sentences · about 1 printed page";
+        assertEquals(expected, written(List.of()).get(1));
+        assertEquals(expected, written(List.of(REPEATED)).get(written(List.of(REPEATED)).size() - 2));
     }
 
     @Test
@@ -99,28 +118,24 @@ class FindingsReportTest {
      */
     @Test
     void writesTheSameWordsWithAndWithoutDecoration() {
-        String plain = new FindingsReport(List.of(REPEATED, ROUNDED), DOCUMENT, TOOK).text(PLAIN);
-        String decorated = new FindingsReport(List.of(REPEATED, ROUNDED), DOCUMENT, TOOK)
-            .text(DECORATED);
+        String plain = report(List.of(REPEATED, ROUNDED)).text(PLAIN);
+        String decorated = report(List.of(REPEATED, ROUNDED)).text(DECORATED);
         assertFalse(plain.contains(ESCAPE), plain);
         assertTrue(decorated.contains(ESCAPE));
         assertEquals(plain.lines().count(), decorated.lines().count());
         assertTrue(decorated.contains("Convention.DecimalPlaces"), decorated);
     }
 
-    @Test
-    void handsOutNoFindingListACallerCanChange() {
-        List<ReportedFinding> handed = new FindingsReport(List.of(REPEATED), DOCUMENT, TOOK).findings();
-        assertEquals(List.of(REPEATED), handed);
-        assertTrue(handed.getClass().getName().contains("Immutable"), handed.getClass().getName());
+    private static FindingsReport report(List<ReportedFinding> findings) {
+        return new FindingsReport(new ReportedLint(findings, CONTEXT), DOCUMENT, TOOK);
     }
 
     private static List<String> written(List<ReportedFinding> findings) {
-        return new FindingsReport(findings, DOCUMENT, TOOK).text(PLAIN).lines().toList();
+        return report(findings).text(PLAIN).lines().toList();
     }
 
     private static String summary(List<String> lines) {
-        return lines.get(lines.size() - 2);
+        return lines.get(lines.size() - 3);
     }
 
     private static int indent(String line) {

@@ -80,7 +80,7 @@ class WarningRuleRunTest {
             .execute("lint", staged(fixture, workspace), "--json");
         String written = produced.toString(StandardCharsets.UTF_8);
         assertEquals(ExitCode.COMPLETED, code, written + reported.toString(StandardCharsets.UTF_8));
-        JsonNode findings = new ObjectMapper().readTree(written);
+        JsonNode findings = new ObjectMapper().readTree(written).required("findings");
         assertNotEquals(0, findings.size(), written);
         findings.forEach(finding -> asserted(fixture.rule().toString(), finding));
     }

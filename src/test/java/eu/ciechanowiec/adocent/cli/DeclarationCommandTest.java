@@ -13,7 +13,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * Default commands share Unicode declarations with one-line xrefs and source citations.
@@ -53,7 +52,7 @@ class DeclarationCommandTest {
         Files.writeString(entry, originalEntry.replace(identifier, changed));
         Outcome rejected = run.perform("lint", name, "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
-        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        JsonNode findings = LintCommandTest.findings(rejected.output());
         assertEquals(2, findings.size(), rejected.output());
         assertEquals(
             Set.of("Citation.BibliographyFormat", "Markup.AnchorFormat"),
@@ -79,7 +78,7 @@ class DeclarationCommandTest {
         Files.writeString(candidate, displayed.replace(DISPLAYED_OPENING, "").replace("----\n", ""));
         Outcome rejected = run.perform("lint", name, "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, rejected.code(), rejected.output() + rejected.diagnostics());
-        JsonNode findings = new ObjectMapper().readTree(rejected.output());
+        JsonNode findings = LintCommandTest.findings(rejected.output());
         assertEquals(3, findings.size(), rejected.output());
         JsonNode finding = findings.get(0);
         assertEquals("Citation.BibliographyFormat", finding.get("rule").asString());
@@ -104,7 +103,7 @@ class DeclarationCommandTest {
     @SneakyThrows
     private static void assertClean(Outcome outcome) {
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(outcome.output()).size(), outcome.output());
+        assertEquals(0, LintCommandTest.findings(outcome.output()).size(), outcome.output());
     }
 
     private static void assertLocation(JsonNode finding, String path, int column) {

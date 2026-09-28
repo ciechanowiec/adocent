@@ -14,7 +14,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * The default command rejects a line locator that names lines not carrying a quote the archived text
@@ -53,7 +52,7 @@ class QuoteLocatedCommandTest {
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         String control = lint(run, language).output();
-        assertEquals(0, new ObjectMapper().readTree(control).size(), control);
+        assertEquals(0, LintCommandTest.findings(control).size(), control);
         Files.writeString(root.resolve(ARCHIVE), TEXT);
         String moved = original.replace(digest(BYTES), digest(TEXT));
         committed(root, included, moved);
@@ -115,7 +114,8 @@ class QuoteLocatedCommandTest {
 
     static JsonNode single(Outcome outcome) {
         assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.output() + outcome.diagnostics());
-        List<JsonNode> findings = new ObjectMapper().readTree(outcome.output()).valueStream().toList();
+        List<JsonNode> findings = LintCommandTest.findings(outcome.output()).valueStream()
+            .toList();
         assertEquals(1, findings.size(), outcome.output());
         return findings.getFirst();
     }

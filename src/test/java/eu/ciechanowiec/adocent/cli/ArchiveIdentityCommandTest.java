@@ -17,7 +17,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * Default command verdicts preserve archive errors and operational read failures as separate outcomes.
@@ -40,7 +39,7 @@ class ArchiveIdentityCommandTest {
         String document = document(language);
         Outcome matching = run.perform("lint", document, "--json");
         assertEquals(ExitCode.COMPLETED, matching.code(), matching.output() + matching.diagnostics());
-        assertEquals(0, new ObjectMapper().readTree(matching.output()).size());
+        assertEquals(0, LintCommandTest.findings(matching.output()).size());
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         Files.writeString(included, original.replace(digest(), WRONG));
@@ -77,7 +76,7 @@ class ArchiveIdentityCommandTest {
 
     private static void assertFinding(Outcome outcome, String rule, int line) {
         assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.output() + outcome.diagnostics());
-        JsonNode findings = new ObjectMapper().readTree(outcome.output());
+        JsonNode findings = LintCommandTest.findings(outcome.output());
         assertEquals(1, findings.size(), outcome.output());
         JsonNode finding = findings.get(0);
         assertEquals(rule, finding.get("rule").asString());

@@ -8,7 +8,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * The default pipeline finishes a document that ends with an AsciiDoc table cell holding an include.
@@ -29,7 +28,8 @@ class CellIncludeCommandTest {
         run.document(name, "include::../bibliography/entry.adoc[]\n\n|===\n|Plan\n\na|include::x[]\n|===\n");
         Outcome outcome = run.perform("lint", name, "--json");
         assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.output() + outcome.diagnostics());
-        List<JsonNode> findings = new ObjectMapper().readTree(outcome.output()).valueStream().toList();
+        List<JsonNode> findings = LintCommandTest.findings(outcome.output()).valueStream()
+            .toList();
         assertEquals(
             List.of("Structure.HTMLFooter|bibliography/entry.adoc|54|1", "Markup.RenderDiagnostics|" + name + "|6|1"),
             findings.stream()

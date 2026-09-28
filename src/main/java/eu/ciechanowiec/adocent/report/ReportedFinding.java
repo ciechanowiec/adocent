@@ -1,9 +1,6 @@
 package eu.ciechanowiec.adocent.report;
 
 import eu.ciechanowiec.adocent.facts.Severity;
-import eu.ciechanowiec.adocent.host.FailedRunException;
-import java.util.List;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -24,8 +21,6 @@ public record ReportedFinding(
     String path, String rule, String message, int line, int column, Severity severity
 ) {
 
-    private static final String UNREADABLE = "The lint run answered with output adocent cannot read";
-
     private static final String PATH = "path";
 
     private static final String RULE = "rule";
@@ -37,21 +32,6 @@ public record ReportedFinding(
     private static final String COLUMN = "column";
 
     private static final String SEVERITY = "severity";
-
-    /**
-     * Reads every finding of one lint answer.
-     *
-     * @param json the array of findings the lint run answered with
-     * @return the findings, in the order the run wrote them
-     * @throws FailedRunException when the answer cannot be read as findings
-     */
-    public static List<ReportedFinding> listedIn(String json) {
-        try {
-            return JsonAnswer.of(json).entries().map(ReportedFinding::of).toList();
-        } catch (JacksonException exception) {
-            throw new FailedRunException(UNREADABLE, exception);
-        }
-    }
 
     /**
      * Writes where the finding was raised, the way an editor names a place in a file.
@@ -71,7 +51,7 @@ public record ReportedFinding(
         return this.severity() == Severity.ERROR;
     }
 
-    private static ReportedFinding of(JsonNode entry) {
+    static ReportedFinding of(JsonNode entry) {
         return new ReportedFinding(
             JsonAnswer.text(entry, PATH),
             JsonAnswer.text(entry, RULE),

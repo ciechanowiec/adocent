@@ -10,7 +10,7 @@ import java.util.OptionalLong;
  * read is left out rather than guessed at, and the file is still named, because the reader asked for
  * the file rather than for its size.
  *
- * @param name  the filename the conversion wrote, without the directory holding it
+ * @param name  the path of the file the conversion wrote, as the person who asked reads it
  * @param bytes how large the file is, where that could be read
  */
 public record ProducedFile(String name, OptionalLong bytes) {
