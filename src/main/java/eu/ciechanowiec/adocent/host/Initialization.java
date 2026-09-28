@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * One run of the initialization command.
@@ -30,21 +31,24 @@ public record Initialization(Path workingDirectory) {
     /**
      * Synchronizes the project files with the states the layout defines.
      *
-     * @return the report naming how many files were replaced and how many were created or retained
+     * @return what the run did to each project file
      * @throws FailedRunException when the run is outside a Git repository, when a path fails project
      *                            path safety, or when a target path holds something other than a regular file
      */
-    public String performed() {
+    public Synchronization performed() {
         ProjectRepository repository = ProjectRepository.requiredAt(this.workingDirectory());
         ProjectLayout layout = new ProjectLayout();
         List<Path> directories = verifiedDirectories(repository, layout);
         List<Target> controlled = verifiedTargets(repository, layout.controlledFiles());
         List<Target> initialized = verifiedTargets(repository, layout.initializedFiles());
         created(directories);
+        List<Synchronization.File> files = Stream.concat(
+            controlled.stream().map(Target::replacing),
+            initialized.stream().map(Target::retaining)
+        ).toList();
         replaced(repository, controlled);
         retained(repository, initialized);
-        return "Replaced %d controlled files, created or retained %d initialized files"
-            .formatted(controlled.size(), initialized.size());
+        return new Synchronization(files);
     }
 
     private static List<Path> verifiedDirectories(
@@ -122,7 +126,27 @@ public record Initialization(Path workingDirectory) {
      * two travel together from the validation that produced the path to the write that uses it,
      * because a path verified and then thrown away leaves the write resolving a raw path again and
      * the verification standing for nothing.
+     *
+     * What a write will do is read before any write is applied, because afterwards every file holds
+     * what adocent defines and the difference the run made can no longer be seen.
      */
     private record Target(String resource, SafePath file) {
+
+        Synchronization.File replacing() {
+            Path path = this.file().value();
+            boolean current = new InitializationResource(this.resource()).matches(path);
+            return this.changed(current ? Synchronization.Change.UNCHANGED : Synchronization.Change.UPDATED);
+        }
+
+        Synchronization.File retaining() {
+            return this.changed(Synchronization.Change.UNCHANGED);
+        }
+
+        private Synchronization.File changed(Synchronization.Change existing) {
+            Path path = this.file().value();
+            return new Synchronization.File(
+                path, Files.exists(path) ? existing : Synchronization.Change.CREATED
+            );
+        }
     }
 }

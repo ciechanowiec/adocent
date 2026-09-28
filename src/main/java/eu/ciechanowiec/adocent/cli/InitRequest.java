@@ -1,8 +1,13 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.host.Initialization;
-import eu.ciechanowiec.adocent.report.Decoration;
-import eu.ciechanowiec.adocent.report.Elapsed;
+import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.ShownPath;
+import eu.ciechanowiec.adocent.host.Synchronization;
+import eu.ciechanowiec.adocent.report.ChangedFile;
+import eu.ciechanowiec.adocent.report.SynchronizationReport;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Synchronize the project files of the repository with the states adocent defines.
@@ -11,25 +16,29 @@ public record InitRequest() implements CommandRequest {
 
     private static final String LABEL = "Synchronizing the project files";
 
-    @Override
-    public ExitCode performedIn(ProjectEnvironment environment) {
-        environment.write(
-            this.presented(
-                new Initialization(environment.workingDirectory()).performed(),
-                environment.elapsed(),
-                environment.decoration()
-            )
-        );
-        return ExitCode.COMPLETED;
-    }
+    private static final Map<Synchronization.Change, String> WRITTEN = Map.of(
+        Synchronization.Change.CREATED, SynchronizationReport.CREATED,
+        Synchronization.Change.UPDATED, SynchronizationReport.UPDATED
+    );
 
     /*
-     * The counts a synchronization ends with are already a sentence a person reads, so what showing
-     * them adds is the mark that says the run did what it was asked.
+     * The files are named relative to the directory the run was started in, the way the author reads
+     * them from there, and the files the run left as they were are counted rather than named.
      */
     @Override
-    public String presented(String produced, Elapsed elapsed, Decoration decoration) {
-        return decoration.succeeded() + produced;
+    public ExitCode performedIn(ProjectEnvironment environment) {
+        Synchronization synchronization = new Initialization(environment.workingDirectory()).performed();
+        ShownPath shown = new ShownPath(environment.workingDirectory().toAbsolutePath().normalize());
+        List<ChangedFile> changed = synchronization.files().stream()
+            .filter(file -> WRITTEN.containsKey(file.change()))
+            .map(file -> new ChangedFile(shown.of(file.path()), WRITTEN.get(file.change())))
+            .toList();
+        long unchanged = synchronization.files().size() - (long) changed.size();
+        environment.write(
+            new SynchronizationReport(changed, unchanged, new JarVersion().reported(), environment.elapsed())
+                .text(environment.decoration())
+        );
+        return ExitCode.COMPLETED;
     }
 
     @Override

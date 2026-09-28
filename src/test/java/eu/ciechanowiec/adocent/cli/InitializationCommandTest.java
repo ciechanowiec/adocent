@@ -23,10 +23,12 @@ class InitializationCommandTest {
     void completesAndReportsWhatItWrote(@TempDir Path workspace) {
         Outcome outcome = CommandRun.inRepositoryAt(workspace).perform(INIT);
         assertEquals(ExitCode.COMPLETED, outcome.code());
-        assertEquals(
-            "Replaced 5 controlled files, created or retained 2 initialized files",
-            outcome.output().strip()
-        );
+        assertTrue(outcome.output().contains("Synchronized the project files with adocent "), outcome.output());
+        assertTrue(outcome.output().contains(": 7 created"), outcome.output());
+        assertTrue(outcome.output().contains(".adocent/adocent.yaml"), outcome.output());
+        Outcome again = new CommandRun(workspace).perform(INIT);
+        assertTrue(again.output().contains("already match adocent "), again.output());
+        assertTrue(again.output().contains(": 7 unchanged"), again.output());
         assertTrue(outcome.diagnostics().isEmpty());
     }
 

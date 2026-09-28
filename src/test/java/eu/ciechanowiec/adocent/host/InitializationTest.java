@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -47,12 +48,18 @@ class InitializationTest {
 
     @Test
     @SneakyThrows
-    void reportsTheCountsOfWhatItWrote(@TempDir Path workspace) {
+    void reportsWhatItDidToEachFile(@TempDir Path workspace) {
         repositoryAt(workspace);
-        assertEquals(
-            "Replaced 5 controlled files, created or retained 2 initialized files",
-            new Initialization(workspace).performed()
-        );
+        assertEquals(List.of(7L), changes(new Initialization(workspace).performed(), Synchronization.Change.CREATED));
+        Files.writeString(workspace.resolve("README-guideline-writing.adoc"), "Edited by hand\n");
+        Files.writeString(workspace.resolve(".adocent/vocabulary.txt"), "adocent\n");
+        Synchronization again = new Initialization(workspace).performed();
+        assertEquals(List.of(1L), changes(again, Synchronization.Change.UPDATED));
+        assertEquals(List.of(6L), changes(again, Synchronization.Change.UNCHANGED));
+    }
+
+    private static List<Long> changes(Synchronization synchronization, Synchronization.Change change) {
+        return List.of(synchronization.files().stream().filter(file -> file.change() == change).count());
     }
 
     @Test
