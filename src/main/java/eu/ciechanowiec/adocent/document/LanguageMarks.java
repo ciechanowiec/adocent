@@ -123,6 +123,9 @@ public record LanguageMarks(DocumentSource source) {
          */
         private static String spans(String text, String code, UnaryOperator<String> notated) {
             List<MatchResult> found = SPAN.matcher(text).results().toList();
+            if (found.isEmpty()) {
+                return blank(text);
+            }
             StringBuilder bare = new StringBuilder(text);
             found.forEach(match -> outside(bare, match, content(match)));
             String masked = notated.apply(bare.toString());

@@ -27,7 +27,7 @@ record TitleWording(Set<String> titles) {
     String masked(String written, String wording) {
         StringBuilder masked = new StringBuilder(wording);
         for (
-            String title : this.titles().stream().sorted(
+            String title : this.titles().stream().filter(written::contains).sorted(
                 (first, second) -> Integer.compare(second.length(), first.length())
             ).toList()
         ) {

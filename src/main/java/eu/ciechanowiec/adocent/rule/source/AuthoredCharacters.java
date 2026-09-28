@@ -96,8 +96,10 @@ public record AuthoredCharacters(ParsedDocument parsed) {
                 )
                 .sorted((first, second) -> Integer.compare(second.length(), first.length())).toList()
         ) {
-            masked = Pattern.compile("(?<![\\p{L}\\p{N}_])" + Pattern.quote(title) + "(?![\\p{L}\\p{N}_])")
-                .matcher(masked).replaceAll(match -> match.group().replaceAll("[^\n]", " "));
+            if (masked.contains(title)) {
+                masked = Pattern.compile("(?<![\\p{L}\\p{N}_])" + Pattern.quote(title) + "(?![\\p{L}\\p{N}_])")
+                    .matcher(masked).replaceAll(match -> match.group().replaceAll("[^\n]", " "));
+            }
         }
         return masked;
     }
