@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import java.util.Set;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.languagetool.JLanguageTool;
@@ -34,10 +35,19 @@ class LanguageToolEngineTest {
                     rule -> !Set.of(
                         "AGREEMENT_THEIR_HIS", "PL_ELLIPSIS", "PL_WORD_REPEAT", "DATE_FUTURE_VERB_PAST",
                         "DATE_FUTURE_VERB_PAST_US",
-                        "TIRED_INTENSIFIERS", "EN_REDUNDANCY_REPLACE", "IT_IS_OBVIOUS", "IN_ORDER_TO"
+                        "TIRED_INTENSIFIERS", "EN_REDUNDANCY_REPLACE", "IT_IS_OBVIOUS", "IN_ORDER_TO", "APOSTROPHE_S"
                     ).contains(rule.getId())
                 )
                 .allMatch(rule -> active(started, rule))
+        );
+    }
+
+    @Test
+    void excludesEveryApostrophePatternWhileRetainingItsCatalogEntry() {
+        assertTrue(new LanguageToolCatalog(Language.ENGLISH).rule("APOSTROPHE_S").isPresent());
+        assertTrue(
+            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+                .noneMatch(rule -> "APOSTROPHE_S".equals(rule.getId()))
         );
     }
 

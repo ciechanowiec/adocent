@@ -6,25 +6,24 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Contextual grammar boundaries exercised with synthetic examples.
  */
 class ContextualGrammarTest {
 
-    @Test
-    void acceptsAPluralNounFollowedByAPreposition(@TempDir Path workspace) {
-        assertEquals(
-            0, findings(
-                workspace, "APOSTROPHE_S",
-                "The editors without training need help."
-            )
-        );
-    }
-
-    @Test
-    void retainsAMissingPossessiveBeforeANoun(@TempDir Path workspace) {
-        assertEquals(1, findings(workspace, "APOSTROPHE_S", "He bullied the teachers kids."));
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The script matching more of the request's selectors wins.",
+            "The editors without training need help.",
+            "He bullied the teachers kids."
+        }
+    )
+    void excludesTheWholeApostropheRule(String prose, @TempDir Path workspace) {
+        assertEquals(0, findings(workspace, "APOSTROPHE_S", prose));
     }
 
     @Test

@@ -178,7 +178,6 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(IdentifyingNumber::keeps)
             .filter(ModalInversion::keeps)
             .filter(match -> NominalHead.keeps(match, standing))
-            .filter(NonpossessivePlural::keeps)
             .filter(PossessiveIts::keeps)
             .filter(RelativeOne::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
