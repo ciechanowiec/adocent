@@ -2,9 +2,11 @@ package eu.ciechanowiec.adocent.vocabulary;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -42,10 +44,17 @@ class DeclaredVocabularyTest {
     }
 
     @Test
-    void declaresNothingWhenTheRepositoryWroteNoVocabularyFile(@TempDir Path workspace) {
-        assertEquals(
-            Set.of(), new DeclaredVocabulary(new ProjectRepository(workspace)).declared().accepted()
-        );
+    void refusesARepositoryWithNoVocabularyFile(@TempDir Path workspace) {
+        DeclaredVocabulary vocabulary = new DeclaredVocabulary(new ProjectRepository(workspace));
+        assertThrows(FailedRunException.class, vocabulary::declared);
+    }
+
+    @Test
+    @SneakyThrows
+    void declaresNothingWhenTheVocabularyFileIsEmpty(@TempDir Path workspace) {
+        DeclaredVocabulary vocabulary = new DeclaredVocabulary(prepared(workspace));
+        Files.writeString(vocabulary.file(), "");
+        assertEquals(Set.of(), vocabulary.declared().accepted());
     }
 
     @SneakyThrows

@@ -24,8 +24,23 @@ class VocabularyFileTest {
     }
 
     @Test
-    void addsNoTermWhenTheRepositoryHasNoSuchFile(@TempDir Path workspace) {
-        assertEquals(List.of(), new VocabularyFile(workspace.resolve(NAME)).terms());
+    void requiresTheFileAndExplainsHowToRestoreIt(@TempDir Path workspace) {
+        Path missing = workspace.resolve(NAME);
+        FailedRunException failure = assertThrows(
+            FailedRunException.class, new VocabularyFile(missing)::terms
+        );
+        assertEquals(
+            ("The vocabulary file %s is missing. Restore it from version control "
+                + "or run adocent init to create an empty file").formatted(missing),
+            failure.getMessage()
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void addsNoTermWhenTheFileIsEmpty(@TempDir Path workspace) {
+        Path empty = Files.createFile(workspace.resolve(NAME));
+        assertEquals(List.of(), new VocabularyFile(empty).terms());
     }
 
     @Test

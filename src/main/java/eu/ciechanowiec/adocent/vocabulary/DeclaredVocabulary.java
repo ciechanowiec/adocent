@@ -37,7 +37,7 @@ public record DeclaredVocabulary(ProjectRepository repository) {
      * Reads the terms the repository declares.
      *
      * @return the spellings of the project vocabulary file alone
-     * @throws FailedRunException when the file is there and cannot be read, or writes a line that
+     * @throws FailedRunException when the file is missing, cannot be read, or writes a line that
      *                            is not a term
      */
     public Vocabulary declared() {

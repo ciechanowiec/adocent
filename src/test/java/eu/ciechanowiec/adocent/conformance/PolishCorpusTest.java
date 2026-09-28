@@ -51,6 +51,9 @@ class PolishCorpusTest {
     void leavesACleanPolishDocumentWithoutAFinding(String name) {
         Path file = this.root.resolve(name);
         Files.writeString(file, Files.readString(Path.of("src/test/resources/polish-corpus", name)));
+        Path vocabulary = this.root.resolve(".adocent/vocabulary.txt");
+        Files.createDirectories(vocabulary.getParent());
+        Files.createFile(vocabulary);
         ProjectRepository repository = new ProjectRepository(this.root);
         ParsedDocument parsed = new DocumentParse(repository, repository.required(file), Language.POLISH).parsed();
         EffectiveConfiguration configuration = new EffectiveConfiguration(

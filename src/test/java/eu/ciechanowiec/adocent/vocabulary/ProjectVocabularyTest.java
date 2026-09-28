@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,9 +24,18 @@ class ProjectVocabularyTest {
     }
 
     @Test
-    void addsNothingOfItsOwnWhenTheRepositoryHasNoVocabularyFile(@TempDir Path workspace) {
+    void refusesARepositoryWithNoVocabularyFile(@TempDir Path workspace) {
+        ProjectVocabulary vocabulary = new ProjectVocabulary(new ProjectRepository(workspace), Language.POLISH);
+        assertThrows(FailedRunException.class, vocabulary::assembled);
+    }
+
+    @Test
+    @SneakyThrows
+    void addsNothingOfItsOwnWhenTheVocabularyFileIsEmpty(@TempDir Path workspace) {
+        ProjectRepository repository = prepared(workspace);
+        Files.writeString(new DeclaredVocabulary(repository).file(), "");
         Vocabulary assembled = new ProjectVocabulary(
-            new ProjectRepository(workspace), Language.POLISH
+            repository, Language.POLISH
         ).assembled();
         assertTrue(assembled.accepts("OSGi"));
         assertFalse(assembled.accepts("Morfologik"));

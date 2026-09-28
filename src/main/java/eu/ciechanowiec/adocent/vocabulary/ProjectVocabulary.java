@@ -21,7 +21,7 @@ public record ProjectVocabulary(ProjectRepository repository, Language language)
      * Assembles the vocabulary of a document of this repository.
      *
      * @return the spellings the document's spelling rule accepts on top of LanguageTool's own
-     * @throws FailedRunException when the project vocabulary file cannot be read or writes a line
+     * @throws FailedRunException when the project vocabulary file is missing, cannot be read or writes a line
      *                            that is not a term
      */
     public Vocabulary assembled() {

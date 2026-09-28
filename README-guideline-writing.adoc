@@ -829,8 +829,8 @@ The headings are _Recycling Benefits_, _Weekly Waste Collection_, and _Packaging
 [[self-contained-prose]]
 ==== Prose Understandable Without Its Headings
 
-A heading is a navigational label, not part of the prose. The body reads correctly when every heading is removed: no sentence depends on its heading for a subject, a referent, or a qualifier. The body doesn't restate the heading.
-
+. A heading is a navigational label, not part of the prose. The body reads correctly when every heading is removed: no sentence depends on its heading for a subject, a referent, or a qualifier. The body doesn't restate the heading.
++
 [.bad-example]
 .{bad-icon} Bad example
 ====
@@ -838,12 +838,14 @@ Heading: "Payment Deadline." Body: "It's 30 days after receipt." Without the hea
 
 (The supplied payment terms measure the deadline from receipt of the invoice.)
 ====
-
++
 [.good-example]
 .{good-icon} Good example
 ====
 Heading: "Payment Deadline." Body: "Payment is due 30 days after the invoice is received."
 ====
+
+. In AsciiDoc, the requirements for prose under headings also apply to bold xref:#paragraph-header[paragraph headers].
 
 [[paragraphs-lists-and-tables]]
 === Paragraphs, Lists, and Tables

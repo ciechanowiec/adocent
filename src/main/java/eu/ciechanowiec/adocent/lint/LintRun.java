@@ -16,6 +16,7 @@ import eu.ciechanowiec.adocent.registry.RegisteredRule;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import eu.ciechanowiec.adocent.rule.readability.ProseMeasure;
 import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -23,10 +24,10 @@ import java.util.function.Predicate;
  * One lint run over one document.
  *
  * <p>The order the steps take is the whole of what this type is: the rules are loaded before the
- * configuration is read, the language is read off the filename and the configuration, the document
- * is parsed, the language decides which rules run, and the directives are applied only once every
- * rule has had its say. Each step needs what the one before it produced, and stating that once here
- * keeps the order out of the command that asks for it.
+ * configuration is read, the language is read off the filename and the configuration, the vocabulary
+ * is loaded, the document is parsed, and the language decides which rules run. The directives are
+ * applied only once every rule has had its say. Each step needs what the one before it produced,
+ * and stating that once here keeps the order out of the command that asks for it.
  *
  * <p>The language is read before the parse rather than off the parsed document, because the
  * grammar engines of a language take about as long to warm as the parse takes, and the parse holds
@@ -48,10 +49,12 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
      *
      * @return the findings that survive suppression, in the order the output states them, and what
      *         the run read and ran to find them
-     * @throws FailedRunException when a rule or a suppression directive stops the run
+     * @throws FailedRunException when the vocabulary, a rule or a suppression directive stops the run
      */
     public LintResult result() {
-        new LanguageToolEngines().warmingAhead(this.language());
+        Language language = this.language();
+        Vocabulary vocabulary = new ProjectVocabulary(this.rules().repository(), language).assembled();
+        new LanguageToolEngines().warmingAhead(language);
         ParsedDocument parsed = this.parsed();
         Document document = parsed.document();
         EffectiveConfiguration effective = this.effective(document);
@@ -59,7 +62,7 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
             parsed,
             effective,
             this.rules(),
-            new ProjectVocabulary(this.rules().repository(), document.language()).assembled()
+            vocabulary
         ).raised();
         List<RaisedFinding> surviving = new Suppressions(
             document.source(), new RuleNames(this.rules().registry())
