@@ -7,19 +7,23 @@ import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.ListGroup;
 import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.ReferenceScope;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Native paragraph and sibling-list scopes for reference checks, retained once per check.
  *
  * @param parsed     the parsed input
  * @param paragraphs complete native reference contexts
+ * @param owners     the sibling-list group owning each paragraph, keyed by the paragraph's first line and column
  */
-record ReferenceParagraphs(ParsedDocument parsed, List<ReferenceParagraph> paragraphs) {
+record ReferenceParagraphs(
+    ParsedDocument parsed, List<ReferenceParagraph> paragraphs, Map<SourcePlace, ListGroup> owners
+) {
 
     private static final Pattern SEPARATORS = Pattern.compile("(?i)[\\s,;:.()]*(?:(?:and|or|i|lub)[\\s,;:.()]*)*");
 
@@ -27,13 +31,33 @@ record ReferenceParagraphs(ParsedDocument parsed, List<ReferenceParagraph> parag
 
     ReferenceParagraphs {
         paragraphs = List.copyOf(paragraphs);
+        owners = Map.copyOf(owners);
     }
 
     ReferenceParagraphs(ParsedDocument parsed) {
         this(
             parsed, parsed.facts().structure().references().paragraphs().stream()
-                .map(body -> paragraph(parsed.document(), body)).distinct().toList()
+                .map(body -> paragraph(parsed.document(), body)).distinct().toList(),
+            owners(parsed)
         );
+    }
+
+    /*
+     * Every rule asks for the group of every paragraph, and the group of a list asks the same of every
+     * paragraph again, so the owning groups are matched once here rather than on every question.
+     */
+    private static Map<SourcePlace, ListGroup> owners(ParsedDocument parsed) {
+        Map<SourcePlace, ListGroup> lists = parsed.facts().structure().lists().stream().collect(
+            Collectors.toMap(
+                group -> new SourcePlace(group.position(), group.items().getFirst().item().span().startColumn()),
+                group -> group, (first, _) -> first
+            )
+        );
+        return parsed.facts().structure().references().scopes().stream().flatMap(
+            scope -> Optional.ofNullable(lists.get(new SourcePlace(scope.listPosition(), scope.listColumn())))
+                .map(group -> Map.entry(new SourcePlace(scope.paragraphPosition(), scope.paragraphColumn()), group))
+                .stream()
+        ).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
     }
 
     List<ReferenceParagraph> all() {
@@ -85,21 +109,13 @@ record ReferenceParagraphs(ParsedDocument parsed, List<ReferenceParagraph> parag
      * @return the exact same-parent sibling group owning this occurrence
      */
     Optional<ListGroup> group(ReferenceParagraph paragraph) {
-        return this.parsed().facts().structure().references().scopes().stream()
-            .filter(
-                scope -> scope.paragraphPosition() == paragraph.fragment().firstLine()
-                    && scope.paragraphColumn() == paragraph.fragment().firstColumn()
-            )
-            .flatMap(scope -> this.groups().stream().filter(group -> matches(scope, group))).findFirst();
+        return Optional.ofNullable(
+            this.owners().get(new SourcePlace(paragraph.fragment().firstLine(), paragraph.fragment().firstColumn()))
+        );
     }
 
     private List<ListGroup> groups() {
         return this.parsed().facts().structure().lists();
-    }
-
-    private static boolean matches(ReferenceScope scope, ListGroup group) {
-        return scope.listPosition() == group.position()
-            && scope.listColumn() == group.items().getFirst().item().span().startColumn();
     }
 
     private static boolean onlyReferences(ReferenceParagraph paragraph) {
