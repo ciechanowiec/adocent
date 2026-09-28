@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.report.ChangedFile;
 import eu.ciechanowiec.adocent.report.SynchronizationReport;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Synchronize the project files of the repository with the states adocent defines.
@@ -31,7 +32,11 @@ public record InitRequest() implements CommandRequest {
         ShownPath shown = new ShownPath(environment.workingDirectory().toAbsolutePath().normalize());
         List<ChangedFile> changed = synchronization.files().stream()
             .filter(file -> WRITTEN.containsKey(file.change()))
-            .map(file -> new ChangedFile(shown.of(file.path()), WRITTEN.get(file.change())))
+            .map(
+                file -> new ChangedFile(
+                    shown.of(file.path()), Optional.ofNullable(WRITTEN.get(file.change())).orElseThrow()
+                )
+            )
             .toList();
         long unchanged = synchronization.files().size() - (long) changed.size();
         environment.write(

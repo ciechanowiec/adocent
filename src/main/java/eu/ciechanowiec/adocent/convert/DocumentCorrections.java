@@ -19,12 +19,13 @@ record DocumentCorrections() {
      * @param levels        where every numbering of the document lays its items out
      * @param continuations the numberings that stand for a continuation rather than a list
      * @param anchors       the anchors something in the document points at
+     * @param styles        the reference document's code fonts
      * @return the corrections to apply, first to last
      */
     List<PartTransform> all(
-        NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors
+        NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors, CodeStyles styles
     ) {
-        return Stream.of(body(), new TableCorrections().all(), measured(levels, continuations, anchors))
+        return Stream.of(body(), new TableCorrections().all(), measured(levels, continuations, anchors, styles))
             .flatMap(List::stream)
             .toList();
     }
@@ -47,11 +48,12 @@ record DocumentCorrections() {
      * finished changing.
      */
     private static List<PartTransform> measured(
-        NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors
+        NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors, CodeStyles styles
     ) {
         return List.of(
             new AlignedListContinuations(levels, continuations),
             new ResizedImages(levels),
+            new FittedCodeBlocks(levels, styles),
             new StrippedBookmarks(anchors)
         );
     }

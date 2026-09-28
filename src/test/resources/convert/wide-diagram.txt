@@ -1,0 +1,13 @@
+                           +-----------------------+
+                           | writing request       |
+                           +-----------+-----------+
+                                       |
+            +--------------------------+--------------------------+
+            |                          |                          |
+            v                          v                          v
++-----------+-----------+  +-----------+-----------+  +-----------+-----------+
+| instruction followed  |  | information reported  |  | conclusion derived    |
+| not stated as a claim |  | reported claim        |  | inferred claim        |
+| no citation           |  | cite writing request  |  | cite writing request  |
+|                       |  |                       |  | mark as an inference  |
++-----------------------+  +-----------------------+  +-----------------------+

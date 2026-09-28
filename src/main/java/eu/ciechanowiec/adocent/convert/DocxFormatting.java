@@ -44,7 +44,8 @@ record DocxFormatting(Path target) {
         List<PartTransform> body = new DocumentCorrections().all(
             NumberingLevels.in(numbering),
             ContinuationNumbers.in(numbering),
-            ReferencedAnchors.in(referencing(numbered))
+            ReferencedAnchors.in(referencing(numbered)),
+            new CodeStyles(numbered.text(STYLES))
         );
         DocxArchive footnoted = corrected(
             corrected(numbered, STYLES, new StyleCorrections().all()), FOOTNOTES, new FootnoteCorrections().all()

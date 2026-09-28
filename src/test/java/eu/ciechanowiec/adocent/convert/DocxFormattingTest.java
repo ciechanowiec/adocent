@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -48,6 +50,28 @@ class DocxFormattingTest {
         ArchiveParts expected = new ArchiveParts(workspace.carried(FORMATTED).value());
         new DocxFormatting(formatted).applied();
         assertEquals(expected.all().keySet(), new ArchiveParts(formatted).all().keySet());
+    }
+
+    @Test
+    @SneakyThrows
+    void fitsActualPandocBlocksOnThePageAndInACellWithOnlyGridWidths(@TempDir Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        Path target = workspace.carried(RENDERED).value();
+        String original = Files.readString(workspace.carried("wide-blocks-pandoc.xml").value());
+        DocxArchive.read(target).with("word/document.xml", original).writtenTo(target);
+        new DocxFormatting(target).applied();
+        String written = DocxArchive.read(target).text("word/document.xml");
+        String diagram = containing(written, "p", "instruction followed");
+        String cell = containing(written, "p", "A diagram inside a table cell");
+        String narrow = containing(written, "p", "| short |");
+        assertTrue(diagram.contains("<w:sz w:val=\"19\" />"), diagram);
+        assertTrue(cell.contains("<w:sz w:val=\"17\" />"), cell);
+        assertFalse(narrow.contains("<w:sz"), narrow);
+        assertEquals(text(original), text(written));
+        assertEquals(
+            CodeBlockArea.in(original).stream().map(CodeBlockArea::text).toList(),
+            CodeBlockArea.in(written).stream().map(CodeBlockArea::text).toList()
+        );
     }
 
     @Test
