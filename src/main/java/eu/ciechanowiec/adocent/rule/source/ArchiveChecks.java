@@ -12,8 +12,9 @@ import java.util.List;
  * message the file holds.
  *
  * @param repository the project the archived files are kept in
+ * @param evidence   what the archived sources of a document give the checks, gathered once each
  */
-record ArchiveChecks(ProjectRepository repository) {
+record ArchiveChecks(ProjectRepository repository, ProjectEvidence evidence) {
 
     /**
      * Gives the checks.
@@ -22,7 +23,7 @@ record ArchiveChecks(ProjectRepository repository) {
      */
     List<BuiltInCheck> all() {
         return List.of(
-            new DigestMatches(this.repository()), new EmailFields(this.repository()), new FileExists(this.repository())
+            new DigestMatches(this.evidence()), new EmailFields(this.repository()), new FileExists(this.repository())
         );
     }
 }

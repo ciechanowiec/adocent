@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
@@ -16,7 +17,9 @@ import java.util.function.Function;
  * version control, so each is gathered once and kept for every rule that asks. Both can be gathered
  * ahead of the rules, on the common pool, so that the pictures are being recognized and version
  * control is being asked while the rules about the document's wording read it on the thread of the
- * run, and a rule waits only when it asks what came out. A rule that asks first gathers what it asks
+ * run, and a rule waits only when it asks what came out. The digests of the archived files are
+ * gathered ahead the same way, because an archive can run to hundreds of megabytes and hashing it
+ * last would leave the run waiting on it alone. A rule that asks first gathers what it asks
  * for, so a rule run on its own reads what it always read.
  *
  * <p>A failure adocent states about itself inside the gathering reaches the rule that asks as the
@@ -33,6 +36,8 @@ public final class ProjectEvidence {
 
     private final ConcurrentMap<Path, Gathered<GitAnswer>> pinnings;
 
+    private final ConcurrentMap<Path, Gathered<List<Finding>>> digests;
+
     /**
      * Prepares to gather the evidence of the documents of one project.
      *
@@ -42,6 +47,7 @@ public final class ProjectEvidence {
         this.repository = repository;
         this.quotes = new ConcurrentHashMap<>();
         this.pinnings = new ConcurrentHashMap<>();
+        this.digests = new ConcurrentHashMap<>();
     }
 
     /**
@@ -60,6 +66,15 @@ public final class ProjectEvidence {
      */
     public void pinningAhead(ParsedDocument parsed) {
         this.asked(parsed);
+    }
+
+    /**
+     * Starts hashing the archived files of a document, unless the hashing is under way.
+     *
+     * @param parsed the document whose archived files are hashed
+     */
+    public void digestsAhead(ParsedDocument parsed) {
+        this.hashed(parsed);
     }
 
     /**
@@ -82,6 +97,21 @@ public final class ProjectEvidence {
      */
     GitAnswer pinning(ParsedDocument parsed) {
         return this.asked(parsed).joined();
+    }
+
+    /**
+     * Gives the entries of a document whose archived bytes differ from the digest they record.
+     *
+     * @param parsed the document whose archived files are hashed
+     * @return the mismatches, in entry order
+     * @throws FailedRunException when hashing stops the run
+     */
+    List<Finding> digests(ParsedDocument parsed) {
+        return this.hashed(parsed).joined();
+    }
+
+    private Gathered<List<Finding>> hashed(ParsedDocument parsed) {
+        return gathered(this.digests, parsed, () -> DigestMatches.mismatches(this.reading(parsed)));
     }
 
     private Gathered<List<QuoteCheck>> searched(ParsedDocument parsed) {

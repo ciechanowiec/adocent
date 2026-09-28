@@ -4,12 +4,17 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 
 /**
- * One reading under way or done on the common pool.
+ * One reading under way or done on a thread of its own.
  *
- * <p>The pool wraps whatever the reading threw, and a failure adocent states about itself is
+ * <p>The reading starts at once rather than queued on the common pool, because the rules are
+ * reading the document on every thread of that pool by the time it is asked for, and a reading that
+ * waited for them would begin when they end. Its own parallel work still runs on the pool.
+ *
+ * <p>The future wraps whatever the reading threw, and a failure adocent states about itself is
  * handed back under the sentence it was stated with, so a run stops with the sentence it would
  * have stopped with had the rule done the reading itself. Anything else stays wrapped, which is
  * how the run reads a throwable nothing states.
@@ -23,6 +28,15 @@ import java.util.function.Supplier;
  */
 public final class Gathered<T> {
 
+    /*
+     * A daemon, so that a reading outliving a run that stopped holds no process open for the rest
+     * of it.
+     */
+    private static final Executor OWN_THREAD = task -> Thread.ofPlatform()
+        .name("adocent-gathering")
+        .daemon(true)
+        .start(task);
+
     private final CompletableFuture<T> outcome;
 
     private final String unstated;
@@ -33,7 +47,7 @@ public final class Gathered<T> {
     }
 
     /**
-     * Starts one reading on the common pool.
+     * Starts one reading on a thread of its own.
      *
      * @param <T>       what the reading answers with
      * @param gathering the reading to make
@@ -41,7 +55,7 @@ public final class Gathered<T> {
      * @return the reading, under way
      */
     public static <T> Gathered<T> started(Supplier<T> gathering, String unstated) {
-        return new Gathered<>(CompletableFuture.supplyAsync(gathering), unstated);
+        return new Gathered<>(CompletableFuture.supplyAsync(gathering, OWN_THREAD), unstated);
     }
 
     /**

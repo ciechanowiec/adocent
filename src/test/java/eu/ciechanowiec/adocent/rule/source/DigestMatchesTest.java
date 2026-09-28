@@ -182,7 +182,7 @@ class DigestMatchesTest {
     }
 
     private static List<Finding> findings(SourceReading reading) {
-        return new DigestMatches(reading.repository()).findings(reading.parsed());
+        return new DigestMatches(new ProjectEvidence(reading.repository())).findings(reading.parsed());
     }
 
     private static String entry(String digest) {

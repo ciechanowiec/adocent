@@ -53,7 +53,7 @@ class ArchiveContainmentTest {
         SourceReading reading = workspace.reading(entry(path), Language.POLISH);
         assertEquals(Optional.empty(), reading.file(reading.entries().getFirst()));
         assertRejected(reading);
-        assertTrue(new DigestMatches(reading.repository()).findings(reading.parsed()).isEmpty());
+        assertTrue(new DigestMatches(new ProjectEvidence(reading.repository())).findings(reading.parsed()).isEmpty());
         assertTrue(new QuoteEvidence(reading).checks().isEmpty());
         assertTrue(new PinnedSources(reading, new GitState(reading.repository())).findings().isEmpty());
     }
@@ -141,7 +141,9 @@ class ArchiveContainmentTest {
         assertEquals(0, process.waitFor());
         SourceReading reading = workspace.reading(entry(ArchiveWorkspace.ARCHIVE), Language.ENGLISH);
         assertRejected(reading);
-        assertEquals(List.of(), new DigestMatches(reading.repository()).findings(reading.parsed()));
+        assertEquals(
+            List.of(), new DigestMatches(new ProjectEvidence(reading.repository())).findings(reading.parsed())
+        );
     }
 
     @Test

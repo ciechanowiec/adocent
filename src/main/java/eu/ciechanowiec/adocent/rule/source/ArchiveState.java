@@ -2,8 +2,11 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
@@ -52,12 +55,27 @@ record ArchiveState(String file, long size, String digest) {
      * @throws FailedRunException when the bytes cannot be read or hashed
      */
     static ArchiveState required(Path file) {
-        try {
-            byte[] bytes = Files.readAllBytes(file);
-            String digest = HexFormat.of().formatHex(MessageDigest.getInstance(ALGORITHM).digest(bytes));
-            return new ArchiveState(file.toString(), bytes.length, digest);
-        } catch (IOException | NoSuchAlgorithmException exception) {
-            throw new FailedRunException("The archived file %s cannot be hashed as SHA-256".formatted(file), exception);
+        MessageDigest digest = algorithm(file);
+        try (
+            InputStream bytes = Files.newInputStream(file);
+            OutputStream hashed = new DigestOutputStream(OutputStream.nullOutputStream(), digest)
+        ) {
+            long size = bytes.transferTo(hashed);
+            return new ArchiveState(file.toString(), size, HexFormat.of().formatHex(digest.digest()));
+        } catch (IOException exception) {
+            throw unhashed(file, exception);
         }
+    }
+
+    private static MessageDigest algorithm(Path file) {
+        try {
+            return MessageDigest.getInstance(ALGORITHM);
+        } catch (NoSuchAlgorithmException exception) {
+            throw unhashed(file, exception);
+        }
+    }
+
+    private static FailedRunException unhashed(Path file, Exception cause) {
+        return new FailedRunException("The archived file %s cannot be hashed as SHA-256".formatted(file), cause);
     }
 }

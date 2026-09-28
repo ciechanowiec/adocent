@@ -93,6 +93,9 @@ public record SourceChecks(ProjectRepository repository, ProjectEvidence evidenc
         if (this.pinned().stream().anyMatch(runs)) {
             this.evidence().pinningAhead(parsed);
         }
+        if (runs.test(new DigestMatches(this.evidence()))) {
+            this.evidence().digestsAhead(parsed);
+        }
     }
 
     /*
@@ -114,7 +117,9 @@ public record SourceChecks(ProjectRepository repository, ProjectEvidence evidenc
      * citation rests on are pinned by the repository that keeps it.
      */
     private List<BuiltInCheck> reached() {
-        return Stream.concat(new ArchiveChecks(this.repository()).all().stream(), this.pinned().stream()).toList();
+        return Stream.concat(
+            new ArchiveChecks(this.repository(), this.evidence()).all().stream(), this.pinned().stream()
+        ).toList();
     }
 
     private List<BuiltInCheck> pinned() {

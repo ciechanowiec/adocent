@@ -4,7 +4,6 @@ import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -16,9 +15,9 @@ import java.util.Optional;
  * for every entry, even when several entries name the same file. Each run reads the actual bytes.
  * Extracted text, recognition caches and Git state cannot establish byte identity.
  *
- * @param repository the project that owns the archive
+ * @param evidence what the archived sources of a document give the checks, gathered once each
  */
-record DigestMatches(ProjectRepository repository) implements BuiltInCheck {
+record DigestMatches(ProjectEvidence evidence) implements BuiltInCheck {
 
     private static final String DIGEST = "SHA-256";
 
@@ -31,8 +30,17 @@ record DigestMatches(ProjectRepository repository) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        SourceReading reading = new SourceReading(parsed, this.repository());
-        return reading.archived().stream().flatMap(entry -> mismatch(reading, entry).stream()).toList();
+        return this.evidence().digests(parsed);
+    }
+
+    /**
+     * Hashes the archived file of every entry recording a digest, several files at once.
+     *
+     * @param reading the document and the project its archived files are kept in
+     * @return the entries whose archived bytes differ from the recorded digest, in entry order
+     */
+    static List<Finding> mismatches(SourceReading reading) {
+        return reading.archived().parallelStream().flatMap(entry -> mismatch(reading, entry).stream()).toList();
     }
 
     private static Optional<Finding> mismatch(SourceReading reading, BibliographyEntry entry) {
