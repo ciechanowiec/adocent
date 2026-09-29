@@ -19,8 +19,6 @@ public record Vocabulary(Set<String> accepted) {
 
     private static final String SPACE = " ";
 
-    private static final String WORD = "[\\p{L}\\p{N}_]";
-
     private static final Map<String, Pattern> NAME_PATTERNS = new ConcurrentHashMap<>();
 
     /**
@@ -66,9 +64,9 @@ public record Vocabulary(Set<String> accepted) {
      *
      * <p>The offsets are zero based and the end is exclusive, like a regular-expression match. A
      * component written elsewhere is outside: only an occurrence of the complete, case-sensitive
-     * phrase at word boundaries covers it. Paired single or double underscores may enclose the
-     * complete name as italics. Escaped delimiters and underscores inside a larger token do not
-     * establish those boundaries.
+     * phrase at term boundaries covers it. Paired single or double underscores may enclose a
+     * longer italic span containing the name. Escaped delimiters and underscores inside a larger
+     * token do not establish those boundaries.
      *
      * @param wording the author wording to search
      * @param from    the first character of the stretch
@@ -76,20 +74,28 @@ public record Vocabulary(Set<String> accepted) {
      * @return whether no declared name fully contains the stretch
      */
     public boolean outsideName(CharSequence wording, int from, int until) {
+        TermText text = new TermText(wording.toString());
         return this.names()
             .stream()
-            .flatMap(name -> exact(name).matcher(wording).results())
-            .noneMatch(found -> found.start() <= from && found.end() >= until);
+            .allMatch(name -> text.outside(exact(name), from, until));
+    }
+
+    /**
+     * Checks spelling containment in every exact entry, including punctuation-separated names.
+     *
+     * @param wording the author wording
+     * @param from    the first character of the spelling finding
+     * @param until   one past its last character
+     * @return whether no complete declared spelling covers the finding
+     */
+    public boolean outsideSpelling(String wording, int from, int until) {
+        TermText text = new TermText(wording);
+        return this.accepted().stream().allMatch(term -> text.outside(exact(term), from, until));
     }
 
     private static Pattern exact(String name) {
-        return NAME_PATTERNS.computeIfAbsent(name, Vocabulary::namePattern);
-    }
-
-    private static Pattern namePattern(String name) {
-        String literal = Pattern.quote(name);
-        return Pattern.compile(
-            "(?<!%s)(?:%s|(?<!\\\\)(_{1,2})%s\\1)(?!%s)".formatted(WORD, literal, literal, WORD)
+        return NAME_PATTERNS.computeIfAbsent(
+            name, term -> term.contains(SPACE) ? TermText.bounded(term, 0) : TermText.complete(term, 0)
         );
     }
 

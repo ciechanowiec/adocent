@@ -152,7 +152,7 @@ class AcronymOrderTest {
     void preservesFamiliarTermsNamesQuotesAndCode(@TempDir Path root) {
         ParsedDocument document = parsed(
             root, """
-                DNA, GDP and PDF. PDFs. APIs. `GNI`.
+                DNA, UTC and PDF. PDFs. APIs. `GNI`.
 
                 [quote]
                 ____

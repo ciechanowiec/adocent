@@ -75,6 +75,16 @@ class VocabularyAcronymTest {
     }
 
     @Test
+    void requiresAnExpansionForAnAcronymRemovedFromTheFamiliarCorpus(@TempDir Path workspace) {
+        assertEquals(List.of(OBJECTION.formatted("WAF")), raised(workspace, "WAF", NOTHING));
+        assertEquals(
+            List.of(), new Acronyms(NOTHING).findings(
+                document(workspace, "The web application firewall (WAF) checks requests. WAF logs are retained.")
+            )
+        );
+    }
+
+    @Test
     void stillReportsAUseBeforeALaterLowercaseExpansion(@TempDir Path workspace) {
         assertEquals(
             List.of(3),

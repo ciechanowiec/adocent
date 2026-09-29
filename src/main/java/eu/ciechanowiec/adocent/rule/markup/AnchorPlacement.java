@@ -17,7 +17,7 @@ import java.util.stream.IntStream;
 record AnchorPlacement(ParsedDocument parsed) {
 
     /**
-     * Reports block anchors off their section heading and ordinary anchors not directly on text.
+     * Reports anchors outside their section heading, table or figure metadata, or inline text.
      *
      * @return placement defects at declaration openings
      */
@@ -33,7 +33,8 @@ record AnchorPlacement(ParsedDocument parsed) {
                 .map(
                     anchor -> new Finding(
                         anchor.span(), "Place a section anchor alone directly above its heading, "
-                            + "or place an ordinary anchor directly on its text", Optional.empty()
+                            + "a table or figure anchor within its attached metadata, "
+                            + "or an ordinary anchor directly on its text", Optional.empty()
                     )
                 )
         ).toList();
@@ -45,6 +46,8 @@ record AnchorPlacement(ParsedDocument parsed) {
                 .anyMatch(
                     heading -> heading.position() == position + 1
                         && heading.identifier().filter(anchor.id()::equals).isPresent()
+                ) || this.parsed().facts().structure().anchors().stream().anyMatch(
+                    attached -> attached.position() == position && attached.identifier().equals(anchor.id())
                 );
         }
         return new AnchorDeclarations(anchor.line().written()).all().stream()

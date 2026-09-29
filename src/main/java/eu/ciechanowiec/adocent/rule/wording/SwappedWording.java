@@ -73,20 +73,23 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
         return this.pattern()
             .matcher(line.wording())
             .results()
+            .filter(
+                match -> this.swap(line.matched(match))
+                    .outsideReplacement(line.wording(), match.start(), match.end())
+            )
             .map(match -> line.found(match, this.said(line, match)));
     }
 
     private String said(WordedLine line, MatchResult match) {
         String found = line.matched(match);
-        return this.message().formatted(found, this.due(found));
+        return this.message().formatted(found, this.swap(found).due());
     }
 
-    private String due(String found) {
+    private WordSwap swap(String found) {
         return this.swaps()
             .stream()
             .filter(swap -> swap.covers(found))
             .findFirst()
-            .map(WordSwap::due)
             .orElseThrow(
                 () -> new FailedRunException("No entry of the corpus is %s".formatted(found))
             );

@@ -1,0 +1,52 @@
+package eu.ciechanowiec.adocent.document;
+
+import eu.ciechanowiec.adocent.facts.BlockAnchor;
+import eu.ciechanowiec.adocent.facts.SourceLine;
+import java.util.Optional;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import org.asciidoctor.ast.StructuralNode;
+import org.asciidoctor.ast.Table;
+
+/**
+ * A table or figure's own standalone anchor within its contiguous source metadata.
+ *
+ * @param node    the already parsed native block
+ * @param context the source context of this native occurrence
+ */
+record NativeBlockAnchor(StructuralNode node, ProseContext context) {
+
+    private static final Pattern METADATA = Pattern.compile("(?:\\.[^\\s.].*|\\[.*])");
+
+    Optional<BlockAnchor> attached() {
+        return Optional.ofNullable(this.node().getId()).filter(_ -> this.supported()).flatMap(this::declared);
+    }
+
+    private boolean supported() {
+        return this.node() instanceof Table || "image".equals(this.node().getContext())
+            || new VisualContext(this.node(), this.context()).diagram().isPresent();
+    }
+
+    private Optional<BlockAnchor> declared(String identifier) {
+        return SourceRecords.position(this.node()).stream()
+            .flatMapToInt(position -> IntStream.range(1, position).map(distance -> position - distance))
+            .takeWhile(this::metadata).boxed()
+            .filter(position -> this.declares(position, identifier))
+            .findFirst().map(position -> new BlockAnchor(identifier, position));
+    }
+
+    private boolean metadata(int position) {
+        return METADATA.matcher(this.context().spans().source().at(position).text().strip()).matches();
+    }
+
+    private boolean declares(int position, String identifier) {
+        SourceLine line = this.context().spans().source().at(position);
+        return new AnchorDeclarations(line).all().stream()
+            .filter(AnchorDeclaration::declared)
+            .filter(declaration -> declaration.identifier().equals(identifier))
+            .anyMatch(
+                declaration -> line.text().substring(0, declaration.span().startColumn() - 1).isBlank()
+                    && line.text().substring(declaration.span().endColumn()).isBlank()
+            );
+    }
+}

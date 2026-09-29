@@ -10,10 +10,11 @@ import java.util.List;
  * @param tables     actual table columns and header spans
  * @param cells      native AsciiDoc cell source contexts
  * @param references full native reference contexts and supplied target facts
+ * @param anchors    standalone anchors attached to native tables and figures
  */
 public record DocumentStructure(
     List<ProseBody> bodies, List<ListGroup> lists, List<TableGrid> tables, List<MarkupCell> cells,
-    ReferenceContext references
+    ReferenceContext references, List<BlockAnchor> anchors
 ) {
 
     /**
@@ -24,5 +25,6 @@ public record DocumentStructure(
         lists = List.copyOf(lists);
         tables = List.copyOf(tables);
         cells = List.copyOf(cells);
+        anchors = List.copyOf(anchors);
     }
 }

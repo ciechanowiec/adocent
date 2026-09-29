@@ -105,7 +105,8 @@ class OpeningAbstractTest {
             new NativeFacts(
                 facts.sourceRecords(), facts.headings(), facts.blocks(),
                 new DocumentStructure(
-                    structure.bodies(), structure.lists(), structure.tables(), structure.cells(), unmarked
+                    structure.bodies(), structure.lists(), structure.tables(), structure.cells(), unmarked,
+                    structure.anchors()
                 )
             )
         );

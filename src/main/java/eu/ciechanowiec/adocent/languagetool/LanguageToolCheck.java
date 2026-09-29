@@ -180,6 +180,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> NominalHead.keeps(match, standing))
             .filter(PossessiveIts::keeps)
             .filter(RelativeOne::keeps)
+            .filter(TerminalPlural::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .map(match -> located(match, naming))
             .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
@@ -243,7 +244,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         String written, String worded, AcronymExpansions expansions, RuleMatch match
     ) {
         if (new ReplacementProjection(match.getRule().getId()).selected()) {
-            return this.vocabulary().outsideName(worded, match.getFromPos(), match.getToPos())
+            return this.vocabulary().outsideSpelling(worded, match.getFromPos(), match.getToPos())
                 && this.unaccepted(covered(worded, match), expansions);
         }
         return !(match.getRule() instanceof SpellingCheckRule)
@@ -253,7 +254,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
     private boolean spellingObjected(
         String written, String worded, AcronymExpansions expansions, RuleMatch match
     ) {
-        return this.vocabulary().outsideName(worded, match.getFromPos(), match.getToPos())
+        return this.vocabulary().outsideSpelling(worded, match.getFromPos(), match.getToPos())
             && this.ordinarySpellingObjected(written, worded, expansions, match);
     }
 

@@ -99,7 +99,7 @@ class AcronymCommandTest {
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
         String previous = wording(language, "The note describes the gate.", "Ten opis dotyczy bramy.");
-        String sentence = wording(language, "The report lists DNA, GDP, and PDF.", "Raport wymienia DNA, GDP i PDF.");
+        String sentence = wording(language, "The report lists DNA, UTC, and PDF.", "Raport wymienia DNA, UTC i PDF.");
         configure(run, wording(language, "== About the Document", "== Opis dokumentu"), sentence);
         Files.writeString(input, original.replace(previous, sentence));
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));

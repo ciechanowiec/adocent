@@ -1,0 +1,96 @@
+package eu.ciechanowiec.adocent.vocabulary;
+
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+
+/**
+ * Literal term occurrences with source-preserving italic boundaries.
+ *
+ * @param written  the wording with its original source delimiters
+ * @param unmarked the same wording with valid italic delimiters blanked
+ */
+public record TermText(String written, String unmarked) {
+
+    private static final String WORD = "[\\p{L}\\p{M}\\p{N}_]";
+
+    private static final String JOIN = "[./-]";
+
+    private static final int CONTENT = 2;
+
+    private static final Pattern ITALIC = Pattern.compile(
+        "(?<![\\p{L}\\p{M}\\p{N}_\\\\])(_{1,2})([^_\\s](?:[^_\\r\\n]*[^_\\\\\\s])?)\\1"
+            + "(?![\\p{L}\\p{M}\\p{N}_])"
+    );
+
+    /**
+     * Prepares one offset-preserving reading for every term checked at this location.
+     *
+     * @param written the original wording
+     */
+    public TermText(String written) {
+        this(written, unmarked(written));
+    }
+
+    /**
+     * Bounds a complete multiword name while preserving punctuation around its occurrence.
+     *
+     * @param term  the literal name
+     * @param flags the matching case policy
+     * @return the literal expression at word boundaries
+     */
+    public static Pattern bounded(String term, int flags) {
+        return Pattern.compile("(?<!%s)%s(?!%s)".formatted(WORD, Pattern.quote(term), WORD), flags);
+    }
+
+    /**
+     * Bounds a literal term without accepting a component of a longer identifier or dotted version.
+     *
+     * @param term  the complete literal term
+     * @param flags the matching case policy
+     * @return the bounded literal expression
+     */
+    public static Pattern complete(String term, int flags) {
+        return Pattern.compile(
+            "(?<!%s)(?<!%s%s)%s(?!%s|%s%s)".formatted(WORD, WORD, JOIN, Pattern.quote(term), WORD, JOIN, WORD),
+            flags
+        );
+    }
+
+    /**
+     * Says whether no complete occurrence contains the supplied source span.
+     *
+     * <p>Only valid italic delimiters are blanked. A finding may include those delimiters, but all
+     * of its wording must lie inside the literal term. The offsets remain zero based and end exclusive.
+     *
+     * @param terms the accepted complete terms
+     * @param from  the first source character
+     * @param until one past the last source character
+     * @return whether the source span remains outside the accepted occurrences
+     */
+    public boolean outside(Pattern terms, int from, int until) {
+        int first = IntStream.range(from, until).filter(at -> !this.delimiter(at))
+            .findFirst().orElse(until);
+        int last = IntStream.range(first, until).filter(at -> !this.delimiter(at))
+            .max().stream().map(at -> at + 1).findFirst().orElse(first);
+        return first == last || terms.matcher(this.unmarked()).results()
+            .noneMatch(found -> found.start() <= first && found.end() >= last);
+    }
+
+    private boolean delimiter(int at) {
+        return this.written().charAt(at) == '_' && this.unmarked().charAt(at) == ' ';
+    }
+
+    private static String unmarked(String written) {
+        StringBuilder result = new StringBuilder(written);
+        ITALIC.matcher(written).results().forEach(italic -> blank(result, italic));
+        return result.toString();
+    }
+
+    private static void blank(StringBuilder result, MatchResult italic) {
+        IntStream.concat(
+            IntStream.range(italic.start(), italic.start(CONTENT)),
+            IntStream.range(italic.end(CONTENT), italic.end())
+        ).forEach(at -> result.setCharAt(at, ' '));
+    }
+}
