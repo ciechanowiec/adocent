@@ -317,6 +317,7 @@
         "Structure.SectionNesting",
         "Structure.LoneSubsection",
         "Structure.NumberedParagraphs",
+        "Structure.NumberedProseIntroduction",
         "Structure.NumberingDepth",
         "Structure.GenuineList",
         "Structure.LoneListItem",

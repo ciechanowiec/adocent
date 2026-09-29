@@ -1,0 +1,62 @@
+package eu.ciechanowiec.adocent.rule.structure;
+
+import eu.ciechanowiec.adocent.document.ClauseShape;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.Paragraph;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.util.List;
+import java.util.regex.Pattern;
+
+/**
+ * Bounded forward-reference wording before positively identified numbered explanations.
+ *
+ * @param vocabulary names whose exact wording belongs to their owner
+ */
+record NumberedProseIntroduction(Vocabulary vocabulary) implements BuiltInCheck {
+
+    private static final int MINIMUM_ITEMS = 2;
+
+    private static final Pattern END = Pattern.compile("[.!?][\"')\\]_*]*\\s*$");
+
+    private static final String MESSAGE = "Introduce numbered explanatory paragraphs with a direct statement "
+        + "of their shared subject, scope, or conditions instead of a forward-pointing enumeration.";
+
+    @Override
+    public RuleId id() {
+        return StructureReading.rule("NumberedProseIntroduction");
+    }
+
+    @Override
+    public List<Finding> findings(ParsedDocument parsed) {
+        ListWording wording = new ListWording(parsed);
+        ClauseShape shape = new ClauseShape(parsed.document().language());
+        ForwardIntroduction phrase = new ForwardIntroduction(parsed.document().language(), this.vocabulary());
+        return new ListRuns(parsed).all().stream().filter(group -> eligible(group, wording, shape))
+            .flatMap(group -> group.introduction().stream())
+            .filter(introduction -> END.matcher(wording.of(introduction)).find())
+            .filter(introduction -> phrase.matches(IntroductionWording.of(introduction, parsed)))
+            .map(introduction -> Finding.at(introduction, MESSAGE)).distinct().toList();
+    }
+
+    private static boolean eligible(ListGroup group, ListWording wording, ClauseShape shape) {
+        boolean placed = group.ordered() && group.introductionAdjacent() && group.items().size() >= MINIMUM_ITEMS;
+        return placed && !GenuineList.candidate(group, wording, shape)
+            && group.items().stream().allMatch(
+                member -> member.item().header().filter(item -> explanatory(item, wording, shape)).isPresent()
+            );
+    }
+
+    private static boolean explanatory(Paragraph paragraph, ListWording wording, ClauseShape shape) {
+        String text = wording.of(paragraph);
+        boolean clause = wording.sentences(paragraph) > 1 || shape.finite(text);
+        boolean sentence = END.matcher(text).find() && clause;
+        return sentence || paragraph.continuations().stream()
+            .filter(continuation -> !wording.quoted().contains(LinePlace.opening(continuation.span())))
+            .map(wording::of)
+            .anyMatch(value -> END.matcher(value).find() && value.codePoints().anyMatch(Character::isLetter));
+    }
+}

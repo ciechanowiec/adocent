@@ -35,7 +35,8 @@ class AcronymOrderTest {
     @ValueSource(
         strings = {"gross national\nincome (GNI). GNI rose.",
             "gross national income\n(GNI). GNI rose.", "Gross National\nIncome (GNI). GNI rose.",
-            "civil society organizations (CSOs). CSOs met.", "żółty znak wodny (ŻZW). ŻZW działa."}
+            "civil society organizations (CSOs). CSOs met.", "żółty znak wodny (ŻZW). ŻZW działa.",
+            "_gross national\nincome (GNI)_. GNI rose.", "__gross national\nincome (GNI)__. GNI rose."}
     )
     void acceptsWrappedAndPluralIntroductions(String prose, @TempDir Path root) {
         assertEquals(List.of(), raised(root, prose));
@@ -44,7 +45,9 @@ class AcronymOrderTest {
     @ParameterizedTest
     @ValueSource(
         strings = {"gross national\n\nincome (GNI).", "* gross national\n* income (GNI).",
-            "|===\n|gross national |income (GNI)\n|===", "gross national\n\n=== income (GNI)"}
+            "|===\n|gross national |income (GNI)\n|===", "gross national\n\n=== income (GNI)",
+            "_gross national\n\nincome (GNI)_", "* _gross national\n* income (GNI)_",
+            "|===\n|_gross national |income (GNI)_\n|==="}
     )
     void doesNotBorrowWordsFromAnotherNativeOwner(String prose, @TempDir Path root) {
         assertEquals(
@@ -83,6 +86,27 @@ class AcronymOrderTest {
             List.of(5), raised(root, "gross national income (GNI).\n\n== GNI Growth")
                 .stream().map(finding -> finding.span().startLine()).toList()
         );
+    }
+
+    @Test
+    void resetsAfterAnItalicizedExpansion(@TempDir Path root) {
+        assertEquals(
+            List.of(7), raised(root, "_gross national income (GNI)_.\n\n== Growth\n\nGNI rose.")
+                .stream().map(finding -> finding.span().startLine()).toList()
+        );
+    }
+
+    @Test
+    @SneakyThrows
+    void keepsItalicizedExpansionOffsetsAcrossAnInclude(@TempDir Path root) {
+        Files.writeString(root.resolve("words.adoc"), "income (GNI)_. GNI rose.\n");
+        assertEquals(List.of(), raised(root, "_gross national\ninclude::words.adoc[]"));
+        Files.writeString(root.resolve("words.adoc"), "income (GNI)_. GNI rose.\n\n== Growth\n\nGNI fell.\n");
+        List<Finding> findings = raised(root, "_gross national\ninclude::words.adoc[]");
+        assertEquals(1, findings.size());
+        assertEquals(Path.of("words.adoc"), findings.getFirst().span().path());
+        assertEquals(5, findings.getFirst().span().startLine());
+        assertEquals(1, findings.getFirst().span().startColumn());
     }
 
     @Test

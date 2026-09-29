@@ -1,0 +1,9 @@
+= Title
+
+== Requirements
+
+// adocent-disable-next-line Structure.NumberedProseIntroduction
+The following two requirements apply.
+
+. The service validates requests.
+. The service encrypts responses.

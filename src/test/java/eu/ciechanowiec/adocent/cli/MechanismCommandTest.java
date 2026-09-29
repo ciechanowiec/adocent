@@ -88,6 +88,14 @@ class MechanismCommandTest {
         return run.perform("lint", ArchiveIdentityCommandTest.document("en"), CommandGrammar.JSON_OPTION);
     }
 
-    record Change(String control, String mutation, String vocabulary, String rule) {
+    /**
+     * One case supplied to the parameterized command test.
+     *
+     * @param control    the accepted wording
+     * @param mutation   the wording that must produce a finding
+     * @param vocabulary the declared spellings
+     * @param rule       the expected finding identity
+     */
+    public record Change(String control, String mutation, String vocabulary, String rule) {
     }
 }

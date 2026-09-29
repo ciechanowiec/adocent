@@ -19,6 +19,7 @@ record ListChecks(Vocabulary vocabulary) {
     List<BuiltInCheck> all() {
         return List.of(
             new NumberedParagraphs(),
+            new NumberedProseIntroduction(this.vocabulary()),
             new NumberingDepth(),
             new GenuineList(this.vocabulary()),
             new LoneListItem(),

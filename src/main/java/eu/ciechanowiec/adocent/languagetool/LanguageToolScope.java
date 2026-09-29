@@ -11,6 +11,7 @@ import java.util.Set;
  * source punctuation must not be replaced by the opposite upstream house style. The two English
  * range patterns are named separately because the Polish rule with the same ID has another purpose.
  * The apostrophe rule misreads ordinary plurals as possessives and supplies an unfinished message.
+ * The second Oxford-clause pattern similarly mistakes a coordinated noun modifier for a clause.
  *
  * @param language the language whose concrete patterns are selected
  */
@@ -19,7 +20,7 @@ record LanguageToolScope(Language language) {
     private static final Set<String> ENGLISH = Set.of(
         "DATE_FUTURE_VERB_PAST", "DATE_FUTURE_VERB_PAST_US", "AGREEMENT_THEIR_HIS",
         "DASH_RULE[5]", "DASH_RULE[6]", "ABLE_TO_PASSIVE[1]", "TIRED_INTENSIFIERS", "EN_REDUNDANCY_REPLACE",
-        "IT_IS_OBVIOUS", "IN_ORDER_TO", "APOSTROPHE_S"
+        "IT_IS_OBVIOUS", "IN_ORDER_TO", "APOSTROPHE_S", "OXFORD_NEW_CLAUSE[2]"
     );
 
     private static final Set<String> POLISH = Set.of("PL_ELLIPSIS", "PL_WORD_REPEAT");

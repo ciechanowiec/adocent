@@ -75,7 +75,7 @@ class DeclaredSpellingTest {
         assertEquals(
             1, new EnglishChecks(NAMED).all().stream()
                 .filter(check -> "AmericanSpelling".equals(check.id().name()))
-                .flatMap(check -> check.findings(parsed).stream()).count()
+                .mapToLong(check -> check.findings(parsed).size()).sum()
         );
     }
 

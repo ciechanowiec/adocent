@@ -38,6 +38,17 @@
     "failingExample": ". The first paragraph is numbered.\n\nThe second paragraph is not."
   },
   {
+    "id": "Structure.NumberedProseIntroduction",
+    "group": "Structure",
+    "name": "NumberedProseIntroduction",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Forward-pointing enumeration before numbered explanatory paragraphs",
+    "rationale": "A direct introduction states the shared subject of numbered explanations without presenting them as a fragment list.",
+    "reference": "README-guideline-writing.adoc#numbered-prose-introductions",
+    "failingExample": "The following two requirements apply.\n\n. The service validates requests.\n. The service encrypts responses."
+  },
+  {
     "id": "Structure.NumberingDepth",
     "group": "Structure",
     "name": "NumberingDepth",

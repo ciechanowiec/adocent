@@ -298,9 +298,16 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
     private static Finding finding(Sentence sentence, RuleMatch match) {
         return new Finding(
             span(sentence, match),
-            match.getMessage().replace(OPENED, QUOTED).replace(CLOSED, QUOTED),
+            message(match).replace(OPENED, QUOTED).replace(CLOSED, QUOTED),
             match.getSuggestedReplacements().stream().findFirst()
         );
+    }
+
+    private static String message(RuleMatch match) {
+        return "OXFORD_NEW_CLAUSE[1]".equals(match.getRule().getFullId())
+            ? "Consider adding a comma before 'and' to separate the completed list from the following clause,"
+                + " which has its own subject and verb."
+            : match.getMessage();
     }
 
     /*

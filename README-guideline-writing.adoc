@@ -913,6 +913,63 @@ The agreement ends when one of the following events happens:
 . Every level contains at least two items. A lone item's content is written in prose. The rule mirrors the xref:#no-lone-subsection[rule against lone subsections].
 . In AsciiDoc, list markers follow the xref:#numbering-hierarchy[numbering hierarchy].
 
+[[numbered-prose-introductions]]
+==== Direct Introductions to Numbered Explanations
+
+. Introduce explanatory paragraphs with a concrete statement of their shared subject, purpose, scope, or conditions. The introduction supplies the context that the paragraphs develop.
+. In English, don't introduce numbered explanations with a forward-pointing phrase such as _the following constraints_ or _the following two phases_. In Polish, don't use the forward-pointing forms of [.lang-pl]_następujący_, such as [.lang-pl]_następujące ograniczenia_, for that purpose.
++
+[.bad-example]
+.{bad-icon} Bad example: English introduction
+====
+[source,asciidoc]
+----
+The following two requirements apply.
+
+. The service validates requests.
+. The service encrypts responses.
+----
+====
++
+[.good-example]
+.{good-icon} Good example: English introduction
+====
+[source,asciidoc]
+----
+The service enforces two requirements.
+
+. The service validates requests.
+. The service encrypts responses.
+----
+====
++
+[.bad-example]
+.{bad-icon} Bad example: Polish introduction
+====
+[source,asciidoc]
+----
+Obowiązują następujące dwa wymagania.
+
+. Serwer sprawdza żądania.
+. Serwer zapisuje odpowiedzi.
+----
+====
++
+[.good-example]
+.{good-icon} Good example: Polish introduction
+====
+[source,asciidoc]
+----
+Serwer spełnia dwa wymagania.
+
+. Serwer sprawdza żądania.
+. Serwer zapisuje odpowiedzi.
+----
+====
+. The restriction concerns introductions to explanations. It doesn't apply to introductions to xref:#genuine-list[genuine lists], tables, or figures. Temporal uses, such as _the following morning_ and [.lang-pl]_zmiany następujące po wdrożeniu_, retain their meaning. _Following these rules_ means complying with the rules and doesn't introduce an enumeration.
+. The restriction doesn't prohibit _described below_, [.lang-pl]_poniższy_, or [.lang-pl]_opisany poniżej_. Use these expressions only when the reference helps the reader locate the explanation.
+. In AsciiDoc, apply this distinction to introductions to xref:#numbered-paragraph[numbered paragraphs], including nested numbered paragraphs. The introduction and each numbered explanation remain understandable without their headings or xref:#paragraph-header[paragraph headers].
+
 [[exhaustive-lists]]
 ==== Complete Lists or Clearly Marked Samples
 

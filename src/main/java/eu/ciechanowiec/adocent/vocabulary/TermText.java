@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.vocabulary;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import org.intellij.lang.annotations.MagicConstant;
 
 /**
  * Literal term occurrences with source-preserving italic boundaries.
@@ -39,7 +40,7 @@ public record TermText(String written, String unmarked) {
      * @param flags the matching case policy
      * @return the literal expression at word boundaries
      */
-    public static Pattern bounded(String term, int flags) {
+    public static Pattern bounded(String term, @MagicConstant(flagsFromClass = Pattern.class) int flags) {
         return Pattern.compile("(?<!%s)%s(?!%s)".formatted(WORD, Pattern.quote(term), WORD), flags);
     }
 
@@ -50,7 +51,7 @@ public record TermText(String written, String unmarked) {
      * @param flags the matching case policy
      * @return the bounded literal expression
      */
-    public static Pattern complete(String term, int flags) {
+    public static Pattern complete(String term, @MagicConstant(flagsFromClass = Pattern.class) int flags) {
         return Pattern.compile(
             "(?<!%s)(?<!%s%s)%s(?!%s|%s%s)".formatted(WORD, WORD, JOIN, Pattern.quote(term), WORD, JOIN, WORD),
             flags
@@ -69,16 +70,16 @@ public record TermText(String written, String unmarked) {
      * @return whether the source span remains outside the accepted occurrences
      */
     public boolean outside(Pattern terms, int from, int until) {
-        int first = IntStream.range(from, until).filter(at -> !this.delimiter(at))
+        int first = IntStream.range(from, until).filter(this::content)
             .findFirst().orElse(until);
-        int last = IntStream.range(first, until).filter(at -> !this.delimiter(at))
+        int last = IntStream.range(first, until).filter(this::content)
             .max().stream().map(at -> at + 1).findFirst().orElse(first);
         return first == last || terms.matcher(this.unmarked()).results()
             .noneMatch(found -> found.start() <= first && found.end() >= last);
     }
 
-    private boolean delimiter(int at) {
-        return this.written().charAt(at) == '_' && this.unmarked().charAt(at) == ' ';
+    private boolean content(int at) {
+        return this.written().charAt(at) != '_' || this.unmarked().charAt(at) != ' ';
     }
 
     private static String unmarked(String written) {

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -19,6 +20,11 @@ import java.util.stream.Stream;
  * final words spell the acronym. Matching those initials prevents an incidental parenthesized
  * acronym from treating unrelated preceding prose as its expansion. The capitalized forms already
  * accepted by the rule keep their established interpretation.
+ *
+ * <p>Valid italic delimiters are blanked before the expansion is matched. Folding a fragment's
+ * line breaks to single spaces also permits wrapped italic spans without moving any character's
+ * source offset. The caller supplies each native prose owner separately, so formatting cannot
+ * join independent paragraphs, items or cells into an expansion.
  *
  * @param terms the acronyms the document expands
  */
@@ -70,9 +76,10 @@ public record AcronymExpansions(Set<String> terms) {
     }
 
     static List<AcronymExpansion> located(CharSequence wording) {
+        String unmarked = new TermText(wording.toString().replace('\n', ' ').replace('\r', ' ')).unmarked();
         return Stream.concat(
-            EXPANDED.matcher(wording).results().map(match -> expansion(match, 1)),
-            WORDS.matcher(wording).results().filter(AcronymExpansions::matchingInitials)
+            EXPANDED.matcher(unmarked).results().map(match -> expansion(match, 1)),
+            WORDS.matcher(unmarked).results().filter(AcronymExpansions::matchingInitials)
                 .map(match -> expansion(match, 2))
         ).distinct().toList();
     }

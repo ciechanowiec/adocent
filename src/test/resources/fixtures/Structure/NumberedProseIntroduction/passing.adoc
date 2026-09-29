@@ -1,0 +1,8 @@
+= Title
+
+== Requirements
+
+The service enforces two requirements.
+
+. The service validates requests.
+. The service encrypts responses.

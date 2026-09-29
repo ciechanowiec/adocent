@@ -1,0 +1,19 @@
+= Title
+
+== Examples
+
+[quote]
+____
+The following two requirements apply.
+
+. The service validates requests.
+. The service encrypts responses.
+____
+
+[source,asciidoc]
+----
+The following two requirements apply.
+
+. The service validates requests.
+. The service encrypts responses.
+----

@@ -76,6 +76,7 @@
         -->
         <jackson2.version>2.18.9</jackson2.version>
         <opennlp.version>2.5.12</opennlp.version>
+        <intellij-annotations.version>12.0</intellij-annotations.version>
         <!--
             The runtime that executes the recognition models inside the Java process. The image
             supplies it beside the other provided libraries, and its one archive carries the native
@@ -157,6 +158,13 @@
     </dependencyManagement>
 
     <dependencies>
+        <dependency>
+            <!-- Declares the regex flag contract using the annotation artifact already on the classpath. -->
+            <groupId>com.intellij</groupId>
+            <artifactId>annotations</artifactId>
+            <version>${intellij-annotations.version}</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <!--
                 The recognition models are ONNX graphs, and this is the runtime that executes them. It
