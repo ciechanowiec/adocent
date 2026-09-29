@@ -6,15 +6,12 @@ import eu.ciechanowiec.adocent.config.RuleNames;
 import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.document.DocumentParse;
-import eu.ciechanowiec.adocent.document.PrintedPages;
-import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolEngines;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
-import eu.ciechanowiec.adocent.rule.readability.ProseMeasure;
 import eu.ciechanowiec.adocent.rule.source.Gathered;
 import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -61,7 +58,6 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
             () -> RuleSelection.of(this.effective(language)), "The rules could not be selected"
         );
         ParsedDocument parsed = this.parsed();
-        Document document = parsed.document();
         RuleSelection selection = selecting.joined();
         List<RaisedFinding> raised = new RuleExecution(
             parsed,
@@ -69,21 +65,12 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
             this.rules(),
             vocabulary
         ).raised();
-        List<RaisedFinding> surviving = new Suppressions(
-            document.source(), new RuleNames(this.rules().registry())
-        ).surviving(raised).stream().distinct().sorted().toList();
-        return new LintResult(surviving, this.context(parsed, selection));
+        return new LintResult(this.surviving(parsed, raised), LintContext.of(parsed, selection));
     }
 
-    private LintContext context(ParsedDocument parsed, RuleSelection selection) {
-        Language language = parsed.document().language();
-        return new LintContext(
-            parsed.document().input().toString(),
-            language,
-            selection.identifiers().size(),
-            ProseMeasure.of(parsed),
-            PrintedPages.of(parsed.document().source())
-        );
+    private List<RaisedFinding> surviving(ParsedDocument parsed, List<RaisedFinding> raised) {
+        return new Suppressions(parsed.document().source(), new RuleNames(this.rules().registry()))
+            .surviving(raised).stream().distinct().sorted().toList();
     }
 
     private Language language() {

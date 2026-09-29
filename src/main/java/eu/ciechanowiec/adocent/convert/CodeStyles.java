@@ -45,18 +45,18 @@ record CodeStyles(String xml) {
      * @param paragraph the paragraph to measure
      * @return the common measurable font, or nothing when its layout is unsupported
      */
-    Optional<Font> font(String paragraph) {
+    Optional<CodeFont> font(String paragraph) {
         Map<String, String> styles = STYLES.matcher(this.xml()).results()
             .collect(Collectors.toMap(style -> style.group(1), style -> style.group(2), (_, last) -> last));
         String defaults = DEFAULTS.matcher(this.xml()).results().map(MatchResult::group).findFirst().orElse("");
         String base = inherited("SourceCode", styles, new HashSet<>()) + defaults;
-        List<Optional<Font>> fonts = WordRun.runs().matcher(paragraph).results()
+        List<Optional<CodeFont>> fonts = WordRun.runs().matcher(paragraph).results()
             .filter(run -> run.group().contains("<w:t"))
             .map(run -> resolved(run.group(), base, styles)).toList();
         return fonts.isEmpty() || fonts.stream().distinct().count() != 1 ? Optional.empty() : fonts.getFirst();
     }
 
-    private static Optional<Font> resolved(String run, String base, Map<String, String> styles) {
+    private static Optional<CodeFont> resolved(String run, String base, Map<String, String> styles) {
         String character = RUN_STYLE.matcher(run).results().findFirst()
             .map(style -> inherited(style.group(1), styles, new HashSet<>())).orElse("");
         String cascade = run + character + base;
@@ -67,7 +67,7 @@ record CodeStyles(String xml) {
         }
         int halfPoints = Integer.parseInt(size.group(1));
         return Optional.ofNullable(ADVANCES.get(font.group(1))).filter(_ -> halfPoints > 0)
-            .map(advance -> new Font(font.group(1), halfPoints, advance));
+            .map(advance -> new CodeFont(font.group(1), halfPoints, advance));
     }
 
     private static String inherited(String name, Map<String, String> styles, Set<String> visited) {
@@ -77,32 +77,5 @@ record CodeStyles(String xml) {
         String style = styles.getOrDefault(name, "");
         return style + PARENT.matcher(style).results().findFirst()
             .map(parent -> inherited(parent.group(1), styles, visited)).orElse("");
-    }
-
-    /**
-     * A fixed ASCII advance and its size, independent of the exporting host's installed fonts.
-     *
-     * @param name       the requested face, retained to distinguish mixed fonts with equal advances
-     * @param halfPoints the font size in half points
-     * @param advance    the width of one character in thousandths of an em
-     */
-    record Font(String name, int halfPoints, int advance) {
-
-        private static final int EM_UNITS = 1000;
-
-        private static final int TWIPS_PER_HALF_POINT = 10;
-
-        /**
-         * Finds the largest half-point size within the available width, never enlarging the block.
-         *
-         * @param width   the available width in twentieths of a point
-         * @param columns the longest line's character count
-         * @return the fitting size in half points
-         */
-        int fitted(int width, int columns) {
-            long room = (long) width * EM_UNITS;
-            long line = (long) columns * this.advance() * TWIPS_PER_HALF_POINT;
-            return (int) Math.min(this.halfPoints(), room / line);
-        }
     }
 }

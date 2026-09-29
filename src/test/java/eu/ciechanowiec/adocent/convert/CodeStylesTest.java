@@ -35,7 +35,7 @@ class CodeStylesTest {
                 + style("SourceCode", "<w:basedOn w:val=\"Base\" />") + style("Base", CONSOLAS) + "</w:styles>"
         );
         assertEquals(
-            Optional.of(new CodeStyles.Font("Consolas", ELEVEN_POINTS, CONSOLAS_ADVANCE)), styles.font(
+            Optional.of(new CodeFont("Consolas", ELEVEN_POINTS, CONSOLAS_ADVANCE)), styles.font(
                 RUN.formatted("")
             )
         );
@@ -49,12 +49,12 @@ class CodeStylesTest {
         );
         String character = "<w:rStyle w:val=\"VerbatimChar\" />";
         assertEquals(
-            Optional.of(new CodeStyles.Font("Consolas", ELEVEN_POINTS, CONSOLAS_ADVANCE)), styles.font(
+            Optional.of(new CodeFont("Consolas", ELEVEN_POINTS, CONSOLAS_ADVANCE)), styles.font(
                 RUN.formatted(character)
             )
         );
         assertEquals(
-            Optional.of(new CodeStyles.Font("Courier New", NINE_POINTS, COURIER_ADVANCE)),
+            Optional.of(new CodeFont("Courier New", NINE_POINTS, COURIER_ADVANCE)),
             styles.font(RUN.formatted(character + COURIER + "<w:sz w:val=\"18\" />"))
         );
     }

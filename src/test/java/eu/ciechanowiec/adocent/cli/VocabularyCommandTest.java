@@ -45,7 +45,7 @@ class VocabularyCommandTest {
     void refusesTheMissingVocabularyBeforeReadingDocumentIncludes(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
         run.document(DOCUMENT, "= Title%n%ninclude::%s[]%n".formatted(UNREADABLE_INCLUDE));
-        Files.write(workspace.resolve(UNREADABLE_INCLUDE), "Text".getBytes(StandardCharsets.UTF_16));
+        Files.writeString(workspace.resolve(UNREADABLE_INCLUDE), "Text", StandardCharsets.UTF_16);
         Files.delete(workspace.resolve(VOCABULARY));
         Outcome missingVocabulary = run.perform("lint", DOCUMENT);
         assertEquals(ExitCode.FAILED, missingVocabulary.code());

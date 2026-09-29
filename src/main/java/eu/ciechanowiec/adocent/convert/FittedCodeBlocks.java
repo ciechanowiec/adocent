@@ -64,11 +64,11 @@ record FittedCodeBlocks(NumberingLevels levels, CodeStyles styles) implements Pa
 
     private String resized(String paragraph, List<String> lines, int width) {
         int columns = lines.stream().mapToInt(String::length).max().orElse(0);
-        Optional<CodeStyles.Font> font = this.styles().font(paragraph);
+        Optional<CodeFont> font = this.styles().font(paragraph);
         if (columns == 0 || width <= 0 || font.isEmpty()) {
             return paragraph;
         }
-        CodeStyles.Font original = font.orElseThrow();
+        CodeFont original = font.orElseThrow();
         int fitted = original.fitted(width, columns);
         int minimum = minimum(lines.size());
         return fitted >= original.halfPoints() || fitted * PERCENT < original.halfPoints() * minimum

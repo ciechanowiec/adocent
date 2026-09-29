@@ -1,7 +1,9 @@
 package eu.ciechanowiec.adocent.lint;
 
+import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.document.PrintedPages;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.readability.ProseMeasure;
 
 /**
@@ -20,4 +22,18 @@ import eu.ciechanowiec.adocent.rule.readability.ProseMeasure;
 public record LintContext(
     String document, Language language, int rules, ProseMeasure prose, PrintedPages pages
 ) {
+
+    /**
+     * Measures the parsed document against the selection that actually ran.
+     *
+     * @param parsed    the checked document
+     * @param selection the completed rule selection
+     * @return the context reported beside its findings
+     */
+    public static LintContext of(ParsedDocument parsed, RuleSelection selection) {
+        return new LintContext(
+            parsed.document().input().toString(), parsed.document().language(), selection.identifiers().size(),
+            ProseMeasure.of(parsed), PrintedPages.of(parsed.document().source())
+        );
+    }
 }

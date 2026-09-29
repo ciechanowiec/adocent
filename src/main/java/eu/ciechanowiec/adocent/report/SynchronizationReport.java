@@ -74,9 +74,10 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
     }
 
     private Stream<String> summary(Decoration decoration) {
-        String stated = this.changed().isEmpty()
-            ? "The project files already match adocent %s: %s".formatted(this.version(), this.counts())
-            : "Synchronized the project files with adocent %s: %s".formatted(this.version(), this.counts());
+        String pattern = this.changed().isEmpty()
+            ? "The project files already match adocent %s: %s"
+            : "Synchronized the project files with adocent %s: %s";
+        String stated = pattern.formatted(this.version(), this.counts());
         return Stream.of(
             decoration.succeeded() + decoration.green(stated),
             decoration.faint(INDENT + "Init took %s".formatted(this.elapsed().written()))

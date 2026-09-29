@@ -1100,7 +1100,7 @@ The color of the label was recognized by the team traveling to the theater.
 [[other-language-wording]]
 ==== Wording in Another Language Marked as Such
 
-. A word, phrase, or passage written in a language other than the document's language is marked with its language. The mark tells a reader which language the wording belongs to, and it tells a checking tool to read the wording with the spelling and grammar of that language rather than of the document. A word that came from another language but is now an ordinary word of the document's language, listed in its dictionaries, needs no mark. For example, _software_ in a Polish document and _kindergarten_ in an English one are left unmarked.
+. A word, phrase, or passage written in a language other than the document's language is marked with its language. The mark tells a reader which language the wording belongs to, and it tells a checking tool to read the wording with the spelling and grammar of that language rather than of the document. A word borrowed from another language needs no mark if it's now an ordinary word of the document's language and is listed in its dictionaries. For example, _software_ in a Polish document and _kindergarten_ in an English one are left unmarked.
 . In AsciiDoc, the mark is the role `lang-` followed by the language code. A span with no formatting carries the role in front of a pair of `+#+` characters, as in `+[.lang-pl]#Terminy płatności#+`, and a pair of `+##+` characters marks a span inside a word. The role also stands in front of italic text, as in `+[.lang-pl]_31 sierpnia 2028_+`, when the wording is italicized for its own reason. A `[.lang-pl]` line directly above a paragraph or a delimited block marks the whole block.
 
 [.bad-example]
@@ -2147,7 +2147,7 @@ At every nesting level, a xref:#numbered-paragraph[numbered paragraph] has at le
 [[paragraph-headers]]
 ==== Optional Paragraph Headers in Bold Sentence Case
 
-A xref:#numbered-paragraph[numbered paragraph] may open with a [[paragraph-header]]_paragraph header_ - a bold phrase that names the paragraph's topic. The header stands alone on the item's line. The paragraph's text follows as a continuation under the xref:#continuation-attachment[continuation rule] or as nested numbered paragraphs. A paragraph header uses sentence case: the first word and any proper nouns, acronyms, or identifiers are capitalized, while ordinary words that follow remain lowercase. It never uses title case and never ends with a period. A header is due when it helps the reader scan, for example when the paragraph is long and holds several sentences or the item heads a group of nested items whose shared topic needs a name. A header is omitted when it adds nothing: for example, a paragraph of one or two sentences whose topic is already stated by the section heading doesn't restate that topic in bold. A paragraph header is the one place where bold appears in body text - see the xref:#inline-markup-roles[inline-formatting rules].
+A xref:#numbered-paragraph[numbered paragraph] may open with a [[paragraph-header]]_paragraph header_ - a bold phrase that names the paragraph's topic. The header stands alone on the item's line. The paragraph's text follows as a continuation under the xref:#continuation-attachment[continuation rule] or as nested numbered paragraphs. A paragraph header uses sentence case: the first word and any proper nouns, acronyms, or identifiers are capitalized, while ordinary words that follow remain lowercase. It never uses title case and never ends with a period. A header is due when it helps the reader scan, for example when the paragraph is long and holds several sentences or the item heads a group of nested items whose shared topic needs a name. A header is omitted when it adds nothing: for example, a paragraph of one or two sentences doesn't restate its topic in bold if the section heading already states that topic. A paragraph header is the one place where bold appears in body text - see the xref:#inline-markup-roles[inline-formatting rules].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -2533,7 +2533,7 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 
 . A closing square bracket inside a xref:#quote[quote] is written as `\]` so it doesn't end the footnote.
 
-. A footnote whose body doesn't open with a reference to an entry in the xref:#source-list[source list] is an ordinary footnote, and no rule of this section restricts it.
+. A footnote is an ordinary footnote if its body doesn't open with a reference to an entry in the xref:#source-list[source list]. No rule of this section restricts an ordinary footnote.
 . A claim based on a xref:#web-source[web source] uses a xref:#citation-footnote[citation footnote] to cite the source's entry in the xref:#source-list[source list]. The entry gives the web address in its xref:#source-url[`URL`] field. A direct link to the web source doesn't replace the citation footnote.
 +
 [.bad-example]
@@ -2655,7 +2655,7 @@ Before delivery, read the finished document in its rendered form and run the thr
 [[independent-verification]]
 === Independent Review When Available
 
-Verification is strongest when the reviewer didn't write the text. An author who verifies their own citations reads each claim already believing it, and that belief survives a sympathetic re-reading, so a real defect slips past. A reviewer who never saw the draft, or a reviewer given only the claim, the quote, and the source, holds no such belief and catches what the author overlooks. An independent reviewer, whether a second person or an AI subagent, runs the verification where one is available. Otherwise, the author runs it, because a self-check, though weaker, beats none.
+Verification is strongest when the reviewer didn't write the text. An author who verifies their own citations reads each claim already believing it, and that belief survives a sympathetic re-reading, so a real defect slips past. A reviewer holds no such belief if they have never seen the draft or receive only the claim, the quote, and the source. That reviewer catches what the author overlooks. An independent reviewer, whether a second person or an AI subagent, runs the verification where one is available. Otherwise, the author runs it, because a self-check, though weaker, beats none.
 
 [[verify-citations]]
 === Review of Every Citation Against Its Source

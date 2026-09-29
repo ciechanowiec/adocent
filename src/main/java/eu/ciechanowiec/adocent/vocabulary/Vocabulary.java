@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -18,6 +20,8 @@ public record Vocabulary(Set<String> accepted) {
     private static final String SPACE = " ";
 
     private static final String WORD = "[\\p{L}\\p{N}_]";
+
+    private static final Map<String, Pattern> NAME_PATTERNS = new ConcurrentHashMap<>();
 
     /**
      * Copies the spellings so that the vocabulary stays the vocabulary it was assembled as.
@@ -79,6 +83,10 @@ public record Vocabulary(Set<String> accepted) {
     }
 
     private static Pattern exact(String name) {
+        return NAME_PATTERNS.computeIfAbsent(name, Vocabulary::namePattern);
+    }
+
+    private static Pattern namePattern(String name) {
         String literal = Pattern.quote(name);
         return Pattern.compile(
             "(?<!%s)(?:%s|(?<!\\\\)(_{1,2})%s\\1)(?!%s)".formatted(WORD, literal, literal, WORD)

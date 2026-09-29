@@ -38,7 +38,7 @@ class RegistryReportTest {
 
     @Test
     void writesEveryRuleWithItsSeverityAndTheLanguagesItRunsIn() {
-        String line = lineOf(written(List.of(NONWORDS)), "Prose.Nonwords");
+        String line = nonwordLine(written(List.of(NONWORDS)));
         assertTrue(line.contains("error"), line);
         assertTrue(line.contains("en pl"), line);
     }
@@ -82,7 +82,7 @@ class RegistryReportTest {
             List.of("en")
         );
         List<String> lines = written(List.of(NONWORDS, sprawling));
-        assertTrue(lineOf(lines, "Prose.Nonwords").length() < sprawling.id().length());
+        assertTrue(nonwordLine(lines).length() < sprawling.id().length());
     }
 
     @Test
@@ -96,7 +96,7 @@ class RegistryReportTest {
         return new RegistryReport(rules, TOOK).text(PLAIN).lines().toList();
     }
 
-    private static String lineOf(List<String> lines, String identifier) {
-        return lines.stream().filter(line -> line.contains(identifier)).findFirst().orElseThrow();
+    private static String nonwordLine(List<String> lines) {
+        return lines.stream().filter(line -> line.contains(NONWORDS.id())).findFirst().orElseThrow();
     }
 }
