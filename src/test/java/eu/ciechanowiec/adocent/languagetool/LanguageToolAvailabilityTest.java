@@ -27,7 +27,7 @@ class LanguageToolAvailabilityTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "DATE_FUTURE_VERB_PAST", "APOSTROPHE_S", "IN_ORDER_TO", "ABLE_TO_PASSIVE",
+            "DATE_FUTURE_VERB_PAST", "APOSTROPHE_S", "POSSESSIVE_APOSTROPHE", "IN_ORDER_TO", "ABLE_TO_PASSIVE",
             "DASH_RULE", "PASSIVE_VOICE", "REP_PASSIVE_VOICE", "EN_COMPOUNDS",
             "EN_DIACRITICS_REPLACE_ORTHOGRAPHY"
         }
