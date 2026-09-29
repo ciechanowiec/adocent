@@ -10,8 +10,14 @@ import java.util.stream.Stream;
  * no section is pinned twice over. The three corrections that need the numbering read back go last,
  * because each of them measures a paragraph against a numbering that everything before them has
  * finished changing.
+ *
+ * @param examples the private example boundaries from this conversion
  */
-record DocumentCorrections() {
+record DocumentCorrections(List<ExampleBoundary> examples) {
+
+    DocumentCorrections {
+        examples = List.copyOf(examples);
+    }
 
     /**
      * Names everything corrected in the body, in order.
@@ -25,7 +31,7 @@ record DocumentCorrections() {
     List<PartTransform> all(
         NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors, CodeStyles styles
     ) {
-        return Stream.of(body(), new TableCorrections().all(), measured(levels, continuations, anchors, styles))
+        return Stream.of(body(), new TableCorrections().all(), this.measured(levels, continuations, anchors, styles))
             .flatMap(List::stream)
             .toList();
     }
@@ -47,11 +53,12 @@ record DocumentCorrections() {
      * What is corrected last, each of it measuring a paragraph against what everything before it has
      * finished changing.
      */
-    private static List<PartTransform> measured(
+    private List<PartTransform> measured(
         NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors, CodeStyles styles
     ) {
         return List.of(
             new AlignedListContinuations(levels, continuations),
+            new ExampleBoxes(this.examples(), levels),
             new ResizedImages(levels),
             new FittedCodeBlocks(levels, styles),
             new StrippedBookmarks(anchors)

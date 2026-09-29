@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Optional;
@@ -25,22 +27,50 @@ import java.util.regex.Pattern;
 record AlignedListContinuations(NumberingLevels levels, ContinuationNumbers continuations)
                                implements PartTransform {
 
-    private static final Pattern PARAGRAPHS = Pattern.compile("<w:p\\b[^>]*>.*?</w:p>", Pattern.DOTALL);
+    private static final Pattern BLOCKS = Pattern.compile(
+        "<w:tc\\b[^>]*>|</w:tc>|<w:p\\b[^>]*>.*?</w:p>", Pattern.DOTALL
+    );
+
+    private static final String CELL_START = "<w:tc";
+
+    private static final String CELL_END = "</w:tc>";
 
     private static final Pattern HEADING = Pattern.compile("<w:pStyle w:val=\"Heading[1-6]\"");
 
     @Override
     public String applied(String xml) {
-        NavigableMap<Integer, Integer> open = new TreeMap<>();
-        Matcher paragraphs = PARAGRAPHS.matcher(xml);
+        Deque<NavigableMap<Integer, Integer>> scopes = new ArrayDeque<>();
+        scopes.push(new TreeMap<>());
+        Matcher paragraphs = BLOCKS.matcher(xml);
         StringBuilder built = new StringBuilder(xml.length());
         while (paragraphs.find()) {
             paragraphs.appendReplacement(
-                built, Matcher.quoteReplacement(this.aligned(paragraphs.group(), open))
+                built, Matcher.quoteReplacement(this.scoped(paragraphs.group(), scopes))
             );
         }
         paragraphs.appendTail(built);
         return built.toString();
+    }
+
+    /*
+     * A cell's prose and lists cannot erase the surrounding paragraph's continuation column.
+     * Each cell therefore owns a separate list scope, including cells inside nested tables.
+     */
+    private String scoped(String block, Deque<NavigableMap<Integer, Integer>> scopes) {
+        boolean opening = block.startsWith(CELL_START);
+        if (opening || CELL_END.equals(block)) {
+            cellScope(scopes, opening);
+            return block;
+        }
+        return this.aligned(block, scopes.getFirst());
+    }
+
+    private static void cellScope(Deque<NavigableMap<Integer, Integer>> scopes, boolean opening) {
+        if (opening) {
+            scopes.push(new TreeMap<>());
+        } else {
+            scopes.pop();
+        }
     }
 
     private String aligned(String paragraph, NavigableMap<Integer, Integer> open) {

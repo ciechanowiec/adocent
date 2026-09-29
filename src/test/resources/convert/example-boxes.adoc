@@ -1,0 +1,74 @@
+= Example enclosures
+:!example-caption:
+
+[[destination]]
+== Destination
+
+Outside before.
+
+[.unrelated.bad-example]
+.A freely named caption
+====
+First bad paragraph with *bold text* and xref:destination[a reference].
+
+Second bad paragraph with https://example.com[a link] and a footnote.footnote:[A retained note.]
+
+* An editable bullet.
+* Another editable bullet.
+====
+
+[.good-example]
+.A mixed example
+====
+Correct prose.
+
+[source,text]
+----
+| An editable code block with spaces and explicit breaks |
+| The second line stays a second line                   |
+----
+
+[cols="1,1",options="header"]
+|===
+|Name |Value
+|Gate |Open
+|===
+
+[.bad-example]
+.An inner example
+======
+Inner bad prose.
+======
+====
+
+[.good-example]
+====
+Untitled green prose.
+====
+
+.Good example
+====
+Unmarked example stays ordinary.
+====
+
+[cols="1a,1",options="header"]
+|===
+|Example |Explanation
+|
+[.good-example]
+.Inside a cell
+====
+An example within an existing table cell.
+====
+|The enclosure uses its cell width.
+|===
+
+[source,asciidoc]
+----
+[.bad-example]
+====
+Displayed markup stays code.
+====
+----
+
+Outside after.

@@ -22,6 +22,10 @@ class DocumentPartTest {
 
     private static final long HALVED = 500_000L;
 
+    private static final long CELL_DRAWN = 2_311_400L;
+
+    private static final long CELL_HALVED = 1_155_700L;
+
     private static final String BYLINE
         = "<w:p><w:pPr><w:pStyle w:val=\"Author\" /></w:pPr><w:r><w:t>%s</w:t></w:r></w:p>";
 
@@ -62,6 +66,18 @@ class DocumentPartTest {
     void narrowsAPictureToTheRoomItIsGivenAndKeepsItsProportions() {
         assertEquals(
             drawing("", ROOM, HALVED), resized(drawing("", 2L * ROOM, DRAWN))
+        );
+    }
+
+    @Test
+    void fitsAPictureInsideThePaddingOfAnExampleCell() {
+        String opening = "<w:tbl><w:tblPr><w:tblCellMar><w:left w:w=\"180\" w:type=\"dxa\" />"
+            + "<w:right w:w=\"180\" w:type=\"dxa\" /></w:tblCellMar></w:tblPr><w:tr><w:tc>"
+            + "<w:tcPr><w:tcW w:w=\"4000\" w:type=\"dxa\" /></w:tcPr>";
+        String closing = "</w:tc></w:tr></w:tbl>";
+        assertEquals(
+            opening + drawing("", CELL_DRAWN, CELL_HALVED) + closing,
+            resized(opening + drawing("", 2L * ROOM, ROOM) + closing)
         );
     }
 

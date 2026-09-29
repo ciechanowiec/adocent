@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
+import java.util.Iterator;
 import java.util.function.Function;
 import java.util.regex.MatchResult;
 
@@ -15,7 +16,7 @@ import java.util.regex.MatchResult;
  */
 record ResizedImages(NumberingLevels levels) implements PartTransform {
 
-    private static final XmlRewrite PARAGRAPHS = new XmlRewrite("<w:p\\b[^>]*>.*?</w:p>");
+    private static final XmlRewrite PARAGRAPHS = new XmlRewrite(WordTable.paragraphs().pattern());
 
     private static final XmlRewrite EXTENT = new XmlRewrite(
         "<wp:extent\\s+cx=\"(\\d+)\"\\s+cy=\"(\\d+)\"\\s*/>"
@@ -29,11 +30,15 @@ record ResizedImages(NumberingLevels levels) implements PartTransform {
 
     @Override
     public String applied(String xml) {
-        return PARAGRAPHS.in(xml, paragraph -> this.capped(paragraph.group()));
+        if (!xml.contains(DRAWING)) {
+            return xml;
+        }
+        Iterator<CodeBlockArea> areas = CodeBlockArea.in(xml).iterator();
+        return PARAGRAPHS.in(xml, paragraph -> this.capped(paragraph.group(), areas.next().width()));
     }
 
-    private String capped(String paragraph) {
-        int budget = PageArea.usable() - this.levels().indentOf(paragraph);
+    private String capped(String paragraph, int width) {
+        int budget = width - this.levels().indentOf(paragraph);
         if (!paragraph.contains(DRAWING) || budget <= 0) {
             return paragraph;
         }

@@ -25,9 +25,11 @@ record DocxConversion(SourceDocument document, CitationTree citations, PandocCom
 
     @Override
     public void into(Path target) {
-        String docbook = new DocbookText(this.document(), this.citations()).rendered() + CLOSING;
+        ExampleDocbook docbook = ExampleDocbook.in(
+            new DocbookText(this.document(), this.citations()).rendered() + CLOSING
+        );
         new PandocRun(this.command(), this.document())
-            .converted(docbook, this.reference(), target);
-        new DocxFormatting(target).applied();
+            .converted(docbook.text(), this.reference(), target);
+        new DocxFormatting(target, docbook.boundaries()).applied();
     }
 }

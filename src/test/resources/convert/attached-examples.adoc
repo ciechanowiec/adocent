@@ -1,0 +1,54 @@
+= Attached examples
+:!example-caption:
+
+. First-level parent text.
++
+[.bad-example]
+.Attached red
+====
+Red example body.
+
+* First bullet inside the example.
+* Second bullet inside the example.
+
+[cols="1a,1",options="header"]
+|===
+|Steps |Status
+|
+. First cell step.
+. Second cell step.
+|Open
+|===
+====
++
+[.good-example]
+.Attached green
+====
+Green example body.
+====
+. Second parent text.
+.. Nested parent text.
++
+[.good-example]
+.Nested green
+====
+Nested example body.
+
+. Inner numbered parent.
++
+[.bad-example]
+.Inner red
+======
+Inner example body.
+======
+. Other inner parent.
+====
+.. Other nested parent.
+
+== Unattached
+
+[.good-example]
+.Independent green
+====
+Independent example body.
+====

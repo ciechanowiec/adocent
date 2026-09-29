@@ -43,7 +43,8 @@ record CodeBlockArea(Element paragraph) {
             factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
             Element root = factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)))
                 .getDocumentElement();
-            return descendants(root, "w:p").stream().map(CodeBlockArea::new).toList();
+            return ("w:p".equals(root.getTagName()) ? List.of(root) : descendants(root, "w:p"))
+                .stream().map(CodeBlockArea::new).toList();
         } catch (ParserConfigurationException | SAXException | IOException exception) {
             throw new FailedRunException("The DOCX document cannot be read to fit its code blocks", exception);
         }
@@ -56,6 +57,15 @@ record CodeBlockArea(Element paragraph) {
      */
     int width() {
         return ancestor(this.paragraph(), "w:tc").map(CodeBlockArea::cellWidth).orElse(PageArea.usable());
+    }
+
+    /**
+     * Tells whether Word positions a new table within an existing cell rather than on the page.
+     *
+     * @return whether the paragraph is inside a table cell
+     */
+    boolean inCell() {
+        return ancestor(this.paragraph(), "w:tc").isPresent();
     }
 
     /**
