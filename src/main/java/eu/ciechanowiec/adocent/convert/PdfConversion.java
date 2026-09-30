@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import org.asciidoctor.Attributes;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
+import org.asciidoctor.extension.Treeprocessor;
 
 /**
  * The document a reader prints, rendered with a theme and a Ruby styling loaded beside it.
@@ -19,11 +20,11 @@ import org.asciidoctor.SafeMode;
  * it read first, the directory the adocent archive carries follows it, and the directory the PDF
  * backend ships closes the list, because the carried theme is written against the faces found there.
  *
- * @param document  the document to render
- * @param citations the conversion-local citation display repair
- * @param resources the theme and the fonts the rendering reads
+ * @param document    the document to render
+ * @param preparation the conversion-local section and citation preparation
+ * @param resources   the theme and the fonts the rendering reads
  */
-record PdfConversion(SourceDocument document, CitationTree citations, ConversionResources resources) implements
+record PdfConversion(SourceDocument document, Treeprocessor preparation, ConversionResources resources) implements
                     Rendering {
 
     private static final String THEME = "pdf-theme";
@@ -38,13 +39,14 @@ record PdfConversion(SourceDocument document, CitationTree citations, Conversion
 
     @Override
     public void into(Path target) {
-        new StyledEngine().engine().rendered(this.document().file(), this.options(target), this.citations());
+        new StyledEngine().engine().rendered(this.document().file(), this.options(target), this.preparation());
     }
 
     private Options options(Path target) {
         return Options.builder()
             .backend("pdf")
             .safe(SafeMode.UNSAFE)
+            .sourcemap(true)
             .standalone(true)
             .baseDir(this.document().directory())
             .toFile(target.toFile())
@@ -54,6 +56,7 @@ record PdfConversion(SourceDocument document, CitationTree citations, Conversion
 
     private Attributes attributes() {
         return Attributes.builder()
+            .attribute("producer", "")
             .attribute(THEME, this.resources().theme().toString())
             .attribute(FONTS, this.fonts())
             .build();

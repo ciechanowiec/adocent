@@ -45,10 +45,15 @@
       "description": "The top-level `rules` mapping defines rule states and settings shared by English and Polish documents."
     },
     "convert": {
-      "description": "The `convert` mapping optionally configures PDF and DOCX conversion. Each omitted key retains the built-in behavior.",
+      "description": "The `convert` mapping optionally configures HTML, PDF, and DOCX conversion. Each omitted key retains the built-in behavior.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "includeAbout": {
+          "type": "boolean",
+          "default": false,
+          "description": "Set `includeAbout` to true to retain the section identified by the effective `document.about` heading in HTML, PDF, and DOCX exports. By default, conversion omits that section and its table-of-contents entry while retaining the bibliography and HTML footer. Source files and lint requirements are unchanged."
+        },
         "pdf": {
           "type": "object",
           "additionalProperties": false,

@@ -9,14 +9,14 @@ import java.util.stream.Stream;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The conversion resources a {@code convert} entry points at.
+ * The export behavior and resources a {@code convert} entry selects.
  *
- * <p>Each of the three keys names a file the project supplies in place of one the adocent archive
+ * <p>Each of the three resource paths names a file the project supplies in place of one the adocent archive
  * carries. A configured path is a path adocent will read, so it meets project path safety here, while
  * whether the file it names exists and is usable is read at conversion time rather than while the
  * configuration file is checked.
  *
- * <p>Every key is optional, so a configuration file that omits one leaves the carried resource
+ * <p>Every resource path is optional, so a configuration file that omits one leaves the carried resource
  * standing in its place.
  *
  * @param configuration the parsed configuration file
@@ -30,6 +30,18 @@ public record ConfiguredConversion(JsonNode configuration) {
     private static final List<String> FONTS = List.of("pdf", "fontsDirectory");
 
     private static final List<String> REFERENCE = List.of("docx", "referenceDocument");
+
+    /**
+     * Says whether exports retain the configured section about the document.
+     *
+     * @return whether the configuration explicitly includes the section
+     */
+    public boolean includeAbout() {
+        return Optional.ofNullable(this.configuration().get(ENTRY))
+            .map(entry -> entry.get("includeAbout"))
+            .map(JsonNode::asBoolean)
+            .orElse(false);
+    }
 
     /**
      * Gives the PDF theme the project supplies.

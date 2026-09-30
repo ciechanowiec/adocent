@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.convert;
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
+import org.asciidoctor.extension.Treeprocessor;
 
 /**
  * One document rendered as the DocBook a DOCX conversion is built out of.
@@ -15,10 +16,10 @@ import org.asciidoctor.SafeMode;
  * <p>Native include processing retains the original file's resources and attributes. The scoped
  * citation transformation labels references and expands reuses before inline conversion.
  *
- * @param document  the original document whose directory resolves resources
- * @param citations the conversion-local citation transformation
+ * @param document    the original document whose directory resolves resources
+ * @param preparation the conversion-local section and citation preparation
  */
-record DocbookText(SourceDocument document, CitationTree citations) {
+record DocbookText(SourceDocument document, Treeprocessor preparation) {
 
     private static final String BACKEND = "docbook";
 
@@ -28,13 +29,14 @@ record DocbookText(SourceDocument document, CitationTree citations) {
      * @return the DocBook document the DOCX writer is to read
      */
     String rendered() {
-        return new AsciidoctorEngine().converted(this.document().file(), this.options(), this.citations());
+        return new AsciidoctorEngine().converted(this.document().file(), this.options(), this.preparation());
     }
 
     private Options options() {
         return Options.builder()
             .backend(BACKEND)
             .safe(SafeMode.UNSAFE)
+            .sourcemap(true)
             .standalone(true)
             .baseDir(this.document().directory())
             .toFile(false)

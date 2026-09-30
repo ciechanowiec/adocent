@@ -1,14 +1,18 @@
 package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Pattern;
+import lombok.SneakyThrows;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
+import org.asciidoctor.extension.Treeprocessor;
 
 /**
- * The page a browser reads, rendered with the stock converter and one setting.
+ * The page a browser reads, rendered without the stock converter's generator metadata.
  *
- * <p>That one setting is the safe mode, and it is the one the command line renders with rather than
+ * <p>The safe mode is the one the command line renders with rather than
  * the stricter one the library defaults to, because the boundary a stricter mode would draw is
  * drawn earlier and wider here: every file this document pulls in has already been read against the
  * project repository, so a mode refusing a file of the repository would refuse a file adocent has
@@ -17,19 +21,29 @@ import org.asciidoctor.SafeMode;
  * one that got past that check, and fetching it would carry the conversion out of the repository
  * the check exists to keep it in. The two other formats are rendered without it too.
  *
- * @param document  the document to render
- * @param citations the conversion-local citation display repair
+ * <p>The converter always writes its generator element. Removing its first occurrence leaves
+ * document text intact and finishes before the output file is atomically published.
+ *
+ * @param document    the document to render
+ * @param preparation the conversion-local section and citation preparation
  */
-record HtmlConversion(SourceDocument document, CitationTree citations) implements Rendering {
+record HtmlConversion(SourceDocument document, Treeprocessor preparation) implements Rendering {
+
+    private static final Pattern GENERATOR = Pattern.compile(
+        "(?m)^<meta name=\"generator\" content=\"Asciidoctor [^\"]*\" ?/?>\\n"
+    );
 
     @Override
+    @SneakyThrows
     public void into(Path target) {
-        new AsciidoctorEngine().rendered(this.document().file(), this.options(target), this.citations());
+        new AsciidoctorEngine().rendered(this.document().file(), this.options(target), this.preparation());
+        Files.writeString(target, GENERATOR.matcher(Files.readString(target)).replaceFirst(""));
     }
 
     private Options options(Path target) {
         return Options.builder()
             .safe(SafeMode.UNSAFE)
+            .sourcemap(true)
             .standalone(true)
             .baseDir(this.document().directory())
             .toFile(target.toFile())

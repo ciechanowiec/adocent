@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
+import org.asciidoctor.extension.Treeprocessor;
 
 /**
  * Which conversion produces which format, over the one document a run converts.
@@ -28,9 +29,9 @@ record Renderings(
      */
     Rendering of(OutputFormat format) {
         return switch (format) {
-            case HTML -> new HtmlConversion(this.source(), new CitationTree(new CitationReading(this.parsed())));
+            case HTML -> new HtmlConversion(this.source(), this.tree(false));
             case PDF -> new PdfConversion(
-                this.source(), new CitationTree(new CitationReading(this.parsed())), this.resources()
+                this.source(), this.tree(false), this.resources()
             );
             case DOCX -> this.docx();
         };
@@ -42,9 +43,15 @@ record Renderings(
     private Rendering docx() {
         return new DocxConversion(
             this.source(),
-            new CitationTree(new CitationReading(this.parsed()), true),
+            this.tree(true),
             this.pandoc(),
             this.resources().reference()
+        );
+    }
+
+    private Treeprocessor tree(boolean docx) {
+        return new ExportTree(
+            new CitationTree(new CitationReading(this.parsed()), docx), this.resources(), this.parsed()
         );
     }
 }

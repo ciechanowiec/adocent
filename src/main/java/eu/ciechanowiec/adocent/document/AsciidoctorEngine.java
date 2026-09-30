@@ -146,7 +146,7 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @return the converted document when the options request in-memory output
      */
     public String converted(File document, Options options, Treeprocessor processor) {
-        ExtensionGroup group = this.engine.createGroup().treeprocessor(processor);
+        ExtensionGroup group = this.preparing(processor);
         group.register();
         try {
             return this.engine.convertFile(document, options);
@@ -174,6 +174,15 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      */
     public void rendered(File document, Options options, Treeprocessor processor) {
         this.converted(document, options, processor);
+    }
+
+    @SneakyThrows
+    private ExtensionGroup preparing(Treeprocessor processor) {
+        byte[] script = new CarriedResource("/embedded/conversion/section-indexes.rb").bytes();
+        try (ByteArrayInputStream source = new ByteArrayInputStream(script)) {
+            return this.engine.createGroup().loadRubyClass(source)
+                .treeprocessor(processor).rubyTreeprocessor("AdocentSectionIndexes");
+        }
     }
 
     @SneakyThrows
