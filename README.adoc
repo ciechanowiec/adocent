@@ -23,9 +23,6 @@ ifdef::backend-html5[]
 ifndef::env-github[]
 ++++
 <link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
-<!-- Inlined so the IntelliJ AsciiDoc preview honors the table-layout rules: the preview webview blocks external CSS even in
-     UNSAFE mode, so the remote stylesheet above is dropped in the IDE preview. Mirrors rules already in
-     adoc-css-style.css for the published HTML - enforces [cols="..."] column widths and wraps long content. -->
 <style>
     table.tableblock {
         table-layout: fixed;
@@ -528,6 +525,7 @@ document: <3>
     :!example-caption:
   htmlPreamble: |- <5>
     ifdef::backend-html5[]
+    ifndef::env-github[]
     ++++
     <link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
     <style>
@@ -543,22 +541,33 @@ document: <3>
     </style>
     ++++
     endif::[]
+    endif::[]
   about: |- <6>
     == About the Document
 
-    This document is written in https://asciidoc.org[AsciiDoc^] and follows the controlled link:README-guideline-writing.adoc[writing guideline^].
-
+    . The source text of this document is written in the https://asciidoc.org[AsciiDoc^] markup language.
+    . The source text of this document must follow the link:README-guideline-writing.adoc[Writing Guideline for Utilitarian Non-Fiction^]. The guideline is stored beside the source text in the same Git repository.
+    . The https://github.com/ciechanowiec/adocent[`adocent`^] application lints and converts the source text of this document.
+    . To lint the source text of this document, run this command from the directory containing the source text:
+    +
     [source,bash,subs="attributes+"]
     ----
-    adocent lint {docname}{docfilesuffix}
-    adocent convert {docname}{docfilesuffix} --to html --to pdf --to docx
+    adocent lint "{docname}{docfilesuffix}"
+    ----
+    . To export this document to HTML, PDF, and DOCX, run this command from the directory containing the source text:
+    +
+    [source,bash,subs="attributes+"]
+    ----
+    adocent convert "{docname}{docfilesuffix}" --to html --to pdf --to docx
     ----
   htmlFooter: |- <7>
     ifdef::backend-html5[]
+    ifndef::env-github[]
     ++++
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
     <script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
     ++++
+    endif::[]
     endif::[]
 
 languages: <8>
@@ -1786,7 +1795,21 @@ Really Simple Security
 
 == About the Document
 
-This document is written in https://asciidoc.org[AsciiDoc^].
+. The source text of this document is written in the https://asciidoc.org[AsciiDoc^] markup language.
+. The source text of this document must follow the link:README-guideline-writing.adoc[Writing Guideline for Utilitarian Non-Fiction^]. The guideline is stored beside the source text in the same Git repository.
+. The https://github.com/ciechanowiec/adocent[`adocent`^] application lints and converts the source text of this document.
+. To lint the source text of this document, run this command from the directory containing the source text:
++
+[source,bash,subs="attributes+"]
+----
+adocent lint "{docname}{docfilesuffix}"
+----
+. To export this document to HTML, PDF, and DOCX, run this command from the directory containing the source text:
++
+[source,bash,subs="attributes+"]
+----
+adocent convert "{docname}{docfilesuffix}" --to html --to pdf --to docx
+----
 
 ifdef::backend-html5[]
 ifndef::env-github[]
