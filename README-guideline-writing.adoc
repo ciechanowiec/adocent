@@ -867,105 +867,55 @@ Seeds are stored in sealed bags in a cool room.
 ====
 
 [[lists-for-enumerable-content]]
-==== Genuine Lists of Parallel, Lowercase Fragments
+==== Genuine Lists and Numbered Explanations
 
-. A [[genuine-list]]_genuine list_ presents a set through parallel fragments. Examples of sets include application statuses, available services, required documents, and the events that end an agreement. Each item either names a member of the set or finishes the sentence the introduction starts. An item never stands alone as a separate sentence.
+. A [[genuine-list]]_genuine list_ presents the members of one set as parallel fragments. Each item either names a member of the set or completes the sentence begun by the introduction.
 +
-[.bad-example]
-.{bad-icon} Bad example
+[.good-example]
+.{good-icon} Good example: naming members of a set
 ====
-The workshop fee includes:
+The service enforces the following requirements:
 
-. participants receive materials,
-. participants receive lunch,
-. participants receive a printed workbook.
-
-(The items don't finish the introduction: "The workshop fee includes participants receive materials" isn't a sentence. Each item is a separate sentence, and lowercase openings and commas don't change that.)
+. request validation,
+. response encryption.
 ====
 +
 [.good-example]
-.{good-icon} Good example
+.{good-icon} Good example: completing the introduction's sentence
 ====
-The workshop fee includes:
+The service rejects a request when:
 
-. materials,
-. lunch,
-. a printed workbook.
-====
-+
-[.good-example]
-.{good-icon} Good example
-====
-The agreement ends when one of the following events happens:
+. the token is missing,
+. the token has expired.
 
-. the client terminates the contract,
-. the project budget is spent,
-. the delivery deadline passes.
-
-(Each item finishes the introduction: "The agreement ends when the client terminates the contract.")
+Each item completes a sentence: "The service rejects a request when the token is missing."
 ====
 
-. [[list-introductions]]A sentence or phrase immediately introduces the genuine list and ends with a colon. The introduction identifies the set or supplies the grammatical beginning that each item completes. A table cell may use a concise label. A parent item introducing a nested genuine list serves as its introduction and ends with a colon.
-. Each item begins with a lowercase letter and ends with a comma, except that the final item ends with a period. An item introducing a nested genuine list ends with a colon instead. A proper noun, acronym, quoted label, or case-sensitive token keeps its required capitalization.
-. Every level contains at least two items. A lone item's content is written in prose. The rule mirrors the xref:#no-lone-subsection[rule against lone subsections].
-. In AsciiDoc, list markers follow the xref:#numbering-hierarchy[numbering hierarchy].
-
-[[numbered-prose-introductions]]
-==== Direct Introductions to Numbered Explanations
-
-. Introduce explanatory paragraphs with a concrete statement of their shared subject, purpose, scope, or conditions. The introduction supplies the context that the paragraphs develop.
-. In English, don't introduce numbered explanations with a forward-pointing phrase such as _the following constraints_ or _the following two phases_. In Polish, don't use the forward-pointing forms of [.lang-pl]_następujący_, such as [.lang-pl]_następujące ograniczenia_, for that purpose.
+. [[list-introductions]]The introduction immediately precedes the genuine list and ends with a colon. It may contain _the following_. In a table cell, a concise label may serve as the introduction. _The following_ may also introduce tables, figures, and code listings.
+. Genuine-list items begin with a lowercase letter and end with commas, except that the final item ends with a period. Proper nouns, acronyms, quoted labels, and case-sensitive tokens keep their required capitalization.
+. A genuine list has at least two items at every level. A lone item's content is written in prose, following the xref:#no-lone-subsection[rule against lone subsections]. An item introducing a nested genuine list serves as that list's introduction and ends with a colon.
+. [[numbered-prose-introductions]]Numbered explanations make separate statements in complete sentences. An introduction to these explanations states their shared subject, purpose, or conditions and ends with a period. It doesn't announce them with _the following_.
 +
 [.bad-example]
-.{bad-icon} Bad example: English introduction
+.{bad-icon} Bad example: announcing numbered explanations
 ====
-[source,asciidoc]
-----
+// The forward-pointing introduction is deliberate here.
+// adocent-disable-next-line Structure.NumberedProseIntroduction
 The following two requirements apply.
 
 . The service validates requests.
 . The service encrypts responses.
-----
 ====
 +
 [.good-example]
-.{good-icon} Good example: English introduction
+.{good-icon} Good example: introducing numbered explanations directly
 ====
-[source,asciidoc]
-----
 The service enforces two requirements.
 
 . The service validates requests.
 . The service encrypts responses.
-----
 ====
-+
-[.bad-example]
-.{bad-icon} Bad example: Polish introduction
-====
-[source,asciidoc]
-----
-Obowiązują następujące dwa wymagania.
-
-. Serwer sprawdza żądania.
-. Serwer zapisuje odpowiedzi.
-----
-====
-+
-[.good-example]
-.{good-icon} Good example: Polish introduction
-====
-[source,asciidoc]
-----
-Serwer spełnia dwa wymagania.
-
-. Serwer sprawdza żądania.
-. Serwer zapisuje odpowiedzi.
-----
-====
-. The restriction concerns introductions to explanations. It doesn't apply to introductions to xref:#genuine-list[genuine lists], tables, or figures. Temporal uses, such as _the following morning_ and [.lang-pl]_zmiany następujące po wdrożeniu_, retain their meaning. _Following these rules_ means complying with the rules and doesn't introduce an enumeration.
-. The restriction doesn't prohibit _described below_, [.lang-pl]_poniższy_, or [.lang-pl]_opisany poniżej_. Use these expressions only when the reference helps the reader locate the explanation.
-. In AsciiDoc, apply this distinction to introductions to xref:#numbered-paragraph[numbered paragraphs], including nested numbered paragraphs. The introduction and each numbered explanation remain understandable without their headings or xref:#paragraph-header[paragraph headers].
+. In AsciiDoc, genuine lists and numbered explanations follow the xref:#numbering-hierarchy[numbering hierarchy]. Numbered explanations are written as xref:#numbered-paragraph[numbered paragraphs].
 
 [[exhaustive-lists]]
 ==== Complete Lists or Clearly Marked Samples
