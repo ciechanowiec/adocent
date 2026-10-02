@@ -17,6 +17,7 @@ import java.util.Optional;
  * @param cell          the table cell the paragraph is written in, when it is written in one
  * @param continuations the paragraphs attached to this one by a list continuation, in order
  * @param span          the place in the sources the paragraph was written at
+ * @param blockTitle    whether the native parser established this wording as a block title
  */
 public record Paragraph(
     String text,
@@ -24,7 +25,8 @@ public record Paragraph(
     Optional<ListItem> listItem,
     Optional<TableCell> cell,
     List<Paragraph> continuations,
-    SourceSpan span
+    SourceSpan span,
+    boolean blockTitle
 ) implements DocumentElement {
 
     /**

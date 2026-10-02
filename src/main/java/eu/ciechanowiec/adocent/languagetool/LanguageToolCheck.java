@@ -56,7 +56,8 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * which renders nowhere near the anchor itself but at every cross-reference showing none of its own,
  * and is therefore read apart from the sentence the anchor is written in rather than inside it.
  *
- * <p>A sentence written on the line of a list item or in a table cell, a heading, and the reference
+ * <p>A sentence written on the line of a list item or in a table cell, a heading, a native block title,
+ * and the reference
  * text of an anchor are each read for their wording like any other, and only the rules about the shape of a sentence
  * are held back
  * from them. Such a sentence continues the wording around it rather than standing on its own: it

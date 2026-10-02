@@ -59,7 +59,7 @@ class NumberedProseFormTest {
     @ParameterizedTest
     @MethodSource("introductions")
     @SneakyThrows
-    void acceptsAColonOnlyWhereTheItemIntroducesANestedGenuineList(
+    void distinguishesNestedGenuineListsFromAttachedProse(
         String body, long expected, @TempDir Path root
     ) {
         Path file = root.resolve("document.adoc");

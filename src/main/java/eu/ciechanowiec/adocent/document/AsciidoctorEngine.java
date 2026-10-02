@@ -85,14 +85,14 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @return the tree the parse returns
      */
     StructuralNode loaded(String text, Options options, Collection<LogRecord> raised) {
-        ExtensionGroup languages = this.languages();
+        ExtensionGroup reading = this.reading();
         LogHandler collector = raised::add;
         this.engine.registerLogHandler(collector);
         try {
             return this.engine.load(text, options);
         } finally {
             this.engine.unregisterLogHandler(collector);
-            languages.unregister();
+            reading.unregister();
         }
     }
 
@@ -199,11 +199,15 @@ public record AsciidoctorEngine(Asciidoctor engine) {
     }
 
     @SneakyThrows
-    private ExtensionGroup languages() {
-        byte[] script = new CarriedResource("/embedded/reading/code-languages.rb").bytes();
-        try (ByteArrayInputStream source = new ByteArrayInputStream(script)) {
-            ExtensionGroup group = this.engine.createGroup().loadRubyClass(source)
-                .rubyTreeprocessor("AdocentCodeLanguages");
+    private ExtensionGroup reading() {
+        byte[] languages = new CarriedResource("/embedded/reading/code-languages.rb").bytes();
+        byte[] titles = new CarriedResource("/embedded/reading/block-titles.rb").bytes();
+        try (
+            ByteArrayInputStream languageSource = new ByteArrayInputStream(languages);
+            ByteArrayInputStream titleSource = new ByteArrayInputStream(titles)
+        ) {
+            ExtensionGroup group = this.engine.createGroup().loadRubyClass(languageSource).loadRubyClass(titleSource)
+                .rubyTreeprocessor("AdocentCodeLanguages").rubyTreeprocessor("AdocentBlockTitles");
             group.register();
             return group;
         }

@@ -10,7 +10,7 @@ import java.util.List;
  * @param tables     actual table columns and header spans
  * @param cells      native AsciiDoc cell source contexts
  * @param references full native reference contexts and supplied target facts
- * @param anchors    standalone anchors attached to native tables and figures
+ * @param anchors    standalone anchors attached to native tables, figures and titled verbatim blocks
  */
 public record DocumentStructure(
     List<ProseBody> bodies, List<ListGroup> lists, List<TableGrid> tables, List<MarkupCell> cells,

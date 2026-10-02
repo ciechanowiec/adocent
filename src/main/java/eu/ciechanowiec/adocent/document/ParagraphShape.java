@@ -13,6 +13,8 @@ import java.util.Set;
  * termination mark is read as the sentence it is. A rule that judges how a sentence opens, how it
  * ends, or the subject it states reads a standing paragraph and leaves a fragment alone, while a rule
  * about wording reads both.
+ * A native block title names its block and carries no independent sentence-shape requirement,
+ * including when it contains a complete sentence or occurs below a list continuation.
  *
  * <p>Whether wording carries a subject and a finite verb doesn't decide it. A list item such as
  * {@code the client terminates the contract,} can finish the sentence its introduction starts, so
@@ -35,7 +37,7 @@ public record ParagraphShape(Paragraph paragraph) {
             .filter(item -> item.span().startLine() == this.paragraph().span().startLine())
             .isPresent();
         boolean independent = !onItemLine || this.sentenceShaped();
-        return this.paragraph().cell().isEmpty() && independent;
+        return !this.paragraph().blockTitle() && this.paragraph().cell().isEmpty() && independent;
     }
 
     private boolean sentenceShaped() {

@@ -41,7 +41,8 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
             listItem,
             cell,
             continuations,
-            fragment.span()
+            fragment.span(),
+            false
         );
     }
 
@@ -53,5 +54,18 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
      */
     Paragraph paragraph(SourceFragment fragment) {
         return this.paragraph(fragment, Optional.empty(), Optional.empty(), List.of());
+    }
+
+    /**
+     * Retains the native title role independently of the wording's punctuation or source position.
+     *
+     * @param fragment the title's own source wording
+     * @return the title as authored prose with explicit ownership
+     */
+    Paragraph title(SourceFragment fragment) {
+        return new Paragraph(
+            this.attributes().filled(fragment.raw()), new Sentences(fragment, this).all(),
+            Optional.empty(), Optional.empty(), List.of(), fragment.span(), true
+        );
     }
 }

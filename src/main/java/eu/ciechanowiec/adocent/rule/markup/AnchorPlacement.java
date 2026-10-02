@@ -33,7 +33,7 @@ record AnchorPlacement(ParsedDocument parsed) {
                 .map(
                     anchor -> new Finding(
                         anchor.span(), "Place a section anchor alone directly above its heading, "
-                            + "a table or figure anchor within its attached metadata, "
+                            + "a table, figure, or titled literal/listing block anchor within its attached metadata, "
                             + "or an ordinary anchor directly on its text", Optional.empty()
                     )
                 )

@@ -18,7 +18,8 @@ import java.util.List;
  *
  * <p>What differs between them is not the wording but the shape. A paragraph written on the line of a
  * list item or in a table cell continues the wording that introduces it, and a heading opens the
- * section below it: neither opens uppercase of necessity, ends with a period, or states a subject of
+ * section below it, as a native block title names its block: none opens uppercase of necessity,
+ * ends with a period, or states a subject of
  * its own. Only the rules about the shape of a whole sentence are held back from prose of that kind,
  * and every rule about its wording reads it.
  *

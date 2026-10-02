@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.ListItem;
+import eu.ciechanowiec.adocent.facts.NativeTitle;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import java.util.Collection;
 import java.util.List;
@@ -42,9 +43,10 @@ record Paragraphs(ProseContext context) {
     }
 
     private Optional<Paragraph> titled(StructuralNode node) {
-        return Optional.ofNullable(node.getTitle())
+        return Optional.ofNullable(node.getAttributes().get("adocent-title-source"))
+            .filter(NativeTitle.class::isInstance).map(NativeTitle.class::cast).map(NativeTitle::text)
             .flatMap(written -> this.context().spans().titleOf(node, written))
-            .map(this.context()::paragraph);
+            .map(this.context()::title);
     }
 
     /*

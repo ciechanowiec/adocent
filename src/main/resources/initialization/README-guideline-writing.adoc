@@ -2059,7 +2059,7 @@ total = sum(amounts)
 [[numbered-paragraphs]]
 === Paragraph Numbering and List Nesting
 
-A [[numbered-paragraph]]_numbered paragraph_ is a paragraph written as an item of an AsciiDoc ordered list, so that the renderer prefixes it with a number or letter. Numbering makes each paragraph an addressable unit: for example, a review comment or a xref:#cross-reference[cross-reference] names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is ordinary prose, with full sentences developing one topic under the xref:#single-topic-rule[single-topic rule]. Its sentences use normal capitalization and punctuation. Numbering a paragraph doesn't make it an item in a xref:#genuine-list[genuine list].
+A [[numbered-paragraph]]_numbered paragraph_ is a paragraph written as an item of an AsciiDoc ordered list, so that the renderer prefixes it with a number or letter. Numbering makes each paragraph an addressable unit: for example, a review comment or a xref:#cross-reference[cross-reference] names item 2.3 instead of "the second sentence of the fourth paragraph." A numbered paragraph is ordinary prose, with full sentences developing one topic under the xref:#single-topic-rule[single-topic rule]. Its sentences use normal capitalization and punctuation. A numbered paragraph may end with a colon when it directly introduces an attached table, block image, listing, or literal block. Numbering a paragraph doesn't make it an item in a xref:#genuine-list[genuine list].
 
 [[number-every-paragraph]]
 ==== Numbered Paragraphs in Sections with Multiple Paragraphs
@@ -2347,8 +2347,9 @@ The same checks apply to paper and online applications.
 .. immediately before the first word of the sentence or list item, without a space or line break, if one sentence or item fully defines the concept,
 .. immediately before the paragraph's first word, without a space or line break, if one paragraph fully defines the concept,
 .. on a separate line above the table or figure, if the entire table or figure defines the concept,
+.. on a separate line above a titled literal or listing block, if that entire block is the target,
 .. on a separate line directly above the section heading, if the entire section defines the concept.
-. Between the anchor and a table or figure, only that table's or figure's title and block attributes may appear. No blank line separates the anchor from the table or figure.
+. Between the anchor and its table, figure, or titled literal or listing block, only the block's title and block attributes may appear. No blank line separates the anchor from the block.
 +
 [.good-example]
 .{good-icon} Good example

@@ -3,13 +3,14 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.facts.BlockAnchor;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import org.asciidoctor.ast.StructuralNode;
 import org.asciidoctor.ast.Table;
 
 /**
- * A table or figure's own standalone anchor within its contiguous source metadata.
+ * A supported block's standalone anchor within its contiguous source metadata.
  *
  * @param node    the already parsed native block
  * @param context the source context of this native occurrence
@@ -18,13 +19,21 @@ record NativeBlockAnchor(StructuralNode node, ProseContext context) {
 
     private static final Pattern METADATA = Pattern.compile("(?:\\.[^\\s.].*|\\[.*])");
 
+    private static final Set<String> VERBATIM = Set.of("literal", "listing");
+
     Optional<BlockAnchor> attached() {
         return Optional.ofNullable(this.node().getId()).filter(_ -> this.supported()).flatMap(this::declared);
     }
 
     private boolean supported() {
         return this.node() instanceof Table || "image".equals(this.node().getContext())
+            || this.titledVerbatim()
             || new VisualContext(this.node(), this.context()).diagram().isPresent();
+    }
+
+    private boolean titledVerbatim() {
+        return VERBATIM.contains(this.node().getContext())
+            && Optional.ofNullable(this.node().getTitle()).filter(title -> !title.isBlank()).isPresent();
     }
 
     private Optional<BlockAnchor> declared(String identifier) {
