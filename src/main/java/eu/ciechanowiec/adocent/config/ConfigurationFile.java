@@ -30,7 +30,7 @@ public record ConfigurationFile(ProjectRepository repository) {
         Path file = this.repository().required(this.repository().root().resolve(PATH)).value();
         if (!Files.isRegularFile(file)) {
             throw new FailedRunException(
-                "The configuration file %s is missing. Run adocent init".formatted(PATH)
+                "The configuration file %s is missing. Run 'adocent init'".formatted(PATH)
             );
         }
         return YamlText.at(file).parsed();

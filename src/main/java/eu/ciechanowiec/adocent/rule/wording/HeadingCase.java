@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -62,13 +63,21 @@ public record HeadingCase(String wording, List<String> excepted, Vocabulary voca
     }
 
     /**
-     * Gives ordinary words occurring after the heading's actual opening content.
+     * Gives the positions, among the ordinary words, of the words occurring after the heading's actual
+     * opening content.
+     *
+     * <p>Positions rather than words are given, because a rule judging a later word may have to read the
+     * ordinary words written beside it.
      *
      * @param written the source content before code and names were masked
-     * @return the later ordinary words
+     * @return the positions of the later ordinary words in {@link #ordinary()}, in ascending order
      */
-    public List<String> later(String written) {
-        return this.words().filter(match -> !initial(written, match.start())).map(MatchResult::group).toList();
+    public List<Integer> laterIndices(String written) {
+        List<MatchResult> words = this.words().toList();
+        return IntStream.range(0, words.size())
+            .filter(index -> !initial(written, words.get(index).start()))
+            .boxed()
+            .toList();
     }
 
     private Stream<MatchResult> words() {

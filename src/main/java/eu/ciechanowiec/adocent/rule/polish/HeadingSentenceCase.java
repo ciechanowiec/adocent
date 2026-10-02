@@ -1,12 +1,11 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
+import eu.ciechanowiec.adocent.rule.wording.SentenceCase;
 import eu.ciechanowiec.adocent.rule.wording.WordedHeading;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -19,8 +18,11 @@ import java.util.List;
  * names, and nothing else. A heading carried over from English title case capitalizes every word of
  * itself, which reads to a Polish reader as a string of names rather than as a phrase.
  *
- * <p>Only dictionary-established common capitals are rejected after the actual initial word.
- * Proper-name readings, unknown names and exact declared names keep their own case.
+ * <p>A capital after the actual initial word is rejected when the dictionary reads the word, in
+ * lowercase, as an ordinary word, even where it also knows a name spelled the same way, as it knows
+ * {@code Reguły}. A word the dictionary knows only as a name, a spelling the document's prose
+ * capitalizes by choice, a word beside either of those, an unknown word and an exact declared name
+ * keep their own case.
  *
  * @param vocabulary the vocabulary the document declares its own terms in
  */
@@ -33,8 +35,9 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
+        SentenceCase sentence = SentenceCase.of(parsed, this.vocabulary());
         return new Wording(parsed).headings().stream()
-            .filter(heading -> !this.sentenced(heading))
+            .filter(heading -> !this.sentenced(heading, sentence))
             .map(HeadingSentenceCase::at)
             .toList();
     }
@@ -43,12 +46,11 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
      * A heading whose words say nothing about its case is left alone, which is what an empty list of
      * ordinary words yields here: the first word settles nothing and nothing follows it to count.
      */
-    private boolean sentenced(WordedHeading heading) {
+    private boolean sentenced(WordedHeading heading, SentenceCase sentence) {
         HeadingCase casing = new HeadingCase(heading.wording(), List.of(), this.vocabulary());
         String written = heading.written().text().substring(heading.column() - 1);
-        CapitalizedWord capital = new CapitalizedWord(Language.POLISH, this.vocabulary());
         return casing.opening(written).map(HeadingCase::capitalized).orElse(true)
-            && casing.later(written).stream().noneMatch(word -> capital.ordinary(word).isPresent());
+            && sentence.lowered(casing, written);
     }
 
     private static Finding at(WordedHeading heading) {

@@ -31,7 +31,7 @@ class VocabularyFileTest {
         );
         assertEquals(
             ("The vocabulary file %s is missing. Restore it from version control "
-                + "or run adocent init to create an empty file").formatted(missing),
+                + "or run 'adocent init' to create an empty file").formatted(missing),
             failure.getMessage()
         );
     }

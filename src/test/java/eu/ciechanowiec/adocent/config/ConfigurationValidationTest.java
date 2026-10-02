@@ -31,7 +31,7 @@ class ConfigurationValidationTest {
         FailedRunException failure = assertThrows(
             FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
         );
-        assertTrue(String.valueOf(failure.getMessage()).contains("Run adocent init"));
+        assertTrue(String.valueOf(failure.getMessage()).contains("Run 'adocent init'"));
     }
 
     @Test

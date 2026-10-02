@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.ListItem;
-import eu.ciechanowiec.adocent.facts.NativeTitle;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import java.util.Collection;
 import java.util.List;

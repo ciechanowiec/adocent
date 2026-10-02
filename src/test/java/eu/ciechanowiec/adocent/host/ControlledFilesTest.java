@@ -31,7 +31,7 @@ class ControlledFilesTest {
         );
         String diagnostic = String.valueOf(failure.getMessage());
         assertTrue(diagnostic.contains(SCHEMA));
-        assertTrue(diagnostic.contains("adocent init"));
+        assertTrue(diagnostic.contains("Run 'adocent init'"));
     }
 
     @Test

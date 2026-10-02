@@ -13,6 +13,8 @@ import java.util.Set;
  * APOSTROPHE_S misreads ordinary plurals as possessives and supplies an unfinished message.
  * POSSESSIVE_APOSTROPHE cannot reliably distinguish plural noun modifiers from missing possessives.
  * The second Oxford-clause pattern similarly mistakes a coordinated noun modifier for a clause.
+ * The fifth principal pattern reads every plural principal after a preposition or verb of opposition
+ * as a misspelled principle, though principals also name the parties of an access check.
  *
  * @param language the language whose concrete patterns are selected
  */
@@ -21,7 +23,8 @@ record LanguageToolScope(Language language) {
     private static final Set<String> ENGLISH = Set.of(
         "DATE_FUTURE_VERB_PAST", "DATE_FUTURE_VERB_PAST_US", "AGREEMENT_THEIR_HIS",
         "DASH_RULE[5]", "DASH_RULE[6]", "ABLE_TO_PASSIVE[1]", "TIRED_INTENSIFIERS", "EN_REDUNDANCY_REPLACE",
-        "IT_IS_OBVIOUS", "IN_ORDER_TO", "APOSTROPHE_S", "POSSESSIVE_APOSTROPHE", "OXFORD_NEW_CLAUSE[2]"
+        "IT_IS_OBVIOUS", "IN_ORDER_TO", "APOSTROPHE_S", "POSSESSIVE_APOSTROPHE", "OXFORD_NEW_CLAUSE[2]",
+        "IN_PRINCIPAL[5]"
     );
 
     private static final Set<String> POLISH = Set.of("PL_ELLIPSIS", "PL_WORD_REPEAT");

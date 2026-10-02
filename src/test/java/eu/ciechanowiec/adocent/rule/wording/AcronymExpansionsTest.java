@@ -107,4 +107,40 @@ class AcronymExpansionsTest {
             AcronymExpansions.in("gross national income (GNI) and gross domestic product (GDP)")
         );
     }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Each record has a universally unique identifier (UUID).",
+            "Każdy rekord ma uniwersalny unikalny identyfikator (UUID).",
+            "The record keeps its universally unique\nidentifier (UUID).",
+            "The record keeps its _universally unique identifier_ (UUID)."
+        }
+    )
+    void recognizesAWordSupplyingALongerLeadingRunOfLetters(String wording) {
+        assertEquals(Set.of("UUID"), AcronymExpansions.in(wording));
+    }
+
+    @Test
+    void startsTheExpansionAtTheFirstWordThatSpellsTheAcronym() {
+        String wording = "Each record has a universally unique identifier (UUID).";
+        assertEquals(
+            List.of(new AcronymExpansion("UUID", wording.indexOf("universally"), wording.indexOf("UUID"))),
+            AcronymExpansions.located(wording)
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Each record has a universally unique number (UUID).",
+            "Each record has a unique identifier (UUID).",
+            "Each record has a universally unique dentifier (UUID).",
+            "Each record has an identifier (IDEN).",
+            "Each record has a universally identifier (UUID)."
+        }
+    )
+    void rejectsWordsThatDoNotSpellTheAcronymFromTheirLeadingLetters(String wording) {
+        assertEquals(Set.of(), AcronymExpansions.in(wording));
+    }
 }

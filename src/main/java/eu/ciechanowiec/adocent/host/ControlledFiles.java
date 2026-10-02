@@ -33,7 +33,7 @@ public record ControlledFiles(Path workingDirectory) {
         Path target = repository.required(repository.root().resolve(relative)).value();
         if (!new InitializationResource(relative).matches(target)) {
             throw new FailedRunException(
-                "The controlled file %s is missing or was changed. Run adocent init".formatted(
+                "The controlled file %s is missing or was changed. Run 'adocent init'".formatted(
                     relative
                 )
             );

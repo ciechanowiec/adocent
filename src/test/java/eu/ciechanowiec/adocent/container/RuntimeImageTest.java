@@ -104,7 +104,8 @@ class RuntimeImageTest {
     void refusesADigestOfNothingButZeros() {
         String placeholder = "ghcr.io/ciechanowiec/adocent@sha256:" + "0".repeat(DIGEST_LENGTH);
         assertFalse(RuntimeImage.startable(placeholder));
-        assertThrows(FailedRunException.class, () -> new RuntimeImage(placeholder));
+        FailedRunException failure = assertThrows(FailedRunException.class, () -> new RuntimeImage(placeholder));
+        assertTrue(String.valueOf(failure.getMessage()).contains("with './install.sh' builds"));
     }
 
     /*

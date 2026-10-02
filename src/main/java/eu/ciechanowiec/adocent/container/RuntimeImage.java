@@ -52,7 +52,7 @@ public record RuntimeImage(String reference) {
             throw new FailedRunException(
                 ("The runtime image reference %s names no image, so this copy of adocent was built "
                     + "outside a release and can run no container command. Installing from the "
-                    + "adocent source repository with ./install.sh builds the runtime image and "
+                    + "adocent source repository with './install.sh' builds the runtime image and "
                     + "pins the installed copy to it").formatted(reference)
             );
         }

@@ -3,10 +3,12 @@ package eu.ciechanowiec.adocent.rule.wording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -16,10 +18,12 @@ import java.util.stream.Stream;
  * means an expansion that satisfies {@code Terminology.Acronyms} also establishes that the spelling
  * of the acronym is intentional in this document.
  *
- * <p>Ordinary lowercase and mixed-case wording establishes an expansion when the initials of its
- * final words spell the acronym. Matching those initials prevents an incidental parenthesized
- * acronym from treating unrelated preceding prose as its expansion. The capitalized forms already
- * accepted by the rule keep their established interpretation.
+ * <p>Ordinary lowercase and mixed-case wording establishes an expansion when at least two of its
+ * final words spell the acronym in order, each word supplying its initial or a longer leading run of
+ * its letters, as {@code identifier} supplies {@code ID} in {@code universally unique identifier}.
+ * Matching those leading letters prevents an incidental parenthesized acronym from treating
+ * unrelated preceding prose as its expansion. The capitalized forms already accepted by the rule keep
+ * their established interpretation.
  *
  * <p>Valid italic delimiters are blanked before the expansion is matched. Folding a fragment's
  * line breaks to single spaces also permits wrapped italic spans without moving any character's
@@ -34,6 +38,8 @@ public record AcronymExpansions(Set<String> terms) {
         = Pattern.compile("(?:\\b\\p{Lu}\\p{Ll}+[ \t\r\n]+)+\\((\\p{Lu}{3,5}s?)\\)", Pattern.UNICODE_CHARACTER_CLASS);
 
     private static final Pattern WORD = Pattern.compile("\\p{L}+");
+
+    private static final int FEWEST_WORDS = 2;
 
     private static final Pattern WORDS
         = Pattern.compile(
@@ -78,31 +84,45 @@ public record AcronymExpansions(Set<String> terms) {
     static List<AcronymExpansion> located(CharSequence wording) {
         String unmarked = new TermText(wording.toString().replace('\n', ' ').replace('\r', ' ')).unmarked();
         return Stream.concat(
-            EXPANDED.matcher(unmarked).results().map(match -> expansion(match, 1)),
-            WORDS.matcher(unmarked).results().filter(AcronymExpansions::matchingInitials)
-                .map(match -> expansion(match, 2))
+            EXPANDED.matcher(unmarked).results()
+                .map(match -> new AcronymExpansion(match.group(1), match.start(), match.start(1))),
+            WORDS.matcher(unmarked).results().flatMap(match -> ordinary(match).stream())
         ).distinct().toList();
     }
 
-    private static AcronymExpansion expansion(MatchResult match, int group) {
-        String before = match.group().substring(0, match.start(group) - match.start() - 1).stripTrailing();
-        List<MatchResult> words = WORD.matcher(before).results().toList();
-        String acronym = match.group(group).replaceFirst("s$", "");
-        int first = match.start();
-        if (group == 2) {
-            first = match.start() + words.get(Math.max(0, words.size() - acronym.length())).start();
-        }
-        return new AcronymExpansion(match.group(group), first, match.start(group));
+    /*
+     * The most words are tried first, so wording that spells the acronym one initial per word keeps the
+     * reading it always had, and fewer words supplying longer leading runs are tried only after that.
+     */
+    private static Optional<AcronymExpansion> ordinary(MatchResult match) {
+        List<MatchResult> words = WORD.matcher(match.group(1)).results().toList();
+        String acronym = match.group(2).replaceFirst("s$", "");
+        int most = Math.min(acronym.length(), words.size());
+        return IntStream.iterate(most, count -> count >= FEWEST_WORDS, count -> count - 1)
+            .mapToObj(count -> words.subList(words.size() - count, words.size()))
+            .filter(trailing -> spells(trailing.stream().map(MatchResult::group).toList(), acronym))
+            .findFirst()
+            .map(
+                trailing -> new AcronymExpansion(
+                    match.group(2), match.start(1) + trailing.getFirst().start(), match.start(2)
+                )
+            );
     }
 
-    private static boolean matchingInitials(MatchResult expansion) {
-        List<String> words = WORD.matcher(expansion.group(1)).results().map(MatchResult::group).toList();
-        String acronym = expansion.group(2).replaceFirst("s$", "");
-        String initials = words.stream()
-            .skip(Math.max(0, words.size() - acronym.length()))
-            .map(word -> word.substring(0, 1))
-            .collect(Collectors.joining());
-        return initials.equalsIgnoreCase(acronym);
+    /*
+     * Every word supplies at least its initial, and a word may supply a longer leading run of its letters,
+     * so the letters are divided among the words in order and each part is checked against the start of
+     * its word.
+     */
+    private static boolean spells(List<String> words, String letters) {
+        if (words.isEmpty()) {
+            return letters.isEmpty();
+        }
+        String word = words.getFirst();
+        List<String> rest = words.subList(1, words.size());
+        return IntStream.rangeClosed(1, Math.min(word.length(), letters.length() - rest.size())).anyMatch(
+            length -> word.regionMatches(true, 0, letters, 0, length) && spells(rest, letters.substring(length))
+        );
     }
 
     /**

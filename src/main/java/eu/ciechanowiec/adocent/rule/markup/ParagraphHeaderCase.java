@@ -1,13 +1,12 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
-import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
+import eu.ciechanowiec.adocent.rule.wording.SentenceCase;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
@@ -27,15 +26,14 @@ record ParagraphHeaderCase(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        Document document = parsed.document();
-        CapitalizedWord capital = new CapitalizedWord(document.language(), this.vocabulary());
-        return new ParagraphHeaders(parsed).all().stream().flatMap(header -> this.on(header, capital)).toList();
+        SentenceCase sentence = SentenceCase.of(parsed, this.vocabulary());
+        return new ParagraphHeaders(parsed).all().stream().flatMap(header -> this.on(header, sentence)).toList();
     }
 
-    private Stream<Finding> on(ParagraphHeader header, CapitalizedWord capital) {
+    private Stream<Finding> on(ParagraphHeader header, SentenceCase sentence) {
         HeadingCase casing = new HeadingCase(MarkupLine.codeMasked(header.text()), List.of(), this.vocabulary());
         boolean initial = casing.opening(header.text()).map(HeadingCase::capitalized).orElse(true);
-        boolean later = casing.later(header.text()).stream().noneMatch(word -> capital.ordinary(word).isPresent());
+        boolean later = sentence.lowered(casing, header.text());
         Optional<Finding> caseFinding = initial && later ? Optional.empty()
             : Optional.of(
                 new Finding(

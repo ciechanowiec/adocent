@@ -41,11 +41,33 @@ public record CapitalizedWord(Language language, Vocabulary vocabulary) {
             .filter(this::common);
     }
 
+    /**
+     * Says whether the dictionary reads a word, written in lowercase, as an ordinary word.
+     *
+     * <p>A name the dictionary also knows under the same spelling doesn't change the answer, so a word
+     * such as {@code Rules} reads as ordinary even though a name is spelled that way too.
+     *
+     * @param word the word as written
+     * @return whether the lowercase spelling has a reading that is not a name
+     */
+    public boolean ordinaryWord(String word) {
+        return this.readings(word.toLowerCase(Locale.ROOT)).stream()
+            .anyMatch(token -> Optional.ofNullable(token.getPOSTag()).isPresent() && !proper(token));
+    }
+
+    /**
+     * Says whether the dictionary knows a capitalized word as a name and as nothing else.
+     *
+     * @param word the word as written
+     * @return whether the word has a name reading and its lowercase spelling no ordinary one
+     */
+    public boolean nameOnly(String word) {
+        return this.readings(word).stream().anyMatch(CapitalizedWord::proper) && !this.ordinaryWord(word);
+    }
+
     private boolean common(String word) {
         List<AnalyzedToken> capital = this.readings(word);
-        return capital.stream().noneMatch(CapitalizedWord::proper)
-            && this.readings(word.toLowerCase(Locale.ROOT)).stream()
-                .anyMatch(token -> Optional.ofNullable(token.getPOSTag()).isPresent() && !proper(token));
+        return capital.stream().noneMatch(CapitalizedWord::proper) && this.ordinaryWord(word);
     }
 
     private static boolean proper(AnalyzedToken token) {

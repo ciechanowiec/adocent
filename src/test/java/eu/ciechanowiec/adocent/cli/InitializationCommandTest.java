@@ -79,7 +79,7 @@ class InitializationCommandTest {
         assertEquals(ExitCode.FAILED, outcome.code());
         assertTrue(outcome.silentOnStandardOutput());
         assertTrue(outcome.diagnostics().contains(SCHEMA));
-        assertTrue(outcome.diagnostics().contains("adocent init"));
+        assertTrue(outcome.diagnostics().contains("Run 'adocent init'"));
     }
 
     @Test
@@ -89,6 +89,6 @@ class InitializationCommandTest {
         run.document(DOCUMENT);
         Outcome outcome = run.perform("lint", DOCUMENT);
         assertEquals(ExitCode.FAILED, outcome.code());
-        assertTrue(outcome.diagnostics().contains("adocent init"));
+        assertTrue(outcome.diagnostics().contains("Run 'adocent init'"));
     }
 }

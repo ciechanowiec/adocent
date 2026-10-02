@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.facts;
+package eu.ciechanowiec.adocent.document;
 
 /**
  * The source title retained by the native parser before inline rendering.

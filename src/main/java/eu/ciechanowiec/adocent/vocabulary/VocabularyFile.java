@@ -29,7 +29,7 @@ public record VocabularyFile(Path path) {
         if (Files.notExists(this.path())) {
             throw new FailedRunException(
                 ("The vocabulary file %s is missing. Restore it from version control "
-                    + "or run adocent init to create an empty file")
+                    + "or run 'adocent init' to create an empty file")
                     .formatted(ShownPath.here().of(this.path()))
             );
         }
