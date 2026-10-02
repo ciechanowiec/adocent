@@ -52,7 +52,8 @@ class ExampleBoxesTest {
         assertTrue(written.contains("w:color=\"D9534F\""), written);
         assertTrue(written.contains("w:color=\"28A745\""), written);
         assertFalse(written.contains("adocentbox"), written);
-        assertEquals(5, Pattern.compile("<w:cantSplit w:val=\"0\"").matcher(written).results().count());
+        // Five examples and the two blocks of code inside them, each written into a cell of its own.
+        assertEquals(7, Pattern.compile("<w:cantSplit w:val=\"0\"").matcher(written).results().count());
         assertEquals(
             1, paragraph(written, "First bad paragraph").paragraph()
                 .getElementsByTagName("w:keepLines").getLength()
@@ -67,11 +68,14 @@ class ExampleBoxesTest {
         DocxArchive written = DocxArchive.read(path);
         assertEquals(text(original.text(DOCUMENT)), text(written.text(DOCUMENT)));
         assertEquals(original.text(RELATIONSHIPS), written.text(RELATIONSHIPS));
-        assertEquals(text(original.text(FOOTNOTES)), text(written.text(FOOTNOTES)));
+        // A footnote is separated from its own number by a tab rather than by the space the
+        // converter writes, so the words of the note are compared across that one substitution.
+        assertEquals(separated(text(original.text(FOOTNOTES))), separated(text(written.text(FOOTNOTES))));
         String xml = written.text(DOCUMENT);
         assertEquals("", fill(paragraph(xml, "Outside before.")));
         assertEquals("", fill(paragraph(xml, "Unmarked example")));
-        assertEquals("", fill(paragraph(xml, "Displayed markup stays code.")));
+        // A block of code stands in a box of its own, which is the one fill it is given.
+        assertEquals("F6F8FA", fill(paragraph(xml, "Displayed markup stays code.")));
         assertEquals("", fill(paragraph(xml, "Outside after.")));
         assertTrue(xml.contains("w:anchor=\"destination\""), xml);
         assertTrue(xml.contains("w:name=\"destination\""), xml);
@@ -199,6 +203,10 @@ class ExampleBoxesTest {
 
     private static CodeBlockArea paragraph(String xml, String content) {
         return CodeBlockArea.in(xml).stream().filter(area -> area.text().contains(content)).findFirst().orElseThrow();
+    }
+
+    private static List<String> separated(List<String> notes) {
+        return notes.stream().map(note -> note.replace('\t', ' ')).toList();
     }
 
     private static List<String> text(String xml) {

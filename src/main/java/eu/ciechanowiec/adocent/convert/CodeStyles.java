@@ -35,8 +35,14 @@ record CodeStyles(String xml) {
 
     private static final Pattern DEFAULTS = Pattern.compile("<w:docDefaults>.*?</w:docDefaults>", Pattern.DOTALL);
 
+    /*
+     * Advances in thousandths of an em. Source Code Pro is the face the reference
+     * document sets verbatim text in, and is measured from the carried font file
+     * rather than estimated. The other three are kept because a document may be
+     * exported against a reference document of its own that names one of them.
+     */
     private static final Map<String, Integer> ADVANCES = Map.of(
-        "Consolas", 560, "Courier New", 610, "Liberation Mono", 610
+        "Source Code Pro", 600, "Consolas", 560, "Courier New", 610, "Liberation Mono", 610
     );
 
     /**

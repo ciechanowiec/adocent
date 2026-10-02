@@ -23,8 +23,7 @@ record TableCorrections() {
             new CompactTableCellLists(),
             new SymmetricTableMargins(),
             new SourceFieldsRecords(),
-            new EqualizedRecordGaps(),
-            new JustifiedTableCells()
+            new EqualizedRecordGaps()
         );
     }
 }

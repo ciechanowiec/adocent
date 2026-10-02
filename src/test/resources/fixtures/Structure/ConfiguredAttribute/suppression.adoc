@@ -1,0 +1,9 @@
+= Title
+:reproducible:
+// adocent-disable-next-line Structure.ConfiguredAttribute
+:pdf-theme: .adocent/resources/conversion/final-report.yml
+:doctype: article
+
+== Alpha
+
+Body prose.

@@ -18,23 +18,13 @@ Asciidoctor::Extensions.register do
             longest = Array(block.lines).map(&:length).max.to_i
             block.set_attr('autofit-option', '') if longest.between?(1, 125)
           end
-          # A table cell takes its alignment from the cell's `halign`
-          # attribute, and AsciiDoc's column spec can only set that to left,
-          # center, or right -- there is no justify operator. The body prose
-          # is justified (the theme's `base text_align`), so a prose cell
-          # would read ragged beside it. Prawn accepts :justify, so promote
-          # the default left alignment on body and footer cells, leaving a
-          # cell the author aligned right or center untouched. A header
-          # column (`h` in the column spec) holds labels, not prose, so it
-          # keeps its left alignment: justifying a label that wraps spreads
-          # its words across the column.
+          # A cell keeps the ragged edge the converter gives it. Justifying a
+          # cell spreads six or seven words across a narrow column, which opens
+          # rivers down a table that the same setting never opens in prose.
           if block.context == :table
             (block.rows.head + block.rows.body + block.rows.foot).each do |row|
               row.each do |cell|
                 walk.call(cell.inner_document, depth) if cell.inner_document
-                next if cell.style == :header
-                next unless (cell.attr 'halign') == 'left'
-                cell.set_attr 'halign', 'justify'
               end
             end
           end
@@ -151,16 +141,6 @@ module ExampleBlockRoleColors
     role = (node.roles || []).find { |r| ROLE_COLORS.key? r }
     return super unless role
 
-    if role == 'bad-example' && (parent = node.parent) && parent.respond_to?(:blocks)
-      idx = parent.blocks.index node
-      if idx && idx > 0
-        prev = parent.blocks[idx - 1]
-        if prev.context == :example && (prev.roles || []).include?('good-example')
-          move_down((@theme.vertical_rhythm || 12).to_f)
-        end
-      end
-    end
-
     colors = ROLE_COLORS[role]
     saved = {
       bg: @theme.example_background_color,
@@ -195,6 +175,8 @@ module SourceFieldsRole
   TERM_COLUMN_WIDTH = 68
   TERM_GUTTER = 8
   ROW_GAP = 1.5
+  # What a code span is drawn as outside a record: a filled, framed chip.
+  CHIP_KEYS = %i[background_color border_color border_width border_offset border_radius].freeze
 
   def convert_dlist node
     return super unless (node.roles || []).include? 'source-fields'
@@ -206,6 +188,13 @@ module SourceFieldsRole
     saved_code = code_settings && code_settings[:color]
     muted = @theme.source_fields_font_color
     code_settings[:color] = muted if code_settings && muted
+    # A record is a column of paths and digests rather than a sentence with a
+    # span quoted into it, so the chip the span is drawn as is put away for the
+    # length of the record. Its frame would stand the monospaced values a point
+    # to the right of the plain ones, which breaks the one alignment the record
+    # is read by, and a column of framed values reads as a grid of boxes.
+    saved_chip = code_settings ? CHIP_KEYS.to_h { |key| [key, code_settings[key]] } : {}
+    CHIP_KEYS.each { |key| code_settings.delete key } if code_settings
     begin
       # The DOCX export sets a symmetric 6pt gap above and below the record;
       # match it here: halve the inherited top margin, close with 6pt.
@@ -234,9 +223,102 @@ module SourceFieldsRole
     rescue StandardError
       super
     ensure
-      code_settings[:color] = saved_code if code_settings
+      if code_settings
+        code_settings[:color] = saved_code
+        saved_chip.each do |key, value|
+          value.nil? ? code_settings.delete(key) : code_settings[key] = value
+        end
+      end
     end
   end
 end
 
 Asciidoctor::PDF::Converter.prepend SourceFieldsRole
+
+# Prawn draws an underline a fixed point and a quarter below the baseline,
+# whatever size the text is set at, so on anything larger than small print the
+# rule is drawn straight through the descenders: the tail of a p or a g is cut
+# by the line that is supposed to sit under it. The rule is dropped to the
+# descent line of the font the fragment is set in, which is where the page
+# draws it and which clears every descender the face has.
+module AdocentUnderlineBelowDescenders
+  def underline_points
+    y = baseline - descender
+    [[left, y], [right, y]]
+  end
+end
+
+Prawn::Text::Formatted::Fragment.prepend AdocentUnderlineBelowDescenders
+
+# A table cell draws its own four borders, and the cells are drawn one after
+# another, so the light line dividing two columns is laid over the ends of the
+# heavy navy rules that close the header and the table, and each rule is left
+# notched where a column boundary crosses it. The page draws no such notch: its
+# borders collapse, and the heavier rule wins the crossing.
+#
+# Ordering the sides of one cell is not enough, because the next cell draws its
+# own side after this cell has drawn its top and its bottom. The whole page of
+# cells is therefore drawn in two passes: every side first, every rule across
+# second. Where two rules of one weight cross, the crossing is invisible; where
+# a navy rule crosses a light divider, the navy covers it.
+module AdocentHorizontalRulesLast
+  SIDES = [:left, :right].freeze
+  ACROSS = [:top, :bottom].freeze
+
+  def draw_cells cells
+    cells.each do |cell, pt|
+      cell.set_width_constraints
+      cell.draw_background pt
+    end
+    [SIDES, ACROSS].each do |drawn|
+      cells.each do |cell, pt|
+        asked = cell.borders
+        cell.borders = asked & drawn
+        cell.draw_borders pt
+        cell.borders = asked
+      end
+    end
+    cells.each { |cell, pt| cell.draw_bounded_content pt }
+  end
+end
+
+Prawn::Table::Cell.singleton_class.prepend AdocentHorizontalRulesLast
+
+# A footnote marker is a link to the note and the number of the note is a link
+# back, and a link is underlined. An underline under a superscript marker sits
+# in the line of text above it, and the page draws neither: the stylesheet
+# clears the rule from both. The mark these two carry is their own, so the
+# decoration is taken off them alone and every other link keeps it.
+module AdocentPlainFootnoteMarkers
+  FOOTNOTE = /\A_footnote(?:def|ref)_/
+
+  def apply parsed, inherited = nil, format_options = {}
+    super.each do |fragment|
+      next unless FOOTNOTE.match? fragment[:anchor].to_s
+      styles = fragment[:styles]
+      next unless styles&.delete? :underline
+      fragment.delete :styles if styles.empty?
+    end
+  end
+end
+
+Asciidoctor::PDF::FormattedText::Transform.prepend AdocentPlainFootnoteMarkers
+
+# The page frames a table along its top and its bottom and leaves the sides of
+# it open: the columns are divided by the grid rather than closed by a frame.
+# AsciiDoc frames every table on all four sides unless the author says
+# otherwise, so a table carrying that default is reframed and one the author
+# framed deliberately is left as it was asked for.
+#
+# This is decided as the table is converted rather than while the tree is
+# walked, because a document gains tables after the walk: the record of when it
+# was written is one the conversion adds for itself, and reframing only what
+# the author wrote would leave that one boxed and every other open.
+module AdocentOpenTableSides
+  def convert_table node
+    node.set_attr('frame', 'topbot') if (node.attr 'frame', 'all') == 'all'
+    super
+  end
+end
+
+Asciidoctor::PDF::Converter.prepend AdocentOpenTableSides

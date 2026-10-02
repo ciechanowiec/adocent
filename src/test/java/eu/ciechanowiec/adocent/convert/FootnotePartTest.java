@@ -18,7 +18,7 @@ class FootnotePartTest {
     private static final String NUMBER
         = "<w:r><w:rPr><w:rStyle w:val=\"FootnoteAnchor\" /></w:rPr><w:footnoteRef /></w:r>";
 
-    private static final String SEPARATOR = "<w:r><w:t xml:space=\"preserve\"> </w:t></w:r>";
+    private static final String SEPARATOR = "<w:r><w:tab /></w:r>";
 
     private static final String OPENING = "<w:r><w:t xml:space=\"preserve\">";
 
@@ -28,7 +28,7 @@ class FootnotePartTest {
 
     private static final String STYLE = "<w:pStyle w:val=\"FootnoteText\" />";
 
-    private static final String ALIGNED = STYLE + "<w:ind w:left=\"116\" w:hanging=\"0\" />";
+    private static final String ALIGNED = STYLE + "<w:ind w:left=\"260\" w:hanging=\"0\" />";
 
     private static final String MARKED = "<w:p><w:pPr>" + STYLE + "</w:pPr>" + NUMBER + "</w:p>";
 

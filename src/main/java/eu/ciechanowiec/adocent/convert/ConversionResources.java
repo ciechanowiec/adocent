@@ -40,6 +40,21 @@ record ConversionResources(
             .orElseGet(() -> this.carried().theme());
     }
 
+    /**
+     * Gives the directory a theme names another theme from.
+     *
+     * <p>It is the directory the carried theme stands in, whichever theme the conversion reads, so
+     * that a configured theme extends the carried one by naming it and inherits the house style
+     * rather than restating it. The directory a configured theme stands in is not that directory, so
+     * a file the theme itself names, such as the image of a title page, is named absolutely or from
+     * the directory of the document rather than from the theme.
+     *
+     * @return the directory a theme resolves another theme against
+     */
+    Path themes() {
+        return this.carried().themes();
+    }
+
     List<Path> fonts() {
         return Stream.concat(
             this.configured().fonts().map(this::resolved).map(ConversionResources::browsable).stream(),

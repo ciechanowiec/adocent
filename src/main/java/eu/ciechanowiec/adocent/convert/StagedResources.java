@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * The conversion resources the adocent archive carries, written out as files a converter can open.
@@ -31,7 +32,22 @@ record StagedResources() {
 
     private static final String REFERENCE = "reference.docx";
 
-    private static final List<String> NAMES = List.of(THEME, STYLE, FONT, KOREAN, HEBREW, REFERENCE);
+    /**
+     * The document faces, each cut to one weight and slope, because a renderer
+     * reads a file per style rather than an axis it can vary.
+     */
+    private static final List<String> FACES = List.of(
+        "PlayfairDisplay-Regular.ttf", "PlayfairDisplay-Bold.ttf",
+        "PlayfairDisplay-Italic.ttf", "PlayfairDisplay-BoldItalic.ttf",
+        "SourceSerif4-Regular.ttf", "SourceSerif4-Bold.ttf",
+        "SourceSerif4-Italic.ttf", "SourceSerif4-BoldItalic.ttf",
+        "SourceCodePro-Regular.ttf", "SourceCodePro-Bold.ttf",
+        "SourceCodePro-Italic.ttf", "SourceCodePro-BoldItalic.ttf"
+    );
+
+    private static final List<String> NAMES = Stream.concat(
+        Stream.of(THEME, STYLE, FONT, KOREAN, HEBREW, REFERENCE), FACES.stream()
+    ).toList();
 
     private static final Path DIRECTORY = staged();
 
@@ -41,6 +57,15 @@ record StagedResources() {
      * @return the directory a PDF conversion searches for a font it cannot find elsewhere
      */
     Path fonts() {
+        return DIRECTORY;
+    }
+
+    /**
+     * Gives the directory the carried theme stands in.
+     *
+     * @return the directory a configured theme extends the carried one from
+     */
+    Path themes() {
         return DIRECTORY;
     }
 

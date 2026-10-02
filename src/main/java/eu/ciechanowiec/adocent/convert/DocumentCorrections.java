@@ -31,7 +31,11 @@ record DocumentCorrections(List<ExampleBoundary> examples) {
     List<PartTransform> all(
         NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors, CodeStyles styles
     ) {
-        return Stream.of(body(), new TableCorrections().all(), this.measured(levels, continuations, anchors, styles))
+        return Stream.of(
+            body(), new TableCorrections().all(), new MeasuredCorrections(this.examples()).all(
+                levels, continuations, anchors, styles
+            )
+        )
             .flatMap(List::stream)
             .toList();
     }
@@ -40,28 +44,17 @@ record DocumentCorrections(List<ExampleBoundary> examples) {
      * What is corrected before the page is pinned, which reads nothing back off the document.
      */
     private static List<PartTransform> body() {
-        return List.of(
-            new SeparatedAuthorEmail(),
-            new StrippedEmptyHeadings(),
-            new KeptParagraphHeaders(),
-            new HighlightedPlaceholders(),
-            new A4Section()
-        );
-    }
-
-    /*
-     * What is corrected last, each of it measuring a paragraph against what everything before it has
-     * finished changing.
-     */
-    private List<PartTransform> measured(
-        NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors, CodeStyles styles
-    ) {
-        return List.of(
-            new AlignedListContinuations(levels, continuations),
-            new ExampleBoxes(this.examples(), levels),
-            new ResizedImages(levels),
-            new FittedCodeBlocks(levels, styles),
-            new StrippedBookmarks(anchors)
-        );
+        return Stream.of(
+            List.<PartTransform>of(
+                new SeparatedAuthorEmail(),
+                new StrippedEmptyHeadings(),
+                new KeptParagraphHeaders(),
+                new HighlightedPlaceholders()
+            ),
+            new BlockCorrections().all(),
+            List.<PartTransform>of(new A4Section())
+        )
+            .flatMap(List::stream)
+            .toList();
     }
 }

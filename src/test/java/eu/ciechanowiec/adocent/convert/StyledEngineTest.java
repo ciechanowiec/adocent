@@ -120,7 +120,7 @@ class StyledEngineTest {
 
     private static void assertMonospaced(JsonNode fonts, String literal) {
         JsonNode actual = run(fonts, literal);
-        assertTrue(actual.get("font").asString().endsWith("+mplus1mn-regular"), actual.toString());
+        assertTrue(actual.get("font").asString().endsWith("+SourceCodePro-Regular"), actual.toString());
         assertEquals(1, actual.get("widths").size(), actual.toString());
     }
 

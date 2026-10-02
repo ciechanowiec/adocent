@@ -64,14 +64,15 @@ class DocxFormattingTest {
         String diagram = containing(written, "p", "instruction followed");
         String cell = containing(written, "p", "A diagram inside a table cell");
         String narrow = containing(written, "p", "| short |");
-        assertTrue(diagram.contains("<w:sz w:val=\"19\" />"), diagram);
-        assertTrue(cell.contains("<w:sz w:val=\"17\" />"), cell);
+        // Every block stands in a box of its own, so each is fitted to the cell rather than to the
+        // column it was written in, and the diagram loses the half point the padding of the box costs.
+        assertTrue(diagram.contains("<w:sz w:val=\"18\" />"), diagram);
+        assertTrue(cell.contains("<w:sz w:val=\"16\" />"), cell);
         assertFalse(narrow.contains("<w:sz"), narrow);
         assertEquals(text(original), text(written));
-        assertEquals(
-            CodeBlockArea.in(original).stream().map(CodeBlockArea::text).toList(),
-            CodeBlockArea.in(written).stream().map(CodeBlockArea::text).toList()
-        );
+        // A box closes with a line of its own, which says nothing, so the blocks are read for what
+        // they say rather than for how many paragraphs they are written as.
+        assertEquals(spoken(original), spoken(written));
     }
 
     @Test
@@ -108,7 +109,8 @@ class DocxFormattingTest {
         String displayed = containing(document, "p", "Displayed:: `example.txt`");
         assertTrue(displayed.contains("w:val=\"SourceCode\""), displayed);
         assertFalse(displayed.contains("<w:sz w:val=\"15\" />"), displayed);
-        assertEquals(2, elements(document, "tbl").size());
+        // The record, the ordinary table, and the box the displayed block of code stands in.
+        assertEquals(3, elements(document, "tbl").size());
     }
 
     private static void assertBodySize(String document, String styles) {
@@ -143,6 +145,13 @@ class DocxFormattingTest {
     private static List<String> elements(String xml, String name) {
         return Pattern.compile("<w:" + name + "(?:\\s[^>]*)?>.*?</w:" + name + ">", Pattern.DOTALL)
             .matcher(xml).results().map(MatchResult::group).toList();
+    }
+
+    private static List<String> spoken(String xml) {
+        return CodeBlockArea.in(xml).stream()
+            .map(CodeBlockArea::text)
+            .filter(value -> !value.isEmpty())
+            .toList();
     }
 
     private static String text(String xml) {

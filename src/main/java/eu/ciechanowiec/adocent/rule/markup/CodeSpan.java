@@ -84,6 +84,19 @@ record CodeSpan(MarkupLine line, int start, int end) {
     }
 
     /**
+     * Says whether the span is written with delimiters that close it against the text beside it.
+     *
+     * <p>A span held by one backtick is constrained: Asciidoctor closes it only where a word ends,
+     * so a macro written tight against it leaves the span unclosed. A span held by two or more is
+     * unconstrained and closes wherever its delimiter stands, whatever follows.
+     *
+     * @return whether more than one delimiter opens the span
+     */
+    boolean unconstrained() {
+        return leading(this.line().text().substring(this.start(), this.end())) >= WRAPPED;
+    }
+
+    /**
      * Gives the one-based column the span starts at.
      *
      * @return the column of the opening delimiter

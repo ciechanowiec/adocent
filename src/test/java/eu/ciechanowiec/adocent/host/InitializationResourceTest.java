@@ -21,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class InitializationResourceTest {
 
-    private static final int BUILT_IN_RULES = 155;
+    private static final int BUILT_IN_RULES = 156;
 
     private static final Pattern RULE_IDENTIFIER = Pattern.compile("\\s*\"[A-Z][A-Za-z]*\\.[A-Z][A-Za-z]*\",?");
 
@@ -91,7 +91,7 @@ class InitializationResourceTest {
         assertTrue(written.contains("\nrules: {}\n"));
         assertFalse(written.contains("defaultLanguage"));
         assertFalse(written.contains("languages:"));
-        assertFalse(written.contains("convert:"));
+        assertTrue(written.contains("\nconvert:\n  includeAbout: false\n"));
     }
 
     @Test

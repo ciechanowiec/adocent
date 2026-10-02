@@ -22,6 +22,22 @@ import org.w3c.dom.NodeList;
  */
 record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) implements PartTransform {
 
+    /*
+     * The size every label of the document is set at, given in half points.
+     */
+    private static final String LABEL_SIZE = "<w:sz w:val=\"19\" /><w:szCs w:val=\"19\" />";
+
+    private static final String RUN_CLOSING = "</w:rPr>";
+
+    private static final String RUN_OPENING = "<w:rPr>";
+
+    /*
+     * The room between a label and the box it names, in twentieths of a point.
+     */
+    private static final String LABEL_GAP = "40";
+
+    private static final XmlRewrite RUNS = new XmlRewrite("<w:r\\b[^>]*>.*?</w:r>");
+
     ExampleBoxes {
         boundaries = List.copyOf(boundaries);
     }
@@ -80,13 +96,40 @@ record ExampleBoxes(List<ExampleBoundary> boundaries, NumberingLevels levels) im
             );
     }
 
+    /*
+     * The label of an example is kept with the box it names and set at the size every other label of
+     * the document is set at. It keeps its own upright face and colour, the icon and the box having
+     * named it already, so only the size is written.
+     *
+     * The room under it is closed to the air a label is given rather than the air a paragraph is
+     * given, because the label and the box beneath it are one object and the gap of a paragraph
+     * reads as a break between two.
+     */
     private static String caption(String before) {
         List<MatchResult> paragraphs = WordTable.paragraphs().matcher(before).results().toList();
         MatchResult last = paragraphs.getLast();
         String paragraph = last.group();
         String kept = paragraph.contains("<w:keepNext") ? paragraph
             : ParagraphProperties.opening(paragraph, "<w:keepNext />");
-        return before.substring(0, last.start()) + kept + before.substring(last.end());
+        return before.substring(0, last.start()) + EdgeSpacing.set(sized(kept), "after", LABEL_GAP)
+            + before.substring(last.end());
+    }
+
+    /*
+     * The size closes the properties of each run, which is where the size of one is written relative
+     * to the ink and the weight named before it. A run that says nothing about itself has properties
+     * opened for it: the label of an example arrives bare, and a size written nowhere is no size.
+     */
+    private static String sized(String paragraph) {
+        return paragraph.contains(LABEL_SIZE) ? paragraph : RUNS.in(paragraph, run -> resized(run.group()));
+    }
+
+    private static String resized(String run) {
+        if (run.contains(RUN_CLOSING)) {
+            return XmlRewrite.once(run, RUN_CLOSING, LABEL_SIZE + RUN_CLOSING);
+        }
+        int opening = run.indexOf('>') + 1;
+        return run.substring(0, opening) + RUN_OPENING + LABEL_SIZE + RUN_CLOSING + run.substring(opening);
     }
 
     private static Map<String, CodeBlockArea> areas(String xml) {

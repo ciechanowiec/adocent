@@ -1,0 +1,10 @@
+= Title
+:reproducible:
+:doctype: article
+
+== Alpha
+
+----
+:pdf-theme: .adocent/resources/conversion/final-report.yml
+:pdf-fontsdir: .adocent/resources/conversion/fonts
+----

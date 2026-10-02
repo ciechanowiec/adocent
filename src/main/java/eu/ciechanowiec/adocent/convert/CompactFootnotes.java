@@ -13,19 +13,19 @@ import java.util.regex.Pattern;
  * between footnotes. The styles are pinned instead to ten points with no spacing at all, and the
  * distance between two footnotes becomes the distance between two lines of one.
  *
- * <p>The number hangs left of the line every line of text shares. The hang is the width of a
- * superscript digit and one word space, so that a footnote reading number, space, text aligns itself
- * with no tab in it. That matters because a style cannot write content: a design needing a tab would
- * align what adocent writes and silently fail to align what an author writes by hand afterwards. The
- * width was measured from the reference font at ten points and is to be measured again if either the
- * font or the footnote size changes.
+ * <p>The number hangs left of the line every line of text shares, and the text is set from a tab
+ * stop at that line. A footnote reading number, space, text aligns itself only while the number is
+ * one digit wide: the second line of the hundredth footnote would otherwise begin a long way left of
+ * the first, because the hang cannot be the width of every number at once. The stop is wide enough
+ * for the number of the last footnote a document of this size carries and is to be widened again for
+ * a document carrying more.
  *
  * <p>Block content inside a footnote opens with no number, so it is given a plain indent to the same
  * line rather than a hanging one.
  */
 record CompactFootnotes() implements PartTransform {
 
-    private static final int HANGING = 116;
+    private static final int HANGING = 260;
 
     private static final XmlRewrite STYLES = new XmlRewrite(
         "(<w:style\\b[^>]*w:styleId=\"(FootnoteText|FootnoteBlockText)\"[^>]*>)(.*?)(</w:style>)"
@@ -39,9 +39,12 @@ record CompactFootnotes() implements PartTransform {
 
     private static final String COMPACT = "<w:spacing w:before=\"0\" w:after=\"0\" />";
 
+    private static final String STOP
+        = "<w:tabs><w:tab w:val=\"left\" w:pos=\"" + HANGING + "\" /></w:tabs>";
+
     private static final Map<String, String> WRITTEN = Map.of(
         "FootnoteText",
-        COMPACT + "<w:ind w:left=\"" + HANGING + "\" w:hanging=\"" + HANGING + "\" />",
+        COMPACT + STOP + "<w:ind w:left=\"" + HANGING + "\" w:hanging=\"" + HANGING + "\" />",
         "FootnoteBlockText",
         COMPACT + "<w:ind w:left=\"" + HANGING + "\" w:firstLine=\"0\" />"
     );

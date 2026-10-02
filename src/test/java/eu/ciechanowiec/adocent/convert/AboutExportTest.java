@@ -178,16 +178,28 @@ class AboutExportTest {
         workspace.written(".adocent/adocent.yaml", configuration);
         ProjectRuleSet rules = ProjectRuleSet.of(workspace.root());
         new ConversionRun(rules, input).produced(Set.of(OutputFormat.HTML));
+        Path html = input.value().resolveSibling(input.value().getFileName().toString().replace(".adoc", ".html"));
+        return List.of(Files.readString(html), docbook(workspace, input, configuration, rules));
+    }
+
+    /*
+     * The intermediate the DOCX route reads, rendered from the same sources the HTML was.
+     */
+    private static String docbook(
+        ConvertWorkspace workspace, SafePath input, String configuration, ProjectRuleSet rules
+    ) {
         ParsedDocument parsed = new DocumentParse(
             workspace.repository(), input, new ConfiguredLanguage(rules.configuration()).fallback()
         ).parsed();
-        String docbook = new DocbookText(
-            new SourceDocument(input),
-            new ExportTree(
-                new CitationTree(new CitationReading(parsed), true), workspace.resources(configuration), parsed
-            )
-        ).rendered();
-        Path html = input.value().resolveSibling(input.value().getFileName().toString().replace(".adoc", ".html"));
-        return List.of(Files.readString(html), docbook);
+        return new DocbookText(new SourceDocument(input), exported(workspace, configuration, parsed)).rendered();
+    }
+
+    /*
+     * The preparation an export runs the citation apparatus through.
+     */
+    private static ExportTree exported(ConvertWorkspace workspace, String configuration, ParsedDocument parsed) {
+        return new ExportTree(
+            new CitationTree(new CitationReading(parsed), true), workspace.resources(configuration), parsed
+        );
     }
 }

@@ -46,17 +46,17 @@ class EditingCommentaryCommandTest {
 
     private static final String APPLICATION = "include::editing.adoc[]";
 
-    private static final int ABOUT_HEADING = 40;
+    private static final int ABOUT_HEADING = 42;
 
-    private static final int SOURCE_ANCHOR = 44;
+    private static final int SOURCE_ANCHOR = 46;
 
-    private static final int COLLIDING_ANCHOR = 46;
+    private static final int COLLIDING_ANCHOR = 48;
 
-    private static final int EXTRA_TEXT = 47;
+    private static final int EXTRA_TEXT = 49;
 
-    private static final int DUPLICATE_HEADING = 50;
+    private static final int DUPLICATE_HEADING = 52;
 
-    private static final int MISPLACED_RECORD = 52;
+    private static final int MISPLACED_RECORD = 54;
 
     private static final String BIBLIOGRAPHY = "Citation.BibliographyFormat";
 

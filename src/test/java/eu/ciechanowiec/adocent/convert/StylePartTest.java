@@ -104,7 +104,8 @@ class StylePartTest {
             footnote.replace(
                 "</w:style>",
                 "<w:pPr><w:spacing w:before=\"0\" w:after=\"0\" />"
-                    + "<w:ind w:left=\"116\" w:hanging=\"116\" /></w:pPr></w:style>"
+                    + "<w:tabs><w:tab w:val=\"left\" w:pos=\"260\" /></w:tabs>"
+                    + "<w:ind w:left=\"260\" w:hanging=\"260\" /></w:pPr></w:style>"
             ),
             new CompactFootnotes().applied(footnote)
         );

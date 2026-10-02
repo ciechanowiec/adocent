@@ -34,6 +34,15 @@ record HeadingNumbering() implements PartTransform {
 
     private static final int WIDENING = 360;
 
+    /*
+     * The identifier of a section is drawn at the height of a capital, beside the capital that opens
+     * the title. A word processor may answer the name of the display family from a font service of
+     * its own rather than from the copy the document carries, and the figures of that copy are
+     * drawn at the height of an x. Asking for the lining figures states the shape that is wanted
+     * rather than trusting whichever file answers to the name.
+     */
+    private static final String FIGURES = "<w:rPr><w:numForm w:val=\"lining\" /></w:rPr>";
+
     private static final String ABSTRACT_NUM = written();
 
     private static final String NUM
@@ -65,7 +74,7 @@ record HeadingNumbering() implements PartTransform {
         return "<w:lvl w:ilvl=\"" + level + "\"><w:start w:val=\"1\" /><w:numFmt w:val=\"decimal\" />"
             + style(level) + "<w:suff w:val=\"tab\" /><w:lvlText w:val=\"" + text(level)
             + "\" /><w:lvlJc w:val=\"left\" /><w:pPr><w:ind w:left=\"" + hang + "\" w:hanging=\"" + hang
-            + "\" /></w:pPr></w:lvl>";
+            + "\" /></w:pPr>" + FIGURES + "</w:lvl>";
     }
 
     /*

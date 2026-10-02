@@ -20,6 +20,11 @@ import org.asciidoctor.extension.Treeprocessor;
  * it read first, the directory the adocent archive carries follows it, and the directory the PDF
  * backend ships closes the list, because the carried theme is written against the faces found there.
  *
+ * <p>The directory a theme names another theme from is the directory the carried theme stands in,
+ * whichever theme the conversion reads. A project theme therefore extends the carried one by naming
+ * it, and inherits the house style instead of restating it. The theme itself is named by its whole
+ * path, so naming the directory decides nothing about which theme is read.
+ *
  * @param document    the document to render
  * @param preparation the conversion-local section and citation preparation
  * @param resources   the theme and the fonts the rendering reads
@@ -30,6 +35,8 @@ record PdfConversion(SourceDocument document, Treeprocessor preparation, Convers
     private static final String THEME = "pdf-theme";
 
     private static final String FONTS = "pdf-fontsdir";
+
+    private static final String THEMES = "pdf-themesdir";
 
     /*
      * What Asciidoctor PDF expands to the font directory of the backend itself. It closes the list
@@ -58,6 +65,7 @@ record PdfConversion(SourceDocument document, Treeprocessor preparation, Convers
         return Attributes.builder()
             .attribute("producer", "")
             .attribute(THEME, this.resources().theme().toString())
+            .attribute(THEMES, this.resources().themes().toString())
             .attribute(FONTS, this.fonts())
             .build();
     }

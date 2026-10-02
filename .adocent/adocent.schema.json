@@ -340,6 +340,7 @@
         "Structure.HTMLPreamble",
         "Structure.AboutSection",
         "Structure.HTMLFooter",
+        "Structure.ConfiguredAttribute",
 
         "Markup.ExplicitAnchors",
         "Markup.AnchorFormat",

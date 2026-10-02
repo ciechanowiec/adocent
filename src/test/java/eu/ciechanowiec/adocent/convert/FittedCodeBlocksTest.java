@@ -250,7 +250,9 @@ class FittedCodeBlocksTest {
         original.writtenTo(path);
         new DocxFormatting(path).applied();
         DocxArchive fitted = DocxArchive.read(path);
-        assertEquals(List.of("19", "19"), sizes(fitted.text("word/document.xml")));
+        // The pipeline writes a block into a box before it fits one, so the block is fitted to
+        // the cell of that box rather than to the column it was written in.
+        assertEquals(List.of("18", "18"), sizes(fitted.text("word/document.xml")));
         assertEquals(original.text("word/fontTable.xml"), fitted.text("word/fontTable.xml"));
     }
 }

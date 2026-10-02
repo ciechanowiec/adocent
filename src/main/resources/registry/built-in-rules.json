@@ -246,6 +246,17 @@
     "failingExample": "== About the Document\n\nThe document ends here."
   },
   {
+    "id": "Structure.ConfiguredAttribute",
+    "group": "Structure",
+    "name": "ConfiguredAttribute",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Declaration of a rendering attribute that convert owns",
+    "rationale": "A conversion sets the theme and the font directory itself, from the configuration file, and what it sets outranks the same attribute declared in the document. A document declaring one states a value that nothing reads.",
+    "reference": "README.adoc#structure-markup-rules",
+    "failingExample": "= The Document\n:pdf-theme: .adocent/resources/conversion/theme.yml"
+  },
+  {
     "id": "Markup.ExplicitAnchors",
     "group": "Markup",
     "name": "ExplicitAnchors",
