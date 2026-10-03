@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -18,7 +19,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  *
  * <p>The sentences come from the set the Polish cap was calibrated on. Sentences built from abstract
  * values and management vocabulary are reported. Contract clauses, reports and instructions, whose
- * legal or ordinary words the Polish norms rate in the middle of the scale, are not.
+ * legal or ordinary words the Polish norms rate in the middle of the scale, are not. A participle or
+ * an inflected noun is graded by the dictionary form it is written from.
  */
 class PolishConcretenessTest {
 
@@ -45,11 +47,27 @@ class PolishConcretenessTest {
             "Naruszenie obowiązku zachowania tajemnicy uprawnia drugą stronę do rozwiązania umowy bez wypowiedzenia.",
             "Poufność informacji obowiązuje strony także po wygaśnięciu umowy, bez ograniczenia w czasie.",
             "Analiza wyników wskazuje na związek między poziomem wykształcenia a zadowoleniem z pracy.",
-            "Serwer zapisuje każde zapytanie w dzienniku, który leży w katalogu domowym użytkownika."
+            "Serwer zapisuje każde zapytanie w dzienniku, który leży w katalogu domowym użytkownika.",
+            "Najemca dokonuje drobnych napraw lokalu na własny koszt i przedkłada wynajmującemu rachunki."
         }
     )
     void acceptsLegalReportAndInstructionSentences(String sentence) {
         assertEquals(List.of(), new PolishText(this.root).checked(rule(), sentence), sentence);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        {
+            "wzmiankowanej, wzmiankować",
+            "zastosowania, zastosowanie"
+        }
+    )
+    void gradesAnInflectedFormByItsDictionaryForm(String inflected, String lemma) {
+        assertEquals(
+            new PolishAbstractness(lemma).grade().orElseThrow(),
+            new PolishAbstractness(inflected).grade().orElseThrow(),
+            inflected
+        );
     }
 
     private static ConcreteVocabulary rule() {
