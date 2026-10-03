@@ -241,7 +241,7 @@ Na koniec miesiąca 18 ze 120 faktur pozostaje niezapłaconych. Ich łączna war
 .{bad-icon} Zły przykład
 ====
 // Numeryczna data i niespójny zapis godziny są celowymi błędami.
-// adocent-disable-next-line Convention.DateFormat, Convention.Clock, Convention.DateCase, Convention.DateSpacing
+// adocent-disable-next-line Convention.DateFormat
 Wysłuchanie publiczne rozpoczyna się 2026-05-19 o 5pm.
 
 (Dostarczone zawiadomienie wskazuje strefę czasową Europe/Warsaw.)
