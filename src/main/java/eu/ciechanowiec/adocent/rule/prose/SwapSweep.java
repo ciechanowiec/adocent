@@ -75,7 +75,7 @@ record SwapSweep(Pattern pattern, List<String> replacements, String message) {
 
     private Stream<Finding> on(ProseLine line) {
         return this.pattern()
-            .matcher(line.wording())
+            .matcher(line.unmarked())
             .results()
             .map(match -> line.found(match, this.said(line, match)));
     }

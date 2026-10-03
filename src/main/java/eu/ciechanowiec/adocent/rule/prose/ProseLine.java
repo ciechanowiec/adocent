@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.prose;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 
@@ -30,6 +31,20 @@ record ProseLine(SourceLine written, String wording) {
      * Group zero of a match is the whole of it, which is what a rule reports when it names no group.
      */
     private static final int WHOLE = 0;
+
+    /**
+     * Gives the wording with the delimiters of every valid italic span blanked.
+     *
+     * <p>A corpus tells a word from the middle of an identifier by an underscore beside it, yet the
+     * underscore that opens or closes italics is markup rather than part of the word it touches.
+     * Blanking those delimiters keeps every column, so italics give a phrase no exemption, while an
+     * escaped, unmatched or inner underscore still joins the word it stands in.
+     *
+     * @return the wording, with each valid italic delimiter read as a space
+     */
+    String unmarked() {
+        return new TermText(this.wording()).unmarked();
+    }
 
     /**
      * Gives the wording one match covers, without the whitespace around it.

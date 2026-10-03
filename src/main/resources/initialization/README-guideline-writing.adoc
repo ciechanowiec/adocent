@@ -1165,6 +1165,8 @@ The parties shall utilize the premises for the aforementioned commercial activit
 The parties must use the premises for the previously specified commercial activities.
 ====
 . The following pairs illustrate further cases where the plain form is usually correct:
+// The pair names the wordy form it advises against.
+// adocent-disable-next-line Prose.TooWordy
 .. _use_ over _utilize_,
 .. _buy_ over _procure_ (when no formal procurement process is meant),
 .. _start_ over _commence_,
@@ -1310,7 +1312,7 @@ The grant covers seeds, tools, and irrigation equipment.
 ==== Plain Wording Without Stilted Expressions
 
 // The listed expressions are language specimens, not descriptions of objects.
-// adocent-disable-next-line Readability.ConcreteVocabulary
+// adocent-disable-next-line Readability.ConcreteVocabulary, Prose.TooWordy, Prose.Formal
 The wording follows the natural phrasing of a careful practitioner. It excludes stilted expressions such as _herein_, _aforementioned_, _leverage_, _utilize_, _whilst_, and _thereof_.
 
 [.bad-example]
@@ -1550,7 +1552,7 @@ The proposed route connects the railway station, hospital, and town center. Buse
 ==== No Redundant Qualifiers
 
 // The qualifiers and pleonasms are mentioned as examples of wording to remove.
-// adocent-disable-next-line Readability.ConcreteVocabulary
+// adocent-disable-next-line Readability.ConcreteVocabulary, Prose.TooWordy
 Qualifiers that don't narrow the claim are omitted: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Pleonasms are omitted: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form has the same meaning.
 
 [.bad-example]

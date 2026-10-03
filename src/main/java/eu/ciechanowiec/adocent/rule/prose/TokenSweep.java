@@ -43,7 +43,7 @@ record TokenSweep(Pattern pattern, String message, BiPredicate<ProseLine, MatchR
 
     private Stream<Finding> on(ProseLine line) {
         return this.pattern()
-            .matcher(line.wording())
+            .matcher(line.unmarked())
             .results()
             .filter(match -> this.about().test(line, match))
             .map(match -> line.found(match, this.message().formatted(line.matched(match))));
