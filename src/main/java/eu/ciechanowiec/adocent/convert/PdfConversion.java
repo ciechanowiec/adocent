@@ -77,6 +77,7 @@ record PdfConversion(SourceDocument document, Treeprocessor preparation, Convers
             .attribute("adocent-footnotes", this.resources().configured().footnotes().value())
             .attribute("adocent-footnote-layout", manifest)
             .attribute("producer", "")
+            .attribute("compress", "")
             .attribute(THEME, this.resources().theme().toString())
             .attribute(THEMES, this.resources().themes().toString())
             .attribute(FONTS, this.fonts())

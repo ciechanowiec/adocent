@@ -54,6 +54,9 @@ walk = lambda do |reference|
 end
 walk.call names[:Dests] if names
 pages = reader.pages.map do |page|
+  filters = Array(objects.deref(page.attributes[:Contents])).flat_map do |content|
+    Array(objects.deref(content).hash[:Filter])
+  end
   receiver = FootnoteText.new
   page.walk receiver
   links = (objects.deref(page.attributes[:Annots]) || []).filter_map do |annotation|
@@ -73,7 +76,7 @@ pages = reader.pages.map do |page|
     { text: ordered.map(&:text).join, full_text: full_text, x: ordered.first.x, y: baseline,
       right: ordered.map(&:endx).max, size: size }
   end.compact
-  { text: page.text, lines: lines, runs: receiver.runs.map { |run|
+  { text: page.text, filters: filters, lines: lines, runs: receiver.runs.map { |run|
       { text: run.text, x: run.x, y: run.y, right: run.endx, size: run.font_size }
     }, links: links, notes: receiver.notes }
 end
