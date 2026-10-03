@@ -38,7 +38,13 @@ class VocabularyAssemblyTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"nonblank", "Nonblank", "multiword", "Multiword", "passthrough", "Passthrough"})
+    @ValueSource(
+        strings = {
+            "nonblank", "Nonblank", "multiword", "Multiword", "passthrough", "Passthrough",
+            "nonbreaking", "Nonbreaking", "nonfinal", "Nonfinal", "nonquoted", "Nonquoted",
+            "requiredness", "Requiredness", "promisor", "Promisor"
+        }
+    )
     void carriesEnglishTechnicalWordsWithoutFixingTheirCase(String word) {
         Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.ENGLISH, Path.of(NAME)).embedded());
         assertTrue(embedded.accepts(word));
@@ -46,10 +52,25 @@ class VocabularyAssemblyTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"nonblank", "Nonblank", "multiword", "Multiword", "passthrough", "Passthrough"})
+    @ValueSource(
+        strings = {
+            "nonblank", "Nonblank", "multiword", "Multiword", "passthrough", "Passthrough",
+            "nonbreaking", "Nonbreaking", "nonfinal", "Nonfinal", "nonquoted", "Nonquoted",
+            "requiredness", "Requiredness", "promisor", "Promisor"
+        }
+    )
     void leavesEnglishTechnicalWordsOutOfThePolishVocabulary(String word) {
         Set<String> embedded = new VocabularyAssembly(Language.POLISH, Path.of(NAME)).embedded();
         assertFalse(embedded.contains(word));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void carriesTheMebibyteSymbolWithFixedCaseInEveryLanguage(Language language) {
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(language, Path.of(NAME)).embedded());
+        assertTrue(embedded.accepts("MiB"));
+        assertTrue(embedded.fixes("MiB"));
+        assertFalse(embedded.accepts("miB"));
     }
 
     @Test

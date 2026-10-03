@@ -2,6 +2,7 @@ OSGi
 relocations
 APIs
 MBean
+MiB
 deduplicates
 deduplication
 monospaced

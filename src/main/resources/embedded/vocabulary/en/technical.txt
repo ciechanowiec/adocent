@@ -1,4 +1,9 @@
 # English technical terms used in text and AsciiDoc processing.
 [Mm]ultiword
 [Nn]onblank
+[Nn]onbreaking
+[Nn]onfinal
+[Nn]onquoted
 [Pp]assthrough
+[Pp]romisor
+[Rr]equiredness
