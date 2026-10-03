@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ListItem;
 import eu.ciechanowiec.adocent.facts.Paragraph;
+import eu.ciechanowiec.adocent.facts.ParagraphLocation;
 import eu.ciechanowiec.adocent.facts.TableCell;
 import java.util.List;
 import java.util.Optional;
@@ -41,7 +42,7 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
             listItem,
             cell,
             continuations,
-            fragment.span(),
+            new ParagraphLocation(fragment.span(), fragment.firstLine(), fragment.lineCount(), fragment.lastColumn()),
             false
         );
     }
@@ -65,7 +66,9 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
     Paragraph title(SourceFragment fragment) {
         return new Paragraph(
             this.attributes().filled(fragment.raw()), new Sentences(fragment, this).all(),
-            Optional.empty(), Optional.empty(), List.of(), fragment.span(), true
+            Optional.empty(), Optional.empty(), List.of(),
+            new ParagraphLocation(fragment.span(), fragment.firstLine(), fragment.lineCount(), fragment.lastColumn()),
+            true
         );
     }
 }

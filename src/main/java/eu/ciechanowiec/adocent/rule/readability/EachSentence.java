@@ -4,11 +4,13 @@ import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Every sentence of one document, measured one by one against the cap of one rule.
@@ -33,10 +35,16 @@ record EachSentence(EffectiveConfiguration configuration, RuleId rule) {
         Document document = parsed.document();
         int cap = new ConfiguredSetting(this.configuration(), this.rule()).value();
         WordedSpan wording = WordedSpan.of(parsed);
-        return document.sentences()
-            .stream()
-            .map(sentence -> measure.of(sentence, wording.wording(sentence.span()), cap))
-            .flatMap(Optional::stream)
+        return document.body().paragraphs().stream()
+            .flatMap(paragraph -> measured(paragraph, wording.within(paragraph.location()), measure, cap))
             .toList();
+    }
+
+    private static Stream<Finding> measured(
+        Paragraph paragraph, WordedSpan wording, SentenceMeasure measure, int cap
+    ) {
+        return paragraph.sentences().stream()
+            .map(sentence -> measure.of(sentence, wording.wording(sentence.span()), cap))
+            .flatMap(Optional::stream);
     }
 }

@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.LanguageMarks;
+import eu.ciechanowiec.adocent.document.ParagraphLanguages;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -13,18 +14,20 @@ import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.languagetool.JLanguageTool;
 import org.languagetool.rules.spelling.SpellingCheckRule;
 
 /**
- * Rejects a misspelled word in wording an author marked as written in another language.
+ * Rejects a misspelled word in a language span outside full paragraph-language checking.
  *
  * <p>The spelling rule of the document language leaves marked wording alone, so a Polish example in
  * an English document is not reported as a misspelled English word. The dictionary of the marked
- * language reads it instead, which keeps a typing slip inside the example reported. Wording marked
- * with a language adocent has no dictionary for is read by neither.
+ * language reads it instead, which keeps a typing slip inside the example reported. Whole marked
+ * paragraphs use their language's original rule identities instead. Wording marked with a language
+ * adocent has no dictionary for is read by neither.
  *
  * @param vocabulary the words the project accepts in any language
  */
@@ -41,13 +44,16 @@ record LanguageSpanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         AuthorWording wording = new AuthorWording(parsed);
         LanguageMarks marks = new LanguageMarks(parsed.document().source());
+        Set<Integer> routed = new ParagraphLanguages(parsed).routedLines();
         return Stream.of(Language.values())
-            .flatMap(language -> this.checked(marks, wording, language).stream())
+            .flatMap(language -> this.checked(marks, wording, language, routed).stream())
             .toList();
     }
 
-    private List<Finding> checked(LanguageMarks marks, AuthorWording wording, Language language) {
-        List<WordedLine> lines = marks.in(language.label(), wording::inline).stream()
+    private List<Finding> checked(
+        LanguageMarks marks, AuthorWording wording, Language language, Set<Integer> routed
+    ) {
+        List<WordedLine> lines = marks.in(language.label(), wording::inline, routed).stream()
             .map(WordedLine::new)
             .filter(line -> !line.wording().isBlank())
             .toList();

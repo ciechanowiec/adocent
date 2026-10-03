@@ -16,7 +16,7 @@ import java.util.Optional;
  * @param listItem      the list item the paragraph is written in, when it is written in one
  * @param cell          the table cell the paragraph is written in, when it is written in one
  * @param continuations the paragraphs attached to this one by a list continuation, in order
- * @param span          the place in the sources the paragraph was written at
+ * @param location      the physical and expanded-source coordinates of the paragraph
  * @param blockTitle    whether the native parser established this wording as a block title
  */
 public record Paragraph(
@@ -25,7 +25,7 @@ public record Paragraph(
     Optional<ListItem> listItem,
     Optional<TableCell> cell,
     List<Paragraph> continuations,
-    SourceSpan span,
+    ParagraphLocation location,
     boolean blockTitle
 ) implements DocumentElement {
 
@@ -35,6 +35,11 @@ public record Paragraph(
     public Paragraph {
         sentences = List.copyOf(sentences);
         continuations = List.copyOf(continuations);
+    }
+
+    @Override
+    public SourceSpan span() {
+        return this.location().span();
     }
 
     @Override

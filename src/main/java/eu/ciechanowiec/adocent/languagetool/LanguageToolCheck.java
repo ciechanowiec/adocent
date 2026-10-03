@@ -143,8 +143,12 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
      * are checked together, with one lent engine, so that the answer is reached once for all of them.
      */
     private List<LanguageToolFinding> raised(Checking checking, CheckedProse prose) {
-        PairedPunctuation punctuation = PairedPunctuation.of(prose, checking.readings());
-        return new LanguageToolEngines().with(checking.ignored(), engine -> this.raised(engine, checking, prose))
+        Checking scoped = new Checking(
+            checking.catalog(), prose.location().map(checking.readings()::within).orElse(checking.readings()),
+            checking.expansions(), checking.ignored()
+        );
+        PairedPunctuation punctuation = PairedPunctuation.of(prose, scoped.readings());
+        return new LanguageToolEngines().with(scoped.ignored(), engine -> this.raised(engine, scoped, prose))
             .stream()
             .filter(punctuation::keeps)
             .filter(raised -> prose.standing() || !SENTENCE_SHAPE.contains(raised.rule().name()))

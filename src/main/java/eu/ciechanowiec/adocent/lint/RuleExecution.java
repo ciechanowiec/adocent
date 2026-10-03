@@ -1,21 +1,27 @@
 package eu.ciechanowiec.adocent.lint;
 
+import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleSelection;
+import eu.ciechanowiec.adocent.document.ParagraphLanguages;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCheck;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolFinding;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import eu.ciechanowiec.adocent.rule.source.Gathered;
+import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * The rules a document is actually checked with, and what they raised.
  *
- * <p>A rule runs only when the configuration leaves it on for the document's language and the rule
+ * <p>A rule runs only when the configuration leaves it on for its checking language and the rule
  * itself declares that language. The shared selection supplies that gate, so a rule
  * that is off and a rule that does not apply are skipped in exactly the same way and neither can
  * reach a document it was never meant to read.
@@ -41,7 +47,7 @@ import java.util.stream.Stream;
  * own path relative to that same root.
  *
  * @param parsed     the parsed document to check, with its native facts
- * @param selection  the rules selected for its language and configuration
+ * @param selection  the document-language rules selected before parsing
  * @param rules      the rules and repository of the project the document belongs to
  * @param vocabulary the terms the document declares as its own, which the spelling rule
  *                   accepts and the rules about the case of a word read a name from
@@ -56,35 +62,70 @@ public record RuleExecution(
     private static final String UNCHECKED = "LanguageTool could not read the document";
 
     /**
-     * Runs every rule the gate lets through.
+     * Runs document checks once and text checks over each paragraph-language reading.
      *
-     * @return the findings the rules raised, in the order the rules raised them
+     * @return unsuppressed findings and the complete checking context
      */
-    public List<RaisedFinding> raised() {
+    public LintResult result() {
         BuiltInChecks checks = new BuiltInChecks(
             this.selection().configuration(), this.rules().repository(), this.vocabulary()
         );
-        BuiltInRun ahead = this.run(checks.ahead());
+        List<WordRun> readings = new ParagraphLanguages(this.parsed()).readings().stream().map(this::words).toList();
+        BuiltInRun ahead = this.run(checks.document());
         BuiltInRun deferred = this.run(checks.deferred());
         checks.gathered(this.parsed(), deferred::runs);
-        Gathered<List<RaisedFinding>> languageTool = Gathered.started(this::byLanguageTool, UNCHECKED);
-        return Stream.of(ahead.raised(), languageTool.joined(), deferred.raised())
-            .flatMap(List::stream)
-            .toList();
+        Gathered<List<RaisedFinding>> words = Gathered.started(
+            () -> readings.parallelStream().flatMap(reading -> reading.raised().stream()).toList(), UNCHECKED
+        );
+        List<RaisedFinding> found = Stream.of(ahead.raised(), words.joined(), deferred.raised())
+            .flatMap(List::stream).toList();
+        Set<RuleId> identifiers = Stream.concat(
+            this.selection().identifiers().stream(),
+            readings.stream().flatMap(reading -> reading.selection().identifiers().stream())
+        ).collect(Collectors.toUnmodifiableSet());
+        return new LintResult(
+            found, LintContext.of(this.parsed(), identifiers, readings.stream().map(WordRun::parsed).toList())
+        );
     }
 
     private BuiltInRun run(List<BuiltInCheck> checks) {
         return new BuiltInRun(this.parsed(), this.selection(), checks);
     }
 
-    private List<RaisedFinding> byLanguageTool() {
-        return new LanguageToolCheck(this.parsed(), this.vocabulary()).raised().stream()
-            .filter(raised -> this.selection().contains(raised.rule()))
-            .map(RuleExecution::named)
-            .toList();
+    private WordRun words(ParsedDocument reading) {
+        boolean primary = reading.document().language() == this.parsed().document().language();
+        EffectiveConfiguration configuration = primary ? this.selection().configuration() : new EffectiveConfiguration(
+            this.rules().configuration(), this.rules().registry().catalog(), reading.document().language()
+        );
+        Vocabulary terms = primary ? this.vocabulary()
+            : new ProjectVocabulary(this.rules().repository(), reading.document().language()).assembled();
+        List<BuiltInCheck> checks = new BuiltInChecks(configuration, this.rules().repository(), terms).wording();
+        Set<RuleId> builtIn = checks.stream().map(BuiltInCheck::id).collect(Collectors.toUnmodifiableSet());
+        RuleSelection selected = primary ? this.selection() : RuleSelection.of(configuration);
+        Set<RuleId> identities = selected.identifiers().stream()
+            .filter(identifier -> "LanguageTool".equals(identifier.group()) || builtIn.contains(identifier))
+            .collect(Collectors.toUnmodifiableSet());
+        return new WordRun(reading, new RuleSelection(configuration, identities), terms, checks);
     }
 
     private static RaisedFinding named(LanguageToolFinding raised) {
         return new RaisedFinding(raised.rule(), raised.finding(), Severity.ERROR);
+    }
+
+    private record WordRun(
+        ParsedDocument parsed, RuleSelection selection, Vocabulary vocabulary, List<BuiltInCheck> checks
+    ) {
+
+        private WordRun {
+            checks = List.copyOf(checks);
+        }
+
+        private List<RaisedFinding> raised() {
+            List<RaisedFinding> builtIn = new BuiltInRun(this.parsed(), this.selection(), this.checks()).raised();
+            List<RaisedFinding> grammar = new LanguageToolCheck(this.parsed(), this.vocabulary()).raised().stream()
+                .filter(raised -> this.selection().contains(raised.rule()))
+                .map(RuleExecution::named).toList();
+            return Stream.concat(builtIn.stream(), grammar.stream()).toList();
+        }
     }
 }

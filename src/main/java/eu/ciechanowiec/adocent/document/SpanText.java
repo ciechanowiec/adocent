@@ -37,18 +37,31 @@ public final class SpanText {
 
     private final Map<Address, List<Placed>> placed;
 
+    private final List<SourceLine> lines;
+
     /**
      * Prepares to read the stretches of one document.
      *
      * @param source the sources to read the stretches off
      */
     public SpanText(DocumentSource source) {
-        List<SourceLine> lines = source.lines();
+        this.lines = source.lines();
         this.placed = Map.copyOf(
-            IntStream.range(0, lines.size())
-                .mapToObj(ordinal -> new Placed(ordinal, lines.get(ordinal)))
+            IntStream.range(0, this.lines.size())
+                .mapToObj(ordinal -> new Placed(ordinal, this.lines.get(ordinal)))
                 .collect(Collectors.groupingBy(Placed::address, Collectors.toUnmodifiableList()))
         );
+    }
+
+    /**
+     * Limits physical-span lookup to one native occurrence in the expanded source.
+     *
+     * @param position the one-based expanded position of the occurrence
+     * @param lineCount the number of lines in the occurrence
+     * @return a reading that can't concatenate another include of the same physical lines
+     */
+    public SpanText within(int position, int lineCount) {
+        return new SpanText(new DocumentSource(this.lines.subList(position - 1, position - 1 + lineCount)));
     }
 
     /**

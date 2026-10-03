@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.document.AnchorText;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
+import eu.ciechanowiec.adocent.facts.ParagraphLocation;
 import eu.ciechanowiec.adocent.facts.Sentence;
 
 /**
@@ -30,6 +31,13 @@ import eu.ciechanowiec.adocent.facts.Sentence;
  * @param anchors the words each place of the document supplies to a reference showing none of its own
  */
 record SentenceReadings(SpanText sources, WordedSpan wording, AnchorText anchors) {
+
+    SentenceReadings within(ParagraphLocation location) {
+        return new SentenceReadings(
+            this.sources().within(location.position(), location.lineCount()),
+            this.wording().within(location), this.anchors()
+        );
+    }
 
     /**
      * Gives the sentence as the sources hold it.

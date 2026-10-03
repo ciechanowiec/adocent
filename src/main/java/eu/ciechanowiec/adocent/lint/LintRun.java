@@ -59,13 +59,13 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
         );
         ParsedDocument parsed = this.parsed();
         RuleSelection selection = selecting.joined();
-        List<RaisedFinding> raised = new RuleExecution(
+        LintResult result = new RuleExecution(
             parsed,
             selection,
             this.rules(),
             vocabulary
-        ).raised();
-        return new LintResult(this.surviving(parsed, raised), LintContext.of(parsed, selection));
+        ).result();
+        return new LintResult(this.surviving(parsed, result.findings()), result.context());
     }
 
     private List<RaisedFinding> surviving(ParsedDocument parsed, List<RaisedFinding> raised) {

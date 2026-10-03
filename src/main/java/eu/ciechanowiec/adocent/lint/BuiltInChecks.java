@@ -70,7 +70,7 @@ public record BuiltInChecks(
      * @return the checks, group by group
      */
     public List<BuiltInCheck> ahead() {
-        return Stream.concat(this.aboutTheDocument().stream(), this.aboutTheWords().stream())
+        return Stream.concat(this.document().stream(), this.wording().stream())
             .toList();
     }
 
@@ -99,7 +99,12 @@ public record BuiltInChecks(
      * group asks: how the document is built, or how it is worded. Nothing reads the order they are
      * made in, because a run sorts its findings by where in the sources they were raised.
      */
-    private List<BuiltInCheck> aboutTheDocument() {
+    /**
+     * Makes the checks whose document-wide structure and configuration aren't language-routed.
+     *
+     * @return the structural, markup, diagram, citation and source checks
+     */
+    public List<BuiltInCheck> document() {
         return Stream.of(
             new StructureChecks(this.configuration(), this.vocabulary()).all(),
             new MarkupChecks(this.vocabulary()).all(),
@@ -109,7 +114,12 @@ public record BuiltInChecks(
         ).flatMap(List::stream).toList();
     }
 
-    private List<BuiltInCheck> aboutTheWords() {
+    /**
+     * Makes the text checks applied under the language of each paragraph reading.
+     *
+     * @return the prose, terminology, convention, readability and language checks
+     */
+    public List<BuiltInCheck> wording() {
         return Stream.of(
             new ProseChecks(this.vocabulary()).all(),
             new TerminologyChecks(this.repository()).all(),

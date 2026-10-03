@@ -31,10 +31,22 @@ public record ProseMeasure(int words, int sentences, double index) {
      * @return the measurement of the prose of the document
      */
     public static ProseMeasure of(ParsedDocument parsed) {
-        List<Sentence> sentences = parsed.document().sentences();
-        List<String> words = words(sentences, WordedSpan.of(parsed));
-        double index = words.isEmpty() || sentences.isEmpty() ? 0 : index(words, sentences.size());
-        return new ProseMeasure(words.size(), sentences.size(), index);
+        return of(List.of(parsed));
+    }
+
+    /**
+     * Measures the disjoint paragraph readings of a multilingual document together.
+     *
+     * @param readings the language-specific readings actually checked
+     * @return the combined word and sentence counts and their readability index
+     */
+    public static ProseMeasure of(Collection<ParsedDocument> readings) {
+        int sentences = readings.stream().mapToInt(reading -> reading.document().sentences().size()).sum();
+        List<String> words = readings.stream()
+            .flatMap(reading -> words(reading).stream())
+            .toList();
+        double index = words.isEmpty() || sentences == 0 ? 0 : index(words, sentences);
+        return new ProseMeasure(words.size(), sentences, index);
     }
 
     /**
@@ -57,6 +69,14 @@ public record ProseMeasure(int words, int sentences, double index) {
 
     boolean above(int cap) {
         return new RoundedMean(this.index()).above(cap);
+    }
+
+    private static List<String> words(ParsedDocument reading) {
+        WordedSpan wording = WordedSpan.of(reading);
+        return reading.document().body().paragraphs().stream()
+            .flatMap(
+                paragraph -> words(paragraph.sentences(), wording.within(paragraph.location())).stream()
+            ).toList();
     }
 
     private static List<String> words(Collection<Sentence> sentences, WordedSpan wording) {

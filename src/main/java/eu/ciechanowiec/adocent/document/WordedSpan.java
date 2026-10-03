@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.facts.ParagraphLocation;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 
@@ -29,6 +30,16 @@ public record WordedSpan(SpanText masked) {
      */
     public static WordedSpan of(ParsedDocument parsed) {
         return new WordedSpan(new SpanText(new AuthorWording(parsed).masked()));
+    }
+
+    /**
+     * Reads wording only from this occurrence of a native paragraph.
+     *
+     * @param location the paragraph's complete native source extent
+     * @return the same wording restricted to that occurrence
+     */
+    public WordedSpan within(ParagraphLocation location) {
+        return new WordedSpan(this.masked().within(location.position(), location.lineCount()));
     }
 
     /**

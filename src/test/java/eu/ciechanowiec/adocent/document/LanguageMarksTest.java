@@ -63,6 +63,37 @@ class LanguageMarksTest {
     }
 
     @Test
+    void keepsDelimitedBlockOwnershipAcrossCommentsAndAttributes() {
+        DocumentSource source = source(
+            "[.lang-pl]", "// A comment.", ".Opis", "[role=example]", "====",
+            "Pierwszy akapit.", "", "Drugi akapit.", "====", "Outside."
+        );
+        Map<Integer, String> blocks = new LanguageMarks(source).blocks();
+        assertEquals(POLISH, blocks.get(6));
+        assertEquals(POLISH, blocks.get(8));
+        assertFalse(blocks.containsKey(10));
+    }
+
+    @Test
+    void leavesCommentsAndAttributesOutOfMarkedWording() {
+        DocumentSource source = source(
+            "[.lang-pl]", "  // adocent-disable-next-line English.AmericanSpelling",
+            "Najemca płaci czynsz.", "", ":attribute: wpis"
+        );
+        List<SourceLine> kept = new LanguageMarks(source).in(POLISH, UnaryOperator.identity());
+        assertTrue(kept.get(1).text().isBlank());
+        assertEquals("Najemca płaci czynsz.", kept.get(2).text());
+    }
+
+    @Test
+    void doesNotExtendALanguageRolePastAVerbatimBlock() {
+        DocumentSource source = source(
+            "[.lang-pl]", "[source,text]", "----", "not prose", "----", "Unmarked prose."
+        );
+        assertFalse(new LanguageMarks(source).blocks().containsKey(6));
+    }
+
+    @Test
     void hidesMarkedWordingFromTheWordingOfTheDocument() {
         DocumentSource source = source(
             "The header reads [.lang-pl]#Terminy płatności#.", "[.lang-pl]", "Najemca płaci."

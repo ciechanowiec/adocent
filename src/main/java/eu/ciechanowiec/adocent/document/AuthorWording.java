@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceRecord;
@@ -97,7 +98,13 @@ public record AuthorWording(
      * @param parsed the assembled document and its native facts
      */
     public AuthorWording(ParsedDocument parsed) {
-        this(parsed.document().source(), parsed.facts().sourceRecords(), parsed.document().markup().bibliography());
+        this(
+            parsed.wording().orElse(parsed.document().source()),
+            Optional.of(metadata(parsed.facts().sourceRecords())),
+            new QuotationWording(parsed.document().source(), parsed.document().markup().bibliography())
+                .withBlocks(parsed.document().source()).evidence(),
+            titles(parsed.document().markup().bibliography())
+        );
     }
 
     /**
@@ -114,10 +121,14 @@ public record AuthorWording(
         this(
             source, Optional.of(metadata(records)),
             new QuotationWording(source, bibliography).evidence(),
-            bibliography.stream()
-                .map(entry -> entry.fields().getOrDefault("Title", ""))
-                .filter(title -> !title.isBlank()).collect(Collectors.toUnmodifiableSet())
+            titles(bibliography)
         );
+    }
+
+    private static Set<String> titles(Collection<BibliographyEntry> bibliography) {
+        return bibliography.stream()
+            .map(entry -> entry.fields().getOrDefault("Title", ""))
+            .filter(title -> !title.isBlank()).collect(Collectors.toUnmodifiableSet());
     }
 
     private static Set<Integer> metadata(Collection<SourceRecord> records) {
@@ -138,6 +149,19 @@ public record AuthorWording(
      */
     public DocumentSource masked() {
         return this.views().masked();
+    }
+
+    /**
+     * Exposes matching block-language wording under all the ordinary prose protections.
+     *
+     * @param language the block language whose paragraphs will be selected
+     * @return same-position wording with citations, quotes, code and inline language spans protected
+     */
+    public DocumentSource masked(Language language) {
+        Set<Integer> exposed = new LanguageMarks(this.source()).blocks().entrySet().stream()
+            .filter(entry -> entry.getValue().equals(language.label()))
+            .map(Map.Entry::getKey).collect(Collectors.toUnmodifiableSet());
+        return viewsOf(this, exposed).masked();
     }
 
     /**
@@ -178,11 +202,16 @@ public record AuthorWording(
     }
 
     private static Views viewsOf(AuthorWording wording) {
+        return viewsOf(wording, Set.of());
+    }
+
+    private static Views viewsOf(AuthorWording wording, Set<Integer> exposed) {
         DocumentSource source = wording.source();
         Set<Integer> silent = wording.excludedIn();
         String[] footnotes = FootnoteMarkup.blanked(source, silent).split("\n", -1);
         Set<Integer> quotes = Stream.concat(
-            new QuotationLines(source).lines().stream(), new LanguageMarks(source).blocks().keySet().stream()
+            new QuotationLines(source).lines().stream(),
+            new LanguageMarks(source).blocks().keySet().stream().filter(position -> !exposed.contains(position))
         ).collect(Collectors.toUnmodifiableSet());
         String claims = IntStream.rangeClosed(1, source.count())
             .mapToObj(
@@ -204,13 +233,19 @@ public record AuthorWording(
     private Set<Integer> excludedIn() {
         Set<Integer> silent = this.silencedIn();
         return IntStream.rangeClosed(1, this.source().count())
-            .filter(number -> silent.contains(number) || whole(this.source().at(number).text()))
+            .filter(number -> silent.contains(number) || nonProseLine(this.source().at(number).text()))
             .boxed()
             .collect(Collectors.toUnmodifiableSet());
     }
 
-    private static boolean whole(CharSequence text) {
-        return WHOLE_LINE.stream().anyMatch(pattern -> pattern.matcher(text).find());
+    /**
+     * Recognizes a complete comment, attribute, anchor or other non-prose source line.
+     *
+     * @param text the original source line
+     * @return whether the line supplies no author-written wording
+     */
+    public static boolean nonProseLine(String text) {
+        return WHOLE_LINE.stream().anyMatch(pattern -> pattern.matcher(text.stripLeading()).find());
     }
 
     private Set<Integer> silencedIn() {

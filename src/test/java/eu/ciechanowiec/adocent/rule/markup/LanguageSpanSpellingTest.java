@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -41,14 +42,17 @@ class LanguageSpanSpellingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(
-        strings = {
-            "The invoice header reads [.lang-pl]#Terminy płatnośći#.",
-            "[.lang-pl]\nNajemca płaci czynsz do dziesiontego dnia miesiąca."
-        }
-    )
+    @ValueSource(strings = "The invoice header reads [.lang-pl]#Terminy płatnośći#.")
     void objectsToAMisspellingInPolishWording(String body) {
         assertEquals(1, this.checked(body, Language.ENGLISH).size(), body);
+    }
+
+    @Test
+    void leavesWholeParagraphSpellingToTheOriginalLanguageRules() {
+        assertEquals(
+            List.of(),
+            this.checked("[.lang-pl]\nNajemca płaci czynsz do dziesiontego dnia miesiąca.", Language.ENGLISH)
+        );
     }
 
     @ParameterizedTest

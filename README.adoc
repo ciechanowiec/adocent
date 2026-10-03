@@ -899,8 +899,8 @@ Each `document` value is a nonempty YAML literal block scalar written with `|-`.
 
 . The [[document-language]]_document language_ is `pl` when the input filename of a xref:#document[document] ends in `.pl.adoc` and the value of `defaultLanguage` for every other document.
 . The built-in value of `defaultLanguage` is `en`.
-. The top-level `document` and `rules` entries provide settings shared by English and Polish xref:#document[documents]. Values under `languages.en` apply only to a document whose xref:#document-language[document language] is `en`. Values under `languages.pl` apply only when that document language is `pl`.
-. An xref:#included-file[included file] inherits the xref:#document-language[document language] and xref:#effective-configuration[effective configuration] of the xref:#document[document] that includes the file.
+. The top-level `document` and `rules` entries provide settings shared by English and Polish xref:#document[documents]. The xref:#document-language[document language] selects `languages.en.document` or `languages.pl.document` for document fragments and selects the language settings for document-wide checks. Text checks on a complete xref:#language-marks[language-marked paragraph] instead use `languages.en.rules` or `languages.pl.rules` for that paragraph's language, followed by shared and built-in settings.
+. An xref:#included-file[included file] inherits the xref:#document-language[document language] and xref:#effective-configuration[effective configuration] of the xref:#document[document] that includes the file. A block language role covering an included paragraph selects its text-checking language without changing that inherited document language.
 . *Worked example*
 +
 The following configuration gives English and Polish versions of a runbook different About sections and readability limits:
@@ -988,8 +988,8 @@ xref:#configuration-validation[Configuration validation] applies the following c
 . A [[rule]]_rule_ is one named check that xref:#adocent[_adocent_] can run against a xref:#document[document].
 . The [[effective-registry]]_effective registry_ is the catalog of xref:#rule[rules] recognized by this release for configuration and checking.
 . An [[available-rule]]_available rule_ is a cataloged rule that the current project configuration enables for a language and that can run under the normal checking policy. A disabled rule or a rule with no reachable normal checking pattern is unavailable for that language.
-. An [[applied-rule]]_applied rule_ is an xref:#available-rule[available rule] selected to check a particular xref:#document[document] in its xref:#document-language[document language]. The applied count includes rules that produce no findings. It counts each xref:#rule-identity[rule ID] once across built-in and LanguageTool rules, regardless of the number of checking patterns or findings.
-. xref:#effective-registry-queries[`rules`] and xref:#linting[`lint`] use the same rule selection. The applied count equals the available count for the document language under the same configuration. Calculating the count reuses the configuration and engine metadata linting already needs, performs no additional document analysis, and loads no other language. Counting introduces no measurable lint slowdown beyond normal timing variation.
+. An [[applied-rule]]_applied rule_ is an xref:#available-rule[available rule] selected to check a particular xref:#document[document]. The applied count includes rules that produce no findings. It counts each xref:#rule-identity[rule ID] once across built-in and LanguageTool rules, regardless of the number of checking languages, patterns, paragraphs, or findings.
+. xref:#effective-registry-queries[`rules`] and xref:#linting[`lint`] use the same per-language rule selection. Without a complete paragraph marked in another supported language, the applied count equals the available count for the document language under the same configuration. With such paragraphs, the count is the union of the document-language selection and the text-check selections for their languages. Counting reuses the selections that execution needs, performs no additional parse, and loads no language solely to count it. Counting introduces no measurable lint slowdown beyond normal timing variation.
 . The xref:#effective-registry[effective registry] contains the eleven built-in groups and the xref:#languagetool-group[`LanguageTool` group].
 
 [[rule-identity]]
@@ -1037,15 +1037,19 @@ xref:#configuration-validation[Configuration validation] applies the following c
 |`Source.QuoteOcr` |warning |An optical character recognition miss isn't proof that an image or a scanned PDF lacks the quoted wording
 |===
 . Every xref:#languagetool-group[LanguageTool rule] has xref:#rule-severity[rule severity] `error`. Rule severity is part of a rule's contract and isn't configurable. When an author accepts a xref:#finding[finding] on purpose, a xref:#suppression[suppression] at the applicable line records the decision, regardless of the rule severity.
-. Every built-in xref:#rule[rule] is on by default for each xref:#document-language[document language] to which the rule applies.
+. Every built-in xref:#rule[rule] is on by default for each checking language to which the rule applies.
 
 [[rule-language]]
 === Rule Language
 
-. Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` for both. A rule that doesn't apply to the xref:#document-language[document language] doesn't run.
-. A rule that applies to both languages reads a document with the words, word forms, and grammar of the xref:#document-language[document language]. It reads a word in any alphabet, so a letter with a diacritic belongs to its word. A rule that applies to one language checks a norm that has no reliable counterpart in the other language.
+. Every xref:#rule[rule] declares the applicable language: `en`, `pl`, or `any` for both. A rule runs only for a checking scope whose language it supports. The default checking language is the xref:#document-language[document language].
+. A rule that applies to both languages reads text with the words, word forms, and grammar of its checking language. It reads a word in any alphabet, so a letter with a diacritic belongs to its word. A rule that applies to one language checks a norm that has no reliable counterpart in the other language.
 . [[language-marks]]Wording that an author marks with a `lang-` role is written in the marked language. The mark is `+[.lang-pl]+` in front of a span, as in `+[.lang-pl]#Terminy płatności#+`, or a `+[.lang-pl]+` line directly above a paragraph or a delimited block. A span may use `+#+`, `+_+`, or `+*+` delimiters, single or doubled, and lies within one source line.
-. The rules of the xref:#document-language[document language] don't read marked wording. `Markup.LanguageSpanSpelling` checks its spelling with the dictionary of the marked language, and `Convention.DateFormat` reads its dates in the notation of that language. Wording marked with a language other than English or Polish is read by neither. Rules that read the grammar of a whole sentence, such as `Prose.BuriedVerb`, still read marked words as part of their sentence.
+. A complete native paragraph whose source lines share one `lang-en` or `lang-pl` block role is checked in that language. The paragraph uses that language's `Prose`, `Terminology`, `Convention`, `Readability`, `English`, `Polish`, and `LanguageTool` checks, subject to each rule's applicability. Comments, block titles, and attributes between the role and its block don't break the attachment. Verbatim content doesn't become prose. The same rule applies when the role names the document's own language.
+. Each checking language reads its paragraphs together in source order. A consistency rule can therefore compare separate English paragraphs inside a Polish document. Paragraphs are segmented with their checking language's sentence tokenizer. The AsciiDoc document is parsed once, and language readings retain the native paragraph boundaries and original file, line, and column positions.
+. A marked paragraph's findings retain their original rule IDs. For example, an English paragraph inside a Polish document can raise `English.AmericanSpelling`, `English.ConsistentSpelling`, and `LanguageTool.MORFOLOGIK_RULE_EN_US`. A suppression names those IDs, and each suppressed rule must still produce a finding. `Markup.LanguageSpanSpelling` doesn't duplicate spelling findings for these paragraphs.
+. Inline language spans aren't independent paragraphs or sentences. They retain `Markup.LanguageSpanSpelling` for spelling and `Convention.DateFormat` for dates, including inside a paragraph marked with another language. Marked wording outside a complete native paragraph retains those narrower checks. Wording marked with a language other than English or Polish is read by neither language's text checks.
+. The `Structure`, `Markup`, `Diagram`, `Citation`, and `Source` checks still run once under the xref:#document-language[document language]. Paragraph language roles don't switch the document's required fragments, headings, structure, or reported language. Each text reading uses its checking language's vocabulary and rule settings. Document reports combine the words and sentences of those readings without counting a paragraph twice.
 
 [[rule-coverage-and-findings]]
 === Rule Coverage and Findings
@@ -1898,7 +1902,7 @@ Really Simple Security
 |Field |Content
 |`document` |Path of the input file, relative to the xref:#project-repository[project repository] root
 |`language` |xref:#document-language[Document language], `en` or `pl`
-|`rules` |Combined number of distinct xref:#applied-rule[applied rules] for the document language
+|`rules` |Combined number of distinct xref:#applied-rule[applied rules] across the document and paragraph checking languages
 |`words` |Number of words in the sentences of the xref:#document[document] prose
 |`sentences` |Number of sentences of the xref:#document[document] prose
 |`pages` |Estimated number of A4 pages the xref:#document[document] takes as PDF output, at least `1`

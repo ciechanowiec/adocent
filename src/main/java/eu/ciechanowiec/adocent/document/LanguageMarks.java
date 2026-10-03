@@ -10,7 +10,9 @@ import java.util.Set;
 import java.util.function.UnaryOperator;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Wording an author marked as written in a named language, with a {@code lang-} role.
@@ -36,6 +38,10 @@ public record LanguageMarks(DocumentSource source) {
     private static final Pattern BLOCK = Pattern.compile("^\\[[^]]*\\.lang-([a-z]{2,3})(?![a-z])[^]]*]\\s*$");
 
     private static final Pattern FENCE = Pattern.compile("={4,}|_{4,}|\\*{4,}|--|\\|===");
+
+    private static final Pattern PREAMBLE = Pattern.compile("(?://.*|\\[[^]]*]|\\[\\[.*]]|\\.[^\\s.].*)");
+
+    private static final Pattern VERBATIM = Pattern.compile("-{4,}|\\.{4,}|\\+{4,}");
 
     private static final int CODE = 1;
 
@@ -68,23 +74,45 @@ public record LanguageMarks(DocumentSource source) {
      * @return the lines, each keeping only the wording marked with that code
      */
     public List<SourceLine> in(String code, UnaryOperator<String> notated) {
-        MarkedLines reading = new MarkedLines(code, notated, this.blocks(), new VerbatimRegions(this.source()).lines());
+        return this.in(code, notated, Set.of());
+    }
+
+    /**
+     * Reads inline spans and only those block lines not assigned to a full language checking pass.
+     *
+     * @param code the language code to read
+     * @param notated how inline notation is masked
+     * @param routed the expanded lines checked through their paragraph language
+     * @return the remaining marked wording at its original positions
+     */
+    public List<SourceLine> in(String code, UnaryOperator<String> notated, Set<Integer> routed) {
+        Map<Integer, String> blocks = new HashMap<>(this.blocks());
+        routed.forEach(blocks::remove);
+        Set<Integer> protectedLines = Stream.concat(
+            new VerbatimRegions(this.source()).lines().stream(), new QuotationLines(this.source()).lines().stream()
+        ).collect(Collectors.toUnmodifiableSet());
+        MarkedLines reading = new MarkedLines(code, notated, blocks, protectedLines);
         return IntStream.rangeClosed(1, this.source().count())
-            .mapToObj(number -> reading.line(this.source().at(number)))
+            .mapToObj(number -> reading.line(this.source().at(number), number))
             .toList();
     }
 
     private void after(int role, String code, Map<Integer, String> marked) {
-        int first = role + 1;
+        int first = IntStream.rangeClosed(role + 1, this.source().count())
+            .dropWhile(position -> PREAMBLE.matcher(this.source().at(position).text().strip()).matches())
+            .findFirst().orElse(this.source().count() + 1);
         if (first > this.source().count()) {
             return;
         }
+        IntStream.range(role + 1, first).forEach(position -> marked.put(position, code));
         String delimiter = this.source().at(first).text().strip();
-        boolean fenced = FENCE.matcher(delimiter).matches();
-        int start = fenced ? first + 1 : first;
-        IntStream.rangeClosed(start, this.source().count())
-            .takeWhile(line -> !ended(this.source().at(line).text().strip(), fenced, delimiter))
-            .forEach(line -> marked.put(line, code));
+        if (!VERBATIM.matcher(delimiter).matches()) {
+            boolean fenced = FENCE.matcher(delimiter).matches();
+            int start = fenced ? first + 1 : first;
+            IntStream.rangeClosed(start, this.source().count())
+                .takeWhile(line -> !ended(this.source().at(line).text().strip(), fenced, delimiter))
+                .forEach(line -> marked.put(line, code));
+        }
     }
 
     private static boolean ended(String text, boolean fenced, String delimiter) {
@@ -99,19 +127,19 @@ public record LanguageMarks(DocumentSource source) {
         String code, UnaryOperator<String> notated, Map<Integer, String> blocks, Set<Integer> literal
     ) {
 
-        private SourceLine line(SourceLine written) {
-            return new SourceLine(written.path(), written.number(), this.kept(written));
+        private SourceLine line(SourceLine written, int position) {
+            return new SourceLine(written.path(), written.number(), this.kept(written, position));
         }
 
-        private String kept(SourceLine written) {
-            if (this.literal().contains(written.number())) {
+        private String kept(SourceLine written, int position) {
+            if (this.literal().contains(position) || AuthorWording.nonProseLine(written.text())) {
                 return blank(written.text());
             }
-            return this.marked(written);
+            return this.marked(written, position);
         }
 
-        private String marked(SourceLine written) {
-            if (this.code().equals(this.blocks().get(written.number()))) {
+        private String marked(SourceLine written, int position) {
+            if (this.code().equals(this.blocks().get(position))) {
                 return this.notated().apply(written.text());
             }
             return spans(written.text(), this.code(), this.notated());

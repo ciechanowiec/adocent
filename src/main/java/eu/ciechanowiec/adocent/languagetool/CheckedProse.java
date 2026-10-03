@@ -3,10 +3,12 @@ package eu.ciechanowiec.adocent.languagetool;
 import eu.ciechanowiec.adocent.document.ParagraphShape;
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.Paragraph;
+import eu.ciechanowiec.adocent.facts.ParagraphLocation;
 import eu.ciechanowiec.adocent.facts.Section;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * One stretch of prose a grammar check reads, and whether it stands as a sentence of its own.
@@ -25,8 +27,9 @@ import java.util.List;
  *
  * @param sentences the sentences of the prose, in the order they are written
  * @param standing  whether the prose stands as a sentence of its own rather than continuing one
+ * @param location  the native paragraph extent, absent for headings and reference labels
  */
-record CheckedProse(List<Sentence> sentences, boolean standing) {
+record CheckedProse(List<Sentence> sentences, boolean standing, Optional<ParagraphLocation> location) {
 
     private static final String OPENING = "[[";
 
@@ -37,6 +40,10 @@ record CheckedProse(List<Sentence> sentences, boolean standing) {
      */
     CheckedProse {
         sentences = List.copyOf(sentences);
+    }
+
+    CheckedProse(List<Sentence> sentences, boolean standing) {
+        this(sentences, standing, Optional.empty());
     }
 
     /**
@@ -51,7 +58,9 @@ record CheckedProse(List<Sentence> sentences, boolean standing) {
      * @return the prose of that paragraph
      */
     static CheckedProse of(Paragraph paragraph) {
-        return new CheckedProse(paragraph.sentences(), new ParagraphShape(paragraph).standing());
+        return new CheckedProse(
+            paragraph.sentences(), new ParagraphShape(paragraph).standing(), Optional.of(paragraph.location())
+        );
     }
 
     /**

@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.facts;
 
+import java.util.Optional;
+
 /**
  * One parsed document together with the native facts only the built-in rules read.
  *
@@ -9,6 +11,17 @@ package eu.ciechanowiec.adocent.facts;
  *
  * @param document the document model
  * @param facts    the native facts of the same parse
+ * @param wording  a same-position wording projection for a language-specific reading, when present
  */
-public record ParsedDocument(Document document, NativeFacts facts) {
+public record ParsedDocument(Document document, NativeFacts facts, Optional<DocumentSource> wording) {
+
+    /**
+     * Retains the ordinary reading of the original parse.
+     *
+     * @param document the document model
+     * @param facts    the native facts of the same parse
+     */
+    public ParsedDocument(Document document, NativeFacts facts) {
+        this(document, facts, Optional.empty());
+    }
 }

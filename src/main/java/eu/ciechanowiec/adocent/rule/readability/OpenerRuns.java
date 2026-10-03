@@ -38,7 +38,7 @@ record OpenerRuns(EffectiveConfiguration configuration) implements BuiltInCheck 
         return document.body()
             .paragraphs()
             .stream()
-            .map(paragraph -> finding(paragraph, wording, cap))
+            .map(paragraph -> finding(paragraph, wording.within(paragraph.location()), cap))
             .flatMap(Optional::stream)
             .toList();
     }

@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -19,6 +21,10 @@ import tools.jackson.databind.ObjectMapper;
 class RuleCountsCommandTest {
 
     private static final String RULES = "rules";
+
+    private static final String LINT = "lint";
+
+    private static final String ENABLED = "enabled";
 
     private static final String JSON = "--json";
 
@@ -45,9 +51,9 @@ class RuleCountsCommandTest {
         CommandRun run = LintCommandTest.prepared(workspace);
         String document = "notes.%s.adoc".formatted(language);
         run.document(document, "");
-        JsonNode lint = answer(run.perform("lint", document, JSON));
+        JsonNode lint = answer(run.perform(LINT, document, JSON));
         List<JsonNode> listed = listed(run);
-        long selected = listed.stream().filter(rule -> rule.get("enabled").get(language).asBoolean()).count();
+        long selected = listed.stream().filter(rule -> rule.get(ENABLED).get(language).asBoolean()).count();
         assertEquals(selected, lint.get(RULES).asLong());
         assertTrue(selected > new RuleCatalog().rules().size());
         assertEquals(0, lint.get("findings").size());
@@ -69,8 +75,8 @@ class RuleCountsCommandTest {
         run.configured("rules:%n  %s: off%nlanguages:%n  pl:%n    rules:%n      %s: on%n".formatted(INDEX, INDEX));
         JsonNode index = listed(run).stream().filter(rule -> INDEX.equals(rule.get("id").asString()))
             .findFirst().orElseThrow();
-        assertFalse(index.get("enabled").get("en").asBoolean());
-        assertTrue(index.get("enabled").get("pl").asBoolean());
+        assertFalse(index.get(ENABLED).get("en").asBoolean());
+        assertTrue(index.get(ENABLED).get("pl").asBoolean());
     }
 
     @ParameterizedTest
@@ -80,8 +86,8 @@ class RuleCountsCommandTest {
         run.configured(OVERRIDDEN.replaceFirst("rules:\n", "rules:\n" + CommandRun.FRAGMENT_RULES));
         String document = "notes.%s.adoc".formatted(language);
         run.document(document, "");
-        long available = listed(run).stream().filter(rule -> rule.get("enabled").get(language).asBoolean()).count();
-        assertEquals(available, answer(run.perform("lint", document, JSON)).get(RULES).asLong());
+        long available = listed(run).stream().filter(rule -> rule.get(ENABLED).get(language).asBoolean()).count();
+        assertEquals(available, answer(run.perform(LINT, document, JSON)).get(RULES).asLong());
     }
 
     @ParameterizedTest
@@ -97,10 +103,10 @@ class RuleCountsCommandTest {
     void countsOneIdentityWhenSeveralPatternsBecomeAvailable(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
         run.document("notes.adoc", "");
-        int before = answer(run.perform("lint", "notes.adoc", JSON)).get(RULES).asInt();
+        int before = answer(run.perform(LINT, "notes.adoc", JSON)).get(RULES).asInt();
         assertFalse(identifiers(run).contains(ARROWS));
         run.configured("rules:%n  %s: on%n%s".formatted(ARROWS, CommandRun.FRAGMENT_RULES));
-        JsonNode after = answer(run.perform("lint", "notes.adoc", JSON));
+        JsonNode after = answer(run.perform(LINT, "notes.adoc", JSON));
         assertEquals(before + 1, after.get(RULES).asInt());
         assertEquals(1, identifiers(run).stream().filter(ARROWS::equals).count());
         assertEquals(0, after.get("findings").size());
@@ -123,8 +129,42 @@ class RuleCountsCommandTest {
         run.configured("rules:\n" + CommandRun.FRAGMENT_RULES + disabled);
         run.document("notes.adoc", "");
         assertEquals(List.of(), listed(run));
-        assertEquals(0, answer(run.perform("lint", "notes.adoc", JSON)).get(RULES).asInt());
+        assertEquals(0, answer(run.perform(LINT, "notes.adoc", JSON)).get(RULES).asInt());
         assertTrue(run.perform(RULES).output().contains("0 rules available · English: 0 rules · Polish: 0 rules"));
+    }
+
+    @Test
+    void countsTheUnionOfDocumentRulesAndMarkedTextRules(@TempDir Path workspace) {
+        CommandRun run = LintCommandTest.prepared(workspace);
+        List<JsonNode> available = listed(run);
+        Set<String> textGroups = Set.of(
+            "Prose", "Terminology", "Convention", "Readability", "English", "Polish", "LanguageTool"
+        );
+        Set<String> expected = Stream.concat(
+            available.stream().filter(rule -> rule.get(ENABLED).get("pl").asBoolean()),
+            available.stream().filter(rule -> rule.get(ENABLED).get("en").asBoolean())
+                .filter(rule -> textGroups.contains(rule.get("id").asString().split("\\.", -1)[0]))
+        ).map(rule -> rule.get("id").asString()).collect(Collectors.toSet());
+        String paragraph = "[.lang-en]\n====\nThe cat sleeps.\n====\n";
+        run.document("notes.pl.adoc", "= Test\n\n" + paragraph);
+        JsonNode first = answer(run.perform(LINT, "notes.pl.adoc", JSON));
+        assertEquals("pl", first.get("language").asString());
+        assertEquals(expected.size(), first.get(RULES).asInt());
+        assertEquals(3, first.get("words").asInt());
+        assertEquals(1, first.get("sentences").asInt());
+        run.document("notes.pl.adoc", "= Test\n\n" + paragraph + "\n" + paragraph);
+        JsonNode repeated = answer(run.perform(LINT, "notes.pl.adoc", JSON));
+        assertEquals(first.get(RULES), repeated.get(RULES));
+        assertEquals(6, repeated.get("words").asInt());
+        assertEquals(2, repeated.get("sentences").asInt());
+    }
+
+    @Test
+    void keepsInlineLanguageSpansOutsideTheAdditionalRuleCount(@TempDir Path workspace) {
+        CommandRun run = LintCommandTest.prepared(workspace);
+        long expected = listed(run).stream().filter(rule -> rule.get(ENABLED).get("pl").asBoolean()).count();
+        run.document("notes.pl.adoc", "= Test\n\nZakładka nazywa się [.lang-en]#Payment Dates#.\n");
+        assertEquals(expected, answer(run.perform(LINT, "notes.pl.adoc", JSON)).get(RULES).asLong());
     }
 
     private static List<String> identifiers(CommandRun run) {
@@ -136,7 +176,7 @@ class RuleCountsCommandTest {
     }
 
     private static JsonNode answer(Outcome outcome) {
-        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics() + outcome.output());
         return new ObjectMapper().readTree(outcome.output());
     }
 }

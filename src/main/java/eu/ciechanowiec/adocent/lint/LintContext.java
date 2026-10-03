@@ -1,10 +1,12 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.document.PrintedPages;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.readability.ProseMeasure;
+import java.util.List;
+import java.util.Set;
 
 /**
  * What one lint run read and ran, beside what it found.
@@ -15,7 +17,7 @@ import eu.ciechanowiec.adocent.rule.readability.ProseMeasure;
  *
  * @param document the path of the document, relative to the root of the project repository
  * @param language the language the document was read in
- * @param rules    how many distinct rules were selected for the document language
+ * @param rules    how many distinct rules were selected across the document's checking languages
  * @param prose    how much prose the document holds
  * @param pages    about how many pages the document takes once printed, as A4 PDF output
  */
@@ -27,13 +29,14 @@ public record LintContext(
      * Measures the parsed document against the selection that actually ran.
      *
      * @param parsed    the checked document
-     * @param selection the completed rule selection
+     * @param identifiers the distinct rule identities actually selected
+     * @param readings the paragraph-language readings actually checked
      * @return the context reported beside its findings
      */
-    public static LintContext of(ParsedDocument parsed, RuleSelection selection) {
+    public static LintContext of(ParsedDocument parsed, Set<RuleId> identifiers, List<ParsedDocument> readings) {
         return new LintContext(
-            parsed.document().input().toString(), parsed.document().language(), selection.identifiers().size(),
-            ProseMeasure.of(parsed), PrintedPages.of(parsed.document().source())
+            parsed.document().input().toString(), parsed.document().language(), identifiers.size(),
+            ProseMeasure.of(readings), PrintedPages.of(parsed.document().source())
         );
     }
 }

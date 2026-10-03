@@ -29,9 +29,14 @@ import org.languagetool.tokenizers.SentenceTokenizer;
  * is what keeps the span of a sentence pointing at the wording its author wrote.
  *
  * @param fragment the stretch of sources holding the prose
- * @param context  the attributes and the language every piece of prose is built with
+ * @param attributes the attributes filled into the sentence text
+ * @param language the language whose segmenter reads the prose
  */
-record Sentences(SourceFragment fragment, ProseContext context) {
+record Sentences(SourceFragment fragment, AttributeText attributes, Language language) {
+
+    Sentences(SourceFragment fragment, ProseContext context) {
+        this(fragment, context.attributes(), context.language());
+    }
 
     /**
      * Splits the prose into sentences.
@@ -44,7 +49,7 @@ record Sentences(SourceFragment fragment, ProseContext context) {
         List<Sentence> found = new ArrayList<>();
         int start = 0;
         int cursor = 0;
-        for (String piece : segmenter(this.context().language()).tokenize(segmented)) {
+        for (String piece : segmenter(this.language()).tokenize(segmented)) {
             cursor += piece.length();
             int end = FootnoteMarkup.attachedEnd(raw, cursor);
             if (end > start) {
@@ -69,7 +74,7 @@ record Sentences(SourceFragment fragment, ProseContext context) {
         if (opening >= closing) {
             return Optional.empty();
         }
-        String text = this.context().attributes().filled(raw.substring(opening, closing));
+        String text = this.attributes().filled(raw.substring(opening, closing));
         return Optional.of(new Sentence(text, this.fragment().spanOf(opening, closing)));
     }
 
