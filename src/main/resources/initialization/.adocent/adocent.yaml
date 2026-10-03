@@ -67,8 +67,4 @@ document:
     endif::[]
     endif::[]
 
-convert:
-  footnotes: floating
-  includeAbout: false
-
 rules: {}

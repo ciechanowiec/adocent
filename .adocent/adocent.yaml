@@ -67,7 +67,4 @@ document:
     endif::[]
     endif::[]
 
-convert:
-  includeAbout: false
-
 rules: {}
