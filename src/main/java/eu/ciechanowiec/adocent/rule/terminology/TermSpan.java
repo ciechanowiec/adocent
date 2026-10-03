@@ -17,7 +17,7 @@ import java.util.stream.IntStream;
  * <p>The key is the sequence of dictionary forms, so two occurrences that differ only in inflection,
  * plural or the articles around them have the same key. What they may not differ in is what the
  * author chose: the case of a word the language leaves free, the hyphen or space joining two words
- * and, for a name, the possessive written inside it.
+ * while grammatical possession retains the same term.
  *
  * @param line     the line the occurrence is written on, masked down to author wording
  * @param words    the words of the occurrence, at least two
@@ -77,15 +77,6 @@ record TermSpan(SourceLine line, List<TermWord> words, boolean embedded) {
      */
     List<String> joints() {
         return this.words().stream().skip(1).map(TermWord::joint).toList();
-    }
-
-    /**
-     * Gives the possessive markers written after the words.
-     *
-     * @return one marker, possibly empty, for every word
-     */
-    List<String> markers() {
-        return this.words().stream().map(TermWord::marker).toList();
     }
 
     /**

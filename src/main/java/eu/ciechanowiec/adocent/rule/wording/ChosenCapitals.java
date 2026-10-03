@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.MatchResult;
@@ -22,7 +23,11 @@ import java.util.stream.Stream;
  * words in the case of their source, and a link label names its target in the case of that target,
  * which the run of blanks left by its masked address keeps apart from the word before it.
  *
- * @param words the exact spellings the document capitalizes by choice
+ * <p>A consecutive run of capitalized words establishes a complete name, not separate permissions for
+ * each component. Only an exact occurrence of that complete name preserves all its capitals in a
+ * heading. Partial names and extra adjacent words remain subject to ordinary case checks.
+ *
+ * @param words the exact single-word and multiword names the document capitalizes by choice
  */
 public record ChosenCapitals(Set<String> words) {
 
@@ -75,18 +80,41 @@ public record ChosenCapitals(Set<String> words) {
         return this.words().contains(word);
     }
 
+    /**
+     * Locates complete multiword names established by prose at their original offsets.
+     *
+     * @param wording the heading being checked
+     * @return the exact complete name occurrences
+     */
+    List<MatchResult> occurrences(String wording) {
+        return this.words().stream().filter(word -> word.contains(SPACE))
+            .flatMap(name -> TermText.complete(name, 0).matcher(wording).results())
+            .toList();
+    }
+
     private static Stream<String> chosen(String wording) {
         List<MatchResult> found = WORD.matcher(wording).results().toList();
         return IntStream.range(1, found.size())
             .filter(index -> byChoice(wording, found.get(index - 1), found.get(index)))
-            .mapToObj(index -> found.get(index).group());
+            .mapToObj(index -> complete(wording, found, index));
+    }
+
+    private static String complete(String wording, List<MatchResult> words, int first) {
+        int until = IntStream.range(first + 1, words.size())
+            .filter(
+                index -> !capital(words.get(index).group())
+                    || !SPACE.equals(wording.substring(words.get(index - 1).end(), words.get(index).start()))
+            )
+            .findFirst().orElse(words.size());
+        return wording.substring(words.get(first).start(), words.get(until - 1).end());
     }
 
     private static boolean byChoice(String wording, MatchResult before, MatchResult word) {
-        String written = word.group();
         boolean joined = SPACE.equals(wording.substring(before.end(), word.start()));
-        boolean plain = written.chars().skip(1).noneMatch(Character::isUpperCase);
-        return joined && Character.isLowerCase(before.group().codePointAt(0)) && HeadingCase.capitalized(written)
-            && plain;
+        return joined && Character.isLowerCase(before.group().codePointAt(0)) && capital(word.group());
+    }
+
+    private static boolean capital(String word) {
+        return HeadingCase.capitalized(word) && word.chars().skip(1).noneMatch(Character::isUpperCase);
     }
 }

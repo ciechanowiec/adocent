@@ -53,6 +53,15 @@ public record HeadingCase(String wording, List<String> excepted, Vocabulary voca
     }
 
     /**
+     * Retains the source positions of the ordinary words when complete names are recognized.
+     *
+     * @return the same words as {@link #ordinary()}, with their original offsets
+     */
+    List<MatchResult> occurrences() {
+        return this.words().toList();
+    }
+
+    /**
      * Gives an ordinary word only when it actually opens the heading's visible source content.
      *
      * @param written the source content before code and names were masked

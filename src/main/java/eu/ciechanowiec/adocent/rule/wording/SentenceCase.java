@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.wording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.regex.MatchResult;
 
 /**
  * The later words of a heading or paragraph header written in sentence case.
@@ -18,7 +19,10 @@ import java.util.List;
  * {@code London} and {@code Londynu}. The document's own prose writes that spelling with a capital no
  * position dictated, as in {@code the office in Turkey}. Or the word stands directly beside a word shown
  * to be a name in either way, which keeps the capitals of a name of several words, as {@code New} in
- * {@code Access to New York}. Acronyms, identifiers, code and declared names never reach this judgement,
+ * {@code Access to New York}. Complete multiword names established in prose retain every component's
+ * capitalization. Their words retain their positions, so recognizing a name cannot create adjacency
+ * between words that stood on opposite sides of it.
+ * Acronyms, identifiers, code and declared names never reach this judgement,
  * because the reading of the heading's case already leaves them out.
  *
  * @param capital the dictionary readings of capitalized words in the document's language
@@ -49,8 +53,15 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen) {
      * @return whether no later word carries a capital that neither the dictionary nor the document explains
      */
     public boolean lowered(HeadingCase casing, String written) {
+        List<MatchResult> occurrences = casing.occurrences();
+        List<MatchResult> names = this.chosen().occurrences(casing.wording());
         List<String> words = casing.ordinary();
-        return casing.laterIndices(written).stream().noneMatch(index -> this.misplaced(words, index));
+        return casing.laterIndices(written).stream()
+            .noneMatch(index -> !covered(occurrences.get(index), names) && this.misplaced(words, index));
+    }
+
+    private static boolean covered(MatchResult word, List<MatchResult> names) {
+        return names.stream().anyMatch(name -> name.start() <= word.start() && word.end() <= name.end());
     }
 
     private boolean misplaced(List<String> words, int index) {

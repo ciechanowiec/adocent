@@ -36,6 +36,8 @@ class TermFormTest {
 
     private static final int DISTANT = 20;
 
+    private static final char TYPOGRAPHIC_APOSTROPHE = 0x2019;
+
     @TempDir
     private Path root;
 
@@ -60,12 +62,11 @@ class TermFormTest {
             ),
             Arguments.of("The Price List is attached. The new price list is shorter.", List.of("price list")),
             Arguments.of(
-                "The Supplier Portal's own address changes yearly. The Supplier Portal address is listed.",
-                List.of("Supplier Portal address")
+                "The Supplier Portal stores records. The supplier portal's records persist.",
+                List.of("supplier portal's")
             ),
             Arguments.of(
-                "The Supplier Portal's address changes yearly. The Supplier Portal address is listed.",
-                List.of("Supplier Portal address")
+                "The full-page cache's size changes. The full page cache stores data.", List.of("full page cache")
             ),
             Arguments.of("The API Gateway routes calls. The api gateway logs calls.", List.of("api gateway")),
             Arguments.of("Error log entries are kept. The Error Log is rotated.", List.of("Error log"))
@@ -74,6 +75,15 @@ class TermFormTest {
 
     static Stream<String> englishAccepted() {
         return Stream.of(
+            "The Supplier Portal's own address changes yearly. The Supplier Portal address is listed.",
+            "The Supplier Portal's address changes yearly. The Supplier Portal address is listed.",
+            "The Segment NodeStore stores records."
+                + " The document format has no analog of the Segment NodeStore's bulk records.",
+            "The Segment NodeStore's records persist. The Segment NodeStore stores records.",
+            "The Supplier Portals store records. The Supplier Portals' own records persist.",
+            "The Supplier Portal stores records. The Supplier Portal%ss records persist."
+                .formatted(TYPOGRAPHIC_APOSTROPHE),
+            "The Supplier Portal stores records. The Supplier Portal's own records persist.",
             "The error log is rotated. Error log entries are kept.",
             "== Error Log Retention\n\nThe error log is rotated daily.",
             "The user journey starts at home. User journeys end at checkout. Two user journeys overlap.",
@@ -144,7 +154,8 @@ class TermFormTest {
             "Ta oferta jest ważna. Każda oferta ma numer.",
             "Zespół opisał user journey klienta. Każdy user journey ma cel.",
             "Oferta wiążąca jest gotowa. Klient zgadza się z ofertą wiążącą.",
-            "Konsola Cloudflare'a działa. Zespół otworzył konsolę Cloudflare'a."
+            "Konsola Cloudflare'a działa. Zespół otworzył konsolę Cloudflare'a.",
+            "Oto Portal Dostawcy. Kopia Portalu Dostawcy działa."
         );
     }
 

@@ -23,7 +23,11 @@ class AcronymExpansionsTest {
             "_web application\nfirewall (WAF)_",
             "_Web Application Firewall (WAF)_",
             "_civil society organizations (CSOs)_",
-            "_żółty znak wodny (ŻZW)_"
+            "_żółty znak wodny (ŻZW)_",
+            "_near real-time (NRT)_",
+            "_near real-time_ (NRT)",
+            "near _real-time_ (NRT)",
+            "_żółto-zielony znacznik_ (ŻZZ)"
         }
     )
     void recognizesItalicExpansionsAtTheirOriginalOffsets(String wording) {

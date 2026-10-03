@@ -24,6 +24,8 @@ import java.util.stream.Stream;
  * Matching those leading letters prevents an incidental parenthesized acronym from treating
  * unrelated preceding prose as its expansion. The capitalized forms already accepted by the rule keep
  * their established interpretation.
+ * Hyphenated components supply letters separately, but a candidate must start at the beginning of
+ * the complete compound rather than discard its earlier components.
  *
  * <p>Valid italic delimiters are blanked before the expansion is matched. Folding a fragment's
  * line breaks to single spaces also permits wrapped italic spans without moving any character's
@@ -43,7 +45,8 @@ public record AcronymExpansions(Set<String> terms) {
 
     private static final Pattern WORDS
         = Pattern.compile(
-            "\\b(\\p{L}+(?:[ \t\r\n]+\\p{L}+)*)[ \t\r\n]+\\((\\p{Lu}{3,5}s?)\\)", Pattern.UNICODE_CHARACTER_CLASS
+            "\\b(\\p{L}+(?:(?:[ \t\r\n]+|-)\\p{L}+)*)[ \t\r\n]+\\((\\p{Lu}{3,5}s?)\\)",
+            Pattern.UNICODE_CHARACTER_CLASS
         );
 
     /**
@@ -100,6 +103,10 @@ public record AcronymExpansions(Set<String> terms) {
         int most = Math.min(acronym.length(), words.size());
         return IntStream.iterate(most, count -> count >= FEWEST_WORDS, count -> count - 1)
             .mapToObj(count -> words.subList(words.size() - count, words.size()))
+            .filter(
+                trailing -> trailing.getFirst().start() == 0
+                    || match.group(1).charAt(trailing.getFirst().start() - 1) != '-'
+            )
             .filter(trailing -> spells(trailing.stream().map(MatchResult::group).toList(), acronym))
             .findFirst()
             .map(

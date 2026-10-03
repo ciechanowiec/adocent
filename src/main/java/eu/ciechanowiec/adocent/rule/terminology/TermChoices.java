@@ -88,7 +88,7 @@ record TermChoices(
     private Optional<TermSpan> joined(TermSpan span) {
         return Optional.ofNullable(this.first().get(span.key()))
             .filter(chosen -> !chosen.equals(span))
-            .filter(chosen -> this.joinedOtherwise(chosen, span) || possessedOtherwise(chosen, span));
+            .filter(chosen -> this.joinedOtherwise(chosen, span));
     }
 
     /*
@@ -110,10 +110,6 @@ record TermChoices(
      */
     private static boolean headed(TermSpan chosen, TermSpan span) {
         return chosen.words().getLast().written().equalsIgnoreCase(span.words().getLast().written());
-    }
-
-    private static boolean possessedOtherwise(TermSpan chosen, TermSpan span) {
-        return chosen.named() && !chosen.markers().equals(span.markers());
     }
 
     private Optional<TermSpan> casedOtherwise(TermSpan span) {
