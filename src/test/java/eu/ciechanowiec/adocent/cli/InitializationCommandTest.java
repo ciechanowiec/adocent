@@ -22,17 +22,31 @@ class InitializationCommandTest {
 
     private static final String DOCUMENT = "README.adoc";
 
+    private static final String SYNCHRONIZED = "Synchronized the project files with adocent ";
+
+    /*
+     * A repository without a commit is set up, and its report draws the files rather than listing the
+     * ones the run wrote. Once it has a commit, a later run synchronizes it and names what changed.
+     */
     @Test
-    void completesAndReportsWhatItWrote(@TempDir Path workspace) {
-        Outcome outcome = CommandRun.inRepositoryAt(workspace).perform(INIT);
+    @SneakyThrows
+    void setsAnExistingRepositoryUpAndThenReportsWhatItSynchronized(@TempDir Path workspace) {
+        CommandRun run = CommandRun.inRepositoryAt(workspace);
+        Outcome outcome = run.perform(INIT);
         assertEquals(ExitCode.COMPLETED, outcome.code());
-        assertTrue(outcome.output().contains("Synchronized the project files with adocent "), outcome.output());
-        assertTrue(outcome.output().contains(": 10 created"), outcome.output());
-        assertTrue(outcome.output().contains(".adocent/adocent.yaml"), outcome.output());
-        Outcome again = new CommandRun(workspace).perform(INIT);
+        assertTrue(outcome.output().contains("Set up adocent in " + workspace.getFileName()), outcome.output());
+        assertTrue(outcome.output().contains("│   ├── adocent.yaml"), outcome.output());
+        assertTrue(outcome.output().contains("Set up with adocent "), outcome.output());
+        assertTrue(outcome.output().contains(": 10 files created"), outcome.output());
+        assertFalse(outcome.output().contains(SYNCHRONIZED), outcome.output());
+        assertTrue(outcome.diagnostics().isEmpty());
+        Outcome again = run.perform(INIT);
         assertTrue(again.output().contains("already match adocent "), again.output());
         assertTrue(again.output().contains(": 10 unchanged"), again.output());
-        assertTrue(outcome.diagnostics().isEmpty());
+        Files.writeString(workspace.resolve(SCHEMA), "{}\n");
+        Outcome synced = run.perform(INIT);
+        assertTrue(synced.output().contains(SYNCHRONIZED), synced.output());
+        assertTrue(synced.output().contains(": 1 updated, 9 unchanged"), synced.output());
     }
 
     @Test
@@ -44,10 +58,14 @@ class InitializationCommandTest {
     void setsANewProjectUpOutsideAGitRepository(@TempDir Path workspace) {
         Outcome outcome = new CommandRun(workspace).perform(INIT);
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
-        assertTrue(outcome.output().contains("Created a Git repository"), outcome.output());
-        assertTrue(outcome.output().contains("Committed "), outcome.output());
-        assertTrue(outcome.output().contains("├── .adocent/"), outcome.output());
-        assertTrue(outcome.output().contains(": 11 created"), outcome.output());
+        String output = outcome.output();
+        assertTrue(output.contains("Created a new adocent project in " + workspace.getFileName()), output);
+        assertTrue(output.contains("Git repository, initial commit "), output);
+        assertTrue(output.contains("├── .adocent/"), output);
+        assertTrue(output.contains("your document: start writing here"), output);
+        assertTrue(output.contains("adocent lint README.adoc"), output);
+        assertTrue(output.contains(": 11 files created"), output);
+        assertFalse(output.contains(SYNCHRONIZED), output);
         assertTrue(Files.isRegularFile(workspace.resolve(DOCUMENT)));
     }
 

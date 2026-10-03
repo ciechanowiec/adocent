@@ -23,9 +23,12 @@ class FileTreeTest {
         Files.createDirectories(workspace.resolve("docs"));
         Files.writeString(workspace.resolve("docs/guide.adoc"), "");
         Files.writeString(workspace.resolve("b.txt"), "");
-        List<String> lines = new FileTree(new ProjectRepository(workspace), IsolatedAccount.configured().git()).lines();
-        assertEquals(".", lines.getFirst());
-        assertEquals("├── .git/", lines.get(1));
+        List<String> lines = new FileTree(new ProjectRepository(workspace), IsolatedAccount.configured().git())
+            .entries()
+            .stream()
+            .map(entry -> entry.branches() + entry.name() + (entry.directory() ? "/" : ""))
+            .toList();
+        assertEquals("├── .git/", lines.getFirst());
         assertTrue(lines.contains("│   ├── objects/"), String.join("\n", lines));
         assertTrue(lines.stream().noneMatch(line -> line.startsWith("│   │")), String.join("\n", lines));
         assertTrue(lines.contains("├── docs/"));
@@ -34,5 +37,21 @@ class FileTreeTest {
         assertFalse(lines.stream().anyMatch(line -> line.contains("package")));
         assertEquals("└── b.txt", lines.getLast());
         assertTrue(lines.indexOf("├── docs/") < lines.indexOf("├── .gitignore"));
+    }
+
+    @Test
+    @SneakyThrows
+    void namesEachEntryByItsPathFromTheRootAndSaysWhetherItIsADirectory(@TempDir Path workspace) {
+        IsolatedAccount.repositoryAt(workspace);
+        Files.createDirectories(workspace.resolve("docs/drafts"));
+        Files.writeString(workspace.resolve("docs/drafts/plan.adoc"), "");
+        List<TreeEntry> entries = new FileTree(new ProjectRepository(workspace), IsolatedAccount.configured().git())
+            .entries();
+        TreeEntry drafts = entries.stream().filter(entry -> "drafts".equals(entry.name())).findFirst().orElseThrow();
+        TreeEntry plan = entries.stream().filter(entry -> "plan.adoc".equals(entry.name())).findFirst().orElseThrow();
+        assertEquals("docs/drafts", drafts.path());
+        assertTrue(drafts.directory());
+        assertEquals("docs/drafts/plan.adoc", plan.path());
+        assertFalse(plan.directory());
     }
 }

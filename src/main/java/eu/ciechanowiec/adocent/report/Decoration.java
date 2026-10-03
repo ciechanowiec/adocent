@@ -21,6 +21,8 @@ public record Decoration(boolean applied) {
 
     private static final String CYAN = "\033[36m";
 
+    private static final String BLUE = "\033[34m";
+
     private static final String BOLD = "\033[1m";
 
     private static final String FAINT = "\033[2m";
@@ -71,6 +73,16 @@ public record Decoration(boolean applied) {
      */
     public String cyan(String text) {
         return this.styled(CYAN, text);
+    }
+
+    /**
+     * Writes the text of a place that holds other things, such as a directory.
+     *
+     * @param text the text to write
+     * @return the text, in blue where the stream accepts it
+     */
+    public String blue(String text) {
+        return this.styled(BLUE, text);
     }
 
     /**

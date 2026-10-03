@@ -72,7 +72,7 @@ class PackagedJarIT {
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertTrue(Files.isDirectory(root.resolve(INITIALIZED)), outcome.output());
         assertTrue(Files.isDirectory(root.resolve(GIT_MARKER)), outcome.output());
-        assertTrue(outcome.output().contains("Committed "), outcome.output());
+        assertTrue(outcome.output().contains("Created a new adocent project in "), outcome.output());
     }
 
     @Test

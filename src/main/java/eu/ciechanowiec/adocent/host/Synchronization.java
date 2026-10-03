@@ -15,13 +15,14 @@ import java.util.Optional;
  * <p>A run that set a new project up says so as well: whether it created the Git repository, the
  * initial commit it made, and the tree of files that commit left behind.
  *
+ * @param root              the project repository root
  * @param files             every project file the run synchronized, in the order the run wrote them
  * @param repositoryCreated whether the run created the Git repository
  * @param commit            the initial commit the run made, when it made one
- * @param tree              the lines of the file tree after the initial commit, empty when none was made
+ * @param tree              the entries of the file tree after the initial commit, empty when none was made
  */
 public record Synchronization(
-    List<File> files, boolean repositoryCreated, Optional<Commit> commit, List<String> tree
+    Path root, List<File> files, boolean repositoryCreated, Optional<Commit> commit, List<TreeEntry> tree
 ) {
 
     /**
@@ -38,7 +39,7 @@ public record Synchronization(
     }
 
     @Override
-    public List<String> tree() {
+    public List<TreeEntry> tree() {
         return List.copyOf(this.tree);
     }
 

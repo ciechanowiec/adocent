@@ -63,8 +63,8 @@ public record Initialization(Path workingDirectory, HostAccount account) {
         }
         List<Synchronization.File> files = targets.applied(new IgnoredPaths(repository, git));
         Optional<Synchronization.Commit> commit = Optional.of(initial).filter(_ -> committing).map(InitialCommit::made);
-        List<String> tree = commit.map(_ -> new FileTree(repository, git).lines()).orElseGet(List::of);
-        return new Synchronization(files, creating, commit, tree);
+        List<TreeEntry> tree = commit.map(_ -> new FileTree(repository, git).entries()).orElseGet(List::of);
+        return new Synchronization(repository.root(), files, creating, commit, tree);
     }
 
     /*

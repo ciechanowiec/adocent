@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 /**
  * The files of a repository drawn as a tree, the way the specification draws the project layout.
@@ -22,6 +23,9 @@ import java.util.stream.Stream;
  * directory Git ignores is named and not opened, so a dependency directory of thousands of files takes
  * one line. A symbolic link is named and never followed.
  *
+ * <p>The tree is given as entries rather than as finished lines, so the report it ends up in decides
+ * how a directory and a file are told apart, and the root is left for that report to name.
+ *
  * @param repository the repository whose files are drawn
  * @param git        the Git that says which directories it ignores
  */
@@ -31,15 +35,18 @@ record FileTree(ProjectRepository repository, GitProgram git) {
 
     private static final String DIRECTORY_MARK = "/";
 
+    private static final String SEPARATOR = "/";
+
     private static final Comparator<Path> ORDER = Comparator
         .comparing((Path path) -> !directory(path))
         .thenComparing(path -> path.getFileName().toString(), String.CASE_INSENSITIVE_ORDER)
         .thenComparing(path -> path.getFileName().toString());
 
-    List<String> lines() {
-        Drawing drawing = new Drawing(new Openable(this.repository().root(), this.ignoredDirectories()));
-        drawing.drawn(this.repository().root(), "");
-        return drawing.lines();
+    List<TreeEntry> entries() {
+        Path root = this.repository().root();
+        Drawing drawing = new Drawing(root, new Openable(root, this.ignoredDirectories()));
+        drawing.drawn(root, "");
+        return drawing.entries();
     }
 
     private static boolean directory(Path path) {
@@ -112,28 +119,31 @@ record FileTree(ProjectRepository repository, GitProgram git) {
     }
 
     /*
-     * The lines drawn so far, and which directories they open. Each entry is drawn as one line, and
-     * a directory the tree opens is followed by the lines of its own entries.
+     * The entries drawn so far, and which directories they open. Each entry is drawn once, and a
+     * directory the tree opens is followed by the entries it holds.
      */
     private static final class Drawing {
 
+        private final Path root;
+
         private final Openable openable;
 
-        private final List<String> lines;
+        private final List<TreeEntry> entries;
 
-        Drawing(Openable openable) {
+        Drawing(Path root, Openable openable) {
+            this.root = root;
             this.openable = openable;
-            this.lines = new ArrayList<>(List.of("."));
+            this.entries = new ArrayList<>();
         }
 
-        List<String> lines() {
-            return List.copyOf(this.lines);
+        List<TreeEntry> entries() {
+            return List.copyOf(this.entries);
         }
 
         void drawn(Path directory, String prefix) {
-            List<Path> entries = listed(directory);
-            for (int index = 0; index < entries.size(); index++) {
-                this.hung(entries.get(index), prefix, Limb.of(index == entries.size() - 1));
+            List<Path> listing = listed(directory);
+            for (int index = 0; index < listing.size(); index++) {
+                this.hung(listing.get(index), prefix, Limb.of(index == listing.size() - 1));
             }
         }
 
@@ -147,7 +157,10 @@ record FileTree(ProjectRepository repository, GitProgram git) {
 
         private void hung(Path entry, String prefix, Limb limb) {
             boolean folder = directory(entry);
-            this.lines.add(prefix + limb.branch() + entry.getFileName() + (folder ? DIRECTORY_MARK : ""));
+            String path = StreamSupport.stream(this.root.relativize(entry).spliterator(), false)
+                .map(Path::toString)
+                .collect(Collectors.joining(SEPARATOR));
+            this.entries.add(new TreeEntry(prefix + limb.branch(), String.valueOf(entry.getFileName()), folder, path));
             if (folder && this.openable.opens(entry)) {
                 this.drawn(entry, prefix + limb.continuation());
             }
