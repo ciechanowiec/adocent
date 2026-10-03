@@ -133,7 +133,7 @@ Dokument nie zawiera twierdzeń wykraczających poza to, co uzasadniają dostęp
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Umowa najmu pozwala każdej ze stron rozwiązać umowę z 30-dniowym okresem wypowiedzenia. (Dostarczony fragment podaje czynsz i terminy płatności, ale nie mówi nic o rozwiązaniu umowy.)
+Umowa najmu pozwala każdej ze stron rozwiązać umowę z 30-dniowym okresem wypowiedzenia. (Dostarczony fragment podaje czynsz i terminy płatności, ale nie mówi nic o rozwiązaniu umowy).
 ====
 
 [.good-example]
@@ -153,7 +153,7 @@ Fragment podaje czynsz i terminy płatności. Nie zawiera warunków rozwiązania
 ====
 Siewki rosły dość dobrze i były ogólnie całkiem zdrowe.
 
-(Dostarczony zapis próby pokazuje, że 27 z 30 siewek przetrwało sześć tygodni, a ich średnia wysokość wzrosła z 4 cm do 11 cm.)
+(Dostarczony zapis próby pokazuje, że 27 z 30 siewek przetrwało sześć tygodni, a ich średnia wysokość wzrosła z 4 cm do 11 cm).
 ====
 
 [.good-example]
@@ -167,7 +167,7 @@ Dwadzieścia siedem z 30 siewek przetrwało sześć tygodni. Ich średnia wysoko
 ====
 Naprawy powinny kosztować dość mało i prawdopodobnie wkrótce się zakończą.
 
-(Dostarczona korespondencja potwierdza oględziny dachu przez wykonawcę, ale nie zawiera ceny ani terminu zakończenia.)
+(Dostarczona korespondencja potwierdza oględziny dachu przez wykonawcę, ale nie zawiera ceny ani terminu zakończenia).
 ====
 
 [.good-example]
@@ -190,7 +190,7 @@ Twierdzenie sformułowane jako ogólne obowiązuje w każdym przypadku, który o
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Najemcy mogą podnajmować lokal. (Umowa pozwala na podnajem wyłącznie za pisemną zgodą wynajmującego.)
+Najemcy mogą podnajmować lokal. (Umowa pozwala na podnajem wyłącznie za pisemną zgodą wynajmującego).
 ====
 
 [.good-example]
@@ -202,7 +202,7 @@ Na podstawie tej umowy najemcy mogą podnajmować lokal wyłącznie za pisemną 
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Wstęp do muzeum jest bezpłatny. (Wstęp na wystawy specjalne jest płatny.)
+Wstęp do muzeum jest bezpłatny. (Wstęp na wystawy specjalne jest płatny).
 ====
 
 [.good-example]
@@ -221,7 +221,7 @@ Wielkość podaje się za pomocą liczby i jednostki wraz z warunkami, które na
 ====
 Wiele faktur pozostaje niezapłaconych, a niektóre są od dawna przeterminowane.
 
-(Dostarczone zestawienie na koniec miesiąca zawiera 120 faktur, z których 18 pozostaje niezapłaconych. Łączna wartość tych 18 faktur wynosi 8 400 EUR, a termin płatności każdej z nich upłynął ponad 30 dni temu.)
+(Dostarczone zestawienie na koniec miesiąca zawiera 120 faktur, z których 18 pozostaje niezapłaconych. Łączna wartość tych 18 faktur wynosi 8 400 EUR, a termin płatności każdej z nich upłynął ponad 30 dni temu).
 ====
 
 [.good-example]
@@ -244,7 +244,7 @@ Na koniec miesiąca 18 ze 120 faktur pozostaje niezapłaconych. Ich łączna war
 // adocent-disable-next-line Convention.DateFormat
 Wysłuchanie publiczne rozpoczyna się 2026-05-19 o 5pm.
 
-(Dostarczone zawiadomienie wskazuje strefę czasową Europe/Warsaw.)
+(Dostarczone zawiadomienie wskazuje strefę czasową Europe/Warsaw).
 ====
 
 [.good-example]
@@ -285,7 +285,7 @@ Wysłuchanie publiczne rozpoczyna się 19 maja 2026 o 17:00 Europe/Warsaw.
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Rada wymaga otwarcia parku do 30 listopada 2026 w ramach budżetu 100 000 EUR. Ukończenie ścieżek przed sadzeniem zmniejszyłoby ryzyko uszkodzenia nowych roślin. (Pierwsze zdanie przekazuje treść specyfikacji projektu, a drugie wyprowadza wniosek z planowanych prac, ale żadne nie wskazuje źródła.)
+Rada wymaga otwarcia parku do 30 listopada 2026 w ramach budżetu 100 000 EUR. Ukończenie ścieżek przed sadzeniem zmniejszyłoby ryzyko uszkodzenia nowych roślin. (Pierwsze zdanie przekazuje treść specyfikacji projektu, a drugie wyprowadza wniosek z planowanych prac, ale żadne nie wskazuje źródła).
 ====
 +
 [.good-example]
@@ -326,7 +326,7 @@ Zawiadomienie przestrzega limitu słów bez wspominania o nim. Podaje oczekiwan�
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-W badaniu odnotowano osiem gatunków ptaków. (Odsyłacz źródłowy zawiera cytat z opisu jednego gatunku. Cytat nie uzasadnia ani obecności pozostałych gatunków, ani ich liczby.)
+W badaniu odnotowano osiem gatunków ptaków. (Odsyłacz źródłowy zawiera cytat z opisu jednego gatunku. Cytat nie uzasadnia ani obecności pozostałych gatunków, ani ich liczby).
 ====
 +
 [.good-example]
@@ -398,9 +398,9 @@ Przypis prowadzi do pozycji w wykazie źródeł, która identyfikuje skoroszyt z
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Liczby pochodzą z arkusza z cennikiem przesłanego przez klienta. (Który plik, jaka wersja, kiedy przesłany, gdzie zapisany? Nie da się ponownie sprawdzić twierdzenia na podstawie materiału użytego przez autora.)
+Liczby pochodzą z arkusza z cennikiem przesłanego przez klienta. (Który plik, jaka wersja, kiedy przesłany, gdzie zapisany? Nie da się ponownie sprawdzić twierdzenia na podstawie materiału użytego przez autora).
 
-(Dostarczony skoroszyt nosi tytuł _Cennik na 2026_, wskazuje dział zakupów klienta jako właściciela i jest datowany na 20 maja 2026. Autor zarchiwizował go pod ścieżką `.adocent/resources/sources/pricing-sheet.xlsx` i obliczył jego skrót.)
+(Dostarczony skoroszyt nosi tytuł _Cennik na 2026_, wskazuje dział zakupów klienta jako właściciela i jest datowany na 20 maja 2026. Autor zarchiwizował go pod ścieżką `.adocent/resources/sources/pricing-sheet.xlsx` i obliczył jego skrót).
 ====
 
 [.good-example]
@@ -464,7 +464,7 @@ Pola pozycji mają wartości: `Title` - Cennik na 2026. `Type` - Workbook. `Owne
 ====
 Notatka wskazuje roboczą wersję umowy o świadczenie usług w pliku `docx` jako źródło twierdzenia, że strony uzgodniły 30-dniowy termin płatności. Wersja robocza proponowała ten termin. To podpisana umowa ustala, co strony uzgodniły.
 
-(Dostarczony podpisany plik PDF potwierdza zawarcie umowy 30 lipca 2026.)
+(Dostarczony podpisany plik PDF potwierdza zawarcie umowy 30 lipca 2026).
 ====
 
 [.good-example]
@@ -550,13 +550,13 @@ Twierdzenie z odsyłaczem źródłowym ma przypisane źródło w samym odsyłacz
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Raport z ankiety podaje, że 62% respondentów korzysta z biblioteki miejskiej, a protokół rady stwierdza, że zatwierdzono otwarcie w niedziele. (Odsyłacze źródłowe już identyfikują oba źródła.)
+Raport z ankiety podaje, że 62% respondentów korzysta z biblioteki miejskiej, a protokół rady stwierdza, że zatwierdzono otwarcie w niedziele. (Odsyłacze źródłowe już identyfikują oba źródła).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Z biblioteki miejskiej korzysta 62% respondentów ankiety. Zatwierdzono otwarcie w niedziele. (Każde zdanie ma odsyłacz źródłowy. Tekst wymienia ankietę lub decyzję przy porównywaniu źródeł albo wyjaśnianiu zmiany.)
+Z biblioteki miejskiej korzysta 62% respondentów ankiety. Zatwierdzono otwarcie w niedziele. (Każde zdanie ma odsyłacz źródłowy. Tekst wymienia ankietę lub decyzję przy porównywaniu źródeł albo wyjaśnianiu zmiany).
 ====
 
 [[organizacja-tresci]]
@@ -574,7 +574,7 @@ Przed szczegółami dokument wyjaśnia, czym jest temat, dlaczego ma znaczenie i
 ====
 Plan wprowadza niecki retencyjne w trzech dzielnicach.
 
-(Dostarczony plan opisuje płytkie zagłębienia, które czasowo zatrzymują wodę deszczową, aby ograniczyć ilość wody trafiającej do miejskiej kanalizacji podczas silnych opadów. Określa lokalizację, pojemność i utrzymanie każdej niecki.)
+(Dostarczony plan opisuje płytkie zagłębienia, które czasowo zatrzymują wodę deszczową, aby ograniczyć ilość wody trafiającej do miejskiej kanalizacji podczas silnych opadów. Określa lokalizację, pojemność i utrzymanie każdej niecki).
 ====
 
 [.good-example]
@@ -742,7 +742,7 @@ W AsciiDoc sekcję najwyższego poziomu zapisuje się jako `==`, a każdy głęb
 Zespół utrzymania kontroluje drzewa każdej wiosny.
 ----
 
-(Jedna sekcja zawiera jedną podsekcję.)
+(Jedna sekcja zawiera jedną podsekcję).
 ====
 +
 [.good-example]
@@ -754,7 +754,7 @@ Zespół utrzymania kontroluje drzewa każdej wiosny.
 Zespół utrzymania kontroluje drzewa każdej wiosny.
 ----
 
-(Pojedynczą podsekcję włączono do sekcji nadrzędnej.)
+(Pojedynczą podsekcję włączono do sekcji nadrzędnej).
 ====
 +
 [.good-example]
@@ -769,7 +769,7 @@ Zespół utrzymania kontroluje drzewa każdej wiosny.
 Zespół utrzymania naprawia uszkodzone ścieżki przed sezonem letnim.
 ----
 
-(Osobny przypadek: dostarczony plan utrzymania stwierdza też, że zespół naprawia uszkodzone ścieżki przed latem. Te dwa tematy uzasadniają równorzędne podsekcje.)
+(Osobny przypadek: dostarczony plan utrzymania stwierdza też, że zespół naprawia uszkodzone ścieżki przed latem. Te dwa tematy uzasadniają równorzędne podsekcje).
 ====
 
 [[naglowki-zgodne-z-trescia]]
@@ -833,7 +833,7 @@ Nagłówki to _Korzyści z recyklingu_, _Cotygodniowy odbiór odpadów_ i _Sorto
 ====
 Nagłówek: "Termin płatności". Treść: "Wynosi 30 dni od otrzymania". Bez nagłówka zdanie nie wskazuje ani płatności, ani otrzymanego przedmiotu.
 
-(Dostarczone warunki płatności liczą termin od otrzymania faktury.)
+(Dostarczone warunki płatności liczą termin od otrzymania faktury).
 ====
 +
 [.good-example]
@@ -925,7 +925,7 @@ Lista jest kompletna albo wyraźnie oznaczona jako niekompletna. Gdy wylicza ele
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Muzeum sprzedaje bilety dla dorosłych i dzieci. (Sprzedaje też bilety rodzinne, ale lista wygląda na kompletną.)
+Muzeum sprzedaje bilety dla dorosłych i dzieci. (Sprzedaje też bilety rodzinne, ale lista wygląda na kompletną).
 ====
 
 [.good-example]
@@ -1005,7 +1005,7 @@ Pojęcia mają stałe nazwy, a sformułowania wyrażają każdą myśl precyzyjn
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Fakturę wystawia się przy dostawie. Rachunek podaje należną kwotę. Żądanie zapłaty należy opłacić w ciągu 30 dni. (Wszystkie trzy terminy nazywają ten sam dokument.)
+Fakturę wystawia się przy dostawie. Rachunek podaje należną kwotę. Żądanie zapłaty należy opłacić w ciągu 30 dni. (Wszystkie trzy terminy nazywają ten sam dokument).
 ====
 
 [.good-example]
@@ -1036,7 +1036,7 @@ Opracowanie nazywa tę grupę "uczestnikami" w całym tekście.
 ====
 Kaucja to pieniądze wpłacone na początku.
 
-(Dostarczona umowa opisuje kaucję najmu przechowywaną przez wynajmującego jako zabezpieczenie zobowiązań najemcy.)
+(Dostarczona umowa opisuje kaucję najmu przechowywaną przez wynajmującego jako zabezpieczenie zobowiązań najemcy).
 ====
 
 [.good-example]
@@ -1053,7 +1053,7 @@ xref:#termin-zdefiniowany[Termin zdefiniowany] zachowuje wielkość liter zgodn�
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-_Zatwierdzony Budżet_ projektu to limit wydatków zatwierdzony przez zarząd. Zespół finansowy porównuje rzeczywiste wydatki z zatwierdzonym budżetem. (Termin zdefiniowany zmienia wielkość liter.)
+_Zatwierdzony Budżet_ projektu to limit wydatków zatwierdzony przez zarząd. Zespół finansowy porównuje rzeczywiste wydatki z zatwierdzonym budżetem. (Termin zdefiniowany zmienia wielkość liter).
 ====
 
 [.good-example]
@@ -1117,7 +1117,7 @@ The color of the label was recognized by the team traveling to the theater.
 Nagłówek faktury zawiera napis Payment Dates nad tabelą.
 ----
 
-(Angielski tytuł nie jest oznaczony, więc sprawdzanie polskiej pisowni zgłasza oba jego słowa.)
+(Angielski tytuł nie jest oznaczony, więc sprawdzanie polskiej pisowni zgłasza oba jego słowa).
 ====
 
 [.good-example]
@@ -1139,7 +1139,7 @@ Sformułowanie jest na tyle konkretne, by mieć jedno jasne znaczenie w kontekś
 ====
 Członkostwo zapewnia elastyczny dostęp i bezproblemowe doświadczenia w nowoczesnych obiektach.
 
-(Dostarczone warunki członkostwa pozwalają korzystać z basenu codziennie od 06:00 do 22:00, obejmują dwie sesje ćwiczeń w opłacie miesięcznej i pozwalają odwołać rezerwację do 12 godzin przed zajęciami.)
+(Dostarczone warunki członkostwa pozwalają korzystać z basenu codziennie od 06:00 do 22:00, obejmują dwie sesje ćwiczeń w opłacie miesięcznej i pozwalają odwołać rezerwację do 12 godzin przed zajęciami).
 ====
 
 [.good-example]
@@ -1200,7 +1200,7 @@ Stacja terenowa odnowiła polisę ubezpieczeniową na kolejny rok.
 ====
 Na stanowisku północnym spadło 18 mm deszczu, a na południowym 6 mm.
 
-(Kontrast między stanowiskami stanowi jedną myśl.)
+(Kontrast między stanowiskami stanowi jedną myśl).
 ====
 
 [[strona-czynna-i-wykonawca]]
@@ -1213,7 +1213,7 @@ Zdanie nazywa wykonawcę działania. Strona bierna jest zastrzeżona dla przypad
 ====
 Faktury są sprawdzane, a płatności zatwierdzane. (Kto wykonuje każdą czynność?)
 
-(Dostarczona procedura przypisuje sprawdzanie faktur księgowemu, a zatwierdzanie płatności dyrektorowi finansowemu.)
+(Dostarczona procedura przypisuje sprawdzanie faktur księgowemu, a zatwierdzanie płatności dyrektorowi finansowemu).
 ====
 
 [.good-example]
@@ -1337,7 +1337,7 @@ Bieżące warunki i powtarzalne procesy opisuje się w czasie teraźniejszym, na
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Zespół zebrał próbki wczoraj i mierzy je dziś rano. (Obie czynności zakończono przed napisaniem raportu.)
+Zespół zebrał próbki wczoraj i mierzy je dziś rano. (Obie czynności zakończono przed napisaniem raportu).
 ====
 
 [.good-example]
@@ -1357,7 +1357,7 @@ Zespół zebrał próbki wczoraj i zmierzył je dziś rano.
 ====
 Dołączamy rachunki. Następnie wnioskodawca podpisuje formularz. Należy zachować kopię, a oryginał wysyłasz do urzędu.
 
-(Wszystkie cztery kroki są instrukcjami dla wnioskodawcy.)
+(Wszystkie cztery kroki są instrukcjami dla wnioskodawcy).
 ====
 +
 [.good-example]
@@ -1380,7 +1380,7 @@ Najemca wpłaca kaucję najmu i miesięczny czynsz.
 
 Ta kwota jest zwracana po zakończeniu umowy.
 
-(Dostarczona umowa wskazuje kaucję najmu jako zwracaną kwotę.)
+(Dostarczona umowa wskazuje kaucję najmu jako zwracaną kwotę).
 ====
 +
 [.good-example]
@@ -1398,7 +1398,7 @@ Kaucja najmu jest zwracana po zakończeniu umowy.
 ====
 Najemca rozmawiał z wynajmującym po tym, jak obejrzał dach. (Kto go obejrzał?)
 
-(Dostarczony protokół oględzin wskazuje wynajmującego jako osobę przeprowadzającą oględziny.)
+(Dostarczony protokół oględzin wskazuje wynajmującego jako osobę przeprowadzającą oględziny).
 ====
 +
 [.good-example]
@@ -1412,7 +1412,7 @@ Wynajmujący obejrzał dach. Następnie najemca porozmawiał z wynajmującym.
 ====
 Biblioteka proponuje dłuższe godziny otwarcia i niższe opłaty. Ten pomysł ma pierwszeństwo.
 
-(Dostarczona propozycja wskazuje niższe opłaty jako priorytet.)
+(Dostarczona propozycja wskazuje niższe opłaty jako priorytet).
 ====
 +
 [.good-example]
@@ -1462,7 +1462,7 @@ Tekst nie używa etykiet reklamowych, aby przedstawiany obiekt brzmiał imponuj�
 // adocent-disable-next-line Prose.Jargon
 Wiodąca w branży butelka na wodę zapewnia światowej klasy trwałość podczas każdej przygody.
 
-(Dostarczona karta produktu podaje pojemność 750 ml, masę 280 g, wymienną nakrętkę i wykonanie ze stali nierdzewnej. Nie zawiera danych porównujących trwałość.)
+(Dostarczona karta produktu podaje pojemność 750 ml, masę 280 g, wymienną nakrętkę i wykonanie ze stali nierdzewnej. Nie zawiera danych porównujących trwałość).
 ====
 
 [.good-example]
@@ -1657,7 +1657,7 @@ Dokument, który może być tłumaczony, unika odniesień charakterystycznych dl
 ====
 Opłata wynosi $100.
 
-(Dostarczony cennik wskazuje dolary kanadyjskie.)
+(Dostarczony cennik wskazuje dolary kanadyjskie).
 ====
 
 [.good-example]
@@ -1722,7 +1722,7 @@ Przykłady używają rozpoznawalnych sytuacji i wiarygodnych szczegółów, taki
 // adocent-disable-next-line Prose.TooWordy
 Firma X dostarczy pewne przedmioty Firmie Y w późniejszym terminie.
 
-(Dostarczone zamówienie wskazuje Drukarnię Portową jako dostawcę i Muzeum Nadbrzeżne jako odbiorcę. Określa dostawę 500 katalogów wystawy do 30 września 2026, każdy po 48 stron i z kartonową okładką.)
+(Dostarczone zamówienie wskazuje Drukarnię Portową jako dostawcę i Muzeum Nadbrzeżne jako odbiorcę. Określa dostawę 500 katalogów wystawy do 30 września 2026, każdy po 48 stron i z kartonową okładką).
 ====
 
 [.good-example]
@@ -1739,7 +1739,7 @@ Drukarnia Portowa dostarczy Muzeum Nadbrzeżnemu 500 egzemplarzy katalogu wystaw
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Sklep wydaje 2 000 EUR miesięcznie na reklamę. (Jeden przykładowy budżet przedstawiono jako kwotę wydawaną przez każdy sklep.)
+Sklep wydaje 2 000 EUR miesięcznie na reklamę. (Jeden przykładowy budżet przedstawiono jako kwotę wydawaną przez każdy sklep).
 ====
 
 [.good-example]
@@ -1751,7 +1751,7 @@ Budżet reklamowy zależy od kampanii i finansów sklepu. Na przykład sklep mo�
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Słaby wzrost roślin wynika ze zbyt małej ilości wody lub światła. (Dwie możliwe przyczyny przedstawiono jako jedyne.)
+Słaby wzrost roślin wynika ze zbyt małej ilości wody lub światła. (Dwie możliwe przyczyny przedstawiono jako jedyne).
 ====
 
 [.good-example]
@@ -1807,7 +1807,7 @@ Każdy rysunek ma podpis określający, co przedstawia. Ikona śródtekstowa ani
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-`image::monthly-sales.png[]` (Wykres nie ma podpisu ani tekstu opisującego wartości. Przedstawia sprzedaż 10 000 EUR w styczniu, 12 000 EUR w lutym i 9 000 EUR w marcu.)
+`image::monthly-sales.png[]` (Wykres nie ma podpisu ani tekstu opisującego wartości. Przedstawia sprzedaż 10 000 EUR w styczniu, 12 000 EUR w lutym i 9 000 EUR w marcu).
 ====
 
 [.good-example]
@@ -1836,7 +1836,7 @@ order_service.cancel(result, reason=cancellation_reason)
 print(result.status)
 ----
 
-(Dostarczony przykład API używa numeru zamówienia `ORD-2026-00471` i przyczyny anulowania `customer_request`. Pokazuje wynikowy status `CANCELED`.)
+(Dostarczony przykład API używa numeru zamówienia `ORD-2026-00471` i przyczyny anulowania `customer_request`. Pokazuje wynikowy status `CANCELED`).
 ====
 
 [.good-example]
@@ -2032,7 +2032,7 @@ Paczki przewozi przewoźnik wskazany w potwierdzeniu zamówienia.
 Uszkodzone paczki zapisuje się w rejestrze dostaw.
 ----
 
-(Trzy akapity nie mają stałych numerów do xref:#odwolanie[odwołań].)
+(Trzy akapity nie mają stałych numerów do xref:#odwolanie[odwołań]).
 ====
 
 [.good-example]
@@ -2058,7 +2058,7 @@ Uszkodzone paczki zapisuje się w rejestrze dostaw.
 Zamówienia otrzymane do południa pakuje się tego samego dnia. Późniejsze zamówienia pakuje się następnego dnia roboczego.
 ----
 
-(Osobny przypadek: sekcja obejmuje wyłącznie terminy pakowania. Pojedynczy akapit nie potrzebuje numeru.)
+(Osobny przypadek: sekcja obejmuje wyłącznie terminy pakowania. Pojedynczy akapit nie potrzebuje numeru).
 ====
 
 [[glebokosc-numeracji]]
@@ -2090,7 +2090,7 @@ W AsciiDoc znacznik pozycji ma po jednej kropce na każdy poziom zagnieżdżenia
 ........ Każda umowa ma numer referencyjny.
 ----
 
-(Fragment zaczyna się na poziomie szóstym. Ostatnia pozycja wprowadza zakazany ósmy poziom.)
+(Fragment zaczyna się na poziomie szóstym. Ostatnia pozycja wprowadza zakazany ósmy poziom).
 ====
 +
 [.good-example]
@@ -2103,7 +2103,7 @@ W AsciiDoc znacznik pozycji ma po jednej kropce na każdy poziom zagnieżdżenia
 ....... Każda umowa ma numer referencyjny.
 ----
 
-(Fragment zaczyna się na poziomie szóstym. Oba wymagania pojawiają się na poziomie siódmym.)
+(Fragment zaczyna się na poziomie szóstym. Oba wymagania pojawiają się na poziomie siódmym).
 ====
 
 [[bez-pojedynczego-numerowanego-akapitu]]
@@ -2121,7 +2121,7 @@ Na każdym poziomie zagnieżdżenia xref:#numerowany-akapit[numerowany akapit] m
 . Próbki z nieczytelnymi etykietami odkłada się osobno.
 ----
 
-(Zagnieżdżona pozycja nie ma pozycji równorzędnej.)
+(Zagnieżdżona pozycja nie ma pozycji równorzędnej).
 ====
 
 [.good-example]
@@ -2133,7 +2133,7 @@ Na każdym poziomie zagnieżdżenia xref:#numerowany-akapit[numerowany akapit] m
 . Próbki z nieczytelnymi etykietami odkłada się osobno.
 ----
 
-(Pojedynczą pozycję włączono do pozycji nadrzędnej.)
+(Pojedynczą pozycję włączono do pozycji nadrzędnej).
 ====
 
 [.good-example]
@@ -2147,7 +2147,7 @@ Na każdym poziomie zagnieżdżenia xref:#numerowany-akapit[numerowany akapit] m
 . Próbki z nieczytelnymi etykietami odkłada się osobno.
 ----
 
-(Osobny przypadek: dostarczona procedura etykietowania wymaga też miejsca pobrania na etykiecie. Zagnieżdżone pozycje wymieniają teraz dwa odrębne pola etykiety.)
+(Osobny przypadek: dostarczona procedura etykietowania wymaga też miejsca pobrania na etykiecie. Zagnieżdżone pozycje wymieniają teraz dwa odrębne pola etykiety).
 ====
 
 [[naglowki-akapitow]]
@@ -2193,7 +2193,7 @@ Bilety sprzedaje się przy wejściu. Każdy bilet obejmuje jedną wizytę, a wst
 Muzeum rejestruje każdy wypożyczony przedmiot w chwili otrzymania. Zapis wskazuje właściciela, opisuje stan przedmiotu i podaje uzgodnioną datę zwrotu.
 ----
 
-(Krótki początek nie potrzebuje nagłówka akapitu. Dwa dłuższe akapity obejmują odrębne ustalenia.)
+(Krótki początek nie potrzebuje nagłówka akapitu. Dwa dłuższe akapity obejmują odrębne ustalenia).
 ====
 
 [.bad-example]
@@ -2207,7 +2207,7 @@ Muzeum rejestruje każdy wypożyczony przedmiot w chwili otrzymania. Zapis wskaz
 . *Godzina zakończenia* Spotkanie kończy się o 12:00.
 ----
 
-(Nagłówki powtarzają krótkie stwierdzenia.)
+(Nagłówki powtarzają krótkie stwierdzenia).
 ====
 
 [.good-example]
@@ -2245,7 +2245,7 @@ Różnicę oblicza się jako rzeczywiste wydatki pomniejszone o budżet.
 . Skarbnik podpisuje raport przed rozesłaniem.
 ----
 
-(Tabela i jej wyjaśnienie należą do porównania. Podpisanie raportu jest osobnym tematem.)
+(Tabela i jej wyjaśnienie należą do porównania. Podpisanie raportu jest osobnym tematem).
 ====
 +
 [.bad-example]
@@ -2258,7 +2258,7 @@ Różnicę oblicza się jako rzeczywiste wydatki pomniejszone o budżet.
 Sala spotkań mieści 40 osób.
 ----
 
-(Pojemność sali jest osobnym tematem i wymaga własnego akapitu.)
+(Pojemność sali jest osobnym tematem i wymaga własnego akapitu).
 ====
 . Akapit kontynuacji, po którym następują głębiej zagnieżdżone xref:#numerowany-akapit[numerowane akapity], potrzebuje jeszcze jednego wiersza `{plus}` między akapitem a pierwszą głębszą pozycją. Ten znak `{plus}` kończy akapit kontynuacji i dołącza głębsze pozycje do tego samego elementu nadrzędnego. Bez tego wiersza lub pustego wiersza rozdzielającego renderer może włączyć znaczniki głębszych pozycji do akapitu kontynuacji. Pusty wiersz może dać poprawny wynik renderowania, ale nie spełnia wymaganego przez te wytyczne zapisu `{plus}`. Następna pozycja na tym samym poziomie nie potrzebuje takiego znaku `{plus}`, ponieważ jej znacznik sam kończy akapit kontynuacji.
 +
@@ -2274,7 +2274,7 @@ Te same kontrole dotyczą wniosków papierowych i internetowych.
 .. Wnioskodawca podał adres kontaktowy.
 ----
 
-(Znaczniki głębszej listy zostają włączone do akapitu kontynuacji, ponieważ brakuje zamykającego go znacznika kontynuacji.)
+(Znaczniki głębszej listy zostają włączone do akapitu kontynuacji, ponieważ brakuje zamykającego go znacznika kontynuacji).
 ====
 +
 [.good-example]
@@ -2318,7 +2318,7 @@ Zobacz xref:#tabela-dostepu[tabelę dostępu].
 |Czytelnik |Odczyt
 |===
 ----
-(Kotwica identyfikuje całą tabelę. Tytuł i ustawienia tabeli pojawiają się między kotwicą a tabelą, bez pustych wierszy.)
+(Kotwica identyfikuje całą tabelę. Tytuł i ustawienia tabeli pojawiają się między kotwicą a tabelą, bez pustych wierszy).
 ====
 . [[etykieta-odwolania]]_Etykieta odwołania_ to domyślny tekst przypisany kotwicy dla odsyłacza źródłowego lub xref:#odwolanie[odwołania], które nie podaje tekstu łącza.
 +
@@ -2340,7 +2340,7 @@ W `+[[raport-roczny,Raport roczny Muzeum Nadbrzeżnego za 2026]]+` element `rapo
 [[termin-platnosci,termin płatności]]Czynsz jest płatny pierwszego dnia każdego miesiąca.
 ----
 
-(Kotwica sekcji i zwykła kotwica poza sekcją deklarują zakazane xref:#etykieta-odwolania[etykiety odwołań].)
+(Kotwica sekcji i zwykła kotwica poza sekcją deklarują zakazane xref:#etykieta-odwolania[etykiety odwołań]).
 ====
 +
 [.good-example]
@@ -2354,7 +2354,7 @@ W `+[[raport-roczny,Raport roczny Muzeum Nadbrzeżnego za 2026]]+` element `rapo
 [[termin-platnosci]]Czynsz jest płatny pierwszego dnia każdego miesiąca.
 ----
 
-(Obie kotwice zawierają tylko identyfikatory.)
+(Obie kotwice zawierają tylko identyfikatory).
 ====
 . [[format-identyfikatora-kotwicy]]Identyfikator kotwicy jest nazwą małymi literami w formacie kebab-case, w języku dokumentu, i nazywa treść, a nie jej położenie. Litery ze znakami diakrytycznymi zastępuje się podstawowymi literami ASCII, na przykład `terminy-platnosci` dla _Terminy płatności_. Jawny identyfikator pozostaje niezmieniony po zmianie tytułu. Identyfikator automatyczny powstaje z tekstu nagłówka, więc zmiana nagłówka po cichu psuje każde xref:#odwolanie[odwołanie], które do niego prowadzi.
 +
@@ -2374,7 +2374,7 @@ Czynsz jest płatny pierwszego dnia każdego miesiąca.
 _Kaucja najmu_ to kwota przechowywana jako zabezpieczenie zobowiązań najemcy. Kaucja na podstawie tej umowy wynosi 1 000 EUR.
 ----
 
-(Automatycznie wygenerowany cel zmienia się po zmianie nagłówka.)
+(Automatycznie wygenerowany cel zmienia się po zmianie nagłówka).
 ====
 +
 [.good-example]
@@ -2394,7 +2394,7 @@ Warunki płatności opisano w sekcji xref:#platnosci-czynszu[].
 [[kaucja-najmu]]_Kaucja najmu_ to kwota przechowywana jako zabezpieczenie zobowiązań najemcy. [[kwota-kaucji]]Kaucja na podstawie tej umowy wynosi 1 000 EUR.
 ----
 
-(Sekcja, harmonogram płatności, zdefiniowany termin i kwota mają osobne jawne cele.)
+(Sekcja, harmonogram płatności, zdefiniowany termin i kwota mają osobne jawne cele).
 ====
 
 [[odwolania-do-definicji]]
@@ -2410,7 +2410,7 @@ Warunki płatności opisano w sekcji xref:#platnosci-czynszu[].
 Najemca wpłaca kaucję najmu.
 ----
 
-(Kaucja najmu jest zdefiniowana w innym miejscu, ale jej pierwsza wzmianka tutaj nie ma xref:#odwolanie[odwołania].)
+(Kaucja najmu jest zdefiniowana w innym miejscu, ale jej pierwsza wzmianka tutaj nie ma xref:#odwolanie[odwołania]).
 ====
 +
 [.good-example]
@@ -2421,7 +2421,7 @@ Najemca wpłaca kaucję najmu.
 Najemca wpłaca xref:#kaucja-najmu[kaucję najmu].
 ----
 
-(Pierwsza wzmianka o kaucji najmu ma xref:#odwolanie[odwołanie] do definicji.)
+(Pierwsza wzmianka o kaucji najmu ma xref:#odwolanie[odwołanie] do definicji).
 ====
 
 . Dla odwołań do definicji każdy akapit tekstu ma własny zakres pierwszego użycia, w tym akapit w komórce tabeli lub dołączony kontynuacją listy. Zawijanie wierszy źródłowych nie rozpoczyna nowego zakresu.
@@ -2440,7 +2440,7 @@ Najemca wpłaca xref:#kaucja-najmu[kaucję najmu].
 Wniosek musi dotrzeć przed xref:#termin-zlozenia[].
 ----
 
-(Celem jest stwierdzenie, więc xref:#odwolanie[odwołanie] wymaga jawnego tekstu łącza.)
+(Celem jest stwierdzenie, więc xref:#odwolanie[odwołanie] wymaga jawnego tekstu łącza).
 ====
 +
 [.good-example]
@@ -2453,7 +2453,7 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[].
 Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
 ----
 
-(xref:#odwolanie[Odwołanie] podaje tekst łącza jawnie.)
+(xref:#odwolanie[Odwołanie] podaje tekst łącza jawnie).
 ====
 
 [[zapis-wykazu-zrodel]]
@@ -2468,7 +2468,7 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
 ====
 Źródło ma etykietę _Przewodnik_.
 
-(xref:#etykieta-odwolania[Etykieta odwołania] nie identyfikuje organizacji ani dzieła.)
+(xref:#etykieta-odwolania[Etykieta odwołania] nie identyfikuje organizacji ani dzieła).
 ====
 +
 [.bad-example]
@@ -2476,7 +2476,7 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
 ====
 Źródło ma etykietę _Przewodnik dla zwiedzających Muzeum Nadbrzeżne, wydanie czwarte, opublikowany przez Radę Muzeum w 2026, z cenami biletów, godzinami otwarcia i opisami wystaw_.
 
-(xref:#etykieta-odwolania[Etykieta odwołania] jest nieporęczna przy powtarzaniu w odsyłaczach źródłowych.)
+(xref:#etykieta-odwolania[Etykieta odwołania] jest nieporęczna przy powtarzaniu w odsyłaczach źródłowych).
 ====
 +
 [.good-example]
@@ -2484,7 +2484,7 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
 ====
 Źródło ma etykietę _Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026_.
 
-(xref:#etykieta-odwolania[Etykieta odwołania] identyfikuje organizację, temat i rok.)
+(xref:#etykieta-odwolania[Etykieta odwołania] identyfikuje organizację, temat i rok).
 ====
 
 . Pola pozycji następują po jej wierszu, po jednym w wierszu, każde zapisane jako znacznik `Key::` i jego wartość. Otwiera je wiersz atrybutu `[horizontal.source-fields]`, który renderuje rekord małą czcionką w dwóch kolumnach. Wartości dosłowne, takie jak ścieżka archiwalna i skrót, pozostają zapisane czcionką o stałej szerokości.
@@ -2533,7 +2533,7 @@ Not archived:: książka papierowa
 * [[[umowa-dostawy]]] Umowa przesłana w pewnym momencie. SHA-256: abc.
 ----
 
-(Pozycja nie ma czytelnej xref:#etykieta-odwolania[etykiety odwołania], kompletnych pól ani użytecznego skrótu.)
+(Pozycja nie ma czytelnej xref:#etykieta-odwolania[etykiety odwołania], kompletnych pól ani użytecznego skrótu).
 ====
 
 [[przypisy-zrodlowe]]
@@ -2571,7 +2571,7 @@ Pierwsza dostawa zapewnia połowę miejsc siedzących sali.footnote:pojemnosc[In
 Muzeum https://museum.example.com/visit[otwiera się o 10:00^].
 ----
 
-(Łącze otwiera stronę internetową, ale nie zapewnia xref:#przypis-zrodlowy[przypisu źródłowego].)
+(Łącze otwiera stronę internetową, ale nie zapewnia xref:#przypis-zrodlowy[przypisu źródłowego]).
 ====
 +
 [.good-example]
@@ -2582,7 +2582,7 @@ Muzeum https://museum.example.com/visit[otwiera się o 10:00^].
 Muzeum otwiera się o 10:00.footnote:godziny-otwarcia[<<informacje-dla-zwiedzajacych>>, Godziny otwarcia: "+Muzeum otwiera się o 10:00.+".]
 ----
 
-(Pozycja `informacje-dla-zwiedzajacych` w xref:#wykaz-zrodel[wykazie źródeł] zapisuje `https://museum.example.com/visit` w polu xref:#adres-zrodla[`URL`].)
+(Pozycja `informacje-dla-zwiedzajacych` w xref:#wykaz-zrodel[wykazie źródeł] zapisuje `https://museum.example.com/visit` w polu xref:#adres-zrodla[`URL`]).
 ====
 
 [[interpunkcja-przypisow]]
@@ -2640,7 +2640,7 @@ Urząd odbiera odpady z gospodarstw domowych w każdy wtorek. Terminy odbioru po
 Urząd https://council.example.com/waste/schedule[odbiera odpady z gospodarstw domowych w każdy wtorek^].
 ----
 
-(Tekst łącza niesie informację o harmonogramie odbioru.)
+(Tekst łącza niesie informację o harmonogramie odbioru).
 ====
 
 . Łącze prowadzące czytelnika poza dokument kończy się znakiem `^`. W HTML żąda to osobnego kontekstu przeglądania. Przeglądarka decyduje, czy użyje karty, czy okna.
@@ -2658,7 +2658,7 @@ Urząd https://council.example.com/waste/schedule[odbiera odpady z gospodarstw d
 *Zatwierdzony budżet* jest zapisany w _budget.csv_ pod nagłówkiem *Zatwierdzony budżet*.
 ----
 
-(Termin i nazwa nagłówka są pogrubione, choć żadne z nich nie jest xref:#naglowek-akapitu[nagłówkiem akapitu]. Nazwa pliku jest zapisana kursywą zamiast czcionką o stałej szerokości.)
+(Termin i nazwa nagłówka są pogrubione, choć żadne z nich nie jest xref:#naglowek-akapitu[nagłówkiem akapitu]. Nazwa pliku jest zapisana kursywą zamiast czcionką o stałej szerokości).
 ====
 
 [.good-example]
@@ -2724,7 +2724,7 @@ Autor otwiera sprawozdanie finansowe i sprawdza zapisane wydatki przed oceną tw
 ====
 Biblioteka jest otwarta sześć dni w tygodniu, ponieważ wypożycza książki, udostępnia miejsca do nauki i organizuje spotkania społeczności.
 
-(Wymienione działania nie ustalają przyczyny harmonogramu otwarcia.)
+(Wymienione działania nie ustalają przyczyny harmonogramu otwarcia).
 ====
 
 [.good-example]
@@ -2732,7 +2732,7 @@ Biblioteka jest otwarta sześć dni w tygodniu, ponieważ wypożycza książki, 
 ====
 Biblioteka jest otwarta sześć dni w tygodniu. Wypożycza książki, udostępnia miejsca do nauki i organizuje spotkania społeczności.
 
-(Akapit opisuje usługi biblioteki bez wymyślania przyczyny harmonogramu otwarcia.)
+(Akapit opisuje usługi biblioteki bez wymyślania przyczyny harmonogramu otwarcia).
 ====
 
 [[przeglad-terminologii]]
