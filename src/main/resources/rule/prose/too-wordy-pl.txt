@@ -19,3 +19,4 @@ w momencie,? (?:gdy|kiedy)
 w sytuacji,? gdy
 wyżej wzmiankowan\p{L}*
 rezultat\p{L}* końcow\p{L}*|końcow\p{L}* rezultat\p{L}*
+w późniejszym terminie|w terminie późniejszym
