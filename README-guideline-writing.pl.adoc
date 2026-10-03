@@ -1552,7 +1552,7 @@ Proponowana trasa łączy dworzec kolejowy, szpital i centrum miasta. Autobusy k
 ==== Zakaz zbędnych określeń
 
 // Określenia i pleonazmy wymieniono jako przykłady sformułowań do usunięcia.
-// adocent-disable-next-line Readability.ConcreteVocabulary
+// adocent-disable-next-line Readability.ConcreteVocabulary, Prose.TooWordy
 Pomija się określenia, które nie zawężają twierdzenia: _bardzo_, _naprawdę_, _właściwie_, _dosłownie_, _całkiem_, _istotnie_ i podobne. Pomija się pleonazmy: _końcowy rezultat_, _ostateczny wynik końcowy_, _planowanie z wyprzedzeniem_, _plany na przyszłość_, _dodatkowy bonus_, _historia z przeszłości_ i podobne. Krótsza forma ma to samo znaczenie.
 
 [.bad-example]
