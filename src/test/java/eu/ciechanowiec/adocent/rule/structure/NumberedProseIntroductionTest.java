@@ -84,6 +84,38 @@ class NumberedProseIntroductionTest {
         assertTrue(found.getFirst().message().contains("shared subject"));
     }
 
+    @Test
+    void reportsThePolishGuidelineExample(@TempDir Path root) {
+        String body = """
+            [.bad-example]
+            ====
+            // adocent-disable-next-line Structure.NumberedProseIntroduction
+            Obowiązują następujące dwa wymagania.
+
+            . Usługa waliduje żądania.
+            . Usługa szyfruje odpowiedzi.
+            ====
+            """;
+        List<Finding> found = RULE.findings(parsed(root, body, Language.POLISH));
+        assertEquals(1, found.size());
+        assertEquals(8, found.getFirst().span().startLine());
+        assertEquals(1, found.getFirst().span().startColumn());
+    }
+
+    @Test
+    void preservesTheDirectPolishGuidelineIntroduction(@TempDir Path root) {
+        String body = """
+            [.good-example]
+            ====
+            Usługa egzekwuje dwa wymagania.
+
+            . Usługa waliduje żądania.
+            . Usługa szyfruje odpowiedzi.
+            ====
+            """;
+        assertEquals(List.of(), RULE.findings(parsed(root, body, Language.POLISH)));
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = {

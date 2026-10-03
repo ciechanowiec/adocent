@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.util.List;
@@ -14,14 +15,20 @@ import org.languagetool.Languages;
 /**
  * Bounded dictionary evidence for finite clauses and simple noun-phrase fragments.
  *
- * <p>Ambiguous participles and noun/verb predicates do not establish a finite clause. Imperative
- * intent, semantic completeness and arbitrary syntax remain outside this recognition.
+ * <p>A fixed supplement supplies Polish finite forms missing from the dictionary, without
+ * overriding known readings or guessing from word endings. Ambiguous participles and noun/verb
+ * predicates do not establish a finite clause. Imperative intent, semantic completeness and
+ * arbitrary syntax remain outside this recognition.
  *
  * @param language the dictionary used for the document
  */
 public record ClauseShape(Language language) {
 
     private static final Pattern WORDS = Pattern.compile("[\\p{L}\\p{M}' -]+[,.!?;:]?");
+
+    private static final Set<String> POLISH_FINITE_ADDITIONS = Set.copyOf(
+        new CarriedResource("/embedded/reading/polish-finite-verbs.txt").text().lines().toList()
+    );
 
     private static final Set<String> RELATIVE = Set.of(
         "that", "which", "who", "whose", "whether", "when", "where",
@@ -92,15 +99,15 @@ public record ClauseShape(Language language) {
     private boolean finiteReading(AnalyzedTokenReadings word) {
         List<String> tags = this.language() == Language.ENGLISH ? List.of("VBZ", "VBP", "VBD", "MD")
             : List.of("verb:fin:", "verb:praet:");
-        return tags.stream().anyMatch(word::hasPosTagStartingWith);
+        boolean supplemented = this.language() == Language.POLISH && word.isPosTagUnknown()
+            && POLISH_FINITE_ADDITIONS.contains(word.getToken().toLowerCase(Locale.ROOT));
+        return supplemented || tags.stream().anyMatch(word::hasPosTagStartingWith);
     }
 
     private boolean finiteWord(AnalyzedTokenReadings word) {
-        List<String> finite = this.language() == Language.ENGLISH ? List.of("VBZ", "VBP", "VBD", "MD")
-            : List.of("verb:fin:", "verb:praet:");
         List<String> ambiguous = this.language() == Language.ENGLISH ? List.of("NN", "JJ", "VBN", "VBG")
             : List.of("subst:", "adj:", "ppas:", "pact:");
-        return finite.stream().anyMatch(word::hasPosTagStartingWith)
+        return this.finiteReading(word)
             && ambiguous.stream().noneMatch(word::hasPosTagStartingWith);
     }
 

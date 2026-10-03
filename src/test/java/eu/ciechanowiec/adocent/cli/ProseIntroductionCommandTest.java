@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -43,13 +44,36 @@ class ProseIntroductionCommandTest {
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
     }
 
+    @Test
+    @SneakyThrows
+    void acceptsTheNeededPolishIntroductionSuppression(@TempDir Path root) {
+        CommandRun run = ArchiveIdentityCommandTest.prepared(root, "pl");
+        Path included = root.resolve(INCLUDED);
+        String original = Files.readString(included);
+        String example = """
+            [.bad-example]
+            ====
+            // adocent-disable-next-line %s
+            Obowiązują następujące dwa wymagania.
+
+            . Usługa waliduje żądania.
+            . Usługa szyfruje odpowiedzi.
+            ====
+
+            """.formatted(RULE);
+        Files.writeString(
+            included, original.replace("== Opis dokumentu", example + "== Opis dokumentu")
+        );
+        assertEquals(List.of(), CitationFormCommandTest.findings(run, "pl"));
+    }
+
     private static String body(String language) {
         String prose = "pl".equals(language) ? """
             == Opis dokumentu
 
             . Serwer spełnia dwa wymagania.
-            .. Serwer sprawdza żądania.
-            .. Serwer zapisuje odpowiedzi.
+            .. Usługa waliduje żądania.
+            .. Usługa szyfruje odpowiedzi.
             . Serwer zgłasza błędy.
             """ : """
             == About the Document
