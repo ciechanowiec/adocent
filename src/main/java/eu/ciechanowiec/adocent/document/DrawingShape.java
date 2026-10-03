@@ -29,9 +29,10 @@ record DrawingShape(List<String> lines, Optional<String> title) {
 
     boolean recognised() {
         DrawingGrid grid = new DrawingGrid(this.lines());
-        List<DrawingBox> boxes = DrawingBox.in(grid);
         boolean declared = this.title().filter(value -> DECLARED.matcher(value).matches()).isPresent();
-        if (boxes.isEmpty() || !grid.contained(boxes)) {
+        List<DrawingBox> boxes = DrawingBox.in(grid).stream().filter(box -> declared || box.walled(grid)).toList();
+        DrawingGrid annotated = new DrawingGrid(new DrawingLabels(this.lines(), boxes).masked());
+        if (boxes.isEmpty() || !annotated.contained(boxes)) {
             return sequence(grid.rows());
         }
         return declared || connected(grid, boxes) || attached(this.lines(), boxes) || sequence(grid.rows());

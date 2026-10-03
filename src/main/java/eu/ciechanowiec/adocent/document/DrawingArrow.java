@@ -33,6 +33,10 @@ public record DrawingArrow(DrawingPoint start, DrawingPoint end, boolean horizon
      */
     public static List<DrawingArrow> in(List<String> lines) {
         List<DrawingBox> boxes = DrawingBox.of(lines);
+        return paths(new DrawingLabels(lines, boxes).masked(), boxes);
+    }
+
+    static List<DrawingArrow> paths(List<String> lines, List<DrawingBox> boxes) {
         List<String> masked = masked(lines, boxes);
         int width = masked.stream().mapToInt(String::length).max().orElse(0);
         Stream<DrawingArrow> horizontal = IntStream.range(0, masked.size()).boxed().flatMap(
@@ -76,7 +80,7 @@ public record DrawingArrow(DrawingPoint start, DrawingPoint end, boolean horizon
             : new DrawingPoint(this.end().row() + 1, this.end().column());
     }
 
-    private static List<String> masked(List<String> lines, List<DrawingBox> boxes) {
+    static List<String> masked(List<String> lines, List<DrawingBox> boxes) {
         return IntStream.range(0, lines.size()).mapToObj(
             row -> mask(lines.get(row), boxes, row)
         ).toList();

@@ -1,0 +1,17 @@
++------------------------+       +---------------------------+
+| Readers, editors       |       | Archive bureau            |
+| Local branches         |       | Regional desk             |
++-----------+------------+       +-------------+-------------+
+            | Archive trail                    | Clerk console
+            v                                  v
++------------------------+ Query +---------------------------+
+| Catalog hub            +------>| Tasks, queues, history    |
+| Index storage          |<------+ Audit ledger              |
++------------------------+ Reply | Search index              |
+                                 +-------------+-------------+
+                                               | Archive links
+                                               v
+                                 +---------------------------+
+                                 | Remote vaults             |
+                                 | Settlement gateway        |
+                                 +---------------------------+

@@ -6,6 +6,8 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * What the box reading answers about the drawings the fixtures of the rule never draw.
@@ -18,6 +20,35 @@ import org.junit.jupiter.api.io.TempDir;
 class BoxAlignmentTest {
 
     private static final String MISSING = "Box wall is missing at its border column 1";
+
+    private static final String UNEQUAL = """
+        = Title
+
+        ....
+        +-------+     +-------+
+        | Cedar |---->| Birch |
+        +-------+     | Grove |
+                      +-------+
+        ....
+        """;
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void checksEachBoxAgainstItsOwnBordersBesideATallerBox(boolean missing, @TempDir Path root) {
+        String drawing = missing ? UNEQUAL.replace("| Cedar", "  Cedar") : UNEQUAL;
+        assertEquals(
+            missing ? List.of(MISSING) : List.of(),
+            new DiagramWorkspace(root).drawn(drawing, new BoxAlignment())
+        );
+    }
+
+    @Test
+    void checksCornersOnABorderRowBesideATallerBox(@TempDir Path root) {
+        assertEquals(
+            List.of(1, 1),
+            new DiagramWorkspace(root).columns(UNEQUAL.replace("| Cedar", "  Cedar"), new CornerSupport())
+        );
+    }
 
     @Test
     void findsNoWallOwedBetweenTwoBordersThatShareNoCorner(@TempDir Path root) {

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,8 +29,51 @@ class DiagramGeometryCommandTest {
 
     private static final String INCLUDED = "bibliography/entry.adoc";
 
+    private static final List<Integer> WALL_COLUMNS = List.of(62, 62, 62);
+
+    private static final List<Integer> SHIFTED_CORNERS = List.of(33, 33, 47, 61, 61);
+
+    private static final String LABELLED = new CarriedResource(
+        "/fixtures/Diagram/BoxAlignment/labelled-flow.txt"
+    ).text().stripTrailing();
+
     @TempDir
     private Path root;
+
+    @ParameterizedTest
+    @CsvSource({"en,literal", "pl,listing"})
+    void rejectsShiftedWallsAndBordersBesideConnectorLabels(String language, String kind) {
+        String original = block(LABELLED, kind);
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, language, original);
+        assertEquals(1, model(language).facts().diagrams().size());
+        assertEquals(List.of(), findings(run, language));
+        List<JsonNode> walls = mutate(
+            run, language,
+            new Change(
+                original, block(LABELLED.replace("Archive bureau            |", "Archive bureau             |"), kind)
+            ),
+            List.of("Diagram.CornerSupport", "Diagram.JunctionSupport", "Diagram.BoxAlignment")
+        );
+        assertEquals(WALL_COLUMNS, walls.stream().map(row -> row.get("column").asInt()).toList());
+        List<JsonNode> borders = mutate(
+            run, language,
+            new Change(
+                original, block(
+                    LABELLED.replace(
+                        "                                 +-------------+",
+                        "                                +-------------+"
+                    ),
+                    kind
+                )
+            ),
+            List.of(
+                "Diagram.CornerSupport", "Diagram.JunctionSupport",
+                "Diagram.CornerSupport",
+                "Diagram.CornerSupport", "Diagram.JunctionSupport"
+            )
+        );
+        assertEquals(SHIFTED_CORNERS, borders.stream().map(row -> row.get("column").asInt()).toList());
+    }
 
     @ParameterizedTest
     @CsvSource({"en,literal", "pl,literal", "en,listing", "pl,listing"})
@@ -119,7 +163,7 @@ class DiagramGeometryCommandTest {
     }
 
     @SneakyThrows
-    private void mutate(CommandRun run, String language, Change change, List<String> expected) {
+    private List<JsonNode> mutate(CommandRun run, String language, Change change, List<String> expected) {
         Path input = this.root.resolve(INCLUDED);
         String saved = Files.readString(input);
         Files.writeString(input, saved.replace(change.original(), change.changed()));
@@ -139,6 +183,7 @@ class DiagramGeometryCommandTest {
         QualifierRetirementCommandTest.configured(run, language, change.original());
         assertEquals(1, model(language).facts().diagrams().size());
         assertEquals(List.of(), findings(run, language));
+        return actual;
     }
 
     private ParsedDocument model(String language) {

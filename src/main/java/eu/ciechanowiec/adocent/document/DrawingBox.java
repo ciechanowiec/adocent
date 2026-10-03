@@ -26,25 +26,35 @@ public record DrawingBox(int top, int bottom, int left, int right) {
      */
     public static List<DrawingBox> of(List<String> lines) {
         DrawingGrid grid = new DrawingGrid(lines);
-        return in(grid).stream().filter(box -> box.walled(grid)).toList();
+        return in(grid, false).stream().filter(box -> box.walled(grid)).toList();
     }
 
     static List<DrawingBox> in(DrawingGrid grid) {
+        return in(grid, true);
+    }
+
+    private static List<DrawingBox> in(DrawingGrid grid, boolean tolerant) {
         return IntStream.range(0, grid.rows().size()).boxed().flatMap(
             row -> BORDER.matcher(grid.rows().get(row)).results()
-                .flatMap(border -> below(grid, row, border).stream())
+                .flatMap(border -> below(grid, row, border, tolerant).stream())
         ).toList();
     }
 
-    private static Optional<DrawingBox> below(DrawingGrid grid, int row, MatchResult border) {
+    private static Optional<DrawingBox> below(DrawingGrid grid, int row, MatchResult border, boolean tolerant) {
+        boolean shifted = tolerant && row + 1 < grid.rows().size()
+            && (grid.is(row + 1, border.start(), "|") || grid.is(row + 1, border.end() - 1, "|"));
         return IntStream.range(row + 2, grid.rows().size())
-            .filter(next -> matching(grid.rows().get(next), border)).findFirst().stream()
-            .mapToObj(next -> new DrawingBox(row, next, border.start(), border.end() - 1)).findFirst();
+            .boxed().flatMap(
+                next -> BORDER.matcher(grid.rows().get(next)).results()
+                    .filter(other -> matching(other, border, shifted))
+                    .map(_ -> new DrawingBox(row, next, border.start(), border.end() - 1))
+            ).findFirst();
     }
 
-    private static boolean matching(String line, MatchResult border) {
-        return BORDER.matcher(line).results()
-            .anyMatch(other -> other.start() == border.start() && other.end() == border.end());
+    private static boolean matching(MatchResult other, MatchResult border, boolean shifted) {
+        boolean displaced = shifted && Math.abs(other.start() - border.start()) == 1;
+        return other.group().length() == border.group().length()
+            && (other.start() == border.start() || displaced);
     }
 
     /**
@@ -58,7 +68,7 @@ public record DrawingBox(int top, int bottom, int left, int right) {
         return row >= this.top() && row <= this.bottom() && this.across(column);
     }
 
-    private boolean walled(DrawingGrid grid) {
+    boolean walled(DrawingGrid grid) {
         return IntStream.range(this.top() + 1, this.bottom())
             .anyMatch(row -> grid.is(row, this.left(), "|") || grid.is(row, this.right(), "|"));
     }

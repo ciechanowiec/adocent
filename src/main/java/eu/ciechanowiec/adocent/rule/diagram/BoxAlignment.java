@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
+import eu.ciechanowiec.adocent.document.DrawingBox;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -37,20 +38,15 @@ record BoxAlignment() implements BuiltInCheck {
     }
 
     private static Stream<Finding> boxed(DiagramBlock block) {
-        List<Integer> borders = IntStream.range(0, block.height())
-            .filter(row -> block.line(row).border())
-            .boxed()
-            .toList();
-        return IntStream.range(0, borders.size() - 1)
-            .boxed()
-            .flatMap(index -> walled(block, borders.get(index), borders.get(index + 1)));
+        List<String> lines = block.lines().stream().map(line -> line.written().text()).toList();
+        return DrawingBox.of(lines).stream().flatMap(box -> walled(block, box));
     }
 
-    private static Stream<Finding> walled(DiagramBlock block, int top, int bottom) {
-        List<Integer> shared = shared(block.line(top), block.line(bottom));
-        return shared.isEmpty()
-            ? Stream.empty()
-            : IntStream.range(top + 1, bottom)
+    private static Stream<Finding> walled(DiagramBlock block, DrawingBox box) {
+        List<Integer> shared = shared(block.line(box.top()), block.line(box.bottom())).stream()
+            .filter(column -> column >= box.left() && column <= box.right()).toList();
+        return shared.isEmpty() ? Stream.empty()
+            : IntStream.range(box.top() + 1, box.bottom())
                 .mapToObj(block::line)
                 .filter(line -> inside(line, shared))
                 .flatMap(line -> missing(line, shared));

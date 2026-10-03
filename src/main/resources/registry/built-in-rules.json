@@ -1408,8 +1408,8 @@
     "name": "BoxAlignment",
     "languages": "any",
     "severity": "error",
-    "summary": "Box wall misaligned with the box wall directly above",
-    "rationale": "The columns two borders share are the columns the walls of the box stand in, so a line inside the box that draws something else there shows the reader a wall with a hole in it.",
+    "summary": "Box wall missing from a column established by its own matching borders",
+    "rationale": "Each box keeps the wall columns shared by its own borders, including beside a taller box or a connector label. A line inside the box that draws something else there shows the reader a wall with a hole in it.",
     "reference": "README-guideline-writing.adoc#ascii-diagrams",
     "failingExample": "A box whose middle line draws no wall under one of the corners of its own borders"
   },

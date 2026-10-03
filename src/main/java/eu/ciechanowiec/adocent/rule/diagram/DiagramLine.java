@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 /**
@@ -25,6 +26,8 @@ import java.util.stream.IntStream;
 record DiagramLine(SourceLine written, List<Integer> points) {
 
     private static final int BLANK = ' ';
+
+    private static final Pattern BORDER = Pattern.compile("(?<!\\S)[+-]+(?!\\S)");
 
     /**
      * Copies the code points so that the line stays the line it was read as.
@@ -90,20 +93,21 @@ record DiagramLine(SourceLine written, List<Integer> points) {
     }
 
     /**
-     * Says whether the line is one a box is bordered with.
+     * Gives the corner columns of each local border segment.
      *
-     * <p>A border is drawn out of corners, a horizontal rule and the spaces between the boxes it
-     * borders, and nothing else. A line that carries a letter or a digit is a label or a node rather
-     * than a border, which is what keeps a plus sign written inside the text of a diagram from being
-     * read as a corner of a box.
+     * <p>Whitespace separates a border from an adjacent annotation or a taller neighbouring box.
+     * A plus sign in ordinary wording or an arrow shaft supplies no border on its own.
      *
-     * @return whether the line draws a box border and nothing besides
+     * @return the zero-based columns of the corners, in written order
      */
-    boolean border() {
-        return this.count() > 0
-            && !this.columnsOf('+').isEmpty()
-            && !this.columnsOf('-').isEmpty()
-            && IntStream.range(0, this.count()).allMatch(column -> this.is(column, "+- "));
+    List<Integer> corners() {
+        StringBuilder text = new StringBuilder();
+        this.points().forEach(point -> text.appendCodePoint(Character.isBmpCodePoint(point) ? point : 'X'));
+        return BORDER.matcher(text).results().filter(border -> border.group().indexOf('-') >= 0)
+            .flatMap(
+                border -> IntStream.range(border.start(), border.end()).filter(column -> this.at(column) == '+')
+                    .boxed()
+            ).toList();
     }
 
     /**

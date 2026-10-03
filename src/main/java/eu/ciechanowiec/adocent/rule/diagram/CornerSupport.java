@@ -19,8 +19,6 @@ import java.util.stream.Stream;
  */
 record CornerSupport() implements BuiltInCheck {
 
-    private static final char CORNER = '+';
-
     private static final String VERTICAL = "|+^v";
 
     private static final String MESSAGE = "Box corner has no wall directly above or below it";
@@ -37,14 +35,13 @@ record CornerSupport() implements BuiltInCheck {
 
     private static Stream<Finding> unsupported(DiagramBlock block) {
         return IntStream.range(0, block.height())
-            .filter(row -> block.line(row).border())
             .boxed()
             .flatMap(row -> dangling(block, row));
     }
 
     private static Stream<Finding> dangling(DiagramBlock block, int row) {
         DiagramLine line = block.line(row);
-        return line.columnsOf(CORNER).stream()
+        return line.corners().stream()
             .filter(column -> !supported(block, row, column))
             .map(column -> line.found(column, MESSAGE));
     }
