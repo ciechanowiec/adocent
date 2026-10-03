@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
+import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -39,6 +40,24 @@ record Patronizing() implements BuiltInCheck {
         )
     );
 
+    /*
+     * The Polish counterpart of the English activity construction: an activity and its object are
+     * labeled easy, and a command to follow the procedure names the reader's task. Simple, trivial and
+     * banal stay out, because they can describe the structure of what is followed rather than effort.
+     */
+    private static final Pattern ACTIVITY = Pattern.compile(
+        ProseCorpus.CASELESS + "^\\s*(?<activity>\\p{L}+\\s+\\p{L}+)\\s+(?:jest|będzie)\\s+"
+            + "(?<label>łatw(?:y|a|e)|nieskomplikowan(?:y|a|e))\\s+[-–]\\s+(?:(?:wystarczy|po\\s+prostu|tylko)\\s+)?"
+            + "(?:wykonać|wykonaj|postępuj(?:ować)?\\s+(?:zgodnie\\s+z|według))\\s+"
+            + "(?:(?:prost|łatw|nieskomplikowan)\\p{L}*\\s+)?(?:procedur|krok|instrukcj|proces)\\p{L}*[.!]\\s*$"
+    );
+
+    private static final WordReadings READINGS = new WordReadings(Language.POLISH);
+
+    private static final Pattern WORD = Pattern.compile("\\p{L}+");
+
+    private static final Pattern GENITIVE = Pattern.compile("(?:^|[:.])gen(?:$|[:.])");
+
     @Override
     public RuleId id() {
         return ProseReading.rule("Patronizing");
@@ -54,8 +73,24 @@ record Patronizing() implements BuiltInCheck {
 
     private static Stream<MatchResult> labels(AuthoredSentence sentence, boolean polish) {
         return polish
-            ? POLISH.stream().flatMap(pattern -> pattern.matcher(sentence.text()).results())
+            ? Stream.concat(
+                POLISH.stream().flatMap(pattern -> pattern.matcher(sentence.text()).results()),
+                ACTIVITY.matcher(sentence.text()).results().filter(match -> activity(match.group("activity")))
+            )
             : new TaskEvaluation(sentence.text()).label().stream();
+    }
+
+    /*
+     * The dictionary establishes the activity as a noun followed by its object in the genitive, as in
+     * zwrot paczki, so a subject that names no activity and its object establishes no task.
+     */
+    private static boolean activity(String wording) {
+        List<String> words = WORD.matcher(wording).results().map(MatchResult::group).toList();
+        return READINGS.of(words.getFirst()).stream().anyMatch(
+            reading -> WordReadings.tagged(reading, "subst") || WordReadings.tagged(reading, "ger")
+        ) && READINGS.of(words.getLast()).stream().anyMatch(
+            reading -> WordReadings.tagged(reading, "subst") && GENITIVE.matcher(reading.getPOSTag()).find()
+        );
     }
 
     private static Finding finding(AuthoredSentence sentence, MatchResult match) {
