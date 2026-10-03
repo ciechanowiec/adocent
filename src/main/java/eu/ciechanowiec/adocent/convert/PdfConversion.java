@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.config.FootnotePlacement;
 import java.nio.file.Path;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -46,10 +47,20 @@ record PdfConversion(SourceDocument document, Treeprocessor preparation, Convers
 
     @Override
     public void into(Path target) {
-        new StyledEngine().engine().rendered(this.document().file(), this.options(target), this.preparation());
+        if (this.resources().configured().footnotes() == FootnotePlacement.FLOATING) {
+            new PdfPasses().rendered(manifest -> this.pass(target, manifest.toString()));
+        } else {
+            this.pass(target, "");
+        }
     }
 
-    private Options options(Path target) {
+    private void pass(Path target, String manifest) {
+        new StyledEngine().engine().rendered(
+            this.document().file(), this.options(target, manifest), this.preparation()
+        );
+    }
+
+    private Options options(Path target, String manifest) {
         return Options.builder()
             .backend("pdf")
             .safe(SafeMode.UNSAFE)
@@ -57,12 +68,14 @@ record PdfConversion(SourceDocument document, Treeprocessor preparation, Convers
             .standalone(true)
             .baseDir(this.document().directory())
             .toFile(target.toFile())
-            .attributes(this.attributes())
+            .attributes(this.attributes(manifest))
             .build();
     }
 
-    private Attributes attributes() {
+    private Attributes attributes(String manifest) {
         return Attributes.builder()
+            .attribute("adocent-footnotes", this.resources().configured().footnotes().value())
+            .attribute("adocent-footnote-layout", manifest)
             .attribute("producer", "")
             .attribute(THEME, this.resources().theme().toString())
             .attribute(THEMES, this.resources().themes().toString())

@@ -129,7 +129,7 @@ class InitializationResourceTest {
         assertTrue(written.contains("\nrules: {}\n"));
         assertFalse(written.contains("defaultLanguage"));
         assertFalse(written.contains("languages:"));
-        assertTrue(written.contains("\nconvert:\n  includeAbout: false\n"));
+        assertTrue(written.contains("\nconvert:\n  footnotes: floating\n  includeAbout: false\n"));
     }
 
     @Test

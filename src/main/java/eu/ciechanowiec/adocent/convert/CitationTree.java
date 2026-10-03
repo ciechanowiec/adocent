@@ -43,11 +43,18 @@ final class CitationTree extends Treeprocessor {
 
     private final InlinedFootnotes inlined;
 
+    private final boolean expand;
+
     CitationTree(CitationReading reading) {
         this(reading, false);
     }
 
     CitationTree(CitationReading reading, boolean docx) {
+        this(reading, docx, false);
+    }
+
+    CitationTree(CitationReading reading, boolean docx, boolean expand) {
+        this.expand = expand;
         List<CitedFootnote> citations = reading.citations();
         this.bodies = citations.stream().map(footnote -> normalized(footnote.body()))
             .collect(Collectors.toUnmodifiableSet());
@@ -64,8 +71,13 @@ final class CitationTree extends Treeprocessor {
 
     @Override
     public Document process(Document document) {
-        this.rewrite(document);
+        this.rewriteDocument(document);
         return document;
+    }
+
+    private void rewriteDocument(Document document) {
+        document.setAttribute("adocent-expand-footnotes", Boolean.toString(this.expand), true);
+        this.rewrite(document);
     }
 
     private void rewrite(StructuralNode node) {
@@ -95,7 +107,7 @@ final class CitationTree extends Treeprocessor {
 
     private StructuralNode cell(Cell cell) {
         if (ASCIIDOC.equals(cell.getStyle())) {
-            Optional.ofNullable(cell.getInnerDocument()).ifPresent(this::rewrite);
+            Optional.ofNullable(cell.getInnerDocument()).ifPresent(this::rewriteDocument);
         } else if (!LITERAL.equals(cell.getStyle())) {
             cell.setSource(this.prepared(cell.getSource()));
         }

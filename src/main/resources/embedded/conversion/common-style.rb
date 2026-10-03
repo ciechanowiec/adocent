@@ -322,3 +322,7 @@ module AdocentOpenTableSides
 end
 
 Asciidoctor::PDF::Converter.prepend AdocentOpenTableSides
+
+require_relative 'footnote-typography'
+require_relative 'footnote-layout'
+require_relative 'footnote-units'

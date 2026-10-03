@@ -500,6 +500,17 @@ ready for adocent lint and adocent convert.
 . Exports consume exactly the backslash immediately before `]` inside a recognized citation quotation, preserving the plus protection and all other quoted characters. The author files remain unchanged. All three formats apply the repair to native text after include processing, preserving include options, relative resources, and original file attributes. DOCX also labels only actual citation-item references and expands citation reuses; reference-like text inside quotations and ordinary prose remains unchanged.
 . When the run succeeds, `convert` writes the xref:#command-report[report] naming each output file it wrote and the size of that file.
 
+==== Footnote Placement
+
+. `convert.footnotes` in `.adocent/adocent.yaml` accepts exactly `floating` or `end`. An omitted key selects `floating`. The setting applies to PDF and DOCX, for both `article` and `book` doctypes. HTML always collects notes at the end of the document. No format places notes at chapter ends.
+. `floating` places each note at the bottom of the page carrying its marker. PDF separates the notes from the body with a short rule, above the footer. When a block's text and notes fit together on a fresh page, PDF keeps those notes whole and moves the block when needed. Otherwise, a note that cannot fit continues at the bottom of subsequent pages, with its opening on its marker's page. Each continued fragment repeats its linked number and a `(continued)` label. DOCX uses native Word footnotes, whose pagination Word determines.
+. Floating PDF and DOCX exports expand each named reuse into a separate note with its own number. Numbers run continuously through the document. Source files remain unchanged. End placement and HTML retain their existing reuse behavior.
+. `end` collects PDF notes after the document body and uses native Word endnotes at the document's end in DOCX. Numbering remains continuous across chapters and sections. PDF retains the configured `footnotes-title` for this collection; floating notes have no such caption.
+. PDF markers retain their plain superscript styling and links to their notes; note numbers link back to their markers. The placement rules also apply to markers in table cells and example boxes. Notes, body content, and the footer do not overlap.
+. PDF note text is justified in both `floating` and `end` placement, with the final line left-aligned. Labels beside note text and superscript references in the running prose use square brackets around their numbers, including labels on continued fragments. Note numbers occupy a separate column sized for the widest bracketed number in the document. Every line of note text starts at the same position to the right of that column, including continued fragments. Floating layout measures notes using this same text width before reserving their page space.
+. Floating PDF conversion repeats layout until marker pages, continuation boundaries, reserved heights, and page count are stable. Each pass uses the measured heights of text and notes together to fill pages, keeping a heading with its opening content. If a layout oscillates, the affected paragraph, table row, or example box stays on the later page only while the measured space requires it. Empty pages introduced solely by those pins are compacted in a further layout pass, preserving authored page breaks and rebuilding page references. A layout that cannot satisfy placement or cannot stabilize within 32 passes fails with exit code `2` and preserves the existing PDF.
+. Reuse of computed layout data is confined to one document conversion and preserves pagination, note text, positioning, and links. Each pass starts from a fresh document tree and remains subject to the same placement and stability checks.
+
 [[effective-registry-queries]]
 === Effective Registry
 
@@ -737,6 +748,7 @@ convert: <24>
   docx: <28>
     referenceDocument: .adocent/resources/conversion/reference.docx <29>
   includeAbout: false <30>
+  footnotes: floating <31>
 ....
 
 <1> `version` names the release of the xref:#adocent-jar[_adocent_ JAR] the file was written against. A run reading a configuration file that declares another version returns `2`. See the section xref:#version-reporting[].
@@ -798,6 +810,8 @@ convert: <24>
 <29> `convert.docx.referenceDocument` names a DOCX reference document to use instead of `embedded/conversion/reference.docx`. See xref:#project-files[project files].
 
 <30> `convert.includeAbout` controls whether HTML, PDF, and DOCX exports retain the effective `document.about` section. The default is `false`. Set it to `true` to include the section.
+
+<31> `convert.footnotes` selects `floating` page-bottom notes or `end` document-end notes in PDF and DOCX. The default is `floating`. HTML always places notes at the document's end.
 
 [[required-document-fragments]]
 ==== Required Document Fragments

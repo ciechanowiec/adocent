@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 import tools.jackson.databind.JsonNode;
@@ -30,6 +31,19 @@ public record ConfiguredConversion(JsonNode configuration) {
     private static final List<String> FONTS = List.of("pdf", "fontsDirectory");
 
     private static final List<String> REFERENCE = List.of("docx", "referenceDocument");
+
+    /**
+     * Gives the placement of PDF and Word notes after schema validation.
+     *
+     * @return the configured placement, or floating notes when omitted
+     */
+    public FootnotePlacement footnotes() {
+        return Optional.ofNullable(this.configuration().get(ENTRY))
+            .map(entry -> entry.get("footnotes"))
+            .map(JsonNode::asString)
+            .map(value -> FootnotePlacement.valueOf(value.toUpperCase(Locale.ROOT)))
+            .orElse(FootnotePlacement.FLOATING);
+    }
 
     /**
      * Says whether exports retain the configured section about the document.

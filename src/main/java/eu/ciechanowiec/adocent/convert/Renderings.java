@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.convert;
 
+import eu.ciechanowiec.adocent.config.FootnotePlacement;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import org.asciidoctor.extension.Treeprocessor;
@@ -29,9 +30,9 @@ record Renderings(
      */
     Rendering of(OutputFormat format) {
         return switch (format) {
-            case HTML -> new HtmlConversion(this.source(), this.tree(false));
+            case HTML -> new HtmlConversion(this.source(), this.tree(false, false));
             case PDF -> new PdfConversion(
-                this.source(), this.tree(false), this.resources()
+                this.source(), this.tree(false, this.floating()), this.resources()
             );
             case DOCX -> this.docx();
         };
@@ -43,15 +44,19 @@ record Renderings(
     private Rendering docx() {
         return new DocxConversion(
             this.source(),
-            this.tree(true),
+            this.tree(true, this.floating()),
             this.pandoc(),
-            this.resources().reference()
+            this.resources()
         );
     }
 
-    private Treeprocessor tree(boolean docx) {
+    private boolean floating() {
+        return this.resources().configured().footnotes() == FootnotePlacement.FLOATING;
+    }
+
+    private Treeprocessor tree(boolean docx, boolean expand) {
         return new ExportTree(
-            new CitationTree(new CitationReading(this.parsed()), docx), this.resources(), this.parsed()
+            new CitationTree(new CitationReading(this.parsed()), docx, expand), this.resources(), this.parsed()
         );
     }
 }

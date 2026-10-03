@@ -20,9 +20,11 @@ import org.asciidoctor.extension.Treeprocessor;
  * @param document    the document to convert, which names the directory the writer is called in
  * @param preparation the native section and citation preparation for the DocBook route
  * @param command     the Pandoc executable to call
- * @param reference   the DOCX whose styles the output is written with
+ * @param resources   the reference document and note placement
  */
-record DocxConversion(SourceDocument document, Treeprocessor preparation, PandocCommand command, Path reference)
+record DocxConversion(
+    SourceDocument document, Treeprocessor preparation, PandocCommand command, ConversionResources resources
+)
                      implements Rendering {
 
     private static final String CLOSING = "\n";
@@ -35,7 +37,8 @@ record DocxConversion(SourceDocument document, Treeprocessor preparation, Pandoc
             )
         );
         new PandocRun(this.command(), this.document())
-            .converted(docbook.text(), this.reference(), target);
+            .converted(docbook.text(), this.resources().reference(), target);
         new DocxFormatting(target, docbook.boundaries()).applied();
+        new WordNotes(this.resources().configured().footnotes()).applied(target);
     }
 }

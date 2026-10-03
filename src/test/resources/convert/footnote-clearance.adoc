@@ -1,0 +1,332 @@
+= Clearance
+
+Padding paragraph.
+
+Padding paragraph.
+
+Padding paragraph.
+
+Padding paragraph.
+
+Padding paragraph.
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. footnote:[A brief explanation.]
+
+//-
+
+* An account of the evidence. An account of the evidence. An account of the evidence. An account of the evidence. footnote:[Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. Supporting detail. ] A further observation. A further observation. footnote:[A brief explanation.]
+
+//-
+

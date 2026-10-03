@@ -68,6 +68,7 @@ document:
     endif::[]
 
 convert:
+  footnotes: floating
   includeAbout: false
 
 rules: {}

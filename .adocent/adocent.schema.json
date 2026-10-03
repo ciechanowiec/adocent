@@ -49,6 +49,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "footnotes": {
+          "type": "string",
+          "enum": ["floating", "end"],
+          "default": "floating",
+          "description": "Place PDF and DOCX notes at the bottom of their markers' pages (floating) or at the end of the whole document (end). DOCX end placement uses Word endnotes. HTML always uses document-end notes. Both article and book use continuous numbering without chapter-end collections."
+        },
         "includeAbout": {
           "type": "boolean",
           "default": false,
