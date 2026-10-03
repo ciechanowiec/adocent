@@ -1569,11 +1569,8 @@ Rzeczywisty rezultat końcowy jest taki, że plany na przyszłość dotyczące w
 Plan wystawy trzeba zmienić.
 ====
 
-// Nagłówek nazywa temat, czyli rodzaj twierdzenia, a zdanie podrzędne tylko je opisuje.
-// adocent-disable Structure.DeclarativeHeading
 [[bez-protekcjonalnosci]]
 ==== Zakaz twierdzeń, że zadanie jest łatwe
-// adocent-enable Structure.DeclarativeHeading
 
 Zadanie nie otrzymuje etykiety takiej jak _łatwe_, _proste_, _nieskomplikowane_, _oczywiste_ lub _trywialne_. Wyrażenia takie jak _tylko_, _po prostu_ i _jedynie_ pomija się, gdy umniejszają zadanie czytelnika. Kroki zadania dostarczają informacji potrzebnych do oceny jego trudności.
 

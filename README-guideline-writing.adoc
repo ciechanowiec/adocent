@@ -1569,11 +1569,8 @@ The actual end result is that the future plans for the exhibition will literally
 The plan for the exhibition must be revised.
 ====
 
-// The heading names a topic, a kind of claim, whose clause only describes the claim.
-// adocent-disable Structure.DeclarativeHeading
 [[no-patronizing]]
 ==== No Claims That a Task Is Easy
-// adocent-enable Structure.DeclarativeHeading
 
 A task carries no label such as _easy_, _simple_, _straightforward_, _obvious_, or _trivial_. Expressions such as _just_, _simply_, and _merely_ are omitted when they minimize the reader's task. Its steps provide the information needed to judge its difficulty.
 

@@ -79,7 +79,17 @@ record HeadingClause(Language language, Vocabulary vocabulary) {
             return false;
         }
         List<AnalyzedTokenReadings> words = this.tags(List.of(text.strip().split("\\s+")));
-        return !words.isEmpty() && this.noun(words.getLast()) && words.stream().allMatch(this::nominal);
+        return !words.isEmpty() && this.noun(words.getLast()) && words.stream().allMatch(this::nominal)
+            && words.stream().skip(1).noneMatch(this::opener);
+    }
+
+    /*
+     * A word that may open a clause, such as that, opens one when it follows the head of the subject,
+     * as in No Claims That a Task Is Easy, where the copula belongs to the clause describing the claim.
+     * Opening the subject, as in That Task Is Easy, it stays a determiner.
+     */
+    private boolean opener(AnalyzedTokenReadings word) {
+        return this.language() == Language.ENGLISH && word.hasPosTagStartingWith("W");
     }
 
     private boolean noun(AnalyzedTokenReadings word) {

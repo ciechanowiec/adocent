@@ -30,7 +30,7 @@ class RealHeadingTest {
     @ValueSource(
         strings = {"Collection Is Weekly", "Weekly Collection Is Reliable", "The Required Report Is Ready",
             "*Collection* Is Weekly", "_Collection_ Is Weekly", "Collection *Is* Weekly", "Reports Are Ready",
-            "Collection Was Weekly", "Reports Were Ready"}
+            "Collection Was Weekly", "Reports Were Ready", "That Task Is Easy"}
     )
     void rejectsEstablishedEnglishCopularClauses(String heading, @TempDir Path root) {
         List<Finding> findings = RULE.findings(parsed(root, "== " + heading, Language.ENGLISH));
@@ -48,7 +48,8 @@ class RealHeadingTest {
     @ValueSource(
         strings = {"Waste Collection", "Weekly Waste Collection", "Required Report Changes",
             "Collection of Is Values", "Materials That Are Required", "New York", "James Is Ready",
-            "IS Values", "Collection of IS Values", "Quorin Is Ready", "Collection Is", "Is Collection Weekly"}
+            "IS Values", "Collection of IS Values", "Quorin Is Ready", "Collection Is", "Is Collection Weekly",
+            "No Claims That a Task Is Easy"}
     )
     void preservesNounsModifiersNamesAndUnestablishedSubjects(String heading, @TempDir Path root) {
         assertEquals(List.of(), RULE.findings(parsed(root, "== " + heading, Language.ENGLISH)));
