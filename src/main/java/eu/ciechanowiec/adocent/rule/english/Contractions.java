@@ -11,6 +11,7 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
+import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -70,19 +71,30 @@ record Contractions() implements BuiltInCheck {
         return EnglishChecks.rule("Contractions");
     }
 
+    /*
+     * The forms are matched in wording whose valid italic delimiters stand as spaces. An underscore
+     * opening italics is markup rather than part of the word it touches, so _It is not ready._ is read
+     * as the sentence it shows. Italic delimiters never span a line, so blanking them line by line
+     * reads the same text as blanking the whole document, and every column stays where it was written.
+     */
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource masked = new AuthorWording(parsed).masked();
-        ObjectIt objects = new ObjectIt(parsed.document().source().text(), masked.text());
+        ObjectIt objects = ObjectIt.of(parsed.document().source().text(), masked.text());
         List<Finding> found = new ArrayList<>();
         int offset = 0;
         for (SourceLine line : masked.lines()) {
             if (!line.text().isBlank()) {
-                found.addAll(on(new WordedLine(line), objects, offset).toList());
+                SourceLine wording = new SourceLine(line.path(), line.number(), unmarked(line.text()));
+                found.addAll(on(new WordedLine(wording), objects, offset).toList());
             }
             offset += line.text().length() + 1;
         }
         return List.copyOf(found);
+    }
+
+    private static String unmarked(String text) {
+        return new TermText(text).unmarked();
     }
 
     private static Stream<Finding> on(WordedLine line, ObjectIt objects, int offset) {

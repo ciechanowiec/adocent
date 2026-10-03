@@ -43,7 +43,10 @@ class ContractionsTest {
             "The package behind it is fragile.",
             "That device below it is newer.",
             "The named input near it is optional.",
-            "The sample covered by it is dry."
+            "The sample covered by it is dry.",
+            "_Every file under it is ready._",
+            "__A worker carrying it is waiting.__",
+            "It stays, as in _Every file under it is ready._ and _A worker carrying it is waiting._"
         }
     )
     void leavesObjectPronounsInsideSupportedSubjectsExpanded(String text) {
@@ -61,7 +64,10 @@ class ContractionsTest {
             "The operator confirms that it is ready.",
             "Because it is late, we should leave.",
             "Considering it is late, we should leave.",
-            "The file `stops` before it is copied."
+            "The file `stops` before it is copied.",
+            "_It stops before it is ready._",
+            "It stays, as in _It stops before it is ready._",
+            "The file_name under it is ready."
         }
     )
     void stillRequiresGenuineSubjectContractions(String text) {
@@ -77,7 +83,8 @@ class ContractionsTest {
         strings = {
             "The file under it is not ready.",
             "The file under it is not.",
-            "A worker carrying it is not ready."
+            "A worker carrying it is not ready.",
+            "_The file under it is not ready._"
         }
     )
     void retainsTheOverlappingNegativeAfterAnObjectPronoun(String text) {
@@ -93,6 +100,16 @@ class ContractionsTest {
             this.findings("It is not ready.").stream()
                 .map(finding -> finding.message().toLowerCase(Locale.ROOT)).toList()
         );
+    }
+
+    @Test
+    void readsAnItalicExpandedNegativeAtItsFirstContractiblePair() {
+        List<Finding> findings = this.findings("_It is not ready._");
+        assertEquals(
+            List.of(POSITIVE),
+            findings.stream().map(finding -> finding.message().toLowerCase(Locale.ROOT)).toList()
+        );
+        assertEquals(2, findings.getFirst().span().startColumn());
     }
 
     @ParameterizedTest

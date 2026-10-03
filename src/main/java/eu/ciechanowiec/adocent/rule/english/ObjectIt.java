@@ -2,12 +2,14 @@ package eu.ciechanowiec.adocent.rule.english;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -18,10 +20,17 @@ import java.util.stream.Stream;
  * starts with {@code is}. A determined noun phrase and its preposition or participle establish
  * that reading without choosing a referent for the pronoun.
  *
- * @param written the expanded original source
- * @param wording the same-position author wording, with protected content masked
+ * <p>Both texts are read with their valid italic delimiters blanked, so a subject written in italics
+ * is read as its words while masked content still differs from the source and supplies none. The
+ * first word inside an italic span may also open a subject, because an example such as {@code as in
+ * _Every file under it is ready._} quotes a sentence whose subject starts there.
+ *
+ * @param written  the expanded original source, with valid italic delimiters blanked
+ * @param wording  the same-position author wording, with protected content masked and valid italic
+ *                 delimiters blanked
+ * @param openings the offsets of the first word inside each valid italic span
  */
-record ObjectIt(String written, String wording) {
+record ObjectIt(String written, String wording, Set<Integer> openings) {
 
     private static final WordReadings READINGS = new WordReadings(Language.ENGLISH);
 
@@ -47,6 +56,23 @@ record ObjectIt(String written, String wording) {
     private static final int DETERMINER_AND_NOUN = 2;
 
     /**
+     * Reads the source and its author wording with their italic delimiters blanked.
+     *
+     * @param written the expanded original source
+     * @param wording the same-position author wording, with protected content masked
+     * @return the reading of object pronouns in that text
+     */
+    static ObjectIt of(String written, String wording) {
+        String unmarked = new TermText(wording).unmarked();
+        Set<Integer> openings = IntStream.range(1, wording.length())
+            .filter(at -> wording.charAt(at - 1) == '_' && unmarked.charAt(at - 1) == ' ')
+            .filter(at -> unmarked.charAt(at) != ' ')
+            .boxed()
+            .collect(Collectors.toUnmodifiableSet());
+        return new ObjectIt(new TermText(written).unmarked(), unmarked, openings);
+    }
+
+    /**
      * Finds a supported subject whose final word is the pronoun at the given offset.
      *
      * <p>A possible noun-phrase reading prevents a mandatory contraction. It does not establish
@@ -58,10 +84,11 @@ record ObjectIt(String written, String wording) {
     boolean at(int position) {
         int beginning = BREAK.matcher(this.wording()).region(0, position).results()
             .mapToInt(MatchResult::end).max().orElse(0);
-        return Stream.concat(
+        return Stream.of(
             Stream.of(beginning),
-            CLAUSE.matcher(this.wording()).region(beginning, position).results().map(MatchResult::end)
-        ).anyMatch(start -> this.subject(start, position));
+            CLAUSE.matcher(this.wording()).region(beginning, position).results().map(MatchResult::end),
+            this.openings().stream().filter(start -> start > beginning && start < position)
+        ).flatMap(starts -> starts).anyMatch(start -> this.subject(start, position));
     }
 
     private boolean subject(int start, int end) {
