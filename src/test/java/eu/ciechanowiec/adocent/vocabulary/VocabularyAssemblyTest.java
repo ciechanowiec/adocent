@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /*
  * The vocabularies read here are the ones the JAR really carries, so what these tests hold is the
@@ -34,6 +35,21 @@ class VocabularyAssemblyTest {
         Set<String> embedded = new VocabularyAssembly(Language.ENGLISH, Path.of(NAME)).embedded();
         assertTrue(embedded.contains("An Nginx"));
         assertTrue(embedded.contains("an Nginx"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"nonblank", "Nonblank", "multiword", "Multiword", "passthrough", "Passthrough"})
+    void carriesEnglishTechnicalWordsWithoutFixingTheirCase(String word) {
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.ENGLISH, Path.of(NAME)).embedded());
+        assertTrue(embedded.accepts(word));
+        assertFalse(embedded.fixes(word));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"nonblank", "Nonblank", "multiword", "Multiword", "passthrough", "Passthrough"})
+    void leavesEnglishTechnicalWordsOutOfThePolishVocabulary(String word) {
+        Set<String> embedded = new VocabularyAssembly(Language.POLISH, Path.of(NAME)).embedded();
+        assertFalse(embedded.contains(word));
     }
 
     @Test
