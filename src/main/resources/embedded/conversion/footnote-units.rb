@@ -21,6 +21,8 @@ Asciidoctor::Extensions.register do
       opening = lambda do |node|
         return node.attr('adocent-layout-unit') if node.context == :list_item && node.text?
         child = [:olist, :ulist].include?(node.context) ? node.items.first : node.blocks.first
+        # A description list holds its entries as arrays of terms and a description, not as nodes.
+        child = nil unless child.respond_to? :context
         first = child ? opening.call(child) : node.attr('adocent-layout-unit')
         first = "#{node.attr('adocent-layout-unit')}:row-0" if node.context == :table
         node.set_attr 'adocent-opening-unit', first if node.context == :section
