@@ -1311,8 +1311,6 @@ Dotacja pokrywa nasiona, narzędzia i sprzęt do nawadniania.
 [[naturalne-sformulowania]]
 ==== Naturalne sformułowania bez sztucznego stylu
 
-// Wymienione wyrażenia są przykładami językowymi, a nie opisami przedmiotów.
-// adocent-disable-next-line Readability.ConcreteVocabulary
 Tekst używa naturalnych sformułowań starannego praktyka. Nie zawiera sztucznych zwrotów, takich jak _niniejszym_, _wyżej wzmiankowany_, _dokonywać wykorzystania_, _użytkować_, _iżby_ i _tegoż_.
 
 [.bad-example]
