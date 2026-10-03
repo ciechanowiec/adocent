@@ -28,6 +28,8 @@ final class CommandGrammar {
 
     static final String CONVERT = "convert";
 
+    static final String WATCH = "watch";
+
     static final String RULES = "rules";
 
     static final String COMPLETION = "completion";
@@ -61,6 +63,13 @@ final class CommandGrammar {
         );
         root.addSubcommand(LINT, this.lintCommand());
         root.addSubcommand(CONVERT, this.convertCommand());
+        root.addSubcommand(
+            WATCH,
+            this.documentCommand(
+                WATCH, "Show one document in a browser and keep it current while it changes.",
+                "adocent watch README.adoc"
+            )
+        );
         root.addSubcommand(RULES, this.rulesCommand());
         root.addSubcommand(COMPLETION, this.completionCommand());
         return root;

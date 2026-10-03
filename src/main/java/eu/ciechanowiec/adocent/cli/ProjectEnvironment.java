@@ -1,12 +1,14 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
+import eu.ciechanowiec.adocent.container.DockerInvocation;
 import eu.ciechanowiec.adocent.host.HostAccount;
 import eu.ciechanowiec.adocent.host.UncontestedRoot;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Optional;
 import picocli.CommandLine.ParseResult;
 
 /**
@@ -124,6 +126,14 @@ public final class ProjectEnvironment {
 
     ConsoleStreams streams() {
         return this.streams;
+    }
+
+    /*
+     * The invocation that crosses into the runtime image, for a request that starts a container of
+     * its own rather than handing itself over as a container command.
+     */
+    Optional<DockerInvocation> crossing() {
+        return this.boundary.crossing();
     }
 
     ExitCode performed(ParseResult parsed) {

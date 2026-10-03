@@ -38,6 +38,25 @@ record Renderings(
         };
     }
 
+    /**
+     * Prepares the marking of one preview rendering, ahead of the preparation an HTML export makes.
+     *
+     * @return the marking, which collects the marks of the conversion it serves
+     */
+    SourceMarks marks() {
+        return new SourceMarks(this.resources().repository(), this.tree(false, false));
+    }
+
+    /**
+     * Chooses the conversion that renders a preview, marked by the given marking.
+     *
+     * @param marks the marking the rendering is made with
+     * @return the conversion producing the page, which has not been run yet
+     */
+    Rendering preview(SourceMarks marks) {
+        return new HtmlConversion(this.source(), marks);
+    }
+
     /*
      * The DOCX route, which makes citation labels and reuse bodies explicit before DocBook conversion.
      */

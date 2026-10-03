@@ -1,0 +1,84 @@
+package eu.ciechanowiec.adocent.worker;
+
+import eu.ciechanowiec.adocent.convert.ConversionRun;
+import eu.ciechanowiec.adocent.convert.PreviewMark;
+import eu.ciechanowiec.adocent.convert.PreviewRendering;
+import eu.ciechanowiec.adocent.host.HostAccount;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.host.SafePath;
+import eu.ciechanowiec.adocent.preview.UpdateRequest;
+import eu.ciechanowiec.adocent.preview.WorkerAnswer;
+import eu.ciechanowiec.adocent.preview.WorkerAnswer.RenderFailed;
+import eu.ciechanowiec.adocent.preview.WorkerAnswer.Rendered;
+import eu.ciechanowiec.adocent.preview.WorkerAnswer.StateUnseen;
+import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
+import java.io.BufferedReader;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
+import java.util.function.Consumer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+
+/**
+ * The copy of adocent inside the runtime image, rendering and linting one document for a preview.
+ *
+ * <p>Each request names the states the watched files stood in when the host read them. The document
+ * is rendered once the files are seen in those states here, and the rendering is answered at once.
+ * The same state is then put up for linting, and the lint is answered when it ends.
+ *
+ * <p>The worker reads requests until its standard input closes, which is how the host ends it, and a
+ * host that ended without closing it closes it all the same by ending.
+ *
+ * @param document the document to render and lint
+ * @param account  the account whose Git the lint asks about the ignore guarantee
+ * @param patience how long to wait for the files to reach the states a request names
+ * @param answers  where each answer is written, one line at a time
+ */
+public record PreviewWorker(SafePath document, HostAccount account, Duration patience, Consumer<String> answers) {
+
+    /**
+     * Serves requests until there are no more.
+     *
+     * @param requests the lines the host writes, one request to a line
+     * @throws eu.ciechanowiec.adocent.host.FailedRunException when a line holds no request
+     */
+    public void served(BufferedReader requests) {
+        PreviewLint lint = new PreviewLint(
+            ProjectRepository.requiredAt(this.document().value()), this.document(), this.account(), this.answers()
+        );
+        try (LintTurns lints = new LintTurns(lint::linted)) {
+            requests.lines().map(UpdateRequest::of).forEach(request -> this.answered(request, lints));
+        }
+    }
+
+    private void answered(UpdateRequest request, LintTurns lints) {
+        WorkerAnswer answer = new ArrivingFiles(this.root(), this.patience()).arrived(request.files())
+            ? new Attempt<>(() -> this.rendered(request)).answered(reason -> new RenderFailed(request.update(), reason))
+            : new StateUnseen(request.update());
+        this.answers().accept(answer.line());
+        if (answer instanceof Rendered) {
+            lints.offer(request);
+        }
+    }
+
+    private WorkerAnswer rendered(UpdateRequest request) {
+        PreviewRendering rendering = new ConversionRun(this.rules(), this.document()).previewed();
+        return new Rendered(request.update(), rendering.html(), marked(rendering.marks()), rendering.files());
+    }
+
+    private ProjectRuleSet rules() {
+        return ProjectRuleSet.of(this.root());
+    }
+
+    private Path root() {
+        return ProjectRepository.requiredAt(this.document().value()).root();
+    }
+
+    private static JsonNode marked(List<PreviewMark> marks) {
+        ArrayNode written = JsonMapper.shared().createArrayNode();
+        marks.forEach(mark -> written.addArray().add(mark.path()).add(mark.line()));
+        return written;
+    }
+}

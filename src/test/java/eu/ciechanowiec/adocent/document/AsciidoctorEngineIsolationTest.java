@@ -1,0 +1,108 @@
+package eu.ciechanowiec.adocent.document;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import lombok.SneakyThrows;
+import org.asciidoctor.Options;
+import org.asciidoctor.SafeMode;
+import org.asciidoctor.ast.Document;
+import org.asciidoctor.ast.StructuralNode;
+import org.asciidoctor.extension.Treeprocessor;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * A conversion that prepares its document runs alone on the shared engine.
+ *
+ * <p>The preparation is registered into the whole runtime for the length of the conversion, so a
+ * parse overlapping it would be prepared too. The conversion here holds its preparation open until it
+ * is released, and a parse asked for meanwhile is seen waiting for it and is then read unprepared.
+ * The parse can only end once the conversion has, so waiting for the parse waits for both.
+ */
+class AsciidoctorEngineIsolationTest {
+
+    private static final String PREPARED = "prepared-by-the-conversion";
+
+    private static final Duration PATIENCE = Duration.ofSeconds(20);
+
+    @Test
+    @SneakyThrows
+    void keepsAParseOutOfAConversionThatPreparesItsDocument(@TempDir Path workspace) {
+        Path converted = workspace.resolve("converted.adoc");
+        Files.writeString(converted, "= Converted\n\nA converted paragraph.\n");
+        HeldPreparation preparation = new HeldPreparation();
+        Thread.ofPlatform().start(() -> converted(converted, preparation));
+        assertTrue(preparation.preparing().await(PATIENCE.toSeconds(), TimeUnit.SECONDS));
+        CompletableFuture<StructuralNode> parsed = new CompletableFuture<>();
+        Thread parsing = Thread.ofPlatform().start(() -> parsed.complete(parsedAside()));
+        assertEquals(Thread.State.WAITING, settled(parsing));
+        preparation.released().countDown();
+        parsing.join(PATIENCE);
+        assertFalse(parsed.join().getBlocks().getFirst().getRoles().contains(PREPARED));
+    }
+
+    private static void converted(Path document, Treeprocessor preparation) {
+        new AsciidoctorEngine().converted(
+            document.toFile(), Options.builder().safe(SafeMode.SAFE).toFile(false).build(), preparation
+        );
+    }
+
+    private static StructuralNode parsedAside() {
+        return new AsciidoctorEngine().loaded(
+            "= Parsed\n\nA parsed paragraph.\n", Options.builder().safe(SafeMode.SAFE).build(), new ArrayList<>()
+        );
+    }
+
+    /*
+     * The state a thread settles in, watched until it stops running or the patience runs out.
+     */
+    private static Thread.State settled(Thread thread) {
+        Instant deadline = Instant.now().plus(PATIENCE);
+        while (thread.getState() == Thread.State.RUNNABLE && Instant.now().isBefore(deadline)) {
+            Thread.onSpinWait();
+        }
+        return thread.getState();
+    }
+
+    /*
+     * A preparation that marks every block it prepares and holds the conversion until released.
+     */
+    private static final class HeldPreparation extends Treeprocessor {
+
+        private final CountDownLatch preparing;
+
+        private final CountDownLatch released;
+
+        private HeldPreparation() {
+            this.preparing = new CountDownLatch(1);
+            this.released = new CountDownLatch(1);
+        }
+
+        CountDownLatch preparing() {
+            return this.preparing;
+        }
+
+        CountDownLatch released() {
+            return this.released;
+        }
+
+        @Override
+        @SneakyThrows
+        public Document process(Document document) {
+            document.getBlocks().forEach(block -> block.addRole(PREPARED));
+            this.preparing.countDown();
+            assertTrue(this.released.await(PATIENCE.toSeconds(), TimeUnit.SECONDS));
+            return document;
+        }
+    }
+}

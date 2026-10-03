@@ -16,9 +16,11 @@ record DocumentInvocation(DocumentArgument documents) {
 
     CommandRequest of(ParseResult command) {
         SafePath document = this.documents().resolved(command.matchedPositionalValue(0, ""));
-        return CommandGrammar.CONVERT.equals(command.commandSpec().name())
-            ? this.conversion(command, document)
-            : new LintRequest(document, CommandGrammar.json(command), this.documents().shown());
+        return switch (command.commandSpec().name()) {
+            case CommandGrammar.CONVERT -> this.conversion(command, document);
+            case CommandGrammar.WATCH -> WatchRequest.of(document, this.documents().shown());
+            default -> new LintRequest(document, CommandGrammar.json(command), this.documents().shown());
+        };
     }
 
     private ConvertRequest conversion(ParseResult command, SafePath document) {

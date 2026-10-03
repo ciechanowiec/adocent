@@ -16,6 +16,8 @@ public record HostSystem(String name) {
 
     private static final String LINUX = "linux";
 
+    private static final String MAC = "mac";
+
     /**
      * Reads the system the running process sits on.
      *
@@ -32,5 +34,14 @@ public record HostSystem(String name) {
      */
     public boolean mapsRepositoryOwnership() {
         return this.name().toLowerCase(Locale.ROOT).contains(LINUX);
+    }
+
+    /**
+     * Tells whether this system is macOS, which opens an address with a command of its own.
+     *
+     * @return {@code true} on macOS, {@code false} on every other host system
+     */
+    public boolean macOs() {
+        return this.name().toLowerCase(Locale.ROOT).contains(MAC);
     }
 }

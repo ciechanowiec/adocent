@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>adocent watch</title>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="/_adocent/preview.css" />
+    </head>
+    <body>
+        <iframe id="adocent-frame-a" class="adocent-frame" title="Preview"></iframe>
+        <iframe id="adocent-frame-b" class="adocent-frame" title="Preview"></iframe>
+        <div id="adocent-message" class="adocent-message">Waiting for the first rendering...</div>
+        <button
+            id="adocent-badge"
+            class="adocent-badge"
+            type="button"
+            aria-controls="adocent-panel"
+            aria-expanded="false"
+        >
+            Connecting...
+        </button>
+        <aside id="adocent-panel" class="adocent-panel" hidden>
+            <header class="adocent-panel-header">
+                <span id="adocent-panel-title">Findings</span>
+                <button
+                    id="adocent-panel-close"
+                    class="adocent-panel-close"
+                    type="button"
+                    aria-label="Close the findings"
+                >
+                    &times;
+                </button>
+            </header>
+            <ol id="adocent-findings" class="adocent-findings"></ol>
+        </aside>
+        <script src="/_adocent/preview.js"></script>
+    </body>
+</html>

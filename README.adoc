@@ -86,7 +86,7 @@ adocent init
 ----
 . The xref:#adocent-jar[_adocent_ JAR] embeds the xref:#initialization-resource[initialization resources] and the immutable reference to the xref:#runtime-image[runtime image].
 . The xref:#runtime-image[runtime image] contains `/opt/adocent/adocent.jar` from the same xref:#adocent[_adocent_] release as the xref:#adocent-jar[_adocent_ JAR]. The JAR inside the image doesn't embed the runtime image reference.
-. The tools the xref:#adocent-jar[_adocent_ JAR] calls execute only inside the container, except Git, which xref:#initialization[`init`] calls on the xref:#host[host]. Creating a repository and committing to it use the identity, the signing, and the hooks configured for Git on the host, and the container receives none of them.
+. The tools the xref:#adocent-jar[_adocent_ JAR] calls execute only inside the container, except Git, which xref:#initialization[`init`] calls on the xref:#host[host], and the program that opens a browser, which xref:#watching[`watch`] calls on the host. Creating a repository and committing to it use the identity, the signing, and the hooks configured for Git on the host, and the container receives none of them.
 
 === Runtime Image Contents
 
@@ -421,6 +421,7 @@ embedded/                                  <1>
 |xref:#initialization[`init`] |xref:#host[Host]
 |xref:#linting[`lint`] |Container
 |xref:#converting[`convert`] |Container
+|xref:#watching[`watch`] |Host and container
 |xref:#effective-registry-queries[`rules`] |Container
 |===
 . Every xref:#container-command[container command] executes as the section xref:#container-start[] defines. Every xref:#commands[public command] accepts `--help`, and its short form `-h`, without starting Docker.
@@ -512,6 +513,80 @@ ready for adocent lint and adocent convert.
 . Floating PDF conversion repeats layout until marker pages, continuation boundaries, reserved heights, and page count are stable. Each pass uses the measured heights of text and notes together to fill pages, keeping a heading with its opening content. If a layout oscillates, the affected paragraph, table row, or example box stays on the later page only while the measured space requires it. Empty pages introduced solely by those pins are compacted in a further layout pass, preserving authored page breaks and rebuilding page references. A layout that can't satisfy placement or can't stabilize within 32 passes fails with exit code `2` and preserves the existing PDF.
 . Reuse of computed layout data is confined to one document conversion and preserves pagination, note text, positioning, and links. Each pass starts from a fresh document tree and remains subject to the same placement and stability checks.
 
+[[watching]]
+=== Watching
+
+. `adocent watch <path>` shows a xref:#document[document] in a browser and keeps the page current while the document changes. `watch` uses the xref:#linting[input-path contract] of `lint` and accepts no specific option.
+. The [[preview]]_preview_ is the HTML page that `watch` serves for the xref:#document[document]. The preview holds the HTML that xref:#converting[`convert --to html`] writes for the same sources, with the additions this section defines.
+. `watch` writes no output file into the xref:#project-repository[project repository], so an HTML output file that xref:#converting[`convert`] wrote stays unchanged. The lint that `watch` runs writes the xref:#cache-directory[cache directory] as xref:#linting[`lint`] does.
+
+[[watch-execution]]
+==== Watch Execution
+
+. `watch` runs on the xref:#host[host] and converts and lints inside the xref:#runtime-image[runtime image]. It starts one container and keeps it for the whole run, so a conversion after the first doesn't wait for a container and a Java process to start.
+. Docker starts the container of `watch` as the section xref:#container-start[] defines for a xref:#container-command[container command], except that:
+.. the container's standard input and standard output carry the requests of `watch` and the answers to them rather than the xref:#host[host] streams,
+.. `watch` writes what the container writes to standard error to the host standard error while the container runs.
+. The container of `watch` ends when its standard input closes. A `watch` run that ends without stopping the container, for example because its process was killed, therefore leaves no container running.
+. Inside the xref:#runtime-image[runtime image], `watch` serves no xref:#preview[preview]. It answers the requests that its standard input carries, one answer for each request, on its standard output.
+. When the run starts, `watch` checks the input path, starts the container and the xref:#preview-server[preview server], opens the xref:#preview[preview] in a browser, and runs the first xref:#update[update].
+. `watch` runs until it receives an interrupt, a termination signal, or the hangup that closing its terminal sends. It then stops the container and the xref:#preview-server[preview server] and writes its summary. The run ends with the status that the operating system gives a process that the signal stopped, for example `130` after an interrupt.
+. `watch` returns `2` when it can't start the container or the xref:#preview-server[preview server], and when the container ends while the run lasts.
+
+[[watched-files-and-updates]]
+==== Watched Files and Updates
+
+. A [[watched-file]]_watched file_ is one of the following files:
+.. the input file,
+.. every xref:#included-file[included file],
+.. every local image the xref:#document[document] references,
+.. `.adocent/adocent.yaml`,
+.. `.adocent/vocabulary.txt`.
+. `watch` finds the xref:#included-file[included files] and images again after every conversion, so a file that the xref:#document[document] starts to include becomes a xref:#watched-file[watched file] from that conversion on.
+. `watch` reads the xref:#watched-file[watched files] on the xref:#host[host] about every 250 milliseconds. It treats a watched file as changed when the file's bytes differ from the previous reading, and when the file appears or disappears. A write that leaves the bytes as they were changes nothing.
+. Reading on the xref:#host[host] finds a changed xref:#watched-file[watched file] whether a program writes the file in place or replaces it, and needs no file-change event to reach the container.
+. An [[update]]_update_ converts the xref:#document[document] again and replaces the xref:#preview[preview] with the result. An update starts once 300 milliseconds pass without another changed xref:#watched-file[watched file], so a burst of saves starts one update.
+. Updates run one at a time. A xref:#watched-file[watched file] that changes while an xref:#update[update] runs starts one more update after that update ends.
+. An xref:#update[update] converts the xref:#watched-file[watched files] as they stood when the update started or as they stood later, never as they stood earlier. `watch` holds this even when the container's view of the xref:#project-repository[project repository] lags behind the view of the xref:#host[host].
+. An xref:#update[update] fails when the conversion returns no HTML, for example because the input file is missing or the xref:#configuration-file[configuration file] is invalid. A failed update leaves the last successful xref:#preview[preview] in place and reports the failure in the preview and on the terminal. A later successful update replaces the preview again.
+. Until the first successful xref:#update[update], the xref:#preview[preview] states that the conversion is running or that it failed.
+
+[[lint-findings-in-the-preview]]
+==== Lint Findings in the Preview
+
+. After each successful xref:#update[update], `watch` lints the state of the xref:#document[document] that the update converted, as xref:#linting[`lint`] does, under the same xref:#effective-configuration[effective configuration].
+. A newer state of the xref:#watched-file[watched files] doesn't interrupt a running lint. The xref:#preview[preview] never shows the xref:#finding[findings] of a lint whose state a newer xref:#update[update] has replaced, and the lint of the newest state starts once the running lint ends.
+. The xref:#preview[preview] shows the xref:#finding[findings] of the latest finished lint. While the lint of the shown rendering runs, the preview dims the earlier findings, because their source lines may have moved.
+. A lint that ends without a verdict leaves the earlier xref:#finding[findings] dimmed and reports its diagnostic in the xref:#preview[preview] and on the terminal.
+. A [[lint-marker]]_lint marker_ is a mark in the margin of the xref:#preview[preview] beside a block that holds the source line of at least one xref:#finding[finding]. The marker takes the color of the most severe xref:#rule-severity[rule severity] among those findings, and hovering over the marker lists them.
+. A xref:#lint-marker[lint marker] locates a xref:#finding[finding] by block rather than by column, because HTML keeps no source column of the text inside a block. The xref:#preview[preview] marks each block with the source location it was converted from, and xref:#converting[`convert`] writes no such mark.
+. The [[findings-panel]]_findings panel_ is the part of the xref:#preview[preview] that lists every xref:#finding[finding] of the shown lint with its path, line, column, xref:#rule-severity[rule severity], xref:#rule-identity[rule ID], and message. Clicking a finding scrolls the preview to its block.
+. A xref:#finding[finding] whose source line belongs to no block of the xref:#preview[preview], such as a line of the document header or of the About section that an export omits, appears in the xref:#findings-panel[findings panel] alone.
+
+[[preview-page]]
+==== Preview Page
+
+. An open xref:#preview[preview] shows each xref:#update[update] without a visible reload. The preview lays the new rendering out out of sight, with its images and the scripts that the xref:#document[document] carries, and then shows it in place of the old rendering in one step.
+. The scripts that the xref:#document[document] carries run in every rendering, as they run when a browser opens the HTML that xref:#converting[`convert`] writes.
+. The block at the top of the visible part of the xref:#preview[preview] keeps its place on the screen across an xref:#update[update], including when content above it changes height. The table of contents keeps its scroll position.
+. After an xref:#update[update], each block whose text changed carries a tint that fades within two seconds. A change limited to generated numbering, such as section numbers, footnote numbers, and the text of cross-references, tints no block. The first rendering tints nothing.
+. A [[status-badge]]_status badge_ in a corner of the xref:#preview[preview] states:
+.. when the shown rendering was made,
+.. whether an xref:#update[update] or a lint is running,
+.. the number of shown xref:#finding[findings] of each xref:#rule-severity[rule severity],
+.. the failure of the latest update, when that update failed.
+. When the `watch` run ends, the xref:#preview[preview] states that it stopped and keeps the last rendering. The next run serves another xref:#preview-address[preview address], so the stopped preview doesn't resume.
+
+[[serving-the-preview]]
+==== Serving and Opening the Preview
+
+. The [[preview-server]]_preview server_ is the web server that `watch` runs on the xref:#host[host] for the xref:#preview[preview]. It listens on the loopback address `127.0.0.1` alone, so other machines can't reach the preview.
+. The [[preview-address]]_preview address_ is `+http://127.0.0.1:<port>/+`, where `<port>` is a free port that the operating system assigns when the run starts. Each run therefore gets its own preview address.
+. The xref:#preview-server[preview server] serves the xref:#preview[preview], the notices that tell an open preview about each xref:#update[update] and lint, and the local files that the preview references. It serves each local file under xref:#project-path-safety[project path safety] and refuses every other request.
+. The xref:#preview-server[preview server] refuses a request addressed to a host other than `127.0.0.1` with the port of the xref:#preview-address[preview address]. A page of another site therefore can't read the xref:#preview[preview] by pointing its own host name at the loopback address.
+. Once the xref:#preview-server[preview server] listens, `watch` opens the xref:#preview-address[preview address] in the default browser of the xref:#host[host]. On macOS, `watch` calls `open`. Elsewhere, it calls the first of `wslview` and `xdg-open` that `PATH` holds.
+. When no browser opens, `watch` reports that and continues. The xref:#command-report[command report] names the xref:#preview-address[preview address] in either case.
+
 [[effective-registry-queries]]
 === Effective Registry
 
@@ -554,6 +629,8 @@ Every xref:#commands[public command] uses one scheme:
 |`1` |xref:#linting[`lint`] completed and found at least one xref:#rule-severity[error].
 |`2` |The run didn't finish.
 |===
+
+A xref:#watching[`watch`] run that a signal stops ends with the status that the operating system gives it, as the section xref:#watch-execution[] defines.
 
 == Configuration File
 
@@ -1894,10 +1971,11 @@ Really Simple Security
 
 . xref:#adocent[_adocent_] writes successful command output to standard output and operational diagnostics to standard error.
 . A [[command-report]]_command report_ is the form of command output written for a person to read. A [[machine-answer]]_machine answer_ is the form written for a program to read, and it's JSON.
-. xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] write the xref:#command-report[command report], and write the xref:#machine-answer[machine answer] instead when `--json` is written. Both forms state the same run, and `--json` selects between them and changes nothing else. xref:#converting[`convert`] writes the xref:#command-report[command report] and accepts no such option, because a conversion produces files rather than an answer.
+. xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] write the xref:#command-report[command report], and write the xref:#machine-answer[machine answer] instead when `--json` is written. Both forms state the same run, and `--json` selects between them and changes nothing else. xref:#converting[`convert`] writes the xref:#command-report[command report] and accepts no such option, because a conversion produces files rather than an answer. xref:#watching[`watch`] writes the command report and accepts no such option for the same reason.
 . The [[success-mark]]_success mark_ is a heavy check mark followed by one space. xref:#version-reporting[`adocent --version`] and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
 . A xref:#command-report[command report] of xref:#linting[`lint`] writes each xref:#finding[finding] on two lines, grouped under the path of the file the finding was raised against. The first line states the line and the column, the xref:#rule-severity[rule severity], and the xref:#rule-identity[rule ID]. The second line states the message.
-. A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], and names the number of files the findings reach when that number is more than one. The summary of xref:#effective-registry-queries[`rules`] states the total xref:#available-rule[available rules] and the available English and Polish counts, the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats], and the summary of xref:#initialization[`init`] counts the created, updated, and unchanged xref:#project-files[project files] and names the xref:#adocent-jar[_adocent_ JAR] version they now match. Every summary states how long the run took.
+. A xref:#command-report[command report] of xref:#watching[`watch`] is written while the run lasts rather than when the run ends. The report opens with the path of the input file, the xref:#preview-address[preview address], and the key combination that stops the run. Each finished xref:#update[update] adds one line with the time the update finished, whether it succeeded, and how long the conversion took. Each finished lint adds one line with the number of its xref:#finding[findings] of each xref:#rule-severity[rule severity].
+. A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], and names the number of files the findings reach when that number is more than one. The summary of xref:#effective-registry-queries[`rules`] states the total xref:#available-rule[available rules] and the available English and Polish counts, the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats], the summary of xref:#watching[`watch`] counts the successful and the failed xref:#update[updates], and the summary of xref:#initialization[`init`] counts the created, updated, and unchanged xref:#project-files[project files] and names the xref:#adocent-jar[_adocent_ JAR] version they now match. Every summary states how long the run took.
 . The summary of xref:#linting[`lint`] also states, on one line, what the run read and ran: the xref:#document-language[document language], one combined xref:#applied-rule[applied rule] count, the words and sentences of its prose, and about how many pages it takes once printed. The line leaves out the prose when the document holds no sentence.
 . The printed pages are an estimate, not a count: xref:#adocent[_adocent_] gives each block of the sources the height the bundled PDF theme lays it out at on an A4 page and doesn't convert the document. On documents that the bundled theme converts, the estimate usually lands within a tenth of the real count. Images, a custom theme, or page breaks the sources force can move it further.
 . A command report and a diagnostic write a path inside the directory the run was started in relative to that directory, and any other path in full. Inside the xref:#runtime-image[runtime image] that directory is the xref:#project-repository[project repository] root, so a diagnostic a xref:#container-command[container command] writes names its path relative to that root.
@@ -1972,13 +2050,13 @@ Really Simple Security
 |`severity` |xref:#rule-severity[Rule severity]
 |===
 . A xref:#linting[lint run] executes a rule only when the rule's `enabled` and `applicable` values for the xref:#document-language[document language] are both `true`.
-. A xref:#commands[public command] that ends with `2` writes zero bytes to standard output and writes an operational diagnostic to standard error.
+. A xref:#commands[public command] that ends with `2` writes zero bytes to standard output and writes an operational diagnostic to standard error. The exception is a xref:#watching[`watch`] run that ends with `2` after its xref:#preview-server[preview server] started listening. The xref:#command-report[command report] that run already wrote stays on standard output.
 . The operational diagnostic of a run xref:#adocent[_adocent_] stopped itself is one line. A diagnostic raised by an argument vector the xref:#commands[command] grammar refuses names on that same line the command whose `--help` reports the accepted form. A diagnostic a xref:#container-command[container command] wrote inside the xref:#runtime-image[runtime image] reaches standard error as the container wrote it.
 . An operational diagnostic that tells the author to run a command writes the command between single quotation marks, as in `Run 'adocent init'` and `Run 'adocent lint --help'`, so the command stands apart from the surrounding sentence.
 . xref:#adocent[_adocent_] colors the usage message, the operational diagnostic, and the xref:#command-report[command report], and writes the xref:#machine-answer[machine answer] with no color and no xref:#success-mark[success mark]. The JSON of xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] therefore carries no escape sequence at any terminal.
 . Coloring is applied when the stream it would reach is a terminal that accepts it, and a stream that goes anywhere else takes plain text. Standard output and standard error are answered for separately, so a run whose output is redirected still colors the diagnostic it writes to a terminal.
 . The `NO_COLOR` and `CLICOLOR` environment variables turn coloring off, `CLICOLOR_FORCE` turns it on, and a `TERM` of `dumb` turns it off. A variable answers for both streams.
-. While a xref:#container-command[container command] runs, xref:#adocent[_adocent_] draws a progress line on standard error naming what the run is doing and how long it has been doing it. The line is drawn only where standard error takes coloring, and it's erased before anything else is written, so a captured standard error holds operational diagnostics alone.
+. While a xref:#container-command[container command] runs, xref:#adocent[_adocent_] draws a progress line on standard error naming what the run is doing and how long it has been doing it. The line is drawn only where standard error takes coloring, and it's erased before anything else is written, so a captured standard error holds operational diagnostics alone. xref:#watching[`watch`] draws the same line while an xref:#update[update] or a lint runs.
 
 == About the Document
 

@@ -27,7 +27,7 @@ class CompletionCommandTest {
     private static final String COMMAND = "completion";
 
     @ParameterizedTest
-    @ValueSource(strings = {"init", "lint", "convert", "rules", "completion"})
+    @ValueSource(strings = {"init", "lint", "convert", "watch", "rules", "completion"})
     void namesEveryPublicCommandInTheScript(String command) {
         assertTrue(CompletionRequest.script().contains(command), command);
     }

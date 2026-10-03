@@ -1,7 +1,9 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.report.Console;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Progress;
+import eu.ciechanowiec.adocent.report.StreamConsole;
 import eu.ciechanowiec.adocent.report.Terminal;
 import java.io.OutputStreamWriter;
 import java.io.PrintStream;
@@ -26,13 +28,15 @@ import picocli.CommandLine.Help.Ansi;
  * command produces is the answer of the run, and a turning line drawn into that answer would have to
  * be taken back out by whatever reads it.
  */
-public final class ConsoleStreams {
+public final class ConsoleStreams implements Console {
 
     private final PrintWriter output;
 
     private final PrintWriter diagnostics;
 
     private final Terminal terminal;
+
+    private final StreamConsole console;
 
     /**
      * Creates the pair from the two streams a run writes to.
@@ -70,13 +74,10 @@ public final class ConsoleStreams {
      * @param terminal       what the place each stream goes to accepts
      */
     public ConsoleStreams(PrintStream standardOutput, PrintStream standardError, Terminal terminal) {
-        this.output = new PrintWriter(
-            new OutputStreamWriter(standardOutput, StandardCharsets.UTF_8), true
-        );
-        this.diagnostics = new PrintWriter(
-            new OutputStreamWriter(standardError, StandardCharsets.UTF_8), true
-        );
+        this.output = new PrintWriter(new OutputStreamWriter(standardOutput, StandardCharsets.UTF_8), true);
+        this.diagnostics = new PrintWriter(new OutputStreamWriter(standardError, StandardCharsets.UTF_8), true);
         this.terminal = terminal;
+        this.console = new StreamConsole(this.output, this.diagnostics, terminal);
     }
 
     /**
@@ -84,10 +85,9 @@ public final class ConsoleStreams {
      *
      * @param diagnostic the explanation of what stopped the run
      */
+    @Override
     public void report(String diagnostic) {
-        Decoration decoration = this.diagnosticDecoration();
-        this.diagnostics.println(decoration.failed() + decoration.red(diagnostic));
-        this.diagnostics.flush();
+        this.console.report(diagnostic);
     }
 
     /**
@@ -95,9 +95,9 @@ public final class ConsoleStreams {
      *
      * @param line the line to write
      */
+    @Override
     public void write(String line) {
-        this.output.println(line);
-        this.output.flush();
+        this.console.write(line);
     }
 
     /**
@@ -105,23 +105,20 @@ public final class ConsoleStreams {
      *
      * @return the decoration of standard output
      */
+    @Override
     public Decoration decoration() {
-        return new Decoration(this.terminal.outputColored());
+        return this.console.decoration();
     }
 
     /**
      * Starts drawing what the run is doing, where a person is there to watch it.
      *
-     * <p>A run whose diagnostics were redirected somewhere draws nothing, because a turning line is
-     * drawn by erasing the line before it and a file keeps every frame it was given.
-     *
      * @param label what the run is doing, named the way the person wrote it
      * @return the progress being drawn, which is stopped by closing it
      */
+    @Override
     public Progress progress(String label) {
-        return this.terminal.diagnosticsColored()
-            ? Progress.shown(this.diagnostics, label)
-            : Progress.hidden();
+        return this.console.progress(label);
     }
 
     /*
@@ -133,17 +130,12 @@ public final class ConsoleStreams {
         return this.terminal.outputColored() ? Ansi.ON : Ansi.OFF;
     }
 
-    private Decoration diagnosticDecoration() {
-        return new Decoration(this.terminal.diagnosticsColored());
-    }
-
     void attachTo(CommandLine commandLine) {
         commandLine.setOut(this.output);
         commandLine.setErr(this.diagnostics);
     }
 
     void flush() {
-        this.output.flush();
-        this.diagnostics.flush();
+        this.console.flush();
     }
 }

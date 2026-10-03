@@ -56,8 +56,22 @@ record LocalReferences(ProjectRepository repository, SafePath input, Document do
     private static final String IMAGES_DIRECTORY = "imagesdir";
 
     void verified() {
-        this.sources().forEach(this::included);
-        this.pictured();
+        this.files();
+    }
+
+    /**
+     * Checks everything the document pulls in and names it.
+     *
+     * @return the document, every file it includes, and every image it references, in that order
+     * @throws FailedRunException when a target leaves the project repository or names a host
+     */
+    List<SafePath> files() {
+        List<Path> sources = this.sources();
+        sources.forEach(this::included);
+        return Stream.concat(
+            sources.stream().map(this.repository()::required),
+            this.pictured().stream()
+        ).toList();
     }
 
     private List<Path> sources() {
@@ -76,15 +90,16 @@ record LocalReferences(ProjectRepository repository, SafePath input, Document do
             .forEach(target -> this.local("included file", target, file::resolveSibling));
     }
 
-    private void pictured() {
+    private List<SafePath> pictured() {
         Set<Integer> verbatim = new VerbatimRegions(this.document().source()).lines();
         Path directory = this.pictures();
-        IntStream.rangeClosed(1, this.document().source().count())
+        return IntStream.rangeClosed(1, this.document().source().count())
             .filter(number -> !verbatim.contains(number))
             .mapToObj(number -> this.document().source().at(number).text())
             .flatMap(text -> IMAGE.matcher(CODE_SPAN.matcher(text).replaceAll("")).results())
             .map(image -> image.group(1))
-            .forEach(target -> this.local("image", target, directory::resolve));
+            .map(target -> this.local("image", target, directory::resolve))
+            .toList();
     }
 
     /*

@@ -52,18 +52,39 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
     public void produced(Collection<OutputFormat> formats) {
         ParsedDocument parsed = this.parsed();
         new LocalReferences(this.rules().repository(), this.input(), parsed.document()).verified();
+        Renderings renderings = this.renderings(parsed);
+        ordered(formats).forEach(
+            format -> new OutputFile(this.rules().repository(), this.input(), format)
+                .replacedBy(renderings.of(format))
+        );
+    }
+
+    /**
+     * Renders the document as the HTML a preview shows, writing nothing into the project repository.
+     *
+     * <p>The page is the one an HTML export writes, made through the same preparation, so a preview
+     * shows what the export would. It is written to a scratch file outside the repository and read
+     * back, because the converter writes a page where it is told to and the repository is the one
+     * place a preview may not write.
+     *
+     * @return the page, the marks its blocks carry, and the files the document pulls in
+     * @throws FailedRunException when the document pulls in something outside the project repository,
+     *                            when a configured resource cannot be used, or when the converter
+     *                            cannot finish
+     */
+    public PreviewRendering previewed() {
+        ParsedDocument parsed = this.parsed();
+        return new PreviewConversion(this.rules().repository(), this.input(), parsed, this.renderings(parsed))
+            .rendered();
+    }
+
+    private Renderings renderings(ParsedDocument parsed) {
         ConversionResources resources = new ConversionResources(
             this.rules().repository(),
             new ConfiguredConversion(this.rules().configuration()),
             new StagedResources()
         );
-        Renderings renderings = new Renderings(
-            new SourceDocument(this.input()), parsed, this.pandoc(), resources
-        );
-        ordered(formats).forEach(
-            format -> new OutputFile(this.rules().repository(), this.input(), format)
-                .replacedBy(renderings.of(format))
-        );
+        return new Renderings(new SourceDocument(this.input()), parsed, this.pandoc(), resources);
     }
 
     private ParsedDocument parsed() {

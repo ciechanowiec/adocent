@@ -5,7 +5,13 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import lombok.SneakyThrows;
@@ -33,6 +39,13 @@ import org.asciidoctor.log.LogRecord;
  * extension loaded into the shared engine would go on shaping every document read after it. Paying
  * for a second runtime is what keeps that extension inside the one conversion that asked for it.
  *
+ * <p>A conversion that prepares a document the way an export does registers its preparation into the
+ * whole runtime for the length of the conversion, so a parse overlapping it on the same runtime would
+ * be prepared as an export too, and the conversion would take the extensions of the parse. Such a
+ * conversion therefore runs alone on its runtime, while every other call shares the runtime with the
+ * calls beside it, as the parses of one lint run do. A call made from inside another on the same
+ * thread, which an extension answering the outer call may make, enters the runtime it already holds.
+ *
  * @param engine the runtime this instance reads and renders with
  */
 public record AsciidoctorEngine(Asciidoctor engine) {
@@ -45,6 +58,8 @@ public record AsciidoctorEngine(Asciidoctor engine) {
     private static final Logger SILENCED = Logger.getLogger("asciidoctor");
 
     private static final Asciidoctor SHARED = started();
+
+    private static final Map<Asciidoctor, ReadWriteLock> CALLS = new ConcurrentHashMap<>();
 
     /**
      * Asks for the engine every document of a run is read with.
@@ -68,7 +83,7 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @param library the absolute path of the Ruby file to load
      */
     public void requiring(String library) {
-        this.engine.requireLibrary(library);
+        whileHolding(this.calls().writeLock(), () -> this.engine.requireLibrary(library));
     }
 
     /**
@@ -85,6 +100,10 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @return the tree the parse returns
      */
     StructuralNode loaded(String text, Options options, Collection<LogRecord> raised) {
+        return holding(this.calls().readLock(), () -> this.collected(text, options, raised));
+    }
+
+    private StructuralNode collected(String text, Options options, Collection<LogRecord> raised) {
         ExtensionGroup reading = this.reading();
         LogHandler collector = raised::add;
         this.engine.registerLogHandler(collector);
@@ -114,6 +133,10 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @param answer what the lines each reached directive includes are
      */
     void preprocessed(String text, BiFunction<String, String, List<String>> answer) {
+        whileHolding(this.calls().readLock(), () -> this.confirmed(text, answer));
+    }
+
+    private void confirmed(String text, BiFunction<String, String, List<String>> answer) {
         ExtensionGroup group = this.confirming();
         try {
             this.engine.load(
@@ -134,7 +157,7 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @return the rendered page
      */
     public String converted(String text, Options options) {
-        return this.engine.convert(text, options);
+        return holding(this.calls().readLock(), () -> this.engine.convert(text, options));
     }
 
     /**
@@ -146,6 +169,10 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @return the converted document when the options request in-memory output
      */
     public String converted(File document, Options options, Treeprocessor processor) {
+        return holding(this.calls().writeLock(), () -> this.prepared(document, options, processor));
+    }
+
+    private String prepared(File document, Options options, Treeprocessor processor) {
         ExtensionGroup group = this.preparing(processor);
         group.register();
         try {
@@ -162,7 +189,7 @@ public record AsciidoctorEngine(Asciidoctor engine) {
      * @param options  how to render it, naming what it is rendered to
      */
     public void rendered(File document, Options options) {
-        this.engine.convertFile(document, options);
+        whileHolding(this.calls().readLock(), () -> this.engine.convertFile(document, options));
     }
 
     /**
@@ -210,6 +237,28 @@ public record AsciidoctorEngine(Asciidoctor engine) {
                 .rubyTreeprocessor("AdocentCodeLanguages").rubyTreeprocessor("AdocentBlockTitles");
             group.register();
             return group;
+        }
+    }
+
+    private ReadWriteLock calls() {
+        return CALLS.computeIfAbsent(this.engine, _ -> new ReentrantReadWriteLock());
+    }
+
+    private static <T> T holding(Lock lock, Supplier<T> call) {
+        lock.lock();
+        try {
+            return call.get();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private static void whileHolding(Lock lock, Runnable call) {
+        lock.lock();
+        try {
+            call.run();
+        } finally {
+            lock.unlock();
         }
     }
 

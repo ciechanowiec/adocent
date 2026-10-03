@@ -18,14 +18,14 @@ import picocli.CommandLine.ParseResult;
 record Invocation(Path workingDirectory) {
 
     static final String NO_COMMAND
-        = "adocent accepts one of init, lint, convert, rules. "
+        = "adocent accepts one of init, lint, convert, watch, rules. "
             + "Run 'adocent --help'";
 
     CommandRequest of(ParseResult parsed) {
         ParseResult command = Optional.ofNullable(parsed.subcommand())
             .orElseThrow(() -> new FailedRunException(NO_COMMAND));
         return switch (command.commandSpec().name()) {
-            case CommandGrammar.LINT, CommandGrammar.CONVERT -> this.documents().of(command);
+            case CommandGrammar.LINT, CommandGrammar.CONVERT, CommandGrammar.WATCH -> this.documents().of(command);
             default -> new PlainInvocation().of(command);
         };
     }

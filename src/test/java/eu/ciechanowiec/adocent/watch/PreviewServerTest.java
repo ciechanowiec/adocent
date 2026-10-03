@@ -1,0 +1,177 @@
+package eu.ciechanowiec.adocent.watch;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.host.SafePath;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
+import java.util.stream.Stream;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class PreviewServerTest {
+
+    private static final int OK = 200;
+
+    private static final int NOT_FOUND = 404;
+
+    private static final int NOT_ALLOWED = 405;
+
+    private static final String RENDERING = "<html><body><img src=\"images/picture.png\"></body></html>";
+
+    @Test
+    @SneakyThrows
+    void listensOnTheLoopbackInterfaceAlone(@TempDir Path root) {
+        try (PreviewServer server = started(root)) {
+            assertTrue(server.address().matches("http://127\\.0\\.0\\.1:\\d+/"), server.address());
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void servesThePageHoldingThePreviewAndItsAssets(@TempDir Path root) {
+        try (PreviewServer server = started(root)) {
+            HttpResponse<String> page = get(server, "");
+            assertEquals(OK, page.statusCode());
+            assertTrue(page.body().contains("adocent-frame-a"), page.body());
+            assertEquals("no-store", page.headers().firstValue("Cache-Control").orElseThrow());
+            assertTrue(get(server, "_adocent/preview.js").body().contains("EventSource"));
+            assertTrue(
+                get(server, "_adocent/preview.css").headers().firstValue("Content-Type").orElseThrow().startsWith(
+                    "text/css"
+                )
+            );
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void servesTheLatestRenderingWhereTheExportWouldStand(@TempDir Path root) {
+        try (PreviewServer server = started(root)) {
+            assertEquals(NOT_FOUND, get(server, "docs/guide.html").statusCode());
+            server.serving(RENDERING);
+            assertEquals(RENDERING, get(server, "docs/guide.html?update=3").body());
+            assertEquals("/docs/guide.html?update=3", server.renderingUrl(3));
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void servesAFileTheRenderingRefersTo(@TempDir Path root) {
+        Files.createDirectories(root.resolve("docs/images"));
+        Files.write(root.resolve("docs/images/picture.png"), new byte[] {1, 2, 3});
+        try (PreviewServer server = started(root)) {
+            server.serving(RENDERING);
+            HttpResponse<String> picture = get(server, "docs/images/picture.png");
+            assertEquals(OK, picture.statusCode());
+            assertEquals("image/png", picture.headers().firstValue("Content-Type").orElseThrow());
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesEveryFileTheRenderingDoesNotReferTo(@TempDir Path root) {
+        Files.createDirectories(root.resolve("docs/images"));
+        Files.writeString(root.resolve("docs/secret.txt"), "secret");
+        try (PreviewServer server = started(root)) {
+            server.serving(RENDERING);
+            assertEquals(
+                List.of(NOT_FOUND, NOT_FOUND, NOT_FOUND),
+                Stream.of("docs/secret.txt", "docs/images/picture.png", "docs/images/../secret.txt")
+                    .map(path -> get(server, path).statusCode())
+                    .toList()
+            );
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesARequestAddressedToAnotherHost(@TempDir Path root) {
+        try (PreviewServer server = started(root); Socket socket = connected(server)) {
+            socket.getOutputStream().write(
+                "GET / HTTP/1.1\r%nHost: rebound.example:%d\r%nConnection: close\r%n\r%n"
+                    .formatted(socket.getPort()).getBytes(StandardCharsets.US_ASCII)
+            );
+            socket.getOutputStream().flush();
+            String status = String.valueOf(
+                new BufferedReader(
+                    new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII)
+                )
+                    .readLine()
+            );
+            assertTrue(status.contains(" 421"), status);
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesEveryMethodButGet(@TempDir Path root) {
+        try (PreviewServer server = started(root); HttpClient client = HttpClient.newHttpClient()) {
+            HttpResponse<String> posted = client.send(
+                HttpRequest.newBuilder(URI.create(server.address())).POST(HttpRequest.BodyPublishers.ofString("x"))
+                    .build(),
+                HttpResponse.BodyHandlers.ofString()
+            );
+            assertEquals(NOT_ALLOWED, posted.statusCode());
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void sendsTheStatesOfTheRunUntilItStops(@TempDir Path root) {
+        PreviewEvents events = new PreviewEvents(PreviewState.initial("guide.adoc"));
+        try (PreviewServer server = started(root, events); HttpClient client = HttpClient.newHttpClient()) {
+            HttpResponse<Stream<String>> stream = client.send(
+                HttpRequest.newBuilder(URI.create(server.address() + "_adocent/events")).build(),
+                HttpResponse.BodyHandlers.ofLines()
+            );
+            assertTrue(stream.headers().firstValue("Content-Type").orElseThrow().startsWith("text/event-stream"));
+            events.changed(PreviewState::closed);
+            List<String> data = stream.body().filter(line -> line.startsWith("data: ")).toList();
+            assertTrue(data.getLast().contains("\"stopped\":true"), data.toString());
+        }
+    }
+
+    @SneakyThrows
+    private static Socket connected(PreviewServer server) {
+        URI address = URI.create(server.address());
+        return new Socket(address.getHost(), address.getPort());
+    }
+
+    private static PreviewServer started(Path root) {
+        return started(root, new PreviewEvents(PreviewState.initial("guide.adoc")));
+    }
+
+    @SneakyThrows
+    private static PreviewServer started(Path root, PreviewEvents events) {
+        Files.createDirectories(root.resolve(".git"));
+        Files.createDirectories(root.resolve("docs"));
+        Files.writeString(root.resolve("docs/guide.adoc"), "= Guide\n");
+        ProjectRepository repository = new ProjectRepository(root);
+        SafePath document = repository.required(root.resolve("docs/guide.adoc"));
+        return PreviewServer.started(repository, document, events);
+    }
+
+    @SneakyThrows
+    private static HttpResponse<String> get(PreviewServer server, String path) {
+        try (HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()) {
+            return client.send(
+                HttpRequest.newBuilder(URI.create(server.address() + path)).timeout(Duration.ofSeconds(10)).build(),
+                HttpResponse.BodyHandlers.ofString()
+            );
+        }
+    }
+}

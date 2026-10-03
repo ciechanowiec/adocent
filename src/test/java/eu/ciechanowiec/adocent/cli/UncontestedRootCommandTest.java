@@ -28,7 +28,7 @@ class UncontestedRootCommandTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"init", "lint README.adoc", "convert README.adoc --to html", "rules"}
+        strings = {"init", "lint README.adoc", "convert README.adoc --to html", "watch README.adoc", "rules"}
     )
     void refusesEveryCommandThatWorksOnARootCarryingTheRefusedDirectory(
         String command, @TempDir Path workspace
@@ -40,7 +40,7 @@ class UncontestedRootCommandTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"init", "lint README.adoc", "convert README.adoc --to html", "rules"}
+        strings = {"init", "lint README.adoc", "convert README.adoc --to html", "watch README.adoc", "rules"}
     )
     void refusesEveryCommandThatWorksOnARootCarryingTheRefusedFile(
         String command, @TempDir Path workspace
@@ -70,7 +70,7 @@ class UncontestedRootCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"init", "lint", "convert", "rules"})
+    @ValueSource(strings = {"init", "lint", "convert", "watch", "rules"})
     void leavesTheHelpOfEveryRefusedCommandStanding(String command, @TempDir Path workspace) {
         Outcome outcome = contestedByDirectory(workspace).perform(command, "--help");
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
