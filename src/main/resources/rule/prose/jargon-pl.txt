@@ -25,3 +25,4 @@ mindset\p{L}*
 ekosystem\p{L}* (?:innowacji|biznesow\p{L}*|startupow\p{L}*)
 kultur\p{L}* (?:otwartości|innowacyjności|feedbacku|zaufania|doskonałości)
 (?:budow(?:ać|anie|ania|aniu|aniem)|tworz(?:yć|enie|enia|eniu|eniem)) wartości dla (?:klient\p{L}*|firm\p{L}*|interesariusz\p{L}*|akcjonariusz\p{L}*|społeczności|biznesu|organizacji|partnerów)
+(?:światowej klasy|klasy światowej)
