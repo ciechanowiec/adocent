@@ -1,0 +1,128 @@
+package eu.ciechanowiec.adocent.rule.english;
+
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+/**
+ * An object pronoun ending a supported singular subject rather than beginning its predicate.
+ *
+ * <p>In {@code the file under it is ready}, the subject ends with {@code it} and the predicate
+ * starts with {@code is}. A determined noun phrase and its preposition or participle establish
+ * that reading without choosing a referent for the pronoun.
+ *
+ * @param written the expanded original source
+ * @param wording the same-position author wording, with protected content masked
+ */
+record ObjectIt(String written, String wording) {
+
+    private static final WordReadings READINGS = new WordReadings(Language.ENGLISH);
+
+    private static final Pattern BREAK = Pattern.compile("[,.;:!?|]|\\n\\h*\\n");
+
+    private static final Pattern CLAUSE = Pattern.compile(
+        "(?iuU)\\b(?:and|or|but|so|while|when|if|because|although|though|unless|whether|that)\\b\\s+"
+    );
+
+    private static final Pattern PLAIN = Pattern.compile(
+        "(?U)\\s*\\p{L}[\\p{L}\\p{M}]*(?:\\s+\\p{L}[\\p{L}\\p{M}]*)*\\s*"
+    );
+
+    private static final Set<String> PREPOSITIONS = Set.of(
+        "about", "above", "across", "after", "against", "along", "alongside", "among", "around",
+        "at", "before", "behind", "below", "beneath", "beside", "between", "beyond", "by",
+        "despite", "during", "for", "from", "in", "inside", "into", "near", "of", "off",
+        "on", "onto", "outside", "over", "past", "since", "through", "throughout", "till",
+        "to", "toward", "towards", "under", "underneath", "until", "upon", "via", "with",
+        "within", "without"
+    );
+
+    private static final int DETERMINER_AND_NOUN = 2;
+
+    /**
+     * Finds a supported subject whose final word is the pronoun at the given offset.
+     *
+     * <p>A possible noun-phrase reading prevents a mandatory contraction. It does not establish
+     * the intended reading of ambiguous wording or validate the rest of the sentence.
+     *
+     * @param position the zero-based offset of the pronoun in the expanded text
+     * @return whether the preceding phrase can govern the pronoun as its object
+     */
+    boolean at(int position) {
+        int beginning = BREAK.matcher(this.wording()).region(0, position).results()
+            .mapToInt(MatchResult::end).max().orElse(0);
+        return Stream.concat(
+            Stream.of(beginning),
+            CLAUSE.matcher(this.wording()).region(beginning, position).results().map(MatchResult::end)
+        ).anyMatch(start -> this.subject(start, position));
+    }
+
+    private boolean subject(int start, int end) {
+        String prefix = this.wording().substring(start, end);
+        if (!PLAIN.matcher(prefix).matches() || !prefix.equals(this.written().substring(start, end))) {
+            return false;
+        }
+        List<String> words = Arrays.stream(prefix.strip().split("(?U)\\s+"))
+            .dropWhile(word -> tagged(word, "RB") && !tagged(word, "IN"))
+            .toList();
+        return governed(words);
+    }
+
+    private static boolean governed(List<String> words) {
+        if (words.isEmpty()) {
+            return false;
+        }
+        String governor = words.getLast();
+        List<String> subject = words.subList(0, words.size() - 1);
+        if (tagged(governor, "VBG") && nominal(subject)) {
+            return true;
+        }
+        if (!PREPOSITIONS.contains(governor.toLowerCase(Locale.ROOT))) {
+            return false;
+        }
+        return nominal(subject) || (!subject.isEmpty() && tagged(subject.getLast(), "VBN")
+            && nominal(subject.subList(0, subject.size() - 1)));
+    }
+
+    private static boolean nominal(List<String> words) {
+        if (words.size() < DETERMINER_AND_NOUN || !determiner(words.getFirst()) || !singular(words.getLast())) {
+            return false;
+        }
+        List<String> modifiers = words.subList(1, words.size() - 1);
+        return IntStream.rangeClosed(0, modifiers.size()).anyMatch(
+            split -> modifiers.subList(0, split).stream().allMatch(ObjectIt::adjective)
+                && modifiers.subList(split, modifiers.size()).stream().allMatch(ObjectIt::nounModifier)
+        );
+    }
+
+    private static boolean determiner(String word) {
+        return tagged(word, "DT") || tagged(word, "PRP$");
+    }
+
+    private static boolean singular(String word) {
+        return READINGS.of(word).stream().anyMatch(
+            reading -> WordReadings.tagged(reading, "NN")
+                && !WordReadings.tagged(reading, "NNS") && !WordReadings.tagged(reading, "NNP")
+        );
+    }
+
+    private static boolean adjective(String word) {
+        return tagged(word, "JJ") || tagged(word, "VBN") || tagged(word, "RB");
+    }
+
+    private static boolean nounModifier(String word) {
+        return singular(word) && !tagged(word, "MD") && !tagged(word, "VBD")
+            && !tagged(word, "VBP") && !tagged(word, "VBZ");
+    }
+
+    private static boolean tagged(String word, String prefix) {
+        return READINGS.of(word).stream().anyMatch(reading -> WordReadings.tagged(reading, prefix));
+    }
+}

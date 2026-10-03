@@ -1,17 +1,21 @@
 package eu.ciechanowiec.adocent.rule.english;
 
+import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
-import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -28,6 +32,10 @@ import java.util.stream.Stream;
  * <p>The expanded forms are matched in one walk. At {@code it is not}, that walk takes {@code it is}
  * and resumes after it, so the author receives the one repair {@code it's not} rather than a second,
  * overlapping repair of {@code is not} to {@code isn't}.
+ *
+ * <p>An object pronoun cannot contract with the predicate after its subject. When that reading
+ * removes an {@code it is} candidate, matching resumes inside the skipped pair so that
+ * {@code the file under it is not ready} still receives the repair {@code isn't}.
  */
 record Contractions() implements BuiltInCheck {
 
@@ -36,6 +44,8 @@ record Contractions() implements BuiltInCheck {
     private static final int SIDES = 2;
 
     private static final String BOUNDARIES = ",.?!";
+
+    private static final String PRONOUN_COPULA = "it is";
 
     private static final List<Form> FORMS = new WordingCorpus("english/contractions")
         .entries()
@@ -62,28 +72,44 @@ record Contractions() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return new Wording(parsed).lines().stream().flatMap(Contractions::on).toList();
+        DocumentSource masked = new AuthorWording(parsed).masked();
+        ObjectIt objects = new ObjectIt(parsed.document().source().text(), masked.text());
+        List<Finding> found = new ArrayList<>();
+        int offset = 0;
+        for (SourceLine line : masked.lines()) {
+            if (!line.text().isBlank()) {
+                found.addAll(on(new WordedLine(line), objects, offset).toList());
+            }
+            offset += line.text().length() + 1;
+        }
+        return List.copyOf(found);
     }
 
-    private static Stream<Finding> on(WordedLine line) {
-        return Stream.concat(expanded(line), contracted(line))
+    private static Stream<Finding> on(WordedLine line, ObjectIt objects, int offset) {
+        return Stream.concat(expanded(line, objects, offset), contracted(line))
             .sorted(Comparator.comparingInt(finding -> finding.span().startColumn()));
     }
 
-    private static Stream<Finding> expanded(WordedLine line) {
-        return EXPANDED.matcher(line.wording())
-            .results()
-            .filter(match -> objected(line, match))
-            .map(
-                match -> {
-                    String found = line.matched(match);
-                    String due = formOf(found).contracted();
-                    return line.found(
-                        match,
-                        "'%s' writes out in full what a reader speaks as '%s'".formatted(found, due)
-                    );
-                }
-            );
+    private static Stream<Finding> expanded(WordedLine line, ObjectIt objects, int offset) {
+        List<Finding> findings = new ArrayList<>();
+        Matcher matches = EXPANDED.matcher(line.wording());
+        while (matches.find()) {
+            MatchResult match = matches.toMatchResult();
+            if (PRONOUN_COPULA.equalsIgnoreCase(line.matched(match)) && objects.at(offset + match.start())) {
+                matches.region(match.start() + 1, line.wording().length());
+            } else if (objected(line, match)) {
+                findings.add(expandedFinding(line, match));
+            }
+        }
+        return findings.stream();
+    }
+
+    private static Finding expandedFinding(WordedLine line, MatchResult match) {
+        String found = line.matched(match);
+        String due = formOf(found).contracted();
+        return line.found(
+            match, "'%s' writes out in full what a reader speaks as '%s'".formatted(found, due)
+        );
     }
 
     private static boolean objected(WordedLine line, MatchResult match) {
