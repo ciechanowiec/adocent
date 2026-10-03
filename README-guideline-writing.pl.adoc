@@ -1,0 +1,2775 @@
+[.text-justify]
+= Wytyczne pisania tekstów użytkowych
+:reproducible:
+:doctype: article
+:author: Herman Ciechanowiec
+:email: herman@ciechanowiec.eu
+:chapter-signifier:
+:sectnums:
+:sectnumlevels: 5
+:sectanchors:
+:toc: left
+:toclevels: 5
+:icons: font
+:linkcss:
+:sourcedir: {docdir}
+:stylesdir: https://www.ciechanowiec.eu/linux_mantra/
+:stylesheet: adoc-css-style.css
+:!table-caption:
+:!figure-caption:
+:!example-caption:
+
+ifdef::backend-html5[]
+ifndef::env-github[]
+++++
+<link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
+<style>
+    table.tableblock {
+        table-layout: fixed;
+    }
+
+    table.tableblock td,
+    table.tableblock th {
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+</style>
+++++
+endif::[]
+endif::[]
+
+ifdef::env-github[]
+:bad-icon: ❌
+:good-icon: ✅
+endif::[]
+ifdef::backend-docbook5[]
+:bad-icon: ❌
+:good-icon: ✅
+endif::[]
+ifndef::env-github[]
+ifndef::backend-docbook5[]
+:bad-icon: icon:times-circle[role=bad-icon]
+:good-icon: icon:check-circle[role=good-icon]
+endif::[]
+endif::[]
+
+[cols=">.^1h,<.^1"]
+// Dwuwierszowa tabela metadanych ma etykiety wierszy w pierwszej kolumnie, a nie nagłówki kolumn.
+// adocent-disable-next-line Structure.TableHeaders
+|===
+| Ostatnia zmiana dokumentu: | {docdatetime}
+| Wygenerowanie dokumentu: | {localdatetime}
+|===
+
+== Streszczenie
+. Niniejsze wytyczne określają wymagania dotyczące [[tekst-uzytkowy]]_tekstu użytkowego_ - tekstu służącego przekazywaniu rzetelnych informacji. Obejmują streszczenia dokumentów, materiał dowodowy, organizację treści, dobór słów, przykłady i końcowy przegląd, a także dodatkowe konwencje dla https://asciidoc.org[AsciiDoc^]. Wymagania służą precyzyjnemu formułowaniu twierdzeń, spójnej terminologii i wyjaśnieniom, które zachowują znaczenie.
+. Wytyczne stosuje się w różnych dziedzinach, w tym w prawie, nauce, rachunkowości, biznesie, marketingu, technice, polityce i administracji publicznej. Obejmują dokumenty służące przekazywaniu rzetelnych informacji: raporty, analizy, umowy, propozycje, instrukcje, zawiadomienia, opisy produktów, opracowania dotyczące polityki publicznej i inne teksty użytkowe.
+. Reguły pisania określają, co dokument musi zawierać i jak musi być napisany.
+. Reguły dotyczą dokumentów w dowolnym języku, a przykłady w tej wersji wytycznych są napisane po polsku, z wyjątkiem przykładów ilustrujących normy języka angielskiego. Reguła, której stosowanie różni się między językami, wskazuje różnicę dla każdego języka, który obejmuje. Reguła ograniczona do jednego języka wymienia ten język w nagłówku. Kwestie językowe, których wytyczne nie regulują, podlegają standardowym normom języka dokumentu.
+
+[[zakres-dokumentu]]
+== Streszczenia i zakres tematyczny
+
+[[zlecenie]]_Zlecenie_ to polecenie sporządzenia dokumentu.
+
+[[samodzielne-streszczenie]]
+=== Samodzielne streszczenie tam, gdzie jest potrzebne
+
+. Dokument rozpoczyna się krótkim streszczeniem, gdy podsumowanie jest przydatne i pasuje do danego rodzaju dokumentu. Streszczenie może być przydatne w raportach, opracowaniach, specyfikacjach i obszernych poradnikach. Krótkie zawiadomienie, lista kontrolna lub formularz mogą zaczynać się od właściwej treści, jeśli streszczenie powtarzałoby tę treść lub zakłócało przyjęty układ.
+. [[tresc-streszczenia]]Streszczenie określa temat, cel i zakres. Zawiera główne ustalenie, wniosek lub zalecenie, jeśli dokument je przedstawia. Streszczenie specyfikacji lub poradnika podsumowuje zachowanie lub wymagania opisane w treści głównej.
+. Streszczenie jest zrozumiałe bez wcześniejszego czytania treści głównej. Podaje konkretną treść i zawiera wyłącznie twierdzenia uzasadnione lub rozwinięte w dokumencie. Pozostaje spójne z treścią główną, gdy dokument się zmienia.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Niniejszy raport omawia podlewanie roślin i kilka ważnych kwestii. Kolejne sekcje porównują podlewanie fasoli raz i dwa razy w tygodniu w tej samej szklarni. Wyjaśniają, że po sześciu tygodniach rośliny podlewane dwa razy w tygodniu miały większą średnią suchą masę. Wyjaśniają też, że badanie obejmuje jedną odmianę i jeden sezon wegetacyjny.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Badanie porównuje dwa harmonogramy podlewania fasoli uprawianej w tej samej szklarni. Po sześciu tygodniach rośliny podlewane dwa razy w tygodniu miały większą średnią suchą masę niż rośliny podlewane raz w tygodniu. Badanie obejmuje jedną odmianę i jeden sezon wegetacyjny.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład: krótkie zawiadomienie bez streszczenia
+====
+Biblioteka miejska zostanie zamknięta 3 października 2026 o 16:00 z powodu prac konserwacyjnych.
+====
+
+[[podzial-wedlug-tematu-nie-zlecenia]]
+=== Podział według tematu, a nie zlecenia
+
+. Dokument obejmuje wszystkie ważne aspekty swojego tematu, nawet gdy xref:#zlecenie[zlecenie] wymienia tylko niektóre z nich. Szczegółowość omówienia każdego aspektu odzwierciedla jego znaczenie, a nie sam fakt wymienienia go w zleceniu.
+. Pierwszeństwo ma wyraźne polecenie w xref:#zlecenie[zleceniu], aby skupić się na jednym aspekcie lub poświęcić mu więcej miejsca. Powiązane treści pozostają razem, nawet jeśli zlecenie wymienia je w kilku miejscach.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+xref:#zlecenie[Zlecenie]: "Opisz sposoby ograniczenia liczby wypadków drogowych w mieście. Uwzględnij oświetlenie ulic."
+
+Dokument poświęca większość miejsca rodzajom lamp, jasności i kosztom instalacji. Przejściom dla pieszych, układowi dróg, prędkości pojazdów i utrzymaniu poświęca jedno zdanie na końcu.
+
+xref:#zlecenie[Zlecenie] dotyczy sposobów ograniczenia liczby wypadków drogowych z uwzględnieniem oświetlenia. Nie dotyczy planu oświetlenia.
+====
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Dokument grupuje środki zaradcze według układu ulic, przejść dla pieszych, zarządzania prędkością, widoczności i utrzymania. Oświetlenie pojawia się w grupie dotyczącej widoczności. Każda grupa wyjaśnia, jaki problem rozwiązuje i jakie dane są potrzebne do wyboru środka.
+
+xref:#zlecenie[Zlecenie] skupione na oświetleniu uzasadniałoby poświęcenie mu większości miejsca.
+====
+
+[[twierdzenia-dowody-i-niepewnosc]]
+== Twierdzenia, dowody i niepewność
+
+Dokument nie zawiera twierdzeń wykraczających poza to, co uzasadniają dostępne informacje. [[odsylacz-zrodlowy]]_Odsyłacze źródłowe_ wskazują źródła twierdzeń, tak aby można było je odnaleźć i sprawdzić.
+
+[[bez-wymyslonych-faktow]]
+=== Zakaz wymyślania faktów
+
+[[zakaz-wymyslania-faktow]]Brakującą informację o faktach oznacza się jako nieznaną. Szczegółów faktycznych, takich jak identyfikatory, ścieżki, numery wersji, cytaty, odsyłacze źródłowe, miary i daty, nigdy nie zastępuje się zmyślonymi wartościami. Wyraźnie oznaczone wartości przykładowe podlegają xref:#oznaczanie-przypadkow-przykladowych[regułom dotyczącym przypadków przykładowych] i nie stanowią twierdzeń o rzeczywistym przedmiocie dokumentu.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Umowa najmu pozwala każdej ze stron rozwiązać umowę z 30-dniowym okresem wypowiedzenia. (Dostarczony fragment podaje czynsz i terminy płatności, ale nie mówi nic o rozwiązaniu umowy.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Fragment podaje czynsz i terminy płatności. Nie zawiera warunków rozwiązania najmu, więc trzeba je sprawdzić w pełnej umowie.
+====
+
+[[fakty-wprost-niepewnosc-z-wyjasnieniem]]
+=== Fakty podane wprost, niepewność wyjaśniona
+
+. Ustalone fakty podaje się wprost. Pomija się niejasne słowa, które osłabiają twierdzenie, nie wyjaśniając jego ograniczeń.
+. Niepewne twierdzenie wskazuje, co jest nieznane i dlaczego. Pomiar lub oszacowanie podaje zakres i dowody uzasadniające ten zakres, jeśli oba są znane.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Siewki rosły dość dobrze i były ogólnie całkiem zdrowe.
+
+(Dostarczony zapis próby pokazuje, że 27 z 30 siewek przetrwało sześć tygodni, a ich średnia wysokość wzrosła z 4 cm do 11 cm.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Dwadzieścia siedem z 30 siewek przetrwało sześć tygodni. Ich średnia wysokość wzrosła z 4 cm do 11 cm.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Naprawy powinny kosztować dość mało i prawdopodobnie wkrótce się zakończą.
+
+(Dostarczona korespondencja potwierdza oględziny dachu przez wykonawcę, ale nie zawiera ceny ani terminu zakończenia.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Wykonawca obejrzał dach, ale nie przedstawił ceny ani terminu zakończenia.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Próbę przeprowadzono w jednej szklarni. Nie wiadomo, czy taki sam wzrost wystąpiłby na zewnątrz.
+====
+
+[[twierdzenia-ogolne-bez-wyjatkow]]
+=== Sformułowania ogólne tylko dla twierdzeń bez wyjątków
+
+Twierdzenie sformułowane jako ogólne obowiązuje w każdym przypadku, który obejmuje. Jeśli obowiązuje tylko w określonych warunkach lub ma wyjątki, wskazuje te ograniczenia.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Najemcy mogą podnajmować lokal. (Umowa pozwala na podnajem wyłącznie za pisemną zgodą wynajmującego.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Na podstawie tej umowy najemcy mogą podnajmować lokal wyłącznie za pisemną zgodą wynajmującego.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Wstęp do muzeum jest bezpłatny. (Wstęp na wystawy specjalne jest płatny.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Wstęp do muzeum jest bezpłatny z wyjątkiem wystaw specjalnych.
+====
+
+[[wielkosci-z-liczbami]]
+=== Wielkości podane z liczbami, jednostkami i warunkami
+
+Wielkość podaje się za pomocą liczby i jednostki wraz z warunkami, które na nią wpływają. Słowa takie jak _szybki_, _mały_, _duży_, _wiele_ i _większość_ nie są liczbami. Jeśli dokładna wartość jest nieznana, dokument to stwierdza. Zakres lub przybliżenie podaje się tylko wtedy, gdy uzasadniają je dowody.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Wiele faktur pozostaje niezapłaconych, a niektóre są od dawna przeterminowane.
+
+(Dostarczone zestawienie na koniec miesiąca zawiera 120 faktur, z których 18 pozostaje niezapłaconych. Łączna wartość tych 18 faktur wynosi 8 400 EUR, a termin płatności każdej z nich upłynął ponad 30 dni temu.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Na koniec miesiąca 18 ze 120 faktur pozostaje niezapłaconych. Ich łączna wartość wynosi 8 400 EUR, a termin płatności każdej z nich upłynął ponad 30 dni temu.
+====
+
+[[daty-i-godziny]]
+=== Daty z nazwami miesięcy i jednoznaczne godziny
+
+. Pełne daty w tekście zawierają dzień, pełną nazwę miesiąca w języku dokumentu i czterocyfrowy rok. Przykłady to [.lang-en]_31 August 2028_ i _31 sierpnia 2028_. Nazwy miesięcy podlegają pisowni i gramatyce danego języka. Dzień nie ma zera wiodącego ani przyrostka liczebnika porządkowego. Nagłówki, podpisy, tabele i pola w xref:#wykaz-zrodel[wykazie źródeł] stosują ten sam format. Datę znaną tylko z dokładnością do miesiąca lub roku zapisuje się na przykład jako [.lang-en]_August 2028_, _sierpień 2028_ lub _2028_.
+. Cytaty, dokładne tytuły źródeł, identyfikatory i dane przeznaczone do odczytu maszynowego zachowują oryginalny lub wymagany format daty, w tym daty ISO tam, gdzie mają zastosowanie.
+. Godziny zawierają przesunięcie względem UTC lub nazwę strefy czasowej, gdy czytelnicy mogą znajdować się w różnych strefach lub gdy strefa nie wynika jasno z kontekstu. Czas trwania zapisuje się w formacie ISO 8601, na przykład `P30D`, lub z wyraźną jednostką, na przykład _30 dni kalendarzowych_. Unika się określeń względnych, takich jak _wczoraj_, _w przyszłym tygodniu_ czy _III kwartał_, chyba że punktem odniesienia jest podana data obowiązywania dokumentu.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Numeryczna data i niespójny zapis godziny są celowymi błędami.
+// adocent-disable-next-line Convention.DateFormat, Convention.Clock, Convention.DateCase, Convention.DateSpacing
+Wysłuchanie publiczne rozpoczyna się 2026-05-19 o 5pm.
+
+(Dostarczone zawiadomienie wskazuje strefę czasową Europe/Warsaw.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Wysłuchanie publiczne rozpoczyna się 19 maja 2026 o 17:00 Europe/Warsaw.
+====
+
+[[zrodla-i-przypisanie-twierdzen]]
+=== Źródła i przypisanie twierdzeń
+
+[[zrodlo]]_Źródło_ to dokument, z którym zapoznano się podczas pisania: dostarczony wraz ze xref:#zlecenie[zleceniem] lub znaleziony i przeczytany podczas badania tematu dokumentu.
+
+[[klasy-twierdzen]]
+==== Odsyłacze źródłowe tylko dla twierdzeń przytoczonych i wniosków
+
+. [[test-pochodzenia]]Twierdzenie należy do dokładnie jednej z trzech klas, zależnie od pochodzenia jego treści. Pewność autora nie decyduje o klasie. [[twierdzenie-przytoczone]]_Twierdzenie przytoczone_ przekazuje treść xref:#zrodlo[źródła]. [[twierdzenie-wywnioskowane]]_Twierdzenie wywnioskowane_ to wniosek, który autor wyprowadza z jednego lub kilku źródeł. [[twierdzenie-wlasne-autora]]_Twierdzenie własne autora_ to stwierdzenie, które autor formułuje na własną odpowiedzialność, nie czerpiąc ze źródła, na przykład na podstawie wiedzy fachowej, wiedzy powszechnej lub bezpośredniej obserwacji.
+
+. xref:#twierdzenie-przytoczone[Twierdzenie przytoczone] wskazuje każde źródło, którego treść przekazuje. xref:#twierdzenie-wywnioskowane[Twierdzenie wywnioskowane] wskazuje każde źródło, z którego czerpie, i jest oznaczone jako wniosek. Twierdzenie oparte na trzech źródłach wskazuje na przykład wszystkie trzy. xref:#twierdzenie-wlasne-autora[Twierdzenie własne autora] nie ma odsyłacza źródłowego. Każde twierdzenie zaczerpnięte ze źródła ma odsyłacz źródłowy. Każde twierdzenie bez odsyłacza źródłowego musi być twierdzeniem własnym autora. Dokument zawierający wyłącznie twierdzenia własne autora, na przykład poradnik stylistyczny napisany na podstawie wiedzy fachowej, nie ma odsyłaczy źródłowych ani wykazu źródeł.
+
++
+.Klasy twierdzeń i obowiązek wskazywania źródeł
+....
++---------------------------+  +---------------------------+  +---------------------------+
+| przekazuje tresc zrodla   |  | wyprowadza wniosek        |  | pochodzi od autora,       |
+|                           |  | ze zrodel                 |  | bez zrodla                |
++-------------+-------------+  +-------------+-------------+  +-------------+-------------+
+              |                              |                              |
+              v                              v                              v
++-------------+-------------+  +-------------+-------------+  +-------------+-------------+
+| twierdzenie przytoczone   |  | twierdzenie wywnioskowane |  | twierdzenie wlasne autora |
+| wskazuje zrodla           |  | wskazuje zrodla           |  | bez odsylacza zrodlowego  |
+|                           |  | oznaczone jako wniosek    |  |                           |
++---------------------------+  +---------------------------+  +---------------------------+
+....
+
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Rada wymaga otwarcia parku do 30 listopada 2026 w ramach budżetu 100 000 EUR. Ukończenie ścieżek przed sadzeniem zmniejszyłoby ryzyko uszkodzenia nowych roślin. (Pierwsze zdanie przekazuje treść specyfikacji projektu, a drugie wyprowadza wniosek z planowanych prac, ale żadne nie wskazuje źródła.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Data otwarcia i budżet mają odsyłacz do specyfikacji projektu rady. Proponowana kolejność prac jest oznaczona jako wniosek i ma odsyłacz do planu pokazującego styki ścieżek z obszarami nasadzeń. Stwierdzenie, że obie czynności wymagają koordynacji, przedstawiono jako własną ocenę autora.
+====
+
+. Polecenie w xref:#zlecenie[zleceniu] może kształtować dokument, nie stając się w nim twierdzeniem. Przestrzeganie limitu długości lub poświęcenie tematowi większej ilości miejsca nie wymaga odsyłacza źródłowego. Twierdzenia przekazujące informacje ze zlecenia lub wyciągające z nich wnioski podlegają tym samym regułom wskazywania źródeł co twierdzenia oparte na innych xref:#zrodlo[źródłach].
++
+.Przykłady wykonania zlecenia i wykorzystania zawartych w nim informacji
+....
+                               +---------------------------+
+                               | zlecenie                  |
+                               +-------------+-------------+
+                                             |
+              +------------------------------+------------------------------+
+              |                              |                              |
+              v                              v                              v
++-------------+-------------+  +-------------+-------------+  +-------------+-------------+
+| wykonane polecenie        |  | przekazana informacja     |  | wyprowadzony wniosek      |
+| nie jest twierdzeniem     |  | twierdzenie przytoczone   |  | twierdzenie wywnioskowane |
+| bez odsylacza zrodlowego  |  | odsylacz do zlecenia      |  | odsylacz do zlecenia      |
+|                           |  |                           |  | oznaczony jako wniosek    |
++---------------------------+  +---------------------------+  +---------------------------+
+....
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+xref:#zlecenie[Zlecenie] brzmi: "+Napisz zawiadomienie o wydarzeniu w mniej niż 200 słowach. Spodziewamy się 40 gości. Przy każdym z czterech stołów mieści się dziesięć osób.+"
+
+Zawiadomienie przestrzega limitu słów bez wspominania o nim. Podaje oczekiwaną liczbę 40 gości i wskazuje xref:#zlecenie[zlecenie]. Oznacza obliczoną liczbę 40 miejsc jako xref:#twierdzenie-wywnioskowane[wniosek] i wskazuje zlecenie jako źródło liczby stołów i miejsc.
+====
+
+. xref:#twierdzenie-przytoczone[Twierdzenie przytoczone] nie stwierdza więcej, niż wynika z cytatu w oryginalnym brzmieniu źródła. Liczba, suma lub inny wniosek, który autor wyprowadza z materiału źródłowego, jest xref:#twierdzenie-wywnioskowane[twierdzeniem wywnioskowanym], chyba że źródło już go podaje. Cytat opisujący jeden element nie może uzasadniać twierdzenia o całym zbiorze.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+W badaniu odnotowano osiem gatunków ptaków. (Odsyłacz źródłowy zawiera cytat z opisu jednego gatunku. Cytat nie uzasadnia ani obecności pozostałych gatunków, ani ich liczby.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Liczbę osiem oznaczono jako wniosek i opatrzono odsyłaczem do pełnego wykazu gatunków. Jeśli badanie samo podaje łączną liczbę, zdanie przekazuje tę liczbę i cytuje odpowiednie stwierdzenie.
+====
+
+[[propozycje-a-relacje]]
+==== Odróżnienie propozycji, poleceń, decyzji i zobowiązań od relacji
+
+[[wypowiedzi-wprowadzajace-i-relacjonujace]]Dokument może przedstawiać propozycję, wydawać polecenie albo wyrażać decyzję lub zobowiązanie podmiotu, który ma do tego uprawnienia. Takie sformułowanie nie wymaga odsyłacza źródłowego. Stwierdzenie relacjonujące istniejącą propozycję, polecenie, decyzję lub zobowiązanie podlega regułom wskazywania źródeł. Podlegają im również twierdzenia o faktach i wnioski uzasadniające to, co dokument proponuje lub ustanawia.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Raport stwierdza, że rada zatwierdziła otwarcie w niedziele, ale nie wskazuje decyzji.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+W propozycji zdanie "Proponujemy otwarcie biblioteki w niedziele" wprowadza propozycję i nie wymaga odsyłacza źródłowego. W raporcie zdanie "Rada zatwierdziła otwarcie w niedziele" relacjonuje istniejącą decyzję i wskazuje ją jako źródło. Jeśli propozycja uzasadnia otwarcie w niedziele wynikami ankiety, wyniki te mają własne odsyłacze źródłowe.
+====
+
+[[zamkniety-wykaz-zrodel]]
+==== Wykaz wszystkich i tylko przywołanych źródeł
+
+. Dokument, który wskazuje źródła, kończy się [[wykaz-zrodel]]_wykazem źródeł_. Wykaz jest zamknięty w obu kierunkach. Każdy odsyłacz źródłowy w tekście prowadzi do źródła w wykazie. Każde źródło w wykazie jest przywołane co najmniej raz, więc usuwa się źródło, na którym nie opiera się żadne stwierdzenie. xref:#zlecenie[Zlecenie] jest źródłem, które można przywołać tak jak każde inne.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Przypis wskazuje "cennik dostawcy", ale dokument nigdzie nie wymienia źródeł, więc czytelnik nie może ustalić, o jaki plik, wersję i dostawcę chodzi. Końcowa sekcja "Dalsza lektura" wymienia trzy raporty, których żadne stwierdzenie nie przywołuje.
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Przypis prowadzi do pozycji w wykazie źródeł, która identyfikuje skoroszyt z cennikiem dostawcy i jego wersję. Trzy raporty, których żadne stwierdzenie nie przywołuje, pominięto w wykazie źródeł.
+====
+
+. W AsciiDoc xref:#wykaz-zrodel[wykaz źródeł] podlega xref:#zapis-wykazu-zrodel[regułom formatowania wykazu źródeł].
+
+[[tozsamosc-zrodla]]
+==== Dane identyfikujące dokładne źródło
+
+. Każde źródło w wykazie jest opisane na tyle precyzyjnie, by czytelnik mógł uzyskać dokładnie ten materiał, którego użył autor, a nie podobny materiał ani późniejszą wersję. [[wymiary-tozsamosci-zrodla]]Tożsamość podaje się w nazwanych polach należących do czterech grup. [[tytul-zrodla]]Pole `Title` jest wspólne dla wszystkich źródeł i podaje nazwę źródła. Może na przykład zawierać tytuł dokumentu, nazwę normy lub jednowierszowy opis obrazu. Trzy pozostałe grupy to wymiary opisane w osobnych podsekcjach: xref:#definicja-klasy-zrodla[klasa] określa, jak czytelnik może dotrzeć do źródła, xref:#typ-zrodla[typ] określa rodzaj materiału, a xref:#definicja-statusu-zrodla[status] określa jego stan.
++
+.Cztery grupy pól identyfikujących źródło
+....
+                         +-------------------+
+                         | pozycja zrodla    |
+                         +---------+---------+
+                                   |
+        +-----------------+--------+--------+-----------------+
+        |                 |                 |                 |
+        v                 v                 v                 v
++---------------+ +---------------+ +---------------+ +---------------+
+| tytul         | | klasa         | | typ           | | status        |
+| nazwa         | | sposob        | | rodzaj        | | stan          |
+| zrodla        | | dotarcia      | | materialu     | | materialu     |
+|               | | do zrodla     | |               | |               |
++---------------+ +---------------+ +---------------+ +---------------+
+....
+
+. Pozycja podaje xref:#tytul-zrodla[`Title`], wszystkie wymagane pola swojej klasy i typu oraz mające zastosowanie pola opcjonalne, w kolejności katalogowej. Nazwy pól są dokładne. Pole wymagane, którego wartości autor nie potrafi ustalić, zawiera dosłowną wartość _unknown_, aby czytelnik widział sprawdzoną lukę, a nie pominięcie. Pole opcjonalne o nieznanej wartości pomija się. Pole klasy nigdy nie jest nieznane, ponieważ opisuje własne działania autora, takie jak archiwizowanie, dostęp do źródeł i otrzymanie xref:#zlecenie[zlecenia].
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Liczby pochodzą z arkusza z cennikiem przesłanego przez klienta. (Który plik, jaka wersja, kiedy przesłany, gdzie zapisany? Nie da się ponownie sprawdzić twierdzenia na podstawie materiału użytego przez autora.)
+
+(Dostarczony skoroszyt nosi tytuł _Cennik na 2026_, wskazuje dział zakupów klienta jako właściciela i jest datowany na 20 maja 2026. Autor zarchiwizował go pod ścieżką `.adocent/resources/sources/pricing-sheet.xlsx` i obliczył jego skrót.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Pola pozycji mają wartości: `Title` - Cennik na 2026. `Type` - Workbook. `Owner` - dział zakupów klienta. `Date` - 20 maja 2026. `Archived as` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - skrót zarchiwizowanych bajtów.
+====
+
+[[klasa-zrodla]]
+===== Dane dostępu i archiwizacji każdego źródła
+
+. [[definicja-klasy-zrodla]]_Klasa_ określa, jak czytelnik może dotrzeć do źródła. Każda z czterech klas wymaga innych danych dostępu lub archiwizacji.
+.. [[plik-zarchiwizowany]]_Plik zarchiwizowany_ to każde źródło, które istnieje jako plik lub zostało utrwalone w pliku. Klasa obejmuje między innymi dokumenty, skoroszyty, prezentacje, pliki wiadomości e-mail, obrazy i kod, niezależnie od ich pochodzenia. Obejmuje też treści, które same nie mają postaci pliku, ale zostały zapisane w pliku podczas korzystania z nich. Przykłady to wyciąg z bazy danych, wynik pobrany z zewnętrznego narzędzia i strona wymagająca logowania. Plik jest przechowywany w `.adocent/resources/sources/` w repozytorium dokumentu i rozpowszechniany wraz z tekstem źródłowym dokumentu. Zapisana ścieżka jest względna wobec katalogu głównego repozytorium dokumentu, na przykład `.adocent/resources/sources/lease.pdf`. Pola wskazują ścieżkę archiwalną (`Archived as`) i skrót zarchiwizowanych bajtów (`SHA-256`).
+.. [[zrodlo-internetowe]]_Źródło internetowe_ to treść, która pozostaje dostępna pod adresem URL. Jego pola podają [[adres-zrodla]]adres (`URL`) i datę dostępu (`Accessed`). Strona wymagająca danych uwierzytelniających lub subskrypcji nadal jest źródłem internetowym, a pole `Access` określa wtedy ten wymóg.
+.. xref:#zlecenie[Zlecenie] ma pola `Request of` (data) i `By` (kanał, którym dotarło). Pozostaje poza archiwum, nie ma skrótu ani typu. Materiał wklejony do zlecenia lub dołączony do niego, na przykład zrzut ekranu rozmowy, interfejsu, kodu lub błędu, fotografia przedmiotu albo plik, zapisuje się jako xref:#plik-zarchiwizowany[plik zarchiwizowany]. Trafia do wykazu źródeł tylko wtedy, gdy dokument go przywołuje.
+.. Źródło, którego nie można lub nie wolno kopiować, deklaruje się polem `Not archived`. Jego wartość określa postać egzemplarza miarodajnego. Przykłady to książka papierowa, norma objęta licencją, poufne akta sprawy i działający system produkcyjny.
+. Gdy dokument jest przechowywany w systemie kontroli wersji, takim jak Git, jego xref:#plik-zarchiwizowany[pliki zarchiwizowane] przechowuje się tam razem z nim. Każdy, kto otworzy dokument później, znajdzie te same pliki, które autor przeczytał i cytował. Skrót `SHA-256` w pozycji każdego źródła działa jak odcisk palca pliku: każda zmiana pliku zmienia skrót. Zmieniony plik nie odpowiada już swojej pozycji, dopóki skrót nie zostanie obliczony ponownie.
+
+[[typy-zrodel]]
+===== Wymagane i opcjonalne dane każdego typu źródła
+
+. [[typ-zrodla]]_Typ_ określa rodzaj materiału źródłowego i ustala pola, które go opisują. Poniższy katalog jest zamknięty, a źródło niepasujące do żadnego z wymienionych typów otrzymuje typ _Other_.
+. Pole wymagane opisuje właściwość, którą ma każde źródło danego typu. Na przykład każda wiadomość e-mail ma nadawcę, a każdy obraz coś przedstawia. Pozostałe pola są opcjonalne i pojawiają się, gdy ich wartości są znane.
++
+[cols="1,2,2",options="header"]
+|===
+|Typ |Pola wymagane |Pola opcjonalne
+|[[typ-zrodla-umowa]]Contract |`Parties` |`Concluded on`, `Governing law`
+|Legal source |`Issuing body`, `Identifier` |`Date`
+|Official record |`Register` |`Entry number`
+|Financial record |`Issuer` |`Kind`, `Number`, `Date`, `Amount`
+|Correspondence |`Participants` |`Platform`, `Sender`, `Addressee`, `Sent on`, `Time range`, `Subject`
+|Email |`Sender`, `Sent on` |`Recipients`, `Subject`, `Time range`
+|Minutes |`Held on` |`Participants`, `Recorder`
+|Report | |`Author`, `Date`, `Period covered`
+|Specification |`System` |`Author`, `Date`, `Version`
+|Standard |`Identifier` |`Issuing body`, `Year`, `Version`
+|Publication |`Authors` |`Year`, `Publisher`, `Edition`, `ISBN`, `DOI`
+|Web page | |`Site`, `Published on`
+|Presentation | |`Author`, `Date`, `Slides`
+|Workbook | |`Owner`, `Date`, `Sheets`
+|Ticket |`Tracker`, `Ticket number` |`Ticket state`
+|Repository |`Host and path` |`Commit`, `Branch`
+|System output |`System` |`Query`, `Captured on`
+|Image |`Depicts` |`Captured as`, `Captured on`, `Place`
+|Recording |`Medium` |`Date`, `Participants`, `Duration`
+|Other |`Description` |`Date`, `Version`
+|===
+. Pozycja `Email` wskazuje nadawcę w polu `Sender` za pomocą adresu, poprzedzonego nazwą wyświetlaną, jeśli źródło ją zawiera. Pole `Sent on` zapisuje datę i dokładną godzinę wysłania wiadomości, aby można było odróżnić dwie wiadomości z tego samego dnia.
+. Pozycja _Other_ opisuje źródło w polu `Description` i podaje najlepszą dostępną datę lub wersję, aby użycie typu zastępczego nie prowadziło do pozycji bez tożsamości.
+
+[[status-zrodla]]
+===== Odróżnienie źródeł roboczych od ostatecznych
+
+. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `draft` dla wersji roboczej lub `final` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _draft v3 z 15 lipca 2026_ lub _final, zawarto 30 lipca 2026_. Pozycja xref:#typ-zrodla-umowa[typu Contract] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
+
+. Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia uzasadnienia twierdzenia].
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Notatka wskazuje roboczą wersję umowy o świadczenie usług w pliku `docx` jako źródło twierdzenia, że strony uzgodniły 30-dniowy termin płatności. Wersja robocza proponowała ten termin. To podpisana umowa ustala, co strony uzgodniły.
+
+(Dostarczony podpisany plik PDF potwierdza zawarcie umowy 30 lipca 2026.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Pozycja dotycząca podpisanego pliku PDF ma pole `Status` o wartości final, zawarto 30 lipca 2026. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
+====
+
+[[zakres-odsylacza-zrodlowego]]
+==== Odsyłacz przy każdym zdaniu zaczerpniętym ze źródeł
+
+Jednostką wskazywania źródła jest zdanie. Znacznik odsyłacza źródłowego na końcu zdania obejmuje dokładnie to zdanie. Znacznik wewnątrz zdania obejmuje tekst od poprzedniego znacznika w tym samym zdaniu lub od początku zdania do siebie. Znacznik znajduje się dokładnie przy tekście, który uzasadnia jego źródło. Gdy fragmenty jednego zdania opierają się na różnych źródłach, każdy fragment ma własny znacznik. Gdy jedno zdanie opiera się łącznie na kilku źródłach, jeden znacznik wskazuje je wszystkie. Akapit zaczerpnięty z jednego źródła powtarza wspólny odsyłacz przy każdym zdaniu, dzięki czemu zdanie bez odsyłacza pozostaje wyraźnie nieoznaczone.
+
+.Znaczniki odsyłaczy źródłowych przy poszczególnych zdaniach
+....
+jeden akapit                           wykaz zrodel
++-------------------------------+      +---------------------+
+| twierdzenie przytoczone [1]   +----->| pozycja zrodla A    |
+| twierdzenie przytoczone [1]   +----->|                     |
+| twierdzenie wlasne autora     |      +---------------------+
++-------------------------------+
+....
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Jeden przypis na końcu akapitu wydaje się uzasadniać wszystkie trzy zdania o proponowanym budynku szkoły. Pierwsze podaje planowaną liczbę miejsc na podstawie decyzji rady. Drugie podaje koszt budowy na podstawie zatwierdzonego budżetu. Trzecie zaleca ukończenie najpierw placu zabaw na podstawie harmonogramu budowy, ale nic nie odróżnia tego wniosku od przytoczonych faktów.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Zdanie o planowanej liczbie miejsc w szkole wskazuje decyzję rady. Koszt budowy ma odsyłacz do zatwierdzonego budżetu. Zalecenie ukończenia najpierw placu zabaw oznaczono jako wniosek i opatrzono odsyłaczem do harmonogramu budowy.
+====
+
+[[cytat-i-lokalizator]]
+==== Dokładne cytaty i precyzyjne lokalizacje w źródłach
+
+. Każde źródło przywołane przez twierdzenie ma dosłowny cytat i lokalizator. [[cytat]]_Cytat_ to dokładne brzmienie źródła, na którym opiera się twierdzenie. Cytowane słowa i ich kontekst muszą uzasadniać każdą część twierdzenia. [[lokalizator]]_Lokalizator_ to najbardziej szczegółowy adres, jaki umożliwia format źródła. Źródło o stałym układzie może używać stałego numeru lub nazwy sekcji, strony albo obu. Lokalizator sekcji jest pożądany, gdy prowadzi bliżej cytowanego tekstu niż sama strona, a numer strony może mu towarzyszyć, gdy takie połączenie przyspiesza odnalezienie fragmentu. Najczęstsze formy to:
+.. nazwa lub numer sekcji, strona albo oba dla stałego układu, na przykład pliku PDF lub książki drukowanej,
+.. nazwa lub numer sekcji dla dokumentu edytowalnego,
+.. arkusz i wiersz dla skoroszytu,
+.. plik i wiersz dla kodu,
+.. nadawca i znacznik czasu dla wiadomości w wątku,
+.. znacznik czasu dla nagrania,
+.. opisany obszar dla obrazu.
+. Cytat pomija się tylko wtedy, gdy nie istnieje tekst, który można zacytować, czyli w przypadku faktu wizualnego przywołanego z obrazu. Wtedy sam lokalizator wskazuje miejsce. Gdy twierdzenie przywołuje kilka źródeł, każde zachowuje własny cytat i lokalizator.
++
+.Odwołanie do źródła, lokalizator i cytat
+....
+                               +---------------------------+
+                               | odsylacz do zrodla        |
+                               +-------------+-------------+
+                                             |
+              +------------------------------+------------------------------+
+              |                              |                              |
+              v                              v                              v
++-------------+-------------+  +-------------+-------------+  +-------------+-------------+
+| odwolanie do zrodla       |  | lokalizator               |  | cytat                     |
+| wskazuje pozycje          |  | wskazuje miejsce          |  | dokladne slowa zrodla     |
+|                           |  |                           |  | chyba ze nie ma slow      |
+|                           |  |                           |  | do zacytowania            |
++---------------------------+  +---------------------------+  +---------------------------+
+....
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Przypis wymienia raport roczny i nic więcej. Odnalezienie kwoty przychodu wymaga przeszukania wszystkich 214 stron.
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Przypis wymienia raport roczny i stronę zawierającą pozycję przychodu, a następnie cytuje tę pozycję. Lokalizator prowadzi bezpośrednio do podawanej kwoty.
+====
+
+[[przypisanie-zrodla-w-odsylaczu]]
+==== Nazwy źródeł w odsyłaczach bez powtarzania w tekście
+
+Twierdzenie z odsyłaczem źródłowym ma przypisane źródło w samym odsyłaczu, więc tekst podaje fakt bez ponownego nazywania źródła. Zwroty takie jak _specyfikacja podaje_, _raport wymienia_ lub _umowa wymaga_ powtarzają to, co odsyłacz już zapisuje, i każą czytelnikowi przejść przez tożsamość źródła, zanim dotrze do twierdzenia. Źródło wymienia się w tekście tylko wtedy, gdy jego tożsamość jest istotą wypowiedzi. Dotyczy to faktu nowego lub zmienionego względem innego źródła, uzgadniania dwóch sprzecznych źródeł, twierdzenia oznaczonego jako opinia jednego źródła, a nie ustalony fakt, lub xref:#odwolanie[odwołania] do pełniejszego omówienia.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Raport z ankiety podaje, że 62% respondentów korzysta z biblioteki miejskiej, a protokół rady stwierdza, że zatwierdzono otwarcie w niedziele. (Odsyłacze źródłowe już identyfikują oba źródła.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Z biblioteki miejskiej korzysta 62% respondentów ankiety. Zatwierdzono otwarcie w niedziele. (Każde zdanie ma odsyłacz źródłowy. Tekst wymienia ankietę lub decyzję przy porównywaniu źródeł albo wyjaśnianiu zmiany.)
+====
+
+[[organizacja-tresci]]
+== Organizacja treści
+
+Dokument przedstawia temat jako spójną całość, grupując powiązane treści tak, aby każdy wątek można było zrozumieć, odnaleźć i przywołać.
+
+[[wprowadzenie-przed-szczegolami]]
+=== Wprowadzenie do tematu przed szczegółami
+
+Przed szczegółami dokument wyjaśnia, czym jest temat, dlaczego ma znaczenie i jak wiąże się z innymi tematami. Wprowadzenie dostarcza informacji wystarczających do zrozumienia wyjaśnienia, ale nie przeradza się w osobne omówienie.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Plan wprowadza niecki retencyjne w trzech dzielnicach.
+
+(Dostarczony plan opisuje płytkie zagłębienia, które czasowo zatrzymują wodę deszczową, aby ograniczyć ilość wody trafiającej do miejskiej kanalizacji podczas silnych opadów. Określa lokalizację, pojemność i utrzymanie każdej niecki.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Niecka retencyjna to płytkie zagłębienie, które czasowo zatrzymuje wodę deszczową. Miasto planuje niecki w trzech dzielnicach, aby ograniczyć ilość wody trafiającej do kanalizacji podczas silnych opadów. Kolejne sekcje opisują lokalizację, pojemność i utrzymanie każdej niecki.
+====
+
+[[tematy-powiazane-w-zarysie]]
+=== Zarys powiązanych tematów z odwołaniem do pełnego opisu
+
+Wyjaśnienie powiązanego tematu obejmuje tylko materiał potrzebny w bieżącym omówieniu i zawiera xref:#odwolanie[odwołanie] do miarodajnego źródła pełnego opisu. Nie odtwarza pełnej dokumentacji tego źródła.
+
+[.bad-example]
+.{bad-icon} Zły przykład: porównanie kosztów posiłków szkolnych
+====
+Roczny limit wydatków na posiłki szkolne wynosi 120 000 EUR, zgodnie z sekcją _Wydatki według programów_ w _Budżecie oświaty_. Budżet przeznacza też 40 000 EUR na podręczniki i 60 000 EUR na sprzęt sportowy. Z kwoty na podręczniki 25 000 EUR przypada na szkoły podstawowe, a 15 000 EUR na szkoły średnie.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład: porównanie kosztów posiłków szkolnych
+====
+Roczny limit wydatków na posiłki szkolne wynosi 120 000 EUR, zgodnie z sekcją _Wydatki według programów_ w _Budżecie oświaty_.
+====
+
+[[cel-przed-mechanizmem]]
+=== Cel przed mechanizmem
+
+Cel mechanizmu pojawia się przed jego szczegółowym opisem. Opis celu zajmuje jedno lub dwa zdania i daje podstawę do oceny mechanizmu.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Laboratorium nadaje każdej próbce numer i umieszcza ten sam numer na pojemniku i arkuszu wyników. Dzięki temu każdy wynik pozostaje przypisany do właściwej próbki.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Aby każdy wynik pozostał przypisany do właściwej próbki, laboratorium nadaje próbce numer. Numer pojawia się zarówno na pojemniku, jak i na arkuszu wyników.
+====
+
+[[kolejnosc-wyjasnien]]
+=== Definicje przed użyciem, warunki wstępne przed działaniami
+
+[[regula-kolejnosci]]Informacja przechodzi od ogółu do szczegółu, od warunku wstępnego do tego, co od niego zależy, i od przyczyny do skutku. Czytelnik nie powinien potrzebować faktu, którego dokument jeszcze nie wprowadził. Pojęcie potrzebne przed jego pełną definicją otrzymuje krótkie wyjaśnienie przy pierwszej wzmiance i xref:#odwolanie[odwołanie] do tej definicji.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Okres wypowiedzenia rozpoczyna się z chwilą doręczenia pisma. Okres wypowiedzenia to czas między zawiadomieniem o zakończeniu umowy a datą jej zakończenia.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Okres wypowiedzenia to czas między zawiadomieniem o zakończeniu umowy a datą jej zakończenia. Na podstawie tej umowy okres wypowiedzenia rozpoczyna się z chwilą doręczenia pisma.
+====
+
+[[jedno-miejsce-miarodajne]]
+=== Jedno miarodajne miejsce dla każdego faktu lub reguły
+
+. Każdy fakt lub wymóg ma jedno miarodajne miejsce w dokumencie i w zbiorze powiązanych dokumentów. Inne fragmenty zawierają xref:#odwolanie[odwołanie] do tego miejsca. Na przykład uzgodniona cena pojawia się w zestawieniu cen umowy, a inne fragmenty odwołują się do tej pozycji. Niezależnie utrzymywane kopie mogą się różnić i uniemożliwiać czytelnikowi rozpoznanie miarodajnej wartości. xref:#tresc-streszczenia[Streszczenie] może podsumowywać materiał rozwinięty w treści głównej, a jego stwierdzenia muszą pozostawać z nim spójne.
+. Tej samej myśli nie powtarza się w kolejnych zdaniach ani nie podsumowuje ponownie na końcu akapitu. Późniejszy fragment może dodawać fakty lub wyjaśnienia dotyczące zdefiniowanego pojęcia, ale nie powtarza definicji.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Termin płatności faktury wynosi 30 dni od jej otrzymania. Zapłata musi nastąpić w ciągu 30 dni od otrzymania faktury.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Termin płatności faktury wynosi 30 dni od jej otrzymania.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Podręcznik pracownika, instrukcja płacowa i formularz wydatków powtarzają dzienny limit kosztów wyżywienia. Trzy kopie są utrzymywane osobno.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Polityka podróży służbowych określa dzienny limit kosztów wyżywienia. Podręcznik pracownika, instrukcja płacowa i formularz wydatków zawierają xref:#odwolanie[odwołania] do tej polityki.
+====
+
+[[sekcje-i-naglowki]]
+=== Sekcje i nagłówki
+
+[[zagniezdzenie-sekcji]]
+==== Logiczne zagnieżdżenie do pięciu poziomów, bez pojedynczych podsekcji
+
+. [[logiczne-zagniezdzenie-sekcji]]Zagnieżdżenie sekcji odzwierciedla relacje między tematami. Podsekcja rozwija odrębną część tematu nadrzędnego, a podsekcje równorzędne obejmują równoległe części. Podtematy wymagające własnego wyjaśnienia lub możliwości osobnego odnalezienia mają własne sekcje pod sekcją nadrzędną. Nie umieszcza się ich obok sekcji nadrzędnej tylko po to, by zachować płaski układ. Nowy poziom pomija się, gdy jedynie powtarza temat nadrzędny lub wydziela szczegół należący do tekstu sekcji nadrzędnej.
++
+[.bad-example]
+.{bad-icon} Zły przykład: spłaszczone grupy tematów
+====
+[source,asciidoc]
+----
+== Utrzymanie parku
+== Kontrole drzew
+== Przycinanie drzew
+== Naprawy ścieżek
+== Czyszczenie ścieżek
+----
+====
++
+[.bad-example]
+.{bad-icon} Zły przykład: zbędne poziomy
+====
+[source,asciidoc]
+----
+== Utrzymanie parku
+=== Czynności utrzymaniowe
+==== Obszary prac
+===== Drzewa
+====== Kontrole
+====== Przycinanie
+===== Ścieżki
+====== Naprawy
+====== Czyszczenie
+----
+====
++
+[.good-example]
+.{good-icon} Dobry przykład: tematy nadrzędne i podtematy
+====
+[source,asciidoc]
+----
+== Utrzymanie parku
+=== Drzewa
+==== Kontrole
+==== Przycinanie
+=== Ścieżki
+==== Naprawy
+==== Czyszczenie
+----
+====
+
+. Podsekcje zagnieżdża się najwyżej cztery poziomy poniżej sekcji najwyższego poziomu, więc nagłówek ma najwyżej piąty poziom, licząc sekcję najwyższego poziomu. Dalsze podziały wykorzystują akapity lub listy wewnątrz sekcji, do której należą.
++
+W AsciiDoc sekcję najwyższego poziomu zapisuje się jako `==`, a każdy głębszy poziom dodaje jeden znak `=`, więc `======` jest najgłębszym dopuszczalnym nagłówkiem:
++
+[source,asciidoc]
+----
+== 1
+=== 2
+==== 3
+===== 4
+====== 5
+----
+
+. [[bez-pojedynczej-podsekcji]]Sekcja ma zero podsekcji albo co najmniej dwie. Pojedynczą podsekcję włącza się do tekstu sekcji nadrzędnej lub dodaje się podsekcję równorzędną, jeśli jej temat jest potrzebny do pełnego omówienia.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+== Utrzymanie parku
+=== Drzewa
+Zespół utrzymania kontroluje drzewa każdej wiosny.
+----
+
+(Jedna sekcja zawiera jedną podsekcję.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+== Utrzymanie parku
+Zespół utrzymania kontroluje drzewa każdej wiosny.
+----
+
+(Pojedynczą podsekcję włączono do sekcji nadrzędnej.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+== Utrzymanie parku
+=== Drzewa
+Zespół utrzymania kontroluje drzewa każdej wiosny.
+=== Ścieżki
+Zespół utrzymania naprawia uszkodzone ścieżki przed sezonem letnim.
+----
+
+(Osobny przypadek: dostarczony plan utrzymania stwierdza też, że zespół naprawia uszkodzone ścieżki przed latem. Te dwa tematy uzasadniają równorzędne podsekcje.)
+====
+
+[[naglowki-zgodne-z-trescia]]
+==== Nagłówki zgodne z treścią sekcji
+
+Nagłówek zapowiada dokładnie to, co zawiera sekcja. Sekcja dostarcza dokładnie tego, nie więcej i nie mniej. Na przykład sekcja zatytułowana "Płatności czynszu" opisuje płatności czynszu. Nie opisuje dodatkowo napraw budynku. Materiał niepasujący do nagłówka trafia do osobnej sekcji.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Sekcja zatytułowana "Płatności czynszu" wyjaśnia terminy płatności, a następnie przechodzi do zgłaszania wybitego okna i organizowania napraw.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Sekcja "Płatności czynszu" wyjaśnia terminy płatności. Sekcja "Naprawy" wyjaśnia, jak zgłosić wybite okno i zorganizować naprawę.
+====
+
+[[krotkie-jednoznaczne-naglowki]]
+==== Krótkie, odrębne i zrozumiałe nagłówki
+
+Nagłówek jest na tyle krótki, by można go było szybko odczytać jako etykietę w spisie treści. Nazywa wyróżniający temat, a treść główna dostarcza wyjaśnienia. Spis treści daje jasny obraz dokumentu bez konieczności czytania sekcji. Nagłówki na tym samym poziomie mają różne brzmienie, aby xref:#odwolanie[odwołanie] do nagłówka wskazywało jeden cel.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Dwie sekcje na tym samym poziomie noszą tytuł "Wyniki". Jedna opisuje próbki gleby, a druga wywiady z gospodarstwami domowymi.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Sekcje noszą tytuły "Wyniki badań próbek gleby" i "Wyniki wywiadów z gospodarstwami domowymi".
+====
+
+[[naglowki-rzeczownikowe]]
+==== Nagłówki jako frazy rzeczownikowe, nie pytania
+
+Nagłówek nazywa temat sekcji za pomocą frazy rzeczownikowej, takiej jak "Odbiór odpadów" lub "Cotygodniowy odbiór odpadów". Nagłówek nie jest pytaniem ("Kiedy odbiera się odpady?") i nie zaczyna się od wyrazu pytającego ("Jak sortować opakowania"). Pytanie w nagłówku nie podaje informacji, którą nagłówek ma przekazywać, i w spisie treści brzmi jak zapowiedź mająca wzbudzić ciekawość. Materiał sugerowany przez nagłówek w formie pytania należy do treści głównej. Nagłówek podaje temat wprost.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Nagłówki to _Dlaczego warto poddawać odpady recyklingowi?_, _Odbiór odbywa się co tydzień_ i _Jak sortować opakowania_.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Nagłówki to _Korzyści z recyklingu_, _Cotygodniowy odbiór odpadów_ i _Sortowanie opakowań_.
+====
+
+[[tekst-zrozumialy-bez-naglowkow]]
+==== Tekst zrozumiały bez nagłówków
+
+. Nagłówek jest etykietą nawigacyjną, a nie częścią tekstu. Treść główna pozostaje poprawna po usunięciu wszystkich nagłówków: żadne zdanie nie czerpie z nagłówka podmiotu, odniesienia ani określenia. Treść główna nie powtarza nagłówka.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Nagłówek: "Termin płatności". Treść: "Wynosi 30 dni od otrzymania". Bez nagłówka zdanie nie wskazuje ani płatności, ani otrzymanego przedmiotu.
+
+(Dostarczone warunki płatności liczą termin od otrzymania faktury.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Nagłówek: "Termin płatności". Treść: "Płatność jest wymagana w ciągu 30 dni od otrzymania faktury".
+====
+
+. W AsciiDoc wymagania dotyczące tekstu pod nagłówkami stosuje się również do pogrubionych xref:#naglowek-akapitu[nagłówków akapitów].
+
+[[akapity-listy-i-tabele]]
+=== Akapity, listy i tabele
+
+[[jeden-akapit-jeden-temat]]
+==== Jeden temat na akapit
+
+[[regula-jednego-tematu]]Akapit rozwija jedną myśl, na przykład twierdzenie, po którym następują rozwinięcie, zastrzeżenia i konsekwencje. Gdy temat się zmienia, akapit się kończy. Akapit wprowadzający drugi, równoległy temat musi zostać podzielony, nawet gdy oba tematy są powiązane. xref:#przeglad-kazdego-akapitu[Procedura przeglądu akapitów] sprawdza tę strukturę przed przekazaniem dokumentu.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Deszczomierz opróżnia się codziennie o 09:00, a opady zapisuje się w milimetrach. Nasiona przechowuje się w szczelnych workach w chłodnym pomieszczeniu.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Deszczomierz opróżnia się codziennie o 09:00. Opady zapisuje się w milimetrach.
+
+Nasiona przechowuje się w szczelnych workach w chłodnym pomieszczeniu.
+====
+
+[[listy-i-numerowane-wyjasnienia]]
+==== Listy właściwe i numerowane wyjaśnienia
+
+. [[lista-wlasciwa]]_Lista właściwa_ przedstawia elementy jednego zbioru jako równoległe fragmenty. Każda pozycja nazywa element zbioru albo dopełnia zdanie rozpoczęte we wprowadzeniu.
++
+[.good-example]
+.{good-icon} Dobry przykład: nazwanie elementów zbioru
+====
+Usługa egzekwuje następujące wymagania:
+
+. walidację żądań,
+. szyfrowanie odpowiedzi.
+====
++
+[.good-example]
+.{good-icon} Dobry przykład: dopełnienie zdania wprowadzającego
+====
+Usługa odrzuca żądanie, gdy:
+
+. brakuje tokenu,
+. token wygasł.
+
+Każda pozycja dopełnia zdanie: "Usługa odrzuca żądanie, gdy brakuje tokenu".
+====
+
+. [[wprowadzenia-do-list]]Wprowadzenie bezpośrednio poprzedza listę właściwą i kończy się dwukropkiem. Może zawierać słowo _następujące_. W komórce tabeli rolę wprowadzenia może pełnić krótka etykieta. Słowo _następujące_ może też wprowadzać tabele, rysunki i listingi kodu.
+. Pozycje listy właściwej zaczynają się małą literą i kończą przecinkami, z wyjątkiem ostatniej pozycji, która kończy się kropką. Nazwy własne, skrótowce, cytowane etykiety i tokeny rozróżniające wielkość liter zachowują wymaganą pisownię.
+. Lista właściwa ma co najmniej dwie pozycje na każdym poziomie. Treść pojedynczej pozycji zapisuje się w tekście ciągłym, zgodnie z xref:#bez-pojedynczej-podsekcji[regułą zakazującą pojedynczych podsekcji]. Pozycja wprowadzająca zagnieżdżoną listę właściwą pełni rolę wprowadzenia do tej listy i kończy się dwukropkiem.
+. [[wprowadzenia-do-numerowanych-wyjasnien]]Numerowane wyjaśnienia formułują osobne stwierdzenia w pełnych zdaniach. Wprowadzenie do nich podaje wspólny temat, cel lub warunki i kończy się kropką. Nie zapowiada ich słowem _następujące_.
++
+[.bad-example]
+.{bad-icon} Zły przykład: zapowiadanie numerowanych wyjaśnień
+====
+// Wprowadzenie zapowiadające dalszą treść jest tu celowe.
+// adocent-disable-next-line Structure.NumberedProseIntroduction
+Obowiązują następujące dwa wymagania.
+
+. Usługa waliduje żądania.
+. Usługa szyfruje odpowiedzi.
+====
++
+[.good-example]
+.{good-icon} Dobry przykład: bezpośrednie wprowadzenie numerowanych wyjaśnień
+====
+Usługa egzekwuje dwa wymagania.
+
+. Usługa waliduje żądania.
+. Usługa szyfruje odpowiedzi.
+====
+. W AsciiDoc listy właściwe i numerowane wyjaśnienia podlegają xref:#hierarchia-numeracji[hierarchii numeracji]. Numerowane wyjaśnienia zapisuje się jako xref:#numerowany-akapit[numerowane akapity].
+
+[[kompletne-listy]]
+==== Kompletne listy lub wyraźnie oznaczone przykłady
+
+Lista jest kompletna albo wyraźnie oznaczona jako niekompletna. Gdy wylicza elementy zbioru, zawiera wszystkie elementy. Gdy podaje przykłady, zaczyna się lub kończy zwrotem sygnalizującym istnienie innych pozycji, takim jak _między innymi_, _najczęstsze to..._ lub _pełny wykaz znajduje się w §X_. Lista, która wygląda na kompletną, ale pomija elementy, jest wadliwa: czytelnik traktujący wymienione pozycje jako cały zbiór działa na podstawie fałszywego założenia.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Muzeum sprzedaje bilety dla dorosłych i dzieci. (Sprzedaje też bilety rodzinne, ale lista wygląda na kompletną.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Muzeum sprzedaje bilety dla dorosłych, dzieci i rodzin.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Muzeum sprzedaje na przykład bilety dla dorosłych i dzieci. Pełny cennik obejmuje też bilety rodzinne.
+====
+
+[[tabele-do-porownan]]
+==== Tabele do porównywania elementów według kilku cech
+
+Tabeli używa się, gdy każdy element ma ten sam zestaw cech, a czytelnik będzie je porównywał. Tabeli nie używa się do układania tekstu, który nie ma charakteru tabelarycznego. Każda kolumna ma nagłówek. Każdy wiersz jest niezależny.
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[cols="<2,>1,>1,>1",options="header"]
+|===
+|Wydatek |Budżet (EUR) |Wykonanie (EUR) |Różnica (EUR)
+|Wynajem sali |500 |500 |0
+|Druk |300 |240 |-60
+|Transport |200 |230 |30
+|===
+
+Dodatnia różnica oznacza wydatki przekraczające budżet.
+====
+
+[[odwolania]]
+=== Nazwane lub numerowane cele odwołań
+
+. [[ogolne-wymagania-dla-odwolan]]W każdym formacie dokumentu [[odwolanie]]_odwołanie_ wskazuje inny dokument lub konkretną część dokumentu, taką jak sekcja, tabela, rysunek lub zdefiniowany termin. Odwołanie między sekcjami identyfikuje cel za pomocą numeru, tytułu lub krótkiego opisu. Słowa _powyżej_ i _poniżej_ są dozwolone tylko wtedy, gdy cel znajduje się w tym samym akapicie lub na tej samej liście.
++
+[.bad-example]
+.{bad-icon} Zły przykład: xref:#odwolanie[odwołanie] do innej sekcji
+====
+Odwołanie od decyzji podlega procedurze omówionej wcześniej.
+====
++
+[.good-example]
+.{good-icon} Dobry przykład: xref:#odwolanie[odwołanie] do innej sekcji
+====
+Odwołanie od decyzji podlega procedurze składania opisanej w §5.3.
+====
+
+. W AsciiDoc xref:#odwolanie[odwołanie] podlega xref:#ogolne-wymagania-dla-odwolan[wymaganiom ogólnym]. W przypadku celów wewnątrz dokumentu sekcje xref:#jawne-kotwice[] i xref:#odwolania-do-definicji[] dodają wymagania dotyczące kotwicy celu i zapisu odwołania.
+
+[[okreslenia-sekcji-przy-tytulach]]
+=== Określenia sekcji przy tytułach w odwołaniach
+
+. W tekście ciągłym obok xref:#odwolanie[odwołania] wyświetlającego tytuł sekcji znajduje się słowo określające rodzaj celu. Słowo występuje raz, nie po obu stronach tytułu. Tytuł, który sam identyfikuje cel, taki jak _Sekcja 2_ lub _Załącznik A_, nie wymaga dodatkowego słowa. Lista zawierająca wyłącznie odwołania, na przykład spis treści, może pokazywać tytuły sekcji bez tego słowa.
+.. W języku angielskim [.lang-en]_section_ lub [.lang-en]_appendix_ pojawia się przed tytułem albo po nim, zależnie od rodzaju celu: [.lang-en]_the section Payment Dates_ lub [.lang-en]_the Payment Dates section_. Grupa może mieć wspólną liczbę mnogą: [.lang-en]_the sections Payment Dates and Late Payments_.
+.. W języku polskim _sekcja_ lub _załącznik_ pojawia się przed tytułem i odmienia zgodnie ze zdaniem, podczas gdy tytuł pozostaje w mianowniku: _w sekcji Terminy płatności_. Grupa może mieć wspólną liczbę mnogą: _w sekcjach Terminy płatności i Opóźnione płatności_.
+
+. xref:#odwolanie[Odwołanie] używa krótkiego tekstu łącza, gdy pełny tytuł utrudnia czytanie zdania. Tekst łącza identyfikuje cel i pasuje do otaczającego zdania. Na przykład _Przestrzegaj harmonogramu płatności_ może zawierać odwołanie do sekcji zatytułowanej _Terminy i sposoby płatności_. Nagłówek pozostaje informacyjny w spisie treści. Tekst łącza pasuje do fragmentu, w którym występuje.
+
+[[terminologia-i-jezyk]]
+== Terminologia i język
+
+Pojęcia mają stałe nazwy, a sformułowania wyrażają każdą myśl precyzyjnie.
+
+[[terminy-i-nazwy]]
+=== Terminy i nazwy
+
+[[scisle-nazewnictwo]]
+==== Jedna nazwa pojęcia w całym dokumencie
+
+. Każde pojęcie ma jeden [[termin-kanoniczny]]_termin kanoniczny_ używany w całym dokumencie. Reguła obejmuje na przykład rezultaty prac, wykonawców działań, operacje, stany, granice i jednostki w tekście, nagłówkach, listach, tabelach, diagramach, podpisach i tekstach łączy xref:#odwolanie[odwołań].
+. Dwie nazwy zachowuje się tylko wtedy, gdy odnoszą się do różnych pojęć. Różne zastosowania, właściciele, wyniki lub cykle życia mogą uzasadniać różne nazwy. Dwa terminy nazywające to samo pojęcie zastępuje się jednym.
+. Lista rozdzielona przecinkami, para rozdzielona ukośnikiem lub alias w nawiasie naruszają regułę, gdy wszystkie terminy nazywają to samo pojęcie, a zdanie nie zyskuje informacji dzięki ich wyliczeniu.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Fakturę wystawia się przy dostawie. Rachunek podaje należną kwotę. Żądanie zapłaty należy opłacić w ciągu 30 dni. (Wszystkie trzy terminy nazywają ten sam dokument.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Fakturę wystawia się przy dostawie. Podaje należną kwotę i należy ją opłacić w ciągu 30 dni.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Opracowanie nazywa tę samą grupę "uczestnikami", "respondentami" i "badanymi", nie wyjaśniając różnicy.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Opracowanie nazywa tę grupę "uczestnikami" w całym tekście.
+====
+
+[[terminy-zdefiniowane]]
+==== Szczególne znaczenia zdefiniowane przy pierwszym użyciu
+
+[[termin-zdefiniowany]]_Termin zdefiniowany_ ma znaczenie ustalone przez dokument. Definicja pojawia się przy pierwszym użyciu tego znaczenia. Określa rodzaj pojęcia nazywanego przez termin i to, co odróżnia je od innych pojęć tego samego rodzaju: _X to Y, które Z_. Późniejsze użycia zachowują to samo znaczenie.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Kaucja to pieniądze wpłacone na początku.
+
+(Dostarczona umowa opisuje kaucję najmu przechowywaną przez wynajmującego jako zabezpieczenie zobowiązań najemcy.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+_Kaucja najmu_ to kwota przechowywana przez wynajmującego jako zabezpieczenie zobowiązań najemcy wynikających z umowy.
+====
+
+[[wielkosc-liter-w-terminach]]
+==== Spójna wielkość liter w terminach zdefiniowanych
+
+xref:#termin-zdefiniowany[Termin zdefiniowany] zachowuje wielkość liter zgodną z definicją. Na przykład termin zdefiniowany jako _Zatwierdzony Budżet_ zapisuje się wszędzie jako _Zatwierdzony Budżet_, a nie _zatwierdzony budżet_ ani `approved_budget`. Gdy `approved_budget` jest również nazwą zakresu komórek w arkuszu kalkulacyjnym, obie formy występują, a dokument je rozróżnia.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+_Zatwierdzony Budżet_ projektu to limit wydatków zatwierdzony przez zarząd. Zespół finansowy porównuje rzeczywiste wydatki z zatwierdzonym budżetem. (Termin zdefiniowany zmienia wielkość liter.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+_Zatwierdzony Budżet_ projektu to limit wydatków zatwierdzony przez zarząd. Zespół finansowy porównuje rzeczywiste wydatki z Zatwierdzonym Budżetem.
+====
+
+[[skrotowce-i-skroty]]
+==== Rozwinięcie nieznanych skrótowców przy pierwszym użyciu
+
+Skrótowiec rozwija się przy pierwszym wystąpieniu w dokumencie i przy pierwszym wystąpieniu w każdej sekcji najwyższego poziomu, w formie _Pełna nazwa (SKRÓTOWIEC)_. Po każdym rozwinięciu używa się skrótowca aż do kolejnego wymaganego rozwinięcia. Skrótowców bardziej rozpoznawalnych niż ich rozwinięcia, takich jak DNA, UTC i PDF, nie trzeba rozwijać, chyba że rozwinięcie dodaje informację potrzebną czytelnikowi.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Niewyjaśnione skrótowce są celowym błędem w tym przykładzie.
+// adocent-disable-next-line Terminology.Acronyms
+Organizacja dobroczynna porównuje swoje dochody z DNB i opisuje współpracę z lokalnymi OSO.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Organizacja dobroczynna porównuje swoje dochody z dochodem narodowym brutto (DNB), czyli łącznym dochodem uzyskanym przez rezydentów kraju. Opisuje też współpracę z organizacjami społeczeństwa obywatelskiego (OSO), takimi jak stowarzyszenia sąsiedzkie.
+====
+
+[[pisownia-amerykanska]]
+==== Pisownia amerykańska w tekstach angielskich
+
+Angielski tekst autora stosuje pisownię amerykańską. Dosłowne cytaty, identyfikatory techniczne i utrwalone nazwy własne zachowują oryginalną pisownię.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Pisownia brytyjska jest błędem ilustrowanym przez ten zły przykład.
+[.lang-en]
+// adocent-disable-next-line English.AmericanSpelling, LanguageTool.MORFOLOGIK_RULE_EN_US, English.ConsistentSpelling
+The colour of the label was recognised by the team travelling to the theatre.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[.lang-en]
+The color of the label was recognized by the team traveling to the theater.
+====
+
+
+[[oznaczanie-innego-jezyka]]
+==== Oznaczenie tekstu w innym języku
+
+. Słowo, wyrażenie lub fragment napisany w języku innym niż język dokumentu jest oznaczony swoim językiem. Oznaczenie mówi czytelnikowi, do którego języka należy tekst, a narzędziu sprawdzającemu każe stosować pisownię i gramatykę tego języka zamiast języka dokumentu. Zapożyczenie nie wymaga oznaczenia, jeśli jest już zwykłym słowem języka dokumentu i występuje w jego słownikach. Na przykład _software_ w dokumencie polskim i [.lang-en]_kindergarten_ w angielskim pozostają bez oznaczenia.
+. W AsciiDoc oznaczeniem jest rola `lang-` z kodem języka. Fragment bez formatowania otrzymuje rolę przed parą znaków `+#+`, jak w `+[.lang-en]#Payment Dates#+`, a para znaków `+##+` oznacza fragment wewnątrz słowa. Rola może też stać przed tekstem pisanym kursywą, jak w `+[.lang-en]_31 August 2028_+`, gdy kursywa ma własne uzasadnienie. Wiersz `[.lang-en]` bezpośrednio nad akapitem lub blokiem z ogranicznikami oznacza cały blok.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+Nagłówek faktury zawiera napis Payment Dates nad tabelą.
+----
+
+(Angielski tytuł nie jest oznaczony, więc sprawdzanie polskiej pisowni zgłasza oba jego słowa.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Nagłówek faktury zawiera napis [.lang-en]#Payment Dates# nad tabelą.
+----
+====
+
+[[konkretne-slownictwo]]
+==== Konkretne opisy zamiast niejasnych etykiet
+
+Sformułowanie jest na tyle konkretne, by mieć jedno jasne znaczenie w kontekście. Opisuje, co dany obiekt robi lub zapewnia, zamiast używać bez wyjaśnienia niejasnych etykiet, takich jak _elastyczny_, _solidny_, _zaawansowany_, _nowoczesny_, _luksusowy_, _bezproblemowy_ lub _inteligentny_.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Członkostwo zapewnia elastyczny dostęp i bezproblemowe doświadczenia w nowoczesnych obiektach.
+
+(Dostarczone warunki członkostwa pozwalają korzystać z basenu codziennie od 06:00 do 22:00, obejmują dwie sesje ćwiczeń w opłacie miesięcznej i pozwalają odwołać rezerwację do 12 godzin przed zajęciami.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Członkowie mogą korzystać z basenu codziennie od 06:00 do 22:00. Opłata miesięczna obejmuje dwie sesje ćwiczeń, a rezerwację można odwołać do 12 godzin przed zajęciami.
+====
+
+[[proste-nazwy]]
+==== Proste terminy zamiast rozbudowanych synonimów
+
+. Dokument używa utrwalonego, prostego terminu, gdy ma on to samo znaczenie co termin bardziej rozbudowany. Inny termin jest uzasadniony tylko wtedy, gdy wyraża rzeczywistą różnicę znaczenia.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Rozwlekłe zamienniki zwykłych słów są tu celowe.
+// adocent-disable-next-line Prose.TooWordy
+Strony winny dokonywać użytkowania przedmiotowego lokalu w celu realizacji wyżej wzmiankowanych aktywności komercyjnych.
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Strony muszą używać lokalu do wcześniej określonej działalności handlowej.
+====
+. Poniższe pary ilustrują dalsze przypadki, w których prostsza forma jest zwykle właściwa:
+.. _używać_ zamiast _dokonywać użytkowania_,
+.. _kupować_ zamiast _dokonywać zamówienia_ (gdy nie chodzi o formalne postępowanie zakupowe),
+.. _zaczynać_ zamiast _inaugurować_,
+.. _pomagać_ zamiast _udzielać wsparcia_ (gdy chodzi o pomoc),
+.. _ludzie_ zamiast _zasoby ludzkie_ (gdy chodzi o ludzi, a nie dział organizacji).
+
+[[zdania-i-strona-czasownika]]
+=== Zdania i strona czasownika
+
+[[jedno-zdanie-jedna-mysl]]
+==== Jedna myśl na zdanie
+
+Zdanie rozwija jedną spójną myśl. Zdania składowe mogą przedstawiać przyczynę i skutek, warunek i wynik lub kontrast, gdy ta relacja jest istotą wypowiedzi. Zdania składowe wprowadzające niezależne tematy bez wskazania ich związku należą do osobnych zdań.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Deszczomierz odnotował 18 mm podczas burzy, a stacja terenowa odnowiła polisę ubezpieczeniową na kolejny rok.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Deszczomierz odnotował 18 mm podczas burzy.
+
+Stacja terenowa odnowiła polisę ubezpieczeniową na kolejny rok.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Na stanowisku północnym spadło 18 mm deszczu, a na południowym 6 mm.
+
+(Kontrast między stanowiskami stanowi jedną myśl.)
+====
+
+[[strona-czynna-i-wykonawca]]
+==== Strona czynna z nazwanym wykonawcą działania
+
+Zdanie nazywa wykonawcę działania. Strona bierna jest zastrzeżona dla przypadków, w których wykonawca jest rzeczywiście nieznany, nieistotny lub stanowi temat zdania. Na przykład "Próbka została uszkodzona" jest dopuszczalne, gdy przyczyna jest nieznana.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Faktury są sprawdzane, a płatności zatwierdzane. (Kto wykonuje każdą czynność?)
+
+(Dostarczona procedura przypisuje sprawdzanie faktur księgowemu, a zatwierdzanie płatności dyrektorowi finansowemu.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Księgowy sprawdza faktury. Dyrektor finansowy zatwierdza płatności.
+====
+
+[[bezposrednie-czasowniki]]
+==== Bezpośrednie czasowniki zamiast rozwlekłych wyrażeń rzeczownikowych
+
+Działania wyraża się bezpośrednimi czasownikami zamiast dłuższymi wyrażeniami zbudowanymi z rzeczowników. Na przykład _przeprowadzić analizę_ zmienia się na _przeanalizować_, _podjąć decyzję_ na _zdecydować_, a _udzielić wsparcia_ na _wesprzeć_.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Czasowniki ukryte w wyrażeniach rzeczownikowych są celowym błędem w tym przykładzie.
+// adocent-disable-next-line Prose.BuriedVerb
+Komisja dokonuje oceny ofert i podejmuje decyzję o udzieleniu zamówienia.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Komisja ocenia oferty i decyduje, który oferent otrzyma zamówienie.
+====
+
+[[twierdzenie-przed-przeczeniem]]
+==== Zdania twierdzące przed przeczącymi
+
+Twierdzenie określa, czym pojęcie jest lub co robi, zanim określi, czym nie jest lub czego nie robi. Zdanie twierdzące daje czytelnikowi fakt, do którego może się odnieść. Przeczenie następnie doprecyzowuje fakt, wykluczając alternatywę, którą czytelnik mógłby przyjąć. Przeczenie umieszczone najpierw każe czytelnikowi zapamiętać listę wykluczeń bez punktu odniesienia.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Dotacja nie pokrywa wynagrodzeń ani podróży. Finansuje sprzęt laboratoryjny.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Dotacja finansuje sprzęt laboratoryjny. Nie pokrywa wynagrodzeń ani podróży.
+====
+
+[[bez-nawiasow]]
+==== Osobne zdania zamiast nawiasów
+
+Informację w nawiasie zapisuje się jako osobne zdanie, jeśli jest istotna, albo pomija, jeśli nie jest. Cytaty i zapis techniczny zachowują nawiasy wymagane przez źródło lub format.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Roczne członkostwo (60 EUR) obejmuje wstęp na wystawy.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Roczne członkostwo kosztuje 60 EUR. Obejmuje wstęp na wystawy.
+====
+
+[[bez-srednikow]]
+==== Zakaz średników w tekście autora
+
+Tekst autora nie zawiera średników. Stwierdzenia zapisuje się jako osobne zdania albo łączy słowem wyjaśniającym ich relację.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Średnik między stwierdzeniami jest celowym błędem.
+// adocent-disable-next-line Prose.Semicolons
+Roczne członkostwo obejmuje wstęp na wystawy; warsztaty są dodatkowo płatne.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Roczne członkostwo obejmuje wstęp na wystawy. Warsztaty są dodatkowo płatne.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Średniki są zakazane zarówno między pozycjami listy, jak i między stwierdzeniami.
+// adocent-disable-next-line Prose.Semicolons
+Dotacja pokrywa nasiona; narzędzia; i sprzęt do nawadniania.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Dotacja pokrywa nasiona, narzędzia i sprzęt do nawadniania.
+====
+
+[[naturalne-sformulowania]]
+==== Naturalne sformułowania bez sztucznego stylu
+
+// Wymienione wyrażenia są przykładami językowymi, a nie opisami przedmiotów.
+// adocent-disable-next-line Readability.ConcreteVocabulary
+Tekst używa naturalnych sformułowań starannego praktyka. Nie zawiera sztucznych zwrotów, takich jak _niniejszym_, _wyżej wzmiankowany_, _dokonywać wykorzystania_, _użytkować_, _iżby_ i _tegoż_.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Rozwlekłe zwroty urzędowe są celowym błędem w tym przykładzie.
+// adocent-disable-next-line Prose.TooWordy
+Niniejszym wyżej wzmiankowane ustalenia winny zostać wykorzystane celem ukierunkowania późniejszej alokacji zasobów.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Ustalenia posłużą do późniejszego podziału zasobów.
+====
+
+[[czas-i-tryb]]
+==== Czasy czasownika zgodne z czasem zdarzeń
+
+Bieżące warunki i powtarzalne procesy opisuje się w czasie teraźniejszym, na przykład "Sklep otwiera się o 09:00". Zakończone zdarzenia opisuje się w czasie przeszłym, na przykład "W badaniu zmierzono opady w maju". Zdarzenia planowane opisuje się w czasie przyszłym, na przykład "Rada rozpatrzy propozycję w czerwcu". Instrukcje przyjmują tryb rozkazujący, na przykład "Podpisz wniosek przed złożeniem".
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Zespół zebrał próbki wczoraj i mierzy je dziś rano. (Obie czynności zakończono przed napisaniem raportu.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Zespół zebrał próbki wczoraj i zmierzył je dziś rano.
+====
+
+[[osoba-gramatyczna]]
+==== Opisy w trzeciej osobie, bezpośrednie instrukcje i ograniczone zaimki autora
+
+. Opisy domyślnie używają trzeciej osoby, na przykład _Komisja rozpatruje wnioski_.
+. Instrukcje zwracają się do czytelnika w drugiej osobie lub używają bezpośrednich poleceń, takich jak _Podpisz formularz_.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Dołączamy rachunki. Następnie wnioskodawca podpisuje formularz. Należy zachować kopię, a oryginał wysyłasz do urzędu.
+
+(Wszystkie cztery kroki są instrukcjami dla wnioskodawcy.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Dołącz rachunki, podpisz formularz i zachowaj kopię. Wyślij oryginał do urzędu.
+====
+
+. Autorzy mogą używać zaimków pierwszoosobowych tylko wtedy, gdy wskazanie ich udziału ma znaczenie dla treści.
+
+[[odniesienia-zaimkow]]
+==== Nazwy pojęć w każdym akapicie oraz jednoznaczne zaimki i skrócone określenia
+
+. [[nazwy-pojec-w-akapicie]]Gdy nowy akapit wspomina pojęcie omówione w poprzednim akapicie, pierwsza wzmianka powtarza nazwę zamiast używać zaimka lub skróconego określenia.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Najemca wpłaca kaucję najmu i miesięczny czynsz.
+
+Ta kwota jest zwracana po zakończeniu umowy.
+
+(Dostarczona umowa wskazuje kaucję najmu jako zwracaną kwotę.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Najemca wpłaca kaucję najmu i miesięczny czynsz.
+
+Kaucja najmu jest zwracana po zakończeniu umowy.
+====
+
+. [[regula-odniesienia-zaimka]]W obrębie akapitu zaimek lub skrócone określenie ma jedno jasne odniesienie w tym samym zdaniu lub zdaniu bezpośrednio poprzedzającym. Nazwę powtarza się, gdy odniesienie byłoby inaczej niejednoznaczne.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Najemca rozmawiał z wynajmującym po tym, jak obejrzał dach. (Kto go obejrzał?)
+
+(Dostarczony protokół oględzin wskazuje wynajmującego jako osobę przeprowadzającą oględziny.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Wynajmujący obejrzał dach. Następnie najemca porozmawiał z wynajmującym.
+====
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Biblioteka proponuje dłuższe godziny otwarcia i niższe opłaty. Ten pomysł ma pierwszeństwo.
+
+(Dostarczona propozycja wskazuje niższe opłaty jako priorytet.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Biblioteka proponuje dłuższe godziny otwarcia i niższe opłaty. Niższe opłaty mają pierwszeństwo.
+====
+
+[[zwiezlosc-i-ton]]
+=== Zwięzłość i ton
+
+[[bez-zbednych-zdan]]
+==== Zakaz zbędnych zdań
+
+Zdanie pomija się, jeśli jego usunięcie nie pozbawia tekstu potrzebnej informacji i pozostawia go zrozumiałym.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Przy opisywaniu kosztów reklamy trzeba uwzględnić kilka ważnych kwestii. Przyjrzyjmy się im. Pierwszą jest łączna wydana kwota. Kampania kosztowała 12 000 EUR.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Kampania kosztowała 12 000 EUR.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład: przydatne xref:#wprowadzenia-do-list[wprowadzenie do listy]
+====
+Opłata obejmuje:
+
+. materiały szkoleniowe,
+. egzamin.
+====
+
+[[bez-etykiet-reklamowych]]
+==== Konkretne informacje zamiast etykiet reklamowych
+
+Tekst nie używa etykiet reklamowych, aby przedstawiany obiekt brzmiał imponująco. Podaje, co obiekt robi, jak działa lub jakie osiąga wyniki.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Etykiety reklamowe są błędem ilustrowanym przez ten zły przykład.
+// adocent-disable-next-line Prose.Jargon
+Wiodąca w branży butelka na wodę zapewnia światowej klasy trwałość podczas każdej przygody.
+
+(Dostarczona karta produktu podaje pojemność 750 ml, masę 280 g, wymienną nakrętkę i wykonanie ze stali nierdzewnej. Nie zawiera danych porównujących trwałość.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Butelka mieści 750 ml, waży 280 g i ma wymienną nakrętkę. Karta produktu wskazuje stal nierdzewną jako materiał.
+====
+
+[[bez-pustych-zwrotow]]
+==== Zakaz pustych zwrotów
+
+Tekst nie zawiera zwrotów zapowiadających strukturę bez dostarczania treści, takich jak _Warto zauważyć, że_, _Należy wspomnieć, że_, _Jak zobaczymy_, _Innymi słowy_, _Zasadniczo_, _W istocie_ czy _Koniec końców_. Zdanie po takim zwrocie zwykle wystarcza samo.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Warto zauważyć, że zasadniczo muzeum jest koniec końców zamknięte w poniedziałki.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Muzeum jest zamknięte w poniedziałki.
+====
+
+[[bez-pustych-lacznikow]]
+==== Łączniki wyjaśniające rzeczywiste związki
+
+Wyraz łączący wyjaśnia rzeczywisty związek między stwierdzeniami. Słowa takie jak _dlatego_ i _zatem_ wprowadzają wniosek wynikający z poprzednich stwierdzeń. Słowa takie jak _także_ i _ponadto_ dodają kolejną istotną myśl. Łącznik, który nie pomaga wyjaśnić związku, pomija się.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Konsultacje rozpoczynają się 1 kwietnia 2026. Ponadto uwagi można przesyłać pocztą. Co więcej, uwagi można składać przez internet. Dodatkowo konsultacje kończą się 30 kwietnia 2026.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Konsultacje trwają od 1 do 30 kwietnia 2026. Uwagi można przesyłać pocztą lub składać przez internet.
+====
+
+[[poczatek-z-trescia]]
+==== Początki z treścią zamiast pustych zapowiedzi
+
+[[otwarcie-od-tresci]]Sekcje, akapity i zdania zaczynają się od treści. Początki nie zawierają zapowiedzi wyjaśnień, przeprosin za trudność tematu ani powitań, które jedynie potwierdzają otrzymanie xref:#zlecenie[zlecenia]. Początkowe xref:#tresc-streszczenia[streszczenie], gdy jest właściwe, podaje istotę dokumentu. Powtórzenie zlecenia lub nagłówka nie dostarcza nowej informacji.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+W tej sekcji zwrócimy teraz uwagę na ważny temat kosztów wynajmu obiektu. Obiekt kosztuje 500 EUR dziennie, wraz z krzesłami i sprzątaniem.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Obiekt kosztuje 500 EUR dziennie, wraz z krzesłami i sprzątaniem.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Wykrzyknienie jest celowe.
+// adocent-disable-next-line Prose.Exclamation
+Jasne! Chętnie wyjaśnię różnicę między przychodem a zyskiem. Pozwól, że cię przez to przeprowadzę.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Przychód to wpływy ze sprzedaży. Zysk to kwota pozostała po odliczeniu kosztów.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Pytasz o proponowaną trasę autobusu. Oto opis proponowanej trasy autobusu. Łączyłaby dworzec kolejowy, szpital i centrum miasta, z autobusami co 20 minut.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Proponowana trasa łączy dworzec kolejowy, szpital i centrum miasta. Autobusy kursowałyby co 20 minut.
+====
+
+[[bez-zbednych-okreslen]]
+==== Zakaz zbędnych określeń
+
+// Określenia i pleonazmy wymieniono jako przykłady sformułowań do usunięcia.
+// adocent-disable-next-line Readability.ConcreteVocabulary
+Pomija się określenia, które nie zawężają twierdzenia: _bardzo_, _naprawdę_, _właściwie_, _dosłownie_, _całkiem_, _istotnie_ i podobne. Pomija się pleonazmy: _końcowy rezultat_, _ostateczny wynik końcowy_, _planowanie z wyprzedzeniem_, _plany na przyszłość_, _dodatkowy bonus_, _historia z przeszłości_ i podobne. Krótsza forma ma to samo znaczenie.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Zbędne zwroty i określenia są tu celowe.
+// adocent-disable-next-line Prose.TooWordy
+Rzeczywisty rezultat końcowy jest taki, że plany na przyszłość dotyczące wystawy będą dosłownie musiały zostać zmienione.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Plan wystawy trzeba zmienić.
+====
+
+// Nagłówek nazywa temat, czyli rodzaj twierdzenia, a zdanie podrzędne tylko je opisuje.
+// adocent-disable Structure.DeclarativeHeading
+[[bez-protekcjonalnosci]]
+==== Zakaz twierdzeń, że zadanie jest łatwe
+// adocent-enable Structure.DeclarativeHeading
+
+Zadanie nie otrzymuje etykiety takiej jak _łatwe_, _proste_, _nieskomplikowane_, _oczywiste_ lub _trywialne_. Wyrażenia takie jak _tylko_, _po prostu_ i _jedynie_ pomija się, gdy umniejszają zadanie czytelnika. Kroki zadania dostarczają informacji potrzebnych do oceny jego trudności.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Określenia umniejszające trudność są celowym błędem w tym przykładzie.
+// adocent-disable-next-line Prose.Patronizing
+Zwrot paczki jest łatwy - wystarczy wykonać prostą procedurę. Włóż formularz zwrotu do paczki, przyklej opłaconą etykietę i zanieś paczkę do punktu nadawczego.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Włóż formularz zwrotu do paczki. Przyklej opłaconą etykietę i zanieś paczkę do punktu nadawczego.
+====
+
+[[bez-komentarzy-o-stosowaniu-wytycznych]]
+==== Zakaz komentarzy o stosowaniu wytycznych
+
+Dokument nie zawiera komentarzy o stosowaniu niniejszych wytycznych. Stwierdzenie takie jak "Zgodnie z §3.2 użyję tu bezpośrednich czasowników" opisuje proces redagowania i nic nie wnosi do tematu.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Zgodnie z wytycznymi użyję bezpośrednich czasowników i zachowam zwięzłość. Oto opis proponowanych godzin otwarcia. Propozycja wydłuża godziny otwarcia biblioteki do 20:00 w dni powszednie.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Propozycja wydłuża godziny otwarcia biblioteki do 20:00 w dni powszednie.
+====
+
+[[jezyk-wlaczajacy]]
+==== Opisy osób bez nieistotnych cech tożsamości
+
+Wykonawcom działań i osobom w przykładach nie przypisuje się płci, pochodzenia etnicznego ani innych cech tożsamości, chyba że należą do tematu. W języku angielskim do osoby o nieokreślonej płci odnosi się zaimek [.lang-en]_they_ w liczbie pojedynczej. [[roznorodnosc-imion-w-przykladach]]Imiona w przykładach pochodzą z różnych tradycji. Terminy nazywają rzeczywistą pracę lub stanowisko bez poniżania grupy. Na przykład angielskie [.lang-en]_chair_ nazywa osobę prowadzącą spotkanie, a [.lang-en]_staffing_ opisuje przydzielanie ludzi do pracy.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[.lang-en]
+Each volunteer receives his badge at the entrance. He must return it before leaving.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[.lang-en]
+Each volunteer receives a badge at the entrance and returns it before leaving.
+====
+
+[[doslowne-sformulowania]]
+==== Sformułowania dosłowne zamiast przenośni
+
+Tekst autora używa sformułowań dosłownych. Pomija metafory, idiomy o znaczeniu przenośnym i gry słowne. Utrwalone terminy dziedzinowe mogą występować w swoim precyzyjnym znaczeniu technicznym, nawet jeśli mają pochodzenie przenośne.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Komisja poniosła klęskę na całej linii przy pierwszym wniosku o finansowanie.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Komisja nie otrzymała finansowania na podstawie pierwszego wniosku.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład: utrwalony termin dziedzinowy
+====
+Prognoza przepływów pieniężnych podaje oczekiwane wpływy i płatności według miesięcy.
+====
+
+[[sformulowania-do-tlumaczenia]]
+==== Sformułowania nadające się do tłumaczenia bez lokalnych założeń
+
+Dokument, który może być tłumaczony, unika odniesień charakterystycznych dla jednej kultury. Waluty, jednostki i formaty dat zapisuje się w postaci, która nie zakłada jednego kontekstu regionalnego. Imiona w przykładach podlegają xref:#roznorodnosc-imion-w-przykladach[wymaganiu czerpania z różnych tradycji].
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Opłata wynosi $100.
+
+(Dostarczony cennik wskazuje dolary kanadyjskie.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Opłata wynosi 100 dolarów kanadyjskich.
+====
+
+[[prosta-typografia]]
+==== Proste cudzysłowy, łączniki i wielokropek z trzech kropek
+
+Tekst źródłowy autora używa prostych podwójnych i pojedynczych cudzysłowów, zwykłych łączników i trzech kropek jako wielokropka. Dosłowne cytaty i literały techniczne zachowują dokładne znaki, ponieważ zmiana znaku może zmienić dowód lub identyfikator.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Autor zastępuje proste cudzysłowy cudzysłowami typograficznymi i używa jednoznakowego wielokropka do oznaczenia pominięcia.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[subs="specialcharacters"]
+Zaproszenie zawiera tekst "Drzwi otwieramy o 18:00". Program wieczoru zaczyna się od "Witamy..."
+====
+
+[[przyklady-i-prezentacja]]
+== Przykłady i prezentacja
+
+Przykłady i przedstawienia wizualne wyjaśniają temat bez opierania się na informacjach nieobecnych w dokumencie.
+
+[[wyjasnienia-przed-przykladami]]
+=== Wyjaśnienia przed przykładami
+
+. [[wymaganie-przykladu]]Pojęcie, które można zilustrować, ma przykład. Wyjaśnienie poprzedza przykład i jest zrozumiałe samo w sobie.
+
+. Gdy pojęcie ma istotne przypadki brzegowe, przykłady obejmują przypadek typowy i co najmniej jeden przypadek brzegowy.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Średnią oblicza się na podstawie obserwacji.
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Średnia to suma obserwacji podzielona przez ich liczbę. Dla pomiarów opadu 3 mm, 4 mm i 5 mm średnia wynosi 4 mm: (3 + 4 + 5) / 3.
+
+Brak pomiaru nie jest zerem. Jeśli brakuje trzeciego pomiaru, średnia z dwóch zapisanych pomiarów wynosi 3,5 mm: (3 + 4) / 2.
+====
+
+[[realistyczne-przyklady]]
+=== Realistyczne przykłady z omawianych dziedzin
+
+Przykłady używają rozpoznawalnych sytuacji i wiarygodnych szczegółów, takich jak faktura za druk, pomiar opadu, umowa dostawy lub decyzja rady. Konkretne nazwy i wartości zastępują puste symbole zastępcze, takie jak "Firma X" i "pewna kwota", gdy szczegóły te wyjaśniają sens. Przykłady odzwierciedlają zakres dziedzin obejmowanych przez dokument. Realistyczne przykłady niosą informację o typowym zastosowaniu. Przykłady z pustymi symbolami zastępczymi jej nie niosą.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Niejasne i rozwlekłe symbole zastępcze są błędem ilustrowanym przez ten zły przykład.
+// adocent-disable-next-line Prose.TooWordy
+Firma X dostarczy pewne przedmioty Firmie Y w późniejszym terminie.
+
+(Dostarczone zamówienie wskazuje Drukarnię Portową jako dostawcę i Muzeum Nadbrzeżne jako odbiorcę. Określa dostawę 500 katalogów wystawy do 30 września 2026, każdy po 48 stron i z kartonową okładką.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Drukarnia Portowa dostarczy Muzeum Nadbrzeżnemu 500 egzemplarzy katalogu wystawy do 30 września 2026. Każdy egzemplarz będzie miał 48 stron i kartonową okładkę.
+====
+
+[[oznaczanie-przykladow]]
+=== Oznaczone przykłady bez sugerowania kompletności
+
+[[oznaczanie-przypadkow-przykladowych]]Przykładowa wartość, ilustracja lub scenariusz mają etykietę przykładu, taką jak _na przykład_, _przykładowo_ lub _jeden z możliwych przypadków_. Etykieta pokazuje, że przypadek ilustruje pojęcie i że mogą istnieć inne przypadki. Podanie kilku przykładów nie oznacza, że obejmują wszystkie możliwe przypadki.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Sklep wydaje 2 000 EUR miesięcznie na reklamę. (Jeden przykładowy budżet przedstawiono jako kwotę wydawaną przez każdy sklep.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Budżet reklamowy zależy od kampanii i finansów sklepu. Na przykład sklep może przeznaczyć 2 000 EUR na miesięczną kampanię.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Słaby wzrost roślin wynika ze zbyt małej ilości wody lub światła. (Dwie możliwe przyczyny przedstawiono jako jedyne.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Słaby wzrost roślin ma różne przyczyny. Na przykład roślina może otrzymywać za mało wody lub światła.
+====
+
+[[diagramy-i-tekst]]
+=== Diagramy ASCII dla relacji, tekst dla zachowania
+
+. [[regula-wyjasnien-wizualnych]]Dokument używa diagramów, gdy wyjaśniają relacje lepiej niż tekst. Tekst opisuje, co się dzieje, w jakiej kolejności i pod jakimi warunkami.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Dyrektor muzeum nadzoruje kierownika zbiorów, kierownika edukacji i kierownika obsługi zwiedzających. Kierownik zbiorów nadzoruje konserwatora. Kierownik edukacji nadzoruje koordynatora warsztatów. Kierownik obsługi zwiedzających nadzoruje zespół recepcji.
+====
++
+[.good-example]
+.{good-icon} Dobry przykład: nadzór w muzeum
+====
+....
+                                    +------------------------------+
+                                    | dyrektor muzeum              |
+                                    +--------------+---------------+
+                                                   |
+               +-----------------------------------+-----------------------------------+
+               |                                   |                                   |
+               v                                   v                                   v
++------------------------------+    +------------------------------+    +------------------------------+
+| kierownik zbiorow            |    | kierownik edukacji           |    | kierownik obslugi            |
+|                              |    |                              |    | zwiedzajacych                |
++--------------+---------------+    +--------------+---------------+    +--------------+---------------+
+               |                                   |                                   |
+               v                                   v                                   v
++------------------------------+    +------------------------------+    +------------------------------+
+| konserwator                  |    | koordynator warsztatow       |    | zespol recepcji              |
++------------------------------+    +------------------------------+    +------------------------------+
+....
+
+Każda strzałka prowadzi od przełożonego do nadzorowanej roli.
+====
+
+. Każdy diagram używa ASCII.
+. [[diagramy-ascii]]Każdy diagram ma etykiety elementów i spójne łączniki. Każda strzałka ma jeden kierunek i łączy dwa nazwane elementy. Diagramy ASCII wyrównują ramki, etykiety i łączniki oraz używają jednego spójnego zestawu znaków ramek.
+
+[[teksty-alternatywne-i-podpisy]]
+=== Podpisy i odpowiedniki tekstowe każdego rysunku
+
+Każdy rysunek ma podpis określający, co przedstawia. Ikona śródtekstowa ani obraz dekoracyjny nie są rysunkami. Każdy rysunek ma też odpowiednik tekstowy: tekst alternatywny dla krótkich podpisów lub towarzyszący opis dla rysunków niosących informacje, których nie da się odtworzyć w tekście alternatywnym. Czytelnik korzystający z czytnika ekranu lub wydruku bez rysunku powinien móc uzyskać te same informacje z samego tekstu.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+`image::monthly-sales.png[]` (Wykres nie ma podpisu ani tekstu opisującego wartości. Przedstawia sprzedaż 10 000 EUR w styczniu, 12 000 EUR w lutym i 9 000 EUR w marcu.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+`image::monthly-sales.png["Sprzedaż wyniosła 10 000 EUR w styczniu, 12 000 EUR w lutym i 9 000 EUR w marcu.",title="Miesięczna sprzedaż w pierwszym kwartale"]`
+====
+
+[[dokumentacja-oprogramowania]]
+=== Dokumentacja oprogramowania
+
+Ta sekcja obejmuje interfejsy oprogramowania, protokoły sieciowe, przykłady kodu i powiązane procedury operacyjne. Jej szczególne wymagania mają zastosowanie, gdy dokument opisuje te zagadnienia.
+
+[[konkretne-przyklady-oprogramowania]]
+==== Konkretne przykłady oprogramowania z przypadkami brzegowymi
+
+Treść dotycząca oprogramowania spełnia xref:#wymaganie-przykladu[wymaganie przykładu] za pomocą konkretnego materiału, takiego jak fragment kodu, para żądanie-odpowiedź, plik konfiguracji, zapytanie lub diagram. Przykłady przypadków brzegowych w oprogramowaniu obejmują puste dane wejściowe, brak danych wejściowych, dostęp współbieżny, częściowe awarie i warunki błędów.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,python]
+----
+result = order_service.find_by_number(order_number)
+order_service.cancel(result, reason=cancellation_reason)
+print(result.status)
+----
+
+(Dostarczony przykład API używa numeru zamówienia `ORD-2026-00471` i przyczyny anulowania `customer_request`. Pokazuje wynikowy status `CANCELED`.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,python]
+----
+order = order_service.find_by_number("ORD-2026-00471")
+order_service.cancel(order, reason="customer_request")
+print(order.status)  # "CANCELED"
+----
+====
+
+[[pelne-komunikaty-protokolu]]
+==== Pełne komunikaty protokołu zamiast opisowych podsumowań
+
+Opisy zachowania sieciowego spełniają xref:#wymaganie-przykladu[wymaganie przykładu] za pomocą rzeczywistych bajtów, na przykład żądań i odpowiedzi HTTP, danych JSON, instrukcji SQL lub ramek protokołu, a nie opisowego podsumowania. Czytelnik może wtedy skopiować treść i ją sprawdzić. Opisy zachowania sieciowego często pomijają szczegóły, które okazują się istotne, takie jak nagłówki, kody statusu, typy treści lub reguły zapisu znaków specjalnych.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Klient wysyła żądanie `POST` z danymi zamówienia i otrzymuje utworzone zamówienie.
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład: niekompletne żądanie
+====
+Dostarczona dokumentacja API zawiera następujące żądanie i odpowiedź:
+
+// Żądanie bez określenia granic treści jest celowym błędem w tym przykładzie.
+// adocent-disable Markup.SourceSyntax
+[source,http]
+----
+POST /api/orders HTTP/1.1
+Host: shop.example.com
+Content-Type: application/json
+Authorization: ******
+
+{"customer_id": "C-4711", "items": [{"sku": "SKU-001", "quantity": 2}]}
+----
+// adocent-enable Markup.SourceSyntax
+
+Żądanie pomija kompletne dane uwierzytelniające i określenie granic treści HTTP. Jest niekompletne i nie można go odtworzyć w pokazanej postaci.
+
+Poniższa odpowiedź ilustruje wyłącznie składnię odpowiedzi. Nie dowodzi, że niekompletne żądanie kończy się powodzeniem.
+
+[source,http]
+----
+HTTP/1.1 201 Created
+Location: /api/orders/ORD-2026-00471
+Content-Type: application/json
+
+{"order_number": "ORD-2026-00471", "status": "PENDING_PAYMENT", "total": "59.80"}
+----
+====
+
+[[samodzielne-fragmenty-kodu]]
+==== Fragmenty kodu działające w pokazanej postaci
+
+Fragment kodu kompiluje się, daje się sparsować lub działa w pokazanej postaci. Importy, deklaracje pakietów i niezbędny kod pomocniczy są dołączone albo jawnie pominięte z komentarzem takim jak `// pominięto importy`. Fragmenty łączące kilka zagadnień w niedziałającą całość tworzą ukryty koszt: czytelnicy poświęcają czas na odtwarzanie brakujących części.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,python]
+----
+client.send(payload)
+----
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Dostarczony przykład API podaje konfigurację klienta, dane i oczekiwany status odpowiedzi:
+
+[source,python]
+----
+# pominięto importy
+client = Client(endpoint="https://api.example.com", timeout=5.0)
+payload = {"event": "user.signed_up", "user_id": "U-12345"}
+response = client.send(payload)
+assert response.status_code == 202
+----
+====
+
+[[zapis-kodu]]
+==== Kod i identyfikatory czcionką o stałej szerokości
+
+. [[formatowanie-literalow-technicznych]]Literały techniczne, takie jak kod, identyfikatory, ścieżki plików, klucze konfiguracji i nagłówki protokołów, zapisuje się czcionką o stałej szerokości. Identyfikatory mają dokładnie taką postać jak w kodzie, łącznie z wielkością liter.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Wywołaj commit, aby utrwalić zmiany.
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Wywołaj `commit`, aby utrwalić zmiany.
+====
+
+. W AsciiDoc kod śródtekstowy ujmuje się w odwrócone apostrofy. Bloki kodu oznacza się językiem na potrzeby podświetlania składni.
++
+[.good-example]
+.{good-icon} Dobry przykład: tekst źródłowy AsciiDoc
+====
+[source,asciidoc]
+----
+Wywołaj `commit`, aby utrwalić zmiany.
+----
+====
+
+[[znaczniki-i-formatowanie-asciidoc]]
+== Znaczniki i formatowanie AsciiDoc
+
+Ta sekcja określa sposób zapisu tekstu, xref:#odwolanie[odwołań] i odsyłaczy źródłowych w AsciiDoc. Wymagania dotyczące sformułowań pozostają takie jak w poprzednich sekcjach.
+
+[[akapity-bez-podzialu-na-wiersze-zdan]]
+=== Akapity bez osobnego wiersza dla każdego zdania
+
+Akapit zapisuje się jako tekst ciągły, bez rozpoczynania nowego wiersza źródłowego dla każdego zdania. AsciiDoc łączy kolejne niepuste wiersze w jeden akapit, więc podział na wiersze według zdań nie zmienia wyrenderowanego wyniku. Tekst źródłowy czyta się wtedy jak listę fragmentów zamiast akapitu. Jednostka edycji zdania przestaje odpowiadać jednostce, w której myśli czytelnik.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+Przychodnia rejestruje każdą wizytę.
+Przypomnienie jest wysyłane dzień przed wizytą.
+Odwołania wizyt zapisuje się osobno.
+----
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Przychodnia rejestruje każdą wizytę. Przypomnienie jest wysyłane dzień przed wizytą. Odwołania wizyt zapisuje się osobno.
+----
+====
+
+[[format-blokow-doslownych]]
+=== Bloki dosłowne bez wspólnego wcięcia
+
+[[wciecie-blokow-doslownych]]Bloki dosłowne, takie jak diagramy i listingi kodu, nie mają wcięcia wspólnego dla wszystkich wierszy z tekstem. Odstęp z lewej strony zapewnia formatowanie bloku. Wcięcia wewnątrz bloku zachowuje się tam, gdzie wymaga ich kod lub diagram.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Wcięcie wspólne dla wszystkich wierszy jest celowym błędem.
+// adocent-disable Markup.VerbatimFlushLeft
+[source,python]
+----
+    amounts = [20, 30]
+    total = sum(amounts)
+----
+// adocent-enable Markup.VerbatimFlushLeft
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,python]
+----
+amounts = [20, 30]
+total = sum(amounts)
+----
+====
+
+[[numerowanie-akapitow]]
+=== Numerowanie akapitów i zagnieżdżanie list
+
+[[numerowany-akapit]]_Numerowany akapit_ to akapit zapisany jako pozycja listy uporządkowanej AsciiDoc, tak aby renderer poprzedzał go numerem lub literą. Numeracja sprawia, że każdy akapit staje się jednostką, którą można wskazać: na przykład komentarz recenzenta lub xref:#odwolanie[odwołanie] wskazuje pozycję 2.3 zamiast "drugiego zdania czwartego akapitu". Numerowany akapit jest zwykłym tekstem, z pełnymi zdaniami rozwijającymi jeden temat zgodnie z xref:#regula-jednego-tematu[regułą jednego tematu]. Zdania stosują zwykłą pisownię wielkich liter i interpunkcję. Numerowany akapit może kończyć się dwukropkiem, gdy bezpośrednio wprowadza dołączoną tabelę, obraz blokowy, listing lub blok dosłowny. Nadanie akapitowi numeru nie czyni go pozycją xref:#lista-wlasciwa[listy właściwej].
+
+[[numeracja-w-sekcjach-wieloakapitowych]]
+==== Numerowane akapity w sekcjach z wieloma akapitami
+
+Gdy treść sekcji zawiera co najmniej dwa akapity, są one xref:#numerowany-akapit[numerowanymi akapitami]. Jeden akapit otwierający może pozostać bez numeru, jeśli wprowadza ich wspólny cel, zakres lub warunki. Takie wprowadzenie kończy się kropką. Sekcję zawierającą jeden akapit zapisuje się jako zwykły tekst.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+== Dostawy
+
+Zamówienia otrzymane do południa pakuje się tego samego dnia. Późniejsze zamówienia pakuje się następnego dnia roboczego.
+
+Paczki przewozi przewoźnik wskazany w potwierdzeniu zamówienia.
+
+Uszkodzone paczki zapisuje się w rejestrze dostaw.
+----
+
+(Trzy akapity nie mają stałych numerów do xref:#odwolanie[odwołań].)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+== Dostawy
+
+. Zamówienia otrzymane do południa pakuje się tego samego dnia. Późniejsze zamówienia pakuje się następnego dnia roboczego.
+. Paczki przewozi przewoźnik wskazany w potwierdzeniu zamówienia.
+. Uszkodzone paczki zapisuje się w rejestrze dostaw.
+----
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+== Dostawy
+
+Zamówienia otrzymane do południa pakuje się tego samego dnia. Późniejsze zamówienia pakuje się następnego dnia roboczego.
+----
+
+(Osobny przypadek: sekcja obejmuje wyłącznie terminy pakowania. Pojedynczy akapit nie potrzebuje numeru.)
+====
+
+[[glebokosc-numeracji]]
+==== Numeracja akapitów i list do siedmiu poziomów
+
+. [[hierarchia-numeracji]]xref:#numerowany-akapit[Numerowane akapity] i xref:#lista-wlasciwa[listy właściwe] mają wspólną hierarchię obejmującą najwyżej siedem poziomów. Każdy poziom używa znaczników uporządkowanych.
++
+W AsciiDoc znacznik pozycji ma po jednej kropce na każdy poziom zagnieżdżenia:
++
+[source,asciidoc]
+----
+. 1
+.. 2
+... 3
+.... 4
+..... 5
+...... 6
+....... 7
+----
+. Materiał wymagający ósmego poziomu reorganizuje się. Początek poddrzewa staje się nagłówkiem podsekcji zgodnie z xref:#zagniezdzenie-sekcji[regułą zagnieżdżania sekcji] albo usuwa się poziomy pośrednie, które nie odzwierciedlają rzeczywistej hierarchii.
++
+[.bad-example]
+.{bad-icon} Zły przykład: ósmy poziom
+====
+[source,asciidoc]
+----
+...... Archiwum grupuje dokumenty według lat.
+....... Podpisane umowy przechowuje się osobno od wersji roboczych.
+........ Każda umowa ma numer referencyjny.
+----
+
+(Fragment zaczyna się na poziomie szóstym. Ostatnia pozycja wprowadza zakazany ósmy poziom.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład: dwie pozycje na poziomie siódmym
+====
+[source,asciidoc]
+----
+...... Archiwum grupuje dokumenty według lat.
+....... Podpisane umowy przechowuje się osobno od wersji roboczych.
+....... Każda umowa ma numer referencyjny.
+----
+
+(Fragment zaczyna się na poziomie szóstym. Oba wymagania pojawiają się na poziomie siódmym.)
+====
+
+[[bez-pojedynczego-numerowanego-akapitu]]
+==== Co najmniej dwie pozycje na poziom numeracji
+
+Na każdym poziomie zagnieżdżenia xref:#numerowany-akapit[numerowany akapit] ma co najmniej jedną pozycję równorzędną pod tym samym elementem nadrzędnym. Poziom zawiera zero pozycji albo co najmniej dwie. Pojedyncza pozycja oznacza, że numeracja nie spełnia funkcji, ponieważ na tym poziomie nie ma niczego, co można by względem niej uporządkować. Treść reorganizuje się tak, aby uniknąć poziomów numeracji z tylko jedną pozycją.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+. Laboratorium oznacza każdą próbkę etykietą przed przechowaniem.
+.. Etykieta podaje datę pobrania.
+. Próbki z nieczytelnymi etykietami odkłada się osobno.
+----
+
+(Zagnieżdżona pozycja nie ma pozycji równorzędnej.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+. Laboratorium oznacza każdą próbkę etykietą przed przechowaniem. Etykieta podaje datę pobrania.
+. Próbki z nieczytelnymi etykietami odkłada się osobno.
+----
+
+(Pojedynczą pozycję włączono do pozycji nadrzędnej.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+. Laboratorium oznacza każdą próbkę etykietą przed przechowaniem.
+.. Etykieta podaje datę pobrania.
+.. Etykieta wskazuje miejsce pobrania.
+. Próbki z nieczytelnymi etykietami odkłada się osobno.
+----
+
+(Osobny przypadek: dostarczona procedura etykietowania wymaga też miejsca pobrania na etykiecie. Zagnieżdżone pozycje wymieniają teraz dwa odrębne pola etykiety.)
+====
+
+[[naglowki-akapitow]]
+==== Opcjonalne pogrubione nagłówki akapitów z pisownią zdaniową
+
+xref:#numerowany-akapit[Numerowany akapit] może zaczynać się [[naglowek-akapitu]]_nagłówkiem akapitu_ - pogrubioną frazą nazywającą temat akapitu. Nagłówek zajmuje osobny wiersz pozycji. Tekst akapitu następuje jako kontynuacja zgodnie z xref:#dolaczanie-kontynuacji[regułą kontynuacji] lub jako zagnieżdżone numerowane akapity. Nagłówek akapitu stosuje pisownię zdaniową: pierwsze słowo oraz nazwy własne, skrótowce i identyfikatory zachowują odpowiednie wielkie litery, a kolejne zwykłe słowa pozostają małymi literami. Nie stosuje wielkich liter na początku każdego ważnego słowa i nigdy nie kończy się kropką. Nagłówek jest potrzebny, gdy ułatwia przeglądanie tekstu, na przykład gdy akapit jest długi i zawiera kilka zdań lub pozycja otwiera grupę zagnieżdżonych pozycji, których wspólny temat wymaga nazwy. Nagłówek pomija się, gdy nic nie wnosi: na przykład akapit z jednym lub dwoma zdaniami nie powtarza tematu pogrubieniem, jeśli nagłówek sekcji już go podaje. Nagłówek akapitu jest jedynym miejscem użycia pogrubienia w treści głównej, zgodnie z xref:#role-formatowania-srodtekstowego[regułami formatowania śródtekstowego].
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+. *Reguły Zatwierdzania Płatności*
++
+Dyrektor finansowy zatwierdza płatności powyżej 5 000 EUR.
+----
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+. *Reguły zatwierdzania płatności*
++
+Dyrektor finansowy zatwierdza płatności powyżej 5 000 EUR.
+----
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+== Organizacja wystawy
+
+. Wystawa trwa od 1 do 30 czerwca 2026.
+. *Wstęp*
++
+Bilety sprzedaje się przy wejściu. Każdy bilet obejmuje jedną wizytę, a wstęp kończy się 30 minut przed zamknięciem. Wizyty grupowe trzeba rezerwować z wyprzedzeniem.
+. *Wypożyczenia*
++
+Muzeum rejestruje każdy wypożyczony przedmiot w chwili otrzymania. Zapis wskazuje właściciela, opisuje stan przedmiotu i podaje uzgodnioną datę zwrotu.
+----
+
+(Krótki początek nie potrzebuje nagłówka akapitu. Dwa dłuższe akapity obejmują odrębne ustalenia.)
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+== Godziny spotkania
+
+. *Godzina rozpoczęcia* Spotkanie zaczyna się o 09:00.
+. *Godzina zakończenia* Spotkanie kończy się o 12:00.
+----
+
+(Nagłówki powtarzają krótkie stwierdzenia.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+== Godziny spotkania
+
+. Spotkanie zaczyna się o 09:00.
+. Spotkanie kończy się o 12:00.
+----
+====
+
+[[tresc-kontynuacji]]
+==== Kontynuacje list dla treści na ten sam temat
+
+. [[dolaczanie-kontynuacji]]Treść silnie związana znaczeniowo z poprzednim xref:#numerowany-akapit[numerowanym akapitem] jest do niego dołączana za pomocą kontynuacji listy, czyli wiersza zawierającego pojedynczy znak `+`, zamiast otrzymywać numer. Przykłady dołączanych bloków to akapit rozwijający pozycję, listing kodu, obraz, tabela lub blok uwagi. Kontynuacja sygnalizuje dalszy ciąg tematu pozycji. Treści rozpoczynającej nowy temat nie dołącza się w ten sposób, lecz nadaje się jej własny numer.
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+. Raport miesięczny porównuje wydatki z budżetem:
++
+[cols="<2,>1,>1",options="header"]
+|===
+|Wydatek |Budżet (EUR) |Wykonanie (EUR)
+|Druk |300 |240
+|Transport |200 |230
+|===
++
+Różnicę oblicza się jako rzeczywiste wydatki pomniejszone o budżet.
+. Skarbnik podpisuje raport przed rozesłaniem.
+----
+
+(Tabela i jej wyjaśnienie należą do porównania. Podpisanie raportu jest osobnym tematem.)
+====
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+. Raport podaje łączne wydatki za miesiąc.
++
+Sala spotkań mieści 40 osób.
+----
+
+(Pojemność sali jest osobnym tematem i wymaga własnego akapitu.)
+====
+. Akapit kontynuacji, po którym następują głębiej zagnieżdżone xref:#numerowany-akapit[numerowane akapity], potrzebuje jeszcze jednego wiersza `{plus}` między akapitem a pierwszą głębszą pozycją. Ten znak `{plus}` kończy akapit kontynuacji i dołącza głębsze pozycje do tego samego elementu nadrzędnego. Bez tego wiersza lub pustego wiersza rozdzielającego renderer może włączyć znaczniki głębszych pozycji do akapitu kontynuacji. Pusty wiersz może dać poprawny wynik renderowania, ale nie spełnia wymaganego przez te wytyczne zapisu `{plus}`. Następna pozycja na tym samym poziomie nie potrzebuje takiego znaku `{plus}`, ponieważ jej znacznik sam kończy akapit kontynuacji.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+. Urzędnik sprawdza każdy wniosek przed rejestracją.
++
+Te same kontrole dotyczą wniosków papierowych i internetowych.
+.. Wnioskodawca podpisał formularz.
+.. Wnioskodawca podał adres kontaktowy.
+----
+
+(Znaczniki głębszej listy zostają włączone do akapitu kontynuacji, ponieważ brakuje zamykającego go znacznika kontynuacji.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+. Urzędnik sprawdza każdy wniosek przed rejestracją.
++
+Te same kontrole dotyczą wniosków papierowych i internetowych.
++
+.. Wnioskodawca podpisał formularz.
+.. Wnioskodawca podał adres kontaktowy.
+----
+====
+
+[[jawne-kotwice]]
+=== Jawne kotwice przy najdokładniejszych celach
+
+. Część tekstu, do której prowadzi xref:#odwolanie[odwołanie], ma jawną kotwicę zapisaną w podwójnych nawiasach kwadratowych, na przykład `+[[identyfikator-kebab-case]]+`. Pierwszy pasujący przypadek z poniższej listy określa najmniejszy cel w pełni definiujący przywoływane pojęcie. Kotwica znajduje się:
+.. bezpośrednio przed słowem, bez spacji ani podziału wiersza, jeśli jedno słowo w pełni definiuje pojęcie,
+.. bezpośrednio przed pierwszym słowem zdania lub pozycji listy, bez spacji ani podziału wiersza, jeśli jedno zdanie lub pozycja w pełni definiuje pojęcie,
+.. bezpośrednio przed pierwszym słowem akapitu, bez spacji ani podziału wiersza, jeśli jeden akapit w pełni definiuje pojęcie,
+.. w osobnym wierszu nad tabelą lub rysunkiem, jeśli cała tabela lub rysunek definiuje pojęcie,
+.. w osobnym wierszu nad blokiem dosłownym lub listingiem z tytułem, jeśli cały blok jest celem,
+.. w osobnym wierszu bezpośrednio nad nagłówkiem sekcji, jeśli cała sekcja definiuje pojęcie.
+. Między kotwicą a jej tabelą, rysunkiem, blokiem dosłownym z tytułem lub listingiem z tytułem mogą znajdować się wyłącznie tytuł i atrybuty bloku. Żaden pusty wiersz nie oddziela kotwicy od bloku.
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Zobacz xref:#tabela-dostepu[tabelę dostępu].
+
+[[tabela-dostepu]]
+.Tabela dostępu
+[cols="1,1",options="header"]
+|===
+|Rola |Dostęp
+|Czytelnik |Odczyt
+|===
+----
+(Kotwica identyfikuje całą tabelę. Tytuł i ustawienia tabeli pojawiają się między kotwicą a tabelą, bez pustych wierszy.)
+====
+. [[etykieta-odwolania]]_Etykieta odwołania_ to domyślny tekst przypisany kotwicy dla odsyłacza źródłowego lub xref:#odwolanie[odwołania], które nie podaje tekstu łącza.
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+W `+[[raport-roczny,Raport roczny Muzeum Nadbrzeżnego za 2026]]+` element `raport-roczny` jest identyfikatorem kotwicy, a _Raport roczny Muzeum Nadbrzeżnego za 2026_ jest xref:#etykieta-odwolania[etykietą odwołania]. Odsyłacz zapisany jako `+<<raport-roczny>>+` wyświetla _Raport roczny Muzeum Nadbrzeżnego za 2026_.
+====
+. [[etykiety-kotwic]]Kotwice sekcji i zwykłe kotwice poza sekcjami zawierają wyłącznie identyfikator kotwicy, na przykład `+[[terminy-platnosci]]+`. Tylko pozycje w xref:#wykaz-zrodel[wykazie źródeł] zawierają xref:#etykieta-odwolania[etykiety odwołań], zgodnie z xref:#zapis-wykazu-zrodel[regułami formatowania wykazu źródeł].
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+[[platnosci-czynszu,Płatności czynszu]]
+=== Płatności czynszu
+
+[[termin-platnosci,termin płatności]]Czynsz jest płatny pierwszego dnia każdego miesiąca.
+----
+
+(Kotwica sekcji i zwykła kotwica poza sekcją deklarują zakazane xref:#etykieta-odwolania[etykiety odwołań].)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+[[platnosci-czynszu]]
+=== Płatności czynszu
+
+[[termin-platnosci]]Czynsz jest płatny pierwszego dnia każdego miesiąca.
+----
+
+(Obie kotwice zawierają tylko identyfikatory.)
+====
+. [[format-identyfikatora-kotwicy]]Identyfikator kotwicy jest nazwą małymi literami w formacie kebab-case, w języku dokumentu, i nazywa treść, a nie jej położenie. Litery ze znakami diakrytycznymi zastępuje się podstawowymi literami ASCII, na przykład `terminy-platnosci` dla _Terminy płatności_. Jawny identyfikator pozostaje niezmieniony po zmianie tytułu. Identyfikator automatyczny powstaje z tekstu nagłówka, więc zmiana nagłówka po cichu psuje każde xref:#odwolanie[odwołanie], które do niego prowadzi.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+== Umowa najmu
+
+Warunki płatności opisano w <<_płatności_czynszu>>.
+
+=== Płatności czynszu
+
+Czynsz jest płatny pierwszego dnia każdego miesiąca.
+
+_Kaucja najmu_ to kwota przechowywana jako zabezpieczenie zobowiązań najemcy. Kaucja na podstawie tej umowy wynosi 1 000 EUR.
+----
+
+(Automatycznie wygenerowany cel zmienia się po zmianie nagłówka.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+== Umowa najmu
+
+Warunki płatności opisano w sekcji xref:#platnosci-czynszu[].
+
+[[platnosci-czynszu]]
+=== Płatności czynszu
+
+[[harmonogram-platnosci-czynszu]]Czynsz jest płatny pierwszego dnia każdego miesiąca.
+
+[[kaucja-najmu]]_Kaucja najmu_ to kwota przechowywana jako zabezpieczenie zobowiązań najemcy. [[kwota-kaucji]]Kaucja na podstawie tej umowy wynosi 1 000 EUR.
+----
+
+(Sekcja, harmonogram płatności, zdefiniowany termin i kwota mają osobne jawne cele.)
+====
+
+[[odwolania-do-definicji]]
+=== Odwołania do definicji w każdym akapicie
+
+. [[lacza-powtornych-uzyc-pojec]]Gdy akapit używa pojęcia zdefiniowanego w innym miejscu dokumentu, pierwsza wzmianka o tym pojęciu ma xref:#odwolanie[odwołanie] do definicji. Odwołanie używa `xref` i jawnej kotwicy definicji. Późniejsze wzmianki w tym samym akapicie mogą pozostać bez łącza.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+Najemca wpłaca kaucję najmu.
+----
+
+(Kaucja najmu jest zdefiniowana w innym miejscu, ale jej pierwsza wzmianka tutaj nie ma xref:#odwolanie[odwołania].)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Najemca wpłaca xref:#kaucja-najmu[kaucję najmu].
+----
+
+(Pierwsza wzmianka o kaucji najmu ma xref:#odwolanie[odwołanie] do definicji.)
+====
+
+. Dla odwołań do definicji każdy akapit tekstu ma własny zakres pierwszego użycia, w tym akapit w komórce tabeli lub dołączony kontynuacją listy. Zawijanie wierszy źródłowych nie rozpoczyna nowego zakresu.
+
+. [[bez-odwolan-do-wlasnego-naglowka]]xref:#odwolanie[Odwołanie] nigdy nie prowadzi do nagłówka bieżącej sekcji. Odwołania do definicji i innych kotwic wewnątrz tej sekcji są dozwolone.
+
+. xref:#odwolanie[Odwołanie] do sekcji może używać pustych nawiasów, na przykład `+xref:#platnosci-czynszu[]+`, aby wyświetlić tytuł sekcji. [[tekst-odwolania-do-kotwicy]]Odwołanie do każdej innej kotwicy, w tym pozycji w xref:#wykaz-zrodel[wykazie źródeł], zawiera jawny tekst łącza wewnątrz nawiasów `xref`. Tekst łącza nie może składać się wyłącznie z białych znaków. Odsyłacze źródłowe podlegają xref:#przypisy-zrodlowe[konwencjom przypisów źródłowych].
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+[[termin-zlozenia]]Termin złożenia to 15 maja 2026.
+
+Wniosek musi dotrzeć przed xref:#termin-zlozenia[].
+----
+
+(Celem jest stwierdzenie, więc xref:#odwolanie[odwołanie] wymaga jawnego tekstu łącza.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+[[termin-zlozenia]]Termin złożenia to 15 maja 2026.
+
+Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
+----
+
+(xref:#odwolanie[Odwołanie] podaje tekst łącza jawnie.)
+====
+
+[[zapis-wykazu-zrodel]]
+=== Pozycje wykazu źródeł z kotwicami i polami
+
+. xref:#wykaz-zrodel[Wykaz źródeł] jest ostatnią sekcją dokumentu, zatytułowaną [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, z kotwicą blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań poza sekcjami] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format kebab-case z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
+
+. xref:#etykieta-odwolania[Etykieta odwołania] daje dość kontekstu, by rozpoznać źródło, i pozostaje czytelna przy powtarzaniu w odsyłaczach źródłowych. Zawiera dane identyfikujące, takie jak temat źródła, autor lub organizacja i rok, bez odtwarzania całej pozycji. Etykieta odwołania jest unikalna wśród pozycji i różna od identyfikatora kotwicy. Wiersz pozycji zawiera wyłącznie etykietę odwołania, zapisaną kursywą.
++
+[.bad-example]
+.{bad-icon} Zły przykład: zbyt ogólna etykieta
+====
+Źródło ma etykietę _Przewodnik_.
+
+(xref:#etykieta-odwolania[Etykieta odwołania] nie identyfikuje organizacji ani dzieła.)
+====
++
+[.bad-example]
+.{bad-icon} Zły przykład: zbyt szczegółowa etykieta
+====
+Źródło ma etykietę _Przewodnik dla zwiedzających Muzeum Nadbrzeżne, wydanie czwarte, opublikowany przez Radę Muzeum w 2026, z cenami biletów, godzinami otwarcia i opisami wystaw_.
+
+(xref:#etykieta-odwolania[Etykieta odwołania] jest nieporęczna przy powtarzaniu w odsyłaczach źródłowych.)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Źródło ma etykietę _Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026_.
+
+(xref:#etykieta-odwolania[Etykieta odwołania] identyfikuje organizację, temat i rok.)
+====
+
+. Pola pozycji następują po jej wierszu, po jednym w wierszu, każde zapisane jako znacznik `Key::` i jego wartość. Otwiera je wiersz atrybutu `[horizontal.source-fields]`, który renderuje rekord małą czcionką w dwóch kolumnach. Wartości dosłowne, takie jak ścieżka archiwalna i skrót, pozostają zapisane czcionką o stałej szerokości.
+
+. Pozycja wymienia pola w tej kolejności:
+.. xref:#tytul-zrodla[`Title`],
+.. xref:#typ-zrodla[`Type`],
+.. xref:#typy-zrodel[pola typu źródła], w podanej dla nich kolejności,
+.. pole xref:#definicja-statusu-zrodla[`Status`],
+.. xref:#klasa-zrodla[pola klasy], w podanej dla nich kolejności.
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+[[sources]]
+== Źródła
+
+. [[umowa-dostawy,Umowa Drukarni Portowej na katalogi, 2026]]_Umowa Drukarni Portowej na katalogi, 2026_
+[horizontal.source-fields]
+Title:: Umowa druku katalogów
+Type:: Contract
+Parties:: Drukarnia Portowa i Muzeum Nadbrzeżne
+Concluded on:: 15 czerwca 2026
+Status:: final, podpisano 15 czerwca 2026
+Archived as:: `.adocent/resources/sources/delivery-agreement.pdf`
+SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
+
+. [[przewodnik-zwiedzajacego,Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026]]_Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026_
+[horizontal.source-fields]
+Title:: Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026
+Type:: Publication
+Authors:: Rada Muzeum
+Year:: 2026
+Edition:: 4.
+Not archived:: książka papierowa
+----
+====
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+* [[[umowa-dostawy]]] Umowa przesłana w pewnym momencie. SHA-256: abc.
+----
+
+(Pozycja nie ma czytelnej xref:#etykieta-odwolania[etykiety odwołania], kompletnych pól ani użytecznego skrótu.)
+====
+
+[[przypisy-zrodlowe]]
+=== Przypisy źródłowe ze źródłem, lokalizacją i cytatem
+
+. [[przypis-zrodlowy]]_Przypis źródłowy_ identyfikuje źródła uzasadniające twierdzenie. Zawiera co najmniej jedną pozycję dla każdego przywołanego źródła. Gdy twierdzenie potrzebuje fragmentów z różnych miejsc tego samego źródła, w jednym przypisie źródłowym dopuszcza się osobne pozycje tego źródła, każdą z własnym lokalizatorem i cytatem.
+
+. Każda pozycja źródła zaczyna się od odwołania do pozycji w xref:#wykaz-zrodel[wykazie źródeł]. Odwołanie używa podwójnych nawiasów kątowych wokół identyfikatora kotwicy pozycji, na przykład `+<<umowa-dostawy>>+`, i wyświetla jej xref:#etykieta-odwolania[etykietę odwołania]. xref:#lokalizator[Lokalizator] następuje po odwołaniu po przecinku i spacji. xref:#cytat[Cytat] następuje po lokalizatorze po dwukropku i spacji. Średnik i spacja rozdzielają pozycje źródeł:
++
+[source,asciidoc]
+----
+Dostawca dostarczy 500 katalogów do 30 września 2026.footnote:dostawa[<<umowa-dostawy>>, punkt 2: "+dostarczyć 500 katalogów do 2026-09-30+".]
+
+Termin dostawy to 30 września 2026.footnote:dostawa[]
+
+Pierwsza dostawa zapewnia połowę miejsc siedzących sali.footnote:pojemnosc[Inferred from: <<umowa-dostawy>>, punkt 3: "+pierwsza dostawa zawiera 50 krzeseł+"; <<plan-obiektu>>, s. 2: "+sala mieści 100 krzeseł+".]
+----
+
+. [[ponowne-uzycie-przypisu]]Postać z pustymi nawiasami ponownie przywołuje wcześniejszy przypis pod tym samym numerem, więc akapit zaczerpnięty z jednego źródła powtarza odsyłacz przy każdym zdaniu bez powtarzania treści. Prefiks `Inferred from:` rozróżnia xref:#test-pochodzenia[klasy twierdzeń]: z nim przypis wskazuje przesłanki xref:#twierdzenie-wywnioskowane[wniosku], a bez niego uzasadnia xref:#twierdzenie-przytoczone[twierdzenie przytoczone].
+
+. xref:#cytat[Cytat] ujmuje się w cudzysłowy, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus zapobiegają zmianie cytowanego tekstu przez podstawienia AsciiDoc.
+
+. xref:#cytat[Cytat] zachowuje brzmienie źródła, nawet gdy nie spełnia ono reguł językowych dokumentu.
+
+. Zamykający nawias kwadratowy wewnątrz xref:#cytat[cytatu] zapisuje się jako `\]`, aby nie kończył przypisu.
+
+. Przypis jest zwykłym przypisem, jeśli jego treść nie zaczyna się od odwołania do pozycji w xref:#wykaz-zrodel[wykazie źródeł]. Żadna reguła tej sekcji nie ogranicza zwykłego przypisu.
+. Twierdzenie oparte na xref:#zrodlo-internetowe[źródle internetowym] używa xref:#przypis-zrodlowy[przypisu źródłowego] do wskazania pozycji tego źródła w xref:#wykaz-zrodel[wykazie źródeł]. Pozycja podaje adres internetowy w polu xref:#adres-zrodla[`URL`]. Bezpośrednie łącze do źródła internetowego nie zastępuje przypisu źródłowego.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+Muzeum https://museum.example.com/visit[otwiera się o 10:00^].
+----
+
+(Łącze otwiera stronę internetową, ale nie zapewnia xref:#przypis-zrodlowy[przypisu źródłowego].)
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Muzeum otwiera się o 10:00.footnote:godziny-otwarcia[<<informacje-dla-zwiedzajacych>>, Godziny otwarcia: "+Muzeum otwiera się o 10:00.+".]
+----
+
+(Pozycja `informacje-dla-zwiedzajacych` w xref:#wykaz-zrodel[wykazie źródeł] zapisuje `https://museum.example.com/visit` w polu xref:#adres-zrodla[`URL`].)
+====
+
+[[interpunkcja-przypisow]]
+=== Kropki w przypisach źródłowych, interpunkcja zdań w pozostałych
+
+xref:#przypis-zrodlowy[Przypis źródłowy] kończy się kropką po ostatniej pozycji źródła. Zwykły przypis kończy się znakiem wymaganym przez ostatnie zdanie: kropką, znakiem zapytania lub wykrzyknikiem. Ponowne użycie przypisu w postaci `+footnote:id[]+` nie dodaje tekstu, więc wewnątrz nawiasów nie dodaje się interpunkcji.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+Sala mieści 100 osób.footnote:[Liczba obejmuje prelegentów]
+
+Oszacowanie obejmuje dostawę.footnote:[Czy oszacowanie obejmuje montaż.]
+
+Dostawca dostarczy 500 katalogów do 30 września 2026.footnote:dostawa[<<umowa-dostawy>>, punkt 2: "+dostarczyć 500 katalogów do 2026-09-30+"]
+----
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Sala mieści 100 osób.footnote:[Liczba obejmuje prelegentów.]
+
+Oszacowanie obejmuje dostawę.footnote:[Czy oszacowanie obejmuje montaż?]
+
+Dostawca dostarczy 500 katalogów do 30 września 2026.footnote:dostawa[<<umowa-dostawy>>, punkt 2: "+dostarczyć 500 katalogów do 2026-09-30+".]
+
+Termin dostawy to 30 września 2026.footnote:dostawa[]
+----
+====
+
+[[tekst-lacza-z-twierdzeniem]]
+=== Łącza zewnętrzne na twierdzeniach, które uzasadniają
+
+. Łącze zewnętrzne obejmuje frazę uzasadnianą przez wskazane źródło, aby zdanie zachowywało znaczenie po usunięciu znaczników. Tekst łącza taki jak _tutaj_ lub _ta strona_ oraz sam adres URL wklejony w środek zdania nie niosą informacji o celu.
++
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+Urząd odbiera odpady z gospodarstw domowych w każdy wtorek. Terminy odbioru podano tutaj: https://council.example.com/waste/schedule.
+----
+====
++
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+Urząd https://council.example.com/waste/schedule[odbiera odpady z gospodarstw domowych w każdy wtorek^].
+----
+
+(Tekst łącza niesie informację o harmonogramie odbioru.)
+====
+
+. Łącze prowadzące czytelnika poza dokument kończy się znakiem `^`. W HTML żąda to osobnego kontekstu przeglądania. Przeglądarka decyduje, czy użyje karty, czy okna.
+
+[[znaczenie-formatowania-srodtekstowego]]
+=== Odrębne zastosowania kursywy, pogrubienia i czcionki o stałej szerokości
+
+[[role-formatowania-srodtekstowego]]Każdy znacznik śródtekstowy ma jedną rolę. Fragment pisany czcionką o stałej szerokości oznacza literały techniczne, takie jak ścieżki, domeny, adresy IP, rozszerzenia plików, klucze konfiguracji, nagłówki HTTP lub identyfikatory, zgodnie z xref:#formatowanie-literalow-technicznych[regułą formatowania kodu]. Kursywa oznacza termin fachowy, termin obcojęzyczny, nazwę własną produktu lub elementu interfejsu, słowo przywołane jako słowo i słowo wyróżnione dla podkreślenia. Pogrubienia używa się wyłącznie dla xref:#naglowek-akapitu[nagłówków akapitów].
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+[source,asciidoc]
+----
+*Zatwierdzony budżet* jest zapisany w _budget.csv_ pod nagłówkiem *Zatwierdzony budżet*.
+----
+
+(Termin i nazwa nagłówka są pogrubione, choć żadne z nich nie jest xref:#naglowek-akapitu[nagłówkiem akapitu]. Nazwa pliku jest zapisana kursywą zamiast czcionką o stałej szerokości.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+[source,asciidoc]
+----
+_Zatwierdzony budżet_ jest zapisany w `budget.csv` pod nagłówkiem _Zatwierdzony budżet_.
+----
+====
+
+[[przeglad-koncowy]]
+== Przegląd końcowy
+
+Przed przekazaniem dokumentu przeczytaj go w wyrenderowanej postaci i wykonaj trzy procedury przeglądu z tej sekcji w podanej kolejności.
+
+. Każda procedura zależy od wyników poprzednich. xref:#przeglad-odsylaczy-zrodlowych[Przegląd odsyłaczy źródłowych] ustala, co dokument może twierdzić, xref:#przeglad-kazdego-akapitu[przegląd akapitów] porządkuje pozostałe zdania, a xref:#przeglad-terminologii[przegląd terminologii] obejmuje sformułowania powstałe po pierwszych dwóch procedurach.
+. Wykonuj każdą procedurę również podczas pisania, gdy zmieni się materiał, który sprawdza. Przegląd końcowy jest ostatnim wykonaniem procedury, a nie pierwszym.
+. Po poprawce powtórz sprawdzenia, na które wpływa zmiana, dla zmienionego fragmentu i treści od niego zależnej. Procedura kończy się, gdy sprawdzenia nie znajdują już nic do poprawy.
+
+[[niezalezny-przeglad]]
+=== Niezależny przegląd, gdy jest dostępny
+
+Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdzający własne odsyłacze źródłowe czyta każde twierdzenie już z przekonaniem o jego prawdziwości, a to przekonanie utrzymuje się podczas przychylnego ponownego czytania, przez co rzeczywista wada umyka. Recenzent nie ma takiego przekonania, jeśli nie widział wersji roboczej lub otrzymuje tylko twierdzenie, cytat i źródło. Taki recenzent wykrywa to, co autor przeocza. Niezależny recenzent, druga osoba lub subagent AI, przeprowadza weryfikację, jeśli jest dostępny. W przeciwnym razie przeprowadza ją autor, ponieważ samokontrola, choć słabsza, jest lepsza niż jej brak.
+
+[[przeglad-odsylaczy-zrodlowych]]
+=== Przegląd każdego odsyłacza źródłowego względem źródła
+
+. Rozpatruj xref:#odsylacz-zrodlowy[odsyłacze źródłowe] po kolei i zastosuj do każdego następne cztery kroki. Ostatni krok wyszukuje następnie twierdzenia bez odsyłacza źródłowego.
+. Otwórz przywołane xref:#zrodlo[źródło] w miejscu wskazanym przez xref:#lokalizator[lokalizator], a dla xref:#odsylacz-zrodlowy[odsyłacza] do xref:#zlecenie[zlecenia] otwórz oryginalne zlecenie. Nigdy nie pracuj z pamięci o źródle. Gdy nie można zapoznać się ze źródłem, poinformuj zlecającego i przywróć dostęp albo wskaż inne źródło uzasadniające twierdzenie. Gdy twierdzenie pozostaje nieweryfikowalne, wskaż lukę lub usuń twierdzenie.
+. Znajdź xref:#cytat[cytat] słowo w słowo i przeczytaj jego otoczenie. Dla faktu wizualnego obejrzyj obszar wskazany przez xref:#lokalizator[lokalizator]. Jeśli tekstu lub lokalizacji nie ma, przeszukaj resztę xref:#zrodlo[źródła] w poszukiwaniu zamierzonego uzasadnienia. Popraw cytat i lokalizator, jeśli uzasadnienie znajduje się w innym miejscu źródła.
+. [[sprawdzenie-uzasadnienia-twierdzenia]]Porównaj twierdzenie ze znalezionymi dowodami.
+.. xref:#twierdzenie-przytoczone[Twierdzenie przytoczone] jest uzasadnione, gdy dowody i ich kontekst wspierają każdą jego część.
+.. xref:#twierdzenie-wywnioskowane[Twierdzenie wywnioskowane] jest uzasadnione, gdy dowody wspierają każdą przesłankę, a wniosek wynika z tych przesłanek łącznie.
+. Zachowaj xref:#odsylacz-zrodlowy[odsyłacz źródłowy], którego twierdzenie jest uzasadnione. [[ocena-brak-uzasadnienia]]Odsyłacz źródłowy, którego twierdzenie nie przechodzi właściwego sprawdzenia, otrzymuje ocenę _brak uzasadnienia_. Zawęź lub popraw twierdzenie, aż dowody je uzasadnią, albo wskaż xref:#zrodlo[źródło], które je uzasadnia. Gdy żadne źródło nie uzasadnia twierdzenia, wskaż lukę lub usuń twierdzenie zgodnie z xref:#zakaz-wymyslania-faktow[zakazem wymyślania faktów]. Wraz z usuniętym twierdzeniem usuwa się jego odsyłacz.
+. Sklasyfikuj każde stwierdzenie bez xref:#odsylacz-zrodlowy[odsyłacza źródłowego] za pomocą xref:#test-pochodzenia[testu pochodzenia] i xref:#wypowiedzi-wprowadzajace-i-relacjonujace[rozróżnienia między wprowadzaniem a relacjonowaniem]. Dodaj odsyłacz do każdego znalezionego xref:#twierdzenie-przytoczone[twierdzenia przytoczonego] i xref:#twierdzenie-wywnioskowane[twierdzenia wywnioskowanego], a następnie sprawdź nowy xref:#odsylacz-zrodlowy[odsyłacz źródłowy] według powyższych kroków.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Wersja robocza wskazuje stronę 41 sprawozdania finansowego jako źródło wydatków na sprzęt w wysokości 90 000 EUR. Autor pamięta tę kwotę i akceptuje odsyłacz. Strona 41 podaje planowane zakupy. Zapisane wydatki znajdują się na stronie 12 i wynoszą 30 000 EUR.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Autor otwiera sprawozdanie finansowe i sprawdza zapisane wydatki przed oceną twierdzenia. Zapis podaje 30 000 EUR na sprzęt. Twierdzenie poprawia się do tej kwoty i kategorii, a odsyłacz prowadzi do zapisu wydatków.
+====
+
+[[przeglad-kazdego-akapitu]]
+=== Przegląd tematu i związków w każdym akapicie
+
+. Sprawdź każdy akapit względem xref:#regula-jednego-tematu[reguły jednego tematu na akapit] według poniższych kroków i tak samo sprawdź każdą komórkę tabeli zawierającą więcej niż jedno zdanie.
+. [[sprawdzenie-tematu-akapitu]]Określ temat akapitu jednym zdaniem i przeczytaj każde zdanie w odniesieniu do tego tematu.
+. [[sprawdzenie-wkladu-zdania]]Usuń lub przenieś każde zdanie, które nie rozwija tematu akapitu.
+.. Usuń zdanie, które nic nie wnosi do dokumentu.
+.. Przenieś zdanie wnoszące treść do dokumentu do akapitu, którego temat rozwija, albo do nowego akapitu, jeśli żaden nie obejmuje tego tematu.
+. Sprawdź przyczyny, warunki i inne związki wskazane w akapicie względem faktów. Popraw lub usuń związek, którego fakty nie uzasadniają, pozostawiając same fakty bez zmian.
+. [[sprawdzenie-kolejnosci-zdan]]Uporządkuj zdania zgodnie z xref:#regula-kolejnosci[regułą kolejności]. Umieść twierdzenie nadrzędne przed dowodami i konsekwencjami, przyczynę przed skutkiem, a warunek wstępny przed tym, co od niego zależy.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+Biblioteka jest otwarta sześć dni w tygodniu, ponieważ wypożycza książki, udostępnia miejsca do nauki i organizuje spotkania społeczności.
+
+(Wymienione działania nie ustalają przyczyny harmonogramu otwarcia.)
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Biblioteka jest otwarta sześć dni w tygodniu. Wypożycza książki, udostępnia miejsca do nauki i organizuje spotkania społeczności.
+
+(Akapit opisuje usługi biblioteki bez wymyślania przyczyny harmonogramu otwarcia.)
+====
+
+[[przeglad-terminologii]]
+=== Przegląd spójności terminologii
+
+. Zbierz terminy używane w dokumencie: w tekście, nagłówkach, listach, tabelach, diagramach, podpisach i tekstach łączy xref:#odwolanie[odwołań], zgodnie z xref:#scisle-nazewnictwo[regułą nazewnictwa]. Przeczytaj każde użycie w kontekście, aby ustalić, które pojęcie nazywa.
+. Nadaj każdemu pojęciu własny xref:#termin-kanoniczny[termin kanoniczny], gdy jeden termin nazywa kilka pojęć, i zaktualizuj zmienione użycia. Rozstrzygnij to przed następnym krokiem, ponieważ terminu nazywającego kilka pojęć nie można porównywać z innymi terminami.
+. Porównaj terminy, które wydają się nazywać jedno pojęcie. Wybierz jeden xref:#termin-kanoniczny[termin kanoniczny] i zastąp pozostałe tam, gdzie użycia potwierdzają, że rzeczywiście nazywają to samo pojęcie. Zachowaj odrębne terminy, gdy nazywają pojęcia powiązane, ale różne.
+. Wyszukaj w dokumencie każdy zastąpiony termin i zaktualizuj użycia, które nadal nazywają to samo pojęcie. Przeczytaj ponownie zmienione fragmenty, aby potwierdzić zachowanie znaczenia.
+
+[[o-dokumencie]]
+== O dokumencie
+
+. Tekst źródłowy tego dokumentu jest napisany w języku znaczników https://asciidoc.org[AsciiDoc^].
+. Tekst źródłowy tego dokumentu musi być zgodny z link:README-guideline-writing.adoc[Wytycznymi pisania tekstów użytkowych^]. Wytyczne są przechowywane obok tekstu źródłowego w tym samym repozytorium Git.
+. Aplikacja https://github.com/ciechanowiec/adocent[`adocent`^] sprawdza i konwertuje tekst źródłowy tego dokumentu.
+. Aby sprawdzić tekst źródłowy tego dokumentu, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
++
+[source,bash,subs="attributes+"]
+----
+adocent lint "{docname}{docfilesuffix}"
+----
+. Aby wyeksportować ten dokument do HTML, PDF i DOCX, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
++
+[source,bash,subs="attributes+"]
+----
+adocent convert "{docname}{docfilesuffix}" --to html --to pdf --to docx
+----
+
+ifdef::backend-html5[]
+ifndef::env-github[]
+++++
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
+<script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+++++
+endif::[]
+endif::[]
