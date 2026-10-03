@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.TreeEntry;
+import java.io.File;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
@@ -21,7 +22,7 @@ class SetupReportTest {
 
     private static final String README = "README.adoc";
 
-    private static final Path DIRECTORY = Path.of("/work/offer");
+    private static final Path DIRECTORY = Path.of(File.separator, "work", "offer");
 
     private static final String BLUE_BOLD = "\033[1m\033[34m";
 

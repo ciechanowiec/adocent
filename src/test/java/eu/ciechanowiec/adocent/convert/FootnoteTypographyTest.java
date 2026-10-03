@@ -33,6 +33,10 @@ class FootnoteTypographyTest {
 
     private static final double TOLERANCE = 0.05;
 
+    private static final String LAST_LINE_ENDING = "Finish.";
+
+    private static final String SHORT_NOTE = "Brief.";
+
     private static final String EXPLANATION = "An explanation of the supporting evidence. ";
 
     @ParameterizedTest
@@ -93,14 +97,16 @@ class FootnoteTypographyTest {
             .flatMap(page -> page.get("lines").valueStream())
             .filter(line -> line.get("size").asDouble() == FOOTNOTE_SIZE).toList();
         assertTrue(lines.size() > 1);
-        for (JsonNode line : lines) {
-            assertEquals(left, line.get("x").asDouble(), TOLERANCE, line.toString());
-            String text = line.get("text").asString();
-            if (text.endsWith("Finish.") || "Brief.".equals(text)) {
-                assertTrue(line.get("right").asDouble() < RIGHT_EDGE - TOLERANCE, line.toString());
-            } else {
-                assertEquals(RIGHT_EDGE, line.get("right").asDouble(), TOLERANCE, line.toString());
-            }
+        lines.forEach(line -> assertNoteLine(line, left));
+    }
+
+    private static void assertNoteLine(JsonNode line, double left) {
+        assertEquals(left, line.get("x").asDouble(), TOLERANCE, line.toString());
+        String text = line.get("text").asString();
+        if (text.endsWith(LAST_LINE_ENDING) || SHORT_NOTE.equals(text)) {
+            assertTrue(line.get("right").asDouble() < RIGHT_EDGE - TOLERANCE, line.toString());
+        } else {
+            assertEquals(RIGHT_EDGE, line.get("right").asDouble(), TOLERANCE, line.toString());
         }
     }
 }

@@ -23,11 +23,11 @@ class PdfCompressionTest {
             placement
         );
         assertFalse(result.get("pages").isEmpty());
-        for (JsonNode page : result.get("pages")) {
-            assertFalse(page.get("filters").isEmpty());
-            for (JsonNode filter : page.get("filters")) {
-                assertEquals("FlateDecode", filter.asString());
-            }
-        }
+        result.get("pages").valueStream().forEach(PdfCompressionTest::assertCompressed);
+    }
+
+    private static void assertCompressed(JsonNode page) {
+        assertFalse(page.get("filters").isEmpty());
+        page.get("filters").valueStream().forEach(filter -> assertEquals("FlateDecode", filter.asString()));
     }
 }

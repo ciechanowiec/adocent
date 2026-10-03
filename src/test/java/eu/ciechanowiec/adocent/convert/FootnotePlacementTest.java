@@ -61,6 +61,17 @@ class FootnotePlacementTest {
 
     private static final int LONG_NOTE_REPETITIONS = 600;
 
+    private static final String PINNED = """
+        = Pinned
+        :notitle:
+
+        Opening paragraph.
+
+        == Following section
+
+        Claim.footnote:[Short note.]
+        """;
+
     private static final String SOURCE = """
         = Notes
         :doctype: %s
@@ -152,21 +163,28 @@ class FootnotePlacementTest {
         assertTrue(pages.getLast().get(TEXT).asString().contains("The final words."), evidence.toString());
         String complete = pages.stream().map(page -> page.get(TEXT).asString()).collect(Collectors.joining("\n"));
         assertEquals(LONG_NOTE_REPETITIONS, Pattern.compile("explanation\\.").matcher(complete).results().count());
-        for (int index = 1; index < pages.size(); index++) {
-            JsonNode page = pages.get(index);
-            assertTrue(page.get(TEXT).asString().contains("[1] (continued)"), page.toString());
-            assertTrue(
-                page.get("links").valueStream().anyMatch(link -> (MARKER + 1).equals(link.get("target").asString()))
-            );
-        }
-        for (JsonNode page : pages) {
-            assertTrue(page.get(TEXT).asString().contains("explanation"), page.toString());
-            assertTrue(
-                page.get("runs").valueStream()
+        assertTrue(
+            pages.stream().skip(1).allMatch(page -> page.get(TEXT).asString().contains("[1] (continued)")),
+            evidence.toString()
+        );
+        assertTrue(
+            pages.stream().skip(1).allMatch(
+                page -> page.get("links").valueStream()
+                    .anyMatch(link -> (MARKER + 1).equals(link.get("target").asString()))
+            ),
+            evidence.toString()
+        );
+        assertTrue(
+            pages.stream().allMatch(page -> page.get(TEXT).asString().contains("explanation")), evidence.toString()
+        );
+        assertTrue(
+            pages.stream().allMatch(
+                page -> page.get("runs").valueStream()
                     .filter(run -> run.get(TEXT).asString().contains("explanation"))
                     .allMatch(run -> run.get("y").asDouble() > FOOTER_TOP)
-            );
-        }
+            ),
+            evidence.toString()
+        );
     }
 
     @Test
@@ -220,26 +238,31 @@ class FootnotePlacementTest {
     void paginatesRowsAgainstEachPagesFootnoteArea(@TempDir Path root) {
         String rows = IntStream.rangeClosed(1, DENSE_NOTES).mapToObj(
             number -> "|ROW " + number + " claim.footnote:[Note " + number + ". "
-                + "Explanation. ".repeat(ROW_EXPLANATIONS) + "Ending" + number + ".]\n"
+                + "Explanation. ".repeat(ROW_EXPLANATIONS) + "Ending%d.]%n".formatted(number)
         ).collect(Collectors.joining());
         String source = "= Tables\n\n" + "Padding paragraph.\n\n".repeat(TABLE_PADDING)
             + "[cols=\"1\"]\n|===\n" + rows + "|===\n";
         JsonNode evidence = rendered(root, source, FootnotePlacement.FLOATING);
         assertTrue(evidence.get(PASSES).asInt() < PASS_LIMIT, evidence.toString());
         assertMarkerPages(evidence, DENSE_NOTES);
-        for (int number = 1; number <= DENSE_NOTES; number++) {
-            int page = evidence.get(DESTINATIONS).get(NOTE + number).get(PAGE).asInt();
-            assertTrue(evidence.get(PAGES).get(page - 1).get(TEXT).asString().contains("Ending" + number + "."));
-        }
-        for (JsonNode page : evidence.get(PAGES)) {
-            double notesTop = page.get("notes").valueStream().mapToDouble(note -> note.get("top").asDouble())
-                .max().orElse(0);
-            assertTrue(
-                page.get("runs").valueStream()
+        assertTrue(
+            IntStream.rangeClosed(1, DENSE_NOTES).allMatch(
+                number -> evidence.get(PAGES).get(evidence.get(DESTINATIONS).get(NOTE + number).get(PAGE).asInt() - 1)
+                    .get(TEXT).asString().contains("Ending%d.".formatted(number))
+            ),
+            evidence.toString()
+        );
+        assertTrue(
+            evidence.get(PAGES).valueStream().allMatch(
+                page -> page.get("runs").valueStream()
                     .filter(run -> run.get(TEXT).asString().startsWith("ROW"))
-                    .allMatch(run -> run.get("y").asDouble() > notesTop), page.toString()
-            );
-        }
+                    .allMatch(
+                        run -> run.get("y").asDouble() > page.get("notes").valueStream()
+                            .mapToDouble(note -> note.get("top").asDouble()).max().orElse(0)
+                    )
+            ),
+            evidence.toString()
+        );
     }
 
     @Test
@@ -310,16 +333,7 @@ class FootnotePlacementTest {
     @Test
     void releasesPagePinsWhenTheHeadingParagraphAndNoteFitTogether(@TempDir Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        SafePath input = workspace.written("""
-            = Pinned
-            :notitle:
-
-            Opening paragraph.
-
-            == Following section
-
-            Claim.footnote:[Short note.]
-            """);
+        SafePath input = workspace.written(PINNED);
         new PdfPasses().rendered(manifest -> pinnedPass(workspace, input, manifest, "{\"pins\":{\"unit-5\":2}}"));
         JsonNode result = evidence(workspace);
         assertEquals(1, result.get(PAGES).size(), result.toString());

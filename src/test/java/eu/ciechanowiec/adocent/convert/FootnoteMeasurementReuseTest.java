@@ -47,8 +47,7 @@ class FootnoteMeasurementReuseTest {
     @SneakyThrows
     private static void changedPass(ConvertWorkspace workspace, Path manifest, String change, boolean warm) {
         boolean changed = !warm || !FIRST_LAYOUT.equals(Files.readString(manifest));
-        String note = changed || !"text".equals(change)
-            ? "An explanation of the supporting evidence. ".repeat(REPETITIONS) : "Brief.";
+        String note = note(changed, change);
         String paragraphs = IntStream.range(0, NOTES)
             .mapToObj(number -> "Claim " + number + ".footnote:[" + note + "]\n\n").collect(Collectors.joining());
         workspace.written("= Measurements\n:notitle:\n\n" + paragraphs);
@@ -59,6 +58,11 @@ class FootnoteMeasurementReuseTest {
         );
         Path theme = workspace.written("measurement.yml", theme(change, changed)).value();
         nativePass(workspace, manifest, theme);
+    }
+
+    private static String note(boolean changed, String change) {
+        return changed || !"text".equals(change)
+            ? "An explanation of the supporting evidence. ".repeat(REPETITIONS) : "Brief.";
     }
 
     private static String theme(String change, boolean changed) {
