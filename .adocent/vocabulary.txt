@@ -2,6 +2,9 @@ adocent
 AsciiDoc
 Asciidoctor
 AsciidoctorJ
+CodeRay
+Consolas
+JRuby
 LanguageTool
 Morfologik
 PascalCase

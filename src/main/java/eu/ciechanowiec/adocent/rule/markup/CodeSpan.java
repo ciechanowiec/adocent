@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -30,11 +31,14 @@ record CodeSpan(MarkupLine line, int start, int end) {
     /**
      * Gives every monospaced span written on a line.
      *
+     * <p>Protected literal text is masked before finding delimiters, so backticks printed inside
+     * an example cannot close its enclosing span. The retained span still reads the original source.
+     *
      * @param line the line to read
      * @return the spans, in the order they are written
      */
     static List<CodeSpan> in(MarkupLine line) {
-        return SPAN.matcher(line.text())
+        return SPAN.matcher(AnchorDeclarations.withoutPassthrough(line.text()))
             .results()
             .map(match -> new CodeSpan(line, match.start(), match.end()))
             .toList();

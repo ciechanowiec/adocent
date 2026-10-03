@@ -42,7 +42,7 @@ record ReferenceDocuments(ProjectRepository repository, ParsedDocument parsed) {
             new ReferenceContext(
                 structure.references().paragraphs(), targets, structure.references().scopes(),
                 structure.references().visuals(), structure.references().abstracts()
-            ), structure.anchors()
+            ), structure.anchors(), structure.descriptionTerms()
         );
         return new ParsedDocument(
             document, new NativeFacts(facts.sourceRecords(), facts.headings(), facts.blocks(), attached)

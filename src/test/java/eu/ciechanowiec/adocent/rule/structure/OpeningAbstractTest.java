@@ -106,7 +106,7 @@ class OpeningAbstractTest {
                 facts.sourceRecords(), facts.headings(), facts.blocks(),
                 new DocumentStructure(
                     structure.bodies(), structure.lists(), structure.tables(), structure.cells(), unmarked,
-                    structure.anchors()
+                    structure.anchors(), structure.descriptionTerms()
                 )
             )
         );

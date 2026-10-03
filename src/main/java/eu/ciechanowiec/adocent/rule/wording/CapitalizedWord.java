@@ -56,18 +56,27 @@ public record CapitalizedWord(Language language, Vocabulary vocabulary) {
     }
 
     /**
+     * Says whether the dictionary gives the written word any proper-name reading.
+     *
+     * @param word the word as written, without surrounding punctuation
+     * @return whether a name reading exists, even when a lowercase homograph has an ordinary reading
+     */
+    public boolean properName(String word) {
+        return this.readings(word).stream().anyMatch(CapitalizedWord::proper);
+    }
+
+    /**
      * Says whether the dictionary knows a capitalized word as a name and as nothing else.
      *
      * @param word the word as written
      * @return whether the word has a name reading and its lowercase spelling no ordinary one
      */
     public boolean nameOnly(String word) {
-        return this.readings(word).stream().anyMatch(CapitalizedWord::proper) && !this.ordinaryWord(word);
+        return this.properName(word) && !this.ordinaryWord(word);
     }
 
     private boolean common(String word) {
-        List<AnalyzedToken> capital = this.readings(word);
-        return capital.stream().noneMatch(CapitalizedWord::proper) && this.ordinaryWord(word);
+        return !this.properName(word) && this.ordinaryWord(word);
     }
 
     private static boolean proper(AnalyzedToken token) {

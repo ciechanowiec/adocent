@@ -68,7 +68,8 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
             ),
             nodes.stream().flatMap(
                 located -> new NativeBlockAnchor(located.node(), located.context()).attached().stream()
-            ).toList()
+            ).toList(),
+            new NativeDescriptionTerms(this.root(), this.context()).all()
         );
     }
 

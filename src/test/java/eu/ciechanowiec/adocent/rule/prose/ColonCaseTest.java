@@ -15,18 +15,14 @@ import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Which capitalized words after a colon the rule leaves alone.
  *
- * <p>The rule reads the shape of the word rather than a list of the names it knows, so what it lets
- * through is a property of three expressions and not of any document. The fixture of the rule shows
- * one common word being objected to. The three shapes a defined term is written in are shown here,
- * because a fixture can only ever carry one of them at a time.
- *
- * <p>The fourth thing it lets through is not a shape at all but the vocabulary of the document, so
- * the two answers that vocabulary gives are read here as well: a term written in one case is a name
- * and stands, and a term offering both cases states nothing and is objected to like any word.
+ * <p>Dictionary names retain their capitals in both document languages. The established exceptions
+ * for name shapes and exact vocabulary spellings remain, while ordinary words still produce findings.
  */
 class ColonCaseTest {
 
@@ -45,6 +41,35 @@ class ColonCaseTest {
     @Test
     void leavesAQualifiedNameAlone(@TempDir Path root) {
         assertEquals(List.of(), messages(root, "The run reads one file: Pool.properties holds it."));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        {
+            "ENGLISH, English",
+            "ENGLISH, Polish",
+            "ENGLISH, London",
+            "ENGLISH, Alice",
+            "POLISH, Warszawy",
+            "POLISH, Jana"
+        }
+    )
+    void leavesDictionaryProperNamesAlone(Language language, String name, @TempDir Path root) {
+        assertEquals(
+            List.of(),
+            messages(root, "A name: %s.".formatted(name), new Vocabulary(Set.of()), language)
+        );
+    }
+
+    @Test
+    void retainsCommonWordFindingsBesideDictionaryNames(@TempDir Path root) {
+        assertEquals(
+            List.of("'Value' is a common word capitalized directly after a colon"),
+            messages(
+                root,
+                "The parser accepts these languages: English and Polish. It reads one field: Value holds it."
+            )
+        );
     }
 
     @Test
@@ -68,6 +93,16 @@ class ColonCaseTest {
     }
 
     @Test
+    void preservesAPeriodThatBelongsToAVocabularyName(@TempDir Path root) {
+        assertEquals(
+            List.of(),
+            messages(
+                root, "The tool prints one name: Zzqxword.", new Vocabulary(Set.of("Zzqxword."))
+            )
+        );
+    }
+
+    @Test
     void objectsToAWordTheVocabularyAcceptsInEitherCase(@TempDir Path root) {
         assertEquals(
             List.of("'Servlet' is a common word capitalized directly after a colon"),
@@ -83,13 +118,17 @@ class ColonCaseTest {
         return messages(root, prose, new Vocabulary(Set.of()));
     }
 
-    @SneakyThrows
     private static List<String> messages(Path root, String prose, Vocabulary vocabulary) {
+        return messages(root, prose, vocabulary, Language.ENGLISH);
+    }
+
+    @SneakyThrows
+    private static List<String> messages(Path root, String prose, Vocabulary vocabulary, Language language) {
         Path file = root.resolve(NAME);
         Files.writeString(file, "= Title%n%n%s%n".formatted(prose));
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument document = new DocumentParse(
-            repository, repository.required(file), Language.ENGLISH
+            repository, repository.required(file), language
         ).parsed();
         return new ColonCase(vocabulary).findings(document).stream()
             .map(Finding::message)

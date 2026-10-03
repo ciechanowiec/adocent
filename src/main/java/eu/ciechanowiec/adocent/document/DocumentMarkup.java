@@ -80,7 +80,7 @@ record DocumentMarkup(
             new ReferenceContext(
                 references.paragraphs(), references.documents(), references.scopes(), references.visuals(),
                 new NativeAbstracts(root).all()
-            ), read.anchors()
+            ), read.anchors(), read.descriptionTerms()
         );
     }
 }
