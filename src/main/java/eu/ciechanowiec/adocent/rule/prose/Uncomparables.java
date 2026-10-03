@@ -22,8 +22,17 @@ import java.util.List;
  */
 record Uncomparables() implements BuiltInCheck {
 
+    /*
+     * A number directly before more, alone or joined to it by or or and, makes more count the things
+     * the adjective describes rather than grade the adjective, as in one or more singular nouns. The
+     * number is bounded by any character other than a letter or digit rather than by a word boundary,
+     * so the underscore opening an italic phrase such as _one or more singular nouns_ bounds it too.
+     */
+    private static final String COUNTED = "(?<!(?:^|[^\\p{L}\\p{N}])"
+        + "(?:\\d{1,9}|one|two|three|four|five|six|seven|eight|nine|ten)\\s(?:(?:or|and)\\s)?)";
+
     private static final String ENGLISH
-        = "\\b(?:absolutely|most|more|less|least|very|quite|largely|extremely|increasingly"
+        = "\\b(?:absolutely|most|" + COUNTED + "more|less|least|very|quite|largely|extremely|increasingly"
             + "|kind of|mildy|hardly|greatly|sort of)\\s+(?:%s)\\b";
 
     /*

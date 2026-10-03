@@ -1,3 +1,7 @@
 = Title
 
 The identifier is unique within the pool.
+
+Each name takes one or more singular modifiers, and two more complete passes follow.
+
+The pattern reads _one or more singular modifiers_ as a count.
