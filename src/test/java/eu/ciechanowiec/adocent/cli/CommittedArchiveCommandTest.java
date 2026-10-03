@@ -3,8 +3,10 @@ package eu.ciechanowiec.adocent.cli;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -59,11 +61,24 @@ class CommittedArchiveCommandTest {
     @SneakyThrows
     void gitReadFailureIsOperationalAndNeverAWarning(String language, @TempDir Path root) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
-        Files.writeString(root.resolve(".git/HEAD"), "invalid reference\n");
+        Files.delete(root.resolve(".git/objects").resolve(objectPath(root)));
         Outcome result = run.perform(LINT, ArchiveIdentityCommandTest.document(language), JSON);
         assertEquals(ExitCode.FAILED, result.code());
         assertTrue(result.silentOnStandardOutput());
         assertTrue(result.diagnostics().contains("Git committed-source evidence could not be read"));
+    }
+
+    /*
+     * The commit HEAD names is taken away rather than HEAD itself. A repository whose HEAD names
+     * nothing is no repository to Git at all, and the lint preflight, which asks Git about ignored
+     * paths before any source is read, would report that instead of the read this test is about.
+     */
+    private static String objectPath(Path root) {
+        String head = IsolatedAccount.configured().git()
+            .required(root, "The test could not read HEAD", List.of("rev-parse", "HEAD"))
+            .output()
+            .strip();
+        return head.substring(0, 2) + "/" + head.substring(2);
     }
 
     private static void assertFinding(Outcome result, boolean draft, int line) {

@@ -50,7 +50,7 @@ class ControlledFilesTest {
 
     @SneakyThrows
     private static void initialized(Path workspace) {
-        Files.createDirectory(workspace.resolve(".git"));
-        new Initialization(workspace).performed();
+        IsolatedAccount.repositoryAt(workspace);
+        new Initialization(workspace, IsolatedAccount.configured()).performed();
     }
 }

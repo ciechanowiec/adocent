@@ -16,6 +16,8 @@ class RepositoryOwnControlledFilesTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
+            ".editorconfig",
+            ".gitattributes",
             "README-guideline-writing.adoc",
             ".adocent/adocent.schema.json"
         }

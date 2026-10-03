@@ -31,10 +31,19 @@ class EmailFieldsCommandTest {
 
     private static final String SENDER = "Anna Nowak <anna.nowak@example.com>";
 
-    private static final String MAIL = String.join(
-        "\r\n", "From: =?utf-8?q?Anna_Nowak?= <anna.nowak@example.com>", "Date: Tue, 22 Sep 2026 14:05:31 +0200",
-        "Subject: Gate", "Content-Type: text/plain", "", "The gate is open.", ""
-    );
+    /*
+     * Written with line feeds alone. The controlled .gitattributes has Git store every text file
+     * with line feeds, so an archive written with carriage returns would be committed as other bytes
+     * than the file holds, and Source.GitPinned would read it as never pinned.
+     */
+    private static final String MAIL = """
+        From: =?utf-8?q?Anna_Nowak?= <anna.nowak@example.com>
+        Date: Tue, 22 Sep 2026 14:05:31 +0200
+        Subject: Gate
+        Content-Type: text/plain
+
+        The gate is open.
+        """;
 
     @ParameterizedTest
     @CsvSource(

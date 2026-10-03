@@ -13,12 +13,18 @@ import java.util.stream.Stream;
  * changed. The summary counts every kind of change the run made and names the adocent version the
  * project files now match, which is what tells a reader whether an upgrade reached the repository.
  *
+ * <p>A run that set a new project up names the repository it created and the initial commit it made,
+ * and draws the files that commit left behind, so the person sees what they now have.
+ *
  * @param changed   the files the run created or updated, in the order the run synchronized them
  * @param unchanged how many project files the run left as they were
+ * @param setup     what the run did to set a new project up
  * @param version   the adocent version the project files now match
  * @param elapsed   how long the run took
  */
-public record SynchronizationReport(List<ChangedFile> changed, long unchanged, String version, Elapsed elapsed) {
+public record SynchronizationReport(
+    List<ChangedFile> changed, long unchanged, ProjectSetup setup, String version, Elapsed elapsed
+) {
 
     /**
      * The change of a file the run wrote where nothing stood.
@@ -59,10 +65,26 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
      * @return the whole report, without a line break at its end
      */
     public String text(Decoration decoration) {
-        Stream<String> files = this.changed().isEmpty()
-            ? Stream.empty()
-            : Stream.concat(this.files(decoration), Stream.of(NOTHING));
-        return Stream.concat(files, this.summary(decoration)).collect(Collectors.joining(BREAK));
+        Stream<String> sections = Stream.of(
+            this.files(decoration).toList(), this.founded(decoration), this.drawn()
+        )
+            .filter(section -> !section.isEmpty())
+            .flatMap(section -> Stream.concat(section.stream(), Stream.of(NOTHING)));
+        return Stream.concat(sections, this.summary(decoration)).collect(Collectors.joining(BREAK));
+    }
+
+    private List<String> founded(Decoration decoration) {
+        Stream<String> repository = this.setup().repositoryCreated()
+            ? Stream.of("Created a Git repository")
+            : Stream.empty();
+        Stream<String> commit = this.setup().commit().stream().map("Committed %s"::formatted);
+        return Stream.concat(repository, commit)
+            .map(line -> INDENT + decoration.succeeded() + line)
+            .toList();
+    }
+
+    private List<String> drawn() {
+        return this.setup().tree().stream().map(line -> INDENT + line).toList();
     }
 
     private Stream<String> files(Decoration decoration) {

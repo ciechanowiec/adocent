@@ -26,6 +26,8 @@ final class ProjectLayout {
     );
 
     private static final List<String> CONTROLLED = List.of(
+        ".editorconfig",
+        ".gitattributes",
         "README-guideline-writing.adoc",
         ".adocent/adocent.schema.json",
         ".adocent/resources/visuals/.gitkeep",
@@ -38,6 +40,8 @@ final class ProjectLayout {
         ".adocent/vocabulary.txt"
     );
 
+    private static final List<String> TEMPLATES = List.of("README.adoc");
+
     List<String> directories() {
         return DIRECTORIES;
     }
@@ -48,6 +52,14 @@ final class ProjectLayout {
 
     List<String> initializedFiles() {
         return INITIALIZED;
+    }
+
+    List<String> templateFiles() {
+        return TEMPLATES;
+    }
+
+    String ignoreFile() {
+        return IgnoredPaths.FILE;
     }
 
     /**
@@ -75,6 +87,13 @@ final class ProjectLayout {
     private static Optional<FileState> initialized(String relativePath) {
         return INITIALIZED.contains(relativePath)
             ? Optional.of(FileState.INITIALIZED)
-            : Optional.empty();
+            : rooted(relativePath);
+    }
+
+    private static Optional<FileState> rooted(String relativePath) {
+        if (TEMPLATES.contains(relativePath)) {
+            return Optional.of(FileState.TEMPLATE);
+        }
+        return IgnoredPaths.FILE.equals(relativePath) ? Optional.of(FileState.GUARDED) : Optional.empty();
     }
 }

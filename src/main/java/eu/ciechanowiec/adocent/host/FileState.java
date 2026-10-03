@@ -21,6 +21,18 @@ public enum FileState {
     INITIALIZED,
 
     /**
+     * Content the project repository owns after adocent creates it, which {@link Initialization} writes
+     * only in a run that also creates the Git repository, and only when the target path does not exist.
+     */
+    TEMPLATE,
+
+    /**
+     * Content the project repository owns, whose effect adocent guards. {@link Initialization} creates
+     * the file when it is missing and otherwise appends only what the effect lacks.
+     */
+    GUARDED,
+
+    /**
      * Content the project repository owns entirely. {@link Initialization} neither writes nor deletes it.
      */
     FOREIGN

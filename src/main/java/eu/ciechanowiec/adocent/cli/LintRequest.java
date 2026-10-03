@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerCommand;
 import eu.ciechanowiec.adocent.host.ControlledFiles;
+import eu.ciechanowiec.adocent.host.IgnoredPaths;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.lint.LintResult;
@@ -32,6 +34,9 @@ public record LintRequest(SafePath document, boolean json, ShownPath shown) impl
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
         new ControlledFiles(environment.workingDirectory()).verified();
+        new IgnoredPaths(
+            ProjectRepository.requiredAt(environment.workingDirectory()), environment.account().git()
+        ).verified();
         LintResult result = new LintRun(
             ProjectRuleSet.of(environment.workingDirectory()), this.document()
         ).result();

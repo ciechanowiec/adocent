@@ -7,7 +7,15 @@
 # OS
 .DS_Store
 Thumbs.db
-~$*.docx
+~$*.doc*
+~$*.dot*
+~$*.xls*
+~$*.xlt*
+~$*.ppt*
+~$*.pps*
+~$*.pot*
+*.~vsd*
+*.laccdb
 *.docx.tmp
 .~lock.*#
 
@@ -25,10 +33,26 @@ hs_err_pid*
 
 # Node / TypeScript
 node_modules/
+.pnp
+.pnp.js
+.yarn/install-state.gz
 dist/
+dist-tarballs/
 build/
-coverage/
 *.tsbuildinfo
+.type-coverage/
+
+# Testing
+coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Environment & secrets
+.env
+.env*.local
+*.pem
 
 # Next.js / Payload CMS
 .next/

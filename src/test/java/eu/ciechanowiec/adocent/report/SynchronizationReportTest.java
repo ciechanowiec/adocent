@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /*
@@ -32,7 +33,7 @@ class SynchronizationReportTest {
                 "Synchronized the project files with adocent 1.4.0: 1 created, 1 updated, 5 unchanged",
                 "  Init took 0.3s"
             ),
-            new SynchronizationReport(changed, 5, VERSION, TOOK).text(PLAIN).lines().toList()
+            new SynchronizationReport(changed, 5, ProjectSetup.none(), VERSION, TOOK).text(PLAIN).lines().toList()
         );
     }
 
@@ -40,7 +41,31 @@ class SynchronizationReportTest {
     void saysThatTheFilesAlreadyMatchWhenNothingChanged() {
         assertEquals(
             List.of("The project files already match adocent 1.4.0: 7 unchanged", "  Init took 0.3s"),
-            new SynchronizationReport(List.of(), 7, VERSION, TOOK).text(PLAIN).lines().toList()
+            new SynchronizationReport(List.of(), 7, ProjectSetup.none(), VERSION, TOOK).text(PLAIN).lines().toList()
+        );
+    }
+
+    @Test
+    void namesTheRepositoryAndTheCommitOfANewProjectAndDrawsItsFiles() {
+        List<ChangedFile> changed = List.of(new ChangedFile("README.adoc", SynchronizationReport.CREATED));
+        ProjectSetup setup = new ProjectSetup(
+            true, Optional.of("1a2b3c4 chore: initialize the adocent documentation project"),
+            List.of(".", "└── README.adoc")
+        );
+        assertEquals(
+            List.of(
+                "  README.adoc  created",
+                "",
+                "  Created a Git repository",
+                "  Committed 1a2b3c4 chore: initialize the adocent documentation project",
+                "",
+                "  .",
+                "  └── README.adoc",
+                "",
+                "Synchronized the project files with adocent 1.4.0: 1 created",
+                "  Init took 0.3s"
+            ),
+            new SynchronizationReport(changed, 0, setup, VERSION, TOOK).text(PLAIN).lines().toList()
         );
     }
 }

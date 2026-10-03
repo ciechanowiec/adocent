@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.host;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,6 +13,8 @@ class ProjectLayoutTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
+            ".editorconfig",
+            ".gitattributes",
             "README-guideline-writing.adoc",
             ".adocent/adocent.schema.json",
             ".adocent/resources/visuals/.gitkeep",
@@ -43,17 +46,30 @@ class ProjectLayoutTest {
         assertEquals(Optional.of(FileState.FOREIGN), new ProjectLayout().stateOf(path));
     }
 
+    @Test
+    void marksTheReadmeAsATemplate() {
+        assertEquals(Optional.of(FileState.TEMPLATE), new ProjectLayout().stateOf("README.adoc"));
+    }
+
+    @Test
+    void marksTheRootIgnoreFileAsGuarded() {
+        assertEquals(Optional.of(FileState.GUARDED), new ProjectLayout().stateOf(".gitignore"));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"README.adoc", "src/main/java/Example.java", ".adocentish/file.txt"})
+    @ValueSource(
+        strings = {"docs/README.adoc", "src/main/java/Example.java", ".adocentish/file.txt", "docs/.gitignore"}
+    )
     void reachesNoFileOutsideTheLayout(String path) {
         assertEquals(Optional.empty(), new ProjectLayout().stateOf(path));
     }
 
     @Test
-    void namesFiveControlledFilesAndTwoInitializedFiles() {
+    void namesSevenControlledFilesTwoInitializedFilesAndOneTemplate() {
         ProjectLayout layout = new ProjectLayout();
-        assertEquals(5, layout.controlledFiles().size());
+        assertEquals(7, layout.controlledFiles().size());
         assertEquals(2, layout.initializedFiles().size());
+        assertEquals(List.of("README.adoc"), layout.templateFiles());
     }
 
     @Test

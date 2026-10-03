@@ -57,7 +57,7 @@ final class CommandGrammar {
         root.versionProvider(new ReportedVersion());
         root.addOption(versionOption());
         root.addSubcommand(
-            INIT, this.command(INIT, "Synchronize the project files.", "adocent init")
+            INIT, this.command(INIT, "Set up the project repository and synchronize its files.", "adocent init")
         );
         root.addSubcommand(LINT, this.lintCommand());
         root.addSubcommand(CONVERT, this.convertCommand());

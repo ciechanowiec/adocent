@@ -4,60 +4,33 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+import java.util.Set;
 
 /**
  * One file under {@code initialization/} inside the adocent JAR.
  *
  * <p>The resource is the authority on what a controlled file holds, so it can both write itself into
- * the project repository and say whether a file there still matches it. Writing goes through a staged
- * file beside the target and one move, so a reader never sees a half-written file.
+ * the project repository and say whether a file there still matches it. Writing is a staged write, so
+ * a reader never sees a half-written file.
  *
- * <p>The staged file is a path adocent writes, so it passes project path safety in its own right
- * rather than on the strength of the target it was derived from. A path already inside the repository
- * says nothing about the one beside it, and a symbolic link waiting under the staged name would carry
- * the write out of the repository while every check on the target still passed.
+ * <p>A file that changes the meaning of the directory it sits in, such as the Git attributes or the
+ * editor configuration, is stored under an added {@code .asset} suffix. Stored under its own name, it
+ * would govern the source directory of adocent that carries it rather than only the project it is
+ * written into.
  *
- * @param path the path of the resource under {@code initialization/}, which is also the path of the
- *             file it supplies relative to the project repository root
+ * @param path the path of the file the resource supplies, relative to the project repository root
  */
 record InitializationResource(String path) {
 
     private static final String ROOT = "/initialization/";
 
-    private static final String STAGED_SUFFIX = ".adocent-tmp";
+    private static final String STORED_SUFFIX = ".asset";
+
+    private static final Set<String> STORED_APART = Set.of(".gitattributes", ".editorconfig");
 
     void copiedTo(ProjectRepository repository, SafePath target) {
-        Path written = target.value();
-        Path staged = repository.required(
-            written.resolveSibling(written.getFileName() + STAGED_SUFFIX)
-        ).value();
-        try {
-            Files.write(staged, this.content());
-            Files.move(
-                staged, written,
-                StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE
-            );
-        } catch (IOException exception) {
-            discarded(staged);
-            throw new UncheckedIOException("Writing %s failed".formatted(this.path()), exception);
-        }
-    }
-
-    /*
-     * Takes the staged file away from a write that failed. The layout names the file it was staged
-     * for and nothing else, so a staged file left lying is a file of the .adocent directory that the
-     * layout does not name, which is a foreign file, and adocent neither writes nor deletes those.
-     * The failure already on its way out is the one the run reports, so a cleanup that cannot finish
-     * says nothing over it.
-     */
-    private static void discarded(Path staged) {
-        try {
-            Files.deleteIfExists(staged);
-        } catch (IOException _) {
-            // The failure the run is already reporting is the one worth reading.
-        }
+        new StagedWrite(repository, target).written(this.content(), this.path());
     }
 
     boolean matches(Path target) {
@@ -73,6 +46,11 @@ record InitializationResource(String path) {
     }
 
     private byte[] content() {
-        return new CarriedResource(ROOT + this.path()).bytes();
+        return new CarriedResource(ROOT + this.stored()).bytes();
+    }
+
+    private String stored() {
+        String name = this.path().substring(this.path().lastIndexOf('/') + 1);
+        return STORED_APART.contains(name) ? this.path() + STORED_SUFFIX : this.path();
     }
 }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -60,13 +61,18 @@ class PackagedJarIT {
         assertEquals(new JarVersion().reported(), outcome.output().lines().findFirst().orElse(""));
     }
 
+    /*
+     * Git runs on the host for this command alone, under an isolated configuration, so the archive
+     * shows it reaches the program and commits without the identity of the person running the build.
+     */
     @SneakyThrows
     @Test
-    void initializesTheRepositoryItIsRunIn(@TempDir Path root) {
-        Files.createDirectory(root.resolve(GIT_MARKER));
+    void setsANewProjectUpInTheDirectoryItIsRunIn(@TempDir Path root) {
         Outcome outcome = ran(root, "init");
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics());
         assertTrue(Files.isDirectory(root.resolve(INITIALIZED)), outcome.output());
+        assertTrue(Files.isDirectory(root.resolve(GIT_MARKER)), outcome.output());
+        assertTrue(outcome.output().contains("Committed "), outcome.output());
     }
 
     @Test
@@ -83,10 +89,11 @@ class PackagedJarIT {
      */
     @SneakyThrows
     private static Outcome ran(Path workingDirectory, String... arguments) {
-        Path output = Files.createTempFile(workingDirectory.getParent(), "output", ".txt");
-        Path diagnostics = Files.createTempFile(workingDirectory.getParent(), "diagnostics", ".txt");
         ProcessBuilder builder = new ProcessBuilder(invocation(arguments));
         builder.directory(workingDirectory.toFile());
+        builder.environment().putAll(IsolatedAccount.environment());
+        Path output = Files.createTempFile(workingDirectory.getParent(), "output", ".txt");
+        Path diagnostics = Files.createTempFile(workingDirectory.getParent(), "diagnostics", ".txt");
         builder.redirectOutput(output.toFile());
         builder.redirectError(diagnostics.toFile());
         int code = builder.start().waitFor();

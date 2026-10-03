@@ -11,6 +11,7 @@ import eu.ciechanowiec.adocent.container.RuntimeImageReference;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Severity;
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolRule;
@@ -50,8 +51,6 @@ class WarningRuleRunTest {
 
     private static final String FAILING = "failing";
 
-    private static final String MARKER = ".git";
-
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
 
     private static final String OPENING = "version: " + new JarVersion().reported() + "\nrules:\n";
@@ -76,7 +75,7 @@ class WarningRuleRunTest {
     void writesAWarningAndStillEndsTheRunAsCompleted(RuleFixture fixture, @TempDir Path workspace) {
         ByteArrayOutputStream produced = new ByteArrayOutputStream();
         ByteArrayOutputStream reported = new ByteArrayOutputStream();
-        ExitCode code = new Adocent(streams(produced, reported), workspace, IN_IMAGE)
+        ExitCode code = new Adocent(streams(produced, reported), workspace, IN_IMAGE, IsolatedAccount.configured())
             .execute("lint", staged(fixture, workspace), "--json");
         String written = produced.toString(StandardCharsets.UTF_8);
         assertEquals(ExitCode.COMPLETED, code, written + reported.toString(StandardCharsets.UTF_8));
@@ -105,14 +104,14 @@ class WarningRuleRunTest {
     }
 
     /*
-     * The workspace is made a project the way the fixture asks for it: the marker of a repository
-     * root is written first, so that a fixture asking for no repository still has a root, then the
-     * project is initialized as the command initializes one, and the fixture that asks for a
-     * repository initializes over that marker afterwards.
+     * The workspace is made a project the way the fixture asks for it: a Git repository is created
+     * first, because the lint preflight reads the ignore rules from Git, then the project is
+     * initialized as the command initializes one, and the fixture that asks for a committed state
+     * commits over that repository afterwards.
      */
     @SneakyThrows
     private static String staged(RuleFixture fixture, Path workspace) {
-        Files.createDirectories(workspace.resolve(MARKER));
+        IsolatedAccount.repositoryAt(workspace);
         initialized(workspace);
         Path file = workspace.resolve(fixture.source().getFileName().toString());
         Files.copy(fixture.source(), file);
@@ -124,7 +123,10 @@ class WarningRuleRunTest {
     }
 
     private static void initialized(Path workspace) {
-        new Adocent(streams(new ByteArrayOutputStream(), new ByteArrayOutputStream()), workspace, IN_IMAGE)
+        new Adocent(
+            streams(new ByteArrayOutputStream(), new ByteArrayOutputStream()), workspace, IN_IMAGE,
+            IsolatedAccount.configured()
+        )
             .execute("init");
     }
 

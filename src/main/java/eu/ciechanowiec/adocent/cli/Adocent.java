@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.HostAccount;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -44,6 +45,8 @@ public final class Adocent {
 
     private final ContainerBoundary boundary;
 
+    private final HostAccount account;
+
     /**
      * Creates a run that writes to the given streams and reads paths relative to the given directory.
      *
@@ -66,9 +69,24 @@ public final class Adocent {
      * @param boundary         the side of the container boundary the run is on
      */
     public Adocent(ConsoleStreams streams, Path workingDirectory, ContainerBoundary boundary) {
+        this(streams, workingDirectory, boundary, HostAccount.current());
+    }
+
+    /**
+     * Creates a run on the given side of the container boundary, working for the given account.
+     *
+     * @param streams          the streams the run writes its output and its diagnostics to
+     * @param workingDirectory the directory a relative path on the command line is resolved against
+     * @param boundary         the side of the container boundary the run is on
+     * @param account          the account the run works for
+     */
+    public Adocent(
+        ConsoleStreams streams, Path workingDirectory, ContainerBoundary boundary, HostAccount account
+    ) {
         this.streams = streams;
         this.workingDirectory = workingDirectory;
         this.boundary = boundary;
+        this.account = account;
     }
 
     static void main(String[] args) {
@@ -174,6 +192,6 @@ public final class Adocent {
     }
 
     private ProjectEnvironment environment() {
-        return new ProjectEnvironment(this.streams, this.workingDirectory, this.boundary);
+        return new ProjectEnvironment(this.streams, this.workingDirectory, this.boundary, this.account);
     }
 }

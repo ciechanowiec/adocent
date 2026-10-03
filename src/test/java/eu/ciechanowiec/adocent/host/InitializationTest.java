@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.host;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,47 +16,46 @@ import org.junit.jupiter.api.io.TempDir;
 
 class InitializationTest {
 
+    private static final HostAccount ACCOUNT = IsolatedAccount.configured();
+
     private static final String SCHEMA = ".adocent/adocent.schema.json";
 
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
 
     private static final String GUIDELINE = "README-guideline-writing.adoc";
 
+    private static final String GITATTRIBUTES = ".gitattributes";
+
     private static final String HAND_EDIT = "hand edited\n";
 
-    @Test
-    @SneakyThrows
-    void refusesToRunOutsideAGitRepository(@TempDir Path workspace) {
-        assertThrows(FailedRunException.class, () -> new Initialization(workspace).performed());
-    }
+    private static final String ADOCENT = ".adocent";
 
     @Test
     @SneakyThrows
     void createsEveryDirectoryAndFileTheLayoutNames(@TempDir Path workspace) {
         repositoryAt(workspace);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         ProjectLayout layout = new ProjectLayout();
         layout.directories().forEach(
             relative -> assertTrue(Files.isDirectory(workspace.resolve(relative)), relative)
         );
-        layout.controlledFiles().forEach(
-            relative -> assertTrue(Files.isRegularFile(workspace.resolve(relative)), relative)
-        );
-        layout.initializedFiles().forEach(
-            relative -> assertTrue(Files.isRegularFile(workspace.resolve(relative)), relative)
-        );
+        Stream.of(layout.controlledFiles(), layout.initializedFiles(), List.of(layout.ignoreFile()))
+            .flatMap(List::stream)
+            .forEach(relative -> assertTrue(Files.isRegularFile(workspace.resolve(relative)), relative));
     }
 
     @Test
     @SneakyThrows
     void reportsWhatItDidToEachFile(@TempDir Path workspace) {
         repositoryAt(workspace);
-        assertEquals(List.of(7L), changes(new Initialization(workspace).performed(), Synchronization.Change.CREATED));
-        Files.writeString(workspace.resolve("README-guideline-writing.adoc"), "Edited by hand\n");
+        assertEquals(
+            List.of(10L), changes(new Initialization(workspace, ACCOUNT).performed(), Synchronization.Change.CREATED)
+        );
+        Files.writeString(workspace.resolve(GUIDELINE), "Edited by hand\n");
         Files.writeString(workspace.resolve(".adocent/vocabulary.txt"), "adocent\n");
-        Synchronization again = new Initialization(workspace).performed();
+        Synchronization again = new Initialization(workspace, ACCOUNT).performed();
         assertEquals(List.of(1L), changes(again, Synchronization.Change.UPDATED));
-        assertEquals(List.of(6L), changes(again, Synchronization.Change.UNCHANGED));
+        assertEquals(List.of(9L), changes(again, Synchronization.Change.UNCHANGED));
     }
 
     private static List<Long> changes(Synchronization synchronization, Synchronization.Change change) {
@@ -66,19 +66,53 @@ class InitializationTest {
     @SneakyThrows
     void overwritesAHandEditedControlledFileOnTheNextRun(@TempDir Path workspace) {
         repositoryAt(workspace);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         Files.writeString(workspace.resolve(SCHEMA), HAND_EDIT);
-        new Initialization(workspace).performed();
+        Files.writeString(workspace.resolve(GITATTRIBUTES), HAND_EDIT);
+        new Initialization(workspace, ACCOUNT).performed();
         assertNotEquals(HAND_EDIT, Files.readString(workspace.resolve(SCHEMA)));
+        assertEquals("* text=auto eol=lf\n", Files.readString(workspace.resolve(GITATTRIBUTES)));
+    }
+
+    @Test
+    @SneakyThrows
+    void writesTheEditorConfigurationByteForByte(@TempDir Path workspace) {
+        repositoryAt(workspace);
+        new Initialization(workspace, ACCOUNT).performed();
+        assertEquals(
+            """
+                root = true
+
+                [*]
+                end_of_line = lf
+                insert_final_newline = true
+                charset = utf-8
+                trim_trailing_whitespace = true
+                indent_style = space
+                indent_size = 4
+                max_line_length = 120
+
+                [*.{yml,yaml}]
+                indent_size = 2
+
+                [*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}]
+                indent_size = 2
+                max_line_length = 100
+
+                [*.{json,jsonc}]
+                indent_size = 2
+                """,
+            Files.readString(workspace.resolve(".editorconfig"))
+        );
     }
 
     @Test
     @SneakyThrows
     void keepsAnEditedInitializedFileOnTheNextRun(@TempDir Path workspace) {
         repositoryAt(workspace);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         Files.writeString(workspace.resolve(CONFIGURATION), HAND_EDIT);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         assertEquals(HAND_EDIT, Files.readString(workspace.resolve(CONFIGURATION)));
     }
 
@@ -86,10 +120,10 @@ class InitializationTest {
     @SneakyThrows
     void neitherWritesNorDeletesAForeignFile(@TempDir Path workspace) {
         repositoryAt(workspace);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         Path foreign = workspace.resolve(".adocent/notes.txt");
         Files.writeString(foreign, HAND_EDIT);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         assertEquals(HAND_EDIT, Files.readString(foreign));
     }
 
@@ -98,16 +132,25 @@ class InitializationTest {
     void refusesADirectoryWhereATargetFileBelongs(@TempDir Path workspace) {
         repositoryAt(workspace);
         Files.createDirectories(workspace.resolve(SCHEMA));
-        assertThrows(FailedRunException.class, () -> new Initialization(workspace).performed());
+        assertThrows(FailedRunException.class, () -> new Initialization(workspace, ACCOUNT).performed());
+    }
+
+    @Test
+    @SneakyThrows
+    void refusesADirectoryWhereTheIgnoreFileBelongs(@TempDir Path workspace) {
+        repositoryAt(workspace);
+        Files.createDirectories(workspace.resolve(".gitignore"));
+        assertThrows(FailedRunException.class, () -> new Initialization(workspace, ACCOUNT).performed());
+        assertFalse(Files.exists(workspace.resolve(ADOCENT)));
     }
 
     @Test
     @SneakyThrows
     void refusesARegularFileWhereADirectoryBelongs(@TempDir Path workspace) {
         repositoryAt(workspace);
-        Files.createDirectory(workspace.resolve(".adocent"));
+        Files.createDirectory(workspace.resolve(ADOCENT));
         Files.writeString(workspace.resolve(".adocent/resources"), HAND_EDIT);
-        assertThrows(FailedRunException.class, () -> new Initialization(workspace).performed());
+        assertThrows(FailedRunException.class, () -> new Initialization(workspace, ACCOUNT).performed());
     }
 
     /*
@@ -119,12 +162,12 @@ class InitializationTest {
     @SneakyThrows
     void leavesEveryExistingFileUnchangedWhenALaterTargetIsRefused(@TempDir Path workspace) {
         repositoryAt(workspace);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         Files.writeString(workspace.resolve(GUIDELINE), HAND_EDIT);
         Path refused = workspace.resolve(".adocent/resources/conversion/.gitkeep");
         Files.delete(refused);
         Files.createDirectory(refused);
-        assertThrows(FailedRunException.class, () -> new Initialization(workspace).performed());
+        assertThrows(FailedRunException.class, () -> new Initialization(workspace, ACCOUNT).performed());
         assertEquals(HAND_EDIT, Files.readString(workspace.resolve(GUIDELINE)));
     }
 
@@ -132,15 +175,15 @@ class InitializationTest {
     @SneakyThrows
     void refusesATargetReachedThroughASymbolicLink(@TempDir Path workspace, @TempDir Path outside) {
         repositoryAt(workspace);
-        Files.createSymbolicLink(workspace.resolve(".adocent"), outside);
-        assertThrows(FailedRunException.class, () -> new Initialization(workspace).performed());
+        Files.createSymbolicLink(workspace.resolve(ADOCENT), outside);
+        assertThrows(FailedRunException.class, () -> new Initialization(workspace, ACCOUNT).performed());
     }
 
     @Test
     @SneakyThrows
     void writesTheGuidelineByteForByteFromTheJar(@TempDir Path workspace) {
         repositoryAt(workspace);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         assertTrue(new InitializationResource(GUIDELINE).matches(workspace.resolve(GUIDELINE)));
     }
 
@@ -148,7 +191,7 @@ class InitializationTest {
     @SneakyThrows
     void writesTheControlledGitkeepFilesEmpty(@TempDir Path workspace) {
         repositoryAt(workspace);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         assertEquals(0, Files.size(workspace.resolve(".adocent/resources/visuals/.gitkeep")));
     }
 
@@ -156,7 +199,7 @@ class InitializationTest {
     @SneakyThrows
     void leavesNoStagedFileBehind(@TempDir Path workspace) {
         repositoryAt(workspace);
-        new Initialization(workspace).performed();
+        new Initialization(workspace, ACCOUNT).performed();
         try (Stream<Path> walk = Files.walk(workspace)) {
             assertTrue(walk.noneMatch(path -> path.toString().endsWith(".adocent-tmp")));
         }
@@ -164,7 +207,6 @@ class InitializationTest {
 
     @SneakyThrows
     private static void repositoryAt(Path workspace) {
-        Files.createDirectory(workspace.resolve(".git"));
-        Files.writeString(workspace.resolve("README.adoc"), "= Title\n");
+        IsolatedAccount.repositoryAt(workspace);
     }
 }

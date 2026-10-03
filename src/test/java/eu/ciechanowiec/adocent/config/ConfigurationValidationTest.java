@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.Initialization;
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -184,8 +185,8 @@ class ConfigurationValidationTest {
 
     @SneakyThrows
     private static void initialized(Path workspace) {
-        repositoryAt(workspace);
-        new Initialization(workspace).performed();
+        IsolatedAccount.repositoryAt(workspace);
+        new Initialization(workspace, IsolatedAccount.configured()).performed();
     }
 
     @SneakyThrows

@@ -146,17 +146,22 @@ class QuoteLocatedMailCommandTest {
     private static String thread(String piotr, String anna) {
         return message(
             "Office <office@example.com>", "Fri, 25 Sep 2026 07:00:00 +0000", "multipart/digest; boundary=d",
-            "--d\r\n\r\n" + message(
+            "--d\n\n" + message(
                 "Piotr Zielinski <piotr@example.com>", "Wed, 23 Sep 2026 09:10:00 +0200", "text/plain", piotr
             )
-                + "\r\n--d\r\n\r\n"
+                + "\n--d\n\n"
                 + message("Anna Nowak <anna.nowak@example.com>", "Thu, 24 Sep 2026 16:45:00 +0200", "text/plain", anna)
-                + "\r\n--d--\r\n"
+                + "\n--d--\n"
         );
     }
 
+    /*
+     * Written with line feeds alone. The controlled .gitattributes has Git store every text file
+     * with line feeds, so a message written with carriage returns would be committed as other bytes
+     * than the file holds, and Source.GitPinned would read it as never pinned.
+     */
     private static String message(String from, String date, String type, String body) {
-        return "From: %s\r%nDate: %s\r%nSubject: Gates\r%nContent-Type: %s\r%n\r%n%s".formatted(from, date, type, body);
+        return "From: %s%nDate: %s%nSubject: Gates%nContent-Type: %s%n%n%s".formatted(from, date, type, body);
     }
 
     /*

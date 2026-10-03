@@ -5,13 +5,15 @@ import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.host.Synchronization;
 import eu.ciechanowiec.adocent.report.ChangedFile;
+import eu.ciechanowiec.adocent.report.ProjectSetup;
 import eu.ciechanowiec.adocent.report.SynchronizationReport;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * Synchronize the project files of the repository with the states adocent defines.
+ * Set the project repository up where it is missing and synchronize its project files with the states
+ * adocent defines.
  */
 public record InitRequest() implements CommandRequest {
 
@@ -28,7 +30,9 @@ public record InitRequest() implements CommandRequest {
      */
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
-        Synchronization synchronization = new Initialization(environment.workingDirectory()).performed();
+        Synchronization synchronization = new Initialization(
+            environment.workingDirectory(), environment.account()
+        ).performed();
         ShownPath shown = new ShownPath(environment.workingDirectory().toAbsolutePath().normalize());
         List<ChangedFile> changed = synchronization.files().stream()
             .filter(file -> WRITTEN.containsKey(file.change()))
@@ -39,8 +43,13 @@ public record InitRequest() implements CommandRequest {
             )
             .toList();
         long unchanged = synchronization.files().size() - (long) changed.size();
+        ProjectSetup setup = new ProjectSetup(
+            synchronization.repositoryCreated(),
+            synchronization.commit().map(commit -> "%s %s".formatted(commit.abbreviated(), commit.subject())),
+            synchronization.tree()
+        );
         environment.write(
-            new SynchronizationReport(changed, unchanged, new JarVersion().reported(), environment.elapsed())
+            new SynchronizationReport(changed, unchanged, setup, new JarVersion().reported(), environment.elapsed())
                 .text(environment.decoration())
         );
         return ExitCode.COMPLETED;

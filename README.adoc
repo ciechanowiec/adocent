@@ -86,7 +86,7 @@ adocent init
 ----
 . The xref:#adocent-jar[_adocent_ JAR] embeds the xref:#initialization-resource[initialization resources] and the immutable reference to the xref:#runtime-image[runtime image].
 . The xref:#runtime-image[runtime image] contains `/opt/adocent/adocent.jar` from the same xref:#adocent[_adocent_] release as the xref:#adocent-jar[_adocent_ JAR]. The JAR inside the image doesn't embed the runtime image reference.
-. The tools the xref:#adocent-jar[_adocent_ JAR] calls execute only inside the container.
+. The tools the xref:#adocent-jar[_adocent_ JAR] calls execute only inside the container, except Git, which xref:#initialization[`init`] calls on the xref:#host[host]. Creating a repository and committing to it use the identity, the signing, and the hooks configured for Git on the host, and the container receives none of them.
 
 === Runtime Image Contents
 
@@ -100,7 +100,7 @@ adocent init
 |xref:#converting[DOCX conversion] |Pandoc
 |Optical character recognition |PP-OCRv6 small text detection and text recognition models, run inside the Java process through the Open Neural Network Exchange (ONNX) Runtime
 |PDF text extraction |`pdftotext`
-|Git state of archived sources |Git
+|Git state of archived sources and the xref:#ignore-guarantee[ignore guarantee] |Git
 |Grammar and spelling |LanguageTool engine and models
 |PDF rendering |PDF fonts
 |===
@@ -150,6 +150,8 @@ adocent init
 . Every xref:#initialization[`init` run] overwrites a xref:#controlled-file[controlled file] in one atomic step with the current xref:#initialization-resource[initialization resource], so a hand edit to a controlled file doesn't survive the next run.
 . An [[initialized-file]]_initialized file_ is a file marked `initialized` in the layout, which xref:#initialization[`init`] writes only when the target path doesn't exist, so the xref:#project-repository[project repository] keeps later edits.
 . The xref:#configuration-file[configuration file] and `.adocent/vocabulary.txt` are xref:#initialized-file[initialized files].
+. A [[template-file]]_template file_ is a file marked `template` in the layout, which xref:#initialization[`init`] writes only in a run that creates the Git repository, and only when the target path doesn't exist. The xref:#project-repository[project repository] owns the file from then on.
+. A [[guarded-file]]_guarded file_ is a file marked `guarded` in the layout. The xref:#project-repository[project repository] owns its lines, and xref:#adocent[_adocent_] guards their effect. The root `.gitignore` is the one guarded file, and the effect guarded is the xref:#ignore-guarantee[ignore guarantee].
 . A [[foreign-file]]_foreign file_ is any other file under `.adocent/`.
 . The xref:#project-repository[project repository] owns every xref:#foreign-file[foreign file], and xref:#initialization[`init`] neither writes nor deletes a foreign file. A foreign file that neither this specification, the xref:#configuration-file[configuration file], nor a xref:#document[document] names has no effect on any run.
 . The [[cache-directory]]_cache directory_ is `.adocent/cache/`, where xref:#linting[`lint`] keeps what a later run can reuse. Every file under it is a xref:#foreign-file[foreign file] that `lint` writes. The first write creates the directory together with a `.gitignore` in it containing the line `*`, so Git tracks nothing under the cache directory and the root `.gitignore` of the project repository stays untouched. The project repository may delete the cache directory at any time, and no xref:#finding[finding] depends on its presence.
@@ -158,63 +160,173 @@ adocent init
 [source,text]
 ----
 .                                              <1>
-├── README-guideline-writing.adoc  controlled  <2>
-└── .adocent/                                  <3>
-    ├── adocent.schema.json        controlled  <4>
-    ├── adocent.yaml               initialized <5>
-    ├── vocabulary.txt             initialized <6>
-    ├── resources/                             <7>
-    │   ├── visuals/                           <8>
-    │   │   ├── .gitkeep           controlled  <9>
-    │   │   └── <files>            foreign     <10>
-    │   ├── sources/                           <11>
-    │   │   ├── .gitkeep           controlled  <12>
-    │   │   └── <files>            foreign     <13>
-    │   └── conversion/                        <14>
-    │       ├── .gitkeep           controlled  <15>
-    │       └── <files>            foreign     <16>
-    └── cache/                                 <17>
-        ├── .gitignore             foreign     <18>
-        └── recognition/<files>    foreign     <19>
+├── .editorconfig                  controlled  <2>
+├── .gitattributes                 controlled  <3>
+├── .gitignore                     guarded     <4>
+├── README.adoc                    template    <5>
+├── README-guideline-writing.adoc  controlled  <6>
+└── .adocent/                                  <7>
+    ├── adocent.schema.json        controlled  <8>
+    ├── adocent.yaml               initialized <9>
+    ├── vocabulary.txt             initialized <10>
+    ├── resources/                             <11>
+    │   ├── visuals/                           <12>
+    │   │   ├── .gitkeep           controlled  <13>
+    │   │   └── <files>            foreign     <14>
+    │   ├── sources/                           <15>
+    │   │   ├── .gitkeep           controlled  <16>
+    │   │   └── <files>            foreign     <17>
+    │   └── conversion/                        <18>
+    │       ├── .gitkeep           controlled  <19>
+    │       └── <files>            foreign     <20>
+    └── cache/                                 <21>
+        ├── .gitignore             foreign     <22>
+        └── recognition/<files>    foreign     <23>
 ----
 <1> xref:#project-repository-root[project repository root]
-<2> xref:#controlled-file[controlled file] containing the writing guideline
-<3> directory containing the files that configure xref:#adocent[_adocent_]
-<4> xref:#controlled-file[controlled] xref:#configuration-schema[configuration schema]
-<5> initialized xref:#configuration-file[configuration file]
-<6> initialized project xref:#vocabulary[vocabulary] file
-<7> directory containing resources used by xref:#document[documents]
-<8> directory containing visuals used by xref:#document[documents]
-<9> xref:#controlled-file[controlled file] retaining the `visuals` directory in Git
-<10> xref:#foreign-file[foreign] visuals
-<11> directory containing archived sources
-<12> xref:#controlled-file[controlled file] retaining the `sources` directory in Git
-<13> xref:#foreign-file[foreign] archived sources
-<14> directory containing xref:#converting[conversion] resources
-<15> xref:#controlled-file[controlled file] retaining the `conversion` directory in Git
-<16> xref:#foreign-file[foreign] PDF theme, fonts, and DOCX reference document named by xref:#converting[`convert`]
-<17> xref:#cache-directory[cache directory], written by xref:#linting[`lint`]
-<18> foreign file ignoring the cache directory in Git, written by `lint`
-<19> foreign xref:#recognition-cache[recognition cache] entries, written by `lint`
+<2> xref:#controlled-file[controlled file] fixing the editor settings
+<3> xref:#controlled-file[controlled file] fixing the line endings Git stores
+<4> xref:#guarded-file[guarded file] meeting the xref:#ignore-guarantee[ignore guarantee]
+<5> xref:#template-file[template file] holding the first xref:#document[document]
+<6> xref:#controlled-file[controlled file] containing the writing guideline
+<7> directory containing the files that configure xref:#adocent[_adocent_]
+<8> xref:#controlled-file[controlled] xref:#configuration-schema[configuration schema]
+<9> initialized xref:#configuration-file[configuration file]
+<10> initialized project xref:#vocabulary[vocabulary] file
+<11> directory containing resources used by xref:#document[documents]
+<12> directory containing visuals used by xref:#document[documents]
+<13> xref:#controlled-file[controlled file] retaining the `visuals` directory in Git
+<14> xref:#foreign-file[foreign] visuals
+<15> directory containing archived sources
+<16> xref:#controlled-file[controlled file] retaining the `sources` directory in Git
+<17> xref:#foreign-file[foreign] archived sources
+<18> directory containing xref:#converting[conversion] resources
+<19> xref:#controlled-file[controlled file] retaining the `conversion` directory in Git
+<20> xref:#foreign-file[foreign] PDF theme, fonts, and DOCX reference document named by xref:#converting[`convert`]
+<21> xref:#cache-directory[cache directory], written by xref:#linting[`lint`]
+<22> foreign file ignoring the cache directory in Git, written by `lint`
+<23> foreign xref:#recognition-cache[recognition cache] entries, written by `lint`
 
-. A file's path relative to the xref:#project-repository-root[project repository root] determines whether the file is xref:#controlled-file[controlled], xref:#initialized-file[initialized], or xref:#foreign-file[foreign]. Every controlled `.gitkeep` is empty.
+. A file's path relative to the xref:#project-repository-root[project repository root] determines whether the file is xref:#controlled-file[controlled], xref:#initialized-file[initialized], a xref:#template-file[template], xref:#guarded-file[guarded], or xref:#foreign-file[foreign]. Every controlled `.gitkeep` is empty.
 . xref:#document[Documents] use `.adocent/resources/visuals/` for visuals and `.adocent/resources/sources/` for archived sources. These paths aren't configurable.
 . Before linting a xref:#document[document], xref:#adocent[_adocent_] compares every xref:#controlled-file[controlled file] byte-for-byte with the corresponding xref:#initialization-resource[initialization resource].
 . A missing or changed xref:#controlled-file[controlled file] stops the run. The run returns `2` and writes an operational diagnostic that names the controlled file and tells the author to run xref:#initialization[`adocent init`].
+. The [[ignore-guarantee]]_ignore guarantee_ is that Git ignores every probe path in the table below. Each probe path stands for the paths its pattern ignores.
+. The guarantee is an effect that Git reads, not a set of lines. Git decides each probe path with the `.gitignore` files of the working tree, the way it decides any path, so a xref:#project-repository[project repository] that writes the same effect in other lines keeps them. A probe path counts as ignored only when the pattern that decides it ignores the path rather than re-including it, and only when that pattern stands in a `.gitignore` of the working tree. A pattern in `.git/info/exclude` or in the excludes file of the account ignores the path for one clone, so it doesn't count.
+. Before linting a xref:#document[document], xref:#adocent[_adocent_] verifies the xref:#ignore-guarantee[ignore guarantee] with Git. A probe path that Git doesn't ignore stops the run. The run returns `2` and writes an operational diagnostic that names the probe path and its pattern and tells the author to run xref:#initialization[`adocent init`].
+. The xref:#ignore-guarantee[ignore guarantee] covers the patterns below, each written beside its probe path and grouped as `init` writes them:
++
+[source,text]
+----
+# Pattern                     Probe path
+
+# IDE & editors
+*.iml                         project.iml
+.idea/*                       .idea/workspace.xml
+.vscode/                      .vscode/settings.json
+.fleet/                       .fleet/settings.json
+
+# OS
+.DS_Store                     .DS_Store
+Thumbs.db                     Thumbs.db
+~$*.doc*                      ~$offer.docx
+~$*.dot*                      ~$letterhead.dotx
+~$*.xls*                      ~$budget.xlsx
+~$*.xlt*                      ~$budget.xltx
+~$*.ppt*                      ~$deck.pptx
+~$*.pps*                      ~$deck.ppsx
+~$*.pot*                      ~$deck.potx
+*.~vsd*                       diagram.~vsdx
+*.laccdb                      records.laccdb
+*.docx.tmp                    offer.docx.tmp
+.~lock.*#                     .~lock.offer.odt#
+
+# Logs
+*.log*                        run.log
+*.logs*                       run.logs
+logs/                         logs/run.txt
+log/                          log/run.txt
+
+# Java
+*.class                       Main.class
+target/                       target/project.jar
+.gradle/                      .gradle/caches/state.bin
+hs_err_pid*                   hs_err_pid1234.log
+
+# Python
+__pycache__/                  __pycache__/module.cpython-313.pyc
+
+# Dependencies
+node_modules/                 node_modules/package/index.js
+.pnp                          .pnp
+.pnp.js                       .pnp.js
+.yarn/install-state.gz        .yarn/install-state.gz
+
+# Build output & caches
+dist/                         dist/index.js
+dist-tarballs/                dist-tarballs/package.tgz
+build/                        build/index.js
+out/                          out/index.html
+*.tsbuildinfo                 tsconfig.tsbuildinfo
+.type-coverage/               .type-coverage/report.json
+
+# Testing
+coverage/                     coverage/index.html
+/test-results/                test-results/results.json
+/playwright-report/           playwright-report/index.html
+/blob-report/                 blob-report/report.zip
+/playwright/.cache/           playwright/.cache/state.json
+
+# Environment & secrets
+.env                          .env
+.env*.local                   .env.local
+*.pem                         server.pem
+
+# Terraform / Cloud
+.terraform/                   .terraform/providers/registry.json
+*.tfstate                     main.tfstate
+*.tfstate.*                   main.tfstate.backup
+*.tfplan                      main.tfplan
+
+# Drawio
+*.drawio.png.bkp              diagram.drawio.png.bkp
+*.drawio.png.dtmp             diagram.drawio.png.dtmp
+
+# Compiled documentation
+README*.pdf                   README.pdf
+README*.html                  README.html
+README*.docx                  README.docx
+
+# Derived documentation exports
+*.docx-compat.adoc            README.docx-compat.adoc
+
+# Local Claude config
+claude/settings.local.json    claude/settings.local.json
+.claude/settings.local.json   .claude/settings.local.json
+claude/scheduled_tasks.lock   claude/scheduled_tasks.lock
+.claude/scheduled_tasks.lock  .claude/scheduled_tasks.lock
+
+# Playwright MCP browser-session artifacts
+.playwright-mcp/              .playwright-mcp/page.yml
+----
 
 [[jar-resources]]
 === JAR Resources
 
 . An [[initialization-resource]]_initialization resource_ is a file under `initialization/` inside the xref:#adocent-jar[_adocent_ JAR] that xref:#initialization[`init`] copies into the xref:#project-repository[project repository].
+. The xref:#initialization-resource[initialization resources] of `.editorconfig` and `.gitattributes` carry an added `.asset` suffix, because each of the two files governs the directory that holds it. Stored under its own name, either file would govern the directory of the xref:#adocent[_adocent_] sources that carries it. xref:#initialization[`init`] writes each of them without the suffix.
 . An [[embedded-resource]]_embedded resource_ is a file under `embedded/` inside the xref:#adocent-jar[_adocent_ JAR] that a xref:#rule[rule] or xref:#converting[conversion] reads.
 
 ==== Initialization Resources
 
-The following xref:#initialization-resource[initialization resources] supply the xref:#controlled-file[controlled] and xref:#initialized-file[initialized] files:
+The following xref:#initialization-resource[initialization resources] supply the xref:#controlled-file[controlled], xref:#initialized-file[initialized], and xref:#template-file[template] files:
 
 [source,text]
 ----
 initialization/
+├── .editorconfig.asset
+├── .gitattributes.asset
+├── README.adoc
 ├── README-guideline-writing.adoc
 └── .adocent/
     ├── adocent.schema.json
@@ -319,13 +431,32 @@ embedded/                                  <1>
 [[initialization]]
 === Initialization
 
-. `adocent init` finds the xref:#project-repository-root[project repository root] and synchronizes the xref:#project-files[project files] with the file states defined there. `adocent init` downloads nothing and asks no questions. Run outside a xref:#project-repository[project repository], `adocent init` returns `2`.
+. `adocent init` sets up the xref:#project-repository[project repository] and synchronizes the xref:#project-files[project files] with the file states defined there. `adocent init` downloads nothing and asks no questions.
+. `init` calls Git on the xref:#host[host] and requires the `git` command on `PATH`. Without it, `init` returns `2`.
+. When the working directory belongs to no Git repository, `init` creates one rooted at the working directory. `init` creates no repository in the home directory or in the file system root, and returns `2` there instead.
+. When the run creates the repository, or the repository has no commit yet, `init` makes the [[initial-commit]]_initial commit_ once the xref:#project-files[project files] are in place. The initial commit records every file of the working tree that Git doesn't ignore. Git makes it under its configured identity, with its configured signing and hooks. A repository that already has a commit receives no commit.
+. A run that makes the xref:#initial-commit[initial commit] requires Git to have a configured `user.name` and `user.email` before the run writes anything. An identity Git would only derive from the names of the account and the machine doesn't count. Without a configured identity, `init` returns `2` and writes nothing.
+. The xref:#initial-commit[initial commit] carries the following message, which follows the commit rules of xref:README-guideline-software-project.adoc#commit-messages[]:
++
+[source,text]
+----
+chore: initialize the adocent documentation project
+
+Record the directory as it stands together with the setup adocent init
+lays down: the Git and editor settings, the writing guideline, and the
+adocent configuration and vocabulary, so the repository starts out
+ready for adocent lint and adocent convert.
+----
+. `init` writes the xref:#template-file[template file] `README.adoc` only in a run that creates the Git repository. The template opens with a placeholder title and holds the four built-in xref:#required-document-fragment[required document fragments] that `init` writes into a new xref:#configuration-file[configuration file]. `lint` reports no error in the template under that configuration.
+. `init` establishes the xref:#ignore-guarantee[ignore guarantee]. When the root `.gitignore` is missing, `init` writes every pattern of the guarantee, grouped as the table of the guarantee lists them. Otherwise, `init` appends the pattern of each probe path that Git doesn't ignore to the end of the file, under the comment line `+# Paths every adocent project ignores+`. A file that already meets the guarantee stays unchanged. Git lets the last matching line of a file decide, so an appended pattern overrides any line above it that re-includes the path.
+. A `.gitignore` below the root decides before the root `.gitignore` does. When such a file re-includes a probe path, `init` returns `2` before writing anything and names the file and the line.
 . When the xref:#configuration-file[configuration file] is missing, `init` writes the xref:#adocent-jar[_adocent_ JAR] version under the top-level `version` key, the four built-in xref:#required-document-fragment[required document fragments], and an empty top-level `rules` mapping. `init` omits the optional `defaultLanguage`, `languages`, and `convert` keys.
 . `init` applies xref:#project-path-safety[project path safety] to `.adocent`, every required subdirectory, and every target file. `init` stops when a path required to be a directory has another file type.
 . At an existing target path, `init` accepts a regular file and refuses a directory or special file. A refusal leaves every existing file unchanged.
-. `init` prepares every write before applying the first write. When write preparation fails, `init` returns `2` with every xref:#controlled-file[controlled file] unchanged and no xref:#initialized-file[initialized file] created.
-. When a write fails after write preparation succeeded, `init` returns `2`, and the writes it already applied stand. A later `adocent init` completes the synchronization.
-. When the run succeeds, `init` returns `0` and writes the xref:#command-report[command report]. The report names each xref:#project-files[project file] the run created or updated. A file counts as created when nothing stood at its path, and a xref:#controlled-file[controlled file] counts as updated when its bytes differed from the defined state. Every other file, including an xref:#initialized-file[initialized file] already in place, counts as unchanged.
+. `init` prepares every write before applying the first write, and creating the repository is the first write. When write preparation fails, `init` returns `2` with every xref:#controlled-file[controlled file] unchanged and no xref:#initialized-file[initialized file] created.
+. When a write fails after write preparation succeeded, `init` returns `2`, and the writes it already applied stand. A later `adocent init` completes the synchronization. A failed xref:#initial-commit[initial commit] leaves the repository without a commit, so a later `adocent init` makes it.
+. When the run succeeds, `init` returns `0` and writes the xref:#command-report[command report]. The report names each xref:#project-files[project file] the run created or updated. A file counts as created when nothing stood at its path. A xref:#controlled-file[controlled file] counts as updated when its bytes differed from the defined state, and the root `.gitignore` counts as updated when `init` appended to it. Every other file, including an xref:#initialized-file[initialized file] already in place, counts as unchanged.
+. A report of a run that created the repository says so. A report of a run that made the xref:#initial-commit[initial commit] names the commit and draws the files of the working tree as a tree. The tree opens the `.git` directory one level and names each directory Git ignores without opening it.
 
 [[linting]]
 === Linting
@@ -334,7 +465,7 @@ embedded/                                  <1>
 . `adocent lint <path>` accepts exactly one input path that names a xref:#document[document].
 . A missing path, an additional path, a path that names no existing file, a directory, or a path whose filename doesn't end in `.adoc` stops the run. The diagnostic states which of these it is.
 . xref:#adocent[_adocent_] runs the xref:#effective-registry[effective registry] over the xref:#document[document].
-. Before linting, xref:#adocent[_adocent_] verifies that the input belongs to a xref:#project-repository[project repository] and applies xref:#project-path-safety[project path safety] to the input.
+. Before linting, xref:#adocent[_adocent_] verifies that the input belongs to a xref:#project-repository[project repository] and applies xref:#project-path-safety[project path safety] to the input. An input outside a project repository stops the run with an operational diagnostic that tells the author to run xref:#initialization[`adocent init`].
 . Before parsing or analyzing the xref:#document[document], `lint` requires `.adocent/vocabulary.txt` to exist. If the file is missing, the run returns `2` and reports that the author must restore the file or run `adocent init` to create an empty one.
 . `lint` accepts one specific option, `--json`, which selects the form of the output as the section xref:#command-output[] defines. The xref:#effective-configuration[effective configuration] alone determines the enabled rules and the settings used by each enabled rule, and `--json` changes neither.
 . A [[finding]]_finding_ is one xref:#rule[rule's] complaint about one place in the AsciiDoc source.

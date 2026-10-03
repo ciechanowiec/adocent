@@ -36,7 +36,12 @@ class QuoteLocatedCommandTest {
      * A byte order mark, line endings of a carriage return and a line feed, and no ending after the
      * last line, so the quote stands on line 2 whichever of those a count gets wrong.
      */
-    private static final String TEXT = "﻿The road is closed.\r\nThe gate is open.";
+    /*
+     * Written with line feeds alone. The controlled .gitattributes has Git store every text file
+     * with line feeds, so an archive written with carriage returns would be committed as other bytes
+     * than the file holds, and Source.GitPinned would read it as never pinned.
+     */
+    private static final String TEXT = "﻿The road is closed.\nThe gate is open.";
 
     private static final List<String> WRONG = List.of("line 1", "wiersz 1", "record.txt, lines 1-1");
 

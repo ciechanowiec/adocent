@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.container.RuntimeImageReference;
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -24,8 +25,6 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
           Structure.AboutSection: off
           Structure.HTMLFooter: off
         """;
-
-    private static final String GIT_MARKER = ".git";
 
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
 
@@ -53,11 +52,7 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
     }
 
     static CommandRun inRepositoryAt(Path directory) {
-        try {
-            Files.createDirectories(directory.resolve(GIT_MARKER));
-        } catch (IOException exception) {
-            throw new UncheckedIOException(exception);
-        }
+        IsolatedAccount.repositoryAt(directory);
         return new CommandRun(directory);
     }
 
@@ -108,7 +103,7 @@ record CommandRun(Path workingDirectory, ContainerBoundary boundary) {
             new PrintStream(reported, true, StandardCharsets.UTF_8),
             false
         );
-        ExitCode code = new Adocent(streams, this.workingDirectory(), this.boundary())
+        ExitCode code = new Adocent(streams, this.workingDirectory(), this.boundary(), IsolatedAccount.configured())
             .execute(arguments);
         return new Outcome(
             code,

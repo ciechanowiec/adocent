@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
+import eu.ciechanowiec.adocent.host.HostAccount;
 import eu.ciechanowiec.adocent.host.UncontestedRoot;
 import eu.ciechanowiec.adocent.report.Decoration;
 import eu.ciechanowiec.adocent.report.Elapsed;
@@ -34,6 +35,8 @@ public final class ProjectEnvironment {
 
     private final Instant started;
 
+    private final HostAccount account;
+
     /**
      * Creates the environment a command performs itself against, at the boundary of the running copy.
      *
@@ -52,9 +55,25 @@ public final class ProjectEnvironment {
      * @param boundary         the side of the container boundary the run is on
      */
     public ProjectEnvironment(ConsoleStreams streams, Path workingDirectory, ContainerBoundary boundary) {
+        this(streams, workingDirectory, boundary, HostAccount.current());
+    }
+
+    /**
+     * Creates the environment a command performs itself against, at the given boundary and for the
+     * given account.
+     *
+     * @param streams          the streams the run writes its output and its diagnostics to
+     * @param workingDirectory the directory a relative path on the command line is resolved against
+     * @param boundary         the side of the container boundary the run is on
+     * @param account          the account the run works for
+     */
+    public ProjectEnvironment(
+        ConsoleStreams streams, Path workingDirectory, ContainerBoundary boundary, HostAccount account
+    ) {
         this.streams = streams;
         this.workingDirectory = workingDirectory;
         this.boundary = boundary;
+        this.account = account;
         this.started = Instant.now();
     }
 
@@ -65,6 +84,15 @@ public final class ProjectEnvironment {
      */
     public Path workingDirectory() {
         return this.workingDirectory;
+    }
+
+    /**
+     * Gives the account the run works for.
+     *
+     * @return the home directory and the Git of the run
+     */
+    public HostAccount account() {
+        return this.account;
     }
 
     /**

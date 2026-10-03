@@ -1,0 +1,74 @@
+# IDE & editors
+*.iml	project.iml
+.idea/*	.idea/workspace.xml
+.vscode/	.vscode/settings.json
+.fleet/	.fleet/settings.json
+# OS
+.DS_Store	.DS_Store
+Thumbs.db	Thumbs.db
+~$*.doc*	~$offer.docx
+~$*.dot*	~$letterhead.dotx
+~$*.xls*	~$budget.xlsx
+~$*.xlt*	~$budget.xltx
+~$*.ppt*	~$deck.pptx
+~$*.pps*	~$deck.ppsx
+~$*.pot*	~$deck.potx
+*.~vsd*	diagram.~vsdx
+*.laccdb	records.laccdb
+*.docx.tmp	offer.docx.tmp
+.~lock.*#	.~lock.offer.odt#
+# Logs
+*.log*	run.log
+*.logs*	run.logs
+logs/	logs/run.txt
+log/	log/run.txt
+# Java
+*.class	Main.class
+target/	target/project.jar
+.gradle/	.gradle/caches/state.bin
+hs_err_pid*	hs_err_pid1234.log
+# Python
+__pycache__/	__pycache__/module.cpython-313.pyc
+# Dependencies
+node_modules/	node_modules/package/index.js
+.pnp	.pnp
+.pnp.js	.pnp.js
+.yarn/install-state.gz	.yarn/install-state.gz
+# Build output & caches
+dist/	dist/index.js
+dist-tarballs/	dist-tarballs/package.tgz
+build/	build/index.js
+out/	out/index.html
+*.tsbuildinfo	tsconfig.tsbuildinfo
+.type-coverage/	.type-coverage/report.json
+# Testing
+coverage/	coverage/index.html
+/test-results/	test-results/results.json
+/playwright-report/	playwright-report/index.html
+/blob-report/	blob-report/report.zip
+/playwright/.cache/	playwright/.cache/state.json
+# Environment & secrets
+.env	.env
+.env*.local	.env.local
+*.pem	server.pem
+# Terraform / Cloud
+.terraform/	.terraform/providers/registry.json
+*.tfstate	main.tfstate
+*.tfstate.*	main.tfstate.backup
+*.tfplan	main.tfplan
+# Drawio
+*.drawio.png.bkp	diagram.drawio.png.bkp
+*.drawio.png.dtmp	diagram.drawio.png.dtmp
+# Compiled documentation
+README*.pdf	README.pdf
+README*.html	README.html
+README*.docx	README.docx
+# Derived documentation exports
+*.docx-compat.adoc	README.docx-compat.adoc
+# Local Claude config
+claude/settings.local.json	claude/settings.local.json
+.claude/settings.local.json	.claude/settings.local.json
+claude/scheduled_tasks.lock	claude/scheduled_tasks.lock
+.claude/scheduled_tasks.lock	.claude/scheduled_tasks.lock
+# Playwright MCP browser-session artifacts
+.playwright-mcp/	.playwright-mcp/page.yml

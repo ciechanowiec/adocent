@@ -5,10 +5,10 @@ import eu.ciechanowiec.adocent.cli.ConsoleStreams;
 import eu.ciechanowiec.adocent.cli.ExitCode;
 import eu.ciechanowiec.adocent.container.ContainerBoundary;
 import eu.ciechanowiec.adocent.container.RuntimeImageReference;
+import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;
 
@@ -24,8 +24,6 @@ import lombok.SneakyThrows;
  */
 record BoundaryRun(Path workspace) {
 
-    private static final String MARKER = ".git";
-
     private static final String INITIALIZE = "init";
 
     private static final ContainerBoundary IN_IMAGE = new ContainerBoundary(
@@ -35,15 +33,16 @@ record BoundaryRun(Path workspace) {
     /**
      * Makes a workspace the project repository the commands accept.
      *
-     * <p>The marker of a repository root is written first, because initialization is refused
-     * outside a repository, and the project is then initialized the way an author initializes one.
+     * <p>A Git repository is created first, so that initialization synchronizes an existing
+     * repository rather than setting a new project up with a template of its own, and the project is
+     * then initialized the way an author initializes one.
      *
      * @param workspace the directory to initialize
      * @return the run over that workspace
      */
     @SneakyThrows
     static BoundaryRun initialized(Path workspace) {
-        Files.createDirectories(workspace.resolve(MARKER));
+        IsolatedAccount.repositoryAt(workspace);
         BoundaryRun run = new BoundaryRun(workspace);
         run.performed(INITIALIZE);
         return run;
@@ -63,7 +62,9 @@ record BoundaryRun(Path workspace) {
             new PrintStream(reported, true, StandardCharsets.UTF_8),
             false
         );
-        ExitCode code = new Adocent(streams, this.workspace(), IN_IMAGE).execute(arguments);
+        ExitCode code = new Adocent(streams, this.workspace(), IN_IMAGE, IsolatedAccount.configured()).execute(
+            arguments
+        );
         return new Completion(
             code, produced.toString(StandardCharsets.UTF_8), reported.toString(StandardCharsets.UTF_8)
         );

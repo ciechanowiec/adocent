@@ -2,29 +2,44 @@ package eu.ciechanowiec.adocent.host;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * What one run of the initialization command did to each project file.
+ * What one run of the initialization command did to the project repository.
  *
  * <p>A file is told as created when the run wrote it where nothing stood, as updated when the run
- * replaced bytes that differed from what adocent defines, and as unchanged otherwise. An initialized
- * file already in place is unchanged by definition, because it belongs to the author from its
- * creation on and the run never writes it again.
+ * replaced bytes that differed from what adocent defines or added to them, and as unchanged otherwise.
+ * An initialized file already in place is unchanged by definition, because it belongs to the author
+ * from its creation on and the run never writes it again.
  *
- * @param files every project file the run synchronized, in the order the layout names them
+ * <p>A run that set a new project up says so as well: whether it created the Git repository, the
+ * initial commit it made, and the tree of files that commit left behind.
+ *
+ * @param files             every project file the run synchronized, in the order the run wrote them
+ * @param repositoryCreated whether the run created the Git repository
+ * @param commit            the initial commit the run made, when it made one
+ * @param tree              the lines of the file tree after the initial commit, empty when none was made
  */
-public record Synchronization(List<File> files) {
+public record Synchronization(
+    List<File> files, boolean repositoryCreated, Optional<Commit> commit, List<String> tree
+) {
 
     /**
-     * Copies the files so that the result states the files it was given.
+     * Copies the files and the tree so that the result states what it was given.
      */
     public Synchronization {
         files = List.copyOf(files);
+        tree = List.copyOf(tree);
     }
 
     @Override
     public List<File> files() {
         return List.copyOf(this.files);
+    }
+
+    @Override
+    public List<String> tree() {
+        return List.copyOf(this.tree);
     }
 
     /**
@@ -38,7 +53,7 @@ public record Synchronization(List<File> files) {
         CREATED,
 
         /**
-         * The run replaced a file whose bytes differed from what adocent defines.
+         * The run replaced a file whose bytes differed from what adocent defines, or added to it.
          */
         UPDATED,
 
@@ -55,5 +70,14 @@ public record Synchronization(List<File> files) {
      * @param change what the run did to it
      */
     public record File(Path path, Change change) {
+    }
+
+    /**
+     * The initial commit a run made.
+     *
+     * @param abbreviated the abbreviated name Git gives the commit
+     * @param subject     the subject of the commit message
+     */
+    public record Commit(String abbreviated, String subject) {
     }
 }

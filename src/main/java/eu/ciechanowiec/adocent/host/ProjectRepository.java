@@ -49,7 +49,7 @@ public record ProjectRepository(Path root) {
         return discoveredFrom(start)
             .orElseThrow(
                 () -> new FailedRunException(
-                    "The path %s does not belong to a Git repository".formatted(start)
+                    "The path %s does not belong to a Git repository. Run 'adocent init'".formatted(start)
                 )
             );
     }

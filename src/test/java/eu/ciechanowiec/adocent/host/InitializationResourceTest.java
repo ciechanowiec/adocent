@@ -9,11 +9,15 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.snakeyaml.engine.v2.api.Load;
+import org.snakeyaml.engine.v2.api.LoadSettings;
 
 /*
  * The initialization resources are the authority on the controlled files, so these tests read the
@@ -29,10 +33,44 @@ class InitializationResourceTest {
     @SneakyThrows
     void carriesEveryResourceTheLayoutNames(@TempDir Path workspace) {
         ProjectLayout layout = new ProjectLayout();
-        List<String> named = Stream.concat(layout.controlledFiles().stream(), layout.initializedFiles().stream())
+        List<String> named = Stream.of(layout.controlledFiles(), layout.initializedFiles(), layout.templateFiles())
+            .flatMap(List::stream)
             .toList();
         assertTrue(named.stream().allMatch(relative -> copyable(relative, workspace)));
-        assertEquals(7, named.size());
+        assertEquals(10, named.size());
+    }
+
+    /*
+     * Stored under its own name, a Git attributes or editor configuration file would govern the
+     * directory of the adocent sources that carries it, so the JAR holds it under another name and
+     * nothing under the initialization directory carries the name itself.
+     */
+    @Test
+    void storesTheFilesThatGovernTheirDirectoryUnderAnotherName() {
+        assertTrue(new CarriedResource("/initialization/.gitattributes").textIfCarried().isEmpty());
+        assertTrue(new CarriedResource("/initialization/.editorconfig").textIfCarried().isEmpty());
+        assertEquals("* text=auto eol=lf\n", new CarriedResource("/initialization/.gitattributes.asset").text());
+    }
+
+    /*
+     * The template has to pass the fragment rules under the configuration written beside it, so each
+     * fragment of that configuration appears in it word for word.
+     */
+    @Test
+    void writesTheReadmeTemplateAroundEveryFragmentOfTheDefaultConfiguration() {
+        String template = new CarriedResource("/initialization/README.adoc").text();
+        String configuration = new CarriedResource("/initialization/.adocent/adocent.yaml").text();
+        List<String> fragments = List.of("header", "htmlPreamble", "about", "htmlFooter").stream()
+            .map(key -> fragment(configuration, key))
+            .toList();
+        assertTrue(fragments.stream().allMatch(template::contains), template);
+        assertTrue(template.endsWith(fragments.getLast() + "\n"));
+    }
+
+    private static String fragment(String configuration, String key) {
+        Map<?, ?> parsed = (Map<?, ?>) new Load(LoadSettings.builder().build()).loadFromString(configuration);
+        Map<?, ?> document = (Map<?, ?>) Optional.ofNullable(parsed.get("document")).orElseThrow();
+        return String.valueOf(document.get(key));
     }
 
     @Test
