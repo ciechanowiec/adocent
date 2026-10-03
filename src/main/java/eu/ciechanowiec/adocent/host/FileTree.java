@@ -46,14 +46,6 @@ record FileTree(ProjectRepository repository, GitProgram git) {
         return Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS);
     }
 
-    private static List<Path> listed(Path directory) {
-        try (Stream<Path> entries = Files.list(directory)) {
-            return entries.sorted(ORDER).toList();
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Reading %s failed".formatted(directory), exception);
-        }
-    }
-
     /*
      * Git names every directory it ignores as a whole with a closing slash, and those are the
      * directories the tree does not open.
@@ -142,6 +134,14 @@ record FileTree(ProjectRepository repository, GitProgram git) {
             List<Path> entries = listed(directory);
             for (int index = 0; index < entries.size(); index++) {
                 this.hung(entries.get(index), prefix, Limb.of(index == entries.size() - 1));
+            }
+        }
+
+        private static List<Path> listed(Path directory) {
+            try (Stream<Path> entries = Files.list(directory)) {
+                return entries.sorted(ORDER).toList();
+            } catch (IOException exception) {
+                throw new UncheckedIOException("Reading %s failed".formatted(directory), exception);
             }
         }
 

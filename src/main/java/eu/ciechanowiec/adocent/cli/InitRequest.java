@@ -24,17 +24,28 @@ public record InitRequest() implements CommandRequest {
         Synchronization.Change.UPDATED, SynchronizationReport.UPDATED
     );
 
-    /*
-     * The files are named relative to the directory the run was started in, the way the author reads
-     * them from there, and the files the run left as they were are counted rather than named.
-     */
     @Override
     public ExitCode performedIn(ProjectEnvironment environment) {
         Synchronization synchronization = new Initialization(
             environment.workingDirectory(), environment.account()
         ).performed();
+        List<ChangedFile> changed = changed(synchronization, environment);
+        long unchanged = synchronization.files().size() - (long) changed.size();
+        environment.write(
+            new SynchronizationReport(
+                changed, unchanged, setup(synchronization), new JarVersion().reported(), environment.elapsed()
+            ).text(environment.decoration())
+        );
+        return ExitCode.COMPLETED;
+    }
+
+    /*
+     * The files are named relative to the directory the run was started in, the way the author reads
+     * them from there, and the files the run left as they were are counted rather than named.
+     */
+    private static List<ChangedFile> changed(Synchronization synchronization, ProjectEnvironment environment) {
         ShownPath shown = new ShownPath(environment.workingDirectory().toAbsolutePath().normalize());
-        List<ChangedFile> changed = synchronization.files().stream()
+        return synchronization.files().stream()
             .filter(file -> WRITTEN.containsKey(file.change()))
             .map(
                 file -> new ChangedFile(
@@ -42,17 +53,14 @@ public record InitRequest() implements CommandRequest {
                 )
             )
             .toList();
-        long unchanged = synchronization.files().size() - (long) changed.size();
-        ProjectSetup setup = new ProjectSetup(
+    }
+
+    private static ProjectSetup setup(Synchronization synchronization) {
+        return new ProjectSetup(
             synchronization.repositoryCreated(),
             synchronization.commit().map(commit -> "%s %s".formatted(commit.abbreviated(), commit.subject())),
             synchronization.tree()
         );
-        environment.write(
-            new SynchronizationReport(changed, unchanged, setup, new JarVersion().reported(), environment.elapsed())
-                .text(environment.decoration())
-        );
-        return ExitCode.COMPLETED;
     }
 
     @Override

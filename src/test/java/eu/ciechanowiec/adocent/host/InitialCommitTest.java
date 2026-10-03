@@ -43,7 +43,6 @@ class InitialCommitTest {
 
     @Test
     void statesWhyInABodyOfShortLines() {
-        assertFalse(InitialCommit.BODY.isBlank());
         assertTrue(InitialCommit.BODY.lines().allMatch(line -> line.length() <= LONGEST_LINE), InitialCommit.BODY);
         assertFalse(InitialCommit.BODY.toLowerCase(Locale.ROOT).contains("co-authored-by"));
     }

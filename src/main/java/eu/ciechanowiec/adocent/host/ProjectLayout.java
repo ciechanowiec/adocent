@@ -42,6 +42,8 @@ final class ProjectLayout {
 
     private static final List<String> TEMPLATES = List.of("README.adoc");
 
+    private static final List<String> GUARDED = List.of(IgnoredPaths.FILE);
+
     List<String> directories() {
         return DIRECTORIES;
     }
@@ -58,8 +60,8 @@ final class ProjectLayout {
         return TEMPLATES;
     }
 
-    String ignoreFile() {
-        return IgnoredPaths.FILE;
+    List<String> guardedFiles() {
+        return GUARDED;
     }
 
     /**
@@ -94,6 +96,6 @@ final class ProjectLayout {
         if (TEMPLATES.contains(relativePath)) {
             return Optional.of(FileState.TEMPLATE);
         }
-        return IgnoredPaths.FILE.equals(relativePath) ? Optional.of(FileState.GUARDED) : Optional.empty();
+        return GUARDED.contains(relativePath) ? Optional.of(FileState.GUARDED) : Optional.empty();
     }
 }

@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.CsvSource;
  * Only a .gitignore below the root that re-includes a probe is out of reach of the root file. Every
  * other source of a decision is overridden by a pattern appended to the root .gitignore.
  */
-class UnmetProbeTest {
+class UnmetPatternTest {
 
     @ParameterizedTest
     @CsvSource(
@@ -25,9 +25,9 @@ class UnmetProbeTest {
         }
     )
     void findsOnlyANestedReincludingFileOutOfReachOfTheRoot(String source, String pattern, boolean below) {
-        IgnoredPaths.Unmet unmet = new IgnoredPaths.Unmet(
+        UnmetPattern unmet = new UnmetPattern(
             new IgnoredPattern("*", "probe"),
-            new IgnoredPaths.Decision(source, "1", pattern, "probe")
+            new IgnoreDecision(source, "1", pattern, "probe")
         );
         assertEquals(below, unmet.decidedBelowRoot());
     }

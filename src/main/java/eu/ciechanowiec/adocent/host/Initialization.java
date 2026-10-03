@@ -115,7 +115,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
                 verifiedTargets(repository, layout.controlledFiles()),
                 verifiedTargets(repository, layout.initializedFiles()),
                 creating ? verifiedTargets(repository, layout.templateFiles()) : List.of(),
-                verifiedTargets(repository, List.of(layout.ignoreFile())).getFirst()
+                verifiedTargets(repository, layout.guardedFiles()).getFirst()
             );
         }
 

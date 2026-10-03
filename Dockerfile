@@ -125,17 +125,18 @@ RUN set -eux; \
 # measured shorter by about a third of a second, on a one-paragraph document and on a long one alike.
 # The cache records the libraries and the JAR it was trained on, which is why it is made only after
 # both are final. The guideline yields findings outside this repository, so a lint that reports them
-# is a training run that worked, and only a run that failed stops the build.
+# is a training run that worked, and only a run that failed stops the build. The training project is
+# set up by init itself, which creates the repository and commits to it. The image configures no Git
+# identity, and init refuses to commit under one Git would only guess, so the run is given one.
 RUN set -euf; \
     java="java -XX:InitialRAMPercentage=12.5 -XX:TieredStopAtLevel=1 -Djava.io.tmpdir=/tmp -Duser.home=/tmp \
         -Dadocent.models=/opt/adocent/models --enable-native-access=ALL-UNNAMED \
         --sun-misc-unsafe-memory-access=allow -cp /opt/adocent/adocent.jar:/opt/adocent/lib/*"; \
     mkdir /tmp/training; \
     cd /tmp/training; \
-    git init --quiet; \
-    $java eu.ciechanowiec.adocent.cli.Adocent init > /dev/null; \
-    git add --all; \
-    git -c user.name=adocent -c user.email=adocent@localhost commit --quiet --message training; \
+    GIT_AUTHOR_NAME=adocent GIT_AUTHOR_EMAIL=adocent@localhost \
+        GIT_COMMITTER_NAME=adocent GIT_COMMITTER_EMAIL=adocent@localhost \
+        $java eu.ciechanowiec.adocent.cli.Adocent init > /dev/null; \
     status=0; \
     $java -XX:AOTCacheOutput=/opt/adocent/adocent.aot eu.ciechanowiec.adocent.cli.Adocent \
         lint README-guideline-writing.adoc --json > /dev/null 2>&1 || status=$?; \

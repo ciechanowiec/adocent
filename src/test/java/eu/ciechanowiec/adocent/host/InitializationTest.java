@@ -39,7 +39,7 @@ class InitializationTest {
         layout.directories().forEach(
             relative -> assertTrue(Files.isDirectory(workspace.resolve(relative)), relative)
         );
-        Stream.of(layout.controlledFiles(), layout.initializedFiles(), List.of(layout.ignoreFile()))
+        Stream.of(layout.controlledFiles(), layout.initializedFiles(), layout.guardedFiles())
             .flatMap(List::stream)
             .forEach(relative -> assertTrue(Files.isRegularFile(workspace.resolve(relative)), relative));
     }

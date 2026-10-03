@@ -46,8 +46,6 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
 
     private static final int FIELDS = 4;
 
-    private static final String NEGATION = "!";
-
     private static final String GIT_DIRECTORY = ".git";
 
     /**
@@ -74,7 +72,7 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
      * after the other project files were written would leave the run half applied for nothing.
      */
     void attainable() {
-        this.unmet().stream().filter(Unmet::decidedBelowRoot).findFirst().ifPresent(
+        this.unmet().stream().filter(UnmetPattern::decidedBelowRoot).findFirst().ifPresent(
             unmet -> {
                 throw new FailedRunException(
                     ("The line %s of %s keeps Git from ignoring %s, which every adocent project ignores. "
@@ -101,14 +99,14 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
     }
 
     private Synchronization.Change supplemented(SafePath file) {
-        List<Unmet> unmet = this.unmet();
+        List<UnmetPattern> unmet = this.unmet();
         if (!unmet.isEmpty()) {
             new StagedWrite(this.repository(), file).written(appended(file.value(), unmet), FILE);
         }
         return unmet.isEmpty() ? Synchronization.Change.UNCHANGED : Synchronization.Change.UPDATED;
     }
 
-    private static byte[] appended(Path path, List<Unmet> unmet) {
+    private static byte[] appended(Path path, List<UnmetPattern> unmet) {
         byte[] existing = read(path);
         String separator = separator(existing);
         String block = Stream.concat(Stream.of(ADDED), unmet.stream().map(entry -> entry.pattern().pattern()))
@@ -134,18 +132,17 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
         }
     }
 
-    List<Unmet> unmet() {
+    List<UnmetPattern> unmet() {
         List<IgnoredPattern> patterns = IgnoreGuarantee.carried().patterns();
-        Map<String, Decision> decisions = this.decisions(patterns.stream().map(IgnoredPattern::probe).toList());
+        Map<String, IgnoreDecision> decisions = this.decisions(patterns.stream().map(IgnoredPattern::probe).toList());
         return patterns.stream()
-            .map(pattern -> new Unmet(pattern, decisions.getOrDefault(pattern.probe(), Decision.NONE)))
+            .map(pattern -> new UnmetPattern(pattern, decisions.getOrDefault(pattern.probe(), IgnoreDecision.NONE)))
             .filter(unmet -> !this.ignores(unmet.decision()))
             .toList();
     }
 
-    private boolean ignores(Decision decision) {
-        return !decision.pattern().isEmpty() && !decision.pattern().startsWith(NEGATION)
-            && this.inWorkingTree(decision.source());
+    private boolean ignores(IgnoreDecision decision) {
+        return decision.matched() && !decision.reincludes() && this.inWorkingTree(decision.source());
     }
 
     private boolean inWorkingTree(String source) {
@@ -161,7 +158,7 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
      * each: the file holding the deciding pattern, its line, the pattern, and the probe. A probe no
      * pattern decided comes back with the first three fields empty.
      */
-    private Map<String, Decision> decisions(List<String> probes) {
+    private Map<String, IgnoreDecision> decisions(List<String> probes) {
         List<String> arguments = List.of(
             "check-ignore", "--no-index", "--verbose", "--non-matching", "-z", "--stdin"
         );
@@ -172,38 +169,9 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
         }
         String[] fields = reply.output().split("\0", -1);
         return IntStream.iterate(0, start -> start + FIELDS < fields.length, start -> start + FIELDS)
-            .mapToObj(start -> new Decision(fields[start], fields[start + 1], fields[start + 2], fields[start + 3]))
-            .collect(Collectors.toMap(Decision::probe, Function.identity(), (first, _) -> first));
-    }
-
-    /*
-     * What Git answered about one probe: the pattern that decided it and where that pattern stands,
-     * all empty when no pattern did.
-     */
-    record Decision(String source, String line, String pattern, String probe) {
-
-        private static final Decision NONE = new Decision("", "", "", "");
-    }
-
-    /*
-     * A probe Git does not ignore, beside what decided it. A probe re-included by a .gitignore other
-     * than the root one is decided below the root, where appending to the root file does not reach.
-     */
-    record Unmet(IgnoredPattern pattern, Decision decision) {
-
-        String source() {
-            return this.decision().source();
-        }
-
-        String line() {
-            return this.decision().line();
-        }
-
-        boolean decidedBelowRoot() {
-            Path source = Path.of(this.source());
-            boolean inTree = !source.isAbsolute() && !source.startsWith(GIT_DIRECTORY);
-            boolean nested = inTree && source.getNameCount() > 1 && source.endsWith(FILE);
-            return nested && this.decision().pattern().startsWith(NEGATION);
-        }
+            .mapToObj(
+                start -> new IgnoreDecision(fields[start], fields[start + 1], fields[start + 2], fields[start + 3])
+            )
+            .collect(Collectors.toMap(IgnoreDecision::probe, Function.identity(), (first, _) -> first));
     }
 }
