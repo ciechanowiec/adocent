@@ -30,6 +30,7 @@ class PolishWordListTest {
         return Stream.of(
             Arguments.of(new TooWordy(), "W dniu dzisiejszym system działa szybciej."),
             Arguments.of(new TooWordy(), "Z uwagi na fakt, że plik jest duży, zapis trwa długo."),
+            Arguments.of(new TooWordy(), "Wyżej wzmiankowanych zmian nie wdrożono."),
             Arguments.of(new Needless(), "Proces cofa się do tyłu o jeden krok."),
             Arguments.of(new Needless(), "Wdrożenie nastąpi w miesiącu wrześniu."),
             Arguments.of(new Needless(), "Dostęp mają tylko i wyłącznie administratorzy."),
@@ -50,6 +51,7 @@ class PolishWordListTest {
     static Stream<Arguments> accepted() {
         return Stream.of(
             Arguments.of(new TooWordy(), "Dziś system działa szybciej, gdy pamięć jest wolna."),
+            Arguments.of(new TooWordy(), "Raport wzmiankuje ten incydent."),
             Arguments.of(new Needless(), "Faktura autentyczna trafia do archiwum w okresie próbnym."),
             Arguments.of(new Needless(), "Współpracownicy razem ustalili termin."),
             Arguments.of(new Formal(), "Ta umowa obowiązuje od podpisania."),

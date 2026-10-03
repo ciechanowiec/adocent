@@ -17,3 +17,4 @@ w przypadku,? gdy
 w chwili,? gdy
 w momencie,? (?:gdy|kiedy)
 w sytuacji,? gdy
+wyżej wzmiankowan\p{L}*
