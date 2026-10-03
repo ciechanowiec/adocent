@@ -21,7 +21,9 @@ import java.util.stream.Stream;
  * an empty document to an exported one.
  *
  * <p>A directory is told apart from a file by its closing slash and by its color, the name a reader
- * opens first stands out, and the tree lines and the notes recede, so the names carry the page.
+ * opens first stands out, and the tree lines and the notes recede, so the names carry the page. The
+ * tree is rooted at the full path of the project directory, which says where on the machine the
+ * project now stands, while the heading names the directory alone.
  *
  * @param project what the run set up and how it is named
  * @param tree    the entries of the file tree after the initial commit
@@ -87,7 +89,7 @@ public record SetupReport(
         Path root = synchronization.root();
         Path readme = root.resolve(README);
         return new SetupProject(
-            Optional.ofNullable(root.getFileName()).map(Path::toString).orElse(root.toString()),
+            root,
             synchronization.repositoryCreated(),
             commit.abbreviated(),
             shown.of(readme),
@@ -144,7 +146,7 @@ public record SetupReport(
             this.tree().stream().filter(entry -> notes.of(entry).isPresent()).map(SetupReport::plain)
         );
         Column noted = new Column(measured.width() + NOTE_GAP);
-        String root = INDENT + decoration.bold(decoration.blue(this.project().name() + DIRECTORY_MARK));
+        String root = INDENT + decoration.bold(decoration.blue(this.project().directory() + DIRECTORY_MARK));
         return Stream.concat(
             Stream.of(root),
             this.tree().stream().map(

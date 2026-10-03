@@ -459,7 +459,7 @@ ready for adocent lint and adocent convert.
 . A run that made no xref:#initial-commit[initial commit] synchronized a project already in use. Its report names each xref:#project-files[project file] the run created or updated.
 . A run that made the xref:#initial-commit[initial commit] set the project up, and its report shows what the project holds and what to do with it, in this order:
 .. a heading stating that the run created a new project, or set _adocent_ up in a repository it found, and naming the project directory,
-.. the files of the working tree drawn as a tree rooted at the project directory, which names no project file a second time in a list,
+.. the files of the working tree drawn as a tree rooted at the full path of the project directory, which names no project file a second time in a list,
 .. the next steps: writing `README.adoc`, linting it, and converting it,
 .. the summary.
 . The tree opens the `.git` directory one level and names each directory Git ignores without opening it. It names a directory with a closing slash and, where the stream takes color, in a color other than a file's. Beside each file and directory that _adocent_ writes stands a short note saying what the entry is for, and beside `.git` the abbreviated name of the initial commit.

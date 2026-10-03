@@ -61,6 +61,7 @@ class InitializationCommandTest {
         String output = outcome.output();
         assertTrue(output.contains("Created a new adocent project in " + workspace.getFileName()), output);
         assertTrue(output.contains("Git repository, initial commit "), output);
+        assertTrue(output.contains("  " + workspace.toAbsolutePath().normalize() + "/\n"), output);
         assertTrue(output.contains("├── .adocent/"), output);
         assertTrue(output.contains("your document: start writing here"), output);
         assertTrue(output.contains("adocent lint README.adoc"), output);

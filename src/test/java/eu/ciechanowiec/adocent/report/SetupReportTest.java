@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.TreeEntry;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,8 @@ class SetupReportTest {
 
     private static final String README = "README.adoc";
 
+    private static final Path DIRECTORY = Path.of("/work/offer");
+
     private static final String BLUE_BOLD = "\033[1m\033[34m";
 
     private static final List<TreeEntry> TREE = List.of(
@@ -33,12 +36,12 @@ class SetupReportTest {
 
     @Test
     void drawsTheNewProjectWithNotesAndNextSteps() {
-        SetupProject project = new SetupProject("offer", true, "1a2b3c4", README, true);
+        SetupProject project = new SetupProject(DIRECTORY, true, "1a2b3c4", README, true);
         assertEquals(
             List.of(
                 "Created a new adocent project in offer",
                 "",
-                "  offer/",
+                "  /work/offer/",
                 "  ├── .adocent/           adocent's own files",
                 "  │   └── adocent.yaml    project settings",
                 "  ├── .git/               Git repository, initial commit 1a2b3c4",
@@ -60,7 +63,7 @@ class SetupReportTest {
 
     @Test
     void namesARepositoryItFoundAndAReadmeItDidNotWrite() {
-        SetupProject project = new SetupProject("offer", false, "1a2b3c4", "../README.adoc", false);
+        SetupProject project = new SetupProject(DIRECTORY, false, "1a2b3c4", "../README.adoc", false);
         List<String> lines = report(project).text(new Decoration(false)).lines().toList();
         assertEquals("Set up adocent in offer", lines.getFirst());
         assertTrue(lines.contains("  └── README.adoc         your document"), String.join("\n", lines));
@@ -69,10 +72,10 @@ class SetupReportTest {
 
     @Test
     void colorsDirectoriesApartFromFiles() {
-        SetupProject project = new SetupProject("offer", true, "1a2b3c4", README, true);
+        SetupProject project = new SetupProject(DIRECTORY, true, "1a2b3c4", README, true);
         String text = report(project).text(new Decoration(true));
         assertTrue(text.contains(BLUE_BOLD + ".adocent/"), text);
-        assertTrue(text.contains(BLUE_BOLD + "offer/"), text);
+        assertTrue(text.contains(BLUE_BOLD + "/work/offer/"), text);
         assertTrue(text.contains("\033[0mnotes.txt"), text);
         assertTrue(text.contains("\033[1m\033[32mREADME.adoc"), text);
     }
