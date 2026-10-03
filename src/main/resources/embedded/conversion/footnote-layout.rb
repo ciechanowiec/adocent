@@ -26,6 +26,7 @@ class AdocentFootnoteLayout
     @measurements = {}
     @admitted = {}
     @bottoms = {}
+    @heights = @input.fetch('heights', {}).dup
     @pins = @input.fetch('pins', {}).dup
     index_markers
   end
@@ -76,12 +77,13 @@ class AdocentFootnoteLayout
     aligned = @chunks.group_by { |chunk| chunk[:index] }.all? do |index, chunks|
       chunks.first[:page] == @markers.fetch(index)['page']
     end
-    stable = aligned && signature == previous && @pins == @input.fetch('pins', {})
+    stable = aligned && signature == previous && @pins == @input.fetch('pins', {}) &&
+             @heights == @input.fetch('heights', {})
     stable = true if @markers.empty? && @chunks.empty?
     count = @input.fetch('passes', 0) + 1
     pdf.state.store.info.data[:AdocentFootnotePasses] = count
     result = { stable: stable, passes: count, markers: @markers, reserves: @reserves,
-               pins: @pins, signature: signature, units: @units, note_heights: @note_heights,
+               pins: @pins, signature: signature, units: @units, heights: @heights, note_heights: @note_heights,
                measurements: @measurements }
     result = compact(result, empty_pages) unless empty_pages.empty?
     File.write @path, JSON.generate(result)
@@ -219,6 +221,18 @@ module AdocentPageFootnotes
       options = options.merge margin: base
     end
     super options
+  end
+
+  # The contents are measured in a scratch copy of the starting page's bounds, so
+  # their end cursor counts from that page's bottom margin. A note reserve raises
+  # the bottom of the page they end on, and replaying the cursor unconverted there
+  # would start the body over the last contents entries.
+  def allocate_toc doc, toc_num_levels, toc_start_cursor, break_after_toc
+    return super unless @adocent_layout && !break_after_toc
+    bottom = bounds.absolute_bottom
+    extent = super
+    move_cursor_to bottom + extent.to.cursor - bounds.absolute_bottom
+    extent
   end
 
   def add_dest name, destination

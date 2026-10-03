@@ -88,7 +88,7 @@ Prawn::Table::Cell.prepend AdocentFootnoteCell
 # Measured body and note heights let us discard obsolete page pins. A pin is a
 # cycle breaker, not a permanent blank area in the finished document.
 class AdocentFootnoteLayout
-  attr_reader :note_heights, :bottoms
+  attr_reader :note_heights, :bottoms, :heights
 
   # Plain hashes survive the converter's scratch-document Marshal copies.
   # Index values share the marker records, so row-bottom updates stay visible.
@@ -111,6 +111,7 @@ class AdocentFootnoteLayout
     previous = @units[unit]
     top = [top, previous['top']].max if previous && previous['first'] == first
     @units[unit] = { 'first' => first, 'top' => top, 'last' => last, 'bottom' => bottom }
+    @heights[unit] = [@heights.fetch(unit, 0), (top - bottom).round(PRECISION)].max if first == last
   end
 
   def pin_marker unit, target, marker_page
@@ -125,9 +126,14 @@ class AdocentFootnoteLayout
     bottom && geometry && bottom >= geometry[:margin][2] + @reserves.fetch(page.to_s, 0)
   end
 
+  # A unit's content is fixed, so its height varies only with where it lands:
+  # leading space collapses at a page top, and an overrun splits it. Judging
+  # by the latest landing alone lets each decision reverse the one before it.
+  # The tallest single-page landing is the in-flow height, and it only grows.
   def unit_height unit
     metric = @units[unit] || @input.fetch('units', {})[unit]
-    metric['top'] - metric['bottom'] if metric && metric['first'] == metric['last']
+    latest = metric['top'] - metric['bottom'] if metric && metric['first'] == metric['last']
+    [latest, @heights[unit]].compact.max
   end
 
   def admission unit, page, geometry, position
@@ -135,7 +141,8 @@ class AdocentFootnoteLayout
     return unless height
     markers = @markers_by_unit.fetch unit, {}
     return if markers.empty?
-    metric = @units[unit] || @input.fetch('units', {}).fetch(unit)
+    metric = @units[unit] || @input.fetch('units', {})[unit]
+    return unless metric
     # The final marker can sit closer to the block's bottom than the planner's
     # clearance allows, especially in the last list item (no trailing margin).
     depth = markers.values.map { |marker| metric['top'] - marker['y'] + position[:clearance] }.max

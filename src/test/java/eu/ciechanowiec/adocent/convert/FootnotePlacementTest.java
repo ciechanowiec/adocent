@@ -39,6 +39,8 @@ class FootnotePlacementTest {
 
     private static final int CLEARANCE_NOTES = 160;
 
+    private static final int CONTENTS_SECTIONS = 50;
+
     private static final int PASS_LIMIT = 32;
 
     private static final String PASSES = "passes";
@@ -56,6 +58,8 @@ class FootnotePlacementTest {
     private static final String TEXT = "text";
 
     private static final String PAGE = "page";
+
+    private static final String BASELINE = "y";
 
     private static final double FOOTER_TOP = 30;
 
@@ -292,6 +296,46 @@ class FootnotePlacementTest {
         JsonNode result = rendered(root, source, FootnotePlacement.FLOATING);
         assertMarkerPages(result, CLEARANCE_NOTES);
         assertTrue(result.get(PASSES).asInt() < PASS_LIMIT, result.toString());
+    }
+
+    /*
+     * Each opening is a heading pair and a noted paragraph near a page bottom. Its height there
+     * exceeds its height at a page top, where the heading space collapses, by just enough to
+     * reverse the admission each time. The first opening moves the second, so their flips never
+     * pause together: judged by the latest landing alone, this layout cycles until the bound.
+     */
+    @Test
+    @SneakyThrows
+    void settlesOpeningsWhoseHeightDependsOnWhereTheyLand(@TempDir Path root) {
+        ConvertWorkspace workspace = ConvertWorkspace.at(root);
+        String source = Files.readString(workspace.carried("footnote-openings.adoc").value());
+        JsonNode result = rendered(root, source, FootnotePlacement.FLOATING);
+        assertTrue(result.get(PASSES).asInt() < PASS_LIMIT, result.toString());
+        assertMarkerPages(result, 2);
+        String text = result.get(PAGES).valueStream().map(page -> page.get(TEXT).asString())
+            .collect(Collectors.joining("\n"));
+        for (String heading : List.of("Scenario A", "Context A", "Steps A", "Scenario B", "Context B", "Steps B")) {
+            assertEquals(1, Pattern.compile(heading).matcher(text).results().count(), text);
+        }
+    }
+
+    @Test
+    void startsTheBodyBelowContentsEndingOnAFootnotePage(@TempDir Path root) {
+        String sections = IntStream.rangeClosed(1, CONTENTS_SECTIONS).mapToObj(
+            number -> "== Section " + number + "\n\nClaim " + number + ".footnote:[Note " + number + ".]\n\n"
+        ).collect(Collectors.joining());
+        JsonNode result = rendered(root, "= Contents\n:toc:\n\n" + sections, FootnotePlacement.FLOATING);
+        JsonNode page = result.get(PAGES).valueStream()
+            .filter(candidate -> candidate.get(TEXT).asString().contains("Claim 1.")).findFirst().orElseThrow();
+        List<JsonNode> lines = page.get("lines").valueStream().toList();
+        double contents = lines.stream()
+            .filter(line -> line.get(TEXT).asString().replace(" ", "").contains(".."))
+            .mapToDouble(line -> line.get(BASELINE).asDouble()).min().orElseThrow();
+        double heading = lines.stream()
+            .filter(line -> "Section1".equals(line.get(TEXT).asString().replace(" ", "")))
+            .mapToDouble(line -> line.get(BASELINE).asDouble()).max().orElseThrow();
+        assertTrue(heading < contents, page.toString());
+        assertMarkerPages(result, CONTENTS_SECTIONS);
     }
 
     @Test

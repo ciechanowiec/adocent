@@ -1,0 +1,141 @@
+= Openings
+:sectnums:
+
+== First part
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+[.big]#lorem# lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3.
+
+lorem0 lorem1 lorem2 lorem3.
+
+lorem0 lorem1 lorem2 lorem3.
+
+. lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0.
+. lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0.
+
+=== Scenario A
+
+==== Context A
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3.footnote:[lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6.]
+
+==== Steps A
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4.
+
+lorem0 lorem1 lorem2 lorem3.
+
+lorem0 lorem1 lorem2 lorem3.
+
+lorem0 lorem1 lorem2 lorem3.
+
+. lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0.
+. lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0.
+. lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0.
+
+=== Scenario B
+
+==== Context B
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3.footnote:[lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6.]
+
+==== Steps B
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
+
+lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2 lorem3 lorem4 lorem5 lorem6 lorem7 lorem8 lorem0 lorem1 lorem2.
