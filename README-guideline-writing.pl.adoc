@@ -151,6 +151,8 @@ Fragment podaje czynsz i terminy płatności. Nie zawiera warunków rozwiązania
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
+// Ogólnikowe określenia zamiast pomiarów są celowym błędem w tym przykładzie.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 Siewki rosły dość dobrze i były ogólnie całkiem zdrowe.
 
 (Dostarczony zapis próby pokazuje, że 27 z 30 siewek przetrwało sześć tygodni, a ich średnia wysokość wzrosła z 4 cm do 11 cm).
@@ -968,6 +970,8 @@ Dodatnia różnica oznacza wydatki przekraczające budżet.
 [.bad-example]
 .{bad-icon} Zły przykład: xref:#odwolanie[odwołanie] do innej sekcji
 ====
+// Niejasne wskazanie celu odwołania jest celowym błędem w tym przykładzie.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 Odwołanie od decyzji podlega procedurze omówionej wcześniej.
 ====
 +
@@ -1320,7 +1324,7 @@ Tekst używa naturalnych sformułowań starannego praktyka. Nie zawiera sztuczny
 .{bad-icon} Zły przykład
 ====
 // Rozwlekłe zwroty urzędowe są celowym błędem w tym przykładzie.
-// adocent-disable-next-line Prose.TooWordy
+// adocent-disable-next-line Prose.TooWordy, Readability.ConcreteVocabulary
 Niniejszym wyżej wzmiankowane ustalenia winny zostać wykorzystane celem ukierunkowania późniejszej alokacji zasobów.
 ====
 
