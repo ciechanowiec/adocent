@@ -112,9 +112,14 @@ record NumberedParagraphs() implements BuiltInCheck {
             && paragraphs.stream().skip(1).allMatch(paragraph -> paragraph.listItem().isPresent());
     }
 
+    /*
+     * An item opening with a literal or formatted label, such as a code span naming its subject, keeps
+     * that label's own spelling, so the capital is read only where the item opens with its own words.
+     * Masking the label away and reading the next letter would ask for a capital in mid-sentence.
+     */
     private static Optional<Finding> form(Paragraph paragraph, ListWording wording, boolean introduction) {
         String text = wording.of(paragraph).strip();
-        boolean capital = FIRST_LETTER.matcher(text).results().findFirst()
+        boolean capital = FIRST_LETTER.matcher(wording.initial(paragraph)).results().findFirst()
             .map(match -> Character.isUpperCase(match.group().codePointAt(0))).orElse(true);
         boolean introducing = introduction && text.endsWith(":");
         boolean ended = END.matcher(text).find() || introducing;

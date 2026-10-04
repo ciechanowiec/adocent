@@ -57,6 +57,27 @@ class NumberedProseFormTest {
     }
 
     @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "`convert.footnotes` in `.adocent/adocent.yaml` accepts exactly `floating` or `end`.|0",
+            "`convert.footnotes` in `.adocent/adocent.yaml` accepts exactly `floating` or `end`|1",
+            "participants receive materials from `.adocent/adocent.yaml`.|1"
+        }
+    )
+    @SneakyThrows
+    void leavesTheCapitalOfAnOpeningCodeLabelToItsSpelling(String item, long expected, @TempDir Path root) {
+        Path file = root.resolve("document.adoc");
+        Files.writeString(file, "= Title\n\n. " + item + "\n");
+        ProjectRepository repository = new ProjectRepository(root);
+        assertEquals(
+            expected, new NumberedParagraphs().findings(
+                new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed()
+            ).stream().filter(finding -> finding.message().startsWith("Numbered prose")).count()
+        );
+    }
+
+    @ParameterizedTest
     @MethodSource("introductions")
     @SneakyThrows
     void distinguishesNestedGenuineListsFromAttachedProse(
