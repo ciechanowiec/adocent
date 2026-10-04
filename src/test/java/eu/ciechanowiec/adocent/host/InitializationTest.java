@@ -92,14 +92,7 @@ class InitializationTest {
                 indent_size = 4
                 max_line_length = 120
 
-                [*.{yml,yaml}]
-                indent_size = 2
-
-                [*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}]
-                indent_size = 2
-                max_line_length = 100
-
-                [*.{json,jsonc}]
+                [*.{yml,yaml,ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc}]
                 indent_size = 2
                 """,
             Files.readString(workspace.resolve(".editorconfig"))
