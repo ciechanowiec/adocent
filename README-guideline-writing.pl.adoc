@@ -399,7 +399,7 @@ Przypis prowadzi do pozycji w wykazie źródeł, która identyfikuje skoroszyt z
 +---------------+ +---------------+ +---------------+ +---------------+
 ....
 
-. Pozycja podaje xref:#tytul-zrodla[`Title`], wszystkie wymagane pola swojej klasy i typu oraz mające zastosowanie pola opcjonalne, w kolejności katalogowej. Nazwy pól są dokładne. Pole wymagane, którego wartości autor nie potrafi ustalić, zawiera dosłowną wartość `unknown`, aby czytelnik widział sprawdzoną lukę, a nie pominięcie. Pole opcjonalne o nieznanej wartości pomija się. Pole klasy nigdy nie jest nieznane, ponieważ opisuje własne działania autora, takie jak archiwizowanie, dostęp do źródeł i otrzymanie xref:#zlecenie[zlecenia].
+. Pozycja podaje xref:#tytul-zrodla[`Title`], wszystkie wymagane pola swojej klasy i typu oraz mające zastosowanie pola opcjonalne, w kolejności katalogowej. Nazwy pól są dokładne. Pole wymagane, którego wartości autor nie potrafi ustalić, zawiera dosłowną wartość `unknown`, aby czytelnik widział sprawdzoną lukę, a nie pominięcie. Pomija się pole opcjonalne o nieznanej wartości. Pole klasy nigdy nie jest nieznane, ponieważ opisuje własne działania autora, takie jak archiwizowanie, dostęp do źródeł i otrzymanie xref:#zlecenie[zlecenia].
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -2107,7 +2107,7 @@ W AsciiDoc znacznik pozycji ma po jednej kropce na każdy poziom listy:
 ...... 6
 ....... 7
 ----
-. Materiał wymagający ósmego poziomu reorganizuje się. Początek poddrzewa staje się nagłówkiem podsekcji zgodnie z xref:#zagniezdzenie-sekcji[regułą hierarchii sekcji] albo usuwa się poziomy pośrednie, które nie odzwierciedlają rzeczywistej hierarchii.
+. Reorganizuje się materiał wymagający ósmego poziomu. Początek poddrzewa staje się nagłówkiem podsekcji zgodnie z xref:#zagniezdzenie-sekcji[regułą hierarchii sekcji] albo usuwa się poziomy pośrednie, które nie odzwierciedlają rzeczywistej hierarchii.
 +
 [.bad-example]
 .{bad-icon} Zły przykład: ósmy poziom
