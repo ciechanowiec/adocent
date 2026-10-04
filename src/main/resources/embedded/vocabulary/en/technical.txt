@@ -1,4 +1,6 @@
-# English technical terms used in text and AsciiDoc processing.
+# English technical terms used in computing, text, and AsciiDoc processing.
+[Hh]angup
+[Ll]oopback
 [Mm]ultiword
 [Nn]onblank
 [Nn]onbreaking
