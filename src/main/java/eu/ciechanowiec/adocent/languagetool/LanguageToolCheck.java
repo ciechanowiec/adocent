@@ -186,6 +186,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(IdentifyingNumber::keeps)
             .filter(MainClause::keeps)
             .filter(ModalInversion::keeps)
+            .filter(ModifiedOther::keeps)
             .filter(match -> NominalHead.keeps(match, standing))
             .filter(PluralSubject::keeps)
             .filter(PossessiveIts::keeps)

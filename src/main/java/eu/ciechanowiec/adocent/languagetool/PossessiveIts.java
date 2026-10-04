@@ -2,7 +2,9 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedTokenReadings;
 import org.languagetool.rules.RuleMatch;
@@ -27,6 +29,12 @@ final class PossessiveIts {
 
     private static final String FIRST_PATTERN = "ITS_TO_IT_S[1]";
 
+    private static final String CONJUNCTION_PATTERN = "ITS_TO_IT_S[2]";
+
+    private static final Set<String> MODIFIED_PATTERNS = Set.of(FIRST_PATTERN, CONJUNCTION_PATTERN, ADVERB_PATTERN);
+
+    private static final Set<String> COORDINATORS = Set.of("and", "or");
+
     /**
      * Keeps a match unless the analyzed token after {@code its} proves the possessive reading.
      *
@@ -43,7 +51,11 @@ final class PossessiveIts {
 
     /*
      * A preposition takes a noun phrase, and a past participle can modify its head: in its named
-     * notice zone. No contraction of it is or it has can occupy that prepositional object.
+     * notice zone. A coordinator joins such a phrase to the noun phrase before it, as in an item and
+     * its directly attached list, and an adverb may grade the participle. The tagger also reads an
+     * adverb such as directly as a conjunction, so the pattern expecting a conjunction after its reads
+     * it as well. No contraction of it is or it has can occupy that noun phrase, while a participle no
+     * noun follows, as in and its directly finished, still leaves the contraction possible.
      */
     private static boolean prepositional(RuleMatch match) {
         List<AnalyzedTokenReadings> tokens = Optional.ofNullable(match.getSentence()).stream()
@@ -51,13 +63,20 @@ final class PossessiveIts {
         List<AnalyzedTokenReadings> after = tokens.stream()
             .filter(token -> token.getStartPos() >= match.getToPos()).toList();
         boolean governed = tokens.stream().filter(token -> token.getEndPos() <= match.getFromPos())
-            .toList().reversed().stream().findFirst().filter(token -> token.hasPosTag("IN")).isPresent();
-        return FIRST_PATTERN.equals(match.getRule().getFullId()) && governed && modifiedNoun(after);
+            .toList().reversed().stream().findFirst().filter(PossessiveIts::governing).isPresent();
+        return MODIFIED_PATTERNS.contains(match.getRule().getFullId()) && governed && modifiedNoun(after);
+    }
+
+    private static boolean governing(AnalyzedTokenReadings token) {
+        return token.hasPosTag("IN") || COORDINATORS.contains(token.getToken().toLowerCase(Locale.ROOT));
     }
 
     private static boolean modifiedNoun(List<AnalyzedTokenReadings> after) {
-        return after.size() > 1 && after.getFirst().hasPosTag("VBN")
-            && after.get(1).hasPosTagStartingWith("NN");
+        List<AnalyzedTokenReadings> modifier = after.stream()
+            .dropWhile(token -> token.hasPosTagStartingWith("RB") && !token.hasPosTag("VBN"))
+            .toList();
+        return modifier.size() > 1 && modifier.getFirst().hasPosTag("VBN")
+            && modifier.get(1).hasPosTagStartingWith("NN");
     }
 
     private static boolean contractionPossible(RuleMatch match, AnalyzedTokenReadings token) {
