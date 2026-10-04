@@ -62,6 +62,8 @@ endif::[]
 |===
 
 == Streszczenie
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 . Niniejsze wytyczne określają wymagania dotyczące [[tekst-uzytkowy]]_tekstu użytkowego_ - tekstu służącego przekazywaniu rzetelnych informacji. Obejmują streszczenia dokumentów, materiał dowodowy, organizację treści, dobór słów, przykłady i końcowy przegląd, a także dodatkowe konwencje dla https://asciidoc.org[AsciiDoc^]. Wymagania służą precyzyjnemu formułowaniu twierdzeń, spójnej terminologii i wyjaśnieniom, które zachowują znaczenie.
 . Wytyczne stosuje się w różnych dziedzinach, w tym w prawie, nauce, rachunkowości, biznesie, marketingu, technice, polityce i administracji publicznej. Obejmują dokumenty służące przekazywaniu rzetelnych informacji: raporty, analizy, umowy, propozycje, instrukcje, zawiadomienia, opisy produktów, opracowania dotyczące polityki publicznej i inne teksty użytkowe.
 . Reguły pisania określają, co dokument musi zawierać i jak musi być napisany.
@@ -187,6 +189,8 @@ Próbę przeprowadzono w jednej szklarni. Nie wiadomo, czy taki sam wzrost wyst�
 [[twierdzenia-ogolne-bez-wyjatkow]]
 === Sformułowania ogólne tylko dla twierdzeń bez wyjątków
 
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 Twierdzenie sformułowane jako ogólne obowiązuje w każdym przypadku, który obejmuje. Jeśli obowiązuje tylko w określonych warunkach lub ma wyjątki, wskazuje te ograniczenia.
 
 [.bad-example]
@@ -458,7 +462,8 @@ Pola pozycji mają wartości: `Title` - Cennik na 2026. `Type` - `Workbook`. `Ow
 ===== Odróżnienie źródeł roboczych od ostatecznych
 
 . [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `draft` dla wersji roboczej lub `final` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład `draft v3 z 15 lipca 2026` lub `final, zawarto 30 lipca 2026`. Pozycja xref:#typ-zrodla-umowa[typu `Contract`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
-
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 . Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia uzasadnienia twierdzenia].
 
 [.bad-example]
@@ -995,6 +1000,8 @@ Odwołanie od decyzji podlega procedurze składania opisanej w §5.3.
 [[terminologia-i-jezyk]]
 == Terminologia i język
 
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 Pojęcia mają stałe nazwy, a sformułowania wyrażają każdą myśl precyzyjnie.
 
 [[terminy-i-nazwy]]
@@ -1004,6 +1011,8 @@ Pojęcia mają stałe nazwy, a sformułowania wyrażają każdą myśl precyzyjn
 ==== Jedna nazwa pojęcia w całym dokumencie
 
 . Każde pojęcie ma jeden [[termin-kanoniczny]]_termin kanoniczny_ używany w całym dokumencie. Reguła obejmuje na przykład rezultaty prac, wykonawców działań, operacje, stany, granice i jednostki w tekście, nagłówkach, listach, tabelach, diagramach, podpisach i tekstach łączy xref:#odwolanie[odwołań].
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 . Dwie nazwy zachowuje się tylko wtedy, gdy odnoszą się do różnych pojęć. Różne zastosowania, właściciele, wyniki lub cykle życia mogą uzasadniać różne nazwy. Dwa terminy nazywające to samo pojęcie zastępuje się jednym.
 . Lista rozdzielona przecinkami, para rozdzielona ukośnikiem lub alias w nawiasie naruszają regułę, gdy wszystkie terminy nazywają to samo pojęcie, a zdanie nie zyskuje informacji dzięki ich wyliczeniu.
 
@@ -1137,6 +1146,8 @@ Nagłówek faktury zawiera napis [.lang-en]#Payment Dates# nad tabelą.
 [[konkretne-slownictwo]]
 ==== Konkretne opisy zamiast niejasnych etykiet
 
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 Sformułowanie jest na tyle konkretne, by mieć jedno jasne znaczenie w kontekście. Opisuje, co dany obiekt robi lub zapewnia, zamiast używać bez wyjaśnienia niejasnych etykiet, takich jak _elastyczny_, _solidny_, _zaawansowany_, _nowoczesny_, _luksusowy_, _bezproblemowy_ lub _inteligentny_.
 
 [.bad-example]
@@ -1156,6 +1167,8 @@ Członkowie mogą korzystać z basenu codziennie od 06:00 do 22:00. Opłata mies
 [[proste-nazwy]]
 ==== Proste terminy zamiast rozbudowanych synonimów
 
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 . Dokument używa utrwalonego, prostego terminu, gdy ma on to samo znaczenie co termin bardziej rozbudowany. Inny termin jest uzasadniony tylko wtedy, gdy wyraża rzeczywistą różnicę znaczenia.
 +
 [.bad-example]
@@ -1496,6 +1509,8 @@ Muzeum jest zamknięte w poniedziałki.
 [[bez-pustych-lacznikow]]
 ==== Łączniki wyjaśniające rzeczywiste związki
 
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 Wyraz łączący wyjaśnia rzeczywisty związek między stwierdzeniami. Słowa takie jak _dlatego_ i _zatem_ wprowadzają wniosek wynikający z poprzednich stwierdzeń. Słowa takie jak _także_ i _ponadto_ dodają kolejną istotną myśl. Łącznik, który nie pomaga wyjaśnić związku, pomija się.
 
 [.bad-example]
@@ -1698,7 +1713,8 @@ Przykłady i przedstawienia wizualne wyjaśniają temat bez opierania się na in
 === Wyjaśnienia przed przykładami
 
 . [[wymaganie-przykladu]]Pojęcie, które można zilustrować, ma przykład. Wyjaśnienie poprzedza przykład i jest zrozumiałe samo w sobie.
-
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 . Gdy pojęcie ma istotne przypadki brzegowe, przykłady obejmują przypadek typowy i co najmniej jeden przypadek brzegowy.
 +
 [.bad-example]
@@ -2689,6 +2705,8 @@ Przed przekazaniem dokumentu przeczytaj go w wyrenderowanej postaci i wykonaj tr
 [[niezalezny-przeglad]]
 === Niezależny przegląd, gdy jest dostępny
 
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdzający własne odsyłacze źródłowe czyta każde twierdzenie już z przekonaniem o jego prawdziwości, a to przekonanie utrzymuje się podczas przychylnego ponownego czytania, przez co rzeczywista wada umyka. Recenzent nie ma takiego przekonania, jeśli nie widział wersji roboczej lub otrzymuje tylko twierdzenie, cytat i źródło. Taki recenzent wykrywa to, co autor przeocza. Niezależny recenzent, druga osoba lub osobny agent AI, przeprowadza weryfikację, jeśli jest dostępny. W przeciwnym razie przeprowadza ją autor, ponieważ samokontrola, choć słabsza, jest lepsza niż jej brak.
 
 [[przeglad-odsylaczy-zrodlowych]]
@@ -2699,7 +2717,11 @@ Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdz
 . Znajdź xref:#cytat[cytat] słowo w słowo i przeczytaj jego otoczenie. Dla faktu wizualnego obejrzyj obszar wskazany przez xref:#lokalizator[lokalizator]. Jeśli tekstu lub lokalizacji nie ma, przeszukaj resztę xref:#zrodlo[źródła] w poszukiwaniu zamierzonego uzasadnienia. Popraw cytat i lokalizator, jeśli uzasadnienie znajduje się w innym miejscu źródła.
 . [[sprawdzenie-uzasadnienia-twierdzenia]]Porównaj twierdzenie ze znalezionymi dowodami.
 .. xref:#twierdzenie-przytoczone[Twierdzenie przytoczone] jest uzasadnione, gdy dowody i ich kontekst wspierają każdą jego część.
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 .. xref:#twierdzenie-wywnioskowane[Twierdzenie wywnioskowane] jest uzasadnione, gdy dowody wspierają każdą przesłankę, a wniosek wynika z tych przesłanek łącznie.
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 . Zachowaj xref:#odsylacz-zrodlowy[odsyłacz źródłowy], którego twierdzenie jest uzasadnione. [[ocena-brak-uzasadnienia]]Odsyłacz źródłowy, którego twierdzenie nie przechodzi właściwego sprawdzenia, otrzymuje ocenę _brak uzasadnienia_. Zawęź lub popraw twierdzenie, aż dowody je uzasadnią, albo wskaż xref:#zrodlo[źródło], które je uzasadnia. Gdy żadne źródło nie uzasadnia twierdzenia, wskaż lukę lub usuń twierdzenie zgodnie z xref:#zakaz-wymyslania-faktow[zakazem wymyślania faktów]. Wraz z usuniętym twierdzeniem usuwa się jego odsyłacz.
 . Sklasyfikuj każde stwierdzenie bez xref:#odsylacz-zrodlowy[odsyłacza źródłowego] za pomocą xref:#test-pochodzenia[testu pochodzenia] i xref:#wypowiedzi-wprowadzajace-i-relacjonujace[rozróżnienia między wprowadzaniem a relacjonowaniem]. Dodaj odsyłacz do każdego znalezionego xref:#twierdzenie-przytoczone[twierdzenia przytoczonego] i xref:#twierdzenie-wywnioskowane[twierdzenia wywnioskowanego], a następnie sprawdź nowy xref:#odsylacz-zrodlowy[odsyłacz źródłowy] według powyższych kroków.
 
@@ -2724,6 +2746,8 @@ Autor otwiera sprawozdanie finansowe i sprawdza zapisane wydatki przed oceną tw
 .. Usuń zdanie, które nic nie wnosi do dokumentu.
 .. Przenieś zdanie wnoszące treść do dokumentu do akapitu, którego temat rozwija, albo do nowego akapitu, jeśli żaden nie obejmuje tego tematu.
 . Sprawdź przyczyny, warunki i inne związki wskazane w akapicie względem faktów. Popraw lub usuń związek, którego fakty nie uzasadniają, pozostawiając same fakty bez zmian.
+// Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
+// adocent-disable-next-line Readability.ConcreteVocabulary
 . [[sprawdzenie-kolejnosci-zdan]]Uporządkuj zdania zgodnie z xref:#regula-kolejnosci[regułą kolejności]. Umieść twierdzenie nadrzędne przed dowodami i konsekwencjami, przyczynę przed skutkiem, a warunek wstępny przed tym, co od niego zależy.
 
 [.bad-example]
