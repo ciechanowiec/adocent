@@ -1367,7 +1367,7 @@ Zespół zebrał próbki wczoraj i zmierzył je dziś rano.
 ====
 
 [[osoba-gramatyczna]]
-==== Opisy w trzeciej osobie, bezpośrednie instrukcje i ograniczone zaimki autora
+==== Opisy trzecioosobowe, bezpośrednie instrukcje, ograniczone zaimki autora
 
 . Opisy domyślnie używają trzeciej osoby, na przykład _Komisja rozpatruje wnioski_.
 . Instrukcje zwracają się do czytelnika w drugiej osobie lub używają bezpośrednich poleceń, takich jak _Podpisz formularz_.
@@ -1389,7 +1389,7 @@ Dołącz rachunki, podpisz formularz i zachowaj kopię. Wyślij oryginał do urz
 . Autorzy mogą używać zaimków pierwszoosobowych tylko wtedy, gdy wskazanie ich udziału ma znaczenie dla treści.
 
 [[odniesienia-zaimkow]]
-==== Nazwy pojęć w każdym akapicie oraz jednoznaczne zaimki i skrócone określenia
+==== Nazwy pojęć w akapitach, jednoznaczne zaimki, skrócone określenia
 
 . [[nazwy-pojec-w-akapicie]]Gdy nowy akapit wspomina pojęcie omówione w poprzednim akapicie, pierwsza wzmianka powtarza nazwę zamiast używać zaimka lub skróconego określenia.
 +
@@ -2671,7 +2671,7 @@ Urząd https://council.example.com/waste/schedule[odbiera odpady z gospodarstw d
 . Łącze prowadzące czytelnika poza dokument kończy się znakiem `^`. W HTML żąda to osobnego kontekstu przeglądania. Przeglądarka decyduje, czy użyje karty, czy okna.
 
 [[znaczenie-formatowania-srodtekstowego]]
-=== Odrębne zastosowania kursywy, pogrubienia i czcionki o stałej szerokości
+=== Odrębne zastosowania kursywy, pogrubienia i czcionki stałej szerokości
 
 [[role-formatowania-srodtekstowego]]Każdy znacznik śródtekstowy ma jedną rolę. Fragment pisany czcionką o stałej szerokości oznacza literały techniczne, takie jak ścieżki, domeny, adresy IP, rozszerzenia plików, klucze konfiguracji, nagłówki HTTP lub identyfikatory, zgodnie z xref:#formatowanie-literalow-technicznych[regułą formatowania kodu]. Kursywa oznacza termin fachowy, termin obcojęzyczny, nazwę własną produktu lub elementu interfejsu, słowo przywołane jako słowo i słowo wyróżnione dla podkreślenia. Pogrubienia używa się wyłącznie dla xref:#naglowek-akapitu[nagłówków akapitów].
 
