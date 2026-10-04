@@ -65,9 +65,9 @@ final class PreviewDisplay {
      * @param browser how the preview address is opened
      */
     void opened(BrowserOpening browser) {
-        this.activity.opened(this.report.opened(this.address(), this.console.decoration()));
+        this.activity.write(this.report.opened(this.address(), this.console.decoration()));
         if (!browser.opened(this.address())) {
-            this.activity.opened(this.report.unopened(this.address(), this.console.decoration()));
+            this.activity.write(this.report.unopened(this.address(), this.console.decoration()));
         }
     }
 

@@ -17,7 +17,7 @@ class ActivityLineTest {
 
     private static final int SHOWN = 15;
 
-    private static final String CLEARED = "\033[H\033[2J";
+    private static final String ERASED = "\033[15F\033[J";
 
     private final ByteArrayOutputStream produced;
 
@@ -57,21 +57,22 @@ class ActivityLineTest {
     }
 
     @Test
-    void keepsTheOpeningAndTheFifteenNewestTimedLinesOnATerminal() {
+    void writesOverTheShownTimedLinesWithTheFifteenNewestOnATerminal() {
         ActivityLine line = new ActivityLine(this.console(true));
-        line.opened("Watching README.adoc");
+        line.write("Watching README.adoc");
         IntStream.rangeClosed(1, SHOWN + 1).forEach(index -> line.timed("timed " + index));
         String written = this.produced.toString(StandardCharsets.UTF_8);
         assertEquals(
-            "Watching README.adoc\n" + timed(2, SHOWN + 1),
-            written.substring(written.lastIndexOf(CLEARED) + CLEARED.length())
+            ERASED + timed(2, SHOWN + 1).replaceAll("(?m)^(timed \\d+)$", "\033[?7l$1\033[?7h"),
+            written.substring(written.indexOf(ERASED))
         );
+        assertTrue(written.startsWith("Watching README.adoc\n"), written);
     }
 
     @Test
     void keepsEveryTimedLineWhereStandardOutputIsNoTerminal() {
         ActivityLine line = new ActivityLine(this.console(false));
-        line.opened("Watching README.adoc");
+        line.write("Watching README.adoc");
         IntStream.rangeClosed(1, SHOWN + 1).forEach(index -> line.timed("timed " + index));
         assertEquals(
             "Watching README.adoc\n" + timed(1, SHOWN + 1), this.produced.toString(StandardCharsets.UTF_8)
