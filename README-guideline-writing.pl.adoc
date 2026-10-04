@@ -117,7 +117,7 @@ xref:#zlecenie[Zlecenie] dotyczy sposobów ograniczenia liczby wypadków drogowy
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Dokument grupuje środki zaradcze według układu ulic, przejść dla pieszych, zarządzania prędkością, widoczności i utrzymania. Oświetlenie pojawia się w grupie dotyczącej widoczności. Każda grupa wyjaśnia, jaki problem rozwiązuje i jakie dane są potrzebne do wyboru środka.
+Dokument grupuje środki zaradcze według układu ulic, przejść dla pieszych, zarządzania prędkością, widoczności i utrzymania. Oświetlenie pojawia się w grupie dotyczącej widoczności. Każda grupa wyjaśnia, jaki problem rozwiązuje i jakich danych potrzeba do wyboru środka.
 
 xref:#zlecenie[Zlecenie] skupione na oświetleniu uzasadniałoby poświęcenie mu większości miejsca.
 ====
@@ -1016,7 +1016,7 @@ Pojęcia mają stałe nazwy, a sformułowania wyrażają każdą myśl precyzyjn
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
 // adocent-disable-next-line Readability.ConcreteVocabulary
 . Dwie nazwy zachowuje się tylko wtedy, gdy odnoszą się do różnych pojęć. Różne zastosowania, właściciele, wyniki lub cykle życia mogą uzasadniać różne nazwy. Dwa terminy nazywające to samo pojęcie zastępuje się jednym.
-. Lista rozdzielona przecinkami, para rozdzielona ukośnikiem lub alias w nawiasie naruszają regułę, gdy wszystkie terminy nazywają to samo pojęcie, a zdanie nie zyskuje informacji dzięki ich wyliczeniu.
+. Lista rozdzielona przecinkami, dwa terminy rozdzielone ukośnikiem lub alias w nawiasie naruszają regułę, gdy wszystkie terminy nazywają to samo pojęcie, a zdanie nie zyskuje informacji dzięki ich wyliczeniu.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1045,7 +1045,7 @@ Opracowanie nazywa tę grupę "uczestnikami" w całym tekście.
 [[terminy-zdefiniowane]]
 ==== Szczególne znaczenia zdefiniowane przy pierwszym użyciu
 
-[[termin-zdefiniowany]]_Termin zdefiniowany_ ma znaczenie ustalone przez dokument. Definicja pojawia się przy pierwszym użyciu tego znaczenia. Określa rodzaj pojęcia nazywanego przez termin i to, co odróżnia je od innych pojęć tego samego rodzaju: _X to Y, które Z_. Późniejsze użycia zachowują to samo znaczenie.
+[[termin-zdefiniowany]]_Termin zdefiniowany_ ma znaczenie ustalone przez dokument. Definicja pojawia się przy pierwszym użyciu tego znaczenia. Określa rodzaj pojęcia nazywanego przez termin oraz to, co odróżnia je od innych pojęć tego samego rodzaju: _X to Y, które Z_. Późniejsze użycia zachowują to samo znaczenie.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -2706,7 +2706,7 @@ _Zatwierdzony budżet_ jest zapisany w `budget.csv` pod nagłówkiem _Zatwierdzo
 Przed przekazaniem dokumentu przeczytaj go w wyrenderowanej postaci i wykonaj trzy procedury przeglądu z tej sekcji w podanej kolejności.
 
 . Każda procedura zależy od wyników poprzednich. xref:#przeglad-odsylaczy-zrodlowych[Przegląd odsyłaczy źródłowych] ustala, co dokument może twierdzić, xref:#przeglad-kazdego-akapitu[przegląd akapitów] porządkuje pozostałe zdania, a xref:#przeglad-terminologii[przegląd terminologii] obejmuje sformułowania powstałe po pierwszych dwóch procedurach.
-. Wykonuj każdą procedurę również podczas pisania, gdy zmieni się materiał, który sprawdza. Przegląd końcowy jest ostatnim wykonaniem procedury, a nie pierwszym.
+. Wykonuj każdą procedurę również podczas pisania, gdy zmieni się materiał, który sprawdza. Ostatnim, a nie pierwszym wykonaniem procedury jest przegląd końcowy.
 . Po poprawce powtórz sprawdzenia, na które wpływa zmiana, dla zmienionego fragmentu i treści od niego zależnej. Procedura kończy się, gdy sprawdzenia nie znajdują już nic do poprawy.
 
 [[niezalezny-przeglad]]
