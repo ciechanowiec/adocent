@@ -120,6 +120,18 @@ class SentencesTest {
     }
 
     @Test
+    void closesAOneCharacterMonospacedSpanAtItsOwnDelimiter(@TempDir Path workspace) {
+        String written = "The part before `@` is compared. A display name is compared in `From` too.";
+        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        assertEquals(
+            List.of("The part before `@` is compared.", "A display name is compared in `From` too."),
+            sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()
+                .map(Sentence::text)
+                .toList()
+        );
+    }
+
+    @Test
     void endsASentenceBeforeOneThatOpensOnAMonospacedSpan(@TempDir Path workspace) {
         String written = "The run stops. `Markup.LinkText` checks the link.";
         DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));

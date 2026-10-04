@@ -67,6 +67,7 @@ class ReferenceCodeBoundaryTest {
             ),
             Arguments.of("= Title\n\na`b xref:#missing[the target] c`d\n", true),
             Arguments.of("= Title\n\nSee `xref:#missing[the target]` now.\n", false),
+            Arguments.of("= Title\n\nUse `@` here. See xref:#missing[the target] and `x`.\n", true),
             Arguments.of("= Title\n\nSee ``xref:#missing[the target]`` now.\n", false),
             Arguments.of("= Title\n\nSee `the\nxref:#missing[the target]` now.\n", false),
             Arguments.of("= Title\n\nSee \\`xref:#missing[the target]` now.\n", true),

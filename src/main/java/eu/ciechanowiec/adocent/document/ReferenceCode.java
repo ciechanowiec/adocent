@@ -17,7 +17,7 @@ record ReferenceCode(String written) {
     private static final Pattern UNCONSTRAINED = Pattern.compile("\\\\?``[^\\x00]+?``");
 
     private static final Pattern CONSTRAINED = Pattern.compile(
-        "(\\\\|(?<![\\w;:\"'`}\\\\]))`[^\\s\\x00](?:[^\\x00]*?[^\\s\\x00])?`(?![\\w\"'`])",
+        "(\\\\|(?<![\\w;:\"'`}\\\\]))`[^\\s\\x00](?:[^\\x00]*?[^\\s\\x00])??`(?![\\w\"'`])",
         Pattern.UNICODE_CHARACTER_CLASS
     );
 
