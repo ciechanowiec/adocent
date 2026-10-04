@@ -11,6 +11,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -39,10 +40,31 @@ class BibliographyFormatTest {
         By:: email
         """;
 
+    private static final String NATIVE = "The bibliography is marked with the";
+
     private static final String DETACHED = "The bibliography anchor is detached from its section heading";
 
     private static final String UNMARKED = "The source records require a \"Sources\" section with \"[[sources]]\" "
         + "directly above its heading";
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "An entry may open with a `+[[[id]]]+` anchor in that syntax.|0",
+            "An entry may open with a `[[[id]]]` anchor in that syntax.|1",
+            "* [[[smith]]] Smith, A Book About Things.|1"
+        }
+    )
+    @SneakyThrows
+    void refusesOnlyATripleAnchorThatPassthroughDoesNotProtect(String written, long expected, @TempDir Path root) {
+        List<Finding> findings = new BibliographyFormat().findings(
+            new CitationWorkspace(root).parsed(CitationWorkspace.around(written))
+        );
+        assertEquals(
+            expected, findings.stream().filter(finding -> finding.message().startsWith(NATIVE)).count()
+        );
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "[[Sources]]", "[[sources,]]", "[[sources]"})

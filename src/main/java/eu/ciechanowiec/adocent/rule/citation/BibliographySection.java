@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourcesSection;
@@ -133,12 +134,19 @@ record BibliographySection(ParsedDocument parsed) {
     /**
      * Gives every line the document writes an attribute or an anchor the guideline forbids on.
      *
+     * <p>A triple-bracket anchor inside inline passthrough is printed as it stands rather than
+     * registered, so a protected example such as {@code `+[[[id]]]+`} names the syntax without using
+     * it. An anchor outside passthrough registers even inside a monospaced span and stays forbidden.
+     *
      * @return the lines carrying the native bibliography attribute or a triple-bracket anchor
      */
     List<SourceLine> forbidden() {
         return this.written()
             .stream()
-            .filter(line -> ATTRIBUTE.equals(line.text().strip()) || TRIPLE.matcher(line.text()).find())
+            .filter(
+                line -> ATTRIBUTE.equals(line.text().strip())
+                    || TRIPLE.matcher(AnchorDeclarations.withoutPassthrough(line.text())).find()
+            )
             .toList();
     }
 
