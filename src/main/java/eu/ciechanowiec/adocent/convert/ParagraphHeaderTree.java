@@ -20,12 +20,7 @@ record ParagraphHeaderTree() {
     private static final String ORDERED = "olist";
 
     void mark(StructuralNode node) {
-        if (
-            node instanceof ListItem item && !item.getBlocks().isEmpty() && ORDERED.equals(
-                item.getParent().getContext()
-            )
-                && ParagraphHeaders.standalone(item.getSource())
-        ) {
+        if (node instanceof ListItem item && header(item)) {
             node.setAttribute("adocent-paragraph-header", "", true);
         }
         node.getBlocks().forEach(this::mark);
@@ -34,5 +29,10 @@ record ParagraphHeaderTree() {
                 .flatMap(row -> row.getCells().stream())
                 .flatMap(cell -> Optional.ofNullable(cell.getInnerDocument()).stream()).forEach(this::mark);
         }
+    }
+
+    private static boolean header(ListItem item) {
+        return !item.getBlocks().isEmpty() && ORDERED.equals(item.getParent().getContext())
+            && ParagraphHeaders.standalone(item.getSource());
     }
 }

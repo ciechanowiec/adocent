@@ -29,6 +29,7 @@ class NumberedStageTest {
             "Koszt etapu VI w planie.|0",
             "Etap IV w planie.|0",
             "W IV w powstała osada.|1",
+            "IV w powstała osada.|1",
             "W IV w. powstała osada.|0",
             "Po zakończeniu etapu w IV w powstała osada.|1",
             "Koszt etapu IV w planie. W IV w powstała osada.|1",
