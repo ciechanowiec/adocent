@@ -196,6 +196,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .map(match -> located(match, naming))
             .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
+            .filter(match -> FixedCaseName.keeps(worded, this.vocabulary(), match))
             .filter(match -> objecting(worded, match))
             .filter(match -> this.objected(written, worded, checking.expansions(), match))
             .flatMap(
