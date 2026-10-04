@@ -2577,7 +2577,7 @@ Pierwsza dostawa zapewnia połowę miejsc siedzących sali.footnote:pojemnosc[In
 
 . [[ponowne-uzycie-przypisu]]Postać z pustymi nawiasami ponownie przywołuje wcześniejszy przypis pod tym samym numerem, więc akapit zaczerpnięty z jednego źródła powtarza odsyłacz przy każdym zdaniu bez powtarzania treści. Prefiks `Inferred from:` rozróżnia xref:#test-pochodzenia[klasy twierdzeń]: z nim przypis wskazuje przesłanki xref:#twierdzenie-wywnioskowane[wniosku], a bez niego uzasadnia xref:#twierdzenie-przytoczone[twierdzenie przytoczone].
 
-. xref:#cytat[Cytat] ujmuje się w cudzysłowy, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus zapobiegają zmianie cytowanego tekstu przez podstawienia AsciiDoc.
+. xref:#cytat[Cytat] ujmuje się w cudzysłowy, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus wyłączają podstawienia AsciiDoc w cytowanym tekście.
 
 . xref:#cytat[Cytat] zachowuje brzmienie źródła, nawet gdy nie spełnia ono reguł językowych dokumentu.
 
@@ -2713,8 +2713,8 @@ Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdz
 === Przegląd każdego odsyłacza źródłowego względem źródła
 
 . Rozpatruj xref:#odsylacz-zrodlowy[odsyłacze źródłowe] po kolei i zastosuj do każdego następne cztery kroki. Ostatni krok wyszukuje następnie twierdzenia bez odsyłacza źródłowego.
-. Otwórz przywołane xref:#zrodlo[źródło] w miejscu wskazanym przez xref:#lokalizator[lokalizator], a dla xref:#odsylacz-zrodlowy[odsyłacza] do xref:#zlecenie[zlecenia] otwórz oryginalne zlecenie. Nigdy nie pracuj z pamięci o źródle. Gdy nie można zapoznać się ze źródłem, poinformuj zlecającego i przywróć dostęp albo wskaż inne źródło uzasadniające twierdzenie. Gdy twierdzenie pozostaje nieweryfikowalne, wskaż lukę lub usuń twierdzenie.
-. Znajdź xref:#cytat[cytat] słowo w słowo i przeczytaj jego otoczenie. Dla faktu wizualnego obejrzyj obszar wskazany przez xref:#lokalizator[lokalizator]. Jeśli tekstu lub lokalizacji nie ma, przeszukaj resztę xref:#zrodlo[źródła] w poszukiwaniu zamierzonego uzasadnienia. Popraw cytat i lokalizator, jeśli uzasadnienie znajduje się w innym miejscu źródła.
+. Otwórz przywołane xref:#zrodlo[źródło] w miejscu, które wskazuje xref:#lokalizator[lokalizator], a dla xref:#odsylacz-zrodlowy[odsyłacza] do xref:#zlecenie[zlecenia] otwórz oryginalne zlecenie. Nigdy nie pracuj z pamięci o źródle. Gdy nie można zapoznać się ze źródłem, poinformuj zlecającego i przywróć dostęp albo wskaż inne źródło uzasadniające twierdzenie. Gdy twierdzenie pozostaje nieweryfikowalne, wskaż lukę lub usuń twierdzenie.
+. Znajdź xref:#cytat[cytat] słowo w słowo i przeczytaj jego otoczenie. Dla faktu wizualnego obejrzyj obszar, który wskazuje xref:#lokalizator[lokalizator]. Jeśli tekstu lub lokalizacji nie ma, przeszukaj resztę xref:#zrodlo[źródła] w poszukiwaniu zamierzonego uzasadnienia. Popraw cytat i lokalizator, jeśli uzasadnienie znajduje się w innym miejscu źródła.
 . [[sprawdzenie-uzasadnienia-twierdzenia]]Porównaj twierdzenie ze znalezionymi dowodami.
 .. xref:#twierdzenie-przytoczone[Twierdzenie przytoczone] jest uzasadnione, gdy dowody i ich kontekst wspierają każdą jego część.
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
@@ -2786,7 +2786,7 @@ Biblioteka jest otwarta sześć dni w tygodniu. Wypożycza książki, udostępni
 ----
 adocent lint "{docname}{docfilesuffix}"
 ----
-. Aby wyeksportować ten dokument do HTML, PDF i DOCX, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
+. Aby wyeksportować ten dokument do formatów HTML, PDF i DOCX, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
 +
 [source,bash,subs="attributes+"]
 ----
