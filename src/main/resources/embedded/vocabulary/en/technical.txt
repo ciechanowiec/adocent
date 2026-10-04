@@ -7,5 +7,6 @@
 [Nn]onfinal
 [Nn]onquoted
 [Pp]assthrough
+[Pp]er-mille
 [Pp]romisor
 [Rr]equiredness
