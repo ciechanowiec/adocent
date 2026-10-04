@@ -101,7 +101,9 @@ final class ActivityLine {
     private void added(String line) {
         if (!this.console.decoration().applied()) {
             this.console.write(line);
-        } else if (this.recent.size() < SHOWN) {
+            return;
+        }
+        if (this.recent.size() < SHOWN) {
             this.recent.addLast(line);
             this.console.write(unwrapped(line));
         } else {

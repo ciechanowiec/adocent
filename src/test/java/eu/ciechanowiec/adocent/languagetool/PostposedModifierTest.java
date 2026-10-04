@@ -33,6 +33,7 @@ class PostposedModifierTest {
         value = {
             "Nadawcę wskazuje się za pomocą adresu, poprzedzonego nazwą wyświetlaną, jeśli źródło ją zawiera.|0",
             "Sosna jest duży drzewem iglastym.|1",
+            "Duży drzewem iglastym.|1",
             "Mam samochód, czerwonego kołem tylną.|1"
         }
     )

@@ -31,6 +31,8 @@ class PolishIdiomFilterTest {
             "PRZYCZYNA_DO|Informacja przechodzi od ogółu do szczegółu i od przyczyny do skutku.|0",
             "PRZYCZYNA_DO|Miłość Mistrza i Małgorzaty uczyń przyczyną do przyjrzenia się miłości.|1",
             "BRAK_PRZECINKA_GDY|Nagłówek ułatwia przeglądanie tekstu, na przykład gdy akapit jest długi.|0",
+            "BRAK_PRZECINKA_GDY|Nagłówek ułatwia przeglądanie tekstu na przykład gdy akapit jest długi.|1",
+            "BRAK_PRZECINKA_GDY|Na przykład gdy akapit jest długi, nagłówek ułatwia przeglądanie tekstu.|1",
             "BRAK_PRZECINKA_GDY|Przemysław wstąpił do domu gdy poczuł brak Przemysławki.|1"
         }
     )

@@ -63,7 +63,7 @@ class ActivityLineTest {
         IntStream.rangeClosed(1, SHOWN + 1).forEach(index -> line.timed("timed " + index));
         String written = this.produced.toString(StandardCharsets.UTF_8);
         assertEquals(
-            ERASED + timed(2, SHOWN + 1).replaceAll("(?m)^(timed \\d+)$", "\033[?7l$1\033[?7h"),
+            ERASED + timed(2).replaceAll("(?m)^(timed \\d+)$", "\033[?7l$1\033[?7h"),
             written.substring(written.indexOf(ERASED))
         );
         assertTrue(written.startsWith("Watching README.adoc\n"), written);
@@ -75,12 +75,12 @@ class ActivityLineTest {
         line.write("Watching README.adoc");
         IntStream.rangeClosed(1, SHOWN + 1).forEach(index -> line.timed("timed " + index));
         assertEquals(
-            "Watching README.adoc\n" + timed(1, SHOWN + 1), this.produced.toString(StandardCharsets.UTF_8)
+            "Watching README.adoc\n" + timed(1), this.produced.toString(StandardCharsets.UTF_8)
         );
     }
 
-    private static String timed(int first, int last) {
-        return IntStream.rangeClosed(first, last)
+    private static String timed(int first) {
+        return IntStream.rangeClosed(first, SHOWN + 1)
             .mapToObj(index -> "timed " + index + "\n")
             .collect(Collectors.joining());
     }
