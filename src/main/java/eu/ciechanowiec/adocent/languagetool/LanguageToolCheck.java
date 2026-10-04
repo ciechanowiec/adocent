@@ -190,6 +190,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> NominalHead.keeps(match, standing))
             .filter(PluralSubject::keeps)
             .filter(PossessiveIts::keeps)
+            .filter(PostposedModifier::keeps)
             .filter(RelativeAttachment::keeps)
             .filter(RelativeOne::keeps)
             .filter(SeparateNegation::keeps)
