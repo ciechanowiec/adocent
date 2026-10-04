@@ -67,4 +67,26 @@ document:
     endif::[]
     endif::[]
 
+languages:
+  pl:
+    document:
+      about: |-
+        == O dokumencie
+
+        . Tekst źródłowy tego dokumentu jest napisany w języku znaczników https://asciidoc.org[AsciiDoc^].
+        . Tekst źródłowy tego dokumentu musi być zgodny z link:README-guideline-writing.adoc[Wytycznymi pisania tekstów użytkowych^]. Wytyczne są przechowywane obok tekstu źródłowego w tym samym repozytorium Git.
+        . Aplikacja https://github.com/ciechanowiec/adocent[`adocent`^] sprawdza i konwertuje tekst źródłowy tego dokumentu.
+        . Aby sprawdzić tekst źródłowy tego dokumentu, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
+        +
+        [source,bash,subs="attributes+"]
+        ----
+        adocent lint "{docname}{docfilesuffix}"
+        ----
+        . Aby wyeksportować ten dokument do formatów HTML, PDF i DOCX, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
+        +
+        [source,bash,subs="attributes+"]
+        ----
+        adocent convert "{docname}{docfilesuffix}" --to html --to pdf --to docx
+        ----
+
 rules: {}
