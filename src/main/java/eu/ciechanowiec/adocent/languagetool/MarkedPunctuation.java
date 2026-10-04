@@ -21,7 +21,7 @@ final class MarkedPunctuation {
 
     private static final List<String> RULES = List.of("COMMA_PARENTHESIS_WHITESPACE");
 
-    private static final String MARKS = "*";
+    private static final char MARK = '*';
 
     /**
      * Keeps a match unless it reaches the mark that opens or closes bold.
@@ -38,6 +38,6 @@ final class MarkedPunctuation {
         return written.substring(
             Math.min(match.getFromPos(), written.length()),
             Math.min(match.getToPos(), written.length())
-        ).chars().anyMatch(character -> MARKS.indexOf(character) >= 0);
+        ).chars().anyMatch(character -> character == MARK);
     }
 }

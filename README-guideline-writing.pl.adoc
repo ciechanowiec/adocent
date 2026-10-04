@@ -461,7 +461,7 @@ Pola pozycji mają wartości: `Title` - Cennik na 2026. `Type` - `Workbook`. `Ow
 [[status-zrodla]]
 ===== Odróżnienie źródeł roboczych od ostatecznych
 
-. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `draft` dla wersji roboczej lub `final` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład `draft v3 z 15 lipca 2026` lub `final, zawarto 30 lipca 2026`. Pozycja xref:#typ-zrodla-umowa[typu `Contract`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
+. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `draft` dla wersji roboczej lub `final` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _draft v3 z 15 lipca 2026_ lub _final, zawarto 30 lipca 2026_. Pozycja xref:#typ-zrodla-umowa[typu `Contract`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
 // adocent-disable-next-line Readability.ConcreteVocabulary
 . Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia odsyłacza źródłowego].
@@ -477,7 +477,7 @@ Notatka wskazuje roboczą wersję umowy o świadczenie usług w pliku `docx` jak
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Pozycja dotycząca podpisanego pliku PDF ma pole `Status` o wartości `final, zawarto 30 lipca 2026`. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
+Pozycja dotycząca podpisanego pliku PDF ma pole `Status` o wartości _final, zawarto 30 lipca 2026_. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
 ====
 
 [[zakres-odsylacza-zrodlowego]]
@@ -2045,7 +2045,7 @@ total = sum(amounts)
 [[numeracja-w-sekcjach-wieloakapitowych]]
 ==== Numerowane akapity w sekcjach z wieloma akapitami
 
-Gdy treść sekcji zawiera co najmniej dwa akapity, są one xref:#numerowany-akapit[numerowanymi akapitami]. Jeden akapit otwierający może pozostać bez numeru, jeśli wprowadza ich wspólny cel, zakres lub warunki. Takie wprowadzenie kończy się kropką. Sekcję zawierającą jeden akapit zapisuje się jako zwykły tekst.
+Gdy treść sekcji zawiera co najmniej dwa akapity, są one xref:#numerowany-akapit[numerowanymi akapitami]. Jeden akapit otwierający może pozostać bez numeru, jeśli wprowadza ich wspólny cel, zakres lub warunki. Takie wprowadzenie kończy się kropką i bezpośrednio poprzedza numerowane akapity. Sekcję zawierającą jeden akapit zapisuje się jako zwykły tekst.
 
 [.bad-example]
 .{bad-icon} Zły przykład

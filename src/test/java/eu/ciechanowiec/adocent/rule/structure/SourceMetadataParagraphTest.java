@@ -51,7 +51,9 @@ class SourceMetadataParagraphTest {
         assertEquals(1, found.getFirst().span().startColumn());
         assertEquals(
             "Plain paragraph in a section body of 2 paragraphs, where only one period-ended opening "
-                + "paragraph followed by numbered paragraphs may remain plain", found.getFirst().message()
+                + "paragraph immediately followed by numbered paragraphs may remain plain; "
+                + "number a paragraph introducing a standalone block and attach the block with '+'", found.getFirst()
+                    .message()
         );
         ParsedDocument repaired = new StructureWorkspace(root).parsed(
             BODY.replace("Ordinary prose", ". Ordinary prose")

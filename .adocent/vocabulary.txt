@@ -27,3 +27,7 @@ DNA
 # Familiar economics abbreviation named in the acronym convention.
 GDP
 Imbir
+
+# English status and version labels in free-form Polish examples.
+[Ff]inal
+v3

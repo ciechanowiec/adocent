@@ -66,9 +66,9 @@ class IntroductoryParagraphTest {
     }
 
     @Test
-    void retainsAPlainParagraphAfterTheOpening(@TempDir Path workspace) {
+    void reportsAPlainParagraphAndTheNumberingItInterrupts(@TempDir Path workspace) {
         assertEquals(
-            List.of(7),
+            List.of(7, 9),
             findings(
                 workspace,
                 ". The clerk receives materials."

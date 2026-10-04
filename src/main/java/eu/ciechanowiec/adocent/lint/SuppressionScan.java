@@ -44,8 +44,8 @@ record SuppressionScan(DocumentSource source) {
      * only its first rule and leave the rest as attributes of their own.
      */
     private static final Pattern ATTRIBUTE = Pattern.compile(
-        "^[ \\t]*\\[(?:[^\\]\"]|\"[^\"]*\")*?(?<=[\\[,])[ \\t]*(adocent-[a-z-]+)=(\"([^\"]*)\"|[^,\\]]*)"
-            + "(?:[^\\]\"]|\"[^\"]*\")*\\][ \\t]*$"
+        "^[ \\t]*\\[(?:[^]\"]|\"[^\"]*\")*?(?<=[\\[,])[ \\t]*(adocent-[a-z-]+)=(\"([^\"]*)\"|[^],]*)"
+            + "(?:[^]\"]|\"[^\"]*\")*][ \\t]*$"
     );
 
     private static final int NAME = 1;

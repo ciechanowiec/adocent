@@ -3,16 +3,25 @@ package eu.ciechanowiec.adocent.facts;
 import java.util.List;
 
 /**
- * Prose paragraphs and item openings directly owned by one section or preamble.
+ * Direct blocks owned by one section or preamble, in native order.
  *
- * @param paragraphs the directly owned prose, excluding nested blocks and continuations
+ * @param blocks the direct blocks, including those that supply no counted prose
  */
-public record ProseBody(List<BodyParagraph> paragraphs) {
+public record ProseBody(List<BodyBlock> blocks) {
 
     /**
      * Retains immutable collections from the native parse.
      */
     public ProseBody {
-        paragraphs = List.copyOf(paragraphs);
+        blocks = List.copyOf(blocks);
+    }
+
+    /**
+     * Gives the directly owned prose without nested blocks or continuations.
+     *
+     * @return paragraph occurrences in their native order
+     */
+    public List<BodyParagraph> paragraphs() {
+        return this.blocks().stream().flatMap(block -> block.paragraphs().stream()).toList();
     }
 }

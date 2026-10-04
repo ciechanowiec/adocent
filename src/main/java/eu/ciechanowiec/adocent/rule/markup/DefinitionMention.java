@@ -20,7 +20,7 @@ record DefinitionMention(DefinitionTerm term, String name, Optional<CrossReferen
                 new String(Character.toChars(Character.toUpperCase(canonical.codePointAt(0))))
                     + canonical.substring(Character.charCount(canonical.codePointAt(0)))
             );
-        boolean permittedInitial = initial && !passage.middle(this.start());
+        boolean permittedInitial = initial && passage.initial(this.start());
         return this.name().equals(canonical) || permittedInitial;
     }
 }

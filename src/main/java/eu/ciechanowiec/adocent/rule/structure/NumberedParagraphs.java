@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.document.ClauseShape;
+import eu.ciechanowiec.adocent.facts.BodyBlock;
 import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
@@ -8,6 +9,7 @@ import eu.ciechanowiec.adocent.facts.ListGroup;
 import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.ProseBody;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -17,15 +19,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
  * Direct-body numbering and the observable capitalization/punctuation of numbered prose.
  */
 record NumberedParagraphs() implements BuiltInCheck {
-
-    private static final int SEVERAL = 2;
 
     private static final Pattern END = Pattern.compile("[.!?][\"')\\]_*]*\\s*$");
 
@@ -80,36 +79,30 @@ record NumberedParagraphs() implements BuiltInCheck {
         List<StructureLine> source = new StructureReading(parsed).lines();
         return parsed.facts().structure().bodies().stream()
             .flatMap(
-                body -> numbered(
-                    body.paragraphs().stream().filter(owned -> prose(owned, source)).filter(
-                        owned -> !fragments.contains(new ItemPlace(owned.position(), owned.paragraph().span()))
-                    )
-                        .map(BodyParagraph::paragraph).toList(), wording
-                )
+                body -> new BodyNumbering(
+                    new ProseBody(
+                        body.blocks().stream().map(
+                            block -> new BodyBlock(
+                                block.kind(), block.paragraphs().stream().filter(owned -> prose(owned, source))
+                                    .filter(
+                                        owned -> !fragments.contains(
+                                            new ItemPlace(owned.position(), owned.paragraph().span())
+                                        )
+                                    ).toList()
+                            )
+                        ).filter(NumberedParagraphs::substantive).toList()
+                    ), wording
+                ).findings()
             );
+    }
+
+    private static boolean substantive(BodyBlock block) {
+        return !Set.of("paragraph", "admonition").contains(block.kind()) || !block.paragraphs().isEmpty();
     }
 
     private static boolean prose(BodyParagraph owned, Collection<StructureLine> source) {
         int from = owned.position() - 1;
         return source.stream().skip(from).limit(owned.lineCount()).anyMatch(line -> new ProseLine(line).prose());
-    }
-
-    private static Stream<Finding> numbered(List<Paragraph> paragraphs, ListWording wording) {
-        return IntStream.range(0, paragraphs.size()).filter(_ -> paragraphs.size() >= SEVERAL)
-            .filter(index -> paragraphs.get(index).listItem().isEmpty())
-            .filter(index -> !introduction(paragraphs, index, wording))
-            .mapToObj(
-                index -> Finding.at(
-                    paragraphs.get(index),
-                    ("Plain paragraph in a section body of %d paragraphs, where only one period-ended opening "
-                        + "paragraph followed by numbered paragraphs may remain plain").formatted(paragraphs.size())
-                )
-            );
-    }
-
-    private static boolean introduction(List<Paragraph> paragraphs, int index, ListWording wording) {
-        return index == 0 && wording.of(paragraphs.getFirst()).strip().endsWith(".")
-            && paragraphs.stream().skip(1).allMatch(paragraph -> paragraph.listItem().isPresent());
     }
 
     /*

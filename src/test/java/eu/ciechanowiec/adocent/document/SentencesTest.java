@@ -15,6 +15,8 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 
 class SentencesTest {
 
+    private static final String LINE = "%s%n";
+
     private static final AttributeText NONE = new AttributeText(Map.of());
 
     /* The last column of the line the English prose is written on. */
@@ -98,7 +100,7 @@ class SentencesTest {
     @Test
     void endsASentenceBeforeOneThatOpensOnAMacro(@TempDir Path workspace) {
         String written = "The run stops. xref:#adocent[_adocent_] checks the rule.";
-        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        DocumentSource source = new Fixtures(workspace).sources(LINE.formatted(written));
         assertEquals(
             List.of("The run stops.", "xref:#adocent[_adocent_] checks the rule."),
             sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()
@@ -110,7 +112,7 @@ class SentencesTest {
     @Test
     void keepsAFullStopInsideAMonospacedSpanOutOfTheSentenceBoundaries(@TempDir Path workspace) {
         String written = "`Structure.NumberingDepth` counts nesting. The run uses `java.util.List` too.";
-        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        DocumentSource source = new Fixtures(workspace).sources(LINE.formatted(written));
         assertEquals(
             List.of("`Structure.NumberingDepth` counts nesting.", "The run uses `java.util.List` too."),
             sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()
@@ -122,7 +124,7 @@ class SentencesTest {
     @Test
     void closesAOneCharacterMonospacedSpanAtItsOwnDelimiter(@TempDir Path workspace) {
         String written = "The part before `@` is compared. A display name is compared in `From` too.";
-        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        DocumentSource source = new Fixtures(workspace).sources(LINE.formatted(written));
         assertEquals(
             List.of("The part before `@` is compared.", "A display name is compared in `From` too."),
             sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()
@@ -134,7 +136,7 @@ class SentencesTest {
     @Test
     void endsASentenceBeforeOneThatOpensOnAMonospacedSpan(@TempDir Path workspace) {
         String written = "The run stops. `Markup.LinkText` checks the link.";
-        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        DocumentSource source = new Fixtures(workspace).sources(LINE.formatted(written));
         assertEquals(
             List.of("The run stops.", "`Markup.LinkText` checks the link."),
             sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()
@@ -149,7 +151,7 @@ class SentencesTest {
         String written = first + " Second sentence.";
         List<Sentence> found = sentencesOf(
             new SourceFragment(
-                new Fixtures(workspace).sources("%s%n".formatted(written)),
+                new Fixtures(workspace).sources(LINE.formatted(written)),
                 1, 1, 1, written.length()
             )
         );
@@ -167,7 +169,7 @@ class SentencesTest {
             List.of(first, "Second sentence."),
             sentencesOf(
                 new SourceFragment(
-                    new Fixtures(workspace).sources("%s%n".formatted(written)),
+                    new Fixtures(workspace).sources(LINE.formatted(written)),
                     1, 1, 1, written.length()
                 )
             ).stream().map(Sentence::text).toList()
@@ -181,7 +183,7 @@ class SentencesTest {
             List.of(written),
             sentencesOf(
                 new SourceFragment(
-                    new Fixtures(workspace).sources("%s%n".formatted(written)),
+                    new Fixtures(workspace).sources(LINE.formatted(written)),
                     1, 1, 1, written.length()
                 )
             ).stream().map(Sentence::text).toList()
@@ -191,7 +193,7 @@ class SentencesTest {
     @Test
     void endsNoSentenceAtAnAbbreviationEndingInAFullStop(@TempDir Path workspace) {
         String written = "Acme Corp. agrees to it.";
-        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        DocumentSource source = new Fixtures(workspace).sources(LINE.formatted(written));
         assertEquals(
             List.of(written),
             sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()

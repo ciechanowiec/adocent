@@ -27,7 +27,8 @@ class CitedIntroductionTest {
 
     private static final String OBJECTION
         = "Plain paragraph in a section body of 3 paragraphs, where only one period-ended opening "
-            + "paragraph followed by numbered paragraphs may remain plain";
+            + "paragraph immediately followed by numbered paragraphs may remain plain; "
+            + "number a paragraph introducing a standalone block and attach the block with '+'";
 
     @Test
     void acceptsAnOpeningParagraphThatEndsASentenceAndThenCitesIt(@TempDir Path workspace) {

@@ -32,8 +32,8 @@
     "name": "NumberedParagraphs",
     "languages": "any",
     "severity": "error",
-    "summary": "Plain paragraph in a section body that holds two or more paragraphs",
-    "rationale": "Numbering every paragraph of a multi-paragraph section gives a reader a way to cite a paragraph and a reviewer a way to point at one.",
+    "summary": "Unnumbered paragraphs, detached introductions, and interrupted paragraph numbering",
+    "rationale": "Continuous paragraph numbering makes each paragraph addressable within its section. An unnumbered opening directly introduces the numbered prose, and attached content preserves the sequence.",
     "reference": "README-guideline-writing.adoc#number-every-paragraph",
     "failingExample": ". The first paragraph is numbered.\n\nThe second paragraph is not."
   },

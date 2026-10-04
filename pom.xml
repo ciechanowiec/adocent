@@ -89,6 +89,7 @@
         -->
         <imageio-webp.version>3.12.0</imageio-webp.version>
         <picocli.version>4.7.7</picocli.version>
+        <segment.version>2.0.3</segment.version>
         <!--
             The parser the runtime image supplies to the adocent JAR rather than the JAR carrying it
             itself, which is what its provided scope states. Property order follows first use, so it
@@ -106,7 +107,6 @@
             adocent JAR" as the version pinned here rather than as an archive the JAR carries.
         -->
         <languagetool.version>6.8</languagetool.version>
-        <segment.version>2.0.3</segment.version>
         <slf4j.version>2.0.17</slf4j.version>
         <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
         <jackson.version>3.2.1</jackson.version>
@@ -213,6 +213,32 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
+            <!-- The existing LanguageTool segmenter reads its embedded rules with Unicode boundaries. -->
+            <groupId>net.loomchild</groupId>
+            <artifactId>segment</artifactId>
+            <version>${segment.version}</version>
+            <scope>provided</scope>
+            <exclusions>
+                <!--
+                    This direct path must preserve the JAXB ownership already declared on the
+                    LanguageTool path: jaxb-impl carries the core, jaxb-api supplies the binding API,
+                    and jakarta.activation carries the activation API.
+                -->
+                <exclusion>
+                    <groupId>com.sun.xml.bind</groupId>
+                    <artifactId>jaxb-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>jakarta.xml.bind</groupId>
+                    <artifactId>jakarta.xml.bind-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>javax.activation</groupId>
+                    <artifactId>javax.activation-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <!--
                 The document model is the AsciidoctorJ abstract syntax tree, so the parser has to be on
                 the compile and test classpath. The runtime image supplies the library at run time, which
@@ -303,13 +329,6 @@
                     <artifactId>jakarta.xml.bind-api</artifactId>
                 </exclusion>
             </exclusions>
-        </dependency>
-        <dependency>
-            <!-- The existing LanguageTool segmenter reads its embedded rules with Unicode boundaries. -->
-            <groupId>net.loomchild</groupId>
-            <artifactId>segment</artifactId>
-            <version>${segment.version}</version>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <!--

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -108,10 +109,19 @@ class CodeLanguageCommandTest {
     }
 
     @Test
-    void rejectsAnUnsupportedTagDespiteAnAuthoredPositiveScalarClaim() {
+    void refusesAnAuthoredLanguageSupportAttribute() {
         String body = code(UNKNOWN).replace("notalanguage]", "notalanguage,adocent-language-support=true]");
         CommandRun run = this.prepared(ENGLISH, body);
-        assertEquals(List.of(RULE), rules(CitationFormCommandTest.findings(run, ENGLISH)));
+        assertEquals(
+            Optional.of(new LanguageSupport(UNKNOWN, CODERAY, false)),
+            this.blocks(ENGLISH).getFirst().origin().language()
+        );
+        Outcome outcome = run.perform("lint", ArchiveIdentityCommandTest.document(ENGLISH), "--json");
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.silentOnStandardOutput());
+        assertEquals(1, outcome.diagnosticLines());
+        assertTrue(outcome.diagnostics().contains("adocent-language-support"), outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains("is no suppression"), outcome.diagnostics());
     }
 
     @SneakyThrows

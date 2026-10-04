@@ -66,7 +66,12 @@ class PossessiveItsTest {
             0,
             findings(
                 workspace,
-                "In a Polish document, `Prose.BuriedVerb` checks a light verb followed directly by the noun that names its action: [.lang-pl]_dokonać_ or [.lang-pl]_dokonywać_, [.lang-pl]_przeprowadzić_ or [.lang-pl]_przeprowadzać_, [.lang-pl]_podjąć_ or [.lang-pl]_podejmować_, and [.lang-pl]_wykonać_ or [.lang-pl]_wykonywać_, each paired with its own nouns, as in [.lang-pl]_dokonać analizy_ for [.lang-pl]_przeanalizować_ and [.lang-pl]_podjąć decyzję_ for [.lang-pl]_zdecydować_."
+                "In a Polish document, `Prose.BuriedVerb` checks a light verb followed directly by the "
+                    + "noun that names its action: [.lang-pl]_dokonać_ or [.lang-pl]_dokonywać_, "
+                    + "[.lang-pl]_przeprowadzić_ or [.lang-pl]_przeprowadzać_, [.lang-pl]_podjąć_ or "
+                    + "[.lang-pl]_podejmować_, and [.lang-pl]_wykonać_ or [.lang-pl]_wykonywać_, each paired "
+                    + "with its own nouns, as in [.lang-pl]_dokonać analizy_ for [.lang-pl]_przeanalizować_ and "
+                    + "[.lang-pl]_podjąć decyzję_ for [.lang-pl]_zdecydować_."
             )
         );
     }

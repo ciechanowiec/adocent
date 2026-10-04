@@ -27,3 +27,30 @@ beta <2>
 <1> the first callout, which the block numbers for the reader
 
 <2> the second callout, which the block numbers for the reader
+
+== Detached Introduction
+
+. The note describes the gate.
++
+[cols="1,1",options="header"]
+|===
+|Gate |Door
+|Open |Closed
+|===
+
+. The clerk collects the forms.
+. The guard locks the door.
+
+== Interrupted Numbering
+
+. The clerk collects the forms.
+. The guard locks the door.
++
+[cols="1,1",options="header"]
+|===
+|Gate |Door
+|Open |Closed
+|===
+
+. The courier brings the parcel.
+. The office keeps the forms.

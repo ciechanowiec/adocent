@@ -455,7 +455,7 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - `Workbook`. `Own
 [[source-status]]
 ===== Draft and Final Sources Distinguished
 
-. A [[source-status-definition]]_status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - for example, executed, published, sent, or in force. Free elaboration follows the word, for example `draft v3 of 15 July 2026` or `final, executed 30 July 2026`. An entry of the xref:#contract-source-type[`Contract` type] states its status always. Other entries state it whenever the standing is contestable.
+. A [[source-status-definition]]_status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - for example, executed, published, sent, or in force. Free elaboration follows the word, for example _draft v3 of 15 July 2026_ or _final, executed 30 July 2026_. An entry of the xref:#contract-source-type[`Contract` type] states its status always. Other entries state it whenever the standing is contestable.
 
 . A draft shows what was proposed. It doesn't establish what was agreed, released, or enacted. Those statements require the final source. A claim that treats a draft as final receives xref:#unsupported-verdict[the unsupported verdict]. The source's draft or final status is part of the xref:#citation-support-check[citation support check].
 
@@ -470,7 +470,7 @@ A memo cites the `docx` draft of a services agreement for the claim that the par
 [.good-example]
 .{good-icon} Good example
 ====
-The entry for the signed PDF carries `Status` - `final, executed 30 July 2026`. The memo cites it for the agreed term, and cites the draft entry only for the drafting history.
+The entry for the signed PDF carries `Status` - _final, executed 30 July 2026_. The memo cites it for the agreed term, and cites the draft entry only for the drafting history.
 ====
 
 [[citation-scope]]
@@ -2013,7 +2013,7 @@ A [[numbered-paragraph]]_numbered paragraph_ is a paragraph written as an item o
 [[number-every-paragraph]]
 ==== Numbered Paragraphs in Sections with Multiple Paragraphs
 
-When the body of a section contains two or more paragraphs, its paragraphs are xref:#numbered-paragraph[numbered paragraphs]. One opening paragraph may remain unnumbered when it introduces their shared purpose, scope, or conditions. That introduction ends with a period. A section whose body is a single paragraph is written as plain prose.
+When the body of a section contains two or more paragraphs, its paragraphs are xref:#numbered-paragraph[numbered paragraphs]. One opening paragraph may remain unnumbered when it introduces their shared purpose, scope, or conditions. That introduction ends with a period and directly precedes the numbered paragraphs. A section whose body is a single paragraph is written as plain prose.
 
 [.bad-example]
 .{bad-icon} Bad example

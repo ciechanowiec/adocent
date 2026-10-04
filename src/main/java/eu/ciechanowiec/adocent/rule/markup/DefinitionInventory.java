@@ -64,7 +64,7 @@ record DefinitionInventory(Document document, List<DefinitionPassage> passages) 
                 .map(
                     match -> new DefinitionTerm(
                         match.group(1),
-                        names.established(ReferenceWords.plain(match.group(2)), !passage.middle(match.start())),
+                        names.established(ReferenceWords.plain(match.group(2)), passage.initial(match.start())),
                         passage
                     )
                 )

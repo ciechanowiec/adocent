@@ -32,26 +32,26 @@ record DefinitionPassage(ReferenceParagraph paragraph, String authored, String i
         return this.paragraph().fragment().spanOf(start, start + 1);
     }
 
-    boolean middle(int start) {
+    boolean initial(int start) {
         String written = this.raw().replace('\n', ' ');
         int cursor = 0;
         for (Sentence sentence : this.sentences()) {
             int opening = written.indexOf(sentence.text(), cursor);
             int closing = opening + sentence.text().length();
             if (finished(opening, closing, start)) {
-                return preceding(written, opening, start);
+                return unpreceded(written, opening, start);
             }
             cursor = closing;
         }
-        return false;
+        return true;
     }
 
     private static boolean finished(int opening, int closing, int start) {
         return opening < 0 || start < closing;
     }
 
-    private static boolean preceding(String written, int opening, int start) {
-        return opening >= 0 && new ReferenceNaming(written.substring(Math.min(opening, start), start))
-            .shown().codePoints().anyMatch(Character::isLetter);
+    private static boolean unpreceded(String written, int opening, int start) {
+        return opening < 0 || new ReferenceNaming(written.substring(Math.min(opening, start), start))
+            .shown().codePoints().noneMatch(Character::isLetter);
     }
 }

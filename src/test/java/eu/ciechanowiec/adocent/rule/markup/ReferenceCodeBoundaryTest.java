@@ -19,6 +19,21 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class ReferenceCodeBoundaryTest {
 
+    private static final String SEPARATED_CODE = """
+        = Title
+
+        Opening `word.
+
+        ----
+        example
+        ----
+
+        See xref:#missing[the \
+        target].
+
+        Closing word` text.
+        """;
+
     @ParameterizedTest
     @MethodSource("contexts")
     @SneakyThrows
@@ -74,23 +89,7 @@ class ReferenceCodeBoundaryTest {
             Arguments.of(
                 "= Title\n\n* Opening `word.\n* See `xref:#missing[the target]` now.\n* Closing word` text.\n", false
             ),
-            Arguments.of(
-                """
-                    = Title
-
-                    Opening `word.
-
-                    ----
-                    example
-                    ----
-
-                    See xref:#missing[the \
-                    target].
-
-                    Closing word` text.
-                    """,
-                true
-            )
+            Arguments.of(SEPARATED_CODE, true)
         );
     }
 }

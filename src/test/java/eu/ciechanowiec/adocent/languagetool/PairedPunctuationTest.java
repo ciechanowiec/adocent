@@ -21,6 +21,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class PairedPunctuationTest {
 
+    private static final char POLISH_OPENING_QUOTE = 0x201E;
+
     private static final RuleId UNPAIRED_BRACKETS = RuleId.of(
         "LanguageTool", "EN_UNPAIRED_BRACKETS"
     );
@@ -112,7 +114,7 @@ class PairedPunctuationTest {
     @ValueSource(
         strings = {
             "Raport dotarł. (Pamięć była pełna. Nowe wpisy odrzucono.%n",
-            "Raport dotarł. (Pamięć była pełna. Nowe wpisy odrzucono). „Operator milczał.%n"
+            "Raport dotarł. (Pamięć była pełna. Nowe wpisy odrzucono). " + POLISH_OPENING_QUOTE + "Operator milczał.%n"
         }
     )
     void raisesAPolishUnpairedMarkWhenTheParagraphLeavesAPairOpen(String prose, @TempDir Path workspace) {
