@@ -484,6 +484,8 @@ ready for adocent lint and adocent convert.
 [[converting]]
 === Converting
 
+==== Invocation and Output
+
 . `adocent convert <path> --to <format>...` uses the xref:#linting[input-path contract] of `lint`.
 . xref:#adocent[_adocent_] applies xref:#project-path-safety[project path safety] to every xref:#included-file[included file] and image. `convert` rejects a remote `include::` or image URL.
 . An [[output-format]]_output format_ is one of the three values accepted by the required, repeatable `--to` option, whose short form is `-t`: `html`, `pdf`, or `docx`.
@@ -491,16 +493,22 @@ ready for adocent lint and adocent convert.
 . `convert` writes each output file beside the input file of the xref:#document[document]. The output filename replaces only the final `.adoc` suffix of the input filename, so `README.pl.adoc` becomes `README.pl.pdf`.
 . Each xref:#output-format[output format] that finishes replaces its output file in one atomic step. When one output format fails, the existing output file for that format remains unchanged. Output files written by formats that already finished remain in place.
 . `convert` applies no xref:#rule[rule] of the xref:#effective-registry[effective registry].
+. When the run succeeds, `convert` writes the xref:#command-report[report] naming each output file it wrote and the size of that file.
+
+==== Export Content
+
 . By default, HTML, PDF, and DOCX exports omit the level-one section identified by the first heading of the effective `document.about` xref:#required-document-fragment[required document fragment], including its subsections and table-of-contents entry. The heading follows the xref:#configuration-resolution-sequence[configuration resolution sequence], including language overrides. Conversion preserves the bibliography and the configured HTML footer. Source files and the lint requirement for the About section remain unchanged. Set `convert.includeAbout: true` in `.adocent/adocent.yaml` to retain the section in every output format, and `false` or an omitted key excludes it.
 . Exports omit Asciidoctor identification from converter metadata. HTML omits the generated `generator` meta element, and PDF writes an empty `Producer` value, regardless of a source `producer` attribute. Document titles, author and publisher attribution, other descriptive metadata, and document text remain unchanged.
 . PDF conversion enables the renderer's lossless stream compression by default. Compression reduces file size while preserving page layout, searchable text, vector graphics, embedded fonts, image quality, and links.
 . Ordered list levels one through seven use uppercase Latin letters, uppercase Roman numerals, lowercase Greek letters, lowercase Roman numerals, Korean consonants, Hebrew numerals, and Han digits, respectively. HTML uses the shared document style sheets. PDF and DOCX use the bundled conversion resources. The three new styles correspond to `korean-consonant`, `hebrew`, and `cjk-decimal` in the https://www.w3.org/TR/predefined-counter-styles/[W3C counter definitions^]. Their markers end with a period.
 . PDF embeds the missing Korean and Hebrew marker glyphs from the bundled fallback fonts. DOCX retains native numbering for the other levels but writes each fifth-level Korean label during export, because Word's native Korean counter repeats after fourteen items. The text remains editable. After inserting, deleting, or reordering fifth-level items, regenerate the DOCX from the AsciiDoc source to update those labels. The office application's support for the remaining numbering formats determines how it renders them.
 . Source records marked `[horizontal.source-fields]` render with separate key and value columns. The bundled PDF and DOCX resources give these records smaller text and retain the monospaced literal values. HTML retains the `source-fields` role and code elements, and the supplied style sheet determines its relative text size. Custom themes and reference documents require their own appearance checks.
+
+==== Blocks and Citations
+
 . Example blocks marked `[.bad-example]` or `[.good-example]` receive red or green backgrounds and borders in DOCX, in every document. DOCX places each example body in an editable single-cell enclosure with square corners and internal padding. An example attached to a numbered paragraph starts its colored background at that paragraph's text column. Its content uses the enclosure's padding without repeating the parent indentation. A title remains above its enclosure and stays with its opening content. Paragraphs, lists, code, tables, images, and links retain their native Word content. Examples may continue across pages. Unmarked examples and ordinary prose retain their existing formatting. HTML uses the shared style sheet for these roles, and PDF uses the bundled extension.
 . DOCX fits wide ASCII literal and listing blocks by reducing the font size uniformly across each block. The text, spaces, explicit line breaks, and highlighting remain editable. Fitting uses the available page or table-cell width, subtracting cell margins, direct left and right paragraph indentation, and inherited list indentation. A cell is measured from its absolute width or the table grid, including merged cells and omitted leading columns. It reads inherited and direct font settings and measures uniform Source Code Pro, Consolas, Courier New, or Liberation Mono text with conservative fixed character widths, without using fonts installed on the exporting host. Sizes are rounded down to half points and never enlarged. A multiline block may shrink to 55% of its original size, and a single-line block may shrink to 85%. A block that would need a smaller size retains its original formatting and wrapping. Blocks containing tabs, non-ASCII characters, mixed font sizes or faces, unsupported fonts, or cells without a resolvable width retain their original formatting. Fitting happens during export, and editing the text or margins in an office application requires another export to recalculate the size. Custom reference documents and font substitutions require their own appearance checks.
 . Exports consume exactly the backslash immediately before `]` inside a recognized citation quotation, preserving the plus protection and all other quoted characters. The author files remain unchanged. All three formats apply the repair to native text after include processing, preserving include options, relative resources, and original file attributes. DOCX also labels only actual citation-item references and expands citation reuses, and reference-like text inside quotations and ordinary prose remains unchanged.
-. When the run succeeds, `convert` writes the xref:#command-report[report] naming each output file it wrote and the size of that file.
 
 ==== Footnote Placement
 
@@ -620,8 +628,8 @@ adocent completion > "$HOME/.local/share/adocent/adocent_completion"
 [[exit-codes]]
 === Exit Codes
 
-Every xref:#commands[public command] uses one scheme:
-
+. Every xref:#commands[public command] uses one scheme:
++
 [cols="^1,<4",options="header"]
 |===
 |Code |Meaning
@@ -629,8 +637,7 @@ Every xref:#commands[public command] uses one scheme:
 |`1` |xref:#linting[`lint`] completed and found at least one xref:#rule-severity[error].
 |`2` |The run didn't finish.
 |===
-
-A xref:#watching[`watch`] run that a signal stops ends with the status that the operating system gives it, as the section xref:#watch-execution[] defines.
+. A xref:#watching[`watch`] run that a signal stops ends with the status that the operating system gives it, as the section xref:#watch-execution[] defines.
 
 == Configuration File
 
