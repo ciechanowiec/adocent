@@ -35,4 +35,27 @@ final class PatternTokens {
             .filter(token -> token.getStartPos() >= from && token.getEndPos() <= until)
             .toList();
     }
+
+    /**
+     * Gives where a match starts within its own sentence.
+     *
+     * <p>The engine may split the text it checked into several sentences, so the place a match gives
+     * in that text is moved into the sentence before it is compared with a token's place.
+     *
+     * @param match the LanguageTool match
+     * @return the offset of the match from the start of its sentence
+     */
+    static int start(RuleMatch match) {
+        return match.getFromPosSentence();
+    }
+
+    /**
+     * Gives where a match ends within its own sentence.
+     *
+     * @param match the LanguageTool match
+     * @return the offset just past the match from the start of its sentence
+     */
+    static int end(RuleMatch match) {
+        return match.getToPos() - (match.getFromPos() - match.getFromPosSentence());
+    }
 }

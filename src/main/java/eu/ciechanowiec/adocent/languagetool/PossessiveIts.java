@@ -61,8 +61,8 @@ final class PossessiveIts {
         List<AnalyzedTokenReadings> tokens = Optional.ofNullable(match.getSentence()).stream()
             .flatMap(sentence -> Arrays.stream(sentence.getTokensWithoutWhitespace())).toList();
         List<AnalyzedTokenReadings> after = tokens.stream()
-            .filter(token -> token.getStartPos() >= match.getToPos()).toList();
-        boolean governed = tokens.stream().filter(token -> token.getEndPos() <= match.getFromPos())
+            .filter(token -> token.getStartPos() >= PatternTokens.end(match)).toList();
+        boolean governed = tokens.stream().filter(token -> token.getEndPos() <= PatternTokens.start(match))
             .toList().reversed().stream().findFirst().filter(PossessiveIts::governing).isPresent();
         return MODIFIED_PATTERNS.contains(match.getRule().getFullId()) && governed && modifiedNoun(after);
     }
@@ -89,7 +89,7 @@ final class PossessiveIts {
         return Optional.ofNullable(match.getSentence())
             .stream()
             .flatMap(sentence -> Arrays.stream(sentence.getTokensWithoutWhitespace()))
-            .filter(token -> token.getStartPos() >= match.getToPos())
+            .filter(token -> token.getStartPos() >= PatternTokens.end(match))
             .findFirst();
     }
 }

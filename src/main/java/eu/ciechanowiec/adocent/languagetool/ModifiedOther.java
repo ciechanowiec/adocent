@@ -36,7 +36,7 @@ final class ModifiedOther {
     private static boolean modified(RuleMatch match) {
         List<AnalyzedTokenReadings> after = Optional.ofNullable(match.getSentence()).stream()
             .flatMap(sentence -> Arrays.stream(sentence.getTokensWithoutWhitespace()))
-            .filter(token -> token.getStartPos() >= match.getToPos()).toList();
+            .filter(token -> token.getStartPos() >= PatternTokens.end(match)).toList();
         return after.size() > 1 && after.getFirst().hasPosTag("VBN")
             && PLURAL.stream().anyMatch(after.get(1)::hasPosTag);
     }
