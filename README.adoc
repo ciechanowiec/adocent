@@ -146,6 +146,8 @@ adocent init
 [[project-files]]
 === Project Files
 
+==== Layout
+
 . A [[controlled-file]]_controlled file_ is a file marked `controlled` in the layout below, whose content xref:#adocent[_adocent_] fixes.
 . Every xref:#initialization[`init` run] overwrites a xref:#controlled-file[controlled file] in one atomic step with the current xref:#initialization-resource[initialization resource], so a hand edit to a controlled file doesn't survive the next run.
 . An [[initialized-file]]_initialized file_ is a file marked `initialized` in the layout, which xref:#initialization[`init`] writes only when the target path doesn't exist, so the xref:#project-repository[project repository] keeps later edits.
@@ -206,6 +208,8 @@ adocent init
 <21> xref:#cache-directory[cache directory], written by xref:#linting[`lint`]
 <22> foreign file ignoring the cache directory in Git, written by `lint`
 <23> foreign xref:#recognition-cache[recognition cache] entries, written by `lint`
+
+==== Verification
 
 . A file's path relative to the xref:#project-repository-root[project repository root] determines whether the file is xref:#controlled-file[controlled], xref:#initialized-file[initialized], a xref:#template-file[template], xref:#guarded-file[guarded], or xref:#foreign-file[foreign]. Every controlled `.gitkeep` is empty.
 . xref:#document[Documents] use `.adocent/resources/visuals/` for visuals and `.adocent/resources/sources/` for archived sources. These paths aren't configurable.
@@ -432,6 +436,8 @@ embedded/                                  <1>
 [[initialization]]
 === Initialization
 
+==== Repository and Initial Commit
+
 . `adocent init` sets up the xref:#project-repository[project repository] and synchronizes the xref:#project-files[project files] with the file states defined there. `adocent init` downloads nothing and asks no questions.
 . `init` calls Git on the xref:#host[host] and requires the `git` command on `PATH`. Without it, `init` returns `2`.
 . When the working directory belongs to no Git repository, `init` creates one rooted at the working directory. `init` creates no repository in the home directory or in the file system root, and returns `2` there instead.
@@ -448,6 +454,9 @@ lays down: the Git and editor settings, the writing guideline, and the
 adocent configuration and vocabulary, so the repository starts out
 ready for adocent lint and adocent convert.
 ----
+
+==== Written Files
+
 . `init` writes the xref:#template-file[template file] `README.adoc` only in a run that creates the Git repository. The template opens with a placeholder title and holds the four built-in xref:#required-document-fragment[required document fragments] that `init` writes into a new xref:#configuration-file[configuration file]. `lint` reports no error in the template under that configuration.
 . `init` establishes the xref:#ignore-guarantee[ignore guarantee]. When the root `.gitignore` is missing, `init` writes every pattern of the guarantee, grouped as the table of the guarantee lists them. Otherwise, `init` appends the pattern of each probe path that Git doesn't ignore to the end of the file, under the comment line `+# Paths every adocent project ignores+`. A file that already meets the guarantee stays unchanged. Git lets the last matching line of a file decide, so an appended pattern overrides any line above it that re-includes the path.
 . A `.gitignore` below the root decides before the root `.gitignore` does. When such a file re-includes a probe path, `init` returns `2` before writing anything and names the file and the line.
@@ -456,6 +465,9 @@ ready for adocent lint and adocent convert.
 . At an existing target path, `init` accepts a regular file and refuses a directory or special file. A refusal leaves every existing file unchanged.
 . `init` prepares every write before applying the first write, and creating the repository is the first write. When write preparation fails, `init` returns `2` with every xref:#controlled-file[controlled file] unchanged and no xref:#initialized-file[initialized file] created.
 . When a write fails after write preparation succeeded, `init` returns `2`, and the writes it already applied stand. A later `adocent init` completes the synchronization. A failed xref:#initial-commit[initial commit] leaves the repository without a commit, so a later `adocent init` makes it.
+
+==== Report
+
 . When the run succeeds, `init` returns `0` and writes the xref:#command-report[command report]. A file counts as created when nothing stood at its path. A xref:#controlled-file[controlled file] counts as updated when its bytes differed from the defined state, and the root `.gitignore` counts as updated when `init` appended to it. Every other file, including an xref:#initialized-file[initialized file] already in place, counts as unchanged.
 . A run that made no xref:#initial-commit[initial commit] synchronized a project already in use. Its report names each xref:#project-files[project file] the run created or updated.
 . A run that made the xref:#initial-commit[initial commit] set the project up, and its report shows what the project holds and what to do with it, in this order:
@@ -1650,9 +1662,14 @@ Diagram rules inspect recognized native drawings in literal or listing blocks. B
 |`Diagram.LifelineAlignment` |any |Vertical lifeline character outside the fixed columns of the containing sequence diagram
 |===
 
+==== Recognition
+
 . A bounded structural drawing contains rectangular outlines joined by a straight horizontal or vertical arrow path. Empty labels don't erase that identity. An outline with an attached straight ASCII arrow also retains identity when the other endpoint is missing. Junctions may lie on that path. Original content outside the outlines must be drawing characters, whitespace or supported connector labels, so a program or displayed AsciiDoc source containing a drawing isn't reclassified as that drawing. An isolated box or grid can be ordinary output and supplies no identity by itself.
 . A supported connector label consists of words or numbers separated by ordinary spaces, slashes, or hyphens. It stands immediately above or below a horizontal arrow within the shaft's columns, or beside a pipe of a vertical arrow with whitespace between the label and that pipe. Such labels preserve drawing identity and supply no arrowheads of their own. Other outside wording remains unassessed. A closing border of the same width shifted by one column retains outline identity when a side wall follows the opening border. This recognition doesn't accept its geometry.
 . An explicit native title of the form _Diagram of_ followed by ordinary words establishes drawing context when the intact block contains a recognizable outline. A top and bottom border can retain identity despite a missing side wall, and identity doesn't certify geometry. A finite sequence form has a first row naming at least two participants, separated by two or more spaces, followed only by pipe/arrow rows, including an arrow between two lifelines. No centering or general participant-ownership rule is added.
+
+==== Checks
+
 . `Diagram.Charset` reports the first non-ASCII character in each recognized drawing, including a label or arrow, without proposing a character replacement. Existing geometry and whitespace rules then read the original source characters. Recognition supports the corresponding common light, heavy and double Unicode box characters and directional arrows, and other drawing forms remain recognition work. Diagram need, edge meaning, label sufficiency and broader geometry remain outside this recognition check.
 . `Diagram.ElementLabels` requires a non-whitespace interior in a recognized rectangular outline with matching top and bottom borders and at least one side wall. A symbol may label an element, and the check doesn't judge its meaning or require centering or padding. Existing `Diagram.BoxAlignment` rejects a label character occupying an established wall column. Arbitrary outside-label placement and overflow that loses drawing identity remain unassessed.
 . `Diagram.BoxAlignment` reads each outline's matching borders independently, including boxes of different heights beside one another and borders sharing a row with connector labels. On an interior row with a wall at either outer edge, each shared corner column requires a wall. `Diagram.CornerSupport` reads individual border segments separated from adjacent content by whitespace, so labels and neighboring boxes don't hide unsupported corners.
@@ -2004,17 +2021,25 @@ Really Simple Security
 [[command-output]]
 == Command Output
 
+=== Command Report
+
 . xref:#adocent[_adocent_] writes successful command output to standard output and operational diagnostics to standard error.
 . A [[command-report]]_command report_ is the form of command output written for a person to read. A [[machine-answer]]_machine answer_ is the form written for a program to read, and it's JSON.
 . xref:#linting[`lint`] and xref:#effective-registry-queries[`rules`] write the xref:#command-report[command report], and write the xref:#machine-answer[machine answer] instead when `--json` is written. Both forms state the same run, and `--json` selects between them and changes nothing else. xref:#converting[`convert`] writes the xref:#command-report[command report] and accepts no such option, because a conversion produces files rather than an answer. xref:#watching[`watch`] writes the command report and accepts no such option for the same reason.
 . The [[success-mark]]_success mark_ is a heavy check mark followed by one space. xref:#version-reporting[`adocent --version`] and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
 . A xref:#command-report[command report] of xref:#linting[`lint`] writes each xref:#finding[finding] on two lines, grouped under the path of the file the finding was raised against. The first line states the line and the column, the xref:#rule-severity[rule severity], and the xref:#rule-identity[rule ID]. The second line states the message.
 . A xref:#command-report[command report] of xref:#watching[`watch`] is written while the run lasts rather than when the run ends. The report opens with the path of the input file, the xref:#preview-address[preview address], and the key combination that stops the run. Each finished xref:#update[update] adds one line with the time the update finished, whether it succeeded, and how long the conversion took. Each finished lint adds one line with the number of its xref:#finding[findings] of each xref:#rule-severity[rule severity].
+
+=== Summary
+
 . A xref:#command-report[command report] closes with a summary. The summary of xref:#linting[`lint`] counts the xref:#finding[findings] and the xref:#finding[findings] of each xref:#rule-severity[rule severity], and names the number of files the findings reach when that number is more than one. The summary of xref:#effective-registry-queries[`rules`] states the total xref:#available-rule[available rules] and the available English and Polish counts, the summary of xref:#converting[`convert`] counts the xref:#output-format[output formats], the summary of xref:#watching[`watch`] counts the successful and the failed xref:#update[updates], and the summary of xref:#initialization[`init`] counts the created, updated, and unchanged xref:#project-files[project files] and names the xref:#adocent-jar[_adocent_ JAR] version they now match. Every summary states how long the run took.
 . The summary of xref:#linting[`lint`] also states, on one line, what the run read and ran: the xref:#document-language[document language], one combined xref:#applied-rule[applied rule] count, the words and sentences of its prose, and about how many pages it takes once printed. The line leaves out the prose when the document holds no sentence.
 . The printed pages are an estimate, not a count: xref:#adocent[_adocent_] gives each block of the sources the height the bundled PDF theme lays it out at on an A4 page and doesn't convert the document. On documents that the bundled theme converts, the estimate usually lands within a tenth of the real count. Images, a custom theme, or page breaks the sources force can move it further.
 . A command report and a diagnostic write a path inside the directory the run was started in relative to that directory, and any other path in full. Inside the xref:#runtime-image[runtime image] that directory is the xref:#project-repository[project repository] root, so a diagnostic a xref:#container-command[container command] writes names its path relative to that root.
 . A xref:#command-report[command report] carries no field that the xref:#machine-answer[machine answer] of the same run doesn't carry.
+
+=== Machine Answer
+
 . The xref:#machine-answer[machine answer] of xref:#linting[`lint`] is one JSON object with the following fields:
 +
 [cols="<2,<5",options="header"]
@@ -2085,6 +2110,9 @@ Really Simple Security
 |`severity` |xref:#rule-severity[Rule severity]
 |===
 . A xref:#linting[lint run] executes a rule only when the rule's `enabled` and `applicable` values for the xref:#document-language[document language] are both `true`.
+
+=== Diagnostics and Coloring
+
 . A xref:#commands[public command] that ends with `2` writes zero bytes to standard output and writes an operational diagnostic to standard error. The exception is a xref:#watching[`watch`] run that ends with `2` after its xref:#preview-server[preview server] started listening. The xref:#command-report[command report] that run already wrote stays on standard output.
 . The operational diagnostic of a run xref:#adocent[_adocent_] stopped itself is one line. A diagnostic raised by an argument vector the xref:#commands[command] grammar refuses names on that same line the command whose `--help` reports the accepted form. A diagnostic a xref:#container-command[container command] wrote inside the xref:#runtime-image[runtime image] reaches standard error as the container wrote it.
 . An operational diagnostic that tells the author to run a command writes the command between single quotation marks, as in `Run 'adocent init'` and `Run 'adocent lint --help'`, so the command stands apart from the surrounding sentence.
