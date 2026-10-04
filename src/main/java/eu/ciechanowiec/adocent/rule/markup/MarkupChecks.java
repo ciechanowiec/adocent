@@ -15,7 +15,7 @@ import java.util.stream.Stream;
  * twenty-nine others. No markup rule reads a numeric setting, so none of them is given the
  * configuration to read one from.
  *
- * @param vocabulary the exact names protected by character checks
+ * @param vocabulary the names whose spelling and case the document declares
  */
 public record MarkupChecks(Vocabulary vocabulary) {
 
@@ -26,7 +26,7 @@ public record MarkupChecks(Vocabulary vocabulary) {
      */
     public List<BuiltInCheck> all() {
         return Stream.of(
-            new AnchorChecks().all(),
+            new AnchorChecks(this.vocabulary()).all(),
             new FootnoteChecks().all(),
             new InlineChecks(this.vocabulary()).all(),
             new LinkChecks().all(),

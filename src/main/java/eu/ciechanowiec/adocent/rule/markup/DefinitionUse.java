@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -13,8 +14,10 @@ import java.util.stream.Stream;
 
 /**
  * Checks case and first definition links only for author-established name uses.
+ *
+ * @param vocabulary the effective document vocabulary
  */
-record DefinitionUse() implements BuiltInCheck {
+record DefinitionUse(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public RuleId id() {
@@ -24,7 +27,7 @@ record DefinitionUse() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
-        DefinitionInventory inventory = new DefinitionInventory(parsed);
+        DefinitionInventory inventory = new DefinitionInventory(parsed, this.vocabulary());
         ReferenceTargets targets = new ReferenceTargets(parsed);
         DefinitionMentions mentions = new DefinitionMentions(inventory.terms(), targets, document.language());
         return inventory.passages().stream().flatMap(passage -> findings(passage, mentions, targets)).toList();

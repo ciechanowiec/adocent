@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,6 +17,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class DefinitionScopesTest {
+
+    private static final Vocabulary EMPTY = new Vocabulary(Set.of());
 
     private static final String DEFINITION = "A [[budget]]_Approved Budget_ is a spending limit.\n\n";
 
@@ -118,10 +122,12 @@ class DefinitionScopesTest {
             Language.ENGLISH
         );
         assertEquals(
-            List.of("Approved Budget"), new DefinitionInventory(document).terms().stream().map(DefinitionTerm::name)
+            List.of("Approved Budget"), new DefinitionInventory(document, EMPTY).terms().stream().map(
+                DefinitionTerm::name
+            )
                 .toList()
         );
-        assertEquals(1, new DefinitionUse().findings(document).size());
+        assertEquals(1, new DefinitionUse(EMPTY).findings(document).size());
     }
 
     @Test
@@ -136,7 +142,7 @@ class DefinitionScopesTest {
                 xref:#budget[approved budget].""",
             Language.ENGLISH
         );
-        assertEquals(List.of(), new DefinitionInventory(document).terms());
+        assertEquals(List.of(), new DefinitionInventory(document, EMPTY).terms());
     }
 
     @Test
@@ -146,12 +152,12 @@ class DefinitionScopesTest {
             "`A [[budget]]_Approved Budget_\nis a spending limit.`\n\nUse xref:#budget[approved budget].",
             Language.ENGLISH
         );
-        assertEquals(List.of(), new DefinitionInventory(document).terms());
+        assertEquals(List.of(), new DefinitionInventory(document, EMPTY).terms());
         ParsedDocument quoted = DefinitionUseTest.parsed(
             root,
             "____\n" + DEFINITION + "____\n\nUse xref:#budget[approved budget].", Language.ENGLISH
         );
-        assertEquals(List.of(), new DefinitionInventory(quoted).terms());
+        assertEquals(List.of(), new DefinitionInventory(quoted, EMPTY).terms());
     }
 
     @Test
@@ -161,13 +167,13 @@ class DefinitionScopesTest {
         ParsedDocument middle = DefinitionUseTest.parsed(
             root, definition + "The tenant pays a\n" + use, Language.ENGLISH
         );
-        assertEquals(1, new DefinitionUse().findings(middle).size());
-        assertEquals(6, new DefinitionUse().findings(middle).getFirst().span().startLine());
-        assertEquals(1, new DefinitionUse().findings(middle).getFirst().span().startColumn());
+        assertEquals(1, new DefinitionUse(EMPTY).findings(middle).size());
+        assertEquals(6, new DefinitionUse(EMPTY).findings(middle).getFirst().span().startLine());
+        assertEquals(1, new DefinitionUse(EMPTY).findings(middle).getFirst().span().startColumn());
         ParsedDocument initial = DefinitionUseTest.parsed(
             root, definition + "The tenant signs.\n" + use, Language.ENGLISH
         );
-        assertEquals(List.of(), new DefinitionUse().findings(initial));
+        assertEquals(List.of(), new DefinitionUse(EMPTY).findings(initial));
     }
 
     @Test
@@ -178,7 +184,7 @@ class DefinitionScopesTest {
         ParsedDocument middle = DefinitionUseTest.parsed(
             root, definition + "The tenant pays a\ninclude::use.adoc[]", Language.ENGLISH
         );
-        List<Finding> findings = new DefinitionUse().findings(middle);
+        List<Finding> findings = new DefinitionUse(EMPTY).findings(middle);
         assertEquals(1, findings.size());
         assertEquals("use.adoc", findings.getFirst().span().path().getFileName().toString());
         assertEquals(1, findings.getFirst().span().startLine());
@@ -186,7 +192,7 @@ class DefinitionScopesTest {
         ParsedDocument initial = DefinitionUseTest.parsed(
             root, definition + "The tenant signs.\ninclude::use.adoc[]", Language.ENGLISH
         );
-        assertEquals(List.of(), new DefinitionUse().findings(initial));
+        assertEquals(List.of(), new DefinitionUse(EMPTY).findings(initial));
     }
 
     @ParameterizedTest
@@ -216,10 +222,10 @@ class DefinitionScopesTest {
             root,
             "[[limit]]_Limit Dnia_ to kwota przyjęta przez radę.\n\n" + body, Language.POLISH
         );
-        assertEquals(1, new DefinitionUse().findings(document).size());
+        assertEquals(1, new DefinitionUse(EMPTY).findings(document).size());
     }
 
     private static List<Finding> findings(Path root, String body) {
-        return new DefinitionUse().findings(DefinitionUseTest.parsed(root, DEFINITION + body, Language.ENGLISH));
+        return new DefinitionUse(EMPTY).findings(DefinitionUseTest.parsed(root, DEFINITION + body, Language.ENGLISH));
     }
 }

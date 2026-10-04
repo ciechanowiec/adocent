@@ -4,3 +4,8 @@ A [[budget]]_Approved Budget_ is a spending limit.
 
 // adocent-disable-next-line Markup.DefinitionUse
 The team checks xref:#budget[approved budget].
+
+. [[beacon]]_Beacon_ is the administrative app built on a low-code platform.
+
+// adocent-disable-next-line Markup.DefinitionUse
+The team uses xref:#beacon[_beacon_].

@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
@@ -17,12 +18,14 @@ import org.languagetool.Languages;
  * <p>A definition opening its sentence writes its name with a capital, as a Polish definition with to
  * usually does, so the capital may belong to the sentence rather than to the name. It is read as the
  * sentence's when the name carries no other capital and the dictionary reads its first word, as written,
- * as an ordinary word and never as a name. Zlecenie is therefore established as zlecenie, while
- * Warszawa, Limit Dnia and a word the dictionary does not know keep the case they are written in.
+ * as an ordinary word and never as a name, unless a single-word vocabulary entry fixes its written
+ * case. Zlecenie is therefore established as zlecenie, while Warszawa, Limit Dnia, a word the dictionary
+ * does not know and a first word whose case the vocabulary fixes keep the case they are written in.
  *
- * @param language the document language
+ * @param language   the document language
+ * @param vocabulary the effective document vocabulary
  */
-record DefinedName(Language language) {
+record DefinedName(Language language, Vocabulary vocabulary) {
 
     private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{M}]+");
 
@@ -42,7 +45,7 @@ record DefinedName(Language language) {
         boolean initialOnly = Character.isUpperCase(first)
             && written.substring(Character.charCount(first)).codePoints().noneMatch(Character::isUpperCase);
         return initialOnly && WORD.matcher(written).results().findFirst().map(MatchResult::group)
-            .filter(this::ordinary).isPresent();
+            .filter(word -> !this.vocabulary().fixes(word)).filter(this::ordinary).isPresent();
     }
 
     private boolean ordinary(String word) {

@@ -7,19 +7,25 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import eu.ciechanowiec.adocent.vocabulary.VocabularyAssembly;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class DefinitionUseTest {
+
+    private static final Vocabulary EMPTY = new Vocabulary(Set.of());
 
     private static final String DEFINITIONS = """
         A project's [[budget]]_Approved Budget_ is the spending limit authorized by its board.
@@ -57,7 +63,9 @@ class DefinitionUseTest {
         }
     )
     void preservesEstablishedNamesParaphrasesOrdinarySensesAndProtectedText(String use, @TempDir Path root) {
-        assertEquals(List.of(), new DefinitionUse().findings(parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH)));
+        assertEquals(
+            List.of(), new DefinitionUse(EMPTY).findings(parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH))
+        );
     }
 
     @ParameterizedTest
@@ -74,8 +82,8 @@ class DefinitionUseTest {
     )
     void comparesTheNameToItsExplicitTarget(String use, @TempDir Path root) {
         ParsedDocument document = parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH);
-        assertEquals(1, new DefinitionUse().findings(document).size());
-        assertTrue(new DefinitionUse().findings(document).getFirst().message().contains("capitalization"));
+        assertEquals(1, new DefinitionUse(EMPTY).findings(document).size());
+        assertTrue(new DefinitionUse(EMPTY).findings(document).getFirst().message().contains("capitalization"));
     }
 
     @ParameterizedTest
@@ -96,14 +104,14 @@ class DefinitionUseTest {
     )
     void requiresTheFirstExplicitNameToLinkItsDefinition(String use, @TempDir Path root) {
         ParsedDocument document = parsed(root, DEFINITIONS + "\n" + use, Language.ENGLISH);
-        assertEquals(1, new DefinitionUse().findings(document).size());
-        assertTrue(new DefinitionUse().findings(document).getFirst().message().contains("definition"));
+        assertEquals(1, new DefinitionUse(EMPTY).findings(document).size());
+        assertTrue(new DefinitionUse(EMPTY).findings(document).getFirst().message().contains("definition"));
     }
 
     @Test
     void doesNotInventANameFromADescriptiveWrongLookingLink(@TempDir Path root) {
         assertEquals(
-            List.of(), new DefinitionUse().findings(
+            List.of(), new DefinitionUse(EMPTY).findings(
                 parsed(root, DEFINITIONS + "\nSee xref:#deposit[Approved Budget].", Language.ENGLISH)
             )
         );
@@ -112,7 +120,7 @@ class DefinitionUseTest {
     @Test
     void preservesAnEarlyExplanationAndTheDefiningParagraph(@TempDir Path root) {
         assertEquals(
-            List.of(), new DefinitionUse().findings(
+            List.of(), new DefinitionUse(EMPTY).findings(
                 parsed(
                     root,
                     "The xref:#budget[Approved Budget] caps spending.\n\n" + DEFINITIONS
@@ -127,8 +135,8 @@ class DefinitionUseTest {
         ParsedDocument document = parsed(
             root, "The [[task]]_Task_ is late.\n\nUse xref:#task[task].", Language.ENGLISH
         );
-        assertEquals(List.of(), new DefinitionInventory(document).terms());
-        assertEquals(List.of(), new DefinitionUse().findings(document));
+        assertEquals(List.of(), new DefinitionInventory(document, EMPTY).terms());
+        assertEquals(List.of(), new DefinitionUse(EMPTY).findings(document));
     }
 
     @Test
@@ -137,7 +145,7 @@ class DefinitionUseTest {
             root, DEFINITIONS + "\nA [[second]]_Approved Budget_ is a different limit.\n\n"
                 + "The defined term Approved Budget names the cap.", Language.ENGLISH
         );
-        assertEquals(List.of(), new DefinitionUse().findings(document));
+        assertEquals(List.of(), new DefinitionUse(EMPTY).findings(document));
     }
 
     @Test
@@ -146,7 +154,7 @@ class DefinitionUseTest {
             root, DEFINITIONS + "\n[[budget]]Another target.\n\n"
                 + "The team checks xref:#budget[approved budget].", Language.ENGLISH
         );
-        assertEquals(List.of(), new DefinitionUse().findings(document));
+        assertEquals(List.of(), new DefinitionUse(EMPTY).findings(document));
     }
 
     @ParameterizedTest
@@ -160,8 +168,8 @@ class DefinitionUseTest {
     )
     void preservesThePolishNominalDefinitions(String use, @TempDir Path root) {
         ParsedDocument document = parsed(root, POLISH + use, Language.POLISH);
-        assertEquals(2, new DefinitionInventory(document).terms().size());
-        assertEquals(List.of(), new DefinitionUse().findings(document));
+        assertEquals(2, new DefinitionInventory(document, EMPTY).terms().size());
+        assertEquals(List.of(), new DefinitionUse(EMPTY).findings(document));
     }
 
     @ParameterizedTest
@@ -173,7 +181,7 @@ class DefinitionUseTest {
         }
     )
     void checksExplicitPolishNameUses(String use, @TempDir Path root) {
-        assertEquals(1, new DefinitionUse().findings(parsed(root, POLISH + use, Language.POLISH)).size());
+        assertEquals(1, new DefinitionUse(EMPTY).findings(parsed(root, POLISH + use, Language.POLISH)).size());
     }
 
     static Stream<Arguments> openingDefinitions() {
@@ -198,7 +206,34 @@ class DefinitionUseTest {
     void readsTheCapitalOfADefinitionOpeningItsSentenceAsTheSentences(
         Language language, String body, int expected, @TempDir Path root
     ) {
-        assertEquals(expected, new DefinitionUse().findings(parsed(root, body, language)).size(), body);
+        assertEquals(expected, new DefinitionUse(EMPTY).findings(parsed(root, body, language)).size(), body);
+    }
+
+    @ParameterizedTest
+    @SneakyThrows
+    @CsvSource(
+        {
+            "Beacon, Beacon, Beacon",
+            "'', Beacon, beacon",
+            "[Bb]eacon, Beacon, beacon",
+            "beacon, Beacon, beacon",
+            "Beacon, Beacon service, Beacon service",
+            "[Bb]eacon, Beacon service, beacon service",
+            "Beacon service, Beacon service, beacon service"
+        }
+    )
+    void preservesTheOpeningCapitalOnlyWhenVocabularyFixesTheFirstWordAsWritten(
+        String entry, String written, String established, @TempDir Path root
+    ) {
+        Path vocabularyFile = Files.writeString(root.resolve("vocabulary.txt"), entry);
+        Vocabulary vocabulary = new VocabularyAssembly(Language.ENGLISH, vocabularyFile).assembled();
+        ParsedDocument document = parsed(
+            root, "[[beacon]]_%s_ is the administrative app.".formatted(written), Language.ENGLISH
+        );
+        assertEquals(
+            List.of(established),
+            new DefinitionInventory(document, vocabulary).terms().stream().map(DefinitionTerm::name).toList()
+        );
     }
 
     /*
@@ -216,13 +251,13 @@ class DefinitionUseTest {
             root,
             "A [[limit]]_Daily Limit_ is a legal limit.\n\nUse xref:#limit[daily limit].", Language.ENGLISH
         );
-        assertEquals(1, new DefinitionUse().findings(modified).size());
+        assertEquals(1, new DefinitionUse(EMPTY).findings(modified).size());
         ParsedDocument property = parsed(
             root,
             "[[task]]_Zadanie_ jest spóźnione.\n\nSprawdź xref:#task[zadanie].", Language.POLISH
         );
-        assertEquals(List.of(), new DefinitionInventory(property).terms());
-        assertEquals(List.of(), new DefinitionUse().findings(property));
+        assertEquals(List.of(), new DefinitionInventory(property, EMPTY).terms());
+        assertEquals(List.of(), new DefinitionUse(EMPTY).findings(property));
     }
 
     @Test
@@ -235,7 +270,7 @@ class DefinitionUseTest {
             root, DEFINITIONS + "\nThe defined term xref:other.adoc#budget[approved budget] names a foreign cap.",
             Language.ENGLISH
         );
-        assertEquals(List.of(), new DefinitionUse().findings(document));
+        assertEquals(List.of(), new DefinitionUse(EMPTY).findings(document));
     }
 
     @SneakyThrows

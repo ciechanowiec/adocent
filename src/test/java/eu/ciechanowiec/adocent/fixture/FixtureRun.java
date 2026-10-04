@@ -38,9 +38,9 @@ import lombok.SneakyThrows;
  * cites are copied in, and the repository the two Git rules divide on is made when the fixture
  * asks for one. Staging it here is what lets a fixture about a file on disk be one document.
  *
- * <p>An empty project vocabulary file is staged with them, because a fixture is read as a project
- * repository and a repository owns that file. A fixture therefore rests on the vocabulary the JAR
- * carries, the way a project that has written no term of its own does.
+ * <p>A companion file named after the fixture with the suffix .vocabulary.txt supplies its project
+ * vocabulary. Without one, an empty project vocabulary file is staged, so the fixture rests on the
+ * vocabulary the JAR carries, the way a project that has written no term of its own does.
  *
  * @param workspace the directory the fixture is copied into and read as a project repository from
  */
@@ -80,7 +80,7 @@ record FixtureRun(Path workspace) {
         Files.copy(fixture, file, StandardCopyOption.REPLACE_EXISTING);
         Path vocabulary = this.workspace().resolve(VOCABULARY);
         Files.createDirectories(vocabulary.getParent());
-        Files.writeString(vocabulary, "");
+        Files.writeString(vocabulary, vocabulary(fixture));
         Files.write(
             this.workspace().resolve("README-guideline-writing.adoc"),
             new CarriedResource("/initialization/README-guideline-writing.adoc").bytes()
@@ -89,6 +89,15 @@ record FixtureRun(Path workspace) {
         new FixtureAssets(this.workspace()).staged(written);
         new FixtureGit(this.workspace()).staged(written, file);
         return file;
+    }
+
+    @SneakyThrows
+    private static String vocabulary(Path fixture) {
+        String name = fixture.getFileName().toString();
+        Path companion = fixture.resolveSibling(
+            name.substring(0, name.length() - DOCUMENT.length()) + ".vocabulary.txt"
+        );
+        return Files.exists(companion) ? Files.readString(companion) : "";
     }
 
     /*

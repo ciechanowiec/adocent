@@ -8,16 +8,18 @@ import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.regex.Pattern;
 
 /**
  * Explicit definition introductions and native paragraph scopes from the existing document model.
  *
- * @param document the already parsed input
- * @param passages independent native prose owners
+ * @param document   the already parsed input
+ * @param passages   independent native prose owners
+ * @param vocabulary the effective document vocabulary
  */
-record DefinitionInventory(Document document, List<DefinitionPassage> passages) {
+record DefinitionInventory(Document document, List<DefinitionPassage> passages, Vocabulary vocabulary) {
 
     private static final Pattern DECLARATION = Pattern.compile(
         "(?<!\\\\)\\[\\[(" + AnchorIdentifier.TOKEN + ")]]_"
@@ -28,8 +30,8 @@ record DefinitionInventory(Document document, List<DefinitionPassage> passages) 
         passages = List.copyOf(passages);
     }
 
-    DefinitionInventory(ParsedDocument parsed) {
-        this(parsed.document(), passages(parsed));
+    DefinitionInventory(ParsedDocument parsed, Vocabulary vocabulary) {
+        this(parsed.document(), passages(parsed), vocabulary);
     }
 
     private static List<DefinitionPassage> passages(ParsedDocument parsed) {
@@ -55,7 +57,7 @@ record DefinitionInventory(Document document, List<DefinitionPassage> passages) 
 
     List<DefinitionTerm> terms() {
         DefinitionClause clause = new DefinitionClause(this.document().language());
-        DefinedName names = new DefinedName(this.document().language());
+        DefinedName names = new DefinedName(this.document().language(), this.vocabulary());
         return this.passages().stream().flatMap(
             passage -> DECLARATION.matcher(passage.raw()).results()
                 .filter(match -> passage.live(match.start(2), match.end(2)))

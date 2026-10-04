@@ -3,3 +3,9 @@
 A [[budget]]_Approved Budget_ is a spending limit.
 
 The team checks xref:#budget[approved budget].
+
+. [[beacon]]_Beacon_ is the administrative app built on a low-code platform.
+
+The team uses xref:#beacon[_beacon_].
+
+The administrator opens xref:#beacon[_beacon_].

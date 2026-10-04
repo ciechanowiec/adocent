@@ -1,14 +1,17 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
  * Every markup rule about an anchor or a reference to one.
  *
  * <p>The batch exists so that no one type has to name twenty-nine rules.
+ *
+ * @param vocabulary the effective document vocabulary
  */
-record AnchorChecks() {
+record AnchorChecks(Vocabulary vocabulary) {
 
     /**
      * Gives every rule of the batch.
@@ -26,7 +29,7 @@ record AnchorChecks() {
             new AnchorReferenceText(),
             new SectionReferenceQualifier(),
             new ReferenceLocality(),
-            new DefinitionUse()
+            new DefinitionUse(this.vocabulary())
         );
     }
 }
