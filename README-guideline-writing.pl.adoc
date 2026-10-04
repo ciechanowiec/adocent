@@ -1825,7 +1825,7 @@ Ta sekcja obejmuje interfejsy oprogramowania, protokoły sieciowe, przykłady ko
 [[konkretne-przyklady-oprogramowania]]
 ==== Konkretne przykłady oprogramowania z przypadkami brzegowymi
 
-Treść dotycząca oprogramowania spełnia xref:#wymaganie-przykladu[wymaganie przykładu] za pomocą konkretnego materiału, takiego jak fragment kodu, para żądanie-odpowiedź, plik konfiguracji, zapytanie lub diagram. Przykłady przypadków brzegowych w oprogramowaniu obejmują puste dane wejściowe, brak danych wejściowych, dostęp współbieżny, częściowe awarie i warunki błędów.
+Treść dotycząca oprogramowania spełnia xref:#wymaganie-przykladu[wymaganie przykładu] za pomocą konkretnego materiału, takiego jak fragment kodu, para żądania i odpowiedzi, plik konfiguracji, zapytanie lub diagram. Przykłady przypadków brzegowych w oprogramowaniu obejmują puste dane wejściowe, brak danych wejściowych, dostęp współbieżny, częściowe awarie i warunki błędów.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -2081,7 +2081,7 @@ W AsciiDoc znacznik pozycji ma po jednej kropce na każdy poziom listy:
 ...... 6
 ....... 7
 ----
-. Materiał wymagający ósmego poziomu reorganizuje się. Początek poddrzewa staje się nagłówkiem podsekcji zgodnie z xref:#zagniezdzenie-sekcji[regułą zagnieżdżania sekcji] albo usuwa się poziomy pośrednie, które nie odzwierciedlają rzeczywistej hierarchii.
+. Materiał wymagający ósmego poziomu reorganizuje się. Początek poddrzewa staje się nagłówkiem podsekcji zgodnie z xref:#zagniezdzenie-sekcji[regułą hierarchii sekcji] albo usuwa się poziomy pośrednie, które nie odzwierciedlają rzeczywistej hierarchii.
 +
 [.bad-example]
 .{bad-icon} Zły przykład: ósmy poziom
