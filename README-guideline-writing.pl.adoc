@@ -1243,6 +1243,8 @@ Księgowy sprawdza faktury. Dyrektor finansowy zatwierdza płatności.
 [[bezposrednie-czasowniki]]
 ==== Bezpośrednie czasowniki zamiast rozwlekłych wyrażeń rzeczownikowych
 
+// Wymienione wyrażenia są przykładami reguły, a nie opisem działań.
+// adocent-disable-next-line Prose.BuriedVerb
 Działania wyraża się bezpośrednimi czasownikami zamiast dłuższymi wyrażeniami zbudowanymi z rzeczowników. Na przykład _przeprowadzić analizę_ zmienia się na _przeanalizować_, _podjąć decyzję_ na _zdecydować_, a _udzielić wsparcia_ na _wesprzeć_.
 
 [.bad-example]
@@ -2707,7 +2709,7 @@ Przed przekazaniem dokumentu przeczytaj go w wyrenderowanej postaci i wykonaj tr
 
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
 // adocent-disable-next-line Readability.ConcreteVocabulary
-Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdzający własne odsyłacze źródłowe czyta każde twierdzenie już z przekonaniem o jego prawdziwości, a to przekonanie utrzymuje się podczas przychylnego ponownego czytania, przez co rzeczywista wada umyka. Recenzent nie ma takiego przekonania, jeśli nie widział wersji roboczej lub otrzymuje tylko twierdzenie, cytat i źródło. Taki recenzent wykrywa to, co autor przeocza. Niezależny recenzent, druga osoba lub osobny agent AI, przeprowadza weryfikację, jeśli jest dostępny. W przeciwnym razie przeprowadza ją autor, ponieważ samokontrola, choć słabsza, jest lepsza niż jej brak.
+Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdzający własne odsyłacze źródłowe czyta każde twierdzenie już z przekonaniem o jego prawdziwości, a to przekonanie utrzymuje się podczas przychylnego ponownego czytania, przez co rzeczywista wada umyka. Recenzent nie ma takiego przekonania, jeśli nie widział wersji roboczej lub otrzymuje tylko twierdzenie, cytat i źródło. Taki recenzent wykrywa to, co autor przeocza. Niezależny recenzent, druga osoba lub osobny agent AI, weryfikuje odsyłacze źródłowe, jeśli jest dostępny. W przeciwnym razie przeprowadza ją autor, ponieważ samokontrola, choć słabsza, jest lepsza niż jej brak.
 
 [[przeglad-odsylaczy-zrodlowych]]
 === Przegląd każdego odsyłacza źródłowego względem źródła
