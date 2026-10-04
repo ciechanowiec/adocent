@@ -2358,7 +2358,7 @@ W `+[[raport-roczny,Raport roczny Muzeum Nadbrzeżnego za 2026]]+` element `rapo
 
 (Obie kotwice zawierają tylko identyfikatory).
 ====
-. [[format-identyfikatora-kotwicy]]Identyfikator kotwicy jest nazwą małymi literami w formacie kebab-case, w języku dokumentu, i nazywa treść, a nie jej położenie. Litery ze znakami diakrytycznymi zastępuje się podstawowymi literami ASCII, na przykład `terminy-platnosci` dla _Terminy płatności_. Jawny identyfikator pozostaje niezmieniony po zmianie tytułu. Identyfikator automatyczny powstaje z tekstu nagłówka, więc zmiana nagłówka po cichu psuje każde xref:#odwolanie[odwołanie], które do niego prowadzi.
+. [[format-identyfikatora-kotwicy]]Identyfikator kotwicy jest nazwą małymi literami w formacie [.lang-en]_kebab-case_, w języku dokumentu, i nazywa treść, a nie jej położenie. Litery ze znakami diakrytycznymi zastępuje się podstawowymi literami ASCII, na przykład `terminy-platnosci` dla _Terminy płatności_. Jawny identyfikator pozostaje niezmieniony po zmianie tytułu. Identyfikator automatyczny powstaje z tekstu nagłówka, więc zmiana nagłówka po cichu psuje każde xref:#odwolanie[odwołanie], które do niego prowadzi.
 +
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -2461,7 +2461,7 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
 [[zapis-wykazu-zrodel]]
 === Pozycje wykazu źródeł z kotwicami i polami
 
-. xref:#wykaz-zrodel[Wykaz źródeł] jest ostatnią sekcją dokumentu, zatytułowaną [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, z kotwicą blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań poza sekcjami] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format kebab-case z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
+. xref:#wykaz-zrodel[Wykaz źródeł] jest ostatnią sekcją dokumentu, zatytułowaną [.lang-en]_Sources_ po angielsku i _Źródła_ po polsku, z kotwicą blokową `+[[sources]]+` bezpośrednio nad nagłówkiem. Każde źródło jest jedną pozycją listy uporządkowanej, której kotwica zawiera identyfikator i xref:#etykieta-odwolania[etykietę odwołania], w postaci `+[[id,Etykieta odwołania]]+`. xref:#tekst-odwolania-do-kotwicy[Reguła odwołań poza sekcjami] nadal wymaga jawnego tekstu łącza dla każdego `xref` prowadzącego do pozycji. Identyfikator kotwicy ma format [.lang-en]_kebab-case_ z małymi literami, zgodnie z xref:#format-identyfikatora-kotwicy[regułami nazywania kotwic]. Natywnego https://docs.asciidoctor.org/asciidoc/latest/sections/bibliography/[atrybutu bibliografii AsciiDoc^], `[bibliography]`, nie używa się, ponieważ jego renderowanie pomija etykiety odwołań.
 
 . xref:#etykieta-odwolania[Etykieta odwołania] daje dość kontekstu, by rozpoznać źródło, i pozostaje czytelna przy powtarzaniu w odsyłaczach źródłowych. Zawiera dane identyfikujące, takie jak temat źródła, autor lub organizacja i rok, bez odtwarzania całej pozycji. Etykieta odwołania jest unikalna wśród pozycji i różna od identyfikatora kotwicy. Wiersz pozycji zawiera wyłącznie etykietę odwołania, zapisaną kursywą.
 +
