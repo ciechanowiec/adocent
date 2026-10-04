@@ -2013,7 +2013,7 @@ total = sum(amounts)
 [[numerowanie-akapitow]]
 === Numerowanie akapitów i zagnieżdżanie list
 
-[[numerowany-akapit]]_Numerowany akapit_ to akapit zapisany jako pozycja listy uporządkowanej AsciiDoc, tak aby renderer poprzedzał go numerem lub literą. Numeracja sprawia, że każdy akapit staje się jednostką, którą można wskazać: na przykład komentarz recenzenta lub xref:#odwolanie[odwołanie] wskazuje pozycję 2.3 zamiast "drugiego zdania czwartego akapitu". Numerowany akapit jest zwykłym tekstem, z pełnymi zdaniami rozwijającymi jeden temat zgodnie z xref:#regula-jednego-tematu[regułą jednego tematu]. Zdania stosują zwykłą pisownię wielkich liter i interpunkcję. Numerowany akapit może kończyć się dwukropkiem, gdy bezpośrednio wprowadza dołączoną tabelę, obraz blokowy, listing lub blok dosłowny. Nadanie akapitowi numeru nie czyni go pozycją xref:#lista-wlasciwa[listy właściwej].
+[[numerowany-akapit]]_Numerowany akapit_ to akapit zapisany jako pozycja listy uporządkowanej AsciiDoc, tak aby narzędzie renderujące poprzedzało go numerem lub literą. Numeracja sprawia, że każdy akapit staje się jednostką, którą można wskazać: na przykład komentarz recenzenta lub xref:#odwolanie[odwołanie] wskazuje pozycję 2.3 zamiast "drugiego zdania czwartego akapitu". Numerowany akapit jest zwykłym tekstem, z pełnymi zdaniami rozwijającymi jeden temat zgodnie z xref:#regula-jednego-tematu[regułą jednego tematu]. Zdania stosują zwykłą pisownię wielkich liter i interpunkcję. Numerowany akapit może kończyć się dwukropkiem, gdy bezpośrednio wprowadza dołączoną tabelę, obraz blokowy, listing lub blok dosłowny. Nadanie akapitowi numeru nie czyni go pozycją xref:#lista-wlasciwa[listy właściwej].
 
 [[numeracja-w-sekcjach-wieloakapitowych]]
 ==== Numerowane akapity w sekcjach z wieloma akapitami
@@ -2262,7 +2262,7 @@ Sala spotkań mieści 40 osób.
 
 (Pojemność sali jest osobnym tematem i wymaga własnego akapitu).
 ====
-. Akapit kontynuacji, po którym następują głębiej zagnieżdżone xref:#numerowany-akapit[numerowane akapity], potrzebuje jeszcze jednego wiersza `{plus}` między akapitem a pierwszą głębszą pozycją. Ten znak `{plus}` kończy akapit kontynuacji i dołącza głębsze pozycje do tego samego elementu nadrzędnego. Bez tego wiersza lub pustego wiersza rozdzielającego renderer może włączyć znaczniki głębszych pozycji do akapitu kontynuacji. Pusty wiersz może dać poprawny wynik renderowania, ale nie spełnia wymaganego przez te wytyczne zapisu `{plus}`. Następna pozycja na tym samym poziomie nie potrzebuje takiego znaku `{plus}`, ponieważ jej znacznik sam kończy akapit kontynuacji.
+. Akapit kontynuacji, po którym następują głębiej zagnieżdżone xref:#numerowany-akapit[numerowane akapity], potrzebuje jeszcze jednego wiersza `{plus}` między akapitem a pierwszą głębszą pozycją. Ten znak `{plus}` kończy akapit kontynuacji i dołącza głębsze pozycje do tego samego elementu nadrzędnego. Bez tego wiersza lub pustego wiersza rozdzielającego narzędzie renderujące może włączyć znaczniki głębszych pozycji do akapitu kontynuacji. Pusty wiersz może dać poprawny wynik renderowania, ale nie spełnia wymaganego przez te wytyczne zapisu `{plus}`. Następna pozycja na tym samym poziomie nie potrzebuje takiego znaku `{plus}`, ponieważ jej znacznik sam kończy akapit kontynuacji.
 +
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -2684,7 +2684,7 @@ Przed przekazaniem dokumentu przeczytaj go w wyrenderowanej postaci i wykonaj tr
 [[niezalezny-przeglad]]
 === Niezależny przegląd, gdy jest dostępny
 
-Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdzający własne odsyłacze źródłowe czyta każde twierdzenie już z przekonaniem o jego prawdziwości, a to przekonanie utrzymuje się podczas przychylnego ponownego czytania, przez co rzeczywista wada umyka. Recenzent nie ma takiego przekonania, jeśli nie widział wersji roboczej lub otrzymuje tylko twierdzenie, cytat i źródło. Taki recenzent wykrywa to, co autor przeocza. Niezależny recenzent, druga osoba lub subagent AI, przeprowadza weryfikację, jeśli jest dostępny. W przeciwnym razie przeprowadza ją autor, ponieważ samokontrola, choć słabsza, jest lepsza niż jej brak.
+Weryfikacja jest najsilniejsza, gdy recenzent nie napisał tekstu. Autor sprawdzający własne odsyłacze źródłowe czyta każde twierdzenie już z przekonaniem o jego prawdziwości, a to przekonanie utrzymuje się podczas przychylnego ponownego czytania, przez co rzeczywista wada umyka. Recenzent nie ma takiego przekonania, jeśli nie widział wersji roboczej lub otrzymuje tylko twierdzenie, cytat i źródło. Taki recenzent wykrywa to, co autor przeocza. Niezależny recenzent, druga osoba lub osobny agent AI, przeprowadza weryfikację, jeśli jest dostępny. W przeciwnym razie przeprowadza ją autor, ponieważ samokontrola, choć słabsza, jest lepsza niż jej brak.
 
 [[przeglad-odsylaczy-zrodlowych]]
 === Przegląd każdego odsyłacza źródłowego względem źródła
