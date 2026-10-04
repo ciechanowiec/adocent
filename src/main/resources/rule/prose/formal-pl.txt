@@ -1,4 +1,3 @@
-niniejsz\p{L}*=ten
 tenże|tegoż|temuż|tymże|tąż|tejże|tychże|tymiż=ten
 takow\p{L}*=taki
 tudzież=oraz

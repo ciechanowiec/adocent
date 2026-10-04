@@ -31,7 +31,7 @@ class ItalicWordingTest {
         return Stream.of(
             Arguments.of(new TooWordy(), "_w dniu dzisiejszym_ system działa szybciej.", 2),
             Arguments.of(new TooWordy(), "__w dniu dzisiejszym__ system działa szybciej.", 3),
-            Arguments.of(new Formal(), "_Niniejsza_ umowa obowiązuje od podpisania.", 2)
+            Arguments.of(new Formal(), "_Takowy_ plik nie istnieje.", 2)
         );
     }
 
