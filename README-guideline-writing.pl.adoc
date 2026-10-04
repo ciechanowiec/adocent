@@ -1930,6 +1930,8 @@ assert response.status_code == 202
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
+// Identyfikator zapisany zwykłą czcionką jest celowym błędem w tym przykładzie.
+// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_PL_PL
 Wywołaj commit, aby utrwalić zmiany.
 ====
 +
