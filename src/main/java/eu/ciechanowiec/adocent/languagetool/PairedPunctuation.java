@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -11,14 +12,24 @@ import java.util.stream.IntStream;
  * several sentences all the same. In that case each sentence shows LanguageTool only one side of a
  * pair that the paragraph as a whole completes, so the sentence-local finding is left out here.
  *
- * @param brackets whether round, square, and curly brackets are balanced and correctly nested
- * @param quotes   whether every straight double quotation mark has its mate
+ * <p>Polish judges brackets and quotation marks with one rule, so its finding is left out only where
+ * every kind of pair that rule reads is complete, the Polish low and high quotation marks included.
+ *
+ * @param brackets    whether round, square, and curly brackets are balanced and correctly nested
+ * @param quotes      whether every straight double quotation mark has its mate
+ * @param typographic whether every Polish low quotation mark is closed by a high one
  */
-record PairedPunctuation(boolean brackets, boolean quotes) {
+record PairedPunctuation(boolean brackets, boolean quotes, boolean typographic) {
 
     private static final String BRACKET_RULE = "EN_UNPAIRED_BRACKETS";
 
     private static final String QUOTE_RULE = "EN_UNPAIRED_QUOTES";
+
+    private static final String POLISH_RULE = "PL_UNPAIRED_BRACKETS";
+
+    private static final Pattern TYPOGRAPHIC_MARK = Pattern.compile("[^\\u201E\\u201D]");
+
+    private static final Pattern TYPOGRAPHIC_PAIR = Pattern.compile("\\u201E\\u201D");
 
     private static final int PAIR = 2;
 
@@ -33,7 +44,7 @@ record PairedPunctuation(boolean brackets, boolean quotes) {
         String shown = prose.sentences().stream()
             .map(sentence -> readings.naming(sentence).shown())
             .collect(Collectors.joining(" "));
-        return new PairedPunctuation(brackets(shown), quotes(shown));
+        return new PairedPunctuation(brackets(shown), quotes(shown), typographic(shown));
     }
 
     /**
@@ -46,8 +57,13 @@ record PairedPunctuation(boolean brackets, boolean quotes) {
         return switch (raised.rule().name()) {
             case BRACKET_RULE -> !this.brackets();
             case QUOTE_RULE -> !this.quotes();
+            case POLISH_RULE -> !this.complete();
             default -> true;
         };
+    }
+
+    private boolean complete() {
+        return this.brackets() && this.quotes() && this.typographic();
     }
 
     private static boolean brackets(String text) {
@@ -58,6 +74,15 @@ record PairedPunctuation(boolean brackets, boolean quotes) {
     private static String reduced(String punctuation) {
         String next = punctuation.replace("()", "").replace("[]", "").replace("{}", "");
         return next.equals(punctuation) ? next : reduced(next);
+    }
+
+    private static boolean typographic(String text) {
+        return closed(TYPOGRAPHIC_MARK.matcher(text).replaceAll(""));
+    }
+
+    private static boolean closed(String marks) {
+        String next = TYPOGRAPHIC_PAIR.matcher(marks).replaceAll("");
+        return next.equals(marks) ? next.isEmpty() : closed(next);
     }
 
     private static boolean quotes(String text) {

@@ -16,6 +16,8 @@ import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class PairedPunctuationTest {
 
@@ -25,6 +27,10 @@ class PairedPunctuationTest {
 
     private static final RuleId UNPAIRED_QUOTES = RuleId.of(
         "LanguageTool", "EN_UNPAIRED_QUOTES"
+    );
+
+    private static final RuleId POLISH_UNPAIRED = RuleId.of(
+        "LanguageTool", "PL_UNPAIRED_BRACKETS"
     );
 
     private static final Vocabulary NOTHING = new Vocabulary(Set.of());
@@ -87,16 +93,46 @@ class PairedPunctuationTest {
         assertTrue(raised.contains(UNPAIRED_QUOTES));
     }
 
+    /*
+     * Polish reads brackets and quotation marks with one rule, so a parenthesis or a quotation that
+     * spans sentences is judged by the whole paragraph, and so is a pair left open beside it.
+     */
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Raport dotarł. (Pamięć była pełna. Nowe wpisy odrzucono).%n",
+            "Operator powiedział: \"Pamięć była pełna. Nowe wpisy odrzucono.\"%n"
+        }
+    )
+    void raisesNoPolishUnpairedMarkForAPairSpanningSentences(String prose, @TempDir Path workspace) {
+        assertFalse(rulesOf(workspace, prose, Language.POLISH).contains(POLISH_UNPAIRED));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Raport dotarł. (Pamięć była pełna. Nowe wpisy odrzucono.%n",
+            "Raport dotarł. (Pamięć była pełna. Nowe wpisy odrzucono). „Operator milczał.%n"
+        }
+    )
+    void raisesAPolishUnpairedMarkWhenTheParagraphLeavesAPairOpen(String prose, @TempDir Path workspace) {
+        assertTrue(rulesOf(workspace, prose, Language.POLISH).contains(POLISH_UNPAIRED));
+    }
+
     private static List<RuleId> rulesOf(Path workspace, String prose) {
-        return new LanguageToolCheck(parsed(workspace, "= Title%n%n" + prose), NOTHING)
+        return rulesOf(workspace, prose, Language.ENGLISH);
+    }
+
+    private static List<RuleId> rulesOf(Path workspace, String prose, Language language) {
+        return new LanguageToolCheck(parsed(workspace, "= Title%n%n" + prose, language), NOTHING)
             .raised().stream().map(LanguageToolFinding::rule).toList();
     }
 
     @SneakyThrows
-    private static ParsedDocument parsed(Path workspace, String prose) {
+    private static ParsedDocument parsed(Path workspace, String prose, Language language) {
         Path input = workspace.resolve("README.adoc");
         Files.writeString(input, prose.formatted());
         ProjectRepository repository = new ProjectRepository(workspace);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), language).parsed();
     }
 }
