@@ -1331,14 +1331,14 @@ Dotacja pokrywa nasiona, narzędzia i sprzęt do nawadniania.
 
 // Wymienione wyrażenia są przykładami językowymi, a nie opisami przedmiotów.
 // adocent-disable-next-line Prose.Formal, Prose.TooWordy, Prose.Archaisms
-Tekst używa naturalnych sformułowań starannego praktyka. Nie zawiera sztucznych zwrotów, takich jak _niniejszym_, _wyżej wzmiankowany_, _dokonywać wykorzystania_, _użytkować_, _iżby_ i _tegoż_.
+Tekst używa naturalnych sformułowań starannego praktyka. Nie zawiera sztucznych zwrotów, takich jak _tudzież_, _wyżej wzmiankowany_, _dokonywać wykorzystania_, _użytkować_, _iżby_ i _tegoż_.
 
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
 // Rozwlekłe zwroty urzędowe są celowym błędem w tym przykładzie.
-// adocent-disable-next-line Prose.TooWordy, Readability.ConcreteVocabulary
-Niniejszym wyżej wzmiankowane ustalenia winny zostać wykorzystane celem ukierunkowania późniejszej alokacji zasobów.
+// adocent-disable-next-line Prose.TooWordy
+Wyżej wzmiankowane ustalenia winny zostać wykorzystane celem ukierunkowania późniejszej alokacji zasobów.
 ====
 
 [.good-example]
