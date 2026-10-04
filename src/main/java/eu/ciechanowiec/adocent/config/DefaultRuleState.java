@@ -51,7 +51,9 @@ record DefaultRuleState(RuleId identifier) {
      * which opening an indirect question after tell as a relative pronoun and asks for a comma that
      * would make the question ungrammatical. HYPHEN_TO_EM_OR_COMMA objects to a plain hyphen used as
      * punctuation and recommends an em dash that Markup.NoDashes forbids, even though the typography
-     * contract names the hyphen as the plain replacement for that dash. USELESS_THAT asks for the
+     * contract names the hyphen as the plain replacement for that dash. DYWIZ, its Polish
+     * counterpart, objects to every hyphen written with a space on each side and asks for a compound
+     * or an em dash, so it objects to that same replacement wherever it stands. USELESS_THAT asks for the
      * removal of a relative pronoun telling a reader where a clause begins, and asks for it even where
      * the pronoun is the subject of its own clause and cannot be removed at all.
      * EN_PLAIN_ENGLISH_REPLACE objects to a phrase its table calls wordy, and the table reads
@@ -71,7 +73,7 @@ record DefaultRuleState(RuleId identifier) {
      */
     private static final Set<String> OBJECTING = Set.of(
         "ARROWS", "ARTICLE_MISSING", "ARTICLE_UNNECESSARY", "A_INFINITIVE", "COMMA_BEFORE_AND",
-        "COMMA_WHICH", "EN_PLAIN_ENGLISH_REPLACE", "E_PRIME_LOOSE", "E_PRIME_STRICT",
+        "COMMA_WHICH", "DYWIZ", "EN_PLAIN_ENGLISH_REPLACE", "E_PRIME_LOOSE", "E_PRIME_STRICT",
         "HYPHEN_TO_EM_OR_COMMA", "READABILITY_RULE_DIFFICULT", "READABILITY_RULE_SIMPLE",
         "SINGULAR_THAT_WHICH_WHO_AGREEMENT", "USELESS_THAT"
     );

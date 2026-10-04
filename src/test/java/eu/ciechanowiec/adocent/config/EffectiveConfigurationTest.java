@@ -55,6 +55,8 @@ class EffectiveConfigurationTest {
         LANGUAGE_TOOL, "HYPHEN_TO_EM_OR_COMMA"
     );
 
+    private static final RuleId SPACED_HYPHEN = new RuleId(LANGUAGE_TOOL, "DYWIZ");
+
     private static final RuleId RELATIVE_AGREEMENT = new RuleId(
         LANGUAGE_TOOL, "SINGULAR_THAT_WHICH_WHO_AGREEMENT"
     );
@@ -223,6 +225,15 @@ class EffectiveConfigurationTest {
         assertFalse(english.enabled(DASH_REPLACEMENT));
         assertFalse(english.enabled(RELATIVE_AGREEMENT));
         assertTrue(english.enabled(UNNAMED));
+    }
+
+    /*
+     * The Polish rule objects to the spaced hyphen the typography contract names as the replacement
+     * for a dash, exactly as its English counterpart does, so it ships off in a Polish document.
+     */
+    @Test
+    void shipsThePolishSpacedHyphenRuleOff() {
+        assertFalse(of("rules: {}", Language.POLISH).enabled(SPACED_HYPHEN));
     }
 
     @Test
