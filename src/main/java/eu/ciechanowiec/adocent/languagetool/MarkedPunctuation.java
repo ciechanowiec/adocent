@@ -7,10 +7,10 @@ import org.languagetool.rules.RuleMatch;
 /**
  * Punctuation followed by the mark that closes the phrase it stands in.
  *
- * <p>LanguageTool reads a sentence as a reader is shown it, which keeps the marks an author opens
- * and closes bold and italics with. A comma ending a phrase written in italics is therefore followed
- * by the closing mark rather than by the space that follows the phrase, and the rule about spacing
- * after punctuation asks for a space that the sentence already has.
+ * <p>LanguageTool reads a sentence with the marks an author opens and closes bold with, because only
+ * the marks of italics are taken out before it reads. A comma ending a phrase written in bold is
+ * therefore followed by the closing mark rather than by the space that follows the phrase, and the
+ * rule about spacing after punctuation asks for a space that the sentence already has.
  *
  * <p>The mark is markup rather than wording, so a match reaching one objects to the markup around
  * the sentence rather than to the sentence. The same rule reading a comma between two words with no
@@ -21,13 +21,13 @@ final class MarkedPunctuation {
 
     private static final List<String> RULES = List.of("COMMA_PARENTHESIS_WHITESPACE");
 
-    private static final String MARKS = "_*";
+    private static final String MARKS = "*";
 
     /**
-     * Keeps a match unless it reaches the mark that opens or closes bold or italics.
+     * Keeps a match unless it reaches the mark that opens or closes bold.
      *
      * @param written the sentence as the sources hold it
-     * @param match   the LanguageTool match to judge
+     * @param match   the LanguageTool match to judge, located on that sentence
      * @return whether the match remains a finding
      */
     static boolean keeps(String written, RuleMatch match) {

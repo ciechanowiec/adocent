@@ -8,11 +8,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Punctuation standing at the mark that closes a phrase written in italics. The rule about spacing
- * after punctuation reads the mark as the character following the comma and asks for a space the
- * sentence already has, so a match reaching a mark objects to markup rather than to wording. The
- * same rule reading two words a comma joins with no space between them is the defect it exists to
- * find and is kept.
+ * Punctuation standing at the mark that closes a phrase written in bold or italics. The marks of
+ * italics are taken out before the engine reads, so a comma closing an italic phrase is followed by
+ * the space after it. The mark of bold stays, and the rule about spacing after punctuation reads it as
+ * the character following the comma and asks for a space the sentence already has, so a match
+ * reaching it objects to markup rather than to wording. The same rule reading two words a comma joins
+ * with no space between them is the defect it exists to find and is kept.
  */
 class MarkedPunctuationTest {
 
@@ -25,6 +26,16 @@ class MarkedPunctuationTest {
             new EnglishFindings(workspace, SPACING).count(
                 "|===%n|_K_ |_Subtotal, group K,_ the build artifacts of the project%n|==="
                     .formatted()
+            )
+        );
+    }
+
+    @Test
+    void omitsASpacingFindingAtTheMarkThatClosesABoldPhrase(@TempDir Path workspace) {
+        assertEquals(
+            0,
+            new EnglishFindings(workspace, SPACING).count(
+                "|===%n|*K* |*Subtotal, group K,* the build artifacts of the project%n|===".formatted()
             )
         );
     }

@@ -82,16 +82,29 @@ public record TermText(String written, String unmarked) {
         return this.written().charAt(at) != '_' || this.unmarked().charAt(at) != ' ';
     }
 
-    private static String unmarked(String written) {
-        StringBuilder result = new StringBuilder(written);
-        ITALIC.matcher(written).results().forEach(italic -> blank(result, italic));
-        return result.toString();
+    /**
+     * Gives the position of every character that opens or closes a valid italic span.
+     *
+     * <p>Only paired single or double underscores at word boundaries delimit italics. Escaped,
+     * unmatched and in-word underscores are wording and are not given.
+     *
+     * @param written the original wording
+     * @return the zero-based positions of the italic delimiters, in ascending order
+     */
+    public static IntStream delimiters(String written) {
+        return ITALIC.matcher(written).results().flatMapToInt(TermText::delimiters);
     }
 
-    private static void blank(StringBuilder result, MatchResult italic) {
-        IntStream.concat(
+    private static IntStream delimiters(MatchResult italic) {
+        return IntStream.concat(
             IntStream.range(italic.start(), italic.start(CONTENT)),
             IntStream.range(italic.end(CONTENT), italic.end())
-        ).forEach(at -> result.setCharAt(at, ' '));
+        );
+    }
+
+    private static String unmarked(String written) {
+        StringBuilder result = new StringBuilder(written);
+        delimiters(written).forEach(at -> result.setCharAt(at, ' '));
+        return result.toString();
     }
 }

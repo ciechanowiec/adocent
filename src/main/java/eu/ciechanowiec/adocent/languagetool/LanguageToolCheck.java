@@ -37,12 +37,14 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * around it, so masking the input trades findings about markup for findings about the gaps left by
  * removing it. Reading the sentence nearly whole and dropping what lands on markup answers both.
  *
- * <p>The one thing taken out before the engine reads is the naming of a cross-reference and of a
- * link, because a reader is shown the words in the brackets and never the address before them. A rule
- * weighing the article in front of such a reference weighs it against the word the naming opens with
- * unless the naming is gone, and answers about a word the document does not say. The naming is taken
- * out rather than blanked, since a run of spaces where words stood is itself something the engine
- * objects to, and each match is carried back onto the sentence as written before anything reads it.
+ * <p>What is taken out before the engine reads is the naming of a cross-reference and of a link,
+ * because a reader is shown the words in the brackets and never the address before them, and the
+ * marks that open and close italics, because a reader is shown the slant of the words and never the
+ * marks. A rule weighing the article in front of such a reference weighs it against the word the
+ * naming opens with unless the naming is gone, and the engine reads a word with a mark glued to it as
+ * a word it does not know. Both are taken out rather than blanked, since a run of spaces where
+ * characters stood is itself something the engine objects to, and each match is carried back onto the
+ * sentence as written before anything reads it.
  *
  * <p>A reference showing no words of its own is not taken out but read as the words the place it
  * names supplies, because that is what a reader is shown of it. A fault lying wholly inside those
@@ -174,7 +176,6 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         String shown = naming.shown();
         return matched(engine, sentence, shown).stream()
             .filter(match -> AuthorApostrophes.keeps(worded, match))
-            .filter(match -> MarkedPunctuation.keeps(written, match))
             .filter(ApplicationCollocation::keeps)
             .filter(AttributiveParticiple::keeps)
             .filter(ClassificationObject::keeps)
@@ -197,6 +198,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(TerminalPlural::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .map(match -> located(match, naming))
+            .filter(match -> MarkedPunctuation.keeps(written, match))
             .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
             .filter(match -> FixedCaseName.keeps(worded, this.vocabulary(), match))
             .filter(match -> objecting(worded, match))
@@ -279,9 +281,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         SpellingCheckRule spelling = (SpellingCheckRule) match.getRule();
         String term = covered(written, match);
         String authored = covered(worded, match);
-        boolean unchanged = term.equals(authored);
-        boolean italic = new ItalicSpelling(written).touches(match);
-        if (unchanged && !italic) {
+        if (term.equals(authored)) {
             return this.unaccepted(term, expansions);
         }
         return WRITTEN_TERM.matcher(authored)

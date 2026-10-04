@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -43,11 +44,18 @@ import java.util.stream.Stream;
  * author never wrote. Only the reading LanguageTool is given asks for this, because a rule about the
  * markup itself has the macro to read and needs it where it stands.
  *
- * @param text      the text to read, which is one line of the sources or one sentence of them
- * @param anchors   the words each place of the document supplies to a reference showing none of its own
- * @param footnotes whether the footnote macros of the text are taken out along with the naming
+ * <p>The marks that open and close italics are taken out for the same reader, because a reader is
+ * shown the slant of the words between them and never the marks. Only paired underscores that the
+ * vocabulary reads as italics are taken out. An escaped, unmatched or in-word underscore is shown as
+ * written, and the words between two marks stay where the author wrote them, so an offset into them
+ * carries back to the word rather than to the mark before it.
+ *
+ * @param text     the text to read, which is one line of the sources or one sentence of them
+ * @param anchors  the words each place of the document supplies to a reference showing none of its own
+ * @param rendered whether the footnote macros and the italic marks of the text are taken out along
+ *                 with the naming
  */
-public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes) {
+public record ReferenceNaming(String text, AnchorText anchors, boolean rendered) {
 
     private static final List<Pattern> REFERENCES = List.of(
         Pattern.compile("\\b(?:link|https?|ftp):[^\\s\\[]*\\[([^]]*?)\\^?]"),
@@ -163,7 +171,7 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes
      * else is walked a character at a time.
      */
     private List<ShownPiece> pieces() {
-        boolean[] naming = this.naming();
+        boolean[] naming = this.hidden();
         Map<Integer, ShownPiece> replaced = this.replaced();
         List<ShownPiece> pieces = new ArrayList<>();
         int at = 0;
@@ -197,7 +205,7 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes
      * left where it is, because it is the space between the two words the macro stands between.
      */
     private Stream<ShownPiece> footnoted() {
-        if (!this.footnotes()) {
+        if (!this.rendered()) {
             return Stream.of();
         }
         return FootnoteMarkup.in(this.text()).stream()
@@ -226,6 +234,19 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean footnotes
         return INLINE_ANCHOR.matcher(this.text())
             .results()
             .map(match -> new ShownPiece("", match.start(), match.end(), false));
+    }
+
+    /*
+     * The marks that open and close italics render as the slant of the words between them rather
+     * than as characters, so a reader of the rendered text reads the words alone. A grammar checker
+     * handed the marks reads a word and the mark glued to it as one word it does not know.
+     */
+    private boolean[] hidden() {
+        boolean[] hidden = this.naming();
+        if (this.rendered()) {
+            TermText.delimiters(this.text()).forEach(at -> hidden[at] = true);
+        }
+        return hidden;
     }
 
     private boolean[] naming() {

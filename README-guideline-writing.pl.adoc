@@ -552,6 +552,7 @@ Przypis wymienia raport roczny i stronę zawierającą pozycję przychodu, a nas
 [[przypisanie-zrodla-w-odsylaczu]]
 ==== Nazwy źródeł w odsyłaczach bez powtarzania w tekście
 
+// adocent-disable-next-line LanguageTool.ZDANIA_ZLOZONE
 Twierdzenie z odsyłaczem źródłowym ma przypisane źródło w samym odsyłaczu, więc tekst podaje fakt bez ponownego nazywania źródła. Zwroty takie jak _specyfikacja podaje_, _raport wymienia_ lub _umowa wymaga_ powtarzają to, co odsyłacz już zapisuje, i każą czytelnikowi przejść przez tożsamość źródła, zanim dotrze do twierdzenia. Źródło wymienia się w tekście tylko wtedy, gdy jego tożsamość jest istotą wypowiedzi. Dotyczy to faktu nowego lub zmienionego względem innego źródła, uzgadniania dwóch sprzecznych źródeł, twierdzenia oznaczonego jako opinia jednego źródła, a nie ustalony fakt, lub xref:#odwolanie[odwołania] do pełniejszego omówienia.
 
 [.bad-example]
@@ -928,6 +929,7 @@ Usługa egzekwuje dwa wymagania.
 [[kompletne-listy]]
 ==== Kompletne listy lub wyraźnie oznaczone przykłady
 
+// adocent-disable-next-line LanguageTool.MORFOLOGIK_RULE_PL_PL
 Lista jest kompletna albo wyraźnie oznaczona jako niekompletna. Gdy wylicza elementy zbioru, zawiera wszystkie elementy. Gdy podaje przykłady, zaczyna się lub kończy zwrotem sygnalizującym istnienie innych pozycji, takim jak _między innymi_, _najczęstsze to..._ lub _pełny wykaz znajduje się w §X_. Lista, która wygląda na kompletną, ale pomija elementy, jest wadliwa: czytelnik traktujący wymienione pozycje jako cały zbiór działa na podstawie fałszywego założenia.
 
 [.bad-example]
@@ -1185,10 +1187,12 @@ Strony winny dokonywać użytkowania przedmiotowego lokalu w celu realizacji wy�
 Strony muszą używać lokalu do wcześniej określonej działalności handlowej.
 ====
 . Poniższe pary ilustrują dalsze przypadki, w których prostsza forma jest zwykle właściwa:
+// adocent-disable LanguageTool.BRAK_PRZECINKA_ZAMIAST
 .. _używać_ zamiast _dokonywać użytkowania_,
 .. _kupować_ zamiast _dokonywać zamówienia_ (gdy nie chodzi o formalne postępowanie zakupowe),
 .. _zaczynać_ zamiast _inaugurować_,
 .. _pomagać_ zamiast _udzielać wsparcia_ (gdy chodzi o pomoc),
+// adocent-enable LanguageTool.BRAK_PRZECINKA_ZAMIAST
 .. _ludzie_ zamiast _zasoby ludzkie_ (gdy chodzi o ludzi, a nie dział organizacji).
 
 [[zdania-i-strona-czasownika]]
@@ -1244,7 +1248,7 @@ Księgowy sprawdza faktury. Dyrektor finansowy zatwierdza płatności.
 ==== Bezpośrednie czasowniki zamiast rozwlekłych wyrażeń rzeczownikowych
 
 // Wymienione wyrażenia są przykładami reguły, a nie opisem działań.
-// adocent-disable-next-line Prose.BuriedVerb
+// adocent-disable-next-line LanguageTool.PREP_INF, Prose.BuriedVerb
 Działania wyraża się bezpośrednimi czasownikami zamiast dłuższymi wyrażeniami zbudowanymi z rzeczowników. Na przykład _przeprowadzić analizę_ zmienia się na _przeanalizować_, _podjąć decyzję_ na _zdecydować_, a _udzielić wsparcia_ na _wesprzeć_.
 
 [.bad-example]
@@ -1574,7 +1578,7 @@ Proponowana trasa łączy dworzec kolejowy, szpital i centrum miasta. Autobusy k
 ==== Zakaz zbędnych określeń
 
 // Określenia i pleonazmy wymieniono jako przykłady sformułowań do usunięcia.
-// adocent-disable-next-line Readability.ConcreteVocabulary, Prose.TooWordy
+// adocent-disable-next-line LanguageTool.EFEKT_KONCOWY, Prose.TooWordy, Readability.ConcreteVocabulary
 Pomija się określenia, które nie zawężają twierdzenia: _bardzo_, _naprawdę_, _właściwie_, _dosłownie_, _całkiem_, _istotnie_ i podobne. Pomija się pleonazmy: _końcowy rezultat_, _ostateczny wynik końcowy_, _planowanie z wyprzedzeniem_, _plany na przyszłość_, _dodatkowy bonus_, _historia z przeszłości_ i podobne. Krótsza forma ma to samo znaczenie.
 
 [.bad-example]
@@ -2381,6 +2385,7 @@ W `+[[raport-roczny,Raport roczny Muzeum Nadbrzeżnego za 2026]]+` element `rapo
 
 (Obie kotwice zawierają tylko identyfikatory).
 ====
+// adocent-disable-next-line LanguageTool.PREP_CASUS
 . [[format-identyfikatora-kotwicy]]Identyfikator kotwicy jest nazwą małymi literami w formacie [.lang-en]_kebab-case_, w języku dokumentu, i nazywa treść, a nie jej położenie. Litery ze znakami diakrytycznymi zastępuje się podstawowymi literami ASCII, na przykład `terminy-platnosci` dla _Terminy płatności_. Jawny identyfikator pozostaje niezmieniony po zmianie tytułu. Identyfikator automatyczny powstaje z tekstu nagłówka, więc zmiana nagłówka po cichu psuje każde xref:#odwolanie[odwołanie], które do niego prowadzi.
 +
 [.bad-example]

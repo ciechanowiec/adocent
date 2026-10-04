@@ -19,7 +19,14 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-class ItalicSpellingTest {
+/**
+ * Italic wording read by LanguageTool as a reader is shown it. The marks that open and close italics
+ * are taken out before the engine reads, so a word in italics is the word itself rather than the word
+ * with a mark glued to it, and every finding is still placed at the column the author wrote it at.
+ */
+class ItalicReadingTest {
+
+    private static final String SPELLING = "LanguageTool.MORFOLOGIK_RULE_PL_PL";
 
     @ParameterizedTest
     @ValueSource(
@@ -41,7 +48,7 @@ class ItalicSpellingTest {
         List<LanguageToolFinding> findings = spelling(root, body, Set.of());
         assertFalse(findings.isEmpty());
         assertEquals(3, findings.getFirst().finding().span().startLine());
-        assertEquals(body.indexOf('_') + 1, findings.getFirst().finding().span().startColumn());
+        assertEquals(body.indexOf('_') + 2, findings.getFirst().finding().span().startColumn());
     }
 
     @ParameterizedTest
@@ -74,17 +81,55 @@ class ItalicSpellingTest {
         assertEquals(List.of(), spelling(root, "____\nZespół sprawdza _kaucjaa_.\n____", Set.of()));
         assertTrue(
             spelling(root, "Zespół sprawdza _kaucjaa_.", Set.of()).stream()
-                .allMatch(finding -> "LanguageTool.MORFOLOGIK_RULE_PL_PL".equals(finding.rule().toString()))
+                .allMatch(finding -> SPELLING.equals(finding.rule().toString()))
         );
     }
 
-    @SneakyThrows
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Odsyłacz zapisany jako `+<<raport-roczny>>+` wyświetla _Raport roczny Muzeum Nadbrzeżnego za 2026_.",
+            "Odsyłacz zapisany jako `+<<raport-roczny>>+` wyświetla __Raport roczny Muzeum Nadbrzeżnego za 2026__."
+        }
+    )
+    void readsAnItalicNameAsTheWordsItIsWrittenWith(String body, @TempDir Path root) {
+        assertEquals(List.of(), raised(root, body, "LanguageTool.ADJ_SUBST_ADJ_UNIFY"));
+        assertEquals(List.of(), raised(root, body, SPELLING));
+    }
+
+    @Test
+    void placesAFindingInsideItalicsAtItsWrittenColumnAfterEarlierMarks(@TempDir Path root) {
+        String body = "Zespół sprawdza __kwota__, _limit_ i _wpłata kaucjaa_.";
+        List<LanguageToolFinding> findings = spelling(root, body, Set.of());
+        assertEquals(1, findings.size());
+        assertEquals(body.indexOf("kaucjaa") + 1, findings.getFirst().finding().span().startColumn());
+        assertEquals(body.indexOf("kaucjaa") + "kaucjaa".length(), findings.getFirst().finding().span().endColumn());
+    }
+
+    @Test
+    void readsPunctuationAfterAnItalicPhraseAsPunctuationAfterItsWords(@TempDir Path root) {
+        String body = "Zespół sprawdza _kwotę_, a potem _limit dnia_. Rada przyjmuje _wynik,_ który podaje zespół.";
+        assertEquals(List.of(), raised(root, body, "LanguageTool.BRAK_SPACJI"));
+        assertEquals(List.of(), raised(root, body, "LanguageTool.COMMA_PARENTHESIS_WHITESPACE"));
+        assertEquals(List.of(), raised(root, body, SPELLING));
+    }
+
+    private static List<LanguageToolFinding> raised(Path root, String body, String rule) {
+        return checked(root, body, Set.of()).stream()
+            .filter(finding -> rule.equals(finding.rule().toString())).toList();
+    }
+
     private static List<LanguageToolFinding> spelling(Path root, String body, Set<String> words) {
+        return checked(root, body, words).stream()
+            .filter(finding -> SPELLING.equals(finding.rule().toString())).toList();
+    }
+
+    @SneakyThrows
+    private static List<LanguageToolFinding> checked(Path root, String body, Set<String> words) {
         Path input = root.resolve("document.pl.adoc");
         Files.writeString(input, "= Terminy\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.POLISH).parsed();
-        return new LanguageToolCheck(document, new Vocabulary(words)).raised().stream()
-            .filter(finding -> "LanguageTool.MORFOLOGIK_RULE_PL_PL".equals(finding.rule().toString())).toList();
+        return new LanguageToolCheck(document, new Vocabulary(words)).raised();
     }
 }

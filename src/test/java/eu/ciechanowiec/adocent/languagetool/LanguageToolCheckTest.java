@@ -264,7 +264,7 @@ class LanguageToolCheckTest {
                     """
                         = Title
 
-                        A [[lint-run,the lint run]]_lint run_ reads the sources.
+                        A [[review-step,the review step]]_review step_ reads the sources.
 
                         . [[numeric-settings,numeric settings]]Every setting takes a positive integer.
                         """
