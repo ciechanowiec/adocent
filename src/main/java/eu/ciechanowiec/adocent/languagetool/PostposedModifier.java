@@ -1,12 +1,10 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedToken;
 import org.languagetool.AnalyzedTokenReadings;
@@ -57,32 +55,13 @@ final class PostposedModifier {
     }
 
     private static boolean postposed(RuleMatch match) {
-        List<AnalyzedTokenReadings> words = marked(match);
+        List<AnalyzedTokenReadings> words = MarkedTokens.of(match);
         return words.size() == WORDS && agree(words.get(2), words.get(1))
             && preceding(match, words.getFirst()).filter(noun -> agree(words.getFirst(), noun)).isPresent();
     }
 
-    /*
-     * The pattern of the rule reaches the punctuation after the three words, so the words it marks are
-     * read instead, moved into the sentence by the distance between the two places of the match.
-     */
-    private static List<AnalyzedTokenReadings> marked(RuleMatch match) {
-        int offset = match.getFromPos() - match.getFromPosSentence();
-        return sentence(match).filter(token -> token.getStartPos() >= match.getFromPos() - offset)
-            .filter(token -> token.getEndPos() <= match.getToPos() - offset)
-            .toList();
-    }
-
-    private static Stream<AnalyzedTokenReadings> sentence(RuleMatch match) {
-        return Optional.ofNullable(match.getSentence()).stream()
-            .flatMap(sentence -> Arrays.stream(sentence.getTokensWithoutWhitespace()))
-            .filter(token -> !token.isSentenceStart());
-    }
-
     private static Optional<AnalyzedTokenReadings> preceding(RuleMatch match, AnalyzedTokenReadings modifier) {
-        List<AnalyzedTokenReadings> before = sentence(match)
-            .filter(token -> token.getEndPos() <= modifier.getStartPos())
-            .toList();
+        List<AnalyzedTokenReadings> before = MarkedTokens.before(match, modifier);
         int last = before.size() - 1;
         int noun = last >= 0 && COMMA.equals(before.get(last).getToken()) ? last - 1 : last;
         return noun >= 0 ? Optional.of(before.get(noun)) : Optional.empty();
