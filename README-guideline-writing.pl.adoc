@@ -1456,7 +1456,7 @@ Zdanie pomija się, jeśli jego usunięcie nie pozbawia tekstu potrzebnej inform
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Przy opisywaniu kosztów reklamy trzeba uwzględnić kilka ważnych kwestii. Przyjrzyjmy się im. Pierwszą jest łączna wydana kwota. Kampania kosztowała 12 000 EUR.
+Przy opisywaniu kosztów reklamy trzeba uwzględnić kilka ważnych kwestii. Omówmy je. Pierwszą jest łączna wydana kwota. Kampania kosztowała 12 000 EUR.
 ====
 
 [.good-example]
