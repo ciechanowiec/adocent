@@ -5,8 +5,6 @@ import eu.ciechanowiec.adocent.facts.Sentence;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import org.languagetool.Languages;
-import org.languagetool.tokenizers.SentenceTokenizer;
 
 /**
  * The splitting of one stretch of body prose into the sentences it is made of.
@@ -49,7 +47,7 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         List<Sentence> found = new ArrayList<>();
         int start = 0;
         int cursor = 0;
-        for (String piece : segmenter(this.language()).tokenize(segmented)) {
+        for (String piece : SentenceBoundaries.in(segmented, this.language())) {
             cursor += piece.length();
             int end = FootnoteMarkup.attachedEnd(raw, cursor);
             if (end > start) {
@@ -58,14 +56,6 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
             }
         }
         return List.copyOf(found);
-    }
-
-    /*
-     * The segmenter of a language is read off the pinned artifact and holds no state of the text it
-     * last read, so asking for it once per stretch of prose costs nothing a run would notice.
-     */
-    private static SentenceTokenizer segmenter(Language language) {
-        return Languages.getLanguageForShortCode(language.label()).getSentenceTokenizer();
     }
 
     private Optional<Sentence> sentence(String raw, int start, int end) {

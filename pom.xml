@@ -106,6 +106,7 @@
             adocent JAR" as the version pinned here rather than as an archive the JAR carries.
         -->
         <languagetool.version>6.8</languagetool.version>
+        <segment.version>2.0.3</segment.version>
         <slf4j.version>2.0.17</slf4j.version>
         <snakeyaml-engine.version>3.1.1</snakeyaml-engine.version>
         <jackson.version>3.2.1</jackson.version>
@@ -302,6 +303,13 @@
                     <artifactId>jakarta.xml.bind-api</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <dependency>
+            <!-- The existing LanguageTool segmenter reads its embedded rules with Unicode boundaries. -->
+            <groupId>net.loomchild</groupId>
+            <artifactId>segment</artifactId>
+            <version>${segment.version}</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <!--

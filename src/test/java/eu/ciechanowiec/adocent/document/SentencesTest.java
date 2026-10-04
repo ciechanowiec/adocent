@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
 
 class SentencesTest {
 
@@ -40,6 +42,52 @@ class SentencesTest {
         DocumentSource source = new Fixtures(workspace).sources("Pierwsze zdanie. Drugie zdanie.\n");
         List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, POLISH_END), Language.POLISH);
         assertEquals(List.of("Pierwsze zdanie.", "Drugie zdanie."), found.stream().map(Sentence::text).toList());
+    }
+
+    @ParameterizedTest
+    @CsvFileSource(resources = "/sentence-boundaries/splits.csv")
+    void splitsAtUnicodeWordBoundariesWithOriginalColumns(
+        Language language, String first, String second, @TempDir Path workspace
+    ) {
+        String written = first + " " + second;
+        DocumentSource source = new Fixtures(workspace).sources(written);
+        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language);
+        assertEquals(List.of(first, second), found.stream().map(Sentence::text).toList());
+        assertEquals(1, found.getFirst().span().startColumn());
+        assertEquals(first.length(), found.getFirst().span().endColumn());
+        assertEquals(first.length() + 2, found.getLast().span().startColumn());
+        assertEquals(written.length(), found.getLast().span().endColumn());
+    }
+
+    @ParameterizedTest
+    @CsvFileSource(resources = "/sentence-boundaries/splits.csv")
+    void keepsAttachedFootnotesAndOriginalLinesAtUnicodeBoundaries(
+        Language language, String first, String second, @TempDir Path workspace
+    ) {
+        String attached = first + "footnote:evidence[Source. More evidence.]";
+        DocumentSource source = new Fixtures(workspace).sources(attached + "\n" + second);
+        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 2, second.length()), language);
+        assertEquals(List.of(attached, second), found.stream().map(Sentence::text).toList());
+        assertEquals(1, found.getFirst().span().startLine());
+        assertEquals(1, found.getFirst().span().endLine());
+        assertEquals(attached.length(), found.getFirst().span().endColumn());
+        assertEquals(2, found.getLast().span().startLine());
+        assertEquals(2, found.getLast().span().endLine());
+        assertEquals(1, found.getLast().span().startColumn());
+        assertEquals(second.length(), found.getLast().span().endColumn());
+    }
+
+    @ParameterizedTest
+    @CsvFileSource(resources = "/sentence-boundaries/abbreviations.csv")
+    void preservesGenuineAndAmbiguousAbbreviationRules(
+        Language language, String written, @TempDir Path workspace
+    ) {
+        DocumentSource source = new Fixtures(workspace).sources(written);
+        assertEquals(
+            List.of(written),
+            sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language).stream()
+                .map(Sentence::text).toList()
+        );
     }
 
     /*
