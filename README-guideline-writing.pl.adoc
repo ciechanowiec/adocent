@@ -248,7 +248,7 @@ Na koniec miesiąca 18 ze 120 faktur pozostaje niezapłaconych. Ich łączna war
 ====
 // Numeryczna data i niespójny zapis godziny są celowymi błędami.
 // adocent-disable-next-line Convention.DateFormat
-Wysłuchanie publiczne rozpoczyna się 2026-05-19 o 5pm.
+Wysłuchanie publiczne rozpoczyna się 2026-05-19 o 17:00.
 
 (Dostarczone zawiadomienie wskazuje strefę czasową Europe/Warsaw).
 ====
@@ -1395,7 +1395,7 @@ Dołącz rachunki, podpisz formularz i zachowaj kopię. Wyślij oryginał do urz
 [[odniesienia-zaimkow]]
 ==== Nazwy pojęć w akapitach, jednoznaczne zaimki, skrócone określenia
 
-. [[nazwy-pojec-w-akapicie]]Gdy nowy akapit wspomina pojęcie omówione w poprzednim akapicie, pierwsza wzmianka powtarza nazwę zamiast używać zaimka lub skróconego określenia.
+. [[nazwy-pojec-w-akapicie]]Gdy nowy akapit wspomina pojęcie omówione w poprzednim akapicie, pierwsza wzmianka powtarza nazwę, zamiast używać zaimka lub skróconego określenia.
 +
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -1585,7 +1585,7 @@ Pomija się określenia, które nie zawężają twierdzenia: _bardzo_, _naprawd�
 .{bad-icon} Zły przykład
 ====
 // Zbędne zwroty i określenia są tu celowe.
-// adocent-disable-next-line Prose.TooWordy
+// adocent-disable-next-line Prose.TooWordy, LanguageTool.EFEKT_KONCOWY
 Rzeczywisty rezultat końcowy jest taki, że plany na przyszłość dotyczące wystawy będą dosłownie musiały zostać zmienione.
 ====
 
@@ -2584,7 +2584,7 @@ Pierwsza dostawa zapewnia połowę miejsc siedzących sali.footnote:pojemnosc[In
 
 . [[ponowne-uzycie-przypisu]]Postać z pustymi nawiasami ponownie przywołuje wcześniejszy przypis pod tym samym numerem, więc akapit zaczerpnięty z jednego źródła powtarza odsyłacz przy każdym zdaniu bez powtarzania treści. Prefiks `Inferred from:` rozróżnia xref:#test-pochodzenia[klasy twierdzeń]: z nim przypis wskazuje przesłanki xref:#twierdzenie-wywnioskowane[wniosku], a bez niego uzasadnia xref:#twierdzenie-przytoczone[twierdzenie przytoczone].
 
-. xref:#cytat[Cytat] ujmuje się w cudzysłowy, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus wyłączają podstawienia AsciiDoc w cytowanym tekście.
+. xref:#cytat[Cytat] ujmuje się w cudzysłów, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus wyłączają podstawienia AsciiDoc w cytowanym tekście.
 
 . xref:#cytat[Cytat] zachowuje brzmienie źródła, nawet gdy nie spełnia ono reguł językowych dokumentu.
 
