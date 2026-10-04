@@ -16,7 +16,7 @@
     var MARK_PATTERN = /(?:^|\s)adocent-mark-(\d+)(?:\s|$)/;
     // Text a rendering generates rather than the author writes: section and footnote numbers, and
     // the markers this page adds. A change limited to these tints nothing.
-    var GENERATED = '.adnum, .adfn-num, sup.footnote, sup.footnoteref, #adocent-markers';
+    var GENERATED = '.adnum, .adfn-num, sup.footnote, sup.footnoteref, #adocent-markers, adocent-overlay';
     var HEADING = /^H[1-6]$/;
     var LEADING_NUMBER = /^\s*(?:\d+\.)+\s*/;
     var SECTION = /(?:^|\s)sect\d(?:\s|$)/;
@@ -38,14 +38,21 @@
         '.adocent-marker-warning { background: #e8a200; }',
         '#adocent-markers.adocent-stale .adocent-marker { opacity: 0.35; }'
     ].join('\n');
+    // The element holding the badge and the panel is placed in a rendering, whose stylesheet could
+    // otherwise move or hide it; inline important declarations outrank every rule of that sheet.
+    var OVERLAY_STYLE = 'all: initial !important; position: fixed !important; top: 0 !important;'
+        + ' left: 0 !important; width: 0 !important; height: 0 !important; z-index: 2147483647 !important;';
+    var TRANSPARENT = /^(?:transparent|rgba\(.*,\s*0\))$/;
+    // Only the shape of the figures is taken from a rendering; their spacing is the overlay's own.
+    var FIGURES = /\b(?:lining|oldstyle)-nums\b/;
 
     var frames = [byId('adocent-frame-a'), byId('adocent-frame-b')];
     var message = byId('adocent-message');
     var badge = byId('adocent-badge');
     var panel = byId('adocent-panel');
     var panelTitle = byId('adocent-panel-title');
-    var panelClose = byId('adocent-panel-close');
     var list = byId('adocent-findings');
+    var overlay = overlaid();
 
     var shown = -1;
     var shownUpdate = null;
@@ -56,6 +63,90 @@
 
     function byId(id) {
         return document.getElementById(id);
+    }
+
+    // ---------------------------------------------------------------- the overlay
+
+    // The badge and the panel go into a shadow root that follows the shown rendering, where the
+    // fonts the document loads are at hand and the document's own rules don't apply. The shadow
+    // root carries the stylesheet of this page, of which only the overlay rules match anything
+    // there. The sheet is read as written: rules serialized back from a loaded sheet lose a
+    // shorthand holding a variable when a longhand follows it. The overlay stays hidden until then.
+    function overlaid() {
+        var host = document.createElement('adocent-overlay');
+        host.setAttribute('style', OVERLAY_STYLE);
+        var root = host.attachShadow({ mode: 'open' });
+        var style = document.createElement('style');
+        style.textContent = '* { visibility: hidden; }';
+        // One surface: the panel opens above the badge, which then closes it as the panel's foot.
+        var dock = document.createElement('div');
+        dock.className = 'adocent-dock';
+        dock.append(panel, badge);
+        root.append(style, dock);
+        document.body.appendChild(host);
+        fetch('/_adocent/preview.css')
+            .then(function (response) {
+                return response.text();
+            })
+            .then(function (rules) {
+                style.textContent = rules;
+            });
+        return host;
+    }
+
+    function homed(doc) {
+        doc.body.appendChild(overlay);
+        themed(doc);
+    }
+
+    // Hands the overlay the fonts and colors of a rendering, read from what the rendering shows
+    // rather than from how its stylesheet names them, since every project brings its own sheet.
+    function themed(doc) {
+        var win = doc.defaultView;
+        var body = win.getComputedStyle(doc.body);
+        var heading = preferred(doc, ['#content h2', '#content h3', 'h1']);
+        var code = preferred(doc, ['#content code', 'code']);
+        var link = preferred(doc, ['#content p a[href]:not(.anchor)', '#content a[href]:not(.anchor)']);
+        var tokens = {
+            '--adocent-doc-font': body.fontFamily,
+            '--adocent-doc-figures': (FIGURES.exec(body.fontVariantNumeric) || [''])[0],
+            '--adocent-doc-heading-font': heading ? win.getComputedStyle(heading).fontFamily : '',
+            '--adocent-doc-mono-font': code ? win.getComputedStyle(code).fontFamily : '',
+            '--adocent-doc-ink': body.color,
+            '--adocent-doc-canvas': canvasOf(doc),
+            '--adocent-doc-accent': link ? win.getComputedStyle(link).color : ''
+        };
+        Object.keys(tokens).forEach(function (name) {
+            if (tokens[name]) {
+                overlay.style.setProperty(name, tokens[name]);
+            } else {
+                overlay.style.removeProperty(name);
+            }
+        });
+    }
+
+    // The first element matching the earliest selector that matches any, unlike a selector list,
+    // which yields whichever match comes first in the document, such as a link in the header.
+    function preferred(doc, selectors) {
+        for (var index = 0; index < selectors.length; index += 1) {
+            var element = doc.querySelector(selectors[index]);
+            if (element) {
+                return element;
+            }
+        }
+        return null;
+    }
+
+    function canvasOf(doc) {
+        var win = doc.defaultView;
+        var painted = [doc.body, doc.documentElement]
+            .map(function (element) {
+                return win.getComputedStyle(element).backgroundColor;
+            })
+            .filter(function (color) {
+                return !TRANSPARENT.test(color);
+            });
+        return painted.length ? painted[0] : '#ffffff';
     }
 
     // ---------------------------------------------------------------- states sent by the server
@@ -151,6 +242,8 @@
             tinted(previous, after);
         }
         frame.contentWindow.addEventListener('resize', placeMarkers);
+        frame.contentWindow.addEventListener('keydown', escaped);
+        homed(doc);
         if (before) {
             before.onload = null;
             before.src = 'about:blank';
@@ -495,15 +588,20 @@
 
     function opened(open) {
         panel.hidden = !open;
+        panel.parentNode.classList.toggle('adocent-open', open);
         badge.setAttribute('aria-expanded', String(open));
+    }
+
+    function escaped(event) {
+        if (event.key === 'Escape' && !panel.hidden) {
+            opened(false);
+        }
     }
 
     badge.addEventListener('click', function () {
         opened(panel.hidden);
     });
-    panelClose.addEventListener('click', function () {
-        opened(false);
-    });
+    window.addEventListener('keydown', escaped);
 
     // ---------------------------------------------------------------- the badge and the message
 
