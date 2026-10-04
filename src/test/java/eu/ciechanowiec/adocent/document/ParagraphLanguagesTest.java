@@ -11,15 +11,20 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Per-language readings keep native ownership, original columns and the existing wording protections.
  */
 class ParagraphLanguagesTest {
+
+    private static final Set<Integer> VERBATIM_LINES = Set.of(9, 10, 11);
 
     @TempDir
     private Path root;
@@ -110,6 +115,31 @@ class ParagraphLanguagesTest {
         assertTrue(wording.contains("The report is final."));
         assertFalse(wording.contains("colouur"));
         assertFalse(wording.contains("a[b"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"----", "....", "////", "++++"})
+    void preservesVerbatimExclusionsInEveryLanguageReading(String delimiter) {
+        ParsedDocument original = this.parsed(
+            """
+                [.lang-en]
+                The gate is open.
+
+                [.lang-en]
+                The report is final.
+
+                %s
+                Text.footnote:[First part; second part.]
+                %s
+                """.formatted(delimiter, delimiter)
+        );
+        List<ParsedDocument> readings = new ParagraphLanguages(original).readings();
+        assertEquals(2, readings.size());
+        assertTrue(
+            readings.stream().allMatch(
+                reading -> new AuthorWording(reading).excluded().containsAll(VERBATIM_LINES)
+            )
+        );
     }
 
     private static boolean sameAddress(SourceLine original, SourceLine projected) {

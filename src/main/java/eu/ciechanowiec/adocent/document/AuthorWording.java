@@ -35,13 +35,13 @@ import java.util.stream.Stream;
  * therefore look for wording in the masked view and report what it finds at the place the view gives,
  * and the place is the place the wording really was written at.
  *
- * @param source            the expanded sources to read the wording of
- * @param bibliographyLines assessed metadata positions, absent for a source-only reading
- * @param quotations        established local citation payloads and source titles
- * @param titles            declared titles protected only at exact italicized occurrences
+ * @param source        the expanded sources to read the wording of
+ * @param excludedLines assessed exclusions, absent for a source-only reading
+ * @param quotations    established local citation payloads and source titles
+ * @param titles        declared titles protected only at exact italicized occurrences
  */
 public record AuthorWording(
-    DocumentSource source, Optional<Set<Integer>> bibliographyLines, Set<String> quotations, Set<String> titles
+    DocumentSource source, Optional<Set<Integer>> excludedLines, Set<String> quotations, Set<String> titles
 ) {
 
     private static final List<Pattern> WHOLE_LINE = List.of(
@@ -78,7 +78,7 @@ public record AuthorWording(
      * Copies the occurrence set that distinguishes this view from other readings of the same source.
      */
     public AuthorWording {
-        bibliographyLines = bibliographyLines.map(Set::copyOf);
+        excludedLines = excludedLines.map(Set::copyOf);
         quotations = Set.copyOf(new QuotationWording(quotations).withBlocks(source).evidence());
         titles = Set.copyOf(titles);
     }
@@ -93,14 +93,14 @@ public record AuthorWording(
     }
 
     /**
-     * Masks only bibliography metadata owned by the document's parsed records.
+     * Keeps written-source exclusions when reading an already masked language projection.
      *
      * @param parsed the assembled document and its native facts
      */
     public AuthorWording(ParsedDocument parsed) {
         this(
             parsed.wording().orElse(parsed.document().source()),
-            Optional.of(metadata(parsed.facts().sourceRecords())),
+            Optional.of(exclusions(parsed)),
             new QuotationWording(parsed.document().source(), parsed.document().markup().bibliography())
                 .withBlocks(parsed.document().source()).evidence(),
             titles(parsed.document().markup().bibliography())
@@ -129,6 +129,14 @@ public record AuthorWording(
         return bibliography.stream()
             .map(entry -> entry.fields().getOrDefault("Title", ""))
             .filter(title -> !title.isBlank()).collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static Set<Integer> exclusions(ParsedDocument parsed) {
+        return parsed.wording().isPresent()
+            ? new AuthorWording(
+                parsed.document().source(), parsed.facts().sourceRecords(), parsed.document().markup().bibliography()
+            ).excluded()
+            : metadata(parsed.facts().sourceRecords());
     }
 
     private static Set<Integer> metadata(Collection<SourceRecord> records) {
@@ -250,7 +258,7 @@ public record AuthorWording(
 
     private Set<Integer> silencedIn() {
         Collection<Integer> silent = new LinkedHashSet<>(new VerbatimRegions(this.source()).lines());
-        silent.addAll(this.bibliographyLines().orElseGet(() -> new Bibliography(this.source()).lines()));
+        silent.addAll(this.excludedLines().orElseGet(() -> new Bibliography(this.source()).lines()));
         return Set.copyOf(silent);
     }
 
