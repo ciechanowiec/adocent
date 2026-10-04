@@ -668,10 +668,10 @@ Polityka podróży służbowych określa dzienny limit kosztów wyżywienia. Pod
 === Sekcje i nagłówki
 
 [[zagniezdzenie-sekcji]]
-==== Logiczne zagnieżdżenie do pięciu poziomów, bez pojedynczych podsekcji
+==== Logiczna hierarchia do pięciu poziomów, bez pojedynczych podsekcji
 
 // Tytuł dobrego przykładu w tym punkcie nazywa hierarchię tematów, której nie da się wyrazić konkretniej bez zmiany znaczenia.
-. [[logiczne-zagniezdzenie-sekcji]]Zagnieżdżenie sekcji odzwierciedla relacje między tematami. Podsekcja rozwija odrębną część tematu nadrzędnego, a podsekcje równorzędne obejmują równoległe części. Tematy podrzędne wymagające własnego wyjaśnienia lub możliwości osobnego odnalezienia mają własne sekcje pod sekcją nadrzędną. Nie umieszcza się ich obok sekcji nadrzędnej tylko po to, by zachować płaski układ. Nowy poziom pomija się, gdy jedynie powtarza temat nadrzędny lub wydziela szczegół należący do tekstu sekcji nadrzędnej.
+. [[logiczne-zagniezdzenie-sekcji]]Hierarchia sekcji odzwierciedla relacje między tematami. Podsekcja rozwija odrębną część tematu nadrzędnego, a podsekcje równorzędne obejmują równoległe części. Tematy podrzędne wymagające własnego wyjaśnienia lub możliwości osobnego odnalezienia mają własne sekcje pod sekcją nadrzędną. Nie umieszcza się ich obok sekcji nadrzędnej tylko po to, by zachować płaski układ. Nowy poziom pomija się, gdy jedynie powtarza temat nadrzędny lub wydziela szczegół należący do tekstu sekcji nadrzędnej.
 +
 [.bad-example]
 .{bad-icon} Zły przykład: spłaszczone grupy tematów
@@ -2012,7 +2012,7 @@ total = sum(amounts)
 ====
 
 [[numerowanie-akapitow]]
-=== Numerowanie akapitów i zagnieżdżanie list
+=== Numerowanie akapitów i listy wielopoziomowe
 
 [[numerowany-akapit]]_Numerowany akapit_ to akapit zapisany jako pozycja listy uporządkowanej AsciiDoc, tak aby narzędzie renderujące poprzedzało go numerem lub literą. Numeracja sprawia, że każdy akapit staje się jednostką, którą można wskazać: na przykład komentarz recenzenta lub xref:#odwolanie[odwołanie] wskazuje pozycję 2.3 zamiast "drugiego zdania czwartego akapitu". Numerowany akapit jest zwykłym tekstem, z pełnymi zdaniami rozwijającymi jeden temat zgodnie z xref:#regula-jednego-tematu[regułą jednego tematu]. Zdania stosują zwykłą pisownię wielkich liter i interpunkcję. Numerowany akapit może kończyć się dwukropkiem, gdy bezpośrednio wprowadza dołączoną tabelę, obraz blokowy, listing lub blok dosłowny. Nadanie akapitowi numeru nie czyni go pozycją xref:#lista-wlasciwa[listy właściwej].
 
@@ -2069,7 +2069,7 @@ Zamówienia otrzymane do południa pakuje się tego samego dnia. Późniejsze za
 
 . [[hierarchia-numeracji]]xref:#numerowany-akapit[Numerowane akapity] i xref:#lista-wlasciwa[listy właściwe] mają wspólną hierarchię obejmującą najwyżej siedem poziomów. Każdy poziom używa znaczników uporządkowanych.
 +
-W AsciiDoc znacznik pozycji ma po jednej kropce na każdy poziom zagnieżdżenia:
+W AsciiDoc znacznik pozycji ma po jednej kropce na każdy poziom listy:
 +
 [source,asciidoc]
 ----
@@ -2112,7 +2112,7 @@ W AsciiDoc znacznik pozycji ma po jednej kropce na każdy poziom zagnieżdżenia
 [[bez-pojedynczego-numerowanego-akapitu]]
 ==== Co najmniej dwie pozycje na poziom numeracji
 
-Na każdym poziomie zagnieżdżenia xref:#numerowany-akapit[numerowany akapit] ma co najmniej jedną pozycję równorzędną pod tym samym elementem nadrzędnym. Poziom zawiera zero pozycji albo co najmniej dwie. Pojedyncza pozycja oznacza, że numeracja nie spełnia funkcji, ponieważ na tym poziomie nie ma niczego, co można by względem niej uporządkować. Treść reorganizuje się tak, aby uniknąć poziomów numeracji z tylko jedną pozycją.
+Na każdym poziomie listy xref:#numerowany-akapit[numerowany akapit] ma co najmniej jedną pozycję równorzędną pod tym samym elementem nadrzędnym. Poziom zawiera zero pozycji albo co najmniej dwie. Pojedyncza pozycja oznacza, że numeracja nie spełnia funkcji, ponieważ na tym poziomie nie ma niczego, co można by względem niej uporządkować. Treść reorganizuje się tak, aby uniknąć poziomów numeracji z tylko jedną pozycją.
 
 [.bad-example]
 .{bad-icon} Zły przykład
