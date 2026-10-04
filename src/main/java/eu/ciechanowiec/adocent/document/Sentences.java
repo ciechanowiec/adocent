@@ -23,6 +23,10 @@ import java.util.Optional;
  * footnotes in the preceding sentence's source span while leaving their punctuation out of boundary
  * detection.
  *
+ * <p>Monospaced spans are blanked in that view as well. A full stop inside a span, as in
+ * {@code `Structure.NumberingDepth`}, belongs to an identifier rather than ending a sentence, yet the
+ * segmenter would end one there before the capital letter that follows it.
+ *
  * <p>Every sentence is measured against the source text rather than the filled-in copy of it, which
  * is what keeps the span of a sentence pointing at the wording its author wrote.
  *
@@ -43,7 +47,7 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
      */
     List<Sentence> all() {
         String raw = this.fragment().raw();
-        String segmented = FootnoteMarkup.blanked(raw);
+        String segmented = new ReferenceCode(FootnoteMarkup.blanked(raw)).masked();
         List<Sentence> found = new ArrayList<>();
         int start = 0;
         int cursor = 0;

@@ -108,6 +108,30 @@ class SentencesTest {
     }
 
     @Test
+    void keepsAFullStopInsideAMonospacedSpanOutOfTheSentenceBoundaries(@TempDir Path workspace) {
+        String written = "`Structure.NumberingDepth` counts nesting. The run uses `java.util.List` too.";
+        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        assertEquals(
+            List.of("`Structure.NumberingDepth` counts nesting.", "The run uses `java.util.List` too."),
+            sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()
+                .map(Sentence::text)
+                .toList()
+        );
+    }
+
+    @Test
+    void endsASentenceBeforeOneThatOpensOnAMonospacedSpan(@TempDir Path workspace) {
+        String written = "The run stops. `Markup.LinkText` checks the link.";
+        DocumentSource source = new Fixtures(workspace).sources("%s%n".formatted(written));
+        assertEquals(
+            List.of("The run stops.", "`Markup.LinkText` checks the link."),
+            sentencesOf(new SourceFragment(source, 1, 1, 1, written.length())).stream()
+                .map(Sentence::text)
+                .toList()
+        );
+    }
+
+    @Test
     void endsASentenceBeforeAnAttachedFootnoteAndTheNextSentence(@TempDir Path workspace) {
         String first = "First sentence.footnote:evidence[Supporting evidence.]";
         String written = first + " Second sentence.";
