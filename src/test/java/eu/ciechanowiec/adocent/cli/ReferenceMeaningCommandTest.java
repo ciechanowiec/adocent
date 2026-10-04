@@ -126,9 +126,8 @@ class ReferenceMeaningCommandTest {
             run, ENGLISH, wording.replace("include::reference.adoc[]", MISSPELLED)
         );
         List<JsonNode> findings = CitationFormCommandTest.findings(run, ENGLISH);
-        assertEquals(2, findings.size());
         assertEquals(
-            List.of(1, MISSPELLED.indexOf("storrm") + 1),
+            List.of(MISSPELLED.indexOf("storrm") + 1),
             findings.stream().map(row -> row.get("column").asInt()).toList()
         );
         for (JsonNode finding : findings) {

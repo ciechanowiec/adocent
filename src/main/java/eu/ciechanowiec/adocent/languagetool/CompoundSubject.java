@@ -41,10 +41,11 @@ final class CompoundSubject {
 
     private static boolean subject(RuleMatch match) {
         List<AnalyzedTokenReadings> pattern = PatternTokens.of(match);
-        return pattern.size() == 2
-            && plural(pattern.getFirst())
-            && pattern.getLast().hasPosTag("VBP")
-            && before(match, pattern.getFirst()).filter(CompoundSubject::modifier).isPresent();
+        return agreeing(pattern) && before(match, pattern.getFirst()).filter(CompoundSubject::modifier).isPresent();
+    }
+
+    private static boolean agreeing(List<AnalyzedTokenReadings> pattern) {
+        return pattern.size() == 2 && plural(pattern.getFirst()) && pattern.getLast().hasPosTag("VBP");
     }
 
     private static boolean plural(AnalyzedTokenReadings token) {
@@ -57,7 +58,7 @@ final class CompoundSubject {
             .flatMap(sentence -> Arrays.stream(sentence.getTokensWithoutWhitespace()))
             .filter(token -> !token.isSentenceStart())
             .filter(token -> token.getEndPos() <= first.getStartPos())
-            .reduce((earlier, later) -> later);
+            .reduce((_, later) -> later);
     }
 
     /*

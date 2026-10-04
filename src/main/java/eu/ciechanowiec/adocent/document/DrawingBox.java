@@ -40,9 +40,12 @@ public record DrawingBox(int top, int bottom, int left, int right) {
         ).toList();
     }
 
+    private static boolean sided(DrawingGrid grid, int row, MatchResult border) {
+        return grid.is(row, border.start(), "|") || grid.is(row, border.end() - 1, "|");
+    }
+
     private static Optional<DrawingBox> below(DrawingGrid grid, int row, MatchResult border, boolean tolerant) {
-        boolean shifted = tolerant && row + 1 < grid.rows().size()
-            && (grid.is(row + 1, border.start(), "|") || grid.is(row + 1, border.end() - 1, "|"));
+        boolean shifted = tolerant && row + 1 < grid.rows().size() && sided(grid, row + 1, border);
         return IntStream.range(row + 2, grid.rows().size())
             .boxed().flatMap(
                 next -> BORDER.matcher(grid.rows().get(next)).results()

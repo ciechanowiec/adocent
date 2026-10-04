@@ -67,7 +67,7 @@ class MarkedLanguageCommandTest {
             found.stream().filter(
                 finding -> Set.of(AMERICAN, SPELLING, CONSISTENT).contains(finding.get(RULE_FIELD).asString())
             ).allMatch(
-                finding -> finding.get("path").asString().equals(DOCUMENT) && finding.get("line").asInt() == 6
+                finding -> DOCUMENT.equals(finding.get("path").asString()) && finding.get("line").asInt() == 6
             )
         );
     }
@@ -215,7 +215,7 @@ class MarkedLanguageCommandTest {
                 """
         );
         List<JsonNode> exclamations = findings(run, DOCUMENT).stream()
-            .filter(finding -> finding.get(RULE_FIELD).asString().equals("Prose.Exclamation"))
+            .filter(finding -> "Prose.Exclamation".equals(finding.get(RULE_FIELD).asString()))
             .toList();
         assertEquals(1, exclamations.size());
         assertEquals(7, exclamations.getFirst().get("line").asInt());
@@ -230,7 +230,7 @@ class MarkedLanguageCommandTest {
         );
         run.document(DOCUMENT, "= Test\n\n[.lang-en]\nThe hearing starts on 2026-05-19.\n");
         List<JsonNode> dates = findings(run, DOCUMENT).stream()
-            .filter(finding -> finding.get(RULE_FIELD).asString().equals("Convention.DateFormat")).toList();
+            .filter(finding -> "Convention.DateFormat".equals(finding.get(RULE_FIELD).asString())).toList();
         assertEquals(1, dates.size());
         assertTrue(dates.getFirst().get("message").asString().contains("English"));
         run.configured(
@@ -258,7 +258,7 @@ class MarkedLanguageCommandTest {
         );
         run.document(DOCUMENT, "= Test\n\n[.lang-en]\nThe gate stays open.\n");
         List<JsonNode> lengths = findings(run, DOCUMENT).stream()
-            .filter(finding -> finding.get(RULE_FIELD).asString().equals("Readability.SentenceLength")).toList();
+            .filter(finding -> "Readability.SentenceLength".equals(finding.get(RULE_FIELD).asString())).toList();
         assertEquals(1, lengths.size());
         assertTrue(lengths.getFirst().get("message").asString().contains("cap of 3"));
     }
@@ -309,7 +309,7 @@ class MarkedLanguageCommandTest {
         assertTrue(identifiers.contains("LanguageTool.MORFOLOGIK_RULE_PL_PL"), identifiers.toString());
         assertFalse(identifiers.contains(INLINE), identifiers.toString());
         assertEquals(
-            NESTED_ENGLISH_LINE, found.stream().filter(finding -> finding.get(RULE_FIELD).asString().equals(ARTICLE))
+            NESTED_ENGLISH_LINE, found.stream().filter(finding -> ARTICLE.equals(finding.get(RULE_FIELD).asString()))
                 .findFirst().orElseThrow().get("line").asInt()
         );
     }
@@ -334,7 +334,7 @@ class MarkedLanguageCommandTest {
         );
         assertTrue(
             findings(run, document).stream().anyMatch(
-                finding -> finding.get(RULE_FIELD).asString().equals(SPELLING)
+                finding -> SPELLING.equals(finding.get(RULE_FIELD).asString())
                     && finding.get("line").asInt() == 3
             )
         );

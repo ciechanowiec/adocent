@@ -36,10 +36,11 @@ final class AttributiveParticiple {
 
     private static boolean attributive(RuleMatch match) {
         List<AnalyzedTokenReadings> pattern = PatternTokens.of(match);
-        return pattern.size() == 2
-            && pattern.getFirst().hasPosTag("VBG")
-            && pattern.getLast().hasPosTag("VBN")
-            && nounAfter(match, pattern.getLast());
+        return participles(pattern) && nounAfter(match, pattern.getLast());
+    }
+
+    private static boolean participles(List<AnalyzedTokenReadings> pattern) {
+        return pattern.size() == 2 && pattern.getFirst().hasPosTag("VBG") && pattern.getLast().hasPosTag("VBN");
     }
 
     private static boolean nounAfter(RuleMatch match, AnalyzedTokenReadings participle) {

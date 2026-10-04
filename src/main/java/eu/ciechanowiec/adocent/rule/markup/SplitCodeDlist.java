@@ -17,7 +17,7 @@ import java.util.Set;
  * pair of delimiters, so both render their backticks as characters and the monospacing is lost.
  * Escaping the colons, or writing the whole term as one closed span, keeps the term whole.
  *
- * <p>Only a term established by the native parse is checked. Double colons displayed inside
+ * <p>Only a term established by the native parse is checked. Any double colons displayed inside
  * an ordinary paragraph or numbered item cannot supply a description-list term.
  */
 record SplitCodeDlist() implements BuiltInCheck {

@@ -26,7 +26,7 @@ class DrawingLabelsTest {
 
     @Test
     void keepsAnIsolatedVerticalArrowheadBesideAHorizontalShaft() {
-        List<String> lines = HORIZONTAL.replaceFirst("         ", "   v     ").lines().toList();
+        List<String> lines = HORIZONTAL.replaceFirst(" {9}", "   v     ").lines().toList();
         assertEquals(
             List.of(
                 new DrawingArrow(new DrawingPoint(1, 7), new DrawingPoint(1, HORIZONTAL_END), true),

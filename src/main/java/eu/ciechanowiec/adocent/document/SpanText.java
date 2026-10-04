@@ -56,7 +56,7 @@ public final class SpanText {
     /**
      * Limits physical-span lookup to one native occurrence in the expanded source.
      *
-     * @param position the one-based expanded position of the occurrence
+     * @param position  the one-based expanded position of the occurrence
      * @param lineCount the number of lines in the occurrence
      * @return a reading that can't concatenate another include of the same physical lines
      */

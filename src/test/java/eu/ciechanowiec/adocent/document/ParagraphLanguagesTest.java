@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Language readings keep native ownership, original columns and the existing wording protections.
+ * Per-language readings keep native ownership, original columns and the existing wording protections.
  */
 class ParagraphLanguagesTest {
 
@@ -32,7 +32,7 @@ class ParagraphLanguagesTest {
 
                 [.lang-en]
                 The label says [.lang-pl]#brama#.
-                """, Language.POLISH
+                """
         );
         List<ParsedDocument> readings = new ParagraphLanguages(original).readings();
         List<Language> languages = readings.stream().map(reading -> reading.document().language()).toList();
@@ -49,7 +49,7 @@ class ParagraphLanguagesTest {
     @Test
     void preservesEveryPhysicalSourceAddressAndLineWidth() {
         ParsedDocument original = this.parsed(
-            "Brama jest otwarta.\n\n[.lang-en]\nThe gate is open.\n", Language.POLISH
+            "Brama jest otwarta.\n\n[.lang-en]\nThe gate is open.\n"
         );
         List<SourceLine> written = original.document().source().lines();
         for (ParsedDocument reading : new ParagraphLanguages(original).readings()) {
@@ -66,7 +66,7 @@ class ParagraphLanguagesTest {
     @Test
     void retainsTheOriginalReadingForInlineAndUnsupportedLanguages() {
         ParsedDocument original = this.parsed(
-            "Etykieta: [.lang-en]#Payment Dates#.\n\n[.lang-fr]\nTexte.\n", Language.POLISH
+            "Etykieta: [.lang-en]#Payment Dates#.\n\n[.lang-fr]\nTexte.\n"
         );
         assertEquals(List.of(original), new ParagraphLanguages(original).readings());
         assertEquals(List.of(), new ParagraphLanguages(original).routedLines().stream().toList());
@@ -75,7 +75,7 @@ class ParagraphLanguagesTest {
     @Test
     void keepsVerbatimQuotationsProtectedInParagraphLanguageReadings() {
         ParsedDocument original = this.parsed(
-            "[.lang-en]\n[quote]\n____\nThe colour is blue.\n____\n", Language.POLISH
+            "[.lang-en]\n[quote]\n____\nThe colour is blue.\n____\n"
         );
         assertTrue(
             new ParagraphLanguages(original).readings().stream()
@@ -86,7 +86,7 @@ class ParagraphLanguagesTest {
     @Test
     void retainsTheNativeCellRoleInAnEnglishReading() {
         ParsedDocument original = this.parsed(
-            "[.lang-en]\n[cols=\"1\"]\n|===\n|The gate is open.\n|===\n", Language.POLISH
+            "[.lang-en]\n[cols=\"1\"]\n|===\n|The gate is open.\n|===\n"
         );
         ParsedDocument english = new ParagraphLanguages(original).readings().stream()
             .filter(reading -> reading.document().language() == Language.ENGLISH)
@@ -101,7 +101,7 @@ class ParagraphLanguagesTest {
             """
                 [.lang-en]
                 The report is final.footnote:[The key is `a[b\\]` and the word is colouur.]
-                """, Language.POLISH
+                """
         );
         ParsedDocument english = new ParagraphLanguages(original).readings().stream()
             .filter(reading -> reading.document().language() == Language.ENGLISH)
@@ -118,10 +118,10 @@ class ParagraphLanguagesTest {
     }
 
     @SneakyThrows
-    private ParsedDocument parsed(String body, Language language) {
-        Path file = this.root.resolve(language == Language.POLISH ? "notes.pl.adoc" : "notes.adoc");
+    private ParsedDocument parsed(String body) {
+        Path file = this.root.resolve("notes.pl.adoc");
         Files.writeString(file, "= Test\n\n" + body);
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(file), language).parsed();
+        return new DocumentParse(repository, repository.required(file), Language.POLISH).parsed();
     }
 }

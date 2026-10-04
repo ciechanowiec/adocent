@@ -28,9 +28,9 @@ public record LintContext(
     /**
      * Measures the parsed document against the selection that actually ran.
      *
-     * @param parsed    the checked document
+     * @param parsed      the checked document
      * @param identifiers the distinct rule identities actually selected
-     * @param readings the paragraph-language readings actually checked
+     * @param readings    the paragraph-language readings actually checked
      * @return the context reported beside its findings
      */
     public static LintContext of(ParsedDocument parsed, Set<RuleId> identifiers, List<ParsedDocument> readings) {

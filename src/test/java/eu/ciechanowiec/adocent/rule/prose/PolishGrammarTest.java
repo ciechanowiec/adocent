@@ -39,6 +39,7 @@ class PolishGrammarTest {
             Arguments.of(new Patronizing(), "To zadanie jest proste do wykonania."),
             Arguments.of(new Patronizing(), "Wykonanie tego zadania jest banalne."),
             Arguments.of(new Patronizing(), "Zwrot paczki jest łatwy - wystarczy wykonać prostą procedurę."),
+            Arguments.of(new Patronizing(), "Zwracanie paczki jest łatwe - wystarczy wykonać procedurę."),
             Arguments.of(new ParentheticalInformation(), "Serwer (który obsługuje zapytania) uruchamia się rano."),
             Arguments.of(new ParentheticalInformation(), "Plik (którego nikt nie otwierał) trafił do archiwum.")
         );
@@ -54,6 +55,9 @@ class PolishGrammarTest {
             Arguments.of(new Patronizing(), "Algorytm jest prosty do zaimplementowania w każdym języku."),
             Arguments.of(new Patronizing(), "Zwrot paczki jest łatwy."),
             Arguments.of(new Patronizing(), "Ten wzór jest prosty - wystarczy wykonać kroki."),
+            Arguments.of(new Patronizing(), "Bardzo szybko jest łatwe - wystarczy wykonać procedurę."),
+            Arguments.of(new Patronizing(), "Zwrot pieniędzmi jest łatwy - wystarczy wykonać procedurę."),
+            Arguments.of(new Patronizing(), "Zwrot online jest łatwy - wystarczy wykonać procedurę."),
             Arguments.of(new ParentheticalInformation(), "Produkt krajowy brutto (PKB) wzrósł o 2%."),
             Arguments.of(new ParentheticalInformation(), "Serwer (który obsługuje zapytania)."),
             Arguments.of(new ParentheticalInformation(), "Serwer (którykolwiek z listy) uruchamia się rano.")

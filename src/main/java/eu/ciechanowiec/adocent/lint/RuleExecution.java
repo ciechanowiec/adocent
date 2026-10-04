@@ -108,10 +108,6 @@ public record RuleExecution(
         return new WordRun(reading, new RuleSelection(configuration, identities), terms, checks);
     }
 
-    private static RaisedFinding named(LanguageToolFinding raised) {
-        return new RaisedFinding(raised.rule(), raised.finding(), Severity.ERROR);
-    }
-
     private record WordRun(
         ParsedDocument parsed, RuleSelection selection, Vocabulary vocabulary, List<BuiltInCheck> checks
     ) {
@@ -124,8 +120,12 @@ public record RuleExecution(
             List<RaisedFinding> builtIn = new BuiltInRun(this.parsed(), this.selection(), this.checks()).raised();
             List<RaisedFinding> grammar = new LanguageToolCheck(this.parsed(), this.vocabulary()).raised().stream()
                 .filter(raised -> this.selection().contains(raised.rule()))
-                .map(RuleExecution::named).toList();
+                .map(WordRun::named).toList();
             return Stream.concat(builtIn.stream(), grammar.stream()).toList();
+        }
+
+        private static RaisedFinding named(LanguageToolFinding raised) {
+            return new RaisedFinding(raised.rule(), raised.finding(), Severity.ERROR);
         }
     }
 }

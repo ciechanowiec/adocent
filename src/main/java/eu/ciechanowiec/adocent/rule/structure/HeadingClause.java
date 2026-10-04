@@ -79,8 +79,11 @@ record HeadingClause(Language language, Vocabulary vocabulary) {
             return false;
         }
         List<AnalyzedTokenReadings> words = this.tags(List.of(text.strip().split("\\s+")));
-        return !words.isEmpty() && this.noun(words.getLast()) && words.stream().allMatch(this::nominal)
-            && words.stream().skip(1).noneMatch(this::opener);
+        return this.headed(words) && words.stream().skip(1).noneMatch(this::opener);
+    }
+
+    private boolean headed(List<AnalyzedTokenReadings> words) {
+        return !words.isEmpty() && this.noun(words.getLast()) && words.stream().allMatch(this::nominal);
     }
 
     /*

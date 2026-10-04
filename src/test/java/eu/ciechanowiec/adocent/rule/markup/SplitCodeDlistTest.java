@@ -58,7 +58,8 @@ class SplitCodeDlistTest {
             "[cols=\"a\"]\n|===\n|. Set `namespace:: value` in the configuration file.\n|===",
             "[source,text]\n----\nSet `namespace:: value` in the configuration file.\n----",
             "////\nSet `namespace:: value` in the configuration file.\n////",
-            "`namespace`:: The configured value."
+            "`namespace`:: The configured value.",
+            "Set `namespace;; value` in the configuration file."
         }
     )
     void acceptsOtherContextsAndBalancedNativeTerms(String body) {
@@ -96,6 +97,15 @@ class SplitCodeDlistTest {
     )
     void reportsBrokenTermsInNestedNativeContexts(String body) {
         assertEquals(1, new SplitCodeDlist().findings(this.parsed(body)).size(), body);
+    }
+
+    @Test
+    void leavesATermUnassessedWhenTheParserReportsItBelowAFollowingConditional() {
+        String body = BROKEN + "\nifdef::undefined[]\nSkipped.\nendif::[]";
+        assertEquals(List.of(), new SplitCodeDlist().findings(this.parsed(body)));
+        assertEquals(
+            1, new SplitCodeDlist().findings(this.parsed(BROKEN + "\n\nifdef::undefined[]\nendif::[]")).size()
+        );
     }
 
     @Test

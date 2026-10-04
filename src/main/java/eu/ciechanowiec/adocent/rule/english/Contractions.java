@@ -85,16 +85,15 @@ record Contractions() implements BuiltInCheck {
         int offset = 0;
         for (SourceLine line : masked.lines()) {
             if (!line.text().isBlank()) {
-                SourceLine wording = new SourceLine(line.path(), line.number(), unmarked(line.text()));
-                found.addAll(on(new WordedLine(wording), objects, offset).toList());
+                found.addAll(on(worded(line), objects, offset).toList());
             }
             offset += line.text().length() + 1;
         }
         return List.copyOf(found);
     }
 
-    private static String unmarked(String text) {
-        return new TermText(text).unmarked();
+    private static WordedLine worded(SourceLine line) {
+        return new WordedLine(new SourceLine(line.path(), line.number(), new TermText(line.text()).unmarked()));
     }
 
     private static Stream<Finding> on(WordedLine line, ObjectIt objects, int offset) {
@@ -107,13 +106,17 @@ record Contractions() implements BuiltInCheck {
         Matcher matches = EXPANDED.matcher(line.wording());
         while (matches.find()) {
             MatchResult match = matches.toMatchResult();
-            if (PRONOUN_COPULA.equalsIgnoreCase(line.matched(match)) && objects.at(offset + match.start())) {
+            if (governedPronoun(line, match, objects, offset)) {
                 matches.region(match.start() + 1, line.wording().length());
             } else if (objected(line, match)) {
                 findings.add(expandedFinding(line, match));
             }
         }
         return findings.stream();
+    }
+
+    private static boolean governedPronoun(WordedLine line, MatchResult match, ObjectIt objects, int offset) {
+        return PRONOUN_COPULA.equalsIgnoreCase(line.matched(match)) && objects.at(offset + match.start());
     }
 
     private static Finding expandedFinding(WordedLine line, MatchResult match) {

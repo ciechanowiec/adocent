@@ -28,9 +28,9 @@ import org.languagetool.tokenizers.SentenceTokenizer;
  * <p>Every sentence is measured against the source text rather than the filled-in copy of it, which
  * is what keeps the span of a sentence pointing at the wording its author wrote.
  *
- * @param fragment the stretch of sources holding the prose
+ * @param fragment   the stretch of sources holding the prose
  * @param attributes the attributes filled into the sentence text
- * @param language the language whose segmenter reads the prose
+ * @param language   the language whose segmenter reads the prose
  */
 record Sentences(SourceFragment fragment, AttributeText attributes, Language language) {
 

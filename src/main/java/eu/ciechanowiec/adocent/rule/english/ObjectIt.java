@@ -56,6 +56,13 @@ record ObjectIt(String written, String wording, Set<Integer> openings) {
     private static final int DETERMINER_AND_NOUN = 2;
 
     /**
+     * Copies the openings so that the reading stays the reading it was made as.
+     */
+    ObjectIt {
+        openings = Set.copyOf(openings);
+    }
+
+    /**
      * Reads the source and its author wording with their italic delimiters blanked.
      *
      * @param written the expanded original source
@@ -108,14 +115,24 @@ record ObjectIt(String written, String wording, Set<Integer> openings) {
         }
         String governor = words.getLast();
         List<String> subject = words.subList(0, words.size() - 1);
-        if (tagged(governor, "VBG") && nominal(subject)) {
-            return true;
-        }
-        if (!PREPOSITIONS.contains(governor.toLowerCase(Locale.ROOT))) {
-            return false;
-        }
-        return nominal(subject) || (!subject.isEmpty() && tagged(subject.getLast(), "VBN")
-            && nominal(subject.subList(0, subject.size() - 1)));
+        return participial(governor, subject) || prepositional(governor, subject);
+    }
+
+    private static boolean participial(String governor, List<String> subject) {
+        return tagged(governor, "VBG") && nominal(subject);
+    }
+
+    private static boolean prepositional(String governor, List<String> subject) {
+        return PREPOSITIONS.contains(governor.toLowerCase(Locale.ROOT)) && phrasal(subject);
+    }
+
+    private static boolean phrasal(List<String> subject) {
+        return nominal(subject) || passive(subject);
+    }
+
+    private static boolean passive(List<String> subject) {
+        return !subject.isEmpty() && tagged(subject.getLast(), "VBN")
+            && nominal(subject.subList(0, subject.size() - 1));
     }
 
     private static boolean nominal(List<String> words) {
@@ -145,8 +162,8 @@ record ObjectIt(String written, String wording, Set<Integer> openings) {
     }
 
     private static boolean nounModifier(String word) {
-        return singular(word) && !tagged(word, "MD") && !tagged(word, "VBD")
-            && !tagged(word, "VBP") && !tagged(word, "VBZ");
+        boolean finite = Stream.of("MD", "VBD", "VBP", "VBZ").anyMatch(tag -> tagged(word, tag));
+        return singular(word) && !finite;
     }
 
     private static boolean tagged(String word, String prefix) {

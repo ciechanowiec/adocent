@@ -21,7 +21,7 @@ import java.util.stream.IntStream;
  * paragraphs marked with this language. Neither view changes a physical source address.
  *
  * @param languages the paragraph ownership of the original parse
- * @param language the language this reading checks
+ * @param language  the language this reading checks
  */
 record LanguageReading(ParagraphLanguages languages, Language language) {
 
@@ -99,12 +99,19 @@ record LanguageReading(ParagraphLanguages languages, Language language) {
         int last = body.position() + body.lineCount() - 1;
         for (int position = body.position(); position <= last; position += 1) {
             String text = source.at(position).text();
-            int start = position == body.position() ? Math.min(body.paragraph().span().startColumn() - 1, text.length())
-                : 0;
-            int end = position == last ? Math.min(body.lastColumn(), text.length()) : text.length();
-            String content = text.substring(start, Math.max(start, end));
-            lines.get(position - 1).replace(start, Math.max(start, end), erase ? blank(content) : content);
+            int start = start(body, position, text);
+            int end = Math.max(start, end(body, position, last, text));
+            String content = text.substring(start, end);
+            lines.get(position - 1).replace(start, end, erase ? blank(content) : content);
         }
+    }
+
+    private static int start(BodyParagraph body, int position, String text) {
+        return position == body.position() ? Math.min(body.paragraph().span().startColumn() - 1, text.length()) : 0;
+    }
+
+    private static int end(BodyParagraph body, int position, int last, String text) {
+        return position == last ? Math.min(body.lastColumn(), text.length()) : text.length();
     }
 
     private static DocumentSource rendered(DocumentSource source, List<StringBuilder> lines) {

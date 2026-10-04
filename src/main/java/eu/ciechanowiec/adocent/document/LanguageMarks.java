@@ -80,9 +80,9 @@ public record LanguageMarks(DocumentSource source) {
     /**
      * Reads inline spans and only those block lines not assigned to a full language checking pass.
      *
-     * @param code the language code to read
+     * @param code    the language code to read
      * @param notated how inline notation is masked
-     * @param routed the expanded lines checked through their paragraph language
+     * @param routed  the expanded lines checked through their paragraph language
      * @return the remaining marked wording at its original positions
      */
     public List<SourceLine> in(String code, UnaryOperator<String> notated, Set<Integer> routed) {

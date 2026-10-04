@@ -20,7 +20,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Object pronouns stay separate from predicates without hiding genuine contraction findings.
+ * The object pronouns stay separate from predicates without hiding genuine contraction findings.
  */
 class ContractionsTest {
 

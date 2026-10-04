@@ -42,8 +42,8 @@ record CheckedProse(List<Sentence> sentences, boolean standing, Optional<Paragra
         sentences = List.copyOf(sentences);
     }
 
-    CheckedProse(List<Sentence> sentences, boolean standing) {
-        this(sentences, standing, Optional.empty());
+    CheckedProse(List<Sentence> sentences) {
+        this(sentences, false, Optional.empty());
     }
 
     /**
@@ -74,7 +74,7 @@ record CheckedProse(List<Sentence> sentences, boolean standing, Optional<Paragra
      * @return the prose of that heading
      */
     static CheckedProse of(Section section) {
-        return new CheckedProse(List.of(section.title()), false);
+        return new CheckedProse(List.of(section.title()));
     }
 
     /**
@@ -98,7 +98,7 @@ record CheckedProse(List<Sentence> sentences, boolean standing, Optional<Paragra
         SourceSpan where = new SourceSpan(
             whole.path(), whole.startLine(), opening, whole.startLine(), opening + text.length() - 1
         );
-        return new CheckedProse(List.of(new Sentence(text, where)), false);
+        return new CheckedProse(List.of(new Sentence(text, where)));
     }
 
     @Override

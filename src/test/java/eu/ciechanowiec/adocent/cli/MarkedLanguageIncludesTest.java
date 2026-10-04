@@ -27,7 +27,7 @@ class MarkedLanguageIncludesTest {
         run.document(included, "[.lang-en]\nThe report lists a apple.\n");
         run.document(DOCUMENT, "= Test\n\ninclude::examples/english.adoc[]\n");
         JsonNode finding = MarkedLanguageCommandTest.findings(run, DOCUMENT).stream()
-            .filter(found -> found.get("rule").asString().equals(ARTICLE))
+            .filter(found -> ARTICLE.equals(found.get("rule").asString()))
             .findFirst().orElseThrow();
         assertEquals(included, finding.get("path").asString());
         assertEquals(2, finding.get("line").asInt());
@@ -60,7 +60,7 @@ class MarkedLanguageIncludesTest {
         assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.diagnostics());
         JsonNode answer = new ObjectMapper().readTree(outcome.output());
         List<JsonNode> articles = answer.get("findings").valueStream()
-            .filter(finding -> finding.get("rule").asString().equals(ARTICLE)).toList();
+            .filter(finding -> ARTICLE.equals(finding.get("rule").asString())).toList();
         assertEquals(1, articles.size(), articles.toString());
         assertEquals("english.adoc", articles.getFirst().get("path").asString());
         assertEquals(2, articles.getFirst().get("line").asInt());

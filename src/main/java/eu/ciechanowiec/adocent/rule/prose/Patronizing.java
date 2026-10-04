@@ -8,9 +8,11 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.languagetool.AnalyzedToken;
 
 /**
  * Rejects a label telling the reader a task is undemanding.
@@ -47,7 +49,8 @@ record Patronizing() implements BuiltInCheck {
      */
     private static final Pattern ACTIVITY = Pattern.compile(
         ProseCorpus.CASELESS + "^\\s*(?<activity>\\p{L}+\\s+\\p{L}+)\\s+(?:jest|będzie)\\s+"
-            + "(?<label>łatw(?:y|a|e)|nieskomplikowan(?:y|a|e))\\s+[-–]\\s+(?:(?:wystarczy|po\\s+prostu|tylko)\\s+)?"
+            + "(?<label>łatw[yae]|nieskomplikowan[yae])\\s+[-\\u2013]\\s+"
+            + "(?:(?:wystarczy|po\\s+prostu|tylko)\\s+)?"
             + "(?:wykonać|wykonaj|postępuj(?:ować)?\\s+(?:zgodnie\\s+z|według))\\s+"
             + "(?:(?:prost|łatw|nieskomplikowan)\\p{L}*\\s+)?(?:procedur|krok|instrukcj|proces)\\p{L}*[.!]\\s*$"
     );
@@ -89,8 +92,12 @@ record Patronizing() implements BuiltInCheck {
         return READINGS.of(words.getFirst()).stream().anyMatch(
             reading -> WordReadings.tagged(reading, "subst") || WordReadings.tagged(reading, "ger")
         ) && READINGS.of(words.getLast()).stream().anyMatch(
-            reading -> WordReadings.tagged(reading, "subst") && GENITIVE.matcher(reading.getPOSTag()).find()
+            reading -> WordReadings.tagged(reading, "subst") && genitive(reading)
         );
+    }
+
+    private static boolean genitive(AnalyzedToken reading) {
+        return Optional.ofNullable(reading.getPOSTag()).filter(tag -> GENITIVE.matcher(tag).find()).isPresent();
     }
 
     private static Finding finding(AuthoredSentence sentence, MatchResult match) {
