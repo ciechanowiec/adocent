@@ -9,9 +9,15 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class ActivityLineTest {
+
+    private static final int SHOWN = 15;
+
+    private static final String CLEARED = "\033[H\033[2J";
 
     private final ByteArrayOutputStream produced;
 
@@ -48,6 +54,34 @@ class ActivityLineTest {
         line.show(Optional.empty());
         line.write("waiting");
         assertEquals("", this.reported.toString(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void keepsTheOpeningAndTheFifteenNewestTimedLinesOnATerminal() {
+        ActivityLine line = new ActivityLine(this.console(true));
+        line.opened("Watching README.adoc");
+        IntStream.rangeClosed(1, SHOWN + 1).forEach(index -> line.timed("timed " + index));
+        String written = this.produced.toString(StandardCharsets.UTF_8);
+        assertEquals(
+            "Watching README.adoc\n" + timed(2, SHOWN + 1),
+            written.substring(written.lastIndexOf(CLEARED) + CLEARED.length())
+        );
+    }
+
+    @Test
+    void keepsEveryTimedLineWhereStandardOutputIsNoTerminal() {
+        ActivityLine line = new ActivityLine(this.console(false));
+        line.opened("Watching README.adoc");
+        IntStream.rangeClosed(1, SHOWN + 1).forEach(index -> line.timed("timed " + index));
+        assertEquals(
+            "Watching README.adoc\n" + timed(1, SHOWN + 1), this.produced.toString(StandardCharsets.UTF_8)
+        );
+    }
+
+    private static String timed(int first, int last) {
+        return IntStream.rangeClosed(first, last)
+            .mapToObj(index -> "timed " + index + "\n")
+            .collect(Collectors.joining());
     }
 
     private StreamConsole console(boolean decorated) {

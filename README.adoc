@@ -2242,6 +2242,7 @@ Really Simple Security
 . The [[success-mark]]_success mark_ is a heavy check mark followed by one space. xref:#version-reporting[`adocent --version`] and xref:#shell-completion[`adocent completion`] write what they carry and no report at all.
 . A xref:#command-report[command report] of xref:#linting[`lint`] writes each xref:#finding[finding] on two lines, grouped under the path of the file the finding was raised against. The first line states the line and the column, the xref:#rule-severity[rule severity], and the xref:#rule-identity[rule ID]. The second line states the message.
 . A xref:#command-report[command report] of xref:#watching[`watch`] is written while the run lasts rather than when the run ends. The report opens with the path of the input file, the xref:#preview-address[preview address], and the key combination that stops the run. Each finished xref:#update[update] adds one line with the time the update finished, whether it succeeded, and how long the conversion took. Each finished lint adds one line with the number of its xref:#finding[findings] of each xref:#rule-severity[rule severity].
+. A terminal keeps the opening of the xref:#command-report[command report] of xref:#watching[`watch`] in view for the whole run. Where standard output takes coloring, the terminal shows at most the fifteen newest lines of updates and lints. When one more such line arrives, `watch` clears the screen and writes the opening and the fifteen newest lines again. Standard output that goes anywhere else keeps every line.
 
 === Summary
 

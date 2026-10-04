@@ -65,9 +65,9 @@ final class PreviewDisplay {
      * @param browser how the preview address is opened
      */
     void opened(BrowserOpening browser) {
-        this.activity.write(this.report.opened(this.address(), this.console.decoration()));
+        this.activity.opened(this.report.opened(this.address(), this.console.decoration()));
         if (!browser.opened(this.address())) {
-            this.activity.write(this.report.unopened(this.address(), this.console.decoration()));
+            this.activity.opened(this.report.unopened(this.address(), this.console.decoration()));
         }
     }
 
@@ -84,13 +84,13 @@ final class PreviewDisplay {
             rendered.update(), this.server.renderingUrl(rendered.update()), WatchReport.written(at), rendered.marks()
         );
         this.changed(state -> state.rendered(shownNow));
-        this.activity.write(this.report.updated(at, new Elapsed(took), this.console.decoration()));
+        this.activity.timed(this.report.updated(at, new Elapsed(took), this.console.decoration()));
     }
 
     void failed(String reason, Duration took) {
         this.tally.failed().incrementAndGet();
         this.changed(state -> state.failed(reason));
-        this.activity.write(this.report.failed(clock(), new Elapsed(took), reason, this.console.decoration()));
+        this.activity.timed(this.report.failed(clock(), new Elapsed(took), reason, this.console.decoration()));
     }
 
     void settled() {
@@ -105,7 +105,7 @@ final class PreviewDisplay {
     void linted(Linted linted) {
         if (linted.update() == this.shown.get()) {
             this.changed(state -> state.linted(new ShownFindings(linted.update(), linted.findings())));
-            this.activity.write(
+            this.activity.timed(
                 this.report.linted(
                     clock(), counted(linted.findings(), "error"), counted(linted.findings(), "warning"),
                     this.console.decoration()
@@ -122,7 +122,7 @@ final class PreviewDisplay {
     void unlinted(LintFailed failed) {
         if (failed.update() == this.shown.get()) {
             this.changed(state -> state.unlinted(failed.reason()));
-            this.activity.write(this.report.unlinted(clock(), failed.reason(), this.console.decoration()));
+            this.activity.timed(this.report.unlinted(clock(), failed.reason(), this.console.decoration()));
         }
     }
 
