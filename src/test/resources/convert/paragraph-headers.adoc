@@ -1,0 +1,62 @@
+[.text-justify]
+= Synthetic pagination fixture
+:reproducible:
+:doctype: article
+:author: Fixture Author
+:email: fixture@example.invalid
+:chapter-signifier:
+:sectnums:
+:sectnumlevels: 5
+:sectanchors:
+:toc: left
+:toclevels: 5
+:icons: font
+:linkcss:
+:sourcedir: {docdir}
+:stylesdir: https://www.ciechanowiec.eu/linux_mantra/
+:stylesheet: adoc-css-style.css
+:!table-caption:
+:!figure-caption:
+:!example-caption:
+
+ifdef::backend-html5[]
+ifndef::env-github[]
+++++
+<link href="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo.css" rel="stylesheet">
+<style>
+    table.tableblock {
+        table-layout: fixed;
+    }
+
+    table.tableblock td,
+    table.tableblock th {
+        overflow-wrap: break-word;
+        word-break: break-word;
+    }
+</style>
+++++
+endif::[]
+endif::[]
+
+== Inspection notes
+
+. *Action 1*
++
+Task 1 begins here. The inspector opens the sample record and checks its fields. The inspector opens the sample record and checks its fields.
+. *Reason 1*
++
+Explanation 1 begins here. The record keeps the inspection traceable and gives the next inspector the required context. The record keeps the inspection traceable and gives the next inspector the required context.footnote:note-1[This synthetic note records an example for a layout test. This synthetic note records an example for a layout test.]
+
+. *Action 2*
++
+Task 2 begins here. The inspector opens the sample record and checks its fields. The inspector opens the sample record and checks its fields. The inspector opens the sample record and checks its fields.
+. *Reason 2*
++
+Explanation 2 begins here. The record keeps the inspection traceable and gives the next inspector the required context. The record keeps the inspection traceable and gives the next inspector the required context. The record keeps the inspection traceable and gives the next inspector the required context.footnote:note-2[This synthetic note records an example for a layout test. This synthetic note records an example for a layout test. This synthetic note records an example for a layout test.]
+
+. *Action 3*
++
+Task 3 begins here. The inspector opens the sample record and checks its fields. The inspector opens the sample record and checks its fields. The inspector opens the sample record and checks its fields. The inspector opens the sample record and checks its fields.
+. *Reason 3*
++
+Explanation 3 begins here. The record keeps the inspection traceable and gives the next inspector the required context.footnote:note-3[This synthetic note records an example for a layout test. This synthetic note records an example for a layout test. This synthetic note records an example for a layout test. This synthetic note records an example for a layout test.]

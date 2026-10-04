@@ -47,7 +47,8 @@ record StagedResources() {
 
     private static final List<String> NAMES = Stream.concat(
         Stream.of(
-            THEME, STYLE, "footnote-layout.rb", "footnote-units.rb", "footnote-typography.rb", FONT, KOREAN, HEBREW,
+            THEME, STYLE, "footnote-layout.rb", "footnote-units.rb", "footnote-typography.rb", "paragraph-headers.rb",
+            FONT, KOREAN, HEBREW,
             REFERENCE
         ), FACES
             .stream()

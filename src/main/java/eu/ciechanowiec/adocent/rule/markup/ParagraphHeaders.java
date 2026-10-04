@@ -17,13 +17,23 @@ import java.util.stream.IntStream;
  *
  * @param parsed the parsed document
  */
-record ParagraphHeaders(ParsedDocument parsed) {
+public record ParagraphHeaders(ParsedDocument parsed) {
 
     private static final Pattern HEADER = Pattern.compile(
         "^(?:\\[\\[[^]]*]]|\\[#[^]]*])?\\s*(\\*{1,2})([^*]+)\\1\\s*$"
     );
 
     private static final int WORDS = 2;
+
+    /**
+     * Recognizes standalone bold wording in a native item's complete source text.
+     *
+     * @param text the native item's complete source text
+     * @return whether the text occupies one line and consists entirely of a bold header
+     */
+    public static boolean standalone(String text) {
+        return text.lines().count() == 1 && HEADER.matcher(delimiters(text)).matches();
+    }
 
     /**
      * Gives headers that stand alone on a real item's physical source line.
@@ -41,7 +51,7 @@ record ParagraphHeaders(ParsedDocument parsed) {
     }
 
     private Optional<ParagraphHeader> header(Paragraph paragraph, int position) {
-        if (!HEADER.matcher(delimiters(paragraph.text())).matches()) {
+        if (!standalone(paragraph.text())) {
             return Optional.empty();
         }
         String line = this.document().source().at(position).text();

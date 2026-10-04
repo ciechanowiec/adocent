@@ -59,6 +59,7 @@ final class ExportTree extends Treeprocessor {
             .flatMap(node -> this.excluded(node) ? this.footerIn(node) : Stream.of(node)).toList();
         document.getBlocks().clear();
         document.getBlocks().addAll(retained);
+        new ParagraphHeaderTree().mark(document);
         return this.citations.process(document);
     }
 

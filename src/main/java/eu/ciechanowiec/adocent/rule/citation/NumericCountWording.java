@@ -18,6 +18,10 @@ import java.util.regex.Pattern;
  */
 record NumericCountWording(CharSequence text) {
 
+    private static final Pattern YEAR = Pattern.compile(
+        "(?<![\\p{L}\\p{N}_./-])[1-9][0-9]{3}\\h*(r\\.)(?![\\p{L}\\p{N}_./-])"
+    );
+
     private static final String MONTH = "(?iu:%s)".formatted(
         String.join(
             "|",
@@ -51,8 +55,10 @@ record NumericCountWording(CharSequence text) {
     String masked() {
         String written = this.text().toString();
         StringBuilder masked = new StringBuilder(written);
+        YEAR.matcher(written).results().forEach(match -> masked.replace(match.start(1), match.end(1), "  "));
+        String normalized = masked.toString();
         NON_COUNTS.stream()
-            .flatMap(pattern -> pattern.matcher(written).results())
+            .flatMap(pattern -> pattern.matcher(normalized).results())
             .forEach(match -> blank(masked, match));
         return masked.toString();
     }
