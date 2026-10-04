@@ -670,6 +670,7 @@ Polityka podróży służbowych określa dzienny limit kosztów wyżywienia. Pod
 [[zagniezdzenie-sekcji]]
 ==== Logiczne zagnieżdżenie do pięciu poziomów, bez pojedynczych podsekcji
 
+// Tytuł dobrego przykładu w tym punkcie nazywa hierarchię tematów, której nie da się wyrazić konkretniej bez zmiany znaczenia.
 . [[logiczne-zagniezdzenie-sekcji]]Zagnieżdżenie sekcji odzwierciedla relacje między tematami. Podsekcja rozwija odrębną część tematu nadrzędnego, a podsekcje równorzędne obejmują równoległe części. Tematy podrzędne wymagające własnego wyjaśnienia lub możliwości osobnego odnalezienia mają własne sekcje pod sekcją nadrzędną. Nie umieszcza się ich obok sekcji nadrzędnej tylko po to, by zachować płaski układ. Nowy poziom pomija się, gdy jedynie powtarza temat nadrzędny lub wydziela szczegół należący do tekstu sekcji nadrzędnej.
 +
 [.bad-example]
@@ -702,7 +703,7 @@ Polityka podróży służbowych określa dzienny limit kosztów wyżywienia. Pod
 ----
 ====
 +
-[.good-example]
+[.good-example,adocent-disable-next-line="Readability.ConcreteVocabulary"]
 .{good-icon} Dobry przykład: tematy nadrzędne i podrzędne
 ====
 [source,asciidoc]

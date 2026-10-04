@@ -1896,7 +1896,7 @@ Diagram rules inspect recognized native drawings in literal or listing blocks. B
 
 . This section defines how an author records an accepted xref:#finding[finding] in the AsciiDoc xref:#document[document] where the finding occurs.
 . A [[suppression]]_suppression_ is a local instruction to omit xref:#finding[findings] from named xref:#rule[rules] at covered lines.
-. A [[suppression-directive]]_suppression directive_ is a full-line AsciiDoc comment that creates a xref:#suppression[suppression].
+. A [[suppression-directive]]_suppression directive_ is a full-line AsciiDoc comment, or the attribute form of `adocent-disable-next-line`, that creates a xref:#suppression[suppression].
 
 [[suppression-directive-syntax]]
 === Suppression Directive Syntax
@@ -1913,6 +1913,7 @@ Irregardless of the warning, the gate is is open.
 // adocent-enable Prose.Repetition, Prose.Nonwords
 ----
 . A xref:#suppression-directive[suppression directive] line may be indented. After the indentation comes `//`, one space, the suppression directive name, one space, and the xref:#rule-identity[rule IDs] separated by commas. A line of this shape inside a listing or literal block is ordinary text and suppresses nothing.
+. `adocent-disable-next-line` may also be written as a named attribute of a block attribute line, with its xref:#rule-identity[rule IDs] in double quotes and separated by commas, as in `+[.good-example,adocent-disable-next-line="Readability.ConcreteVocabulary, Prose.TooWordy"]+`. It covers the next source line, such as the block title, like the comment form. It serves where a comment line would change the structure of the xref:#document[document], such as between a list continuation and the block it attaches. The range directives have no attribute form. The run stops at any other attribute whose name begins with `adocent-`, such as `adocent-disable`, and at an `adocent-disable-next-line` attribute whose rule IDs aren't quoted, because an attribute list separates attributes by commas and would keep only the first rule.
 
 [[suppression-coverage]]
 === Suppression Coverage

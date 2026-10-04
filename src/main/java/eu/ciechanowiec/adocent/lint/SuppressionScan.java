@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.lint;
 import eu.ciechanowiec.adocent.document.VerbatimRegions;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +20,10 @@ import org.jspecify.annotations.Nullable;
  * and a comment is not a node of the tree. Reading the sources means the scan has to know the one
  * place a line of the right shape means nothing: inside a listing or a literal block, where every
  * line is text the document shows rather than markup it obeys.
+ *
+ * The next-line directive may also be written as an attribute of a block attribute list, because a
+ * comment line between a list continuation and the block it attaches detaches the block, and so
+ * would be no place a directive could stand.
  */
 record SuppressionScan(DocumentSource source) {
 
@@ -33,6 +38,20 @@ record SuppressionScan(DocumentSource source) {
      */
     private static final Set<Character> SHOWN = Set.of('-', '.');
 
+    /*
+     * A block attribute list carrying an attribute named like a directive. The rule IDs are quoted,
+     * because an attribute list separates its attributes by commas, so an unquoted list would keep
+     * only its first rule and leave the rest as attributes of their own.
+     */
+    private static final Pattern ATTRIBUTE = Pattern.compile(
+        "^[ \\t]*\\[(?:[^\\]\"]|\"[^\"]*\")*?(?<=[\\[,])[ \\t]*(adocent-[a-z-]+)=(\"([^\"]*)\"|[^,\\]]*)"
+            + "(?:[^\\]\"]|\"[^\"]*\")*\\][ \\t]*$"
+    );
+
+    private static final int NAME = 1;
+
+    private static final int QUOTED = 3;
+
     private static final String SEPARATOR = ",";
 
     List<SuppressionDirective> directives() {
@@ -40,7 +59,7 @@ record SuppressionScan(DocumentSource source) {
         return IntStream.rangeClosed(1, this.source().count())
             .filter(number -> !shown.contains(number))
             .mapToObj(this.source()::at)
-            .map(SuppressionScan::directive)
+            .map(line -> directive(line).or(() -> attribute(line)))
             .flatMap(Optional::stream)
             .toList();
     }
@@ -55,6 +74,27 @@ record SuppressionScan(DocumentSource source) {
                 kind, named(written.group(2)), line.path(), line.number()
             )
         );
+    }
+
+    private static Optional<SuppressionDirective> attribute(SourceLine line) {
+        Matcher written = ATTRIBUTE.matcher(line.text());
+        if (!written.matches()) {
+            return Optional.empty();
+        }
+        DirectiveKind kind = DirectiveKind.DISABLE_NEXT_LINE;
+        if (!kind.label().equals(written.group(NAME))) {
+            throw new FailedRunException(
+                "The %s attribute at %s:%d is no suppression, because only %s has an attribute form"
+                    .formatted(written.group(NAME), line.path(), line.number(), kind.label())
+            );
+        }
+        String rules = Optional.ofNullable(written.group(QUOTED)).orElseThrow(
+            () -> new FailedRunException(
+                "The %s attribute at %s:%d names its rules unquoted, so the attribute list would keep only the first"
+                    .formatted(kind.label(), line.path(), line.number())
+            )
+        );
+        return Optional.of(new SuppressionDirective(kind, named(rules), line.path(), line.number()));
     }
 
     private static List<String> named(@Nullable String written) {

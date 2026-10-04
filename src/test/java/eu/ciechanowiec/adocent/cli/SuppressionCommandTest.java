@@ -1,11 +1,15 @@
 package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
 class SuppressionCommandTest {
@@ -225,6 +229,56 @@ class SuppressionCommandTest {
         JsonNode written = LintCommandTest.parsed(outcome);
         assertEquals(1, written.size());
         assertEquals("chapter.adoc", written.get(0).get("path").asString());
+    }
+
+    /*
+     * A comment line between a list continuation and the block it attaches would detach the block, so
+     * the title of an attached example is reached by the attribute form, which names its rules quoted.
+     * The run would stop if either rule raised nothing there, so finishing proves both were silenced.
+     */
+    @Test
+    void silencesEveryQuotedRuleOfAnAttributeOnTheTitleOfAnAttachedBlock(@TempDir Path workspace) {
+        Outcome outcome = linted(
+            workspace,
+            HEADING + ". The first step is ready.%n+%n[adocent-disable-next-line=\"%s, Prose.Repetition\"]%n"
+                .formatted(IDENTIFIER)
+                + ".The gate is is not open%n====%nThe second step is ready.%n====%n".formatted()
+        );
+        assertNotEquals(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
+        LintCommandTest.parsed(outcome).forEach(
+            finding -> assertTrue(
+                Set.of(IDENTIFIER, "Prose.Repetition").stream().noneMatch(finding.get("rule").asString()::equals),
+                finding.toString()
+            )
+        );
+    }
+
+    @Test
+    void stopsWhenAnAttributeSuppressionSilencesNoFinding(@TempDir Path workspace) {
+        Outcome outcome = linted(
+            workspace,
+            HEADING + "[adocent-disable-next-line=\"%s\"]%n.Nothing is wrong here%n====%n%s%n====%n"
+                .formatted(IDENTIFIER, "The report is ready.")
+        );
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.diagnostics().contains("silences no finding"));
+    }
+
+    /*
+     * Only the next-line directive has an attribute form, and only with its rules quoted, because an
+     * unquoted list would keep its first rule and leave the rest as attributes of their own.
+     */
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "[adocent-disable=\"English.Contractions\"]",
+            "[adocent-disable-next-line=English.Contractions, Prose.Repetition]"
+        }
+    )
+    void stopsAtAnAttributeThatIsNoQuotedNextLineDirective(String attribute, @TempDir Path workspace) {
+        Outcome outcome = linted(workspace, HEADING + attribute + "%n%s%n".formatted(PROSE));
+        assertEquals(ExitCode.FAILED, outcome.code());
+        assertTrue(outcome.diagnostics().contains("attribute at"), outcome.diagnostics());
     }
 
     private static Outcome linted(Path workspace, CharSequence content) {
