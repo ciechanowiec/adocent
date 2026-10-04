@@ -464,7 +464,7 @@ Pola pozycji mają wartości: `Title` - Cennik na 2026. `Type` - `Workbook`. `Ow
 . [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `draft` dla wersji roboczej lub `final` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład `draft v3 z 15 lipca 2026` lub `final, zawarto 30 lipca 2026`. Pozycja xref:#typ-zrodla-umowa[typu `Contract`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
 // adocent-disable-next-line Readability.ConcreteVocabulary
-. Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia uzasadnienia twierdzenia].
+. Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia odsyłacza źródłowego].
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -575,7 +575,7 @@ Dokument przedstawia temat jako spójną całość, grupując powiązane treści
 [[wprowadzenie-przed-szczegolami]]
 === Wprowadzenie do tematu przed szczegółami
 
-Przed szczegółami dokument wyjaśnia, czym jest temat, dlaczego ma znaczenie i jak wiąże się z innymi tematami. Wprowadzenie dostarcza informacji wystarczających do zrozumienia wyjaśnienia, ale nie przeradza się w osobne omówienie.
+Przed szczegółami dokument wyjaśnia, czym jest temat, dlaczego ma znaczenie i jak wiąże się z innymi tematami. Wprowadzenie dostarcza informacji wystarczających, by zrozumieć wyjaśnienie, ale nie przeradza się w osobne omówienie.
 
 [.bad-example]
 .{bad-icon} Zły przykład
