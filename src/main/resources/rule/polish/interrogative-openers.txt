@@ -2,7 +2,7 @@ jak
 jaki
 jaka
 jakie
-co
+co(?!\s+(?:najmniej|najwyżej|do|prawda|roku|miesiąc|tydzień|dzień)(?![\p{L}\p{N}_]))
 czemu
 dlaczego
 kiedy

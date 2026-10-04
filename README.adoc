@@ -1996,6 +1996,7 @@ Source rules read the bibliography of a xref:#document[document] and the archive
 
 . `Polish.HeadingSentenceCase` requires a capital first word in a heading. It reads every word after the first one as xref:#markup-group[`Markup.ParagraphHeaderCase`] reads the words after the first word of a paragraph header.
 . `Polish.HeadingSentenceCase` reports [.lang-pl]_Reguły_ in [.lang-pl]_Wyjątki od Reguły_ although the dictionary also knows [.lang-pl]_Reguła_ as a surname. [.lang-pl]_Londynu_ in [.lang-pl]_Podróż do Londynu_ keeps its capital, and so does [.lang-pl]_Warszawie_ in [.lang-pl]_Biuro w Warszawie_ when the document's prose writes [.lang-pl]_w Warszawie_.
+. `Polish.InterrogativeHeadings` reads [.lang-pl]_co_ as an interrogative opener only when it doesn't begin an expression such as [.lang-pl]_co najmniej_, [.lang-pl]_co najwyżej_, [.lang-pl]_co do_, [.lang-pl]_co prawda_, or [.lang-pl]_co roku_. A heading such as [.lang-pl]_Co najmniej dwie pozycje na poziom numeracji_ names its topic and asks nothing.
 
 [[languagetool-group]]
 === LanguageTool Group
