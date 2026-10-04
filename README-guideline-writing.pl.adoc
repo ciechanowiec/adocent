@@ -393,7 +393,7 @@ Przypis prowadzi do pozycji w wykazie źródeł, która identyfikuje skoroszyt z
 +---------------+ +---------------+ +---------------+ +---------------+
 ....
 
-. Pozycja podaje xref:#tytul-zrodla[`Title`], wszystkie wymagane pola swojej klasy i typu oraz mające zastosowanie pola opcjonalne, w kolejności katalogowej. Nazwy pól są dokładne. Pole wymagane, którego wartości autor nie potrafi ustalić, zawiera dosłowną wartość _unknown_, aby czytelnik widział sprawdzoną lukę, a nie pominięcie. Pole opcjonalne o nieznanej wartości pomija się. Pole klasy nigdy nie jest nieznane, ponieważ opisuje własne działania autora, takie jak archiwizowanie, dostęp do źródeł i otrzymanie xref:#zlecenie[zlecenia].
+. Pozycja podaje xref:#tytul-zrodla[`Title`], wszystkie wymagane pola swojej klasy i typu oraz mające zastosowanie pola opcjonalne, w kolejności katalogowej. Nazwy pól są dokładne. Pole wymagane, którego wartości autor nie potrafi ustalić, zawiera dosłowną wartość `unknown`, aby czytelnik widział sprawdzoną lukę, a nie pominięcie. Pole opcjonalne o nieznanej wartości pomija się. Pole klasy nigdy nie jest nieznane, ponieważ opisuje własne działania autora, takie jak archiwizowanie, dostęp do źródeł i otrzymanie xref:#zlecenie[zlecenia].
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -406,7 +406,7 @@ Liczby pochodzą z arkusza z cennikiem przesłanego przez klienta. (Który plik,
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Pola pozycji mają wartości: `Title` - Cennik na 2026. `Type` - Workbook. `Owner` - dział zakupów klienta. `Date` - 20 maja 2026. `Archived as` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - skrót zarchiwizowanych bajtów.
+Pola pozycji mają wartości: `Title` - Cennik na 2026. `Type` - `Workbook`. `Owner` - dział zakupów klienta. `Date` - 20 maja 2026. `Archived as` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - skrót zarchiwizowanych bajtów.
 ====
 
 [[klasa-zrodla]]
@@ -422,40 +422,40 @@ Pola pozycji mają wartości: `Title` - Cennik na 2026. `Type` - Workbook. `Owne
 [[typy-zrodel]]
 ===== Wymagane i opcjonalne dane każdego typu źródła
 
-. [[typ-zrodla]]_Typ_ określa rodzaj materiału źródłowego i ustala pola, które go opisują. Poniższy katalog jest zamknięty, a źródło niepasujące do żadnego z wymienionych typów otrzymuje typ _Other_.
+. [[typ-zrodla]]_Typ_ określa rodzaj materiału źródłowego i ustala pola, które go opisują. Poniższy katalog jest zamknięty, a źródło niepasujące do żadnego z wymienionych typów otrzymuje typ `Other`.
 . Pole wymagane opisuje właściwość, którą ma każde źródło danego typu. Na przykład każda wiadomość e-mail ma nadawcę, a każdy obraz coś przedstawia. Pozostałe pola są opcjonalne i pojawiają się, gdy ich wartości są znane.
 +
 [cols="1,2,2",options="header"]
 |===
 |Typ |Pola wymagane |Pola opcjonalne
-|[[typ-zrodla-umowa]]Contract |`Parties` |`Concluded on`, `Governing law`
-|Legal source |`Issuing body`, `Identifier` |`Date`
-|Official record |`Register` |`Entry number`
-|Financial record |`Issuer` |`Kind`, `Number`, `Date`, `Amount`
-|Correspondence |`Participants` |`Platform`, `Sender`, `Addressee`, `Sent on`, `Time range`, `Subject`
-|Email |`Sender`, `Sent on` |`Recipients`, `Subject`, `Time range`
-|Minutes |`Held on` |`Participants`, `Recorder`
-|Report | |`Author`, `Date`, `Period covered`
-|Specification |`System` |`Author`, `Date`, `Version`
-|Standard |`Identifier` |`Issuing body`, `Year`, `Version`
-|Publication |`Authors` |`Year`, `Publisher`, `Edition`, `ISBN`, `DOI`
-|Web page | |`Site`, `Published on`
-|Presentation | |`Author`, `Date`, `Slides`
-|Workbook | |`Owner`, `Date`, `Sheets`
-|Ticket |`Tracker`, `Ticket number` |`Ticket state`
-|Repository |`Host and path` |`Commit`, `Branch`
-|System output |`System` |`Query`, `Captured on`
-|Image |`Depicts` |`Captured as`, `Captured on`, `Place`
-|Recording |`Medium` |`Date`, `Participants`, `Duration`
-|Other |`Description` |`Date`, `Version`
+|[[typ-zrodla-umowa]]`Contract` |`Parties` |`Concluded on`, `Governing law`
+|`Legal source` |`Issuing body`, `Identifier` |`Date`
+|`Official record` |`Register` |`Entry number`
+|`Financial record` |`Issuer` |`Kind`, `Number`, `Date`, `Amount`
+|`Correspondence` |`Participants` |`Platform`, `Sender`, `Addressee`, `Sent on`, `Time range`, `Subject`
+|`Email` |`Sender`, `Sent on` |`Recipients`, `Subject`, `Time range`
+|`Minutes` |`Held on` |`Participants`, `Recorder`
+|`Report` | |`Author`, `Date`, `Period covered`
+|`Specification` |`System` |`Author`, `Date`, `Version`
+|`Standard` |`Identifier` |`Issuing body`, `Year`, `Version`
+|`Publication` |`Authors` |`Year`, `Publisher`, `Edition`, `ISBN`, `DOI`
+|`Web page` | |`Site`, `Published on`
+|`Presentation` | |`Author`, `Date`, `Slides`
+|`Workbook` | |`Owner`, `Date`, `Sheets`
+|`Ticket` |`Tracker`, `Ticket number` |`Ticket state`
+|`Repository` |`Host and path` |`Commit`, `Branch`
+|`System output` |`System` |`Query`, `Captured on`
+|`Image` |`Depicts` |`Captured as`, `Captured on`, `Place`
+|`Recording` |`Medium` |`Date`, `Participants`, `Duration`
+|`Other` |`Description` |`Date`, `Version`
 |===
 . Pozycja `Email` wskazuje nadawcę w polu `Sender` za pomocą adresu, poprzedzonego nazwą wyświetlaną, jeśli źródło ją zawiera. Pole `Sent on` zapisuje datę i dokładną godzinę wysłania wiadomości, aby można było odróżnić dwie wiadomości z tego samego dnia.
-. Pozycja _Other_ opisuje źródło w polu `Description` i podaje najlepszą dostępną datę lub wersję, aby użycie typu zastępczego nie prowadziło do pozycji bez tożsamości.
+. Pozycja `Other` opisuje źródło w polu `Description` i podaje najlepszą dostępną datę lub wersję, aby użycie typu zastępczego nie prowadziło do pozycji bez tożsamości.
 
 [[status-zrodla]]
 ===== Odróżnienie źródeł roboczych od ostatecznych
 
-. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `draft` dla wersji roboczej lub `final` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _draft v3 z 15 lipca 2026_ lub _final, zawarto 30 lipca 2026_. Pozycja xref:#typ-zrodla-umowa[typu Contract] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
+. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `draft` dla wersji roboczej lub `final` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład `draft v3 z 15 lipca 2026` lub `final, zawarto 30 lipca 2026`. Pozycja xref:#typ-zrodla-umowa[typu `Contract`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
 
 . Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia uzasadnienia twierdzenia].
 
@@ -470,7 +470,7 @@ Notatka wskazuje roboczą wersję umowy o świadczenie usług w pliku `docx` jak
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Pozycja dotycząca podpisanego pliku PDF ma pole `Status` o wartości final, zawarto 30 lipca 2026. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
+Pozycja dotycząca podpisanego pliku PDF ma pole `Status` o wartości `final, zawarto 30 lipca 2026`. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
 ====
 
 [[zakres-odsylacza-zrodlowego]]

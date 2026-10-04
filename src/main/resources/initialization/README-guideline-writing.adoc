@@ -393,7 +393,7 @@ The footnote points to an entry in the source list that identifies the vendor's 
 +-----------+ +-----------+ +-----------+ +-----------+
 ....
 
-. An entry states its xref:#source-title[`Title`], every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value _unknown_, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts, such as archiving, accessing sources, and receiving the xref:#request-source[writing request].
+. An entry states its xref:#source-title[`Title`], every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value `unknown`, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts, such as archiving, accessing sources, and receiving the xref:#request-source[writing request].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -406,7 +406,7 @@ The numbers come from the pricing spreadsheet the customer sent. (Which file, wh
 [.good-example]
 .{good-icon} Good example
 ====
-The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner` - the customer's procurement office. `Date` - 20 May 2026. `Archived as` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - the digest of the archived bytes.
+The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - `Workbook`. `Owner` - the customer's procurement office. `Date` - 20 May 2026. `Archived as` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - the digest of the archived bytes.
 ====
 
 [[source-class]]
@@ -422,40 +422,40 @@ The entry's fields read: `Title` - 2026 Pricing Sheet. `Type` - Workbook. `Owner
 [[source-types]]
 ===== Required and Optional Details for Each Source Type
 
-. A [[source-type]]_type_ names what kind of artifact a source is and fixes the fields that describe it. The catalog below is closed, and a source that fits no listed type takes _Other_.
+. A [[source-type]]_type_ names what kind of artifact a source is and fixes the fields that describe it. The catalog below is closed, and a source that fits no listed type takes `Other`.
 . A required field records a property that every source of that type has. For example, every email has a sender and every image depicts something. Other fields are optional and appear when their values are known.
 +
 [cols="1,2,2",options="header"]
 |===
 |Type |Required fields |Optional fields
-|[[contract-source-type]]Contract |`Parties` |`Concluded on`, `Governing law`
-|Legal source |`Issuing body`, `Identifier` |`Date`
-|Official record |`Register` |`Entry number`
-|Financial record |`Issuer` |`Kind`, `Number`, `Date`, `Amount`
-|Correspondence |`Participants` |`Platform`, `Sender`, `Addressee`, `Sent on`, `Time range`, `Subject`
-|Email |`Sender`, `Sent on` |`Recipients`, `Subject`, `Time range`
-|Minutes |`Held on` |`Participants`, `Recorder`
-|Report | |`Author`, `Date`, `Period covered`
-|Specification |`System` |`Author`, `Date`, `Version`
-|Standard |`Identifier` |`Issuing body`, `Year`, `Version`
-|Publication |`Authors` |`Year`, `Publisher`, `Edition`, `ISBN`, `DOI`
-|Web page | |`Site`, `Published on`
-|Presentation | |`Author`, `Date`, `Slides`
-|Workbook | |`Owner`, `Date`, `Sheets`
-|Ticket |`Tracker`, `Ticket number` |`Ticket state`
-|Repository |`Host and path` |`Commit`, `Branch`
-|System output |`System` |`Query`, `Captured on`
-|Image |`Depicts` |`Captured as`, `Captured on`, `Place`
-|Recording |`Medium` |`Date`, `Participants`, `Duration`
-|Other |`Description` |`Date`, `Version`
+|[[contract-source-type]]`Contract` |`Parties` |`Concluded on`, `Governing law`
+|`Legal source` |`Issuing body`, `Identifier` |`Date`
+|`Official record` |`Register` |`Entry number`
+|`Financial record` |`Issuer` |`Kind`, `Number`, `Date`, `Amount`
+|`Correspondence` |`Participants` |`Platform`, `Sender`, `Addressee`, `Sent on`, `Time range`, `Subject`
+|`Email` |`Sender`, `Sent on` |`Recipients`, `Subject`, `Time range`
+|`Minutes` |`Held on` |`Participants`, `Recorder`
+|`Report` | |`Author`, `Date`, `Period covered`
+|`Specification` |`System` |`Author`, `Date`, `Version`
+|`Standard` |`Identifier` |`Issuing body`, `Year`, `Version`
+|`Publication` |`Authors` |`Year`, `Publisher`, `Edition`, `ISBN`, `DOI`
+|`Web page` | |`Site`, `Published on`
+|`Presentation` | |`Author`, `Date`, `Slides`
+|`Workbook` | |`Owner`, `Date`, `Sheets`
+|`Ticket` |`Tracker`, `Ticket number` |`Ticket state`
+|`Repository` |`Host and path` |`Commit`, `Branch`
+|`System output` |`System` |`Query`, `Captured on`
+|`Image` |`Depicts` |`Captured as`, `Captured on`, `Place`
+|`Recording` |`Medium` |`Date`, `Participants`, `Duration`
+|`Other` |`Description` |`Date`, `Version`
 |===
 . An `Email` entry names its `Sender` by address, and prefixes a display name when the source carries one. Its `Sent on` field records the date and the exact time the message was sent, so two messages of the same day stay distinguishable.
-. An _Other_ entry describes the source in `Description` and gives the best available date or version, so the fallback can't produce an identity-free entry.
+. An `Other` entry describes the source in `Description` and gives the best available date or version, so the fallback can't produce an identity-free entry.
 
 [[source-status]]
 ===== Draft and Final Sources Distinguished
 
-. A [[source-status-definition]]_status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - for example, executed, published, sent, or in force. Free elaboration follows the word, for example _draft v3 of 15 July 2026_ or _final, executed 30 July 2026_. An entry of the xref:#contract-source-type[Contract type] states its status always. Other entries state it whenever the standing is contestable.
+. A [[source-status-definition]]_status_ states the standing of the artifact in the `Status` field: `draft` for work in progress, or `final` for the released form - for example, executed, published, sent, or in force. Free elaboration follows the word, for example `draft v3 of 15 July 2026` or `final, executed 30 July 2026`. An entry of the xref:#contract-source-type[`Contract` type] states its status always. Other entries state it whenever the standing is contestable.
 
 . A draft shows what was proposed. It doesn't establish what was agreed, released, or enacted. Those statements require the final source. A claim that treats a draft as final receives xref:#unsupported-verdict[the unsupported verdict]. The source's draft or final status is part of the xref:#citation-support-check[citation support check].
 
@@ -470,7 +470,7 @@ A memo cites the `docx` draft of a services agreement for the claim that the par
 [.good-example]
 .{good-icon} Good example
 ====
-The entry for the signed PDF carries `Status` - final, executed 30 July 2026. The memo cites it for the agreed term, and cites the draft entry only for the drafting history.
+The entry for the signed PDF carries `Status` - `final, executed 30 July 2026`. The memo cites it for the agreed term, and cites the draft entry only for the drafting history.
 ====
 
 [[citation-scope]]
