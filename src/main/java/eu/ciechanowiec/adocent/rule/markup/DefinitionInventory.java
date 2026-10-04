@@ -55,6 +55,7 @@ record DefinitionInventory(Document document, List<DefinitionPassage> passages) 
 
     List<DefinitionTerm> terms() {
         DefinitionClause clause = new DefinitionClause(this.document().language());
+        DefinedName names = new DefinedName(this.document().language());
         return this.passages().stream().flatMap(
             passage -> DECLARATION.matcher(passage.raw()).results()
                 .filter(match -> passage.live(match.start(2), match.end(2)))
@@ -62,7 +63,9 @@ record DefinitionInventory(Document document, List<DefinitionPassage> passages) 
                 .filter(match -> this.unique(match.group(1)))
                 .map(
                     match -> new DefinitionTerm(
-                        match.group(1), ReferenceWords.plain(match.group(2)), passage
+                        match.group(1),
+                        names.established(ReferenceWords.plain(match.group(2)), !passage.middle(match.start())),
+                        passage
                     )
                 )
         ).toList();

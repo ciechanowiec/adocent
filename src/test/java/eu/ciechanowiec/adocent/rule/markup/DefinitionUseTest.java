@@ -10,10 +10,13 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class DefinitionUseTest {
@@ -171,6 +174,40 @@ class DefinitionUseTest {
     )
     void checksExplicitPolishNameUses(String use, @TempDir Path root) {
         assertEquals(1, new DefinitionUse().findings(parsed(root, POLISH + use, Language.POLISH)).size());
+    }
+
+    static Stream<Arguments> openingDefinitions() {
+        return Stream.of(
+            opening(Language.POLISH, "[[zlecenie]]_Zlecenie_ to polecenie sporządzenia dokumentu.", "zlecenie", 0),
+            opening(Language.ENGLISH, "[[cache]]_Cache_ is a temporary store.", "cache", 0),
+            opening(Language.POLISH, "[[stolica]]_Warszawa_ to miasto stołeczne.", "stolica[warszawa", 1),
+            opening(Language.POLISH, "[[quorin]]_Quorin_ to system rozliczeń.", "quorin", 1),
+            opening(
+                Language.POLISH, "W umowie [[kaucja]]_Kaucja_ jest kwotą wpłacaną jako zabezpieczenie.", "kaucja", 1
+            )
+        );
+    }
+
+    /*
+     * A definition opening its sentence capitalizes its name for the sentence, so a later use written
+     * in lowercase keeps the name. The capital stays the name's where the dictionary reads the word as
+     * a name or not at all, and where the definition stands inside its sentence.
+     */
+    @ParameterizedTest
+    @MethodSource("openingDefinitions")
+    void readsTheCapitalOfADefinitionOpeningItsSentenceAsTheSentences(
+        Language language, String body, int expected, @TempDir Path root
+    ) {
+        assertEquals(expected, new DefinitionUse().findings(parsed(root, body, language)).size(), body);
+    }
+
+    /*
+     * The use links the definition by its identifier and shows the name in lowercase. An identifier
+     * that differs from the name is written as the identifier, an opening bracket and the shown name.
+     */
+    private static Arguments opening(Language language, String definition, String use, int expected) {
+        String link = use.contains("[") ? use + "]" : use + "[" + use + "]";
+        return Arguments.of(language, definition + "\n\nSee xref:#" + link + ".", expected);
     }
 
     @Test
