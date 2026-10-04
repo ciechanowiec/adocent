@@ -1164,7 +1164,7 @@ xref:#configuration-validation[Configuration validation] applies the following c
 . _Finding count._ For one defect at one AsciiDoc source location, a xref:#rule[built-in rule] reports no more than one xref:#finding[finding]. Two different rules that object to the same source location each report a finding, because xref:#adocent[_adocent_] never merges findings across rules.
 
 [[structure-group]]
-=== Structure
+=== Structure Group
 
 Structure rules check relationships among the elements of a xref:#document[document].
 
@@ -1238,7 +1238,7 @@ Structure rules check relationships among the elements of a xref:#document[docum
 |===
 
 [[markup-group]]
-=== Markup
+=== Markup Group
 
 Markup rules check the AsciiDoc syntax that carries the prose. Markup rules cover xref:#anchors-and-references[anchors and references], xref:#footnote-markup[footnotes], xref:#inline-formatting[inline formatting], xref:#links-and-images[links and images], and xref:#blocks-and-characters[whole blocks].
 
@@ -1390,7 +1390,7 @@ Markup rules check the AsciiDoc syntax that carries the prose. Markup rules cove
 . `Markup.NoCurlyQuotes` rejects `U+2018-U+201F`, `U+00AB`/`U+00BB`, and `U+2039`/`U+203A` in authored text, with straight single or double quotation marks as appropriate. `Markup.NoDashes` also rejects `U+2010`/`U+2011`, in addition to `U+2013`/`U+2014`. Exact multiword vocabulary names preserve their characters. These checks inspect source characters, independently of typography produced by the renderer.
 
 [[prose-group]]
-=== Prose
+=== Prose Group
 
 . Prose rules check sentences and cover xref:#anti-fluff[fluff], xref:#precision[imprecision], xref:#voice-and-person[voice and person], and the xref:#prose-mechanics[punctuation and wording mechanics].
 
@@ -1512,7 +1512,7 @@ Prose-mechanics rules cover punctuation, word repetition, editing markers, and h
 . Demonstrative spelling, part of speech, and paragraph position don't establish whether a reference is unclear. The lint verdict doesn't classify general concept identity, antecedent selection, shorthand ambiguity, or distance after establishing a referent. Repeating a full concept name and using one clear reference in the same or immediately preceding sentence retain the writing guideline's permissions. Independent grammar, spelling, and explicit definition/name/link checks remain active, and an unclassified reference isn't certified as clear.
 
 [[terminology-group]]
-=== Terminology
+=== Terminology Group
 
 . Terminology rules check the words a xref:#document[document] chooses for its concepts:
 +
@@ -1552,7 +1552,7 @@ Prose-mechanics rules cover punctuation, word repetition, editing markers, and h
 . `Terminology.TermForm` reads author wording only. Wording in double quotes, in italics or in an example block takes part in no term, and neither does any stretch the shared wording view protects. Different words for one concept, a shortened form of a term, a single word and a term split across source lines stay outside the rule. A finding wholly inside an exact complete multiword name declared in the project vocabulary is omitted.
 
 [[convention-group]]
-=== Convention
+=== Convention Group
 
 . Convention rules check the typographic form of dates, times, quantities, and quotations, and the arithmetic of a calculation written out in full:
 +
@@ -1600,7 +1600,7 @@ Prose-mechanics rules cover punctuation, word repetition, editing markers, and h
 . A calculation is read only when it stands on its own. The character before it is a space, an opening bracket or quotation mark, a table cell separator, or an emphasis mark. The nearest earlier character isn't a digit, a closing parenthesis, a percent sign, an operator, or an equals sign or spaced colon that follows no word. No letter, digit, or number-continuing separator is attached to a number, and no operator and operand follow the calculation. Identifiers, versions, dates, times, ranges, numbers with a superfluous leading zero, and calculations cut out of a longer expression are therefore unassessed. A paragraph may wrap inside a calculation, so a calculation that opens a line after a line ending in an operator or an equals sign, and one that closes a line before a line opening with one, is unassessed, and an operator that ends a line continues the calculation before it. A list item marker reads as spaces and starts a new block, so no calculation wraps across it. Code, listing, literal, and passthrough blocks, mathematical macros and blocks, and the other text excluded from author-written wording are never read, and neither is a line whose source begins with a space or a tab. A word after a stated result may change its magnitude, as a unit, a scale word such as _million_ or [.lang-pl]_mln_, or _percentage points_ or _p.p._ does, so a calculation whose stated result a word follows is unassessed, as is one whose stated result a per-mille sign follows. A stated result that ends a line is followed by the first word, percent sign, or per-mille sign of the next line when that line continues the same paragraph, list item, or table cell. Any word counts, so a wrong result that running prose continues, as in `12 + 8 = 21 is wrong`, is also unassessed. Entries of an AsciiDoc bibliography list, items opening with a `+[[[id]]]+` anchor, with their wrapped lines, are never read. The rule doesn't read arithmetic that prose only describes, calculations with units or currencies inside them, calculations wrapped across lines, approximate equalities, or whether the operands themselves are true.
 
 [[readability-group]]
-=== Readability
+=== Readability Group
 
 . Each readability rule compares a xref:#document[document] measurement with a xref:#numeric-settings[numeric setting]:
 +
@@ -1623,7 +1623,7 @@ Prose-mechanics rules cover punctuation, word repetition, editing markers, and h
 . `Readability.Index` adds the average number of words per sentence to the percentage of words longer than six letters.
 
 [[diagram-group]]
-=== Diagram
+=== Diagram Group
 
 Diagram rules inspect recognized native drawings in literal or listing blocks. Block syntax alone establishes no diagram identity.
 
@@ -1653,7 +1653,7 @@ Diagram rules inspect recognized native drawings in literal or listing blocks. B
 . Real native cursor facts preserve each expanded block occurrence, including repeated includes and content spanning physical files. A missing cursor doesn't establish an occurrence. A block without an established occurrence isn't classified as a drawing. All original block lines remain available independently of classification.
 
 [[citation-group]]
-=== Citation
+=== Citation Group
 
 . Citation rules check the syntax that the xref:README-guideline-writing.adoc#citation-footnotes[citation footnotes] and the xref:README-guideline-writing.adoc#closed-source-list[closed source list] of `README-guideline-writing.adoc` define.
 +
@@ -1695,7 +1695,7 @@ Diagram rules inspect recognized native drawings in literal or listing blocks. B
 . Quote comparison is inapplicable only when every resolved citation item attached to the segment carries no quote and resolves to a bibliography entry whose `Type` is `Image`. An unquoted non-image or unresolved source, a malformed quote, and a segment that also carries quoted evidence receive no exception.
 
 [[source-group]]
-=== Source
+=== Source Group
 
 . Source rules read the bibliography of a xref:#document[document] and the archived sources under `.adocent/resources/sources/`. The field, type, class, and status conventions come from the xref:README-guideline-writing.adoc#source-identity[source identity] of `README-guideline-writing.adoc`.
 +
@@ -1766,7 +1766,7 @@ Diagram rules inspect recognized native drawings in literal or listing blocks. B
 . A source's declared draft standing doesn't impose an acknowledgment word on a claim. The lint verdict doesn't infer whether an agreement, release, or enactment is established from a draft token, a status field, tense, or matching quotation words. A proposed-term report needs no mandatory English or Polish draft expression. Later citation reuses retain their own claims and the existing citation checks, but acceptance doesn't certify evidential support. Even an explicit linked-source status statement can refer to an assumed future state, so a local field comparison alone doesn't establish a current-standing contradiction. Event identity, temporal context, and general claim support remain unclassified. Independent source-field, quote, digest, citation, and Git checks stay active, and source draft standing is distinct from the document/archive Git standing checked by `Source.GitPinned` and `Source.GitPinnedDraft`.
 
 [[english-group]]
-=== English
+=== English Group
 
 [cols="<2,^1,<4",options="header"]
 |===
@@ -1788,7 +1788,7 @@ Diagram rules inspect recognized native drawings in literal or listing blocks. B
 . `English.ConsistentSpelling` excludes complete exact multiword vocabulary names and protected source-title mentions. Components outside the complete name remain checked. When both British and American forms in its finite corpus occur in prose, it reports the British form regardless of which appears first. Between accepted American variants, such as _advisor_ and _adviser_, the first prose occurrence still chooses the spelling.
 
 [[polish-group]]
-=== Polish
+=== Polish Group
 
 [cols="<2,^1,<4",options="header"]
 |===
@@ -1803,7 +1803,7 @@ Diagram rules inspect recognized native drawings in literal or listing blocks. B
 . `Polish.HeadingSentenceCase` reports [.lang-pl]_Reguły_ in [.lang-pl]_Wyjątki od Reguły_ although the dictionary also knows [.lang-pl]_Reguła_ as a surname. [.lang-pl]_Londynu_ in [.lang-pl]_Podróż do Londynu_ keeps its capital, and so does [.lang-pl]_Warszawie_ in [.lang-pl]_Biuro w Warszawie_ when the document's prose writes [.lang-pl]_w Warszawie_.
 
 [[languagetool-group]]
-=== LanguageTool
+=== LanguageTool Group
 
 . xref:#adocent[_adocent_] embeds the open source LanguageTool rules and exposes them as `LanguageTool.<upstream-id>`. _adocent_ excludes the premium and server-only rules. xref:#effective-registry-queries[`adocent rules`] includes only the xref:#available-rule[available rules].
 . Every applicable LanguageTool registry entry is configured on unless a default exception below leaves it off. Configuration admits findings from the normal runtime scope, and an on entry doesn't establish that every upstream pattern executes or that a guideline obligation is enforced. A configuration override changes this admission, not the runtime scope.
