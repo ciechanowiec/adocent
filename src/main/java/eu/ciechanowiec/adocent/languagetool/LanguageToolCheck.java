@@ -193,6 +193,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(NumberedStage::keeps)
             .filter(PluralSubject::keeps)
             .filter(PossessiveIts::keeps)
+            .filter(PossessiveNoun::keeps)
             .filter(PostposedModifier::keeps)
             .filter(RangedCause::keeps)
             .filter(RelativeAttachment::keeps)

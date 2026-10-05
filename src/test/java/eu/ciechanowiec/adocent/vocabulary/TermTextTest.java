@@ -28,6 +28,15 @@ class TermTextTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"The _Sign", "in_ button"})
+    void rejectsRangesCrossingEitherItalicBoundary(String fragment) {
+        String wording = "The _Sign in_ button.";
+        int from = wording.indexOf(fragment);
+        ItalicSpan span = new TermText(wording).italics().getFirst();
+        assertFalse(span.contains(from, from + fragment.length()));
+    }
+
+    @ParameterizedTest
     @ValueSource(
         strings = {
             "The Sign in button.", "The _Sign in button_.", "The _new Sign in_ button.",
