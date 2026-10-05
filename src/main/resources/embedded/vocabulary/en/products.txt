@@ -1,0 +1,3 @@
+# English articles and inflections of established product and technology names.
+[Aa]n Nginx
+Dockerfiles

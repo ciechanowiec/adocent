@@ -355,11 +355,11 @@ embedded/                                  <1>
 ├── vocabulary/                            <2>
 │   ├── neutral/                           <3>
 │   │   ├── base.txt                       <4>
-│   │   ├── aem.txt                        <5>
-│   │   ├── products.txt                   <6>
-│   │   └── sports.txt                     <7>
-│   ├── en/                                <8>
-│   │   └── <vocabulary files>             <9>
+│   │   └── products.txt                   <5>
+│   ├── en/                                <6>
+│   │   ├── base.txt                       <7>
+│   │   ├── products.txt                   <8>
+│   │   └── technical.txt                  <9>
 │   └── pl/                                <10>
 │       └── <vocabulary files>             <11>
 ├── readability/                           <12>
@@ -385,11 +385,11 @@ embedded/                                  <1>
 <2> directory containing vocabulary files
 <3> directory containing terms accepted in both supported languages
 <4> general language-neutral terms
-<5> Adobe Experience Manager terms
-<6> product names
-<7> sports terms
-<8> directory containing English vocabulary files
-<9> terms accepted only in English xref:#document[documents]
+<5> language-neutral product and technology names
+<6> directory containing English vocabulary files
+<7> general terms and inflections accepted only in English xref:#document[documents]
+<8> English articles and inflections of product and technology names
+<9> English technical terms used in computing, text, and AsciiDoc processing
 <10> directory containing Polish vocabulary files
 <11> terms accepted only in Polish xref:#document[documents]
 <12> directory containing the concreteness list that `Readability.ConcreteVocabulary` scores words against
@@ -1835,7 +1835,7 @@ Citation rules check the syntax that the xref:README-guideline-writing.adoc#cita
 
 . `Citation.InferencePrefix` reports a cited claim segment that contains an inference signal absent from every quote cited by that segment, unless the citation footnote begins with `Inferred from:`. The closed inference-signal catalog consists of spelled or numeric counts, universal quantifiers, aggregate terms, and superlatives in English or Polish. The rule reports the first inference signal in the claim segment. `Citation.Overreach` may report the same segment as a warning because it identifies possible unsupported scope rather than the missing inference classification.
 . For this rule, a numeral is a numeric-count signal only when it's written as a complete integer outside a date, time, version, identifier, or decimal. Grouping separators don't change the integer's identity. Neither does whitespace between an integer and the byte-unit abbreviation `KB`, `MB`, `GB`, or `TB`. A spelled count inside a hyphenated compound isn't a count signal. A four-digit year closing a name, as in _Lakeside Games 2026_, is part of the name rather than a count, so it states no figure a quote has to carry. A year no name closes remains a count.
-. Evidence comparison treats a standalone four-digit year followed by the Polish abbreviation [.lang-pl]_r._, with or without intervening horizontal whitespace, as the same integer as the year followed by [.lang-pl]_rok_. Thus [.lang-pl]_2031r._, [.lang-pl]_2031 r._, and [.lang-pl]_2031 rok_ agree, while _2032_ doesn't agree with _2031_. Letters, digits, underscores, dots, slashes, or hyphens joining this notation to an identifier prevent that normalization. Other numeric suffixes retain their meaning. The comparison preserves source offsets and the original quotation; exact archived-quote validation remains unchanged.
+. Evidence comparison treats a standalone four-digit year followed by the Polish abbreviation [.lang-pl]_r._, with or without intervening horizontal whitespace, as the same integer as the year followed by [.lang-pl]_rok_. Thus [.lang-pl]_2031r._, [.lang-pl]_2031 r._, and [.lang-pl]_2031 rok_ agree, while _2032_ doesn't agree with _2031_. Letters, digits, underscores, dots, slashes, or hyphens joining this notation to an identifier prevent that normalization. Other numeric suffixes retain their meaning. The comparison preserves source offsets and the original quotation. Exact archived-quote validation remains unchanged.
 . The claim a citation footnote is attached to begins at the marker before it, at the start of the sentence or paragraph it stands in, or at the start of the table cell carrying it, whichever is latest. Physical source wrapping and include boundaries don't restart that claim. A marker in one cell states nothing about the figures another cell carries, including when the cited cell wraps across source lines.
 . Consecutive footnote macros with only whitespace between them attach their citations to one claim segment across wrapped source lines. The form check reports separate citation markers even though evidence comparison retains their combined quotations. The segment is classified as an inference when any resolved citation footnote attached to it begins with `Inferred from:`. Otherwise, the rule compares the claim against the combined quotes of every resolved citation attached to that segment.
 . Quote comparison is inapplicable only when every resolved citation item attached to the segment carries no quote and resolves to a bibliography entry whose `Type` is `Image`. An unquoted non-image or unresolved source, a malformed quote, and a segment that also carries quoted evidence receive no exception.
@@ -2104,12 +2104,15 @@ Source rules read the bibliography of a xref:#document[document] and the archive
 . A finding from the first `LanguageTool.MASS_AGREEMENT` pattern is omitted when a single gerund opens the sentence, the matched word carries a noun reading, a relative pronoun directly follows that noun, and at least two third-person singular finite verbs with no noun reading follow. In _Correcting work that fails checks consumes time_, the gerund takes _work_ as its object, and the relative clause and main clause supply the verbs. A plural noun such as _checks_ doesn't count as a predicate merely because the dictionary also holds it to be a verb. _Jim are good_ remains checked.
 . A `LanguageTool.IN_FACEBOOK` finding is omitted when its complete match is _in WordPress_. WordPress names an application as well as a publication platform, so its name alone can't establish that _on_ is the required preposition. Permissions and settings live _in WordPress_. The rule remains checked for the other platform names it recognizes.
 
-==== Spelling, Sentence-Start, and Negation Omissions
+==== Spelling and Control Label Omissions
 
 . Findings from `LanguageTool.SIGN_UP_HYPHEN` and `LanguageTool.VERB_NOUN_CONFUSION` are omitted when the complete matched phrase is capitalized, occupies exactly one valid italic span, and directly precedes a control noun: _button_, _link_, _item_, _menu item_, _tab_, _command_, _option_, or _control_, including their plurals. A named action retains its imperative wording, as in the _Sign in_ button and the _Sign out_ item. Paired single or double underscores establish the span. Unmarked wording, lowercase phrases, partial spans, and other following nouns retain the checks. These two rules apply to English. Their label recognition leaves spelling and other grammar checks active inside the label and around it.
 . In Polish, a capitalized italic label immediately follows a dictionary-recognized noun form of [.lang-pl]_przycisk_, [.lang-pl]_odnośnik_, [.lang-pl]_link_, [.lang-pl]_pozycja_, [.lang-pl]_element_, [.lang-pl]_opcja_, [.lang-pl]_polecenie_, [.lang-pl]_zakładka_, [.lang-pl]_karta_, or [.lang-pl]_kontrolka_. The word [.lang-pl]_menu_ may stand between the noun and the label. Single and double underscore delimiters share the English boundary checks. `LanguageTool.SIE_SENT_END` findings wholly inside the label are omitted, and `LanguageTool.ZBEDNA_WIELKA_LITERA_TY` findings are omitted only at its first word. `LanguageTool.ZDANIA_ZLOZONE` pattern 1 is omitted only when its pattern contains exactly two dictionary-tagged verb tokens other than infinitives and exactly one belongs to a recognized label. For example, [.lang-pl]_Przycisk_ [.lang-pl]_Zaloguj się_ [.lang-pl]_otwiera formularz_ supplies one label action and one surrounding predicate. Other patterns, additional verbs, ordinary emphasis, unmarked wording, spelling defects, and findings wholly inside or outside the label retain their checks.
 
 . LanguageTool reads italic wording without the marks that open and close it, because a reader is shown the words and never the marks. Paired single or double underscores at word boundaries are taken out, and the words between them keep the spacing the author wrote around the marks. Escaped underscores, unmatched underscores, and underscores inside words are read as written. Correct Polish names and words such as `_Limit Dnia_`, `_kaucja_`, the heading `_Sposoby odbioru_`, and the phrase `_Raport roczny Muzeum Nadbrzeżnego za 2026_` are therefore read as ordinary words, while a genuine misspelling or grammar fault inside the same formatting remains checked. Every finding is reported at the original source line and column of the wording it concerns, so a finding inside italics starts at the word rather than at the mark. Code, quotations, and exact declared names retain their existing protections.
+
+==== Sentence-Start and Negation Omissions
+
 // adocent-disable-next-line LanguageTool.NOW
 . A finding from the first `LanguageTool.NOW` pattern is omitted when _no_ is followed by an adjective or past participle, a complete monospaced span, and an author-written noun. In _no dedicated_ `portal.example.org` _storage module_, the span modifies the noun that _no_ determines. A code span without a following noun and _There no will be a park_ remain checked.
 // adocent-disable-next-line LanguageTool.THE_CC, LanguageTool.THE_PUNCT
@@ -2142,7 +2145,7 @@ Source rules read the bibliography of a xref:#document[document] and the archive
 ==== Markup and Vocabulary Omissions
 
 // adocent-disable-next-line LanguageTool.EN_A_VS_AN
-. A `LanguageTool.EN_A_VS_AN` finding is omitted when its complete span lies inside an exact multiword xref:#vocabulary[vocabulary] entry. The general vocabulary carries `[Aa]n Nginx`, because the name is pronounced _engine x_, while the single-word `Nginx` entry alone states no article choice. _An university server_ remains checked.
+. A `LanguageTool.EN_A_VS_AN` finding is omitted when its complete span lies inside an exact multiword xref:#vocabulary[vocabulary] entry. The English product vocabulary carries `[Aa]n Nginx`, because the name is pronounced _engine x_, while the single-word `Nginx` entry alone states no article choice. _An university server_ remains checked.
 . A `LanguageTool.ADJ_SUBST_ADJ_UNIFY` finding is omitted when its first adjective or participle agrees in number, case, and gender with the noun directly before it, with at most one comma between them, and the noun and adjective after it agree with each other. The modifier then belongs to the preceding noun, as in [.lang-pl]_za pomocą adresu, poprzedzonego nazwą wyświetlaną_, and the two words after it form a phrase of their own. A modifier after a verb, or after a noun it doesn't agree with, keeps the finding.
 . A `LanguageTool.PRZYCZYNA_DO` finding is omitted when [.lang-pl]_od_ directly precedes the cause, because [.lang-pl]_od przyczyny do skutku_ names a range rather than a reason for something. A cause given as a reason, as in [.lang-pl]_uczyń przyczyną do przyjrzenia się_, keeps the finding.
 . A `LanguageTool.SKROTY_Z_KROPKA` finding on [.lang-pl]_w_ is omitted when a Roman numeral immediately precedes it and an inflection of [.lang-pl]_etap_ immediately precedes that numeral. In [.lang-pl]_Koszt etapu IV w planie_, the numeral names a stage and [.lang-pl]_w_ is a preposition. Century abbreviations still require their period.
@@ -2203,6 +2206,7 @@ A [[vocabulary]]_vocabulary_ is the set of terms that a xref:#document[document]
 |xref:#vocabulary[Project vocabulary] |`.adocent/vocabulary.txt` |`.adocent/vocabulary.txt` |Initialized project vocabulary file
 |===
 . xref:#adocent[_adocent_] always loads every `.txt` file under `embedded/vocabulary/neutral/` and every `.txt` file under the directory for the xref:#document-language[document language]. The xref:#configuration-file[configuration file] can't select or exclude an embedded vocabulary file.
+. The internal xref:#vocabulary[vocabulary] contains established general terms, standards, and product names. A shared entry must have an accepted spelling in both English and Polish. Language-specific words, inflections, and article phrases belong only to their language directory. Specialized names, internal identifiers, and terms specific to a project belong in its project vocabulary.
 . A single-word xref:#vocabulary[vocabulary] entry written in one case fixes the case of the term the entry names. An entry opening with a bracketed first letter accepts both cases and fixes neither.
 . A multiword xref:#vocabulary[vocabulary] entry declares an exact name or article-and-name phrase. Its complete phrase is case-sensitive and matches only at word boundaries. Letters, combining marks, digits, and underscores continue a word. Surrounding punctuation, including a hyphen introducing a following word, preserves a complete multiword name. Valid paired single or double underscores establish italic boundaries even when the italic span contains additional wording or a parenthesized acronym. The phrase itself remains exact, and escaped or unmatched delimiters establish no boundary. A xref:#prose-group[`Prose`] finding whose complete span lies inside that phrase is omitted.
 . A xref:#languagetool-group[LanguageTool] spelling finding inside an exact complete multiword vocabulary entry is also omitted. A `LanguageTool.EN_A_VS_AN` finding inside an exact article-and-name phrase is omitted, and so is a finding of xref:#english-group[`English.AmericanSpelling`] there, whose spelling the owner of the name settles. `Convention.DateFormat` preserves dates inside these complete names. A component written outside the complete phrase, a partial phrase, and a phrase written in another case remain checked. The capitalization check in `Structure.GenuineList` also preserves a matched exact name. The character checks also preserve these exact names, and `English.ConsistentSpelling` excludes them before choosing ordinary spelling. Other rules retain their existing scope.

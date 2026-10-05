@@ -4,30 +4,35 @@ Asciidoctor
 AsciidoctorJ
 CodeRay
 Consolas
-JRuby
-LanguageTool
-Morfologik
-PascalCase
-pl
-SnakeYAML
-ONNX
-[Ss]ubcommand
-[Ss]ubcommands
-[Uu]nescaped
 [Dd]emonym
 [Dd]emonyms
-[Mm]eridiem
-
-# Currency code used in the accounting and business examples.
-EUR
 
 # Familiar science abbreviation named in the acronym convention.
 DNA
 
+# Currency code used in the accounting and business examples.
+EUR
+
+# English status label in free-form Polish examples.
+[Ff]inal
+
 # Familiar economics abbreviation named in the acronym convention.
 GDP
 Imbir
+JRuby
+LanguageTool
+[Mm]eridiem
+Morfologik
+ONNX
+PascalCase
+pl
 
-# English status and version labels in free-form Polish examples.
-[Ff]inal
+# Document type used in the language-specific configuration example.
+[Rr]unbook
+SnakeYAML
+[Ss]ubcommand
+[Ss]ubcommands
+[Uu]nescaped
+
+# Version label in free-form Polish examples.
 v3
