@@ -1,8 +1,11 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.vocabulary.TermText.ItalicSpan;
+import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +18,29 @@ class TermTextTest {
     private static final String COMPONENT = "Colour";
 
     private static final Pattern TERM = TermText.bounded(NAME, 0);
+
+    @ParameterizedTest
+    @ValueSource(strings = {"The _Sign in_ button.", "The __Sign in__ button."})
+    void recognizesTheCompleteItalicContent(String wording) {
+        String label = "Sign in";
+        int from = wording.indexOf(label);
+        assertEquals(List.of(new ItalicSpan(from, from + label.length())), new TermText(wording).italics());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The Sign in button.", "The _Sign in button_.", "The _new Sign in_ button.",
+            "The \\_Sign in_ button.", "The _Sign in\\_ button.", "The _Sign in__ button.",
+            "The __Sign in_ button.", "The prefix_Sign in_ button.", "The _Sign in_suffix button.",
+            "The _Sign in button."
+        }
+    )
+    void rejectsPartialOrInvalidItalicContent(String wording) {
+        String label = "Sign in";
+        int from = wording.indexOf(label);
+        assertFalse(new TermText(wording).italics().contains(new ItalicSpan(from, from + label.length())));
+    }
 
     @ParameterizedTest
     @ValueSource(

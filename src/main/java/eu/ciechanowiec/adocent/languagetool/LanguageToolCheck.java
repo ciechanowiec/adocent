@@ -200,6 +200,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(SeparateNegation::keeps)
             .filter(TerminalPlural::keeps)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
+            .filter(match -> MarkedControlLabel.keeps(naming, match))
             .map(match -> located(match, naming))
             .filter(match -> MarkedPunctuation.keeps(written, match))
             .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))

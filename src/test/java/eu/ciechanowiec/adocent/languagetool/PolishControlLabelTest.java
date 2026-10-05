@@ -1,0 +1,106 @@
+package eu.ciechanowiec.adocent.languagetool;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class PolishControlLabelTest {
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Kliknij przycisk _Zaloguj się_.", "Wybierz przycisk __Wyloguj się__.",
+            "Użytkownik wybiera przycisk _Zaloguj się_.", "Menu zawiera pozycję _Wyloguj się_.",
+            "Przycisk _Zaloguj się_ otwiera formularz.", "Pozycja _Wyloguj się_ kończy sesję.",
+            "Wybierz opcję _Zapisz jako_.", "Kliknij przycisk _Moje konto_.",
+            "Wybierz polecenie _Usuń konto_.", "Użyj przycisku _Zaloguj się_.",
+            "Pod przyciskiem _Zaloguj się_ jest pole tekstowe.", "Otwórz zakładkę _Moje konto_.",
+            "Kliknij odnośnik _Zarejestruj się_.", "Wybierz element _Wyloguj się_.",
+            "Wybierz pozycję menu _Wyloguj się_.", "Wybierz przyciski _Zaloguj się_.",
+            "[[konto]]Przycisk _Zaloguj się_ otwiera formularz."
+        }
+    )
+    void acceptsPolishLabelsAndInflectedControlNouns(String prose, @TempDir Path workspace) {
+        assertEquals(List.of(), raised(workspace, prose));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Wędrował sam po lesie i o mało nie zgubił się.",
+            "Kliknij przycisk Zaloguj się.", "Kliknij przycisk _zaloguj się_.",
+            "Przeczytaj zdanie _Zaloguj się_.", "Kliknij _przycisk Zaloguj się_.",
+            "Kliknij przycisk _Zaloguj_ się."
+        }
+    )
+    void retainsReflexiveOrderChecksOutsideRecognizedLabels(String prose, @TempDir Path workspace) {
+        assertFalse(findings(workspace, prose, "SIE_SENT_END").isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Porozmawiaj z Naszymi konsultantami!", "Kliknij przycisk Moje konto.",
+            "Przeczytaj zdanie _Moje konto_.", "Kliknij przycisk _Otwórz teraz Moje konto_."
+        }
+    )
+    void retainsCapitalizationChecksOutsideTheLabelOpening(String prose, @TempDir Path workspace) {
+        assertFalse(findings(workspace, prose, "ZBEDNA_WIELKA_LITERA_TY").isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Kupiłem wino chciałem też pić wodę.", "Przycisk Zaloguj się otwiera formularz.",
+            "Przycisk _Zaloguj się otwiera formularz_.",
+            "Przycisk _Zaloguj się_ otwiera formularz zamyka menu.",
+            "Przycisk _Moje konto_ zniknął użytkownik płakał.",
+            "Marek będzie szukać okularów a Jurek pomoże Romanowi odrabiać lekcje."
+        }
+    )
+    void retainsGenuineClauseFindingsInsideAndAroundLabels(String prose, @TempDir Path workspace) {
+        assertFalse(findings(workspace, prose, "ZDANIA_ZLOZONE").isEmpty());
+    }
+
+    @Test
+    void retainsSpellingAndSourceCoordinatesInsideALabel(@TempDir Path workspace) {
+        String prose = "[[konto]]Kliknij przycisk __Zalogój się__.";
+        List<LanguageToolFinding> findings = findings(workspace, prose, "MORFOLOGIK_RULE_PL_PL");
+        assertEquals(1, findings.size());
+        assertEquals(prose.indexOf("Zalogój") + 1, findings.getFirst().finding().span().startColumn());
+    }
+
+    @Test
+    void retainsAnIndependentGrammarErrorBesideALabel(@TempDir Path workspace) {
+        String prose = "Kliknij przycisk _Zaloguj się_. Porozmawiaj z Naszymi konsultantami!";
+        assertEquals(1, findings(workspace, prose, "ZBEDNA_WIELKA_LITERA_TY").size());
+    }
+
+    private static List<LanguageToolFinding> findings(Path workspace, String prose, String rule) {
+        return raised(workspace, prose).stream().filter(finding -> rule.equals(finding.rule().name())).toList();
+    }
+
+    @SneakyThrows
+    private static List<LanguageToolFinding> raised(Path workspace, String prose) {
+        Path input = workspace.resolve("document.pl.adoc");
+        Files.writeString(input, "= Dokument\n\n" + prose + "\n");
+        ProjectRepository repository = new ProjectRepository(workspace);
+        return new LanguageToolCheck(
+            new DocumentParse(repository, repository.required(input), Language.POLISH).parsed(),
+            new Vocabulary(Set.of())
+        ).raised();
+    }
+}

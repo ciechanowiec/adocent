@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
+import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -78,6 +79,16 @@ public record TermText(String written, String unmarked) {
             .noneMatch(found -> found.start() <= first && found.end() >= last);
     }
 
+    /**
+     * Gives the original content bounds of every valid italic span.
+     *
+     * @return the spans in source order, excluding their delimiters
+     */
+    public List<ItalicSpan> italics() {
+        return ITALIC.matcher(this.written()).results()
+            .map(found -> new ItalicSpan(found.start(CONTENT), found.end(CONTENT))).toList();
+    }
+
     private boolean content(int at) {
         return this.written().charAt(at) != '_' || this.unmarked().charAt(at) != ' ';
     }
@@ -106,5 +117,25 @@ public record TermText(String written, String unmarked) {
         StringBuilder result = new StringBuilder(written);
         delimiters(written).forEach(at -> result.setCharAt(at, ' '));
         return result.toString();
+    }
+
+    /**
+     * The zero-based, end-exclusive source bounds of italic content.
+     *
+     * @param start the first content character
+     * @param end   one past the last content character
+     */
+    public record ItalicSpan(int start, int end) {
+
+        /**
+         * Says whether the complete supplied range belongs to this content.
+         *
+         * @param from  the first character of the range
+         * @param until one past its last character
+         * @return whether the range lies wholly inside this span
+         */
+        public boolean contains(int from, int until) {
+            return this.start() <= from && until <= this.end();
+        }
     }
 }
