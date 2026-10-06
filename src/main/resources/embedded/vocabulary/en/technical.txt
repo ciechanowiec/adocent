@@ -10,3 +10,4 @@
 [Pp]er-mille
 [Pp]romisor
 [Rr]equiredness
+[Ss]cratchpad

@@ -21,6 +21,8 @@ import org.languagetool.Languages;
  * as an ordinary word and never as a name, unless a single-word vocabulary entry fixes its written
  * case. Zlecenie is therefore established as zlecenie, while Warszawa, Limit Dnia, a word the dictionary
  * does not know and a first word whose case the vocabulary fixes keep the case they are written in.
+ * A multiword name with both ordinary and proper readings of its opening word retains its written
+ * form but also permits a lowercase initial, because the sentence alone cannot settle that choice.
  *
  * @param language   the document language
  * @param vocabulary the effective document vocabulary
@@ -40,18 +42,43 @@ record DefinedName(Language language, Vocabulary vocabulary) {
         return opening && this.sentenceCapital(written) ? lowered(written) : written;
     }
 
+    /**
+     * Identifies a multiword name whose sentence-initial capital has two dictionary readings.
+     *
+     * @param written the name as the definition writes it
+     * @param opening whether the definition opens its sentence
+     * @return whether the initial may belong to the sentence or to the name
+     */
+    boolean ambiguousInitial(String written, boolean opening) {
+        return opening && initialOnly(written) && WORD.matcher(written).results().count() > 1
+            && this.unfixedFirst(written).filter(this::ambiguous).isPresent();
+    }
+
     private boolean sentenceCapital(String written) {
+        return initialOnly(written) && this.unfixedFirst(written).filter(this::ordinary).isPresent();
+    }
+
+    private Optional<String> unfixedFirst(String written) {
+        return WORD.matcher(written).results().findFirst().map(MatchResult::group)
+            .filter(word -> !this.vocabulary().fixes(word));
+    }
+
+    private static boolean initialOnly(String written) {
         int first = written.codePointAt(0);
-        boolean initialOnly = Character.isUpperCase(first)
+        return Character.isUpperCase(first)
             && written.substring(Character.charCount(first)).codePoints().noneMatch(Character::isUpperCase);
-        return initialOnly && WORD.matcher(written).results().findFirst().map(MatchResult::group)
-            .filter(word -> !this.vocabulary().fixes(word)).filter(this::ordinary).isPresent();
     }
 
     private boolean ordinary(String word) {
         List<AnalyzedToken> readings = this.readings(word);
         return readings.stream().anyMatch(reading -> lemma(reading).filter(DefinedName::lower).isPresent())
             && readings.stream().noneMatch(reading -> lemma(reading).filter(DefinedName::upper).isPresent());
+    }
+
+    private boolean ambiguous(String word) {
+        List<AnalyzedToken> readings = this.readings(word);
+        return readings.stream().anyMatch(reading -> lemma(reading).filter(DefinedName::lower).isPresent())
+            && readings.stream().anyMatch(reading -> lemma(reading).filter(DefinedName::upper).isPresent());
     }
 
     private List<AnalyzedToken> readings(String word) {
@@ -75,7 +102,7 @@ record DefinedName(Language language, Vocabulary vocabulary) {
         return Character.isUpperCase(lemma.codePointAt(0));
     }
 
-    private static String lowered(String written) {
+    static String lowered(String written) {
         int first = written.codePointAt(0);
         return new String(Character.toChars(first)).toLowerCase(Locale.ROOT)
             + written.substring(Character.charCount(first));

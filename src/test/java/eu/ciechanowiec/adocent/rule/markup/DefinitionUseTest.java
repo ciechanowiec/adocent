@@ -210,6 +210,50 @@ class DefinitionUseTest {
     }
 
     @ParameterizedTest
+    @CsvSource(
+        {
+            "Art direction, art direction, 0",
+            "Art direction, Art direction, 0",
+            "Art history, art history, 0",
+            "Art direction, art Direction, 1",
+            "Art Direction, art direction, 1",
+            "art direction, Art direction, 1",
+            "Art, art, 1",
+            "London office, london office, 1",
+            "London office, London office, 0",
+            "English language, english language, 1",
+            "Quorin platform, quorin platform, 1",
+            "Apple account, Apple account, 0",
+            "Apple account, apple account, 0"
+        }
+    )
+    void preservesAmbiguousOpeningCapitalsWithoutRelaxingEstablishedNames(
+        String written, String shown, int expected, @TempDir Path root
+    ) {
+        String body = "[[term]]_%s_ is a description of the concept.\n\nRead xref:#term[%s]."
+            .formatted(written, shown);
+        assertEquals(expected, new DefinitionUse(EMPTY).findings(parsed(root, body, Language.ENGLISH)).size());
+    }
+
+    @Test
+    void retainsAnAmbiguousCapitalChosenInsideTheDefinitionSentence(@TempDir Path root) {
+        String body = "The term [[direction]]_Art direction_ is a description of the visual language.\n\n"
+            + "Read xref:#direction[art direction].";
+        assertEquals(1, new DefinitionUse(EMPTY).findings(parsed(root, body, Language.ENGLISH)).size());
+    }
+
+    @ParameterizedTest
+    @SneakyThrows
+    @CsvSource({"Art, 1", "[Aa]rt, 0"})
+    void letsFixedVocabularySettleAnAmbiguousOpeningCapital(String entry, int expected, @TempDir Path root) {
+        Path vocabularyFile = Files.writeString(root.resolve("vocabulary.txt"), entry);
+        Vocabulary vocabulary = new VocabularyAssembly(Language.ENGLISH, vocabularyFile).assembled();
+        String body = "[[direction]]_Art direction_ is a description of the visual language.\n\n"
+            + "Read xref:#direction[art direction].";
+        assertEquals(expected, new DefinitionUse(vocabulary).findings(parsed(root, body, Language.ENGLISH)).size());
+    }
+
+    @ParameterizedTest
     @SneakyThrows
     @CsvSource(
         {

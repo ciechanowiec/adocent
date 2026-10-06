@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
 /**
@@ -63,14 +64,16 @@ record DefinitionInventory(Document document, List<DefinitionPassage> passages, 
                 .filter(match -> passage.live(match.start(2), match.end(2)))
                 .filter(match -> clause.nominal(passage.raw().substring(match.end())))
                 .filter(match -> this.unique(match.group(1)))
-                .map(
-                    match -> new DefinitionTerm(
-                        match.group(1),
-                        names.established(ReferenceWords.plain(match.group(2)), passage.initial(match.start())),
-                        passage
-                    )
-                )
+                .map(match -> term(match, passage, names))
         ).toList();
+    }
+
+    private static DefinitionTerm term(MatchResult match, DefinitionPassage passage, DefinedName names) {
+        String written = ReferenceWords.plain(match.group(2));
+        boolean opening = passage.initial(match.start());
+        return new DefinitionTerm(
+            match.group(1), names.established(written, opening), passage, names.ambiguousInitial(written, opening)
+        );
     }
 
     private boolean unique(String identifier) {

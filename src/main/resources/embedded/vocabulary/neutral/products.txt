@@ -41,6 +41,7 @@ shadcn/ui
 SharePoint
 Sitecore
 SpotBugs
+Storybook
 Tailwind
 Thymeleaf
 Tika

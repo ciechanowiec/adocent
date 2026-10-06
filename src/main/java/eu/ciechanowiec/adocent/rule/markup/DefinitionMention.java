@@ -21,6 +21,9 @@ record DefinitionMention(DefinitionTerm term, String name, Optional<CrossReferen
                     + canonical.substring(Character.charCount(canonical.codePointAt(0)))
             );
         boolean permittedInitial = initial && passage.initial(this.start());
-        return this.name().equals(canonical) || permittedInitial;
+        boolean permittedAmbiguity = this.term().ambiguousInitial() && this.name().equals(
+            DefinedName.lowered(canonical)
+        );
+        return this.name().equals(canonical) || permittedInitial || permittedAmbiguity;
     }
 }
