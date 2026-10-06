@@ -45,7 +45,7 @@ class NumberingPartTest {
         = "<w:p><w:pPr><w:numPr><w:ilvl w:val=\"0\" /><w:numId w:val=\"3\" /></w:numPr></w:pPr></w:p>";
 
     private static String written(String numbering) {
-        return new UnifiedOrderedLists().applied(new HeadingNumbering().applied(numbering));
+        return new UnifiedOrderedLists().applied(new HeadingNumbering(new StyleFonts("")).applied(numbering));
     }
 
     private static List<String> identifiers(Pattern element, String numbering) {
@@ -83,7 +83,7 @@ class NumberingPartTest {
     @Test
     void writesNoHeadingNumberIntoAPartThatNeverClosesItself() {
         String unclosed = "<w:numbering><w:abstractNum w:abstractNumId=\"5\">" + LEVEL + "</w:abstractNum>";
-        assertEquals(List.of(), identifiers(NUMBERS, new HeadingNumbering().applied(unclosed)));
+        assertEquals(List.of(), identifiers(NUMBERS, new HeadingNumbering(new StyleFonts("")).applied(unclosed)));
     }
 
     @Test

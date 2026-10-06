@@ -45,8 +45,9 @@ record DocxFormatting(Path target, List<ExampleBoundary> examples) {
      */
     void applied() {
         NumberingPart part = new NumberingPart();
+        DocxArchive original = DocxArchive.read(this.target());
         DocxArchive unified = corrected(
-            DocxArchive.read(this.target()), part.name(), new NumberingCorrections().all()
+            original, part.name(), new NumberingCorrections().all(original)
         );
         DocxArchive numbered = new FixedKoreanLabels().applied(unified);
         String numbering = numbered.text(part.name());

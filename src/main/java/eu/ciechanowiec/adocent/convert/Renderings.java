@@ -62,7 +62,7 @@ record Renderings(
      */
     private Rendering docx() {
         return new DocxConversion(
-            this.source(),
+            new SourceDocument(this.source().path(), this.parsed().document().language()),
             this.tree(true, this.floating()),
             this.pandoc(),
             this.resources()

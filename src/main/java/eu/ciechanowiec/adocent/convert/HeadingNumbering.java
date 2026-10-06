@@ -15,8 +15,10 @@ import java.util.stream.IntStream;
  * section, and the title hangs, so a title that wraps begins where its own first line began. The hang
  * widens with the depth and is sized for the widest identifier a document realistically writes, two
  * digits to a component, because an identifier wider than its hang pushes its title to the next stop.
+ *
+ * @param fonts the effective fonts of the reference document's heading styles
  */
-record HeadingNumbering() implements PartTransform {
+record HeadingNumbering(StyleFonts fonts) implements PartTransform {
 
     private static final String ABSTRACT_ID = "9991";
 
@@ -34,17 +36,6 @@ record HeadingNumbering() implements PartTransform {
 
     private static final int WIDENING = 360;
 
-    /*
-     * The identifier of a section is drawn at the height of a capital, beside the capital that opens
-     * the title. A word processor may answer the name of the display family from a font service of
-     * its own rather than from the copy the document carries, and the figures of that copy are
-     * drawn at the height of an x. Asking for the lining figures states the shape that is wanted
-     * rather than trusting whichever file answers to the name.
-     */
-    private static final String FIGURES = "<w:rPr><w:numForm w:val=\"lining\" /></w:rPr>";
-
-    private static final String ABSTRACT_NUM = written();
-
     private static final String NUM
         = "<w:num w:numId=\"" + NUM_ID + "\"><w:abstractNumId w:val=\"" + ABSTRACT_ID + "\" /></w:num>";
 
@@ -54,27 +45,30 @@ record HeadingNumbering() implements PartTransform {
             return xml;
         }
         int first = xml.indexOf("<w:abstractNum ");
+        String definition = this.written();
         return first < 0
-            ? new NumberingPart().opening(xml, ABSTRACT_NUM + NUM)
+            ? new NumberingPart().opening(xml, definition + NUM)
             : XmlRewrite.once(
-                xml.substring(0, first) + ABSTRACT_NUM + xml.substring(first),
+                xml.substring(0, first) + definition + xml.substring(first),
                 "</w:numbering>", NUM + "</w:numbering>"
             );
     }
 
-    private static String written() {
+    private String written() {
         return "<w:abstractNum w:abstractNumId=\"" + ABSTRACT_ID + "\"><w:nsid w:val=\"" + NSID
             + "\" /><w:multiLevelType w:val=\"multilevel\" /><w:tmpl w:val=\"00000001\" />"
-            + IntStream.range(0, DEPTH).mapToObj(HeadingNumbering::level).collect(Collectors.joining())
+            + IntStream.range(0, DEPTH).mapToObj(this::level).collect(Collectors.joining())
             + "</w:abstractNum>";
     }
 
-    private static String level(int level) {
+    private String level(int level) {
         int hang = HANG + WIDENING * level;
+        String font = level < STYLED ? this.fonts().of("Heading%d".formatted(level + 1)) : "";
+        String properties = font.isEmpty() ? "" : "<w:rPr>" + font + "</w:rPr>";
         return "<w:lvl w:ilvl=\"" + level + "\"><w:start w:val=\"1\" /><w:numFmt w:val=\"decimal\" />"
             + style(level) + "<w:suff w:val=\"tab\" /><w:lvlText w:val=\"" + text(level)
             + "\" /><w:lvlJc w:val=\"left\" /><w:pPr><w:ind w:left=\"" + hang + "\" w:hanging=\"" + hang
-            + "\" /></w:pPr>" + FIGURES + "</w:lvl>";
+            + "\" /></w:pPr>" + properties + "</w:lvl>";
     }
 
     /*

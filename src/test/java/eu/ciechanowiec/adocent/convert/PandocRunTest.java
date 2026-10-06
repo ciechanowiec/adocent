@@ -43,8 +43,11 @@ class PandocRunTest {
         Path target = root.resolve(TARGET);
         new PandocRun(pandoc.command(), document(workspace)).converted(DOCBOOK, reference, target);
         assertEquals(
-            List.of("--from", "docbook", "--to", "docx", "--reference-doc=" + reference, "--output"),
-            pandoc.recorded().subList(0, 6)
+            List.of(
+                "--from", "docbook", "--to", "docx", "--metadata=lang:en-US",
+                "--reference-doc=" + reference, "--output"
+            ),
+            pandoc.recorded().subList(0, 7)
         );
     }
 

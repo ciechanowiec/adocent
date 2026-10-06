@@ -124,6 +124,7 @@ record PandocRun(PandocCommand command, SourceDocument document) {
             DOCBOOK,
             TO,
             DOCX,
+            "--metadata=lang:" + this.document().languageTag(),
             REFERENCE + reference.toAbsolutePath(),
             OUTPUT,
             target.toAbsolutePath().toString(),

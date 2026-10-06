@@ -14,14 +14,17 @@ record NumberingCorrections() {
     /**
      * Names everything corrected in the numbering, in order.
      *
+     * @param archive the converted document carrying its reference fonts and styles
      * @return the corrections to apply, first to last
      */
-    List<PartTransform> all() {
+    List<PartTransform> all(DocxArchive archive) {
+        StyleFonts styles = new StyleFonts(archive.text("word/styles.xml"));
         return List.of(
             new CompatNamespaces(),
-            new HeadingNumbering(),
+            new HeadingNumbering(styles),
             new UnifiedOrderedLists(),
-            new AlignedBulletLists()
+            new AlignedBulletLists(),
+            new NumberingFontAliases(styles, new FontAliases(archive))
         );
     }
 }
