@@ -110,7 +110,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
      * is the one group whose names adocent does not give.
      */
     private static final Set<String> SENTENCE_SHAPE = Set.of(
-        "ARTICLE_MISSING", "HE_VERB_AGR", "MASS_AGREEMENT", "PUNCTUATION_PARAGRAPH_END",
+        "AGREEMENT_SENT_START", "ARTICLE_MISSING", "HE_VERB_AGR", "MASS_AGREEMENT", "PUNCTUATION_PARAGRAPH_END",
         "PUNCTUATION_PARAGRAPH_END2", "UPPERCASE_SENTENCE_START"
     );
 
@@ -186,6 +186,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(GerundObject::keeps)
             .filter(IdentifyingNumber::keeps)
             .filter(IntroducedConjunction::keeps)
+            .filter(LaterNounPhrase::keeps)
             .filter(MainClause::keeps)
             .filter(ModalInversion::keeps)
             .filter(ModifiedOther::keeps)

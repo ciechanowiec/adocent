@@ -212,13 +212,13 @@ class DefinitionUseTest {
     @ParameterizedTest
     @CsvSource(
         {
-            "Art direction, art direction, 0",
-            "Art direction, Art direction, 0",
-            "Art history, art history, 0",
-            "Art direction, art Direction, 1",
-            "Art Direction, art direction, 1",
-            "art direction, Art direction, 1",
-            "Art, art, 1",
+            "Rose garden, rose garden, 0",
+            "Rose garden, Rose garden, 0",
+            "Rose bed, rose bed, 0",
+            "Rose garden, rose Garden, 1",
+            "Rose Garden, rose garden, 1",
+            "rose garden, Rose garden, 1",
+            "Rose, rose, 1",
             "London office, london office, 1",
             "London office, London office, 0",
             "English language, english language, 1",
@@ -237,19 +237,19 @@ class DefinitionUseTest {
 
     @Test
     void retainsAnAmbiguousCapitalChosenInsideTheDefinitionSentence(@TempDir Path root) {
-        String body = "The term [[direction]]_Art direction_ is a description of the visual language.\n\n"
-            + "Read xref:#direction[art direction].";
+        String body = "The term [[garden]]_Rose garden_ is a plot of land.\n\n"
+            + "Read xref:#garden[rose garden].";
         assertEquals(1, new DefinitionUse(EMPTY).findings(parsed(root, body, Language.ENGLISH)).size());
     }
 
     @ParameterizedTest
     @SneakyThrows
-    @CsvSource({"Art, 1", "[Aa]rt, 0"})
+    @CsvSource({"Rose, 1", "[Rr]ose, 0"})
     void letsFixedVocabularySettleAnAmbiguousOpeningCapital(String entry, int expected, @TempDir Path root) {
         Path vocabularyFile = Files.writeString(root.resolve("vocabulary.txt"), entry);
         Vocabulary vocabulary = new VocabularyAssembly(Language.ENGLISH, vocabularyFile).assembled();
-        String body = "[[direction]]_Art direction_ is a description of the visual language.\n\n"
-            + "Read xref:#direction[art direction].";
+        String body = "[[garden]]_Rose garden_ is a plot of land.\n\n"
+            + "Read xref:#garden[rose garden].";
         assertEquals(expected, new DefinitionUse(vocabulary).findings(parsed(root, body, Language.ENGLISH)).size());
     }
 
