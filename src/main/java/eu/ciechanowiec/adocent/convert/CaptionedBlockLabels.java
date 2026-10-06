@@ -5,7 +5,7 @@ package eu.ciechanowiec.adocent.convert;
  * set in.
  *
  * <p>The label arrives as an ordinary paragraph of body text carrying the anchor that says it is a
- * label. Naming it a caption gives it the one style a table and a figure already reach, so every
+ * label. Naming it a caption gives it the shared style used by tables and figures, so every
  * label of the document is sized and slanted alike rather than each kind of block being decided
  * separately.
  */

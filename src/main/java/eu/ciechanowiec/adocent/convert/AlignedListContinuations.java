@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * written onto it, because a word processor is otherwise free to read them its own way.
  *
  * <p>Which item is open is remembered per level and forgotten as soon as something that is neither an
- * item nor a blank paragraph goes by, since prose ends whatever list stood above it.
+ * item, a table caption nor a blank paragraph goes by, since prose ends whatever list stood above it.
  *
  * @param levels        where every numbering of the document lays its items out
  * @param continuations the numberings that stand for a continuation rather than a list
@@ -85,10 +85,11 @@ record AlignedListContinuations(NumberingLevels levels, ContinuationNumbers cont
     }
 
     /*
-     * A paragraph belonging to no list, which closes every column standing open where it speaks.
+     * Ordinary prose closes every column standing open. A table caption belongs to its table and
+     * cannot close the list that the table continues.
      */
     private static String cleared(String paragraph, Map<Integer, Integer> open) {
-        if (WordRun.speaks(paragraph)) {
+        if (WordRun.speaks(paragraph) && !paragraph.contains("w:pStyle w:val=\"TableCaption\"")) {
             open.clear();
         }
         return paragraph;

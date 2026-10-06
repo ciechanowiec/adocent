@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
  * so a table hugs whatever follows it. Giving the paragraph on each side of a table the same space on
  * the side facing it makes the two gaps match.
  *
- * <p>A heading asks for more room of its own and keeps it, and the record of a source has a gap of
- * its own settled elsewhere.
+ * <p>Headings and table captions retain the spacing of their styles, and the record of a source has
+ * a gap of its own settled elsewhere.
  */
 record SymmetricTableMargins() implements PartTransform {
 
@@ -41,9 +41,10 @@ record SymmetricTableMargins() implements PartTransform {
         StringBuilder built = new StringBuilder(xml.length());
         while (paragraphs.find()) {
             String paragraph = paragraphs.group(1);
-            String written = paragraph.contains(HEADING) || records(xml, paragraphs.end())
-                ? paragraph
-                : EdgeSpacing.set(paragraph, "after", GAP);
+            String written = paragraph.contains(HEADING) || paragraph.contains("w:pStyle w:val=\"TableCaption\"")
+                || records(xml, paragraphs.end())
+                    ? paragraph
+                    : EdgeSpacing.set(paragraph, "after", GAP);
             paragraphs.appendReplacement(built, Matcher.quoteReplacement(written));
         }
         paragraphs.appendTail(built);

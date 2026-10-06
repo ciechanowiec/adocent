@@ -62,18 +62,28 @@ class EmphasizedBlockLabelsTest {
     }
 
     @Test
-    void leavesTheLabelsThatReachAStyleOfTheirOwn() {
+    void marksTheLabelOfATableWithAttributes() {
         String table = """
             <table frame="all">
             <title>Table label</title>
             <tgroup cols="1"/>
             </table>""";
+        assertEquals(
+            table.replace(
+                "<title>Table label</title>",
+                "<title><anchor xml:id=\"adocentlabel1\"/><emphasis>Table label</emphasis></title>"
+            ),
+            LABELS.applied(table)
+        );
+    }
+
+    @Test
+    void leavesTheLabelOfAFigureThatReachesItsOwnStyle() {
         String figure = """
             <figure>
             <title>Figure label</title>
             <mediaobject/>
             </figure>""";
-        assertEquals(table, LABELS.applied(table));
         assertEquals(figure, LABELS.applied(figure));
     }
 

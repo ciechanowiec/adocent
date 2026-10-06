@@ -7,8 +7,8 @@ import java.util.regex.MatchResult;
  * The label of a block, set apart from the prose it stands above and named for the correction that
  * sizes it.
  *
- * <p>A block that carries a label renders it as DocBook's title of a formal paragraph or of a
- * quotation, and the DOCX writer has no style for either, so both arrive as ordinary body text. The
+ * <p>A block that carries a label renders it as DocBook's title of a formal paragraph, quotation or
+ * table, and the DOCX writer can emit each as ordinary body text. The
  * label then reads as the first sentence of the block rather than as its name, which is the one thing
  * a label is for. The two formats that do distinguish it set it in italic and smaller than the prose,
  * and so does this.
@@ -19,16 +19,16 @@ import java.util.regex.MatchResult;
  * which is how the paragraph is found again. The bookmark points at nothing, so the correction that
  * drops every anchor nothing refers to takes it away again at the end.
  *
- * <p>Of the titled blocks only these two are marked: a table and a figure already reach a style of
- * their own, and the label of an example is deliberately upright, its colour and its box having named
- * it already.
+ * <p>Table titles are marked too, because the writer can give their plain paragraphs the compact
+ * body style instead of the caption style. Figures retain their own style, and the label of an
+ * example is deliberately upright, its colour and its box having named it already.
  */
 record EmphasizedBlockLabels() {
 
     static final String ANCHOR = "adocentlabel";
 
     private static final XmlRewrite LABELS = new XmlRewrite(
-        "(<(?:formalpara|blockquote)>\\s*<title>)(.*?)(</title>)"
+        "(<(?:formalpara|blockquote|table)\\b[^>]*>\\s*<title>)(.*?)(</title>)"
     );
 
     private static final String OPENING = "<emphasis>";
@@ -36,7 +36,7 @@ record EmphasizedBlockLabels() {
     private static final String CLOSING = "</emphasis>";
 
     /**
-     * Marks the label of every formal paragraph and quotation.
+     * Marks the label of every formal paragraph, quotation and table.
      *
      * @param docbook the intermediate the DOCX writer is to read
      * @return the intermediate, with every such label marked and anchored

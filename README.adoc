@@ -521,6 +521,7 @@ ready for adocent lint and adocent convert.
 
 ==== Blocks and Citations
 
+. DOCX table titles use the italic caption styling of the bundled reference, align with the table's left edge, and stay with its first row. Titles of tables attached to numbered items follow the table's indentation, including nested items. Custom reference documents supply their own caption typography.
 . PDF keeps a recognized standalone bold paragraph header with the beginning of its attached content, using the same native ordered-item recognition as `Markup.InlineFormatting`. The body may continue across pages. Floating footnote reservations participate in this placement, and authors need no layout wrapper.
 . Example blocks marked `[.bad-example]` or `[.good-example]` receive red or green backgrounds and borders in DOCX, in every document. DOCX places each example body in an editable single-cell enclosure with square corners and internal padding. An example attached to a numbered paragraph starts its colored background at that paragraph's text column. The example's content uses the enclosure's padding without repeating the parent indentation.
 . A title of a marked example remains above the example's enclosure and stays with its opening content. Paragraphs, lists, code, tables, images, and links retain their native Word content. Examples may continue across pages. Unmarked examples and ordinary prose retain their existing formatting. HTML uses the shared style sheet for these roles, and PDF uses the bundled extension.
