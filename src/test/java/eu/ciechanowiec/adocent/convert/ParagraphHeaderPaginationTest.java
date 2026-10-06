@@ -12,6 +12,8 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -56,6 +58,17 @@ class ParagraphHeaderPaginationTest {
         assertEquals(pageOf(pages, HEADER), pageOf(pages, OPENING));
         assertTrue(pages.size() - 1 > pageOf(pages, OPENING), pages.toString());
         assertTrue(pages.getLast().contains("layout test"), pages.toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {21, 22, 23})
+    void keepsASectionHeadingWithItsParagraphHeaderAndOpening(int padding, @TempDir Path root) {
+        String source = "= Synthetic section pagination\n:notitle:\n\nOpening.footnote:[Short note.]\n\n"
+            + "Padding paragraph.\n\n".repeat(padding)
+            + "[%breakable]\n== Following inspection\n\n. *Action*\n+\nTask begins here.\n";
+        List<String> pages = rendered(root, source);
+        assertEquals(pageOf(pages, "Following inspection"), pageOf(pages, "Task begins here."));
+        assertEquals(pageOf(pages, "Action"), pageOf(pages, "Task begins here."));
     }
 
     @SneakyThrows

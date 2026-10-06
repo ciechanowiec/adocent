@@ -2,7 +2,13 @@
 # markup rules. Probe only whether the body starts here, not whether it all fits.
 module AdocentParagraphHeaders
   def convert_list_item node, list, opts = {}
-    return super unless node.respond_to?(:attr?) && node.attr?('adocent-paragraph-header') && !scratch?
+    return super unless node.respond_to?(:attr?) && node.attr?('adocent-paragraph-header')
+    # Section headings probe their opening in a scratch document. That probe
+    # must see the header's keep-with-body rule before accepting the section.
+    if scratch?
+      adocent_keep_header node
+      return super
+    end
     unit = node.blocks.first&.attr 'adocent-layout-unit'
     adocent_prepare unit if @adocent_layout && unit && !@adocent_ink_unit
     adocent_keep_header node
