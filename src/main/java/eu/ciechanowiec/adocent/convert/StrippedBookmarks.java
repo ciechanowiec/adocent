@@ -9,7 +9,7 @@ import java.util.Set;
  * <p>An anchor is the mechanism a word processor offers a person for jumping to a place, and one it
  * lists by name. A source that gives an identifier to every heading it writes therefore fills that
  * list with names a reader has no reason to see and no other way to arrive at.
- * The retained range identifiers are compacted for Word Online after unused anchors are removed.
+ * The retained range identifiers are compacted after unused anchors are removed.
  *
  * @param referenced the anchors something points at, which are the ones kept
  */

@@ -6,9 +6,8 @@ import java.util.Map;
 /**
  * Bookmark range identifiers compacted without changing names, locations or linked text.
  *
- * <p>Word Online can lose a following text run during footnote navigation with the converter's
- * original bookmark identifiers. Compacting retained identifiers works around that interaction while
- * keeping bookmark names and ranges intact. Sparse identifiers themselves are valid DOCX.
+ * <p>Identifiers follow the order in which retained markers occur in the document. Sparse identifiers
+ * are also valid DOCX, and compacting them does not establish compatibility with a particular editor.
  */
 record ConsecutiveBookmarks() implements PartTransform {
 
