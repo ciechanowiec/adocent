@@ -16,7 +16,8 @@ record FootnoteCorrections() {
         return List.of(
             new SpacedFootnoteNumbers(),
             new AlignedFootnoteContinuations(),
-            new HighlightedPlaceholders()
+            new HighlightedPlaceholders(),
+            new EnclosedCodeSpans(true)
         );
     }
 }

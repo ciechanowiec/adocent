@@ -1,0 +1,83 @@
+require 'pdf/reader'
+require 'json'
+
+# Read painted paths and glyphs from the PDF, independently of its converter.
+class LinkedCodePaint < PDF::Reader::PageTextReceiver
+  attr_reader :strokes, :text
+
+  def initialize
+    @strokes, @text, @points, @graphics = [], [], [], []
+    @color, @width = [], 1
+  end
+
+  def save_graphics_state
+    super
+    @graphics << [@color, @width]
+  end
+
+  def restore_graphics_state
+    super
+    @color, @width = @graphics.pop
+  end
+
+  def set_line_width width
+    @width = width
+  end
+
+  def set_rgb_color_for_stroking *color
+    @color = color
+  end
+  alias set_color_for_stroking set_rgb_color_for_stroking
+  alias set_color_for_stroking_and_special set_rgb_color_for_stroking
+
+  def begin_new_subpath x, y
+    @points << [x, y]
+  end
+  alias append_line begin_new_subpath
+
+  def append_curved_segment *coordinates
+    @points.concat coordinates.each_slice(2).to_a
+  end
+
+  def append_rectangle x, y, width, height
+    @points.concat [[x, y], [x + width, y + height]]
+  end
+
+  def end_path
+    @points = []
+  end
+  alias fill_path_with_nonzero end_path
+  alias fill_path_with_even_odd end_path
+
+  def stroke_path
+    unless @points.empty?
+      @strokes << { left: @points.map(&:first).min, right: @points.map(&:first).max,
+                    bottom: @points.map(&:last).min, top: @points.map(&:last).max,
+                    width: @width, color: @color.map { |value| (value * 255).round } }
+    end
+    end_path
+  end
+  alias close_and_stroke_path stroke_path
+  alias fill_stroke stroke_path
+  alias close_fill_stroke stroke_path
+
+  def internal_show_text string
+    start = @characters.length
+    super
+    glyphs = @characters.drop start
+    unless glyphs.empty?
+      @text << { text: glyphs.map(&:text).join, left: glyphs.map(&:x).min,
+                 right: glyphs.map { |glyph| glyph.x + glyph.width }.max,
+                 baseline: glyphs.map(&:y).min }
+    end
+  end
+end
+
+reader = PDF::Reader.new File.join(__dir__, 'linked-code.pdf')
+pages = reader.pages.map do |page|
+  receiver = LinkedCodePaint.new
+  page.walk receiver
+  { text: receiver.text, strokes: receiver.strokes,
+    links: (page.attributes[:Annots] || []).map { |reference| reader.objects.deref reference } }
+end
+File.write File.join(__dir__, 'linked-code-evidence.json'), JSON.generate(pages)

@@ -1,0 +1,52 @@
+= Linked Code Fixture
+:reproducible:
+:!toc:
+:!sectnums:
+
+// The accompanying archive records Pandoc 3.10 output from Asciidoctor 2.0.26
+// DocBook after code-links.xsl normalization. It contains only synthetic content.
+
+== Examples
+
+xref:#sample-target[`linked-token`] and `plain-token` and xref:#sample-target[ordinary-link].
+
+`xref:#sample-target[nested-token]` and https://example.invalid/reference[`external-token`].
+
+xref:#sample-target[`*bold-token*`] and `prefix xref:#sample-target[partial-token] suffix`.
+
+xref:#sample-target[front-label `front-code`].
+
+xref:#sample-target[`back-code` back-label].
+
+xref:#sample-target[outer-left `middle-code` outer-right].
+
+xref:#sample-target[`first-code` inner-label `second-code`].
+
+xref:#sample-target[*strong-label* `emphasis-code` _slanted-label_].
+
+xref:#sample-target[*nested-left `nested-code` nested-right*].
+
+https://example.invalid/reference[remote-left `remote-code` remote-right].
+
+[cols="<1,<3",options="header"]
+|===
+|Sample |Description
+|xref:#sample-target[`<amber-node>`] and xref:#sample-target[`<violet-node>`] |Two linked identifiers wrap in a narrow cell.
+|`<amber-node>` and `<violet-node>` |The same identifiers remain plain literals.
+|xref:#sample-target[`long-linked-identifier-with-several-segments`] |One framed link wraps across several lines.
+|xref:#sample-target[cellbefore `cell-code` cellafter] |Normal fragments and code share one link while wrapping.
+|===
+
+A note.footnote:[Read xref:#sample-target[`note-token`] beside `note-plain` and xref:#sample-target[note-link].]
+
+A mixed note.footnote:[xref:#sample-target[note-left `mixed-note-code` note-right].]
+
+[source,text,subs="macros"]
+----
+xref:#sample-target[block-link]
+----
+
+[[sample-target]]
+== Target
+
+All internal fixture links resolve here.

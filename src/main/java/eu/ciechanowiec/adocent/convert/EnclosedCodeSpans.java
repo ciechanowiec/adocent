@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
+import java.util.regex.Pattern;
+
 /**
  * Every code span of a converted DOCX, drawn as the chip the other two formats draw.
  *
@@ -19,16 +21,24 @@ package eu.ciechanowiec.adocent.convert;
  * <p>The record of where a bibliography entry came from is passed over as well. A record is a column
  * of paths and digests rather than a sentence with a span quoted into it, so a frame around each of
  * them reads as a grid of boxes, and two records set one under the other bring their frames together.
- * The mark is withdrawn from a record rather than withheld from it, because whether a paragraph
- * stands inside one is known of the table around it and not of the paragraph.
+ * The containing table is read before its paragraphs, so source records keep their original runs.
+ *
+ * @param onlyLinks whether unlinked code retains the formatting of the incoming archive, as it does
+ *                  in notes
  */
-record EnclosedCodeSpans() implements PartTransform {
+record EnclosedCodeSpans(boolean onlyLinks) implements PartTransform {
+
+    private static final XmlRewrite BLOCKS = new XmlRewrite(
+        WordTable.tables().pattern() + "|" + WordTable.paragraphs().pattern()
+    );
 
     private static final XmlRewrite PARAGRAPHS = new XmlRewrite("<w:p\\b[^>]*>.*?</w:p>");
 
     private static final XmlRewrite RUNS = new XmlRewrite("<w:r\\b[^>]*>.*?</w:r>");
 
-    private static final XmlRewrite TABLES = new XmlRewrite(WordTable.tables().pattern());
+    private static final XmlRewrite LINKS = new XmlRewrite("<w:hyperlink\\b[^>]*>.*?</w:hyperlink>");
+
+    private static final Pattern UNDERLINE = Pattern.compile("<w:u\\b[^>]*/>");
 
     private static final String BLOCK = "w:val=\"SourceCode\"";
 
@@ -52,24 +62,52 @@ record EnclosedCodeSpans() implements PartTransform {
         <w:bdr w:val="single" w:sz="4" w:space="0" w:color="B4C1D4" />\
         <w:shd w:val="clear" w:color="auto" w:fill="F3F6FB" />""";
 
+    private static final String LINK_CHIP = """
+        <w:color w:val="1B3A6B" />\
+        <w:u w:val="none" />\
+        <w:bdr w:val="single" w:sz="8" w:space="0" w:color="1B3A6B" />\
+        <w:shd w:val="clear" w:color="auto" w:fill="F3F6FB" />""";
+
+    EnclosedCodeSpans() {
+        this(false);
+    }
+
     @Override
     public String applied(String xml) {
-        String marked = PARAGRAPHS.in(xml, paragraph -> marked(paragraph.group()));
-        return TABLES.in(
-            marked, table -> WordTable.records(table.group()) ? table.group().replace(CHIP, "") : table.group()
+        return BLOCKS.in(
+            xml, block -> WordTable.records(block.group()) ? block.group() : this.markedBlock(block.group())
         );
+    }
+
+    private String markedBlock(String block) {
+        String marked = PARAGRAPHS.in(block, paragraph -> this.marked(paragraph.group()));
+        return block.startsWith("<w:tbl>")
+            ? PARAGRAPHS.in(
+                marked,
+                paragraph -> paragraph.group().contains(LINK_CHIP)
+                    ? new CodeLinkSpacing().applied(paragraph.group()) : paragraph.group()
+            )
+            : marked;
     }
 
     /*
      * A paragraph of code is left alone, the block around it carrying the mark instead.
      */
-    private static String marked(String paragraph) {
-        return paragraph.contains(BLOCK) ? paragraph : RUNS.in(paragraph, run -> drawn(run.group()));
+    private String marked(String paragraph) {
+        if (paragraph.contains(BLOCK)) {
+            return paragraph;
+        }
+        String linked = LINKS.in(
+            paragraph, link -> RUNS.in(link.group(), run -> drawn(run.group(), true))
+        );
+        return this.onlyLinks() ? linked : RUNS.in(linked, run -> drawn(run.group(), false));
     }
 
-    private static String drawn(String run) {
-        return run.contains(SPAN) && !run.contains(DRAWN)
-            ? XmlRewrite.once(run, CLOSING, CHIP + CLOSING)
-            : run;
+    private static String drawn(String run, boolean linked) {
+        if (!run.contains(SPAN) || run.contains(DRAWN)) {
+            return run;
+        }
+        String undecorated = linked ? UNDERLINE.matcher(run).replaceAll("") : run;
+        return XmlRewrite.once(undecorated, CLOSING, (linked ? LINK_CHIP : CHIP) + CLOSING);
     }
 }

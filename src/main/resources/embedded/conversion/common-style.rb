@@ -304,6 +304,49 @@ end
 
 Asciidoctor::PDF::FormattedText::Transform.prepend AdocentPlainFootnoteMarkers
 
+# Track the code element itself, not its font: a custom theme may use the same
+# face for prose and code. The marker follows nested formatting in either link
+# nesting order. Unframed source metadata and ordinary links keep their styles.
+module AdocentLinkedCodeFrames
+  private
+
+  def build_fragment fragment, tag_name, attributes
+    result = super
+    result[:adocent_code_span] = true if tag_name == :code
+    if result[:adocent_code_span] && (result[:link] || result[:anchor]) && result[:border_width]
+      result[:border_color] = @theme_settings[:link][:color]
+      result[:border_width] = 1
+      result[:styles]&.delete :underline
+    end
+    result
+  end
+end
+
+Asciidoctor::PDF::FormattedText::Transform.prepend AdocentLinkedCodeFrames
+
+# Measurement and painting must use the same leading. Change the text-box
+# options before either happens, and only for cells with a framed code link.
+module AdocentCodeLinkCellLeading
+  protected
+
+  def text_box extra_options = {}
+    if (inline = @text_options[:inline_format])
+      options = inline.is_a?(Array) ? inline : []
+      fragments = @pdf.text_formatter.format @content, *options
+      linked = fragments.any? do |fragment|
+        fragment[:adocent_code_span] && fragment[:border_width] && (fragment[:link] || fragment[:anchor])
+      end
+      if linked
+        leading = [extra_options.fetch(:leading, @text_options[:leading]).to_f, @pdf.font_size * 0.5].max
+        return super extra_options.merge(leading: leading)
+      end
+    end
+    super
+  end
+end
+
+Prawn::Table::Cell::Text.prepend AdocentCodeLinkCellLeading
+
 # The page frames a table along its top and its bottom and leaves the sides of
 # it open: the columns are divided by the grid rather than closed by a frame.
 # AsciiDoc frames every table on all four sides unless the author says

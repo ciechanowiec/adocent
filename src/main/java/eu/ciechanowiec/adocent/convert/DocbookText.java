@@ -29,7 +29,9 @@ record DocbookText(SourceDocument document, Treeprocessor preparation) {
      * @return the DocBook document the DOCX writer is to read
      */
     String rendered() {
-        return new AsciidoctorEngine().converted(this.document().file(), this.options(), this.preparation());
+        return new DocbookCodeLinks(
+            new AsciidoctorEngine().converted(this.document().file(), this.options(), this.preparation())
+        ).normalized();
     }
 
     private Options options() {
