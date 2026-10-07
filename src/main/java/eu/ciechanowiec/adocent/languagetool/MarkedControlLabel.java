@@ -55,7 +55,10 @@ final class MarkedControlLabel {
     }
 
     private static List<ItalicSpan> labels(ReferenceNaming naming, Language language) {
-        return new ControlLabels(naming.text(), language).all();
+        // Resolve reference wording with italics intact, then return the labels to source coordinates.
+        ReferenceNaming marked = new ReferenceNaming(naming.text(), naming.anchors());
+        return new ControlLabels(marked.shown(), language).all().stream()
+            .map(span -> new ItalicSpan(marked.at(span.start()), marked.past(span.end()))).toList();
     }
 
     private static boolean separatePredicates(ReferenceNaming naming, RuleMatch match) {

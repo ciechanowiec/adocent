@@ -30,7 +30,10 @@ class PolishControlLabelTest {
             "Pod przyciskiem _Zaloguj się_ jest pole tekstowe.", "Otwórz zakładkę _Moje konto_.",
             "Kliknij odnośnik _Zarejestruj się_.", "Wybierz element _Wyloguj się_.",
             "Wybierz pozycję menu _Wyloguj się_.", "Wybierz przyciski _Zaloguj się_.",
-            "[[konto]]Przycisk _Zaloguj się_ otwiera formularz."
+            "[[konto]]Przycisk _Zaloguj się_ otwiera formularz.",
+            "Kliknij przycisk xref:#konto[_Zaloguj się_].",
+            "Kliknij przycisk xref:#konto[__Moje konto__].",
+            "Przycisk xref:#konto[_Zaloguj się_] otwiera formularz."
         }
     )
     void acceptsPolishLabelsAndInflectedControlNouns(String prose, @TempDir Path workspace) {

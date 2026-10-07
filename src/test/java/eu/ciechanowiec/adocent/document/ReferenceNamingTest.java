@@ -121,6 +121,26 @@ class ReferenceNamingTest {
         assertEquals(written.length(), naming.past("Read a lint run^ today.".length()));
     }
 
+    @Test
+    void retainsItalicReferenceLabelsAndTheirSourceMapping() {
+        String written = "The reader selects the xref:#join-button[_Sign up_] button.";
+        ReferenceNaming naming = new ReferenceNaming(written, AnchorText.none(), true);
+        String shown = naming.shown();
+        assertEquals("The reader selects the Sign up button.", shown);
+        assertEquals(written.indexOf("Sign up"), naming.at(shown.indexOf("Sign up")));
+        assertEquals(
+            written.indexOf("Sign up") + "Sign up".length(),
+            naming.past(shown.indexOf("Sign up") + "Sign up".length())
+        );
+        ReferenceNaming marked = new ReferenceNaming(written);
+        assertEquals("The reader selects the _Sign up_ button.", marked.shown());
+        assertEquals(written.indexOf("_Sign up_"), marked.at(marked.shown().indexOf("_Sign up_")));
+        assertEquals(
+            written.indexOf("_Sign up_") + "_Sign up_".length(),
+            marked.past(marked.shown().indexOf("_Sign up_") + "_Sign up_".length())
+        );
+    }
+
     /*
      * A footnote renders as a mark rather than as wording, so the reading LanguageTool is given has
      * the whole macro out of it. The reading every other rule is given keeps it, because a rule about

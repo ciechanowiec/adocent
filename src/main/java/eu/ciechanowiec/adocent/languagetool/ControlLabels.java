@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 /**
  * Capitalized italic labels beside a control noun in the language being checked.
  *
- * @param written  the original sentence with its markup
+ * @param written  the sentence reading with its italic delimiters retained
  * @param language the language whose control nouns establish a label
  */
 record ControlLabels(String written, Language language) {
@@ -29,7 +29,7 @@ record ControlLabels(String written, Language language) {
     /**
      * Reads complete labels without treating ordinary emphasis as a label declaration.
      *
-     * @return the recognized labels at their original source positions
+     * @return the recognized labels at their positions within the supplied reading
      */
     List<ItalicSpan> all() {
         TermText text = new TermText(this.written());

@@ -30,7 +30,7 @@ class MarkedControlLabelTest {
             "Choose the _Sign out_ item.", "Choose the __Sign out__ menu item.",
             "The menu has a _Sign out_ item.", "The _Sign out_ item starts the flow.",
             "The _Sign out_ command closes the session.", "Choose the _Back up_ option.",
-            "Choose the _Sign up_ button."
+            "Choose the _Sign up_ button.", "Choose the xref:#sign-out[_Sign out_] item."
         }
     )
     void acceptsMarkedPhrasalVerbControls(String prose, @TempDir Path workspace) {
