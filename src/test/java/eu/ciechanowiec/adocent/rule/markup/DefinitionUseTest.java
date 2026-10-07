@@ -230,15 +230,17 @@ class DefinitionUseTest {
     void preservesAmbiguousOpeningCapitalsWithoutRelaxingEstablishedNames(
         String written, String shown, int expected, @TempDir Path root
     ) {
-        String body = "[[term]]_%s_ is a description of the concept.\n\nRead xref:#term[%s]."
+        String body = "[[term]]_%s_ is a description of the concept.%n%nRead xref:#term[%s]."
             .formatted(written, shown);
         assertEquals(expected, new DefinitionUse(EMPTY).findings(parsed(root, body, Language.ENGLISH)).size());
     }
 
     @Test
     void retainsAnAmbiguousCapitalChosenInsideTheDefinitionSentence(@TempDir Path root) {
-        String body = "The term [[garden]]_Rose garden_ is a plot of land.\n\n"
-            + "Read xref:#garden[rose garden].";
+        String body = """
+            The term [[garden]]_Rose garden_ is a plot of land.
+
+            Read xref:#garden[rose garden].""";
         assertEquals(1, new DefinitionUse(EMPTY).findings(parsed(root, body, Language.ENGLISH)).size());
     }
 
@@ -248,8 +250,10 @@ class DefinitionUseTest {
     void letsFixedVocabularySettleAnAmbiguousOpeningCapital(String entry, int expected, @TempDir Path root) {
         Path vocabularyFile = Files.writeString(root.resolve("vocabulary.txt"), entry);
         Vocabulary vocabulary = new VocabularyAssembly(Language.ENGLISH, vocabularyFile).assembled();
-        String body = "[[garden]]_Rose garden_ is a plot of land.\n\n"
-            + "Read xref:#garden[rose garden].";
+        String body = """
+            [[garden]]_Rose garden_ is a plot of land.
+
+            Read xref:#garden[rose garden].""";
         assertEquals(expected, new DefinitionUse(vocabulary).findings(parsed(root, body, Language.ENGLISH)).size());
     }
 

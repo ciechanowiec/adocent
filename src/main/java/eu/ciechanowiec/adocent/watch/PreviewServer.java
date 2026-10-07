@@ -66,6 +66,7 @@ final class PreviewServer implements AutoCloseable {
     private static final Map<String, Asset> ASSETS = Map.of(
         "/", new Asset("/watch/preview.html", PAGE),
         "/_adocent/preview.js", new Asset("/watch/preview.js", "text/javascript; charset=utf-8"),
+        "/_adocent/navigation.js", new Asset("/watch/navigation.js", "text/javascript; charset=utf-8"),
         "/_adocent/preview.css", new Asset("/watch/preview.css", "text/css; charset=utf-8")
     );
 

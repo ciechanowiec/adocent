@@ -595,6 +595,7 @@ ready for adocent lint and adocent convert.
 
 . An open xref:#preview[preview] shows each xref:#update[update] without a visible reload. The preview lays out the new rendering off-screen, with its images and the scripts that the xref:#document[document] carries, and then shows it in place of the old rendering in one step.
 . The scripts that the xref:#document[document] carries run in every rendering, as they run when a browser opens the HTML that xref:#converting[`convert`] writes.
+. Following a link to an anchor in the shown document adds its fragment to the xref:#preview-address[preview address] in the browser's address bar. Opening that address in another tab or window, or reloading it, shows the same anchor while the `watch` run lasts. The browser's Back and Forward commands move between followed anchors. An xref:#update[update] keeps the fragment and adds no navigation-history entry.
 . The block at the top of the visible part of the xref:#preview[preview] keeps its place on the screen across an xref:#update[update], including when content above it changes height. The table of contents keeps its scroll position.
 . After an xref:#update[update], each block whose text changed carries a tint that fades within two seconds. A change limited to generated numbering, such as section numbers, footnote numbers, and the text of cross-references, tints no block. The first rendering tints nothing.
 . A [[status-badge]]_status badge_ in a corner of the xref:#preview[preview] states:

@@ -49,6 +49,11 @@ class PreviewServerTest {
             assertTrue(page.body().contains("adocent-frame-a"), page.body());
             assertEquals("no-store", page.headers().firstValue("Cache-Control").orElseThrow());
             assertTrue(get(server, "_adocent/preview.js").body().contains("EventSource"));
+            HttpResponse<String> navigation = get(server, "_adocent/navigation.js");
+            assertEquals(OK, navigation.statusCode());
+            assertEquals(
+                "text/javascript; charset=utf-8", navigation.headers().firstValue("Content-Type").orElseThrow()
+            );
             assertTrue(
                 get(server, "_adocent/preview.css").headers().firstValue("Content-Type").orElseThrow().startsWith(
                     "text/css"

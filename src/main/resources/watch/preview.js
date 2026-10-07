@@ -1,3 +1,5 @@
+import { linked } from './navigation.js';
+
 // The page that holds a preview kept current by adocent watch.
 //
 // Each rendering is loaded into a frame of its own, out of sight behind the one shown, with its
@@ -196,7 +198,7 @@
         frame.onload = function () {
             settled(frame, rendering);
         };
-        frame.src = rendering.url;
+        frame.contentWindow.location.replace(rendering.url + window.location.hash);
     }
 
     function settled(frame, rendering) {
@@ -244,9 +246,10 @@
         frame.contentWindow.addEventListener('resize', placeMarkers);
         frame.contentWindow.addEventListener('keydown', escaped);
         homed(doc);
+        linked(frame);
         if (before) {
             before.onload = null;
-            before.src = 'about:blank';
+            before.contentWindow.location.replace('about:blank');
         }
         refreshed();
         if (state && state.rendering && state.rendering.update !== shownUpdate) {

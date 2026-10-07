@@ -37,12 +37,19 @@ final class LaterNounPhrase {
 
     private static boolean temporal(RuleMatch match) {
         List<AnalyzedTokenReadings> pattern = PatternTokens.of(match);
-        if (pattern.size() != CONTEXT || !adjectival(pattern.get(1)) || !pattern.getLast().hasPosTag("NNS")) {
+        if (pattern.size() != CONTEXT) {
             return false;
         }
-        List<AnalyzedTokenReadings> after = after(match, pattern.getLast());
-        return !after.isEmpty() && (pluralPredicate(after.getFirst())
-            || (introduced(match, pattern.getFirst()) && boundary(after.getFirst())));
+        boolean nominal = adjectival(pattern.get(1)) && pattern.getLast().hasPosTag("NNS");
+        return nominal && after(match, pattern.getLast()).stream().findFirst()
+            .filter(token -> completed(match, pattern.getFirst(), token)).isPresent();
+    }
+
+    private static boolean completed(
+        RuleMatch match, AnalyzedTokenReadings determiner, AnalyzedTokenReadings next
+    ) {
+        boolean prepositional = introduced(match, determiner) && boundary(next);
+        return pluralPredicate(next) || prepositional;
     }
 
     private static boolean adjectival(AnalyzedTokenReadings token) {
@@ -59,8 +66,9 @@ final class LaterNounPhrase {
     }
 
     private static boolean boundary(AnalyzedTokenReadings token) {
-        return token.hasPosTag("PCT") || token.hasPosTag("SENT_END") || token.hasPosTag("IN")
-            || token.hasPosTag("VBZ") || pluralPredicate(token);
+        boolean punctuation = token.hasPosTag("PCT") || token.hasPosTag("SENT_END");
+        boolean continuation = token.hasPosTag("IN") || token.hasPosTag("VBZ") || pluralPredicate(token);
+        return punctuation || continuation;
     }
 
     private static List<AnalyzedTokenReadings> after(RuleMatch match, AnalyzedTokenReadings head) {
