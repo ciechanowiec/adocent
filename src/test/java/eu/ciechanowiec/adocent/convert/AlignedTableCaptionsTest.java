@@ -66,10 +66,12 @@ class AlignedTableCaptionsTest {
 
     @Test
     void alignsCaptionsWithTheVisibleTableEdgeAtEachListDepth() {
+        AlignedTableCaptions captions = new AlignedTableCaptions();
+        FittedTableWidths widths = new FittedTableWidths();
         for (String left : new String[] {"720", "1440", "2160"}) {
             String input = CAPTION + TABLE.formatted("<w:tblInd w:w=\"" + left + "\" w:type=\"dxa\" />");
-            String captioned = new AlignedTableCaptions().applied(input);
-            String fitted = new FittedTableWidths().applied(captioned);
+            String captioned = captions.applied(input);
+            String fitted = widths.applied(captioned);
             assertTrue(fitted.contains("<w:ind w:left=\"" + left + "\" />"), fitted);
             assertEquals(WordRun.text(input), WordRun.text(fitted));
             assertTrue(fitted.contains("<w:i />"), fitted);

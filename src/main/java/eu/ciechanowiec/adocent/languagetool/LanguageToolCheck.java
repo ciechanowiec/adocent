@@ -196,6 +196,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(PossessiveIts::keeps)
             .filter(PossessiveNoun::keeps)
             .filter(PostposedModifier::keeps)
+            .filter(PrepositionalTo::keeps)
             .filter(RangedCause::keeps)
             .filter(RelativeAttachment::keeps)
             .filter(RelativeOne::keeps)

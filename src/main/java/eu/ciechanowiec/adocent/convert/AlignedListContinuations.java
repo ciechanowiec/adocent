@@ -35,6 +35,8 @@ record AlignedListContinuations(NumberingLevels levels, ContinuationNumbers cont
 
     private static final String CELL_END = "</w:tc>";
 
+    private static final String TABLE_CAPTION = "w:pStyle w:val=\"TableCaption\"";
+
     private static final Pattern HEADING = Pattern.compile("<w:pStyle w:val=\"Heading[1-6]\"");
 
     @Override
@@ -89,7 +91,7 @@ record AlignedListContinuations(NumberingLevels levels, ContinuationNumbers cont
      * cannot close the list that the table continues.
      */
     private static String cleared(String paragraph, Map<Integer, Integer> open) {
-        if (WordRun.speaks(paragraph) && !paragraph.contains("w:pStyle w:val=\"TableCaption\"")) {
+        if (WordRun.speaks(paragraph) && !paragraph.contains(TABLE_CAPTION)) {
             open.clear();
         }
         return paragraph;
