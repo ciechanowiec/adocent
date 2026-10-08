@@ -41,23 +41,28 @@ public record PreviewWorker(SafePath document, HostAccount account, Duration pat
     /**
      * Serves requests until there are no more.
      *
+     * <p>Answers stop before the lint is interrupted. A write already admitted finishes before this
+     * method returns, so the caller can close its output, while a lint still computing is abandoned.
+     *
      * @param requests the lines the host writes, one request to a line
      * @throws eu.ciechanowiec.adocent.host.FailedRunException when a line holds no request
      */
     public void served(BufferedReader requests) {
+        WorkerAnswers replies = new WorkerAnswers(this.answers());
         PreviewLint lint = new PreviewLint(
-            ProjectRepository.requiredAt(this.document().value()), this.document(), this.account(), this.answers()
+            ProjectRepository.requiredAt(this.document().value()), this.document(), this.account(), replies::written
         );
-        try (LintTurns lints = new LintTurns(lint::linted)) {
-            requests.lines().map(UpdateRequest::of).forEach(request -> this.answered(request, lints));
+        // Resources close in reverse order: finish admitted writes before interruption can reach them.
+        try (LintTurns lints = new LintTurns(lint::linted); replies) {
+            requests.lines().map(UpdateRequest::of).forEach(request -> this.answered(request, lints, replies));
         }
     }
 
-    private void answered(UpdateRequest request, LintTurns lints) {
+    private void answered(UpdateRequest request, LintTurns lints, WorkerAnswers replies) {
         WorkerAnswer answer = new ArrivingFiles(this.root(), this.patience()).arrived(request.files())
             ? new Attempt<>(() -> this.rendered(request)).answered(reason -> new RenderFailed(request.update(), reason))
             : new StateUnseen(request.update());
-        this.answers().accept(answer.line());
+        replies.written(answer.line());
         if (answer instanceof Rendered) {
             lints.offer(request);
         }
