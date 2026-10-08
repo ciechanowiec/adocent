@@ -19,6 +19,11 @@ import org.languagetool.rules.RuleMatch;
  * or transfer an explicitly stated object to a recipient. Inflection is read from the analyzed verb
  * lemma, and no recipient vocabulary is excluded. Verbs admitting an infinitive, such as
  * {@code apply}, {@code agree}, and {@code plan}, deliberately establish neither construction.
+ *
+ * <p>The second pattern also mistakes the affected noun after {@code what happens to} for a verb.
+ * Its upstream exception requires a noun-phrase end tag that the chunker can lose. The interrogative
+ * {@code what}, optionally followed by a modal, establishes the event reading of {@code happen}.
+ * A personal subject or {@code who} does not: {@code she happens to knows} needs an infinitive.
  */
 @UtilityClass
 final class PrepositionalTo {
@@ -45,7 +50,27 @@ final class PrepositionalTo {
      * @return whether the match remains a finding
      */
     static boolean keeps(RuleMatch match) {
-        return !PATTERN.equals(match.getRule().getFullId()) || !nominal(match);
+        boolean complement = PATTERN.equals(match.getRule().getFullId()) && nominal(match);
+        boolean event = "TO_NON_BASE[2]".equals(match.getRule().getFullId()) && affected(match);
+        return !(complement || event);
+    }
+
+    private static boolean affected(RuleMatch match) {
+        List<AnalyzedTokenReadings> tokens = PatternTokens.of(match);
+        if (tokens.size() != CONTEXT || !tokens.getLast().hasPosTag(PLURAL_NOUN)) {
+            return false;
+        }
+        AnalyzedTokenReadings governor = tokens.getFirst();
+        return verbIn(governor, Set.of("happen")) && eventSubject(match, governor);
+    }
+
+    private static boolean eventSubject(RuleMatch match, AnalyzedTokenReadings governor) {
+        List<AnalyzedTokenReadings> before = MarkedTokens.before(match, governor).reversed();
+        return before.stream().skip(!before.isEmpty() && before.getFirst().hasPosTag("MD") ? 1 : 0)
+            .findFirst()
+            .filter(token -> "what".equalsIgnoreCase(token.getToken()))
+            .filter(token -> token.hasPosTag("WP") || token.hasPosTag("WDT"))
+            .isPresent();
     }
 
     private static boolean nominal(RuleMatch match) {

@@ -20,6 +20,10 @@ import java.util.stream.Stream;
  */
 public record RuleSelection(EffectiveConfiguration configuration, Set<RuleId> identifiers) {
 
+    private static final RuleId PLAIN_HYPHENS = RuleId.of("Markup", "NoDashes");
+
+    private static final RuleId EN_DASHES = RuleId.of("LanguageTool", "HYPHEN_TO_EN");
+
     /**
      * Copies the identities so that execution and reporting retain the same selection.
      */
@@ -41,8 +45,20 @@ public record RuleSelection(EffectiveConfiguration configuration, Set<RuleId> id
                     .filter(rule -> rule.appliesTo(configuration.language()))
                     .map(BuiltInRule::id),
                 new LanguageToolCatalog(configuration.language()).available().stream()
-            ).filter(configuration::enabled).collect(Collectors.toUnmodifiableSet())
+            ).filter(configuration::enabled)
+                .filter(identifier -> compatible(configuration, identifier))
+                .collect(Collectors.toUnmodifiableSet())
         );
+    }
+
+    /*
+     * Every HYPHEN_TO_EN pattern requests an en dash. The active plain-hyphen policy forbids that
+     * replacement, irrespective of how the rule or its category was enabled. Applying this boundary
+     * at selection keeps linting, availability and counts consistent, while a project that disables
+     * NoDashes can still use the upstream typography rule. Shared engines retain their rule set.
+     */
+    private static boolean compatible(EffectiveConfiguration configuration, RuleId identifier) {
+        return !EN_DASHES.equals(identifier) || !configuration.enabled(PLAIN_HYPHENS);
     }
 
     @Override

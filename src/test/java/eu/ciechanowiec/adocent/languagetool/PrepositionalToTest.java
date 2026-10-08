@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
@@ -29,11 +30,42 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class PrepositionalToTest {
 
+    private static final RuleId RULE = RuleId.of("LanguageTool", "TO_NON_BASE");
+
     private static final int PROSE_LINE = 3;
 
     private static final String NOUN_SENTENCE = "Admission is limited to guests with reservations.";
 
     private static final String DEFINITIONS = "\n\n[[guests,guests]]A _guest_ holds a ticket.\n";
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Decide what should happen to forms already filed.",
+            "The librarian must decide what happens to books already borrowed.",
+            "Decide what happened to forms already filed.",
+            "Decide what happens to requests already approved.",
+            "Decide what happens to _files_ already saved."
+        }
+    )
+    void acceptsTheNounAffectedByWhatHappens(String prose, @TempDir Path root) {
+        assertEquals(0, new EnglishFindings(root, RULE).count(prose));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The clerk wants to files the report.",
+            "The clerk happens to files the report.",
+            "The clerk happens to books already borrowed.",
+            "Decide who happens to books already borrowed.",
+            "The clerk needs to files already saved.",
+            "The clerk tries to books already borrowed."
+        }
+    )
+    void retainsInfinitivesIncludingTheOtherSenseOfHappen(String prose, @TempDir Path root) {
+        assertEquals(1, new EnglishFindings(root, RULE).count(prose));
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -55,6 +87,7 @@ class PrepositionalToTest {
     @CsvSource(
         delimiter = '|',
         value = {
+            "The clerk wants to _files_ the report.|files|file",
             "The clerk needs to _attaches_ a label.|attaches|attach",
             "The assistant tries to https://example.org/action[processes] the order.|processes|process",
             "The coordinator plans to xref:#guests[reviews] the request.|reviews|review"
