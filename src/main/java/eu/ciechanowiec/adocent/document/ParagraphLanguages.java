@@ -87,10 +87,9 @@ public record ParagraphLanguages(ParsedDocument parsed, Map<Integer, String> blo
         Optional<String> first = Optional.ofNullable(this.blocks().get(paragraph.position()));
         return first.filter(
             code -> positions(paragraph).allMatch(position -> code.equals(this.blocks().get(position)))
-        )
-            .flatMap(
-                code -> Stream.of(Language.values()).filter(language -> language.label().equals(code)).findFirst()
-            );
+        ).flatMap(
+            code -> Stream.of(Language.values()).filter(language -> language.label().equals(code)).findFirst()
+        );
     }
 
     private static IntStream positions(BodyParagraph paragraph) {

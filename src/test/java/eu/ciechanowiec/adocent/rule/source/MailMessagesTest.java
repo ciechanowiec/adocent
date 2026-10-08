@@ -86,8 +86,7 @@ class MailMessagesTest {
                 day -> MailFiles.message(
                     MailFiles.PIOTR, "%d Sep 2026 09:00 +0000".formatted(day), MailFiles.plain("Day.")
                 )
-            )
-            .toList();
+            ).toList();
         MailMessages read = read(
             MailFiles.message(OFFICE, "Fri, 25 Sep 2026 07:00:00 +0000", MailFiles.digest(gathered))
         );

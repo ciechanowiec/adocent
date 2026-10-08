@@ -66,8 +66,7 @@ class NativeHeadingWordingTest {
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument document = new DocumentParse(
             repository, repository.verified(input).orElseThrow(), Language.ENGLISH
-        )
-            .parsed();
+        ).parsed();
         assertEquals(header.lines().count(), document.facts().headings().getFirst().position());
         assertEquals(1, new Wording(document).headings().size());
     }
@@ -91,8 +90,7 @@ class NativeHeadingWordingTest {
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument document = new DocumentParse(
             repository, repository.verified(input).orElseThrow(), Language.ENGLISH
-        )
-            .parsed();
+        ).parsed();
         assertEquals(
             List.of("How to Sort Packaging", "Examples"),
             new Wording(document).headings().stream().map(WordedHeading::wording).toList()

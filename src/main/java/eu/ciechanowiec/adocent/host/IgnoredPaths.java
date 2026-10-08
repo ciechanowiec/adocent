@@ -171,7 +171,6 @@ public record IgnoredPaths(ProjectRepository repository, GitProgram git) {
         return IntStream.iterate(0, start -> start + FIELDS < fields.length, start -> start + FIELDS)
             .mapToObj(
                 start -> new IgnoreDecision(fields[start], fields[start + 1], fields[start + 2], fields[start + 3])
-            )
-            .collect(Collectors.toMap(IgnoreDecision::probe, Function.identity(), (first, _) -> first));
+            ).collect(Collectors.toMap(IgnoreDecision::probe, Function.identity(), (first, _) -> first));
     }
 }

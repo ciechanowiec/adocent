@@ -69,8 +69,7 @@ record LanguageSpanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
                 line -> WORD.matcher(line.wording()).results()
                     .filter(word -> !this.vocabulary().accepts(word.group()) && wrong(speller, word.group()))
                     .map(word -> line.found(word, said(word.group(), language)))
-            )
-            .toList();
+            ).toList();
     }
 
     private static SpellingCheckRule speller(JLanguageTool engine) {

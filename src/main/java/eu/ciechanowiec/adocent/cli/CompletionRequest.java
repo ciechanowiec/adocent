@@ -50,8 +50,7 @@ public record CompletionRequest() implements CommandRequest {
     static String script() {
         return AutoComplete.bash(
             CommandGrammar.ROOT, new CommandLine(new CommandGrammar().specification())
-        )
-            .lines()
+        ).lines()
             .flatMap(CompletionRequest::offering)
             .collect(Collectors.joining(NEWLINE));
     }

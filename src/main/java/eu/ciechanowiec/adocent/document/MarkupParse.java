@@ -73,8 +73,7 @@ record MarkupParse(DocumentSource source, Path input) {
                 raised -> Optional.ofNullable(REPORTED.get(raised.getSeverity().name()))
                     .map(severity -> this.complaint(raised, severity))
                     .stream()
-            )
-            .toList();
+            ).toList();
     }
 
     private RenderDiagnostic complaint(LogRecord raised, Severity severity) {

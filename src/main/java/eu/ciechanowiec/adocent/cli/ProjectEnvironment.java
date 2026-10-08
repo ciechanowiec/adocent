@@ -167,7 +167,6 @@ public final class ProjectEnvironment {
                 command -> this.boundary.crossing()
                     .map(invocation -> new ContainerCrossing(invocation, this))
                     .map(crossing -> crossing.handedOver(request, command))
-            )
-            .orElseGet(() -> request.performedIn(this));
+            ).orElseGet(() -> request.performedIn(this));
     }
 }

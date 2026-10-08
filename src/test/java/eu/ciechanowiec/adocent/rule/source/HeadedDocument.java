@@ -104,8 +104,7 @@ public record HeadedDocument(List<Map.Entry<String, String>> paragraphs, String 
                 paragraph -> "<w:p>%s<w:r><w:t xml:space=\"preserve\">%s</w:t></w:r></w:p>".formatted(
                     WORD_KINDS.get(paragraph.getKey()), paragraph.getValue()
                 )
-            )
-            .collect(Collectors.joining());
+            ).collect(Collectors.joining());
         Map<String, String> parts = new TreeMap<>(
             Map.of(
                 "word/document.xml", "%s<w:document xmlns:w=\"%s\"><w:body>%s</w:body></w:document>".formatted(

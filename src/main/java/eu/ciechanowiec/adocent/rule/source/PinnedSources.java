@@ -51,8 +51,7 @@ record PinnedSources(SourceReading reading, GitState git) {
                             this.reading().repository().root().relativize(file).toString()
                         )
                     ).stream()
-            )
-            .toList();
+            ).toList();
     }
 
     private Finding found(BibliographyEntry entry, String message) {

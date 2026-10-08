@@ -216,8 +216,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
                 match -> checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())
                     .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, match)))
                     .stream()
-            )
-            .toList();
+            ).toList();
     }
 
     /*

@@ -122,8 +122,7 @@ public record EffectiveConfiguration(
             .or(
                 () -> this.atTopLevel(RULES, identifier.toString())
                     .map(entry -> entry.get(declared.name()))
-            )
-            .map(JsonNode::asInt);
+            ).map(JsonNode::asInt);
     }
 
     private Optional<JsonNode> atLanguage(String section, String key) {

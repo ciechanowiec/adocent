@@ -142,8 +142,7 @@ record MailPart(MailHead head, String written, int body, int end) {
     List<MailPart> parts(String boundary, MailBudget budget, int depth) throws IOException {
         Matcher lines = Pattern.compile(
             "^--" + Pattern.quote(boundary) + "(--)?[ \\t]*\\r?$", Pattern.MULTILINE | Pattern.UNIX_LINES
-        )
-            .matcher(this.written())
+        ).matcher(this.written())
             .region(this.body(), this.end());
         List<MailPart> parts = new ArrayList<>();
         int open = this.opening(lines);

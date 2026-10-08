@@ -76,8 +76,7 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
             .filter(
                 match -> this.swap(line.matched(match))
                     .outsideReplacement(line.wording(), match.start(), match.end())
-            )
-            .map(match -> line.found(match, this.said(line, match)));
+            ).map(match -> line.found(match, this.said(line, match)));
     }
 
     private String said(WordedLine line, MatchResult match) {

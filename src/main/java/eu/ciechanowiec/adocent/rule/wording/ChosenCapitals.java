@@ -104,8 +104,7 @@ public record ChosenCapitals(Set<String> words) {
             .filter(
                 index -> !capital(words.get(index).group())
                     || !SPACE.equals(wording.substring(words.get(index - 1).end(), words.get(index).start()))
-            )
-            .findFirst().orElse(words.size());
+            ).findFirst().orElse(words.size());
         return wording.substring(words.get(first).start(), words.get(until - 1).end());
     }
 

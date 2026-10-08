@@ -51,8 +51,7 @@ record TermRun(SourceLine line, List<TermWord> words) {
                 length -> IntStream.rangeClosed(0, size - length)
                     .filter(first -> this.whole(first, length))
                     .mapToObj(first -> this.span(first, length))
-            )
-            .toList();
+            ).toList();
     }
 
     /**

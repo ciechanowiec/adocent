@@ -38,8 +38,7 @@ record OneSentencePerLine() implements DocumentCheck {
                     paragraph, "Paragraph writes exactly one sentence on each source line; "
                         + "write continuous prose without a line break for every sentence"
                 )
-            )
-            .toList();
+            ).toList();
     }
 
     private static boolean separated(Paragraph paragraph) {

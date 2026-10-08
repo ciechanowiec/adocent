@@ -87,8 +87,7 @@ class ReferenceRenderingTest {
                 row -> Pattern.compile("<td class=\"hdlist[12]\">(.*?)</td>", Pattern.DOTALL)
                     .matcher(row.group()).results().map(cell -> cell.group(1).replaceAll("<[^>]+>", "").strip())
                     .toList()
-            )
-            .toList();
+            ).toList();
         assertEquals(
             List.of(
                 List.of("Title", "Gate Record Details"), List.of("Type", "Other"),

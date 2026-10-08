@@ -75,8 +75,7 @@ record EntrySchema(BibliographyEntry entry) {
                     reached -> reached.kind() == SourceClass.REQUEST
                         ? List.<SchemaField>of()
                         : this.kind().stream().flatMap(type -> type.required().stream()).toList()
-                )
-                .orElseGet(List::of).stream(),
+                ).orElseGet(List::of).stream(),
             this.statusRequired() ? Stream.of(STATUS) : Stream.<SchemaField>empty(),
             this.reachable().stream().flatMap(reached -> reached.required().stream())
         ).flatMap(fields -> fields).toList();
@@ -116,8 +115,7 @@ record EntrySchema(BibliographyEntry entry) {
                     type.fields().stream(),
                     Stream.of(STATUS),
                     reached.fields().stream()
-                )
-                    .flatMap(fields -> fields)
+                ).flatMap(fields -> fields)
                     .toList()
             );
     }

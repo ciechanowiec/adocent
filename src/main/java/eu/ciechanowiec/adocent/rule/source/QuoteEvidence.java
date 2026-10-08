@@ -99,8 +99,7 @@ record QuoteEvidence(SourceReading reading) {
                 quote -> quote.checked(
                     searched(readings, quote.file()), Optional.ofNullable(positions.get(quote.file())).orElseThrow()
                 )
-            )
-            .toList();
+            ).toList();
     }
 
     /*

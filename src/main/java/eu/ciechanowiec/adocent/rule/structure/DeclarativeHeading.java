@@ -40,8 +40,7 @@ record DeclarativeHeading(Vocabulary vocabulary) implements BuiltInCheck {
                     () -> clause.predicate(heading.wording())
                         .map(offset -> statement(heading, offset))
                 )
-            )
-            .flatMap(Optional::stream)
+            ).flatMap(Optional::stream)
             .toList();
     }
 

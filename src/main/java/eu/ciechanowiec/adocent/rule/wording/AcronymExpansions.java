@@ -106,8 +106,7 @@ public record AcronymExpansions(Set<String> terms) {
             .filter(
                 trailing -> trailing.getFirst().start() == 0
                     || match.group(1).charAt(trailing.getFirst().start() - 1) != '-'
-            )
-            .filter(trailing -> spells(trailing.stream().map(MatchResult::group).toList(), acronym))
+            ).filter(trailing -> spells(trailing.stream().map(MatchResult::group).toList(), acronym))
             .findFirst()
             .map(
                 trailing -> new AcronymExpansion(

@@ -99,8 +99,7 @@ record FixedKoreanLabels() {
                     return REFERENCE.matcher(paragraph)
                         .replaceFirst("<w:numId w:val=\"" + identifier + "\" />");
                 }
-            )
-            .orElse(paragraph);
+            ).orElse(paragraph);
     }
 
     private static String definition(int identifier, String label) {

@@ -57,8 +57,7 @@ record InProcessWorker(BufferedWriter requests, BufferedReader answers, Thread w
             ReentrantLock writing = new ReentrantLock();
             new PreviewWorker(
                 document, IsolatedAccount.configured(), PATIENCE, line -> written(answering, writing, line)
-            )
-                .served(reading);
+            ).served(reading);
         }
     }
 

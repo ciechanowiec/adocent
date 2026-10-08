@@ -39,8 +39,7 @@ public record AuthoredSentence(SourceFragment source, String text, int offset) {
         return parsed.facts().structure().references().paragraphs().stream()
             .flatMap(
                 body -> in(fragment(document.source(), body), fragment(masked, body), document.language()).stream()
-            )
-            .toList();
+            ).toList();
     }
 
     /**

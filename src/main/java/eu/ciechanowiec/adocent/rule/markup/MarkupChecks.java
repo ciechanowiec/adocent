@@ -31,8 +31,7 @@ public record MarkupChecks(Vocabulary vocabulary) {
             new InlineChecks(this.vocabulary()).all(),
             new LinkChecks().all(),
             new BlockChecks(this.vocabulary()).all()
-        )
-            .flatMap(List::stream)
+        ).flatMap(List::stream)
             .toList();
     }
 }

@@ -86,8 +86,7 @@ class StyledEngineTest {
         new PdfConversion(
             new SourceDocument(workspace.sourceRecord()),
             new CitationTree(new CitationReading(workspace.parsed(workspace.sourceRecord()))), workspace.resources()
-        )
-            .into(root.resolve("source-record.pdf"));
+        ).into(root.resolve("source-record.pdf"));
         JsonNode evidence = pdfRuns(workspace);
         JsonNode runs = evidence.get("runs");
         double body = run(runs, "The adjacent body describes the gate.").get(SIZE).asDouble();

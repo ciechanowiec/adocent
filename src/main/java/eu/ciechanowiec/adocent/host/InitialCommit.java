@@ -59,8 +59,7 @@ record InitialCommit(ProjectRepository repository, GitProgram git) {
                 variable -> this.git().answer(
                     directory, List.of(CONFIGURATION_OPTION, CONFIGURED_IDENTITY, "var", variable)
                 )
-            )
-            .filter(reply -> reply.code() != 0)
+            ).filter(reply -> reply.code() != 0)
             .findFirst()
             .ifPresent(
                 _ -> {

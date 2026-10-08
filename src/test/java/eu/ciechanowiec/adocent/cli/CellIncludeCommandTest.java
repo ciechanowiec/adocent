@@ -38,8 +38,7 @@ class CellIncludeCommandTest {
                         SEPARATOR, row.get("rule").asString(), row.get("path").asString(), row.get("line").asString(),
                         row.get("column").asString()
                     )
-                )
-                .toList()
+                ).toList()
         );
         String message = findings.getLast().get("message").asString();
         assertTrue(

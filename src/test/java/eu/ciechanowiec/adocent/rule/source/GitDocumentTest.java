@@ -156,8 +156,7 @@ class GitDocumentTest {
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument document = new DocumentParse(
             repository, repository.required(root.resolve(input)), Language.ENGLISH
-        )
-            .parsed();
+        ).parsed();
         return new SourceReading(document, repository);
     }
 

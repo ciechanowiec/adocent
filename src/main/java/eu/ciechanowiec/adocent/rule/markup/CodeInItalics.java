@@ -46,8 +46,7 @@ record CodeInItalics() implements BuiltInCheck {
         String text = line.text();
         return Stream.concat(
             UNCONSTRAINED.matcher(text).results(), CONSTRAINED.matcher(text).results()
-        )
-            .flatMap(CodeInItalics::column)
+        ).flatMap(CodeInItalics::column)
             .distinct()
             .map(
                 column -> new Finding(

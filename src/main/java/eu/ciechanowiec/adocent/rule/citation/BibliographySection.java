@@ -117,8 +117,7 @@ record BibliographySection(ParsedDocument parsed) {
                     Stream.of(sourceRecord.position()), sourceRecord.fields().stream()
                         .flatMap(fields -> fields.metadataLines().stream())
                 )
-            )
-            .collect(Collectors.toUnmodifiableSet());
+            ).collect(Collectors.toUnmodifiableSet());
         return new SourcesSection(this.parsed()).followingPositions()
             .stream()
             .filter(position -> !owned.contains(position) && !metadata.contains(position))
@@ -146,8 +145,7 @@ record BibliographySection(ParsedDocument parsed) {
             .filter(
                 line -> ATTRIBUTE.equals(line.text().strip())
                     || TRIPLE.matcher(AnchorDeclarations.withoutPassthrough(line.text())).find()
-            )
-            .toList();
+            ).toList();
     }
 
     /**

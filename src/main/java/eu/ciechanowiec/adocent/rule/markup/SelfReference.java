@@ -32,8 +32,7 @@ record SelfReference() implements BuiltInCheck {
                     .filter(ReferenceTarget::local)
                     .filter(target -> sections.naming(reference.position()).contains(target.identifier()))
                     .isPresent()
-            )
-            .map(SelfReference::finding).toList();
+            ).map(SelfReference::finding).toList();
     }
 
     private static Finding finding(ReferenceMark reference) {

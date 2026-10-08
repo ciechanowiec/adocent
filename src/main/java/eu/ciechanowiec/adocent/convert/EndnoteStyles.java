@@ -21,10 +21,8 @@ record EndnoteStyles() implements PartTransform {
             .map(
                 style -> style.replaceAll(
                     "((?:w:styleId|w:val)=\")Footnote(Text|BlockText|Reference|Anchor)(\")", "$1Endnote$2$3"
-                )
-                    .replace("w:val=\"footnote ", "w:val=\"endnote ")
-            )
-            .collect(Collectors.joining());
+                ).replace("w:val=\"footnote ", "w:val=\"endnote ")
+            ).collect(Collectors.joining());
         return XmlRewrite.once(xml, "</w:styles>", added + "</w:styles>");
     }
 }

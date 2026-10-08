@@ -27,8 +27,7 @@ record NativeVisuals(StructuralNode node, ProseContext context) {
     private Optional<NativeVisual> image(VisualContext ownership) {
         return SourceRecords.position(this.node()).filter(
             position -> position <= this.context().spans().source().count()
-        )
-            .flatMap(position -> this.imageAt(position, ownership));
+        ).flatMap(position -> this.imageAt(position, ownership));
     }
 
     private Optional<NativeVisual> imageAt(int position, VisualContext ownership) {

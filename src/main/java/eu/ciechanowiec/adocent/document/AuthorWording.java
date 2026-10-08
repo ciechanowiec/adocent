@@ -146,8 +146,7 @@ public record AuthorWording(
                     Stream.of(sourceRecord.position()), sourceRecord.fields().stream()
                         .flatMap(fields -> fields.metadataLines().stream())
                 )
-            )
-            .collect(Collectors.toUnmodifiableSet());
+            ).collect(Collectors.toUnmodifiableSet());
     }
 
     /**
@@ -224,16 +223,14 @@ public record AuthorWording(
         String claims = IntStream.rangeClosed(1, source.count())
             .mapToObj(
                 number -> silent.contains(number) ? blank(footnotes[number - 1]) : notation(footnotes[number - 1])
-            )
-            .collect(Collectors.joining("\n"));
+            ).collect(Collectors.joining("\n"));
         DocumentSource masked = new DocumentSource(
             IntStream.rangeClosed(1, source.count())
                 .mapToObj(
                     number -> wording.line(
                         source.at(number), footnotes[number - 1], silent.contains(number) || quotes.contains(number)
                     )
-                )
-                .toList()
+                ).toList()
         );
         return new Views(masked, silent, claims);
     }

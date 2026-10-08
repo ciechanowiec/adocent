@@ -116,8 +116,7 @@ final class MailMessages {
     private Stream<MailMessage> carrying(String quote) {
         return Stream.iterate(
             this.text.indexOf(quote), start -> start >= 0, start -> this.text.indexOf(quote, start + 1)
-        )
-            .map(start -> this.owner(start, start + quote.length()))
+        ).map(start -> this.owner(start, start + quote.length()))
             .flatMap(found -> found.stream().mapToObj(this.spoken::get))
             .distinct();
     }

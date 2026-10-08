@@ -49,8 +49,7 @@ record Arithmetic() implements BuiltInCheck {
             .flatMap(
                 number -> lines.edges(number).stream()
                     .flatMap(edges -> found(masked.at(number), new CalculationReading(edges, notation)))
-            )
-            .toList();
+            ).toList();
     }
 
     private static Stream<Finding> found(SourceLine line, CalculationReading reading) {

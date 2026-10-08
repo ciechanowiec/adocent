@@ -154,8 +154,7 @@ final class WorkbookCells {
             this.text.indexOf(quote, from),
             start -> start >= 0 && start + quote.length() <= to,
             start -> this.text.indexOf(quote, start + 1)
-        )
-            .filter(start -> this.whole(start, start + quote.length()));
+        ).filter(start -> this.whole(start, start + quote.length()));
     }
 
     private boolean whole(int start, int end) {

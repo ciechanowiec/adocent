@@ -44,11 +44,9 @@ record JsonText(Consumer<JsonGenerator> written) {
                     .withSeparators(
                         Separators.createDefaultInstance()
                             .withObjectNameValueSpacing(Separators.Spacing.AFTER)
-                    )
-                    .withObjectIndenter(indenter)
+                    ).withObjectIndenter(indenter)
                     .withArrayIndenter(indenter)
-            )
-            .enable(SerializationFeature.INDENT_OUTPUT)
+            ).enable(SerializationFeature.INDENT_OUTPUT)
             .build();
     }
 }

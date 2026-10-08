@@ -44,8 +44,7 @@ record Recognition(BufferedImage picture) {
         DetectorInput input = new DetectorInput(normalized);
         List<List<TextBox>> rows = new LineOrder(
             new DetectedBoxes(models.detector().run(input.tensor()), input).found()
-        )
-            .rows();
+        ).rows();
         CtcDecoding decoding = CtcDecoding.of(models.characters());
         List<String> lines = new ArrayList<>();
         for (List<TextBox> row : rows) {

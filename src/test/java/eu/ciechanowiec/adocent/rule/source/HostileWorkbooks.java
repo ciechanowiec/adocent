@@ -61,8 +61,7 @@ record HostileWorkbooks() {
                         .mapToObj(column -> "<c r=\"%c%d\"><v>%d</v></c>".formatted(column, row, row))
                         .collect(Collectors.joining())
                 )
-            )
-            .collect(Collectors.joining());
+            ).collect(Collectors.joining());
         String sheets = IntStream.range(0, SHEETS)
             .mapToObj(index -> "<sheet name=\"S%d\" sheetId=\"%d\" r:id=\"rId1\"/>".formatted(index, index + 1))
             .collect(Collectors.joining());

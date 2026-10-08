@@ -34,8 +34,7 @@ record DuplicateHeading() implements BuiltInCheck {
                     earlier -> headings.get(at).level() == headings.get(earlier).level()
                         && displays.get(at).sameWording(displays.get(earlier))
                 )
-            )
-            .mapToObj(at -> finding(headings.get(at), displays.get(at).visible())).toList();
+            ).mapToObj(at -> finding(headings.get(at), displays.get(at).visible())).toList();
     }
 
     /*

@@ -119,8 +119,7 @@ class UpstreamCompatibilityTest {
             new LanguageToolEngine().startedFor(Language.ENGLISH)
                 .check(
                     "The operator's identity is unknown. The records had been able to be recovered before the repair."
-                )
-                .stream().noneMatch(match -> "ABLE_TO_PASSIVE".equals(match.getRule().getId()))
+                ).stream().noneMatch(match -> "ABLE_TO_PASSIVE".equals(match.getRule().getId()))
         );
     }
 

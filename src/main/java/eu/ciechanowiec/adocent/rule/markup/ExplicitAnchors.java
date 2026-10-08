@@ -24,8 +24,7 @@ record ExplicitAnchors() implements BuiltInCheck {
             .filter(
                 reference -> targets.resolve(reference.occurrence())
                     .filter(target -> target.local() && !target.explicit()).isPresent()
-            )
-            .map(ExplicitAnchors::finding).toList();
+            ).map(ExplicitAnchors::finding).toList();
     }
 
     private static Finding finding(ReferenceMark reference) {

@@ -54,8 +54,7 @@ record DefinitionMentions(List<DefinitionTerm> terms, ReferenceTargets targets, 
             .flatMap(
                 target -> this.terms().stream().filter(term -> term.identifier().equals(target.identifier()))
                     .findFirst()
-            )
-            .filter(term -> term.name().equalsIgnoreCase(name));
+            ).filter(term -> term.name().equalsIgnoreCase(name));
         return named.or(() -> bound).map(
             term -> new DefinitionMention(term, name, Optional.of(reference), reference.start())
         );
@@ -72,8 +71,7 @@ record DefinitionMentions(List<DefinitionTerm> terms, ReferenceTargets targets, 
                 match -> passage.paragraph().references().stream().noneMatch(
                     reference -> reference.start() <= match.start() && match.start() < reference.end()
                 )
-            )
-            .map(
+            ).map(
                 match -> new DefinitionMention(
                     term, ReferenceWords.plain(match.group(1)), Optional.empty(), match.start(1)
                 )

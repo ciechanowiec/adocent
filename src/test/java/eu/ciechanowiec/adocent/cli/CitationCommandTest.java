@@ -46,8 +46,7 @@ class CitationCommandTest {
         JsonNode findings = LintCommandTest.findings(rejected.output());
         JsonNode quote = findings.valueStream().filter(
             finding -> "Source.QuoteFound".equals(finding.get("rule").asString())
-        )
-            .findFirst().orElseThrow();
+        ).findFirst().orElseThrow();
         assertEquals(INCLUDED, quote.get("path").asString());
         assertEquals(
             original.lines().takeWhile(line -> !line.contains("footnote:")).count() + 1, quote.get("line").asLong()
@@ -115,8 +114,7 @@ class CitationCommandTest {
         String text = original.replace(
             "\"+The gate is open.+\"",
             "\"+The `gate` is\nopen; <<literal>>. The path is C:\\notes and the label is [open\\].+\""
-        )
-            .replaceFirst("SHA-256::.*", "SHA-256:: `+" + digest + "+`");
+        ).replaceFirst("SHA-256::.*", "SHA-256:: `+" + digest + "+`");
         Files.writeString(archive, bytes);
         Files.writeString(input, text);
         CommandGit git = new CommandGit(root);
@@ -128,7 +126,6 @@ class CitationCommandTest {
     private static List<String> rules(Outcome outcome) {
         return StreamSupport.stream(
             LintCommandTest.findings(outcome.output()).spliterator(), false
-        )
-            .map(finding -> finding.get("rule").asString()).sorted().toList();
+        ).map(finding -> finding.get("rule").asString()).sorted().toList();
     }
 }

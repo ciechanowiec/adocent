@@ -128,8 +128,7 @@ record WrittenOffice(Map<String, String> parts) {
                 index -> "<row r=\"%d\"><c r=\"A%d\" t=\"s\"><v>%d</v></c>%s</row>".formatted(
                     index + 1, index + 1, index, index == 0 ? "<c r=\"B1\"><v>90</v></c>" : ""
                 )
-            )
-            .collect(Collectors.joining());
+            ).collect(Collectors.joining());
         return new WrittenOffice(
             Map.of(
                 "xl/workbook.xml",
@@ -162,8 +161,7 @@ record WrittenOffice(Map<String, String> parts) {
                 index -> "<table:table-row>%s%s</table:table-row>".formatted(
                     cell("string", ArchivedText.LINES.get(index)), index == 0 ? cell("float", "90") : ""
                 )
-            )
-            .collect(Collectors.joining());
+            ).collect(Collectors.joining());
         return new WrittenOffice(
             Map.of(
                 "content.xml",
@@ -237,7 +235,6 @@ record WrittenOffice(Map<String, String> parts) {
             .map(
                 line -> "<%s:p><%s:r><%s:t>%s</%s:t></%s:r></%s:p>"
                     .formatted(prefix, prefix, prefix, line, prefix, prefix, prefix)
-            )
-            .collect(Collectors.joining());
+            ).collect(Collectors.joining());
     }
 }

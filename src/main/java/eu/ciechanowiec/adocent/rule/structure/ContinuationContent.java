@@ -46,8 +46,7 @@ record ContinuationContent() implements BuiltInCheck {
             .map(group -> Finding.at(group.items().getFirst().item(), MESSAGE));
         return Stream.concat(
             new StructureReading(parsed).parsedLists(ContinuationContent::over).stream(), nativeChildren
-        )
-            .distinct().toList();
+        ).distinct().toList();
     }
 
     private static boolean closingPlus(Document document, int position, Set<Integer> excluded) {

@@ -84,8 +84,7 @@ record HtmlPreamble(EffectiveConfiguration configuration) implements BuiltInChec
             .filter(
                 at -> missingBlank(lines, at - 1)
                     || missingBlank(lines, at + block.lines().size())
-            )
-            .map(at -> separationFinding(lines.get(at).written()));
+            ).map(at -> separationFinding(lines.get(at).written()));
     }
 
     private static boolean missingBlank(List<StructureLine> lines, int at) {

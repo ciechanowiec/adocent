@@ -29,8 +29,7 @@ record AnchorReferenceText() implements BuiltInCheck {
             .filter(
                 reference -> targets.resolve(reference.occurrence()).filter(target -> missingText(reference, target))
                     .isPresent()
-            )
-            .map(AnchorReferenceText::finding).toList();
+            ).map(AnchorReferenceText::finding).toList();
     }
 
     private static boolean missingText(ReferenceMark reference, ReferenceTarget target) {

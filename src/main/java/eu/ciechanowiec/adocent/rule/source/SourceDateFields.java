@@ -62,10 +62,9 @@ public record SourceDateFields() {
                 (encounters, position) -> encounters.put(entries.get(position), position),
                 IdentityHashMap::putAll
             ).get(entry)
-        )
-            .orElseThrow(
-                () -> new IllegalArgumentException("The source entry does not belong to this document reading")
-            );
+        ).orElseThrow(
+            () -> new IllegalArgumentException("The source entry does not belong to this document reading")
+        );
         return new BibliographyItems(parsed).declared().get(index).block();
     }
 
@@ -114,7 +113,6 @@ public record SourceDateFields() {
             .filter(
                 field -> shapes.get(field.key()) == FieldShape.TEXT || shapes.get(field.key()) == FieldShape.STANDING
                     || shapes.get(field.key()) == FieldShape.DURATION
-            )
-            .toList();
+            ).toList();
     }
 }

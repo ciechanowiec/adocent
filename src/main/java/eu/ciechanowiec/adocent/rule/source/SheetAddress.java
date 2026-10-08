@@ -138,8 +138,7 @@ record SheetAddress(String sheet, GridStretch rows, GridStretch columns) {
                 column -> new SheetAddress(
                     sheet, GridStretch.of(number(match.group("at"))), GridStretch.of(column(column))
                 )
-            )
-            .or(() -> Optional.ofNullable(match.group("row")).map(row -> rows(sheet, row, row)))
+            ).or(() -> Optional.ofNullable(match.group("row")).map(row -> rows(sheet, row, row)))
             .orElseGet(() -> rows(sheet, match.group("from"), match.group("to")));
     }
 

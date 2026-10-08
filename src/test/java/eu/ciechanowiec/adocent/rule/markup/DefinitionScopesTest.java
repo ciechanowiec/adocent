@@ -124,8 +124,7 @@ class DefinitionScopesTest {
         assertEquals(
             List.of("Approved Budget"), new DefinitionInventory(document, EMPTY).terms().stream().map(
                 DefinitionTerm::name
-            )
-                .toList()
+            ).toList()
         );
         assertEquals(1, new DefinitionUse(EMPTY).findings(document).size());
     }

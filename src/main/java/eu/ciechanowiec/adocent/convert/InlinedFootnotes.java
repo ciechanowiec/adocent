@@ -34,8 +34,7 @@ record InlinedFootnotes(Map<String, String> bodies) {
                 Map.Entry.comparingByKey(
                     Comparator.comparingInt(CitedFootnote::start)
                 )
-            )
-                .filter(entry -> !entry.getKey().identifier().isEmpty())
+            ).filter(entry -> !entry.getKey().identifier().isEmpty())
                 .collect(
                     Collectors.toUnmodifiableMap(
                         entry -> entry.getKey().identifier(), Map.Entry::getValue, (_, later) -> later

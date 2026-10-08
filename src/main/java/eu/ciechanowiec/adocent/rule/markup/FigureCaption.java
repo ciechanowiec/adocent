@@ -25,7 +25,6 @@ record FigureCaption() implements BuiltInCheck {
         return parsed.facts().structure().references().visuals().stream()
             .filter(
                 visual -> visual.origin().figure() && visual.caption().assessed() && visual.caption().text().isEmpty()
-            )
-            .map(visual -> new Finding(visual.origin().span(), MESSAGE, Optional.empty())).toList();
+            ).map(visual -> new Finding(visual.origin().span(), MESSAGE, Optional.empty())).toList();
     }
 }

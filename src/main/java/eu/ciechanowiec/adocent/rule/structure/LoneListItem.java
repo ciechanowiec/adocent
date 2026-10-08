@@ -26,7 +26,6 @@ record LoneListItem() implements BuiltInCheck {
                         + "so write the item as prose")
                         .formatted(group.items().getFirst().item().marker())
                 )
-            )
-            .distinct().toList();
+            ).distinct().toList();
     }
 }

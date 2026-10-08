@@ -39,8 +39,7 @@ record ReferenceLocality() implements BuiltInCheck {
                     reference -> targets.resolve(reference)
                         .filter(target -> directional(reference, target))
                         .filter(target -> !local(document, contexts, paragraph, target)).isPresent()
-                )
-                .map(reference -> finding(paragraph, reference))
+                ).map(reference -> finding(paragraph, reference))
         ).toList();
     }
 

@@ -128,8 +128,7 @@ public record SetupReport(
             this.steps(decoration),
             Stream.of(NOTHING),
             this.summary(decoration)
-        )
-            .flatMap(Function.identity())
+        ).flatMap(Function.identity())
             .collect(Collectors.joining(BREAK));
     }
 

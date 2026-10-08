@@ -141,8 +141,7 @@ class FootnotePlacementTest {
         assertEquals(
             1, evidence.get(PAGES).valueStream().filter(
                 page -> page.get(TEXT).asString().contains("Document notes")
-            )
-                .count()
+            ).count()
         );
     }
 

@@ -47,8 +47,7 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
                         ),
                         located.previous().isEmpty()
                     )
-                )
-                .filter(group -> !group.items().isEmpty()).toList(),
+                ).filter(group -> !group.items().isEmpty()).toList(),
             nodes.stream().filter(located -> located.node() instanceof Table)
                 .map(located -> new NativeTable((Table) located.node(), located.context().spans()).grid()).toList(),
             nodes.stream().flatMap(located -> located.cell().stream()).distinct().map(this::cell).toList(),
@@ -84,8 +83,7 @@ record NativeStructure(StructuralNode root, ProseContext context, Set<Integer> m
                 children.get(index), parent.context(),
                 parent.cell(), index == 0 ? Optional.empty() : Optional.of(children.get(index - 1))
             )
-        )
-            .flatMap(this::walk);
+        ).flatMap(this::walk);
     }
 
     private Stream<Located> cells(Located located) {

@@ -48,8 +48,7 @@ record BibliographyFormat() implements BuiltInCheck {
             section.foreign().stream().map(BibliographyFormat::foreign),
             entries(parsed),
             new SourceRecordForm(parsed).findings().stream()
-        )
-            .flatMap(found -> found)
+        ).flatMap(found -> found)
             .toList();
     }
 

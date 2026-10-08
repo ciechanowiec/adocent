@@ -106,8 +106,7 @@ public record FindingsReport(ReportedLint lint, String document, Elapsed elapsed
         return Stream.of(
             new Counted(this.errors(), ERROR),
             new Counted(this.findings().size() - this.errors(), WARNING)
-        )
-            .filter(counted -> counted.amount() > NONE)
+        ).filter(counted -> counted.amount() > NONE)
             .map(Counted::written)
             .collect(Collectors.joining(SEPARATOR));
     }

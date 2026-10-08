@@ -77,8 +77,7 @@ record SourceClasses(
                     declared.label(),
                     declared.required().stream().map(SchemaField::key).collect(Collectors.joining(", "))
                 )
-            )
-            .collect(Collectors.joining(", "));
+            ).collect(Collectors.joining(", "));
     }
 
     private static List<SourceClasses> catalog() {

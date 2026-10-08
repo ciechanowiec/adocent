@@ -228,8 +228,7 @@ class WorkbookCellsTest {
                     + "</table:table-cell><table:table-cell office:value-type=\"string\"><text:p>r%d</text:p>"
                         .formatted(index)
                     + "</table:table-cell></table:table-row>"
-            )
-            .collect(Collectors.joining());
+            ).collect(Collectors.joining());
         WorkbookCells cells = WorkbookCells.read(
             root.resolve(
                 WorkbookFiles.written(

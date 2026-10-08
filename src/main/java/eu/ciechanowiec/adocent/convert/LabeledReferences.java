@@ -50,8 +50,7 @@ record LabeledReferences(Map<String, String> labels) {
             .map(
                 reference -> "<<" + reference + "," + this.labels().get(reference) + ">>"
                     + text.substring(reference.length() + 4)
-            )
-            .orElse(text);
+            ).orElse(text);
     }
 
     private static String label(BibliographyEntry entry) {

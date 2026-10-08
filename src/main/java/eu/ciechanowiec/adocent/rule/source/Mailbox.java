@@ -69,8 +69,7 @@ record Mailbox(String name, String address) {
                     .map(Mailbox::structural)
                     .flatMap(Optional::stream)
                     .collect(Collectors.joining())
-            )
-            .map(HEADER::matcher)
+            ).map(HEADER::matcher)
             .filter(Matcher::matches)
             .map(
                 match -> new Mailbox(
@@ -133,8 +132,7 @@ record Mailbox(String name, String address) {
     boolean mentioned(String text) {
         boolean addressed = Pattern.compile(
             Pattern.quote(this.address()), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
-        )
-            .matcher(text)
+        ).matcher(text)
             .find();
         boolean named = !this.name().isEmpty() && text.contains(this.name());
         return addressed || named;

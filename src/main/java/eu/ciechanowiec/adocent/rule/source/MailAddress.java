@@ -37,8 +37,7 @@ record MailAddress(Mailbox sender, WrittenTime time) {
                 match -> Mailbox.written(match.group("sender"))
                     .flatMap(sender -> WrittenTime.of(match).map(time -> new MailAddress(sender, time)))
                     .stream()
-            )
-            .findFirst();
+            ).findFirst();
     }
 
     /**

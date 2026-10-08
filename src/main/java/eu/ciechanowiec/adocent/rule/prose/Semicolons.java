@@ -42,8 +42,7 @@ record Semicolons(Vocabulary vocabulary) implements BuiltInCheck {
         Stream<Finding> owned = wording.unlocated().stream().filter(
             field -> PUNCTUATION.matcher(wording.inline(field.value())).results()
                 .anyMatch(match -> this.vocabulary().outsideName(field.value(), match.start(), match.end()))
-        )
-            .map(field -> Finding.at(field.line(), "Field '" + field.key() + "': " + MESSAGE));
+        ).map(field -> Finding.at(field.line(), "Field '" + field.key() + "': " + MESSAGE));
         return Stream.concat(located, owned).distinct().toList();
     }
 }

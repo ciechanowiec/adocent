@@ -68,8 +68,7 @@ record DocumentHeader(EffectiveConfiguration configuration) implements BuiltInCh
                 at -> at < declared.size()
                     ? changed(declared.get(at).written(), fragment.get(at))
                     : missing(title.line().written())
-            )
-            .map(List::of)
+            ).map(List::of)
             .orElseGet(List::of);
     }
 
@@ -78,8 +77,7 @@ record DocumentHeader(EffectiveConfiguration configuration) implements BuiltInCh
             .filter(
                 at -> at >= declared.size()
                     || !fragment.get(at).equals(declared.get(at).written().text().stripTrailing())
-            )
-            .boxed()
+            ).boxed()
             .findFirst();
     }
 

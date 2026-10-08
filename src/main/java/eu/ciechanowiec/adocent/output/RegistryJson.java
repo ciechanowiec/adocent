@@ -45,8 +45,7 @@ public record RegistryJson(ProjectRuleSet rules) {
         return Stream.of(
             this.rules().registry().catalog().rules().stream().map(RuleShape::of),
             new LanguageToolRegistry().entries().stream().map(RuleShape::of)
-        )
-            .flatMap(shapes -> shapes)
+        ).flatMap(shapes -> shapes)
             .sorted(Comparator.comparing(shape -> shape.registered().id()))
             .toList();
     }

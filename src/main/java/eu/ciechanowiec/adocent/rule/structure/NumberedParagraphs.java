@@ -47,15 +47,13 @@ record NumberedParagraphs() implements BuiltInCheck {
             .flatMap(group -> group.items().stream()).flatMap(
                 member -> member.item().header().stream()
                     .map(paragraph -> new ItemPlace(member.position(), paragraph.span()))
-            )
-            .collect(Collectors.toUnmodifiableSet());
+            ).collect(Collectors.toUnmodifiableSet());
         Set<ItemPlace> introductions = new ListRuns(parsed).all().stream()
             .filter(group -> GenuineList.candidate(group, wording, shape)).flatMap(group -> group.parent().stream())
             .flatMap(
                 parent -> parent.item().header().stream()
                     .map(paragraph -> new ItemPlace(parent.position(), paragraph.span()))
-            )
-            .collect(Collectors.toUnmodifiableSet());
+            ).collect(Collectors.toUnmodifiableSet());
         Stream<Finding> forms = new ListRuns(parsed).all().stream().filter(ListGroup::ordered)
             .flatMap(group -> group.items().stream()).flatMap(
                 member -> member.item().header().stream().filter(paragraph -> shape.finite(wording.of(paragraph)))

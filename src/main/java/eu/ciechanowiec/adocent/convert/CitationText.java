@@ -29,8 +29,7 @@ record CitationText(String body, int bodyStart, LabeledReferences labels) {
         StringBuilder built = new StringBuilder(this.body());
         CitedFootnote.items(this.body(), this.bodyStart()).stream().sorted(
             Comparator.comparingInt(CitedItem::offset).reversed()
-        )
-            .forEach(item -> this.replace(built, item));
+        ).forEach(item -> this.replace(built, item));
         return built.toString();
     }
 

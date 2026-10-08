@@ -73,8 +73,7 @@ record AboutSection(EffectiveConfiguration configuration) implements BuiltInChec
             .filter(
                 heading -> heading.line().written().text().stripTrailing()
                     .equals(block.lines().getFirst())
-            )
-            .toList();
+            ).toList();
         RequiredFragment required = new RequiredFragment(block, KEY);
         return written.isEmpty()
             ? List.of(required.missing(block.last()))

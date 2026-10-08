@@ -77,8 +77,7 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
                     "The entry states the type \"%s\", which the closed type catalog does not carry: %s"
                         .formatted(stated, catalog)
                 )
-            )
-            .orElseGet(
+            ).orElseGet(
                 () -> Finding.at(
                     entry,
                     "The entry states no \"%s\", which is picked from the closed type catalog: %s"

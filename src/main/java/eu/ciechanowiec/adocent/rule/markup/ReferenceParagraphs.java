@@ -88,8 +88,7 @@ record ReferenceParagraphs(
             .allMatch(member -> NAVIGATION_BLOCKS.containsAll(member.blockKinds()));
         boolean references = this.all().stream().filter(
             paragraph -> this.group(paragraph).filter(group::equals).isPresent()
-        )
-            .allMatch(ReferenceParagraphs::onlyReferences);
+        ).allMatch(ReferenceParagraphs::onlyReferences);
         return supported && references && this.groups().stream()
             .filter(child -> child.parent().filter(parent -> member(group, parent)).isPresent())
             .allMatch(this::navigation);

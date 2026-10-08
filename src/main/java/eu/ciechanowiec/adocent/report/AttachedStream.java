@@ -54,8 +54,7 @@ record AttachedStream(IntUnaryOperator isatty) implements IntPredicate {
                 symbol -> Linker.nativeLinker().downcallHandle(
                     symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT)
                 )
-            )
-            .map(handle -> MethodHandleProxies.asInterfaceInstance(IntUnaryOperator.class, handle))
+            ).map(handle -> MethodHandleProxies.asInterfaceInstance(IntUnaryOperator.class, handle))
             .<IntPredicate>map(AttachedStream::new)
             .orElse(_ -> false);
     }

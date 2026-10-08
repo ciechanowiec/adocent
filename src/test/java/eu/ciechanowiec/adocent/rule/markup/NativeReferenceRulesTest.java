@@ -65,8 +65,7 @@ class NativeReferenceRulesTest {
                     paragraph -> contexts.group(paragraph).map(group -> String.valueOf(group.position())).orElse(
                         "absent"
                     )
-                )
-                .toList(), document.facts().structure().toString()
+                ).toList(), document.facts().structure().toString()
         );
     }
 
@@ -184,8 +183,7 @@ class NativeReferenceRulesTest {
         Files.writeString(root.resolve("part.adoc"), "xref:#dates[Payment\nDates].\n");
         Finding found = new SectionReferenceQualifier().findings(
             parsed(root, "See the\ninclude::part.adoc[]" + TARGETS)
-        )
-            .getFirst();
+        ).getFirst();
         assertEquals(Path.of("part.adoc"), found.span().path());
         assertEquals(1, found.span().startLine());
         assertEquals(1, found.span().startColumn());

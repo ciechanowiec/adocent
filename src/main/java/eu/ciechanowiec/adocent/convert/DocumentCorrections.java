@@ -35,8 +35,7 @@ record DocumentCorrections(List<ExampleBoundary> examples) {
             body(), new TableCorrections().all(), new MeasuredCorrections(this.examples()).all(
                 levels, continuations, anchors, styles
             )
-        )
-            .flatMap(List::stream)
+        ).flatMap(List::stream)
             .toList();
     }
 
@@ -53,8 +52,7 @@ record DocumentCorrections(List<ExampleBoundary> examples) {
             ),
             new BlockCorrections().all(),
             List.<PartTransform>of(new A4Section())
-        )
-            .flatMap(List::stream)
+        ).flatMap(List::stream)
             .toList();
     }
 }

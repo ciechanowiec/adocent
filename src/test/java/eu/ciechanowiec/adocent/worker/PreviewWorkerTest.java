@@ -144,8 +144,7 @@ class PreviewWorkerTest {
             .filter(
                 index -> WorkerProject.DOCUMENT.equals(marks.get(index).get(0).asString()) && marks.get(index).get(1)
                     .asInt() == PARAGRAPH_LINE
-            )
-            .findFirst()
+            ).findFirst()
             .orElse(-1);
     }
 

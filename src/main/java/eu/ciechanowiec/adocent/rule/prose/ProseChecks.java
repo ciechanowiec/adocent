@@ -33,8 +33,7 @@ public record ProseChecks(Vocabulary vocabulary) {
             new VoiceChecks().all(),
             new MechanicsChecks(this.vocabulary()).all(),
             new AnalyzedChecks().all()
-        )
-            .flatMap(List::stream)
+        ).flatMap(List::stream)
             .map(this::named)
             .toList();
     }

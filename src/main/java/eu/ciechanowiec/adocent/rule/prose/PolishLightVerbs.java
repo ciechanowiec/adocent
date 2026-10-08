@@ -102,14 +102,12 @@ record PolishLightVerbs(AuthoredSentence sentence) {
                         WordReadings.lemma(reading)
                     )
                 )
-            )
-            .flatMap(
+            ).flatMap(
                 pair -> READINGS.of(noun).stream()
                     .filter(reading -> WordReadings.tagged(reading, "subst"))
                     .map(reading -> pair.getValue().get(WordReadings.lemma(reading)))
                     .flatMap(Stream::ofNullable)
-            )
-            .findFirst();
+            ).findFirst();
     }
 
     /*

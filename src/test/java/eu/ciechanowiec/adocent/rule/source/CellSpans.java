@@ -29,7 +29,6 @@ record CellSpans() {
                     table.start(index),
                     table.end(index)
                 )
-            )
-            .toList();
+            ).toList();
     }
 }

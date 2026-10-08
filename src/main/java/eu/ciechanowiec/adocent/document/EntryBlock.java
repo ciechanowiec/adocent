@@ -64,8 +64,7 @@ public record EntryBlock(DocumentSource source, int start, Optional<SourceRecord
                             field.positions().stream().findFirst().orElse(this.start())
                         )
                     )
-                )
-                .toList();
+                ).toList();
         }
         return this.fieldLines().stream()
             .map(number -> field(this.source().at(number)).orElseThrow())

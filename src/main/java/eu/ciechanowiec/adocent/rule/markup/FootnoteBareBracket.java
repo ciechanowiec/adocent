@@ -46,7 +46,6 @@ record FootnoteBareBracket() implements BuiltInCheck {
                         + "at the closing bracket that follows and spills the rest onto the page",
                     Optional.empty()
                 )
-            )
-            .findFirst();
+            ).findFirst();
     }
 }

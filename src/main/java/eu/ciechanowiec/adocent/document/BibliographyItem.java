@@ -46,8 +46,7 @@ public record BibliographyItem(
         return new AnchorDeclarations(line).all().stream()
             .filter(
                 declaration -> MARKER.equals(line.text().substring(0, declaration.span().startColumn() - 1).strip())
-            )
-            .findFirst().map(declaration -> new BibliographyItem(source, position, declaration));
+            ).findFirst().map(declaration -> new BibliographyItem(source, position, declaration));
     }
 
     /**

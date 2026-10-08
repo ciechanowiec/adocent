@@ -168,8 +168,7 @@ class SourceFieldValuesTest {
         return Stream.of(
             new TypeSchema(reading.repository()), new FieldSchema(reading.repository()),
             new StatusRequired(reading.repository()), new ClassSchema(reading.repository())
-        )
-            .flatMap(check -> check.findings(reading.parsed()).stream()).toList();
+        ).flatMap(check -> check.findings(reading.parsed()).stream()).toList();
     }
 
     private static List<Finding> values(Path root, String fields) {

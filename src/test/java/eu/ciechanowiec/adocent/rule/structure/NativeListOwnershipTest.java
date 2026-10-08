@@ -30,8 +30,7 @@ class NativeListOwnershipTest {
         assertEquals(
             List.of(3, SECOND_CELL_MARKER), new LoneListItem().findings(document).stream().map(
                 finding -> finding.span().startColumn()
-            )
-                .toList()
+            ).toList()
         );
         assertEquals(
             List.of(1, 1), document.facts().structure().lists().stream().map(ListGroup::depth).toList()

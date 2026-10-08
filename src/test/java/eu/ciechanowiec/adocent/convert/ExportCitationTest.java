@@ -108,8 +108,7 @@ class ExportCitationTest {
             .replace(
                 "The document name is {docname}{docfilesuffix}.",
                 "Identity: {docname}{docfilesuffix}|{docdate}|{doctime}|{docdatetime}."
-            )
-            .replace("include::claim.adoc[]", "== Parent\n\ninclude::chapter.adoc[leveloffset=+1]");
+            ).replace("include::claim.adoc[]", "== Parent\n\ninclude::chapter.adoc[leveloffset=+1]");
         SafePath input = workspace.written(inputText);
         Files.setLastModifiedTime(input.value(), FileTime.from(Instant.parse("2004-05-06T07:08:09Z")));
         ParsedDocument document = workspace.parsed(input);

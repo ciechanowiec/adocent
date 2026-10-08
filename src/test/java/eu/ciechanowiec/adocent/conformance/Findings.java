@@ -89,8 +89,7 @@ record Findings(String written) {
                     finding.get(PATH).asString(), finding.get(LINE).asInt(),
                     finding.get(RULE).asString(), finding.get(MESSAGE).asString()
                 )
-            )
-            .collect(Collectors.joining(System.lineSeparator()));
+            ).collect(Collectors.joining(System.lineSeparator()));
     }
 
     private Stream<JsonNode> entries() {

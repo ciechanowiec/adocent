@@ -77,8 +77,7 @@ record EmailFields(ProjectRepository repository) implements BuiltInCheck {
             .stream()
             .flatMap(
                 message -> Stream.of(sender(reading, entry, message, path), sent(reading, entry, message, path))
-            )
-            .flatMap(Optional::stream);
+            ).flatMap(Optional::stream);
     }
 
     private static Optional<Finding> sender(

@@ -71,8 +71,7 @@ record QuoteLocation(CitedItem item, String path, Path file) {
         return this.message()
             .flatMap(
                 address -> messages.fault(address, quote, this.item().locator().orElseThrow().strip(), this.path())
-            )
-            .flatMap(this::placed);
+            ).flatMap(this::placed);
     }
 
     /**
@@ -99,8 +98,7 @@ record QuoteLocation(CitedItem item, String path, Path file) {
         return this.section()
             .flatMap(
                 address -> sections.fault(address, quote, this.item().locator().orElseThrow().strip(), this.path())
-            )
-            .flatMap(this::placed);
+            ).flatMap(this::placed);
     }
 
     /**
@@ -185,8 +183,7 @@ record QuoteLocation(CitedItem item, String path, Path file) {
                                 written, this.path(), SheetAddress.LAST_ROW, LAST_LETTERS
                             )
                     )
-            )
-            .or(() -> this.misplaced(cells, quote, address, sheets));
+            ).or(() -> this.misplaced(cells, quote, address, sheets));
     }
 
     private String sheetless(WorkbookCells cells, String written) {

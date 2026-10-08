@@ -171,8 +171,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
                     relative -> new Target(
                         relative, repository.required(repository.root().resolve(relative))
                     )
-                )
-                .peek(target -> refuseIrregularFile(target.file().value()))
+                ).peek(target -> refuseIrregularFile(target.file().value()))
                 .toList();
         }
 

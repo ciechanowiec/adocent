@@ -140,8 +140,7 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
         return this.anchorIn(written)
             .flatMap(
                 anchor -> this.headingIn(written).map(heading -> this.source().lines().subList(anchor, heading - 1))
-            )
-            .orElseGet(List::of);
+            ).orElseGet(List::of);
     }
 
     /**
@@ -200,8 +199,7 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
                 start -> written.stream().filter(position -> position > start)
                     .takeWhile(position -> title(this.source().at(position)).isEmpty())
                     .filter(records::contains).toList()
-            )
-            .orElseGet(List::of);
+            ).orElseGet(List::of);
     }
 
     /**

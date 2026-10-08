@@ -91,8 +91,7 @@ class SpecificationConformanceTest {
                 matcher -> new String[] {
                     "%s.%s".formatted(matcher.group(1), matcher.group(2)), matcher.group(3)
                 }
-            )
-            .toList();
+            ).toList();
     }
 
     @SneakyThrows

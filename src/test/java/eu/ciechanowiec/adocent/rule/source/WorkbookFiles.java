@@ -142,8 +142,7 @@ record WorkbookFiles() {
                 .mapToObj(
                     index -> "<Override PartName=\"/xl/worksheets/sheet%d.xml\" ContentType=\"".formatted(index)
                         + "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>"
-                )
-                .collect(Collectors.joining())
+                ).collect(Collectors.joining())
             + "<Override PartName=\"/xl/sharedStrings.xml\" ContentType=\""
             + "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml\"/></Types>";
     }
@@ -155,8 +154,7 @@ record WorkbookFiles() {
                     index -> RELATION.formatted(
                         "rId%d".formatted(index), "worksheet", "worksheets/sheet%d.xml".formatted(index)
                     )
-                )
-                .collect(Collectors.joining())
+                ).collect(Collectors.joining())
             + RELATION.formatted("rId90", "chartsheet", "/xl/chartsheets/sheet1.xml")
             + RELATION.formatted("rId91", "sharedStrings", "sharedStrings.xml")
             + RELATION.formatted("rId92", "hyperlink\" TargetMode=\"External", "https://example.org/")

@@ -83,8 +83,7 @@ record DateWording(ParsedDocument parsed) {
                 .mapToObj(
                     index -> quotes.contains(index) ? blank(original.at(index))
                         : this.line(original.at(index), masked.at(index), fields, titles)
-                )
-                .toList()
+                ).toList()
         );
         return new SourceFragment(wording, 1, 1, wording.count(), wording.at(wording.count()).text().length());
     }
@@ -97,8 +96,7 @@ record DateWording(ParsedDocument parsed) {
                 title -> DateNotation.defects(title, this.document().language()).stream()
                     .anyMatch(match -> match.start() > 0 || match.end() < title.length())
                     || !DurationNotation.defects(title).isEmpty()
-            )
-            .distinct()
+            ).distinct()
             .sorted((left, right) -> Integer.compare(right.length(), left.length()))
             .toList();
     }

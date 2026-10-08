@@ -135,8 +135,7 @@ class IncludeTagParityTest {
             .orElse(message);
         return Stream.concat(
             Stream.of(found), QUOTED.matcher(message).results().map(quoted -> quoted.group(1)).sorted()
-        )
-            .toList()
+        ).toList()
             .toString();
     }
 

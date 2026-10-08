@@ -56,7 +56,6 @@ record ReferenceAttributes(List<MarkupLine> lines) {
                             Optional.empty()
                         )
                     )
-            )
-            .toList();
+            ).toList();
     }
 }

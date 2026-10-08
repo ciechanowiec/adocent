@@ -38,8 +38,7 @@ class LanguageToolEngineTest {
                         "TIRED_INTENSIFIERS", "EN_REDUNDANCY_REPLACE", "IT_IS_OBVIOUS", "IN_ORDER_TO",
                         "APOSTROPHE_S", "POSSESSIVE_APOSTROPHE"
                     ).contains(rule.getId())
-                )
-                .allMatch(rule -> active(started, rule))
+                ).allMatch(rule -> active(started, rule))
         );
     }
 

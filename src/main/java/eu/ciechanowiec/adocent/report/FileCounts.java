@@ -26,8 +26,7 @@ public record FileCounts(long created, long updated, long unchanged) {
             Map.entry(SynchronizationReport.CREATED, this.created()),
             Map.entry(SynchronizationReport.UPDATED, this.updated()),
             Map.entry("unchanged", this.unchanged())
-        )
-            .filter(count -> count.getValue() > 0)
+        ).filter(count -> count.getValue() > 0)
             .toList();
         return IntStream.range(0, made.size())
             .mapToObj(index -> phrase(made.get(index), index == 0))

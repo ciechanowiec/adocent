@@ -79,8 +79,7 @@ record ClaimSignals(List<ClaimSignal> catalog) {
                         (first, _) -> first,
                         LinkedHashMap::new
                     )
-                )
-                .values()
+                ).values()
         );
     }
 

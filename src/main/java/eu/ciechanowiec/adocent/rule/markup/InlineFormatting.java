@@ -50,15 +50,13 @@ record InlineFormatting() implements BuiltInCheck {
             .map(ParsedHeading::position).collect(Collectors.toUnmodifiableSet());
         return IntStream.range(0, lines.size()).filter(
             index -> !excluded.contains(index + 1) && !headings.contains(index + 1)
-        )
-            .boxed().flatMap(
-                index -> on(lines.get(index))
-                    .filter(
-                        finding -> headers.stream().filter(header -> header.position() == index + 1)
-                            .noneMatch(header -> header.span().startColumn() == finding.span().startColumn())
-                    )
-            )
-            .toList();
+        ).boxed().flatMap(
+            index -> on(lines.get(index))
+                .filter(
+                    finding -> headers.stream().filter(header -> header.position() == index + 1)
+                        .noneMatch(header -> header.span().startColumn() == finding.span().startColumn())
+                )
+        ).toList();
     }
 
     private static Stream<Finding> on(MarkupLine line) {

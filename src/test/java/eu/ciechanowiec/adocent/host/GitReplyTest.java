@@ -15,8 +15,7 @@ class GitReplyTest {
             new GitReply(
                 FATAL, "",
                 "Author identity unknown\n\n  hint\nfatal: no email was given and auto-detection is disabled\n\n"
-            )
-                .reason()
+            ).reason()
         );
     }
 

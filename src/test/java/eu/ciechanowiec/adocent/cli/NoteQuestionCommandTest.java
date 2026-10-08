@@ -46,8 +46,7 @@ class NoteQuestionCommandTest {
                     SEPARATOR, row.get("rule").asString(), row.get("path").asString(), row.get("line").asString(),
                     row.get("column").asString(), row.get("message").asString()
                 )
-            )
-            .toList();
+            ).toList();
         long number = original.lines().takeWhile(text -> !text.contains(claim)).count() + 1;
         String expected = String.join(
             SEPARATOR, "Markup.FootnotePunctuation", INCLUDED, Long.toString(number),

@@ -113,8 +113,7 @@ record ForwardIntroduction(Language language, Vocabulary vocabulary) {
         String prefix = this.language() == Language.ENGLISH ? "NN" : "subst:";
         return new WordReadings(this.language()).of(word).stream().filter(
             reading -> WordReadings.tagged(reading, prefix)
-        )
-            .map(WordReadings::lemma).anyMatch(heads::contains);
+        ).map(WordReadings::lemma).anyMatch(heads::contains);
     }
 
     private boolean cardinal(String word) {

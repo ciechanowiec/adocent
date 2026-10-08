@@ -36,7 +36,6 @@ record Tabs() implements BuiltInCheck {
             .flatMap(
                 line -> line.columnsOf(TAB).stream().limit(1)
                     .map(column -> line.found(column, MESSAGE))
-            )
-            .toList();
+            ).toList();
     }
 }

@@ -68,8 +68,7 @@ record ListItems(ProseContext context) {
                 item -> this.context().paragraph(
                     this.fragment(item), Optional.of(this.bare(item)), Optional.empty(), continuations
                 )
-            )
-            .findFirst();
+            ).findFirst();
     }
 
     private List<ListItem> siblings(ParsedItem raw) {

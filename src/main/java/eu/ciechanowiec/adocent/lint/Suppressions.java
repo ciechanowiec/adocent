@@ -46,8 +46,7 @@ public record Suppressions(DocumentSource source, RuleNames known) {
                 Collectors.groupingBy(
                     SuppressionDirective::path, LinkedHashMap::new, Collectors.toList()
                 )
-            )
-            .values()
+            ).values()
             .stream()
             .flatMap(perFile -> ranges(perFile).stream())
             .toList();

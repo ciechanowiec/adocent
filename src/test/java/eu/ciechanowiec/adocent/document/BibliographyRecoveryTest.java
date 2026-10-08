@@ -130,8 +130,7 @@ class BibliographyRecoveryTest {
         assertEquals(
             List.of(RECORD, "later"), document.document().markup().bibliography().stream().map(
                 entry -> entry.anchor().id()
-            )
-                .toList()
+            ).toList()
         );
         String wording = new AuthorWording(document.document().source()).text();
         assertTrue(wording.contains("Key:: Value"), wording);
@@ -148,8 +147,7 @@ class BibliographyRecoveryTest {
         assertEquals(
             List.of("earlier", RECORD), document.document().markup().bibliography().stream().map(
                 entry -> entry.anchor().id()
-            )
-                .toList()
+            ).toList()
         );
         assertTrue(new AuthorWording(document.document().source()).text().contains("Title:: Record"));
     }

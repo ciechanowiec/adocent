@@ -76,8 +76,7 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
                 file -> new ChangedFile(
                     shown.of(file.path()), Optional.ofNullable(WRITTEN.get(file.change())).orElseThrow()
                 )
-            )
-            .toList();
+            ).toList();
         return new SynchronizationReport(
             changed, synchronization.files().size() - (long) changed.size(), version, elapsed
         );
@@ -129,8 +128,7 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
             Map.entry(CREATED, this.made(CREATED)),
             Map.entry(UPDATED, this.made(UPDATED)),
             Map.entry(UNCHANGED, this.unchanged())
-        )
-            .filter(counted -> counted.getValue() > 0)
+        ).filter(counted -> counted.getValue() > 0)
             .map(counted -> "%d %s".formatted(counted.getValue(), counted.getKey()))
             .collect(Collectors.joining(SEPARATOR));
     }

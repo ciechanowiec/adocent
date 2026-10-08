@@ -126,8 +126,7 @@ class WarningRuleRunTest {
         new Adocent(
             streams(new ByteArrayOutputStream(), new ByteArrayOutputStream()), workspace, IN_IMAGE,
             IsolatedAccount.configured()
-        )
-            .execute("init");
+        ).execute("init");
     }
 
     /*

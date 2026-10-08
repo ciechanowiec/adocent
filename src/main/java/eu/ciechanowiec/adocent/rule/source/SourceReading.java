@@ -80,8 +80,7 @@ record SourceReading(ParsedDocument parsed, ProjectRepository repository) {
             .filter(
                 entry -> new EntrySchema(entry).reachable().map(SourceClasses::kind).stream()
                     .anyMatch(kind -> kind == SourceClass.ARCHIVED_FILE)
-            )
-            .toList();
+            ).toList();
     }
 
     /**

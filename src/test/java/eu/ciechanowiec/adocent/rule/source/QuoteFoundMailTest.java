@@ -92,8 +92,7 @@ class QuoteFoundMailTest {
         String open = IntStream.range(0, MailBudget.DEPTH * 2)
             .mapToObj(
                 level -> "Content-Type: multipart/mixed; boundary=\"b%d\"\r%n\r%n--b%d\r%n".formatted(level, level)
-            )
-            .collect(Collectors.joining());
+            ).collect(Collectors.joining());
         assertEquals(
             List.of(QuoteOutcome.UNREADABLE),
             outcomes(
@@ -109,8 +108,7 @@ class QuoteFoundMailTest {
                 index -> "Claim %d.footnote:key%d[<<copy>>, page 1: \"+%s+\".]".formatted(
                     index, index, quotes.get(index)
                 )
-            )
-            .collect(Collectors.joining("\n\n"));
+            ).collect(Collectors.joining("\n\n"));
         String document = """
             = Notes
 

@@ -45,8 +45,7 @@ record ServedReferences(Path root, Path directory) {
                     TRAILER.matcher(target).replaceFirst("").replace("+", "%2B"),
                     StandardCharsets.UTF_8
                 )
-            )
-            .filter(target -> !target.isEmpty())
+            ).filter(target -> !target.isEmpty())
             .map(this::resolved)
             .filter(path -> path.startsWith(this.root()))
             .collect(Collectors.toUnmodifiableSet());

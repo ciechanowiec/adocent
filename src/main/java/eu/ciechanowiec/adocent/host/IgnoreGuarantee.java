@@ -58,7 +58,6 @@ record IgnoreGuarantee(List<String> lines) {
                 line -> line.startsWith(HEADING) && !line.equals(this.lines().getFirst())
                     ? Stream.of("", line)
                     : Stream.of(line.split(SEPARATOR, -1)[0])
-            )
-            .collect(Collectors.joining(BREAK, "", BREAK));
+            ).collect(Collectors.joining(BREAK, "", BREAK));
     }
 }

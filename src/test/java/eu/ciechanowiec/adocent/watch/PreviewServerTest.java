@@ -119,8 +119,7 @@ class PreviewServerTest {
             String status = String.valueOf(
                 new BufferedReader(
                     new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII)
-                )
-                    .readLine()
+                ).readLine()
             );
             assertTrue(status.contains(" 421"), status);
         }

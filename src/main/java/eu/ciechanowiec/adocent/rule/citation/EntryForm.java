@@ -28,8 +28,7 @@ record EntryForm(BibliographyItem entry) {
         return Stream.of(
             this.anchored(), this.labeled(), this.opened(), this.owned(), new SourceFieldForm(this.block()).findings()
                 .stream()
-        )
-            .flatMap(found -> found)
+        ).flatMap(found -> found)
             .toList();
     }
 

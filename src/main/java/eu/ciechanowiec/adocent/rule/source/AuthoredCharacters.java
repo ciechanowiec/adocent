@@ -93,8 +93,7 @@ public record AuthoredCharacters(ParsedDocument parsed) {
             String title : this.document().markup().bibliography().stream()
                 .map(entry -> entry.fields().getOrDefault("Title", "")).filter(
                     title -> title.codePoints().anyMatch(Character::isLetter)
-                )
-                .sorted((first, second) -> Integer.compare(second.length(), first.length())).toList()
+                ).sorted((first, second) -> Integer.compare(second.length(), first.length())).toList()
         ) {
             if (masked.contains(title)) {
                 masked = Pattern.compile("(?<![\\p{L}\\p{N}_])" + Pattern.quote(title) + "(?![\\p{L}\\p{N}_])")

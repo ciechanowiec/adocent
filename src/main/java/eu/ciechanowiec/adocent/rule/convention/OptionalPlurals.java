@@ -63,8 +63,7 @@ record OptionalPlurals() implements BuiltInCheck {
                 match -> line.found(
                     match, "'%s' writes the plural ending in parentheses".formatted(line.matched(match))
                 )
-            )
-            .filter(finding -> !notation.contains(new FunctionNotation(position, finding.span())));
+            ).filter(finding -> !notation.contains(new FunctionNotation(position, finding.span())));
     }
 
     private static boolean plural(MatchResult match) {

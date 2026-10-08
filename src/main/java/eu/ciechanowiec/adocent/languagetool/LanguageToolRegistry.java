@@ -35,8 +35,7 @@ public record LanguageToolRegistry() {
                         LanguageToolEntry::joined,
                         LinkedHashMap::new
                     )
-                )
-                .values()
+                ).values()
         );
     }
 

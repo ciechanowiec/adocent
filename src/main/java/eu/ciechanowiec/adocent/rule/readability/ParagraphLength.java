@@ -51,8 +51,7 @@ record ParagraphLength(EffectiveConfiguration configuration) implements BuiltInC
         long words = paragraphs.stream()
             .mapToLong(
                 paragraph -> new ProseWords(wording.within(paragraph.location()).wording(paragraph.span())).count()
-            )
-            .sum();
+            ).sum();
         return (double) words / paragraphs.size();
     }
 

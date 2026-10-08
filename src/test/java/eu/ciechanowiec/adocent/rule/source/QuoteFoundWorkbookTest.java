@@ -124,8 +124,7 @@ class QuoteFoundWorkbookTest {
                 index -> "Claim %d.footnote:key%d[<<copy>>, row 1: \"+%s+\".]".formatted(
                     index, index, quotes.get(index)
                 )
-            )
-            .collect(Collectors.joining("\n\n"));
+            ).collect(Collectors.joining("\n\n"));
         String document = """
             = Notes
 

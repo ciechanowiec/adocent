@@ -145,15 +145,13 @@ class MailLimitsTest {
         assertTrue(
             assertTimeout(
                 FIVE_SECONDS, () -> read.fault(MailAddress.read(nobody).orElseThrow(), "Item 4998.", nobody, "p")
-            )
-                .orElseThrow()
+            ).orElseThrow()
                 .endsWith("and 4995 more")
         );
         assertTrue(
             assertTimeout(
                 FIVE_SECONDS, () -> read.fault(MailAddress.read(piotr).orElseThrow(), "Item 4998.", piotr, "p")
-            )
-                .isEmpty()
+            ).isEmpty()
         );
         String deep = nested(DEEPEST).replace(INNERMOST, "word ".repeat(MEBIBYTE / "word ".length()) + INNERMOST);
         assertTrue(assertTimeout(FIVE_SECONDS, () -> read(root, deep)).text().endsWith(INNERMOST));
@@ -205,8 +203,7 @@ class MailLimitsTest {
         String open = IntStream.range(0, levels)
             .mapToObj(
                 level -> "Content-Type: multipart/mixed; boundary=\"b%d\"\r%n\r%n--b%d\r%n".formatted(level, level)
-            )
-            .collect(Collectors.joining());
+            ).collect(Collectors.joining());
         String close = IntStream.range(0, levels)
             .map(level -> levels - 1 - level)
             .mapToObj("\r\n--b%d--\r\n"::formatted)
@@ -217,8 +214,7 @@ class MailLimitsTest {
     private static String enclosing(int levels) {
         return Stream.iterate(
             HEAD + "\r\n" + INNERMOST, inner -> HEAD + "Content-Type: message/rfc822\r\n\r\n" + inner
-        )
-            .skip(levels)
+        ).skip(levels)
             .findFirst()
             .orElseThrow();
     }

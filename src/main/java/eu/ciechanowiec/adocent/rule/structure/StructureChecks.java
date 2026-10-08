@@ -29,8 +29,7 @@ public record StructureChecks(EffectiveConfiguration configuration, Vocabulary v
             new HeadingChecks(this.configuration(), this.vocabulary()).all(),
             new ListChecks(this.vocabulary()).all(),
             new FragmentChecks(this.configuration()).all()
-        )
-            .flatMap(List::stream)
+        ).flatMap(List::stream)
             .toList();
     }
 }

@@ -44,8 +44,7 @@ record ClosedSourceList() implements BuiltInCheck {
         return Stream.concat(
             unresolved(parsed, anchors),
             listed.stream().filter(entry -> !cited.contains(entry.anchor().id())).map(ClosedSourceList::unused)
-        )
-            .toList();
+        ).toList();
     }
 
     private static Set<String> cited(ParsedDocument parsed) {

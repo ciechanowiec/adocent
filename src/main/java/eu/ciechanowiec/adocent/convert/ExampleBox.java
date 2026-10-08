@@ -144,8 +144,7 @@ record ExampleBox(ExampleRole role, int width, int indent, boolean inCell) {
             .map(
                 side -> "<w:" + side + " w:val=\"single\" w:sz=\"6\" w:color=\""
                     + this.role().border() + "\" />"
-            )
-            .collect(Collectors.joining("", "<w:tblBorders>", "</w:tblBorders>"));
+            ).collect(Collectors.joining("", "<w:tblBorders>", "</w:tblBorders>"));
     }
 
     private static String margins(int padding) {
