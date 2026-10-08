@@ -67,6 +67,7 @@ final class PreviewServer implements AutoCloseable {
         "/", new Asset("/watch/preview.html", PAGE),
         "/_adocent/preview.js", new Asset("/watch/preview.js", "text/javascript; charset=utf-8"),
         "/_adocent/navigation.js", new Asset("/watch/navigation.js", "text/javascript; charset=utf-8"),
+        "/_adocent/connection.js", new Asset("/watch/connection.js", "text/javascript; charset=utf-8"),
         "/_adocent/preview.css", new Asset("/watch/preview.css", "text/css; charset=utf-8")
     );
 

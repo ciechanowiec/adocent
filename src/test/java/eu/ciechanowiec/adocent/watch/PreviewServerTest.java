@@ -48,7 +48,12 @@ class PreviewServerTest {
             assertEquals(OK, page.statusCode());
             assertTrue(page.body().contains("adocent-frame-a"), page.body());
             assertEquals("no-store", page.headers().firstValue("Cache-Control").orElseThrow());
-            assertTrue(get(server, "_adocent/preview.js").body().contains("EventSource"));
+            assertTrue(get(server, "_adocent/preview.js").body().contains("subscribed"));
+            HttpResponse<String> connection = get(server, "_adocent/connection.js");
+            assertTrue(connection.body().contains("EventSource"));
+            assertEquals(
+                "text/javascript; charset=utf-8", connection.headers().firstValue("Content-Type").orElseThrow()
+            );
             HttpResponse<String> navigation = get(server, "_adocent/navigation.js");
             assertEquals(OK, navigation.statusCode());
             assertEquals(
@@ -147,6 +152,30 @@ class PreviewServerTest {
             events.changed(PreviewState::closed);
             List<String> data = stream.body().filter(line -> line.startsWith("data: ")).toList();
             assertTrue(data.getLast().contains("\"stopped\":true"), data.toString());
+        }
+    }
+
+    @Test
+    @SneakyThrows
+    void sendsTheLatestStateWhenAPreviewReconnects(@TempDir Path root) {
+        PreviewEvents events = new PreviewEvents(PreviewState.initial("guide.adoc"));
+        try (PreviewServer server = started(root, events)) {
+            assertEquals("data: " + events.latest().json(), firstEvent(server));
+            events.changed(PreviewState::updateStarted);
+            events.changed(state -> state.failed("The document changed while the preview was disconnected"));
+            assertEquals("data: " + events.latest().json(), firstEvent(server));
+        }
+    }
+
+    @SneakyThrows
+    private static String firstEvent(PreviewServer server) {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(server.address() + "_adocent/events"))
+            .timeout(Duration.ofSeconds(10)).build();
+        try (
+            HttpClient client = HttpClient.newHttpClient();
+            Stream<String> lines = client.send(request, HttpResponse.BodyHandlers.ofLines()).body()
+        ) {
+            return lines.filter(line -> line.startsWith("data: ")).findFirst().orElseThrow();
         }
     }
 

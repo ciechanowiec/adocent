@@ -1,4 +1,5 @@
 import { linked } from './navigation.js';
+import { subscribed } from './connection.js';
 
 // The page that holds a preview kept current by adocent watch.
 //
@@ -61,6 +62,7 @@ import { linked } from './navigation.js';
     var loading = null;
     var state = null;
     var stopped = false;
+    var connected = false;
     var located = { update: null, byPath: {} };
 
     function byId(id) {
@@ -153,18 +155,15 @@ import { linked } from './navigation.js';
 
     // ---------------------------------------------------------------- states sent by the server
 
-    var events = new EventSource('/_adocent/events');
-    events.addEventListener('state', function (event) {
-        received(JSON.parse(event.data));
+    var events = subscribed(received, function (open) {
+        connected = open;
+        refreshed();
     });
-    events.onerror = function () {
-        stop();
-    };
 
     function received(next) {
         state = next;
         var rendering = next.rendering;
-        if (rendering && rendering.update !== shownUpdate && rendering.update !== loading) {
+        if (rendering && rendering.update !== shownUpdate && loading === null) {
             load(rendering);
         }
         if (next.stopped) {
@@ -616,6 +615,8 @@ import { linked } from './navigation.js';
             parts.push(text('Watch stopped'));
         } else if (!state) {
             parts.push(text('Connecting...'));
+        } else if (!connected) {
+            parts.push(text('Reconnecting...'));
         } else {
             parts = progress();
         }

@@ -20,6 +20,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Duration;
 import java.time.Instant;
@@ -101,6 +102,22 @@ class WatchSessionTest {
             assertTrue(page(session).contains("A paragraph of the first section."));
         }
         assertTrue(this.output().contains("after 1 successful update and 1 failed update"), this.output());
+    }
+
+    @Test
+    @SneakyThrows
+    void updatesWhenASavePreservesSizeAndModificationTime(@TempDir Path workspace, @TempDir Path launchers) {
+        WorkerProject project = WorkerProject.initialized(workspace, TEXT);
+        WatchSession session = this.session(project, opening(launchers, launchers.resolve(OPENED)));
+        try (Running _ = Running.of(session)) {
+            this.awaited(() -> this.updates() == 1);
+            Path document = project.document().value();
+            FileTime modified = Files.getLastModifiedTime(document);
+            project.written(DOCUMENT, TEXT.replace("A paragraph", "My sentence"));
+            Files.setLastModifiedTime(document, modified);
+            this.awaited(() -> this.updates() == 2);
+            assertTrue(page(session).contains("My sentence of the first section."));
+        }
     }
 
     @Test

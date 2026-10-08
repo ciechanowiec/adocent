@@ -15,10 +15,14 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class WatchedFilesTest {
 
     private static final String DOCUMENT = "README.adoc";
+
+    private static final String TITLE = "= Title\n";
 
     private static final Duration LATER = Duration.ofMinutes(1);
 
@@ -29,7 +33,7 @@ class WatchedFilesTest {
     @Test
     @SneakyThrows
     void watchesTheDocumentAndTheFilesThatDecideHowItIsRendered(@TempDir Path root) {
-        Files.writeString(root.resolve(DOCUMENT), "= Title\n");
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
         FileStates states = new WatchedFiles(root, DOCUMENT).current();
         assertEquals(List.of(CONFIGURATION, VOCABULARY, DOCUMENT), List.copyOf(states.states().keySet()));
         assertEquals(FileDigest.ABSENT, states.states().get(CONFIGURATION));
@@ -39,21 +43,51 @@ class WatchedFilesTest {
     @SneakyThrows
     void readsAChangeOfTheBytesAsAnotherState(@TempDir Path root) {
         Path document = root.resolve(DOCUMENT);
-        Files.writeString(document, "= Title\n");
+        Files.writeString(document, TITLE);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
         FileStates before = watched.current();
         Files.writeString(document, "= Title\n\nA new paragraph.\n");
         assertNotEquals(before, watched.current());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {DOCUMENT, CONFIGURATION, VOCABULARY, "parts/chapter.adoc", "images/picture.png"})
+    @SneakyThrows
+    void readsChangedBytesWhenSizeAndModificationTimeStayTheSame(String path, @TempDir Path root) {
+        Path file = root.resolve(path);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, "before\n");
+        FileTime modified = Files.getLastModifiedTime(file);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        watched.referencing(List.of(path));
+        FileStates before = watched.current();
+        Files.writeString(file, "after!\n");
+        Files.setLastModifiedTime(file, modified);
+        assertNotEquals(before, watched.current());
+    }
+
+    @Test
+    @SneakyThrows
+    void readsADeletedFileAndItsRecreation(@TempDir Path root) {
+        Path document = root.resolve(DOCUMENT);
+        Files.writeString(document, TITLE);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        FileStates before = watched.current();
+        Files.delete(document);
+        assertNotEquals(before, watched.current());
+        assertEquals(FileDigest.ABSENT, watched.current().states().get(DOCUMENT));
+        Files.writeString(document, TITLE);
+        assertEquals(before, watched.current());
+    }
+
     @Test
     @SneakyThrows
     void readsAWriteOfTheSameBytesAsTheSameState(@TempDir Path root) {
         Path document = root.resolve(DOCUMENT);
-        Files.writeString(document, "= Title\n");
+        Files.writeString(document, TITLE);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
         FileStates before = watched.current();
-        Files.writeString(document, "= Title\n");
+        Files.writeString(document, TITLE);
         Files.setLastModifiedTime(document, FileTime.from(Instant.now().plus(LATER)));
         assertEquals(before, watched.current());
     }
@@ -62,7 +96,7 @@ class WatchedFilesTest {
     @SneakyThrows
     void readsAReplacedFileAsAnotherState(@TempDir Path root) {
         Path document = root.resolve(DOCUMENT);
-        Files.writeString(document, "= Title\n");
+        Files.writeString(document, TITLE);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
         FileStates before = watched.current();
         Path replacement = root.resolve("README.adoc.tmp");
@@ -74,7 +108,7 @@ class WatchedFilesTest {
     @Test
     @SneakyThrows
     void watchesEveryFileTheLatestRenderingRead(@TempDir Path root) {
-        Files.writeString(root.resolve(DOCUMENT), "= Title\n");
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
         WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
         watched.referencing(List.of(DOCUMENT, "parts/chapter.adoc"));
         FileStates before = watched.current();
