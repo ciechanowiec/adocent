@@ -1,4 +1,5 @@
 # English technical terms used in computing, text, and AsciiDoc processing.
+[Cc]yclomatic
 [Hh]angup
 [Ll]oopback
 [Mm]ultiword

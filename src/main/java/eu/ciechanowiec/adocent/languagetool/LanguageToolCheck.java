@@ -179,6 +179,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(ApplicationCollocation::keeps)
             .filter(AttributiveParticiple::keeps)
             .filter(BareParticiple::keeps)
+            .filter(CallableNoun::keeps)
             .filter(ClassificationObject::keeps)
             .filter(CodeModifiedNoun::keeps)
             .filter(CompoundSubject::keeps)
