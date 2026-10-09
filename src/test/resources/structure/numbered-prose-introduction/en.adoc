@@ -1,0 +1,14 @@
+= Parcel Handling
+
+. A xref:#worker[worker] goes through the following steps.
+.. [[worker]]The worker selects a parcel from the `ready` shelf, which holds up to 12 parcels.
+.. [[workshop]]xref:#workshop[Cedar Workshop] confirms the selection and places the parcel in the `queued` state.
+.. The worker validates the label. The scanner verifies the result.
+.. The worker confirms the parcel. The receipt contains these fields:
++
+[source,text]
+----
+parcel: sample
+status: queued
+----
+. The worker reports damaged parcels.

@@ -133,9 +133,9 @@ class PreviewWorkerShutdownTest {
                 this.linting().add(current);
                 assertTrue(this.released().await(PATIENCE.toSeconds(), TimeUnit.SECONDS));
             }
-            this.writer().write(line);
-            this.writer().newLine();
-            this.writer().flush();
+            this.writer.write(line);
+            this.writer.newLine();
+            this.writer.flush();
         }
     }
 }

@@ -9,7 +9,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -22,9 +22,20 @@ class ProseIntroductionCommandTest {
     private static final String RULE = "Structure.NumberedProseIntroduction";
 
     @ParameterizedTest
-    @ValueSource(strings = {"en", "pl"})
+    @CsvSource(
+        delimiter = '|', value = {
+            "en|The following two rules apply.",
+            "pl|Obowiązują następujące dwa wymagania.",
+            "en|The guard goes through the following steps.",
+            "pl|Pracownik przechodzi przez następujące etapy.",
+            "en|The procedure consists of the following steps.",
+            "pl|Procedura składa się z następujących kroków.",
+            "en|The following additional rules apply.",
+            "pl|Obowiązują następujące dodatkowe wymagania."
+        }
+    )
     @SneakyThrows
-    void changesOnlyTheIntroductionVerdictAndRestoresTheControl(String language, @TempDir Path root) {
+    void changesOnlyTheIntroductionVerdictAndRestoresTheControl(String language, String invalid, @TempDir Path root) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         String original = Files.readString(root.resolve(INCLUDED));
         String body = body(language);
@@ -32,8 +43,6 @@ class ProseIntroductionCommandTest {
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
         String valid = "pl".equals(language) ? "Serwer spełnia dwa wymagania."
             : "The rules keep the gate safe.";
-        String invalid = "pl".equals(language) ? "Obowiązują następujące dwa wymagania."
-            : "The following two rules apply.";
         changed(run, original, language, body.replace(valid, invalid));
         List<JsonNode> findings = CitationFormCommandTest.findings(run, language);
         assertEquals(List.of(RULE), findings.stream().map(finding -> finding.get("rule").asString()).toList());
@@ -72,8 +81,8 @@ class ProseIntroductionCommandTest {
             == Opis dokumentu
 
             . Serwer spełnia dwa wymagania.
-            .. Usługa waliduje żądania.
-            .. Usługa szyfruje odpowiedzi.
+            .. Serwer sprawdza dane.
+            .. Serwer szyfruje dane.
             . Serwer zgłasza błędy.
             """ : """
             == About the Document

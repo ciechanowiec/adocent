@@ -72,6 +72,7 @@ class NumberedProseIntroductionTest {
             "Opis obejmuje następujące konfiguracje.", "Opis obejmuje następujące reguły.",
             "Opis obejmuje następujące akapity.", "Opis obejmuje następujące punkty.",
             "Opis obejmuje następujące elementy.", "NASTĘPUJĄCE WYMAGANIA OBOWIĄZUJĄ.",
+            "Obowiązują następujące dodatkowe wymagania.",
             "Obowiązują następujące\nwymagania.", "Obowiązują _następujące wymagania_.",
             "Obowiązują następujące **wymagania**.",
             "Serwer sprawdza żądania. Obowiązują następujące wymagania."
@@ -162,7 +163,7 @@ class NumberedProseIntroductionTest {
             "Stosowanie tych zasad zapobiega błędom.", "Następująca tabela porównuje usługi.",
             "Poniższa tabela porównuje usługi.", "Poniższe wymagania obowiązują.",
             "Zasady opisano poniżej.", "Obowiązują wymagania opisane poniżej.",
-            "Rozważamy następujące konie.", "Obowiązują następujące dodatkowe wymagania.",
+            "Rozważamy następujące konie.", "Obowiązują następujące szczególne wymagania.",
             "Wymagania są następujące.", "Zadanie wykonano jak następuje.",
             "Obowiązują następujące_wymagania.", "Obowiązują następujące wymagania2.",
             "Obowiązują `następujące` wymagania.", "Obowiązują `następujące wymagania`.",

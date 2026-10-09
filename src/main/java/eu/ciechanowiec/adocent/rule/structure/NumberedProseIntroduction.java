@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.structure;
 import eu.ciechanowiec.adocent.document.ClauseShape;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ListGroup;
+import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -34,27 +35,41 @@ record NumberedProseIntroduction(Vocabulary vocabulary) implements BuiltInCheck 
     public List<Finding> findings(ParsedDocument parsed) {
         ListWording wording = new ListWording(parsed);
         ClauseShape shape = new ClauseShape(parsed.document().language());
+        ExplanatoryClause clause = new ExplanatoryClause(parsed.document().language());
         ForwardIntroduction phrase = new ForwardIntroduction(parsed.document().language(), this.vocabulary());
-        return new ListRuns(parsed).all().stream().filter(group -> eligible(group, wording, shape))
+        return new ListRuns(parsed).all().stream().filter(group -> eligible(group, wording, shape, clause))
             .flatMap(group -> group.introduction().stream())
             .filter(introduction -> END.matcher(wording.of(introduction)).find())
             .filter(introduction -> phrase.matches(IntroductionWording.of(introduction, parsed)))
             .map(introduction -> Finding.at(introduction, MESSAGE)).distinct().toList();
     }
 
-    private static boolean eligible(ListGroup group, ListWording wording, ClauseShape shape) {
+    private static boolean eligible(
+        ListGroup group, ListWording wording, ClauseShape shape, ExplanatoryClause clause
+    ) {
         boolean placed = group.ordered() && group.introductionAdjacent() && group.items().size() >= MINIMUM_ITEMS;
         return placed && !GenuineList.candidate(group, wording, shape)
-            && group.items().stream().allMatch(
-                member -> member.item().header().filter(item -> explanatory(item, wording, shape)).isPresent()
-            );
+            && group.items().stream().allMatch(member -> explanatory(member, wording, clause));
     }
 
-    private static boolean explanatory(Paragraph paragraph, ListWording wording, ClauseShape shape) {
+    private static boolean explanatory(ListMember member, ListWording wording, ExplanatoryClause clause) {
+        return member.item().header().filter(
+            paragraph -> sentence(paragraph, member, wording, clause) || continued(paragraph, wording)
+        ).isPresent();
+    }
+
+    private static boolean sentence(
+        Paragraph paragraph, ListMember member, ListWording wording, ExplanatoryClause clause
+    ) {
         String text = wording.of(paragraph);
-        boolean clause = wording.sentences(paragraph) > 1 || shape.finite(text);
-        boolean sentence = END.matcher(text).find() && clause;
-        return sentence || paragraph.continuations().stream()
+        boolean finite = wording.sentences(paragraph) > 1 || clause.matches(paragraph, wording);
+        boolean presentation = text.stripTrailing().endsWith(":") && ListWording.introducesBlock(member);
+        boolean ending = END.matcher(text).find() || presentation;
+        return ending && finite;
+    }
+
+    private static boolean continued(Paragraph paragraph, ListWording wording) {
+        return paragraph.continuations().stream()
             .filter(continuation -> !wording.quoted().contains(LinePlace.opening(continuation.span())))
             .map(wording::of)
             .anyMatch(value -> END.matcher(value).find() && value.codePoints().anyMatch(Character::isLetter));

@@ -1,0 +1,14 @@
+= Obsługa paczek
+
+. Pracownik przechodzi przez następujące etapy.
+.. [[pracownik]]Pracownik wybiera paczkę z półki `gotowe`, która mieści 12 paczek.
+.. [[pracownia]]xref:#pracownia[Pracownia Zorpex] zatwierdza wybór i zapisuje paczkę w rejestrze `kolejka`.
+.. Pracownik sprawdza etykietę. Skaner odczytuje wynik.
+.. Pracownik zatwierdza paczkę. Potwierdzenie zawiera dane:
++
+[source,text]
+----
+paczka: próbka
+status: kolejka
+----
+. Pracownik zgłasza uszkodzone paczki.

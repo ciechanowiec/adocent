@@ -54,8 +54,9 @@ record ForwardIntroduction(Language language, Vocabulary vocabulary) {
     );
 
     private static final Set<String> TIME_VERBS = Set.of(
-        "starts", "begins", "ends", "follows", "comes", "lasts", "occurs",
-        "zaczyna", "rozpoczyna", "kończy", "następuje", "trwa"
+        "start", "begin", "end", "follow", "come", "last", "occur",
+        "zaczynać", "zacząć", "rozpoczynać", "rozpocząć", "kończyć", "skończyć", "zakończyć",
+        "następować", "nastąpić", "trwać"
     );
 
     private static final Pattern PREVIOUS_WORD = Pattern.compile("([\\p{L}\\p{M}]+)\\s+$");
@@ -69,28 +70,46 @@ record ForwardIntroduction(Language language, Vocabulary vocabulary) {
     boolean matches(IntroductionWording sentence) {
         Pattern trigger = this.language() == Language.ENGLISH ? ENGLISH : POLISH;
         return trigger.matcher(sentence.raw()).results().anyMatch(
-            match -> this.end(sentence.raw(), match).filter(
+            match -> this.end(sentence, match).filter(
                 end -> sentence.visible(match.start(), end)
                     && this.vocabulary().outsideName(sentence.raw(), match.start(), end)
             ).isPresent()
         );
     }
 
-    private Optional<Integer> end(String text, MatchResult trigger) {
+    private Optional<Integer> end(IntroductionWording sentence, MatchResult trigger) {
+        String text = sentence.raw();
         return next(text, trigger.end()).flatMap(
             first -> this.cardinal(first.group(1)) ? next(text, first.end()) : Optional.of(first)
-        ).flatMap(head -> this.headEnd(text, head).filter(_ -> !this.temporal(text, head, trigger)));
+        ).flatMap(
+            first -> this.additional(first.group(1)) ? next(text, first.end()) : Optional.of(first)
+        ).flatMap(head -> this.headEnd(text, head).filter(_ -> !this.temporal(sentence, head, trigger)));
     }
 
-    private boolean temporal(String text, MatchResult head, MatchResult trigger) {
+    private boolean temporal(IntroductionWording sentence, MatchResult head, MatchResult trigger) {
+        String text = sentence.raw();
         boolean period = new WordReadings(this.language()).of(head.group(1)).stream()
             .map(WordReadings::lemma).anyMatch(TIME_HEADS::contains);
         boolean prefix = PREVIOUS_WORD.matcher(text.substring(0, trigger.start())).results().findFirst()
             .map(word -> word.group(1)).filter(this::preposition).isPresent();
-        boolean predicate = next(text, head.end()).map(word -> word.group(1).toLowerCase(Locale.ROOT))
-            .filter(TIME_VERBS::contains).isPresent();
-        boolean time = prefix || predicate;
+        boolean predicate = next(text, head.end()).map(word -> word.group(1)).filter(this::temporalVerb).isPresent();
+        boolean enumerating = text.substring(head.end()).strip().matches("[.!?]")
+            && new EnumerationPrefix(this.language(), this.vocabulary()).matches(sentence, trigger.start());
+        boolean temporalPrefix = prefix && !enumerating;
+        boolean time = temporalPrefix || predicate;
         return period && time;
+    }
+
+    private boolean additional(String word) {
+        return this.language() == Language.ENGLISH ? "additional".equalsIgnoreCase(word)
+            : new WordReadings(this.language()).reads(word, "adj:", "dodatkowy");
+    }
+
+    private boolean temporalVerb(String word) {
+        String prefix = this.language() == Language.ENGLISH ? "VB" : "verb:";
+        return new WordReadings(this.language()).of(word).stream()
+            .filter(reading -> WordReadings.tagged(reading, prefix))
+            .map(WordReadings::lemma).anyMatch(TIME_VERBS::contains);
     }
 
     private boolean preposition(String word) {

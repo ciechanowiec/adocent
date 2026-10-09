@@ -6,7 +6,6 @@ import eu.ciechanowiec.adocent.facts.BodyParagraph;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ListGroup;
-import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ProseBody;
@@ -29,8 +28,6 @@ record NumberedParagraphs() implements BuiltInCheck {
     private static final Pattern END = Pattern.compile("[.!?][\"')\\]_*]*\\s*$");
 
     private static final Pattern FIRST_LETTER = Pattern.compile("\\p{L}");
-
-    private static final Set<String> PRESENTATIONS = Set.of("table", "image", "listing", "literal");
 
     @Override
     public RuleId id() {
@@ -62,15 +59,11 @@ record NumberedParagraphs() implements BuiltInCheck {
                         paragraph -> form(
                             paragraph, wording, introductions.contains(
                                 new ItemPlace(member.position(), paragraph.span())
-                            ) || introducesBlock(member)
+                            ) || ListWording.introducesBlock(member)
                         ).stream()
                     )
             );
         return Stream.concat(bodies(parsed, fragments, wording), forms).distinct().toList();
-    }
-
-    private static boolean introducesBlock(ListMember member) {
-        return member.blockKinds().stream().findFirst().filter(PRESENTATIONS::contains).isPresent();
     }
 
     private static Stream<Finding> bodies(ParsedDocument parsed, Set<ItemPlace> fragments, ListWording wording) {

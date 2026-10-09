@@ -21,6 +21,18 @@ record ListWording(ParsedDocument parsed) {
 
     private static final Pattern QUOTED = Pattern.compile("\"[^\"\\n]*\"|\\x{201C}[^\\x{201D}\\n]*\\x{201D}");
 
+    private static final Set<String> PRESENTATIONS = Set.of("table", "image", "listing", "literal");
+
+    /**
+     * Recognizes the native attached block kinds that permit a prose introduction to end in a colon.
+     *
+     * @param member the item whose direct child blocks supply the evidence
+     * @return whether its first attached block is a presentation
+     */
+    static boolean introducesBlock(ListMember member) {
+        return member.blockKinds().stream().findFirst().filter(PRESENTATIONS::contains).isPresent();
+    }
+
     /**
      * Leaves the capitalization of an opening literal or formatted label to its own spelling.
      *
