@@ -149,6 +149,19 @@ class EmailFieldsTest {
     }
 
     @Test
+    void namesTheAcceptedSenderWhenTheQuotedDisplayNameHasAnotherWordOrder() {
+        String path = this.sent("\"Doe, Jane\" <jane.doe@example.com>", "Tue, 22 Sep 2026 14:05:31 +0200");
+        String written = "Jane Doe <jane.doe@example.com>";
+        String expected = "Doe, Jane <jane.doe@example.com>";
+        assertEquals(
+            List.of(NOT_SENDER.formatted(written, path, expected)),
+            findings(this.root, Language.ENGLISH, entry(written, ANNA_WHEN, path))
+                .stream().map(Finding::message).toList()
+        );
+        assertEquals(List.of(), findings(this.root, Language.ENGLISH, entry(expected, ANNA_WHEN, path)));
+    }
+
+    @Test
     void namesTheDecodedDisplayNameOfTheSender() {
         String path = MailFiles.written(
             this.root, EML, MailFiles.message(

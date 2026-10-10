@@ -65,13 +65,19 @@ final class GitState {
     }
 
     Set<String> pinned(Collection<String> paths) {
-        return grouped(paths).stream().flatMap(group -> this.matching(group).stream())
+        return this.assessed(paths).entrySet().stream().filter(entry -> entry.getValue().pinned())
+            .map(Map.Entry::getKey)
             .collect(Collectors.toUnmodifiableSet());
     }
 
-    private Set<String> matching(List<String> paths) {
+    Map<String, GitFileState> assessed(Collection<String> paths) {
+        return grouped(paths).stream().flatMap(group -> this.assessedGroup(group).entrySet().stream())
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
+    private Map<String, GitFileState> assessedGroup(List<String> paths) {
         if (this.commit.isEmpty()) {
-            return Set.of();
+            return Map.of();
         }
         String snapshot = this.commit.orElseThrow();
         Map<String, String> blobs = records(this.text(asked(List.of("ls-tree", "-r", "-z", snapshot, "--"), paths)))
@@ -92,13 +98,16 @@ final class GitState {
                 )
             )
         ).collect(Collectors.toUnmodifiableSet());
-        return this.compared(blobs).stream().filter(path -> !staged.contains(path))
-            .collect(Collectors.toUnmodifiableSet());
+        return this.compared(blobs).entrySet().stream().collect(
+            Collectors.toUnmodifiableMap(
+                Map.Entry::getKey, entry -> new GitFileState(entry.getValue(), staged.contains(entry.getKey()))
+            )
+        );
     }
 
-    private Set<String> compared(Map<String, String> blobs) {
+    private Map<String, GitBytes> compared(Map<String, String> blobs) {
         if (blobs.isEmpty()) {
-            return Set.of();
+            return Map.of();
         }
         try {
             return this.compared(blobs, Files.createTempFile("adocent-git-blobs-", ".txt"));
@@ -107,11 +116,11 @@ final class GitState {
         }
     }
 
-    private Set<String> compared(Map<String, String> blobs, Path input) throws IOException {
+    private Map<String, GitBytes> compared(Map<String, String> blobs, Path input) throws IOException {
         try {
             Files.writeString(input, String.join("\n", blobs.values()) + "\n", StandardCharsets.US_ASCII);
             byte[] output = this.answer(List.of("cat-file", "--batch"), Optional.of(input)).required();
-            return new GitBlobs(output).matching(this.repository, blobs);
+            return new GitBlobs(output).compared(this.repository, blobs);
         } finally {
             Files.delete(input);
         }

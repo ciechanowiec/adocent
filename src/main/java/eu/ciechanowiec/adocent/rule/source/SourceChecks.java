@@ -123,7 +123,9 @@ public record SourceChecks(ProjectRepository repository, ProjectEvidence evidenc
     }
 
     private List<BuiltInCheck> pinned() {
-        return List.of(new GitPinned(this.evidence()), new GitPinnedDraft(this.evidence()));
+        return List.of(
+            new GitPinned(this.evidence()), new GitPinnedDraft(this.evidence()), new LineEndings(this.evidence())
+        );
     }
 
     /*

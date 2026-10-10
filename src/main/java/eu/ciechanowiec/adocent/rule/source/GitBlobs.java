@@ -5,13 +5,10 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -37,25 +34,19 @@ final class GitBlobs {
         this.output = output.clone();
     }
 
-    Set<String> matching(ProjectRepository repository, Map<String, String> blobs) throws IOException {
+    Map<String, GitBytes> compared(ProjectRepository repository, Map<String, String> blobs) throws IOException {
         try (InputStream stream = new ByteArrayInputStream(this.output)) {
-            Set<String> matches = new HashSet<>();
+            Map<String, GitBytes> comparisons = new HashMap<>();
             for (Map.Entry<String, String> blob : blobs.entrySet()) {
                 byte[] bytes = read(stream, blob.getValue());
-                if (matches(repository, blob.getKey(), bytes)) {
-                    matches.add(blob.getKey());
-                }
+                Path file = repository.required(repository.root().resolve(blob.getKey())).value();
+                comparisons.put(blob.getKey(), GitBytes.of(file, bytes));
             }
             if (stream.read() != -1) {
                 throw new FailedRunException("Git returned unexpected trailing blob data");
             }
-            return Set.copyOf(matches);
+            return Map.copyOf(comparisons);
         }
-    }
-
-    private static boolean matches(ProjectRepository repository, String path, byte[] bytes) throws IOException {
-        Path file = repository.required(repository.root().resolve(path)).value();
-        return Files.isRegularFile(file) && Arrays.equals(bytes, Files.readAllBytes(file));
     }
 
     private static byte[] read(InputStream stream, String object) throws IOException {

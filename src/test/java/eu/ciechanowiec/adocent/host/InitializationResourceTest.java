@@ -25,7 +25,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  */
 class InitializationResourceTest {
 
-    private static final int BUILT_IN_RULES = 156;
+    private static final int BUILT_IN_RULES = 157;
 
     private static final Pattern RULE_IDENTIFIER = Pattern.compile("\\s*\"[A-Z][A-Za-z]*\\.[A-Z][A-Za-z]*\",?");
 

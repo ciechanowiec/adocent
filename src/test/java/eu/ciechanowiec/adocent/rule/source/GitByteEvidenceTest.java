@@ -75,6 +75,7 @@ class GitByteEvidenceTest {
         assertEquals("", status(root));
         GitState git = new GitState(new ProjectRepository(root));
         assertEquals(Set.of(), git.pinned(List.of(FILE)));
+        assertEquals(new GitFileState(GitBytes.LINE_ENDINGS, false), git.assessed(List.of(FILE)).get(FILE));
         Files.writeString(root.resolve(FILE), "written\n");
         assertEquals(Set.of(FILE), git.pinned(List.of(FILE)));
     }

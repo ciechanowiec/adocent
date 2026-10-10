@@ -17,6 +17,13 @@ class PossessiveItsTest {
     private static final RuleId RULE = RuleId.of("LanguageTool", "ITS_TO_IT_S");
 
     @Test
+    void acceptsThePossessiveBeforeALongList(@TempDir Path workspace) {
+        assertEquals(0, findings(workspace, "The club puts its long list into the portal."));
+        assertEquals(0, findings(workspace, "The club puts its long\nlist into the portal."));
+        assertEquals(0, findings(workspace, "The club puts its data into the portal."));
+    }
+
+    @Test
     void omitsAPossessiveBeforeANounSubtype(@TempDir Path workspace) {
         assertEquals(
             0,

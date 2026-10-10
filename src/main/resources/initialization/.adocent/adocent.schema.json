@@ -480,6 +480,7 @@
         "Source.QuoteOcr",
         "Source.GitPinned",
         "Source.GitPinnedDraft",
+        "Source.LineEndings",
 
         "English.AmericanSpelling",
         "English.ConsistentSpelling",

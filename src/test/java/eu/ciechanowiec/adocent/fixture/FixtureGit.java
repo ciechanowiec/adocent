@@ -41,6 +41,8 @@ record FixtureGit(Path workspace) {
 
     private static final String CHANGED = "changed";
 
+    private static final String CRLF = "crlf";
+
     private static final String HELD = ".adocent";
 
     private static final String ARCHIVE = ".adocent/resources/sources";
@@ -62,6 +64,10 @@ record FixtureGit(Path workspace) {
     private void initialized(String committed, Path document) {
         this.said("init", "-q");
         Collection<String> added = new ArrayList<>();
+        if (committed.contains(CRLF)) {
+            this.crlfArchives();
+            added.add(".gitattributes");
+        }
         if (committed.contains(DOCUMENT)) {
             added.add(document.getFileName().toString());
         }
@@ -74,6 +80,20 @@ record FixtureGit(Path workspace) {
         }
         if (committed.contains(CHANGED)) {
             this.rewritten();
+        }
+    }
+
+    /*
+     * The worktree keeps CRLF while text attributes make Git store LF, reproducing a clean
+     * status whose raw archive bytes are not the committed bytes.
+     */
+    @SneakyThrows
+    private void crlfArchives() {
+        Files.writeString(this.workspace().resolve(".gitattributes"), "* text=auto eol=lf\n");
+        try (Stream<Path> found = Files.walk(this.workspace().resolve(ARCHIVE))) {
+            for (Path file : found.filter(Files::isRegularFile).toList()) {
+                Files.writeString(file, Files.readString(file).replace("\r\n", "\n").replace("\n", "\r\n"));
+            }
         }
     }
 

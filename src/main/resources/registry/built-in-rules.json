@@ -1645,6 +1645,17 @@
     "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+maj\u0105 odbywa\u0107 si\u0119 co roku+\".]"
   },
   {
+    "id": "Source.LineEndings",
+    "group": "Source",
+    "name": "LineEndings",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Text archive whose CRLF bytes differ from the assessed commit only by conversion to LF",
+    "rationale": "A clean Git status can conceal line-ending conversion; the archived bytes and their SHA-256 must identify the bytes the commit stores, even while the document is a draft.",
+    "reference": "README-guideline-writing.adoc#archived-file",
+    "failingExample": "Archived as:: `.adocent/resources/sources/message.eml`"
+  },
+  {
     "id": "Source.GitPinned",
     "group": "Source",
     "name": "GitPinned",

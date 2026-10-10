@@ -55,7 +55,9 @@ class ArchiveContainmentTest {
         assertRejected(reading);
         assertTrue(new DigestMatches(new ProjectEvidence(reading.repository())).findings(reading.parsed()).isEmpty());
         assertTrue(new QuoteEvidence(reading).checks().isEmpty());
-        assertTrue(new PinnedSources(reading, new GitState(reading.repository())).findings().isEmpty());
+        GitAnswer answer = new PinnedSources(reading, new GitState(reading.repository())).answer(GitMode.DRAFT);
+        assertTrue(answer.unpinned().isEmpty());
+        assertTrue(answer.lineEndings().isEmpty());
     }
 
     @Test
@@ -128,7 +130,9 @@ class ArchiveContainmentTest {
         GitCommand git = new GitCommand(root);
         git.said("add", ".");
         git.said("commit", "-q", "-m", "Record archive bytes");
-        assertEquals(List.of(), new PinnedSources(reading, new GitState(reading.repository())).findings());
+        GitAnswer answer = new PinnedSources(reading, new GitState(reading.repository())).answer(GitMode.DRAFT);
+        assertEquals(List.of(), answer.unpinned());
+        assertEquals(List.of(), answer.lineEndings());
     }
 
     @Test

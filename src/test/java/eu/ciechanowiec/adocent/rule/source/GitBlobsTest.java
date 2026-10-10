@@ -31,7 +31,7 @@ class GitBlobsTest {
         GitBlobs blobs = new GitBlobs(output.getBytes(StandardCharsets.US_ASCII));
         assertThrows(
             FailedRunException.class,
-            () -> blobs.matching(new ProjectRepository(root), Map.of("archive.bin", "object"))
+            () -> blobs.compared(new ProjectRepository(root), Map.of("archive.bin", "object"))
         );
     }
 }

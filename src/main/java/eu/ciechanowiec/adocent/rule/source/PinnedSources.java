@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 /**
  * Every archived source of one document that version control does not pin.
@@ -26,17 +26,23 @@ import java.util.Set;
 record PinnedSources(SourceReading reading, GitState git) {
 
     /**
-     * Finds every archived source the repository leaves unpinned.
+     * Separates repairable line endings from other unfinished archive pinning.
      *
-     * @return the findings, each placed at the field naming the archived copy
+     * @param mode the assessed standing of the document dependencies
+     * @return both kinds of findings, placed at the fields naming the archived copies
      */
-    List<Finding> findings() {
+    GitAnswer answer(GitMode mode) {
         List<Archived> archived = this.archived();
-        Set<String> pinned = this.git().pinned(archived.stream().map(Archived::key).toList());
-        return archived.stream()
-            .filter(source -> !pinned.contains(source.key()))
+        Map<String, GitFileState> states = this.git().assessed(archived.stream().map(Archived::key).toList());
+        List<Finding> unpinned = archived.stream()
+            .filter(source -> states.getOrDefault(source.key(), GitFileState.ABSENT).unpinned())
             .map(source -> this.found(source.entry(), uncommitted(source.written())))
             .toList();
+        List<Finding> endings = archived.stream()
+            .filter(source -> states.getOrDefault(source.key(), GitFileState.ABSENT).bytes() == GitBytes.LINE_ENDINGS)
+            .map(source -> this.found(source.entry(), lineEndings(source.written())))
+            .toList();
+        return new GitAnswer(mode, this.git().commit(), unpinned, endings);
     }
 
     private List<Archived> archived() {
@@ -61,6 +67,11 @@ record PinnedSources(SourceReading reading, GitState git) {
     private static String uncommitted(String path) {
         return ("The archived source \"%s\" is absent from the assessed commit, has staged changes, "
             + "or differs from its committed bytes").formatted(path);
+    }
+
+    private static String lineEndings(String path) {
+        return ("The archived source \"%s\" contains CRLF line endings, while the assessed commit stores LF. "
+            + "Convert the file to LF, recompute its SHA-256, and update the \"SHA-256\" field").formatted(path);
     }
 
     /*

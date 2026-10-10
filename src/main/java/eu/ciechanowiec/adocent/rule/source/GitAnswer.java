@@ -11,15 +11,17 @@ import java.util.Optional;
  * and the sources left unpinned are read once and each rule keeps the findings that belong to its
  * state. A document without archived entries needs no Git pinning assessment.
  *
- * @param mode     the state of the document
- * @param commit   the fixed commit assessed, absent when no snapshot was available or needed
- * @param unpinned the archived sources version control leaves unpinned, each placed at the field
- *                 naming the archived copy
+ * @param mode        the state of the document
+ * @param commit      the fixed commit assessed, absent when no snapshot was available or needed
+ * @param unpinned    the archived sources version control leaves unpinned, each placed at the field
+ *                    naming the archived copy
+ * @param lineEndings the archives whose CRLF bytes match the commit only after conversion to LF
  */
-record GitAnswer(GitMode mode, Optional<String> commit, List<Finding> unpinned) {
+record GitAnswer(GitMode mode, Optional<String> commit, List<Finding> unpinned, List<Finding> lineEndings) {
 
     GitAnswer {
         unpinned = List.copyOf(unpinned);
+        lineEndings = List.copyOf(lineEndings);
     }
 
     /**
@@ -30,10 +32,10 @@ record GitAnswer(GitMode mode, Optional<String> commit, List<Finding> unpinned) 
      */
     static GitAnswer of(SourceReading reading) {
         if (reading.archived().isEmpty()) {
-            return new GitAnswer(GitMode.NONE, Optional.empty(), List.of());
+            return new GitAnswer(GitMode.NONE, Optional.empty(), List.of(), List.of());
         }
         GitState git = new GitState(reading.repository());
-        return new GitAnswer(git.of(reading.document()), git.commit(), new PinnedSources(reading, git).findings());
+        return new PinnedSources(reading, git).answer(git.of(reading.document()));
     }
 
     /**
