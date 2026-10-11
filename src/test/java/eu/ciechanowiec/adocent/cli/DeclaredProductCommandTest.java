@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -77,7 +78,7 @@ class DeclaredProductCommandTest {
 
     private static List<JsonNode> findings(CommandRun run, String rule) {
         Outcome outcome = run.perform("lint", DOCUMENT, "--json");
-        assertTrue(outcome.code() != ExitCode.FAILED, outcome.diagnostics());
+        assertNotSame(ExitCode.FAILED, outcome.code(), outcome.diagnostics());
         return LintCommandTest.findings(outcome.output()).valueStream()
             .filter(finding -> rule.equals(finding.get("rule").asString())).toList();
     }

@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.cli;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -172,7 +171,7 @@ class LineEndingsCommandTest {
     private static String status(Path root) {
         Process process = new ProcessBuilder("git", "-C", root.toString(), "status", "--porcelain").start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertTrue(process.waitFor() == 0);
+        assertEquals(0, process.waitFor());
         return output;
     }
 }

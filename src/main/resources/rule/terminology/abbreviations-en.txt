@@ -54,7 +54,6 @@ num=number
 nums=numbers
 obj=object
 objs=objects
-opts(?![ \t]+(?:out|in|into)\b)=options
 param=parameter
 params=parameters
 pkg=package

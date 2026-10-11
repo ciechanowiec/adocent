@@ -17,10 +17,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * The verb {@code opt} told apart from {@code opts} written for {@code options}.
+ * The ambiguous word {@code opts} stays outside the abbreviation corpus.
  *
- * <p>The verb takes {@code out}, {@code in} or {@code into} after it, and the shortened noun is
- * reported wherever else it stands.
+ * <p>A text pattern cannot establish whether the word is a verb or a shortened noun. Other
+ * abbreviations still receive their full-word replacements.
  */
 class OptedVerbTest {
 
@@ -29,19 +29,30 @@ class OptedVerbTest {
         strings = {
             "A constructor parameter opts out with the attribute `injectionStrategy = InjectionStrategy.OPTIONAL`.",
             "The user opts in to the newsletter.",
-            "The service opts into tracing."
+            "The service opts into tracing.",
+            "The supplier opts the account out of data sharing.",
+            "The supplier opts the account in to data sharing.",
+            "The supplier opts it out.",
+            "The supplier opts for private storage.",
+            "The supplier opts instead to keep the account private.",
+            "The supplier opts\nthe account out of data sharing."
         }
     )
-    void leavesThePhrasalVerb(String sentence, @TempDir Path root) {
+    void leavesTheVerb(String sentence, @TempDir Path root) {
         assertEquals(List.of(), raised(root, sentence));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Pass the opts to the parser.", "The parser reads opts first."})
-    void reportsTheShortenedNoun(String sentence, @TempDir Path root) {
+    @ValueSource(strings = {"Pass the opts to the parser.", "The parser reads opts first.", "The opts are set."})
+    void leavesNounUsesWithoutClaimingToClassifyThem(String sentence, @TempDir Path root) {
+        assertEquals(List.of(), raised(root, sentence));
+    }
+
+    @Test
+    void stillReportsAnEnglishAbbreviationBesideTheVerb(@TempDir Path root) {
         assertEquals(
-            List.of("'opts' shortens a word that prose writes out as 'options'"),
-            raised(root, sentence).stream().map(Finding::message).toList()
+            List.of("'config' shortens a word that prose writes out as 'configuration'"),
+            raised(root, "The supplier opts for the default config.").stream().map(Finding::message).toList()
         );
     }
 
