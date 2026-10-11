@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/ciechanowiec/adocent/main/.adocent/adocent.schema.json",
+  "$id": "https://raw.githubusercontent.com/ciechanowiec/adocent/main/src/main/resources/reference/adocent.schema.json",
   "title": "adocent Configuration File",
   "description": "The adocent configuration schema defines the valid structure of `.adocent/adocent.yaml`. At run time, adocent resolves each rule identifier against the effective registry. adocent checks whether each language-specific rule applies to that language. Each resolved path must remain inside the Git repository and contain no symbolic link. adocent reads the configuration file as YAML 1.2 under the Core Schema. Under that schema, each unquoted value `on` or `off` is a string rather than `true` or `false`.",
   "type": "object",
@@ -10,7 +10,7 @@
   ],
   "properties": {
     "version": {
-      "description": "The `version` value declares the adocent version the project is configured for. adocent refuses a run whose configuration file declares a version other than the version of the running adocent. `adocent version` reports the version of the running adocent, and `adocent init` writes that version into a configuration file it creates.",
+      "description": "The `version` value declares the adocent version the project is configured for. adocent refuses a run whose configuration file declares a version other than the version of the running adocent. `adocent --version` reports the version of the running adocent, and `adocent init` writes that version into a configuration file it creates.",
       "type": "string",
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-((0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*))*))?(\\+([0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*))?$"
     },
@@ -19,7 +19,8 @@
       "enum": [
         "en",
         "pl"
-      ]
+      ],
+      "default": "en"
     },
     "document": {
       "$ref": "#/$defs/documentFragments",
@@ -124,7 +125,7 @@
         },
         "about": {
           "$ref": "#/$defs/documentFragment",
-          "description": "`Structure.AboutSection` requires the `about` fragment once as the last level-one section before the HTML footer block. The fragment begins with one level-one heading and contains no other heading of that level."
+          "description": "The `about` fragment starts with one level-one heading. It is the final level-one section other than the source list. When a source list is present, place it after the About section and before the HTML footer."
         },
         "htmlFooter": {
           "$ref": "#/$defs/documentFragment",
@@ -224,43 +225,43 @@
       "properties": {
         "Structure.SectionNesting": {
           "$ref": "#/$defs/entryMax",
-          "description": "`Structure.SectionNesting` reports a heading nested beyond `max` levels. `max` defaults to `5`."
+          "description": "Configures `Structure.SectionNesting`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Structure.SectionBodyLength": {
           "$ref": "#/$defs/entryMaxWords",
-          "description": "`Structure.SectionBodyLength` reports a section body whose word count exceeds `maxWords`. `maxWords` defaults to `600`."
+          "description": "Configures `Structure.SectionBodyLength`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Structure.HeadingLength": {
           "$ref": "#/$defs/entryMaxWords",
-          "description": "`Structure.HeadingLength` reports a heading whose word count exceeds `maxWords`. `maxWords` defaults to `8`."
+          "description": "Configures `Structure.HeadingLength`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Readability.SentenceLength": {
           "$ref": "#/$defs/entryMaxWords",
-          "description": "`Readability.SentenceLength` reports a sentence whose word count exceeds `maxWords`. `maxWords` defaults to `45`."
+          "description": "Configures `Readability.SentenceLength`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Readability.ParagraphSentences": {
           "$ref": "#/$defs/entryMax",
-          "description": "`Readability.ParagraphSentences` reports a paragraph containing more than `max` sentences. `max` defaults to `8`."
+          "description": "Configures `Readability.ParagraphSentences`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Readability.ParagraphLength": {
           "$ref": "#/$defs/entryMaxMeanWords",
-          "description": "`Readability.ParagraphLength` reports a document whose mean paragraph length exceeds `maxMeanWords`. `maxMeanWords` defaults to `40`."
+          "description": "Configures `Readability.ParagraphLength`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Readability.OpenerRuns": {
           "$ref": "#/$defs/entryMax",
-          "description": "`Readability.OpenerRuns` reports more than `max` consecutive sentences that begin with the same word. `max` defaults to `4`."
+          "description": "Configures `Readability.OpenerRuns`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Readability.NominalizationDensity": {
           "$ref": "#/$defs/entryMax",
-          "description": "`Readability.NominalizationDensity` reports a sentence containing more than `max` abstract nouns built from verbs. `max` defaults to `7`."
+          "description": "Configures `Readability.NominalizationDensity`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Readability.ConcreteVocabulary": {
           "$ref": "#/$defs/entryMaxMeanAbstractness",
-          "description": "`Readability.ConcreteVocabulary` reports a sentence whose mean word abstractness exceeds `maxMeanAbstractness`. `maxMeanAbstractness` defaults to `70`."
+          "description": "Configures `Readability.ConcreteVocabulary`. The built-in rule catalog defines its setting and language-specific defaults."
         },
         "Readability.Index": {
           "$ref": "#/$defs/entryMax",
-          "description": "`Readability.Index` reports a document whose readability index exceeds `max`. `max` defaults to `45` for English and `65` for Polish."
+          "description": "Configures `Readability.Index`. The built-in rule catalog defines its setting and language-specific defaults."
         }
       },
       "patternProperties": {

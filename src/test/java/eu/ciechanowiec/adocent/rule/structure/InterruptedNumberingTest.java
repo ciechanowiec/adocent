@@ -69,8 +69,9 @@ class InterruptedNumberingTest {
     @ValueSource(
         strings = {
             "//",
-            "// The English wording preserves the source meaning.\n"
-                + "// adocent-disable-next-line Structure.GenuineList"
+            """
+                // The English wording preserves the source meaning.
+                // adocent-disable-next-line Structure.GenuineList"""
         }
     )
     void explainsCommentBreaksAfterAnAlreadyAttachedTable(String comments, @TempDir Path root) {

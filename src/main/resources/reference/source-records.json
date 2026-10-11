@@ -1,0 +1,643 @@
+{
+  "shapes": {
+    "text": {
+      "expected": "nonblank text",
+      "description": "A value containing text.",
+      "examples": {
+        "en": [
+          "Dispatch record"
+        ],
+        "pl": [
+          "Rejestr wysyłek"
+        ]
+      }
+    },
+    "partial-date": {
+      "expected": "a named-month date, month and year, or year",
+      "description": "Use the precision the source supplies and the month name in the document language.",
+      "examples": {
+        "en": [
+          "22 September 2026",
+          "September 2026",
+          "2026"
+        ],
+        "pl": [
+          "22 września 2026",
+          "wrzesień 2026",
+          "2026"
+        ]
+      }
+    },
+    "year": {
+      "expected": "a year written YYYY",
+      "description": "Exactly four digits.",
+      "examples": {
+        "en": [
+          "2026"
+        ],
+        "pl": [
+          "2026"
+        ]
+      }
+    },
+    "path": {
+      "expected": "a monospaced archive path",
+      "description": "A path in backticks, relative to the Git repository root and inside .adocent/resources/sources/.",
+      "examples": {
+        "en": [
+          "`.adocent/resources/sources/record.txt`"
+        ],
+        "pl": [
+          "`.adocent/resources/sources/rejestr.txt`"
+        ]
+      }
+    },
+    "digest": {
+      "expected": "a monospaced literal of 64 hexadecimal digits",
+      "description": "The actual SHA-256 digest in backticks, with a plus sign immediately inside each backtick. Use all 64 hexadecimal characters.",
+      "examples": {
+        "en": [],
+        "pl": []
+      }
+    },
+    "address": {
+      "expected": "an http or https address",
+      "description": "A complete HTTP or HTTPS URL.",
+      "examples": {
+        "en": [
+          "https://example.com/record"
+        ],
+        "pl": [
+          "https://example.com/rejestr"
+        ]
+      }
+    },
+    "standing": {
+      "expected": "a source status",
+      "description": "Start with the localized draft or final label. An explanation may follow.",
+      "examples": {
+        "en": [
+          "draft",
+          "final"
+        ],
+        "pl": [
+          "roboczy",
+          "ostateczny"
+        ]
+      }
+    },
+    "mailbox": {
+      "expected": "an email address, optionally written as Name <address>",
+      "description": "Use an email address, optionally preceded by its display name in the shown form.",
+      "examples": {
+        "en": [
+          "mina@example.com",
+          "Mina Chen <mina@example.com>"
+        ],
+        "pl": [
+          "anna@example.com",
+          "Anna Nowak <anna@example.com>"
+        ]
+      }
+    },
+    "moment": {
+      "expected": "a named-month date and time",
+      "description": "Include a date, a time, and an explicit time zone.",
+      "examples": {
+        "en": [
+          "22 September 2026 14:05 +02:00"
+        ],
+        "pl": [
+          "22 września 2026 14:05 +02:00"
+        ]
+      }
+    },
+    "duration": {
+      "expected": "an ISO 8601 duration or a number with explicit time units",
+      "description": "Use ISO 8601 notation or a quantity with a supported time unit.",
+      "examples": {
+        "en": [
+          "P30D",
+          "30 days"
+        ],
+        "pl": [
+          "P30D",
+          "30 dni"
+        ]
+      }
+    }
+  },
+  "classes": [
+    {
+      "id": "archived-file",
+      "label": "archived file",
+      "required": [
+        {
+          "key": "source.field.archivedAs",
+          "shape": "path"
+        },
+        {
+          "key": "source.field.sha256",
+          "shape": "digest"
+        }
+      ],
+      "optional": []
+    },
+    {
+      "id": "web-source",
+      "label": "web",
+      "required": [
+        {
+          "key": "source.field.url",
+          "shape": "address"
+        },
+        {
+          "key": "source.field.accessed",
+          "shape": "partial-date"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.access",
+          "shape": "text"
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "label": "request",
+      "required": [
+        {
+          "key": "source.field.requestOf",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.by",
+          "shape": "text"
+        }
+      ],
+      "optional": []
+    },
+    {
+      "id": "not-archivable",
+      "label": "not archived",
+      "required": [
+        {
+          "key": "source.field.notArchived",
+          "shape": "text"
+        }
+      ],
+      "optional": []
+    }
+  ],
+  "types": [
+    {
+      "id": "source.type.contract",
+      "required": [
+        {
+          "key": "source.field.parties",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.concludedOn",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.governingLaw",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": true
+    },
+    {
+      "id": "source.type.legalSource",
+      "required": [
+        {
+          "key": "source.field.issuingBody",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.identifier",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.officialRecord",
+      "required": [
+        {
+          "key": "source.field.register",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.entryNumber",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.financialRecord",
+      "required": [
+        {
+          "key": "source.field.issuer",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.kind",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.number",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.amount",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.standard",
+      "required": [
+        {
+          "key": "source.field.identifier",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.issuingBody",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.year",
+          "shape": "year"
+        },
+        {
+          "key": "source.field.version",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.correspondence",
+      "required": [
+        {
+          "key": "source.field.participants",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.platform",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.sender",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.addressee",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.sentOn",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.timeRange",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.subject",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.email",
+      "required": [
+        {
+          "key": "source.field.sender",
+          "shape": "mailbox"
+        },
+        {
+          "key": "source.field.sentOn",
+          "shape": "moment"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.recipients",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.subject",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.timeRange",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.minutes",
+      "required": [
+        {
+          "key": "source.field.heldOn",
+          "shape": "partial-date"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.participants",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.recorder",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.ticket",
+      "required": [
+        {
+          "key": "source.field.tracker",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.ticketNumber",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.ticketState",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.repository",
+      "required": [
+        {
+          "key": "source.field.hostAndPath",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.commit",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.branch",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.report",
+      "required": [],
+      "optional": [
+        {
+          "key": "source.field.author",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.periodCovered",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.specification",
+      "required": [
+        {
+          "key": "source.field.system",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.author",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.version",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.publication",
+      "required": [
+        {
+          "key": "source.field.authors",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.year",
+          "shape": "year"
+        },
+        {
+          "key": "source.field.publisher",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.edition",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.isbn",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.doi",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.webPage",
+      "required": [],
+      "optional": [
+        {
+          "key": "source.field.site",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.publishedOn",
+          "shape": "partial-date"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.other",
+      "required": [
+        {
+          "key": "source.field.description",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.version",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.presentation",
+      "required": [],
+      "optional": [
+        {
+          "key": "source.field.author",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.slides",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.workbook",
+      "required": [],
+      "optional": [
+        {
+          "key": "source.field.owner",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.sheets",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.systemOutput",
+      "required": [
+        {
+          "key": "source.field.system",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.query",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.capturedOn",
+          "shape": "partial-date"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.image",
+      "required": [
+        {
+          "key": "source.field.depicts",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.capturedAs",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.capturedOn",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.place",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.recording",
+      "required": [
+        {
+          "key": "source.field.medium",
+          "shape": "text"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.participants",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.duration",
+          "shape": "duration"
+        }
+      ],
+      "statusRequired": false
+    }
+  ]
+}

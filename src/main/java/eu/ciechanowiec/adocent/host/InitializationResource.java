@@ -8,7 +8,9 @@ import java.util.Arrays;
 import java.util.Set;
 
 /**
- * One file under {@code initialization/} inside the adocent JAR.
+ * A project file supplied by a bundled resource.
+ *
+ * <p>The templates live under {@code initialization/}.
  *
  * <p>The resource is the authority on what a controlled file holds, so it can both write itself into
  * the project repository and say whether a file there still matches it. Writing is a staged write, so

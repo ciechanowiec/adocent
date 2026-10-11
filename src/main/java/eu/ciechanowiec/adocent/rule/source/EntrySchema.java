@@ -2,7 +2,6 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.CommonField;
-import eu.ciechanowiec.adocent.facts.InstrumentType;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceClass;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -92,7 +91,7 @@ record EntrySchema(BibliographyEntry entry) {
      *         standing is contestable, which the available fields do not establish
      */
     boolean statusRequired() {
-        return this.entry().type().filter(InstrumentType.CONTRACT::equals).isPresent();
+        return this.kind().map(SourceTypes::statusRequired).orElse(Boolean.FALSE);
     }
 
     /**

@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /*
  * The adocent source repository is itself a project repository, so its own controlled files have to
- * carry the bytes the JAR ships. A drift here would mean the guideline or the schema a reader sees in
+ * carry the bytes the JAR ships. A drift here would mean the guideline a reader sees in
  * this repository is not the one adocent writes into anyone else's.
  */
 class RepositoryOwnControlledFilesTest {
@@ -18,8 +18,7 @@ class RepositoryOwnControlledFilesTest {
         strings = {
             ".editorconfig",
             ".gitattributes",
-            "README-guideline-writing.adoc",
-            ".adocent/adocent.schema.json"
+            "README-guideline-writing.adoc"
         }
     )
     void matchesTheInitializationResourceByteForByte(String relative) {

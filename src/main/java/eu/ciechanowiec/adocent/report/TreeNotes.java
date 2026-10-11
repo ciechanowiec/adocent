@@ -1,8 +1,12 @@
 package eu.ciechanowiec.adocent.report;
 
+import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.host.TreeEntry;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import tools.jackson.databind.JsonNode;
 
 /**
  * What the report of a new project notes beside each file and directory adocent wrote.
@@ -20,19 +24,16 @@ record TreeNotes(String commit, boolean readmeCreated) {
 
     private static final String README = "README.adoc";
 
-    private static final Map<String, String> FIXED = Map.ofEntries(
-        Map.entry(".adocent", "adocent's own files"),
-        Map.entry(".adocent/resources/conversion", "PDF themes, fonts, DOCX references"),
-        Map.entry(".adocent/resources/sources", "archived sources your documents cite"),
-        Map.entry(".adocent/resources/visuals", "images your documents show"),
-        Map.entry(".adocent/adocent.schema.json", "schema of the project settings"),
-        Map.entry(".adocent/adocent.yaml", "project settings"),
-        Map.entry(".adocent/vocabulary.txt", "words the spell check accepts"),
-        Map.entry(".editorconfig", "editor settings"),
-        Map.entry(".gitattributes", "line endings Git stores"),
-        Map.entry(".gitignore", "paths Git ignores"),
-        Map.entry("README-guideline-writing.adoc", "the writing guideline")
-    );
+    private static final JsonNode CATALOG = new CarriedJson("project-files").parsed();
+
+    private static final Map<String, String> FIXED = Stream.concat(
+        CATALOG.get("directories").valueStream(), CATALOG.get("files").valueStream()
+    ).filter(entry -> !README.equals(entry.get("path").asString()))
+        .collect(
+            Collectors.toUnmodifiableMap(
+                entry -> entry.get("path").asString(), entry -> entry.get("purpose").asString()
+            )
+        );
 
     Optional<String> of(TreeEntry entry) {
         return Optional.ofNullable(FIXED.get(entry.path())).or(() -> this.varying(entry.path()));

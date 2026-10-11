@@ -74,12 +74,16 @@ record FixtureGit(Path workspace) {
         if (committed.contains(SOURCES)) {
             added.add(HELD);
         }
-        if (!added.isEmpty()) {
-            this.added(added);
-            this.said("commit", "-q", "-m", "The fixture as it stands");
-        }
+        this.recorded(added);
         if (committed.contains(CHANGED)) {
             this.rewritten();
+        }
+    }
+
+    private void recorded(Collection<String> paths) {
+        if (!paths.isEmpty()) {
+            this.added(paths);
+            this.said("commit", "-q", "-m", "The fixture as it stands");
         }
     }
 

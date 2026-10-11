@@ -1,0 +1,100 @@
+{
+  "categories": [
+    "AMERICAN_ENGLISH_STYLE",
+    "BRITISH_ENGLISH",
+    "CASING",
+    "COLLOCATIONS",
+    "COMPOUNDING",
+    "CONFUSED_WORDS",
+    "CREATIVE_WRITING",
+    "GENDER",
+    "GRAMMAR",
+    "MISC",
+    "MULTITOKEN_SPELLING",
+    "NONSTANDARD_PHRASES",
+    "NUMBERS",
+    "PHONETICS",
+    "PLAIN_ENGLISH",
+    "PRAWDOPODOBNE_LITEROWKI",
+    "PROPER_NOUNS",
+    "PUNCTUATION",
+    "REDUNDANCY",
+    "REPETITIONS_STYLE",
+    "SEMANTICS",
+    "SPELLING",
+    "STYLE",
+    "SYNTAX",
+    "TEXT_ANALYSIS",
+    "TON_ACADEMIC",
+    "TYPOGRAPHY",
+    "TYPOS",
+    "WIKIPEDIA",
+    "WORD_ORDER"
+  ],
+  "disabledByDefault": [
+    {
+      "id": "SERIAL_COMMA_OFF",
+      "reason": "Conflicts with Prose.OxfordComma."
+    },
+    {
+      "id": "ARROWS",
+      "reason": "Replaces literal ASCII arrows with typographic arrows."
+    },
+    {
+      "id": "ARTICLE_MISSING",
+      "reason": "Reports accepted mass nouns, possessives, and fixed expressions."
+    },
+    {
+      "id": "ARTICLE_UNNECESSARY",
+      "reason": "Reports countable uses of nouns treated as uncountable."
+    },
+    {
+      "id": "A_INFINITIVE",
+      "reason": "Misreads operation names such as a read or a build as verbs."
+    },
+    {
+      "id": "COMMA_BEFORE_AND",
+      "reason": "Misreads coordinated objects as separate clauses."
+    },
+    {
+      "id": "COMMA_WHICH",
+      "reason": "Misreads an indirect question as a relative clause."
+    },
+    {
+      "id": "DYWIZ",
+      "reason": "Conflicts with the plain-hyphen typography convention."
+    },
+    {
+      "id": "EN_PLAIN_ENGLISH_REPLACE",
+      "reason": "Reports precise technical wording already assessed by built-in prose rules."
+    },
+    {
+      "id": "E_PRIME_LOOSE",
+      "reason": "Objects to the verb to be, including definitions."
+    },
+    {
+      "id": "E_PRIME_STRICT",
+      "reason": "Objects to the verb to be, including definitions."
+    },
+    {
+      "id": "HYPHEN_TO_EM_OR_COMMA",
+      "reason": "Conflicts with Markup.NoDashes."
+    },
+    {
+      "id": "READABILITY_RULE_DIFFICULT",
+      "reason": "Uses a different readability measure from the configured Readability rules."
+    },
+    {
+      "id": "READABILITY_RULE_SIMPLE",
+      "reason": "Uses a different readability measure from the configured Readability rules."
+    },
+    {
+      "id": "SINGULAR_THAT_WHICH_WHO_AGREEMENT",
+      "reason": "Misreads ordinary noun phrases as relative clauses."
+    },
+    {
+      "id": "USELESS_THAT",
+      "reason": "Can remove a relative pronoun required by its clause."
+    }
+  ]
+}

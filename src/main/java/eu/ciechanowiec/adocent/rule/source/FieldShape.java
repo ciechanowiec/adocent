@@ -2,11 +2,14 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.MarkerWording;
+import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The shape a field value is written in.
@@ -21,63 +24,61 @@ enum FieldShape {
     /**
      * Nonblank wording, which is the shape of a field the reader only reads.
      */
-    TEXT("(?sU).*\\S.*", "nonblank text"),
+    TEXT("(?sU).*\\S.*"),
 
     /**
      * A date whose precision follows what the source itself states.
      */
-    PARTIAL_DATE("", "a named-month date, month and year, or year"),
+    PARTIAL_DATE(""),
 
     /**
      * A year on its own.
      */
-    YEAR("\\d{4}", "a year written YYYY"),
+    YEAR("\\d{4}"),
 
     /**
      * The monospaced path of an archived source.
      */
-    PATH("`[^`]+`", "a monospaced archive path"),
+    PATH("`[^`]+`"),
 
     /**
      * The monospaced literal of a digest.
      */
-    DIGEST("`\\+[0-9a-fA-F]{64}\\+`", "a monospaced literal of 64 hexadecimal digits"),
+    DIGEST("`\\+[0-9a-fA-F]{64}\\+`"),
 
     /**
      * A web address.
      */
-    ADDRESS("https?://\\S+", "an http or https address"),
+    ADDRESS("https?://\\S+"),
 
     /**
      * The standing of an artifact, with room for an elaboration after it.
      */
-    STANDING("", "a source status"),
+    STANDING(""),
 
     /**
      * An electronic mail address, optionally introduced by the name behind it.
      */
     MAILBOX(
-        "(?:[^<>]+<[^\\s<>@]+@[^\\s<>@]+\\.[^\\s<>@]+>|[^\\s<>@]+@[^\\s<>@]+\\.[^\\s<>@]+)",
-        "an email address, optionally written as Name <address>"
+        "(?:[^<>]+<[^\\s<>@]+@[^\\s<>@]+\\.[^\\s<>@]+>|[^\\s<>@]+@[^\\s<>@]+\\.[^\\s<>@]+)"
     ),
 
     /**
      * A date and the time of day on it.
      */
-    MOMENT("", "a named-month date and time"),
+    MOMENT(""),
 
     /**
      * An elapsed amount of time with explicit units.
      */
-    DURATION("", "an ISO 8601 duration or a number with explicit time units");
+    DURATION("");
+
+    private static final JsonNode SHAPES = new CarriedJson("source-records").parsed().get("shapes");
 
     private final Pattern written;
 
-    private final String expected;
-
-    FieldShape(String written, String expected) {
+    FieldShape(String written) {
         this.written = Pattern.compile(written);
-        this.expected = expected;
     }
 
     /**
@@ -114,7 +115,7 @@ enum FieldShape {
                 WordingCatalog.carried().text(MarkerWording.STATUS_DRAFT, language),
                 WordingCatalog.carried().text(MarkerWording.STATUS_FINAL, language)
             );
-            default -> this.expected;
+            default -> SHAPES.get(this.name().toLowerCase(Locale.ROOT).replace('_', '-')).get("expected").asString();
         };
     }
 }

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ControlledFilesTest {
 
-    private static final String SCHEMA = ".adocent/adocent.schema.json";
+    private static final String GUIDELINE = "README-guideline-writing.adoc";
 
     @Test
     @SneakyThrows
@@ -25,12 +25,12 @@ class ControlledFilesTest {
     @SneakyThrows
     void stopsTheRunOnAChangedControlledFile(@TempDir Path workspace) {
         initialized(workspace);
-        Files.writeString(workspace.resolve(SCHEMA), "{}\n");
+        Files.writeString(workspace.resolve(GUIDELINE), "{}\n");
         FailedRunException failure = assertThrows(
             FailedRunException.class, () -> new ControlledFiles(workspace).verified()
         );
         String diagnostic = String.valueOf(failure.getMessage());
-        assertTrue(diagnostic.contains(SCHEMA));
+        assertTrue(diagnostic.contains(GUIDELINE));
         assertTrue(diagnostic.contains("Run 'adocent init'"));
     }
 
@@ -38,7 +38,7 @@ class ControlledFilesTest {
     @SneakyThrows
     void stopsTheRunOnAMissingControlledFile(@TempDir Path workspace) {
         initialized(workspace);
-        Files.delete(workspace.resolve(SCHEMA));
+        Files.delete(workspace.resolve(GUIDELINE));
         assertThrows(FailedRunException.class, () -> new ControlledFiles(workspace).verified());
     }
 

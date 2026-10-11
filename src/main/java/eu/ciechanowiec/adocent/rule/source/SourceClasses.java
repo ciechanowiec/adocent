@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import eu.ciechanowiec.adocent.facts.AccessField;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceClass;
 import eu.ciechanowiec.adocent.facts.SourceFieldName;
@@ -28,7 +27,7 @@ record SourceClasses(
     SourceClass kind, String label, List<SchemaField> required, List<SchemaField> optional
 ) {
 
-    private static final List<SourceClasses> CATALOG = catalog();
+    private static final List<SourceClasses> CATALOG = new SourceRecords().classes();
 
     /**
      * Copies the fields so that the class stays the class the catalog declares.
@@ -83,43 +82,5 @@ record SourceClasses(
                         .collect(Collectors.joining(", "))
                 )
             ).collect(Collectors.joining(", "));
-    }
-
-    private static List<SourceClasses> catalog() {
-        return List.of(
-            new SourceClasses(
-                SourceClass.ARCHIVED_FILE,
-                "archived file",
-                List.of(
-                    new SchemaField(AccessField.ARCHIVED_AS, FieldShape.PATH),
-                    new SchemaField(AccessField.SHA_256, FieldShape.DIGEST)
-                ),
-                List.of()
-            ),
-            new SourceClasses(
-                SourceClass.WEB_SOURCE,
-                "web",
-                List.of(
-                    new SchemaField(AccessField.URL, FieldShape.ADDRESS),
-                    new SchemaField(AccessField.ACCESSED, FieldShape.PARTIAL_DATE)
-                ),
-                List.of(new SchemaField(AccessField.ACCESS, FieldShape.TEXT))
-            ),
-            new SourceClasses(
-                SourceClass.REQUEST,
-                "request",
-                List.of(
-                    new SchemaField(AccessField.REQUEST_OF, FieldShape.PARTIAL_DATE),
-                    new SchemaField(AccessField.BY, FieldShape.TEXT)
-                ),
-                List.of()
-            ),
-            new SourceClasses(
-                SourceClass.NOT_ARCHIVABLE,
-                "not archived",
-                List.of(new SchemaField(AccessField.NOT_ARCHIVED, FieldShape.TEXT)),
-                List.of()
-            )
-        );
     }
 }

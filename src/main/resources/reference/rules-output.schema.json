@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "adocent rules --json",
+  "description": "Available rules ordered by identifier. Each identifier appears once. Settings remain present for languages in which a rule is disabled or inapplicable.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "group",
+      "name",
+      "origin",
+      "languages",
+      "enabled",
+      "applicable",
+      "defaultSettings",
+      "effectiveSettings",
+      "summary",
+      "rationale",
+      "reference",
+      "failingExample",
+      "severity"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Complete rule identifier."
+      },
+      "group": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "origin": {
+        "enum": [
+          "builtIn",
+          "languageTool"
+        ]
+      },
+      "languages": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "en",
+            "pl"
+          ]
+        },
+        "uniqueItems": true
+      },
+      "enabled": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "en",
+          "pl"
+        ],
+        "properties": {
+          "en": {
+            "type": "boolean"
+          },
+          "pl": {
+            "type": "boolean"
+          }
+        },
+        "description": "Availability under project configuration and normal checking policy."
+      },
+      "applicable": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "en",
+          "pl"
+        ],
+        "properties": {
+          "en": {
+            "type": "boolean"
+          },
+          "pl": {
+            "type": "boolean"
+          }
+        },
+        "description": "Whether the rule applies to each language."
+      },
+      "defaultSettings": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "en",
+            "pl"
+          ],
+          "properties": {
+            "en": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "pl": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "effectiveSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "en",
+          "pl"
+        ],
+        "properties": {
+          "en": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "pl": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      "summary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "rationale": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "reference": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "failingExample": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "severity": {
+        "enum": [
+          "error",
+          "warning"
+        ]
+      }
+    }
+  }
+}

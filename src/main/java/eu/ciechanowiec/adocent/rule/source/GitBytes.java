@@ -47,7 +47,11 @@ enum GitBytes {
     private static boolean normalized(byte[] working, byte[] committed) {
         String local = new String(working, StandardCharsets.ISO_8859_1);
         String recorded = new String(committed, StandardCharsets.ISO_8859_1);
-        return local.contains("\r\n") && !local.contains("\0") && !recorded.contains("\r")
+        return local.contains("\r\n") && lineComparisonApplies(local, recorded)
             && local.replace("\r\n", "\n").equals(recorded);
+    }
+
+    private static boolean lineComparisonApplies(String local, String recorded) {
+        return !local.contains("\0") && !recorded.contains("\r");
     }
 }

@@ -39,7 +39,7 @@ class LineEndingsCommandTest {
 
     @ParameterizedTest
     @CsvSource(
-        value = {
+        {
             "en,false,false", "en,false,true", "en,true,false", "en,true,true",
             "pl,false,false", "pl,false,true", "pl,true,false", "pl,true,true"
         }
@@ -50,7 +50,8 @@ class LineEndingsCommandTest {
     ) {
         CommandRun run = prepared(root, language, email);
         assertEquals("", status(root));
-        Path archive = root.resolve(email ? MAIL : TEXT);
+        String archiveName = email ? MAIL : TEXT;
+        Path archive = root.resolve(archiveName);
         String entry = Files.readString(root.resolve(INCLUDED));
         if (draft) {
             String title = "pl".equals(language) ? "Notatki archiwalne" : "Archive Notes";
@@ -67,7 +68,7 @@ class LineEndingsCommandTest {
         assertEquals(ArchiveIdentityCommandTest.fieldLine(entry, "Archived as"), finding.get("line").asInt());
         assertEquals(1, finding.get("column").asInt());
         assertEquals(
-            "The archived source \"" + (email ? MAIL : TEXT)
+            "The archived source \"" + archiveName
                 + "\" contains CRLF line endings, while the assessed commit stores LF. "
                 + "Convert the file to LF, recompute its SHA-256, and update the \"SHA-256\" field",
             finding.get("message").asString()

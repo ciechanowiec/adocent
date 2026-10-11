@@ -13,18 +13,18 @@ import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class InitializationTest {
 
     private static final HostAccount ACCOUNT = IsolatedAccount.configured();
 
-    private static final String SCHEMA = ".adocent/adocent.schema.json";
-
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
 
-    private static final long CREATED_FILES = 10L;
+    private static final long CREATED_FILES = 9L;
 
-    private static final long RETAINED_FILES = 9L;
+    private static final long RETAINED_FILES = 8L;
 
     private static final String GUIDELINE = "README-guideline-writing.adoc";
 
@@ -73,10 +73,10 @@ class InitializationTest {
     void overwritesAHandEditedControlledFileOnTheNextRun(@TempDir Path workspace) {
         repositoryAt(workspace);
         new Initialization(workspace, ACCOUNT).performed();
-        Files.writeString(workspace.resolve(SCHEMA), HAND_EDIT);
+        Files.writeString(workspace.resolve(GUIDELINE), HAND_EDIT);
         Files.writeString(workspace.resolve(GITATTRIBUTES), HAND_EDIT);
         new Initialization(workspace, ACCOUNT).performed();
-        assertNotEquals(HAND_EDIT, Files.readString(workspace.resolve(SCHEMA)));
+        assertNotEquals(HAND_EDIT, Files.readString(workspace.resolve(GUIDELINE)));
         assertEquals("* text=auto eol=lf\n", Files.readString(workspace.resolve(GITATTRIBUTES)));
     }
 
@@ -105,22 +105,31 @@ class InitializationTest {
         );
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            CONFIGURATION,
+            ".adocent/resources/conversion/.gitkeep",
+            ".adocent/resources/sources/.gitkeep",
+            ".adocent/resources/visuals/.gitkeep"
+        }
+    )
     @SneakyThrows
-    void keepsAnEditedInitializedFileOnTheNextRun(@TempDir Path workspace) {
+    void keepsAnEditedInitializedFileOnTheNextRun(String relative, @TempDir Path workspace) {
         repositoryAt(workspace);
         new Initialization(workspace, ACCOUNT).performed();
-        Files.writeString(workspace.resolve(CONFIGURATION), HAND_EDIT);
+        Files.writeString(workspace.resolve(relative), HAND_EDIT);
         new Initialization(workspace, ACCOUNT).performed();
-        assertEquals(HAND_EDIT, Files.readString(workspace.resolve(CONFIGURATION)));
+        assertEquals(HAND_EDIT, Files.readString(workspace.resolve(relative)));
     }
 
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = {".adocent/notes.txt", ".adocent/adocent.schema.json"})
     @SneakyThrows
-    void neitherWritesNorDeletesAForeignFile(@TempDir Path workspace) {
+    void neitherWritesNorDeletesAForeignFile(String relative, @TempDir Path workspace) {
         repositoryAt(workspace);
         new Initialization(workspace, ACCOUNT).performed();
-        Path foreign = workspace.resolve(".adocent/notes.txt");
+        Path foreign = workspace.resolve(relative);
         Files.writeString(foreign, HAND_EDIT);
         new Initialization(workspace, ACCOUNT).performed();
         assertEquals(HAND_EDIT, Files.readString(foreign));
@@ -130,7 +139,7 @@ class InitializationTest {
     @SneakyThrows
     void refusesADirectoryWhereATargetFileBelongs(@TempDir Path workspace) {
         repositoryAt(workspace);
-        Files.createDirectories(workspace.resolve(SCHEMA));
+        Files.createDirectories(workspace.resolve(GUIDELINE));
         assertThrows(FailedRunException.class, () -> new Initialization(workspace, ACCOUNT).performed());
     }
 
@@ -188,7 +197,7 @@ class InitializationTest {
 
     @Test
     @SneakyThrows
-    void writesTheControlledGitkeepFilesEmpty(@TempDir Path workspace) {
+    void initializesTheGitkeepFilesEmpty(@TempDir Path workspace) {
         repositoryAt(workspace);
         new Initialization(workspace, ACCOUNT).performed();
         assertEquals(0, Files.size(workspace.resolve(".adocent/resources/visuals/.gitkeep")));

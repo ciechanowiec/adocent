@@ -133,7 +133,7 @@
     "severity": "error",
     "summary": "Section body above its configured word cap",
     "rationale": "A section body a reader cannot hold in mind is a section that needs subsections.",
-    "reference": "README.adoc#structure-group",
+    "reference": "README.adoc#rule-settings",
     "failingExample": "A section body running past the configured word cap with no subsection under it",
     "setting": {
       "name": "maxWords",
@@ -149,7 +149,7 @@
     "severity": "error",
     "summary": "Heading above its configured word cap",
     "rationale": "A heading is a navigational label, and a label that outruns a line of the table of contents stops labeling.",
-    "reference": "README.adoc#structure-group",
+    "reference": "README.adoc#rule-settings",
     "failingExample": "== How the connection pool acquires, releases, and reclaims a leaked connection",
     "setting": {
       "name": "maxWords",
@@ -187,7 +187,7 @@
     "severity": "error",
     "summary": "Heading with the same content and level as an earlier heading",
     "rationale": "Two headings of the same level and the same content give a reader two destinations that cannot be told apart.",
-    "reference": "README.adoc#structure-group",
+    "reference": "README.adoc#rule-settings",
     "failingExample": "== Configuration\n\n== Configuration"
   },
   {
@@ -209,7 +209,7 @@
     "severity": "error",
     "summary": "Placement and content of the document.header required document fragment",
     "rationale": "The declarations under the title fix how every document of the project renders, so a document that changes or drops them renders unlike its neighbors.",
-    "reference": "README.adoc#required-document-fragments",
+    "reference": "README.adoc#document-fragments",
     "failingExample": "= The Document\n:toc: macro"
   },
   {
@@ -220,7 +220,7 @@
     "severity": "error",
     "summary": "Exact placement after document.header, blank-line boundaries, and content of the document.htmlPreamble required document fragment",
     "rationale": "The preamble carries the stylesheet of the rendered document, so a document that moves it or drops it renders unstyled.",
-    "reference": "README.adoc#required-document-fragments",
+    "reference": "README.adoc#document-fragments",
     "failingExample": "= The Document\n\n== Introduction"
   },
   {
@@ -231,7 +231,7 @@
     "severity": "error",
     "summary": "Placement and content of the document.about required document fragment",
     "rationale": "The section states what the document is written in and how to build it, and a reader looks for it at the end of the document.",
-    "reference": "README.adoc#required-document-fragments",
+    "reference": "README.adoc#document-fragments",
     "failingExample": "== About the Document\n\n== Introduction"
   },
   {
@@ -242,7 +242,7 @@
     "severity": "error",
     "summary": "Placement and content of the document.htmlFooter required document fragment",
     "rationale": "The footer carries the script that builds the table of contents, and the script runs over the document it stands at the end of.",
-    "reference": "README.adoc#required-document-fragments",
+    "reference": "README.adoc#document-fragments",
     "failingExample": "== About the Document\n\nThe document ends here."
   },
   {
@@ -253,7 +253,7 @@
     "severity": "error",
     "summary": "Declaration of a rendering attribute that convert owns",
     "rationale": "A conversion sets the theme and the font directory itself, from the configuration file, and what it sets outranks the same attribute declared in the document. A document declaring one states a value that nothing reads.",
-    "reference": "README.adoc#structure-markup-rules",
+    "reference": "README.adoc#export-settings",
     "failingExample": "= The Document\n:pdf-theme: .adocent/resources/conversion/theme.yml"
   },
   {
@@ -363,7 +363,7 @@
     "severity": "error",
     "summary": "Established definition-name use with inconsistent case or a missing or wrong definition link",
     "rationale": "An explicit definition and its authored name uses establish a bounded relationship whose spelling and paragraph reference can be checked without assigning a sense to ordinary matching words.",
-    "reference": "README.adoc#anchors-and-references",
+    "reference": "README-guideline-writing.adoc#internal-references-with-xref",
     "failingExample": "A [[budget]]_Approved Budget_ is a spending limit.\n\nThe team checks xref:#budget[approved budget]."
   },
   {
@@ -385,7 +385,7 @@
     "severity": "error",
     "summary": "Footnote macro placed directly after a monospaced span",
     "rationale": "Without a space the renderer fails to close the monospaced span and prints both delimiters as characters, while the footnote expands and hides that anything went wrong.",
-    "reference": "README.adoc#footnote-markup",
+    "reference": "README.adoc#citation-workflow",
     "failingExample": "Every `commit`footnote:[Signed with the release key.] is signed."
   },
   {
@@ -396,7 +396,7 @@
     "severity": "error",
     "summary": "Closing bracket left unescaped inside a footnote body",
     "rationale": "The renderer ends a footnote at the first closing bracket that closes nothing else, so a literal bracket truncates the footnote and spills the rest of it onto the page.",
-    "reference": "README.adoc#footnote-markup",
+    "reference": "README.adoc#citation-workflow",
     "failingExample": "The pool is sized by hand.footnote:[See the table [3] for the defaults.]"
   },
   {
@@ -407,7 +407,7 @@
     "severity": "error",
     "summary": "A monospaced URL joined to following macro text, allowing the automatic link to consume that macro",
     "rationale": "The renderer ends the target of an automatic link only at a space or a bracket, so a macro written against the closing delimiter is swallowed as link text and dropped from the page.",
-    "reference": "README.adoc#footnote-markup",
+    "reference": "README.adoc#citation-workflow",
     "failingExample": "See `https://example.com/limits`footnote:[The vendor page.] for the cap."
   },
   {
@@ -484,7 +484,7 @@
     "severity": "error",
     "summary": "Double colon inside a monospaced span that splits the line into a description list",
     "rationale": "A description list ends its term at the first pair of colons, so a monospaced span holding one is split in half and neither half keeps a pair of delimiters.",
-    "reference": "README.adoc#inline-formatting",
+    "reference": "README-guideline-writing.adoc#code-markup",
     "failingExample": "Set `namespace:: value` in the configuration file."
   },
   {
@@ -496,7 +496,7 @@
     "summary": "Misspelled word in wording marked as written in another language",
     "rationale": "Wording marked with a language role is read by the dictionary of that language rather than of the document, so an example in another language stays checked for typing slips instead of being reported as misspelled or left unread.",
     "reference": "README-guideline-writing.adoc#other-language-wording",
-    "failingExample": "The invoice header reads [.lang-pl]#Terminy płatnośći#."
+    "failingExample": "The invoice header reads [.lang-pl]#Terminy p\u0142atno\u015b\u0107i#."
   },
   {
     "id": "Markup.LinkText",
@@ -594,7 +594,7 @@
     "severity": "error",
     "summary": "Em dash or en dash",
     "rationale": "Both dashes are typed as a hyphen and render as one, so the document writes the dash every author already has on their keyboard.",
-    "reference": "README.adoc#blocks-and-characters",
+    "reference": "README.adoc#lint-coverage",
     "failingExample": "The pool \u2014 sized by hand \u2014 holds ten connections."
   },
   {
@@ -605,7 +605,7 @@
     "severity": "error",
     "summary": "Typographic quotation mark",
     "rationale": "A curly quotation mark is direction-sensitive, so a quotation edited later ends up opening with the mark that closes it and nothing in the source shows it.",
-    "reference": "README.adoc#blocks-and-characters",
+    "reference": "README.adoc#lint-coverage",
     "failingExample": "The vendor calls it a \u201clease\u201d rather than a loan."
   },
   {
@@ -616,7 +616,7 @@
     "severity": "error",
     "summary": "Single-character ellipsis",
     "rationale": "The one-character ellipsis is indistinguishable on the page from three periods and quite distinguishable to a search, a diff and a terminal that cannot render it.",
-    "reference": "README.adoc#blocks-and-characters",
+    "reference": "README.adoc#lint-coverage",
     "failingExample": "The pool grows, the leases pile up\u2026 and the handler blocks."
   },
   {
@@ -627,7 +627,7 @@
     "severity": "error",
     "summary": "Asciidoctor warning or error, including a missing included file or malformed markup",
     "rationale": "The renderer writes its complaints to the error stream and converts the document anyway, so a missing include or an unclosed block reaches the page as noise nobody reads the build log to find.",
-    "reference": "README.adoc#blocks-and-characters",
+    "reference": "README.adoc#lint-coverage",
     "failingExample": "include::missing-fragment.adoc[]"
   },
   {
@@ -638,7 +638,7 @@
     "severity": "error",
     "summary": "Footnote macro showing up as text in the rendered document",
     "rationale": "A footnote left literal on the page is the visible end of an invisible defect: an inline delimiter opened earlier and never closed swallowed the substitution pass, and the renderer reported nothing.",
-    "reference": "README.adoc#blocks-and-characters",
+    "reference": "README.adoc#lint-coverage",
     "failingExample": "The `pool is sized by hand.footnote:[The default is thirty connections.]"
   },
   {
@@ -1078,7 +1078,7 @@
     "severity": "error",
     "summary": "Time of day outside the product twenty-four-hour convention",
     "rationale": "The product uses a twenty-four-hour clock independently of the guideline requirement for an explicit timezone.",
-    "reference": "README.adoc#convention-group",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
     "failingExample": "The migration completes at 5pm."
   },
   {
@@ -1089,7 +1089,7 @@
     "severity": "error",
     "summary": "Meridiem marker outside its standard case",
     "rationale": "A meridiem marker written in lowercase takes the periods that form comes with, and one written without them reads as a word rather than as a marker.",
-    "reference": "README.adoc#convention-group",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
     "failingExample": "The migration completes at 5pm."
   },
   {
@@ -1100,7 +1100,7 @@
     "severity": "error",
     "summary": "Meridiem marker with no preceding space",
     "rationale": "A meridiem marker written against the hour reads as one token, so a space separates the number from the marker.",
-    "reference": "README.adoc#convention-group",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
     "failingExample": "The migration completes at 5p.m."
   },
   {
@@ -1122,7 +1122,7 @@
     "severity": "error",
     "summary": "Ambiguous clock reading for midnight or noon",
     "rationale": "Twelve with a meridiem marker reads as midnight to one reader and as noon to another, so the two are written by name.",
-    "reference": "README.adoc#convention-group",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
     "failingExample": "The migration completes at 12 a.m."
   },
   {
@@ -1280,7 +1280,7 @@
     "severity": "error",
     "summary": "Run of sentences opening with the same word above its configured cap",
     "rationale": "A run of sentences opening with the same word reads as monotony rather than as parallelism, and the reader stops seeing the openers and starts hearing them.",
-    "reference": "README.adoc#readability-group",
+    "reference": "README.adoc#readability-measures",
     "failingExample": "Five sentences in a row that each open with the word 'The'",
     "setting": {
       "name": "max",
@@ -1328,7 +1328,7 @@
     "severity": "error",
     "summary": "Readability index above its configured cap",
     "rationale": "Long sentences and long words cost the reader separately, and a document may stay under every single-sentence cap while still reading as heavily as one that does not.",
-    "reference": "README.adoc#readability-group",
+    "reference": "README.adoc#readability-measures",
     "failingExample": "A document of long sentences built almost entirely out of words above six letters",
     "setting": {
       "name": "max",
@@ -1344,7 +1344,7 @@
     "severity": "error",
     "summary": "Recognized diagram-title prefix in the wrong document language",
     "rationale": "Prescribed wording belongs to the document language while recognition preserves the meaning for other checks.",
-    "reference": "README.adoc#diagram-group",
+    "reference": "README-guideline-writing.adoc#diagrams-and-prose",
     "failingExample": ".Schemat procesu\n....\n+-------+\n| input |\n+-------+\n...."
   },
   {
@@ -1378,7 +1378,7 @@
     "summary": "Unsupported character in drawing strokes or labels",
     "rationale": "ASCII drawing strokes preserve alignment. English diagram text uses ASCII; Polish diagram text also admits precomposed Polish letters in recognized labels. A block language role overrides the document language.",
     "reference": "README-guideline-writing.adoc#ascii-diagrams",
-    "failingExample": "....\n┌───────┐     +-------+\n│ input │---->| store |\n└───────┘     +-------+\n...."
+    "failingExample": "....\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     +-------+\n\u2502 input \u2502---->| store |\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     +-------+\n...."
   },
   {
     "id": "Diagram.ElementLabels",
@@ -1465,7 +1465,7 @@
     "severity": "error",
     "summary": "Inference prefix or recognized locator keyword in the wrong document language",
     "rationale": "Prescribed wording belongs to the document language while recognition preserves the meaning for other checks.",
-    "reference": "README.adoc#citation-group",
+    "reference": "README.adoc#localized-wording",
     "failingExample": "Claim.footnote:[<<source>>, strona 4: \"+evidence+\".]"
   },
   {
@@ -1553,8 +1553,8 @@
     "severity": "error",
     "summary": "Source-field label or controlled value in the wrong document language",
     "rationale": "Prescribed wording belongs to the document language while recognition preserves the meaning for other checks.",
-    "reference": "README.adoc#source-group",
-    "failingExample": "[horizontal.source-fields]\nTytuł:: Contract"
+    "reference": "README.adoc#source-records",
+    "failingExample": "[horizontal.source-fields]\nTytu\u0142:: Contract"
   },
   {
     "id": "Source.FieldSchema",
@@ -1675,7 +1675,7 @@
     "summary": "Quote absent from the text recognized in an archived image or PDF without a text layer",
     "rationale": "Optical character recognition is lossy, so a quote missing from the recognized text of an image or of a scanned PDF is a reading worth checking by eye rather than proof that the source lacks the wording.",
     "reference": "README-guideline-writing.adoc#quote-and-locator",
-    "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+mają odbywać się co roku+\".]"
+    "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+maj\u0105 odbywa\u0107 si\u0119 co roku+\".]"
   },
   {
     "id": "Source.LineEndings",
@@ -1774,7 +1774,7 @@
     "summary": "Heading outside sentence case",
     "rationale": "Polish capitalizes a title the way it capitalizes a sentence, so a heading that capitalizes every word reads to a Polish reader as a string of proper names rather than as a phrase.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
-    "failingExample": "== Konfiguracja Polityki Usuwania Wpisów"
+    "failingExample": "== Konfiguracja Polityki Usuwania Wpis\u00f3w"
   },
   {
     "id": "Polish.InterrogativeHeadings",
@@ -1785,7 +1785,7 @@
     "summary": "Heading opening with an interrogative word",
     "rationale": "A heading that opens with an interrogative word asks its section rather than naming it, so a reader scanning the table of contents is given a teaser where a label was due.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
-    "failingExample": "== Jak działa usuwanie wpisów"
+    "failingExample": "== Jak dzia\u0142a usuwanie wpis\u00f3w"
   },
   {
     "id": "Polish.BadWords",
@@ -1796,7 +1796,7 @@
     "summary": "Filler phrase that carries no content",
     "rationale": "A filler phrase costs the reader a clause and repays nothing, because the sentence says exactly the same thing with the phrase struck out.",
     "reference": "README-guideline-writing.adoc#no-filler-phrases",
-    "failingExample": "Tak naprawdę ten parametr w zasadzie nie ma znaczenia."
+    "failingExample": "Tak naprawd\u0119 ten parametr w zasadzie nie ma znaczenia."
   },
   {
     "id": "Polish.Substitutions",
@@ -1807,6 +1807,6 @@
     "summary": "Common misspelling of a fixed phrase",
     "rationale": "Each of these is a fixed phrase written in a spelling Polish does not have, and a reader who meets one stops trusting the rest of the page.",
     "reference": "README-guideline-writing.adoc#strict-nomenclature",
-    "failingExample": "Napewno warto to sprawdzić conajmniej dwa razy."
+    "failingExample": "Napewno warto to sprawdzi\u0107 conajmniej dwa razy."
   }
 ]

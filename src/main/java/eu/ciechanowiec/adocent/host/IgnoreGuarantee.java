@@ -17,8 +17,6 @@ import java.util.stream.Stream;
  */
 record IgnoreGuarantee(List<String> lines) {
 
-    private static final String RESOURCE = "/host/ignored-paths.tsv";
-
     private static final String HEADING = "#";
 
     private static final String SEPARATOR = "\t";
@@ -36,7 +34,14 @@ record IgnoreGuarantee(List<String> lines) {
 
     static IgnoreGuarantee carried() {
         return new IgnoreGuarantee(
-            new CarriedResource(RESOURCE).text().lines().filter(line -> !line.isBlank()).toList()
+            new CarriedJson("project-files").parsed().get("ignoredPaths").valueStream().flatMap(
+                group -> Stream.concat(
+                    Stream.of("# " + group.get("group").asString()),
+                    group.get("paths").valueStream().map(
+                        entry -> entry.get("pattern").asString() + SEPARATOR + entry.get("example").asString()
+                    )
+                )
+            ).toList()
         );
     }
 

@@ -2,111 +2,97 @@ package eu.ciechanowiec.adocent.config;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.JarVersion;
-import eu.ciechanowiec.adocent.registry.BuiltInRule;
+import eu.ciechanowiec.adocent.languagetool.LanguageToolCategories;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
-/*
- * The conformance the specification asks for by name. Each test reads the specification itself rather
- * than a copy of it, so a rule table or an example that changes there and nowhere else fails here.
- *
- * The suite spans the schema and the registry, and sits with the schema because the configuration
- * package is the one that already depends on the registry. Housing it the other way round would put
- * the two packages in a cycle.
+/**
+ * The manual includes the runtime contracts and supplies configuration additions that they accept.
  */
 class SpecificationConformanceTest {
 
-    private static final Pattern RULE_ROW = Pattern.compile(
-        "^\\|`([A-Z][A-Za-z]*)\\.([A-Z][A-Za-z]*)` \\|(en|pl|any) \\|(.+)$"
-    );
-
-    private static final String EXAMPLE_MARKER
-        = "The following example shows the complete configuration file structure:";
-
-    private static final String BLOCK = "....";
+    private static final Pattern YAML_BLOCK = Pattern.compile("(?ms)^\\[source,yaml]\\R----\\R(.*?)^----$");
 
     @Test
     void holdsTheSameRuleIdentifiersInTheSchemaAndTheRegistry() {
         Set<String> schema = new ConfigurationSchema().builtInRuleIds();
         Set<String> registry = new EffectiveRegistry(new RuleCatalog()).rules().stream()
-            .map(rule -> rule.id().toString())
-            .collect(Collectors.toSet());
+            .map(rule -> rule.id().toString()).collect(Collectors.toSet());
         assertEquals(schema, registry);
     }
 
-    @Test
-    void acceptsTheCompleteConfigurationExampleOfTheSpecification() {
-        String example = example();
-        assertDoesNotThrow(() -> new ConfigurationSchema().validated(new YamlText(example).parsed()));
+    @ParameterizedTest
+    @MethodSource("configurationExamples")
+    void acceptsEveryConfigurationAdditionShownInTheManual(String example) {
+        JsonNode initialized = new YamlText(
+            new CarriedResource("/initialization/.adocent/adocent.yaml").text()
+        ).parsed();
+        ObjectNode configuration = (ObjectNode) initialized;
+        configuration.setAll((ObjectNode) new YamlText(example).parsed());
+        assertDoesNotThrow(() -> new ConfigurationSchema().validated(configuration), example);
     }
 
-    /*
-     * This repository lints and converts itself, so it is a project repository of the adocent it
-     * builds, and its own configuration file has to declare that adocent. A release that bumps the
-     * version and leaves the file behind fails here rather than at the first run after the release.
-     */
+    @SneakyThrows
+    private static Stream<String> configurationExamples() {
+        return YAML_BLOCK.matcher(Files.readString(Path.of("README.adoc"))).results()
+            .map(found -> found.group(1));
+    }
+
     @Test
     @SneakyThrows
     void declaresTheVersionOfThisBuildInTheConfigurationFileOfThisRepository() {
         String written = Files.readString(Path.of(".adocent", "adocent.yaml"));
-        assertDoesNotThrow(
-            () -> new ConfiguredVersion(new YamlText(written).parsed()).validated()
-        );
+        assertDoesNotThrow(() -> new ConfiguredVersion(new YamlText(written).parsed()).validated());
         assertEquals("version: " + new JarVersion().reported(), written.lines().findFirst().orElseThrow());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"adocent.schema.json", "built-in-rules.json", "wording.json", "wording.schema.json"})
+    @SneakyThrows
+    void includesTheSameReferencesTheRuntimeCarries(String name) {
+        String manual = Files.readString(Path.of("README.adoc"));
+        String source = "src/main/resources/reference/" + name;
+        assertTrue(manual.contains("include::" + source + "[]"), name);
+        assertEquals(Files.readString(Path.of(source)), new CarriedResource("/reference/" + name).text());
+    }
+
     @Test
-    void carriesTheRuleIdentifiersTheSpecificationTablesList() {
-        assertEquals(
-            tabulated().stream().map(row -> row[0]).toList(),
-            new RuleCatalog().rules().stream().map(rule -> rule.id().toString()).toList()
-        );
+    @SneakyThrows
+    void resolvesEveryBuiltInRuleGuidanceReference() {
+        JsonNode rules = JsonMapper.shared().readTree(new CarriedResource("/reference/built-in-rules.json").text());
+        for (JsonNode rule : rules) {
+            String reference = rule.get("reference").asString();
+            String[] parts = reference.split("#", 2);
+            assertEquals(2, parts.length, reference);
+            String target = Files.readString(Path.of(parts[0]));
+            assertTrue(target.contains("[[" + parts[1] + "]]"), reference);
+        }
     }
 
     @Test
-    void carriesTheApplicabilityTheSpecificationTablesGive() {
-        assertEquals(
-            tabulated().stream().map(row -> row[1]).toList(),
-            new RuleCatalog().rules().stream().map(BuiltInRule::languages).toList()
-        );
-    }
-
-    @SneakyThrows
-    private static List<String[]> tabulated() {
-        return specification().stream()
-            .map(RULE_ROW::matcher)
-            .filter(Matcher::matches)
-            .map(
-                matcher -> new String[] {
-                    "%s.%s".formatted(matcher.group(1), matcher.group(2)), matcher.group(3)
-                }
-            ).toList();
-    }
-
-    @SneakyThrows
-    private static String example() {
-        List<String> lines = specification();
-        int marker = lines.indexOf(EXAMPLE_MARKER);
-        int opening = lines.subList(marker, lines.size()).indexOf(BLOCK) + marker;
-        int closing = lines.subList(opening + 1, lines.size()).indexOf(BLOCK) + opening + 1;
-        return lines.subList(opening + 1, closing).stream()
-            .map(line -> line.replaceAll(" <\\d+>$", ""))
-            .collect(Collectors.joining("\n"));
-    }
-
-    @SneakyThrows
-    private static List<String> specification() {
-        return Files.readAllLines(Path.of("").toAbsolutePath().resolve("README.adoc"));
+    void declaresEveryLanguageToolCategoryInTheConfigurationSchema() {
+        JsonNode schema = JsonMapper.shared().readTree(new CarriedResource("/reference/adocent.schema.json").text());
+        JsonNode declared = schema.get("$defs").get("languageToolCategoryId").get("enum");
+        Set<String> expected = new LanguageToolCategories().names().stream()
+            .map(name -> "LanguageTool.category." + name).collect(Collectors.toSet());
+        assertEquals(expected, declared.valueStream().map(JsonNode::asString).collect(Collectors.toSet()));
     }
 }

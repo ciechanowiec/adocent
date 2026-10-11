@@ -18,7 +18,7 @@ class InitializationCommandTest {
 
     private static final String LINT = "lint";
 
-    private static final String SCHEMA = ".adocent/adocent.schema.json";
+    private static final String GUIDELINE = "README-guideline-writing.adoc";
 
     private static final String DOCUMENT = "README.adoc";
 
@@ -37,16 +37,16 @@ class InitializationCommandTest {
         assertTrue(outcome.output().contains("Set up adocent in " + workspace.getFileName()), outcome.output());
         assertTrue(outcome.output().contains("│   ├── adocent.yaml"), outcome.output());
         assertTrue(outcome.output().contains("Set up with adocent "), outcome.output());
-        assertTrue(outcome.output().contains(": 10 files created"), outcome.output());
+        assertTrue(outcome.output().contains(": 9 files created"), outcome.output());
         assertFalse(outcome.output().contains(SYNCHRONIZED), outcome.output());
         assertTrue(outcome.diagnostics().isEmpty());
         Outcome again = run.perform(INIT);
         assertTrue(again.output().contains("already match adocent "), again.output());
-        assertTrue(again.output().contains(": 10 unchanged"), again.output());
-        Files.writeString(workspace.resolve(SCHEMA), "{}\n");
+        assertTrue(again.output().contains(": 9 unchanged"), again.output());
+        Files.writeString(workspace.resolve(GUIDELINE), "{}\n");
         Outcome synced = run.perform(INIT);
         assertTrue(synced.output().contains(SYNCHRONIZED), synced.output());
-        assertTrue(synced.output().contains(": 1 updated, 9 unchanged"), synced.output());
+        assertTrue(synced.output().contains(": 1 updated, 8 unchanged"), synced.output());
     }
 
     @Test
@@ -65,7 +65,7 @@ class InitializationCommandTest {
         assertTrue(output.contains("├── .adocent/"), output);
         assertTrue(output.contains("your document: start writing here"), output);
         assertTrue(output.contains("adocent lint README.adoc"), output);
-        assertTrue(output.contains(": 11 files created"), output);
+        assertTrue(output.contains(": 10 files created"), output);
         assertFalse(output.contains(SYNCHRONIZED), output);
         assertTrue(Files.isRegularFile(workspace.resolve(DOCUMENT)));
     }
@@ -80,8 +80,19 @@ class InitializationCommandTest {
         run.perform(INIT);
         assertFalse(Files.exists(workspace.resolve(".adocent/wording.json")));
         assertFalse(Files.exists(workspace.resolve(".adocent/wording.schema.json")));
+        assertFalse(Files.exists(workspace.resolve(".adocent/adocent.schema.json")));
         Outcome outcome = run.perform(LINT, DOCUMENT);
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
+    }
+
+    @Test
+    void rejectsALegacySchemaOutsideTheAllowedLayout(@TempDir Path workspace) {
+        CommandRun run = new CommandRun(workspace);
+        run.perform(INIT);
+        run.file(".adocent/adocent.schema.json");
+        Outcome outcome = run.perform(LINT, DOCUMENT);
+        assertEquals(ExitCode.FAILED, outcome.code(), outcome.output() + outcome.diagnostics());
+        assertTrue(outcome.diagnostics().contains(".adocent/adocent.schema.json"), outcome.diagnostics());
     }
 
     @Test
@@ -127,10 +138,10 @@ class InitializationCommandTest {
     void asksNothingAndDownloadsNothingOnASecondRun(@TempDir Path workspace) {
         CommandRun run = CommandRun.inRepositoryAt(workspace);
         run.perform(INIT);
-        Files.writeString(workspace.resolve(SCHEMA), "{}\n");
+        Files.writeString(workspace.resolve(GUIDELINE), "{}\n");
         Outcome outcome = run.perform(INIT);
         assertEquals(ExitCode.COMPLETED, outcome.code());
-        assertNotEquals("{}\n", Files.readString(workspace.resolve(SCHEMA)));
+        assertNotEquals("{}\n", Files.readString(workspace.resolve(GUIDELINE)));
     }
 
     @Test
@@ -151,11 +162,11 @@ class InitializationCommandTest {
         CommandRun run = CommandRun.inRepositoryAt(workspace);
         run.perform(INIT);
         run.document(DOCUMENT);
-        Files.writeString(workspace.resolve(SCHEMA), "{}\n");
+        Files.writeString(workspace.resolve(GUIDELINE), "{}\n");
         Outcome outcome = run.perform(LINT, DOCUMENT);
         assertEquals(ExitCode.FAILED, outcome.code());
         assertTrue(outcome.silentOnStandardOutput());
-        assertTrue(outcome.diagnostics().contains(SCHEMA));
+        assertTrue(outcome.diagnostics().contains(GUIDELINE));
         assertTrue(outcome.diagnostics().contains("Run 'adocent init'"));
     }
 

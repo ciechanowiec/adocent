@@ -1,0 +1,1536 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bundled usage catalog validation",
+  "type": "object",
+  "minProperties": 1,
+  "maxProperties": 1,
+  "additionalProperties": false,
+  "properties": {
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": {
+              "type": "string",
+              "minLength": 1
+            },
+            "document": {
+              "type": "boolean"
+            },
+            "hidden": {
+              "type": "boolean"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "help",
+                  "version",
+                  "json",
+                  "format"
+                ]
+              }
+            }
+          },
+          "required": [
+            "name",
+            "description",
+            "example",
+            "document",
+            "hidden",
+            "options"
+          ]
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "example": {
+                "type": "string",
+                "minLength": 1
+              },
+              "document": {
+                "type": "boolean"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "help",
+                    "version",
+                    "json",
+                    "format"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "name",
+              "description",
+              "example",
+              "document",
+              "hidden",
+              "options"
+            ]
+          }
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "help": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "kind": {
+                  "enum": [
+                    "help",
+                    "version",
+                    "flag",
+                    "formats"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "names",
+                "kind",
+                "description"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "const": "formats"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "label",
+                      "required"
+                    ]
+                  }
+                }
+              ]
+            },
+            "version": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "kind": {
+                  "enum": [
+                    "help",
+                    "version",
+                    "flag",
+                    "formats"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "names",
+                "kind",
+                "description"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "const": "formats"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "label",
+                      "required"
+                    ]
+                  }
+                }
+              ]
+            },
+            "json": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "kind": {
+                  "enum": [
+                    "help",
+                    "version",
+                    "flag",
+                    "formats"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "names",
+                "kind",
+                "description"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "const": "formats"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "label",
+                      "required"
+                    ]
+                  }
+                }
+              ]
+            },
+            "format": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "kind": {
+                  "enum": [
+                    "help",
+                    "version",
+                    "flag",
+                    "formats"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "names",
+                "kind",
+                "description"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "kind": {
+                        "const": "formats"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "label",
+                      "required"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "help",
+            "version",
+            "json",
+            "format"
+          ]
+        },
+        "document": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "arity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "label",
+            "arity",
+            "description"
+          ]
+        },
+        "outputFormats": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "html",
+              "pdf",
+              "docx"
+            ]
+          }
+        },
+        "exitCodes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "completed": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "const": 0
+                },
+                "meaning": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "meaning"
+              ]
+            },
+            "errorFindings": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "const": 1
+                },
+                "meaning": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "meaning"
+              ]
+            },
+            "failed": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "const": 2
+                },
+                "meaning": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "meaning"
+              ]
+            }
+          },
+          "required": [
+            "completed",
+            "errorFindings",
+            "failed"
+          ]
+        }
+      },
+      "required": [
+        "root",
+        "commands",
+        "options",
+        "document",
+        "outputFormats",
+        "exitCodes"
+      ]
+    },
+    "project-files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "directories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              },
+              "allowAdditionalEntries": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path",
+              "purpose",
+              "allowAdditionalEntries"
+            ]
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "policy": {
+                "enum": [
+                  "controlled",
+                  "initialized",
+                  "template",
+                  "guarded"
+                ]
+              },
+              "purpose": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "path",
+              "policy",
+              "purpose"
+            ]
+          }
+        },
+        "ignoredPaths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "group": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "pattern": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "example": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "pattern",
+                    "example"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "group",
+              "paths"
+            ]
+          }
+        },
+        "optionalDirectories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "directories",
+        "files",
+        "ignoredPaths",
+        "optionalDirectories"
+      ]
+    },
+    "source-records": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "classes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "archived-file",
+                  "web-source",
+                  "request",
+                  "not-archivable"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "source.field.access",
+                        "source.field.accessed",
+                        "source.field.addressee",
+                        "source.field.amount",
+                        "source.field.archivedAs",
+                        "source.field.author",
+                        "source.field.authors",
+                        "source.field.branch",
+                        "source.field.by",
+                        "source.field.capturedAs",
+                        "source.field.capturedOn",
+                        "source.field.commit",
+                        "source.field.concludedOn",
+                        "source.field.date",
+                        "source.field.depicts",
+                        "source.field.description",
+                        "source.field.doi",
+                        "source.field.duration",
+                        "source.field.edition",
+                        "source.field.entryNumber",
+                        "source.field.governingLaw",
+                        "source.field.heldOn",
+                        "source.field.hostAndPath",
+                        "source.field.identifier",
+                        "source.field.isbn",
+                        "source.field.issuer",
+                        "source.field.issuingBody",
+                        "source.field.kind",
+                        "source.field.medium",
+                        "source.field.notArchived",
+                        "source.field.number",
+                        "source.field.owner",
+                        "source.field.participants",
+                        "source.field.parties",
+                        "source.field.periodCovered",
+                        "source.field.place",
+                        "source.field.platform",
+                        "source.field.publishedOn",
+                        "source.field.publisher",
+                        "source.field.query",
+                        "source.field.recipients",
+                        "source.field.recorder",
+                        "source.field.register",
+                        "source.field.requestOf",
+                        "source.field.sender",
+                        "source.field.sentOn",
+                        "source.field.sha256",
+                        "source.field.sheets",
+                        "source.field.site",
+                        "source.field.slides",
+                        "source.field.status",
+                        "source.field.subject",
+                        "source.field.system",
+                        "source.field.ticketNumber",
+                        "source.field.ticketState",
+                        "source.field.timeRange",
+                        "source.field.title",
+                        "source.field.tracker",
+                        "source.field.type",
+                        "source.field.url",
+                        "source.field.version",
+                        "source.field.year"
+                      ]
+                    },
+                    "shape": {
+                      "enum": [
+                        "text",
+                        "partial-date",
+                        "year",
+                        "path",
+                        "digest",
+                        "address",
+                        "standing",
+                        "mailbox",
+                        "moment",
+                        "duration"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "shape"
+                  ]
+                }
+              },
+              "optional": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "source.field.access",
+                        "source.field.accessed",
+                        "source.field.addressee",
+                        "source.field.amount",
+                        "source.field.archivedAs",
+                        "source.field.author",
+                        "source.field.authors",
+                        "source.field.branch",
+                        "source.field.by",
+                        "source.field.capturedAs",
+                        "source.field.capturedOn",
+                        "source.field.commit",
+                        "source.field.concludedOn",
+                        "source.field.date",
+                        "source.field.depicts",
+                        "source.field.description",
+                        "source.field.doi",
+                        "source.field.duration",
+                        "source.field.edition",
+                        "source.field.entryNumber",
+                        "source.field.governingLaw",
+                        "source.field.heldOn",
+                        "source.field.hostAndPath",
+                        "source.field.identifier",
+                        "source.field.isbn",
+                        "source.field.issuer",
+                        "source.field.issuingBody",
+                        "source.field.kind",
+                        "source.field.medium",
+                        "source.field.notArchived",
+                        "source.field.number",
+                        "source.field.owner",
+                        "source.field.participants",
+                        "source.field.parties",
+                        "source.field.periodCovered",
+                        "source.field.place",
+                        "source.field.platform",
+                        "source.field.publishedOn",
+                        "source.field.publisher",
+                        "source.field.query",
+                        "source.field.recipients",
+                        "source.field.recorder",
+                        "source.field.register",
+                        "source.field.requestOf",
+                        "source.field.sender",
+                        "source.field.sentOn",
+                        "source.field.sha256",
+                        "source.field.sheets",
+                        "source.field.site",
+                        "source.field.slides",
+                        "source.field.status",
+                        "source.field.subject",
+                        "source.field.system",
+                        "source.field.ticketNumber",
+                        "source.field.ticketState",
+                        "source.field.timeRange",
+                        "source.field.title",
+                        "source.field.tracker",
+                        "source.field.type",
+                        "source.field.url",
+                        "source.field.version",
+                        "source.field.year"
+                      ]
+                    },
+                    "shape": {
+                      "enum": [
+                        "text",
+                        "partial-date",
+                        "year",
+                        "path",
+                        "digest",
+                        "address",
+                        "standing",
+                        "mailbox",
+                        "moment",
+                        "duration"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "shape"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "required",
+              "optional"
+            ]
+          }
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "source.type.contract",
+                  "source.type.correspondence",
+                  "source.type.email",
+                  "source.type.financialRecord",
+                  "source.type.image",
+                  "source.type.legalSource",
+                  "source.type.minutes",
+                  "source.type.officialRecord",
+                  "source.type.other",
+                  "source.type.presentation",
+                  "source.type.publication",
+                  "source.type.recording",
+                  "source.type.report",
+                  "source.type.repository",
+                  "source.type.specification",
+                  "source.type.standard",
+                  "source.type.systemOutput",
+                  "source.type.ticket",
+                  "source.type.webPage",
+                  "source.type.workbook"
+                ]
+              },
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "source.field.access",
+                        "source.field.accessed",
+                        "source.field.addressee",
+                        "source.field.amount",
+                        "source.field.archivedAs",
+                        "source.field.author",
+                        "source.field.authors",
+                        "source.field.branch",
+                        "source.field.by",
+                        "source.field.capturedAs",
+                        "source.field.capturedOn",
+                        "source.field.commit",
+                        "source.field.concludedOn",
+                        "source.field.date",
+                        "source.field.depicts",
+                        "source.field.description",
+                        "source.field.doi",
+                        "source.field.duration",
+                        "source.field.edition",
+                        "source.field.entryNumber",
+                        "source.field.governingLaw",
+                        "source.field.heldOn",
+                        "source.field.hostAndPath",
+                        "source.field.identifier",
+                        "source.field.isbn",
+                        "source.field.issuer",
+                        "source.field.issuingBody",
+                        "source.field.kind",
+                        "source.field.medium",
+                        "source.field.notArchived",
+                        "source.field.number",
+                        "source.field.owner",
+                        "source.field.participants",
+                        "source.field.parties",
+                        "source.field.periodCovered",
+                        "source.field.place",
+                        "source.field.platform",
+                        "source.field.publishedOn",
+                        "source.field.publisher",
+                        "source.field.query",
+                        "source.field.recipients",
+                        "source.field.recorder",
+                        "source.field.register",
+                        "source.field.requestOf",
+                        "source.field.sender",
+                        "source.field.sentOn",
+                        "source.field.sha256",
+                        "source.field.sheets",
+                        "source.field.site",
+                        "source.field.slides",
+                        "source.field.status",
+                        "source.field.subject",
+                        "source.field.system",
+                        "source.field.ticketNumber",
+                        "source.field.ticketState",
+                        "source.field.timeRange",
+                        "source.field.title",
+                        "source.field.tracker",
+                        "source.field.type",
+                        "source.field.url",
+                        "source.field.version",
+                        "source.field.year"
+                      ]
+                    },
+                    "shape": {
+                      "enum": [
+                        "text",
+                        "partial-date",
+                        "year",
+                        "path",
+                        "digest",
+                        "address",
+                        "standing",
+                        "mailbox",
+                        "moment",
+                        "duration"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "shape"
+                  ]
+                }
+              },
+              "optional": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "enum": [
+                        "source.field.access",
+                        "source.field.accessed",
+                        "source.field.addressee",
+                        "source.field.amount",
+                        "source.field.archivedAs",
+                        "source.field.author",
+                        "source.field.authors",
+                        "source.field.branch",
+                        "source.field.by",
+                        "source.field.capturedAs",
+                        "source.field.capturedOn",
+                        "source.field.commit",
+                        "source.field.concludedOn",
+                        "source.field.date",
+                        "source.field.depicts",
+                        "source.field.description",
+                        "source.field.doi",
+                        "source.field.duration",
+                        "source.field.edition",
+                        "source.field.entryNumber",
+                        "source.field.governingLaw",
+                        "source.field.heldOn",
+                        "source.field.hostAndPath",
+                        "source.field.identifier",
+                        "source.field.isbn",
+                        "source.field.issuer",
+                        "source.field.issuingBody",
+                        "source.field.kind",
+                        "source.field.medium",
+                        "source.field.notArchived",
+                        "source.field.number",
+                        "source.field.owner",
+                        "source.field.participants",
+                        "source.field.parties",
+                        "source.field.periodCovered",
+                        "source.field.place",
+                        "source.field.platform",
+                        "source.field.publishedOn",
+                        "source.field.publisher",
+                        "source.field.query",
+                        "source.field.recipients",
+                        "source.field.recorder",
+                        "source.field.register",
+                        "source.field.requestOf",
+                        "source.field.sender",
+                        "source.field.sentOn",
+                        "source.field.sha256",
+                        "source.field.sheets",
+                        "source.field.site",
+                        "source.field.slides",
+                        "source.field.status",
+                        "source.field.subject",
+                        "source.field.system",
+                        "source.field.ticketNumber",
+                        "source.field.ticketState",
+                        "source.field.timeRange",
+                        "source.field.title",
+                        "source.field.tracker",
+                        "source.field.type",
+                        "source.field.url",
+                        "source.field.version",
+                        "source.field.year"
+                      ]
+                    },
+                    "shape": {
+                      "enum": [
+                        "text",
+                        "partial-date",
+                        "year",
+                        "path",
+                        "digest",
+                        "address",
+                        "standing",
+                        "mailbox",
+                        "moment",
+                        "duration"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "shape"
+                  ]
+                }
+              },
+              "statusRequired": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "required",
+              "optional",
+              "statusRequired"
+            ]
+          }
+        },
+        "shapes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "partial-date",
+            "year",
+            "path",
+            "digest",
+            "address",
+            "standing",
+            "mailbox",
+            "moment",
+            "duration"
+          ],
+          "properties": {
+            "text": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "partial-date": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "year": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "path": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "digest": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "address": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "standing": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "mailbox": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "moment": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "duration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "classes",
+        "types",
+        "shapes"
+      ]
+    },
+    "source-formats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "formats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "portable-document",
+                  "word",
+                  "slides",
+                  "sheet",
+                  "open-sheet",
+                  "open-document",
+                  "markup",
+                  "mail",
+                  "image",
+                  "plain"
+                ]
+              },
+              "suffixes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locators": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "id",
+              "suffixes",
+              "text",
+              "locators"
+            ]
+          }
+        },
+        "fallback": {
+          "const": "plain"
+        },
+        "lineLocatorExclusions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "formats",
+        "fallback",
+        "lineLocatorExclusions"
+      ]
+    },
+    "languagetool-policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "disabledByDefault": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "reason"
+            ]
+          }
+        }
+      },
+      "required": [
+        "categories",
+        "disabledByDefault"
+      ]
+    }
+  }
+}

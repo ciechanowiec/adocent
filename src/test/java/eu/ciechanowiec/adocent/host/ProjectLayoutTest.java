@@ -15,11 +15,7 @@ class ProjectLayoutTest {
         strings = {
             ".editorconfig",
             ".gitattributes",
-            "README-guideline-writing.adoc",
-            ".adocent/adocent.schema.json",
-            ".adocent/resources/visuals/.gitkeep",
-            ".adocent/resources/sources/.gitkeep",
-            ".adocent/resources/conversion/.gitkeep"
+            "README-guideline-writing.adoc"
         }
     )
     void marksTheContentAdocentFixesAsControlled(String path) {
@@ -27,8 +23,16 @@ class ProjectLayoutTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {".adocent/adocent.yaml", ".adocent/vocabulary.txt"})
-    void marksTheConfigurationAndVocabularyAsInitialized(String path) {
+    @ValueSource(
+        strings = {
+            ".adocent/adocent.yaml",
+            ".adocent/vocabulary.txt",
+            ".adocent/resources/visuals/.gitkeep",
+            ".adocent/resources/sources/.gitkeep",
+            ".adocent/resources/conversion/.gitkeep"
+        }
+    )
+    void marksTheConfigurationVocabularyAndGitkeepFilesAsInitialized(String path) {
         assertEquals(Optional.of(FileState.INITIALIZED), new ProjectLayout().stateOf(path));
     }
 
@@ -39,7 +43,8 @@ class ProjectLayoutTest {
             ".adocent/rules/.gitkeep",
             ".adocent/resources/visuals/diagram.png",
             ".adocent/resources/conversion/theme.yml",
-            ".adocent/anything.txt"
+            ".adocent/anything.txt",
+            ".adocent/adocent.schema.json"
         }
     )
     void marksEveryOtherFileUnderTheAdocentDirectoryAsForeign(String path) {
@@ -65,10 +70,10 @@ class ProjectLayoutTest {
     }
 
     @Test
-    void namesSevenControlledFilesTwoInitializedFilesAndOneTemplate() {
+    void namesThreeControlledFilesFiveInitializedFilesAndOneTemplate() {
         ProjectLayout layout = new ProjectLayout();
-        assertEquals(7, layout.controlledFiles().size());
-        assertEquals(2, layout.initializedFiles().size());
+        assertEquals(3, layout.controlledFiles().size());
+        assertEquals(5, layout.initializedFiles().size());
         assertEquals(List.of("README.adoc"), layout.templateFiles());
     }
 

@@ -38,7 +38,7 @@ class RulesCommandTest {
 
     private static final int POLISH_MAX = 65;
 
-    private static final String SCHEMA = ".adocent/adocent.schema.json";
+    private static final String GUIDELINE = "README-guideline-writing.adoc";
 
     /*
      * A LanguageTool rule the engine documents, so that the reference the registry writes for it is
@@ -138,15 +138,14 @@ class RulesCommandTest {
     }
 
     /*
-     * The comparison of the controlled files guards the reading of a document against a guideline or a
-     * schema adocent did not write, and this command reads no document. The schema the configuration is
-     * held to is the one the JAR carries, so a drifted copy on disk cannot reach the registry, and a
-     * command the specification defines no failure for goes on answering.
+     * Comparing controlled files guards document reading against an altered guideline. This command
+     * reads no document, so guideline changes cannot affect its answer. Configuration is still
+     * validated against the schema the JAR carries.
      */
     @Test
     void writesTheRegistryOverADriftedControlledFile(@TempDir Path workspace) {
         CommandRun run = prepared(workspace);
-        run.file(SCHEMA);
+        run.file(GUIDELINE);
         assertEquals(IDENTIFIER, named(run, IDENTIFIER).get("id").asString());
     }
 

@@ -47,11 +47,17 @@ record SpecificationRun(BoundaryRun run) {
     @SneakyThrows
     static SpecificationRun over(Path workspace) {
         SpecificationRun run = new SpecificationRun(BoundaryRun.initialized(workspace));
-        copied(workspace);
+        copiedDocuments(workspace);
+        return run;
+    }
+
+    @SneakyThrows
+    private static void copiedDocuments(Path workspace) {
+        copied(workspace, PROJECT);
+        copied(workspace, Path.of("src/main/resources/reference"));
         for (String name : DOCUMENTS) {
             Files.copy(Path.of(name), workspace.resolve(name), StandardCopyOption.REPLACE_EXISTING);
         }
-        return run;
     }
 
     /**
@@ -75,11 +81,11 @@ record SpecificationRun(BoundaryRun run) {
     }
 
     @SneakyThrows
-    private static void copied(Path workspace) {
-        Path target = workspace.resolve(PROJECT);
-        try (Stream<Path> found = Files.walk(PROJECT)) {
+    private static void copied(Path workspace, Path source) {
+        Path target = workspace.resolve(source);
+        try (Stream<Path> found = Files.walk(source)) {
             for (Path path : found.sorted(Comparator.comparing(Path::toString)).toList()) {
-                Path beside = target.resolve(PROJECT.relativize(path).toString());
+                Path beside = target.resolve(source.relativize(path).toString());
                 Files.createDirectories(beside.getParent());
                 if (Files.isRegularFile(path)) {
                     Files.copy(path, beside, StandardCopyOption.REPLACE_EXISTING);

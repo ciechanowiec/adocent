@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class WordingCatalog {
 
-    private static final String DIRECTORY = "/embedded/wording/";
+    private static final String DIRECTORY = "/reference/";
 
     private static final List<SourceFieldName> FIELDS = new SourceFieldNames().all();
 
@@ -127,6 +127,17 @@ public final class WordingCatalog {
      */
     public Optional<SourceFieldName> field(String written) {
         return this.find(FIELDS, written).map(SourceFieldName.class::cast);
+    }
+
+    /**
+     * Finds the field identity referenced by a source-record catalog entry.
+     *
+     * @param identifier the stable wording identifier
+     * @return its source field
+     */
+    public SourceFieldName fieldIdentity(String identifier) {
+        return FIELDS.stream().filter(field -> field.id().equals(identifier)).findFirst()
+            .orElseThrow(() -> new FailedRunException("Unknown source field identity: " + identifier));
     }
 
     /**

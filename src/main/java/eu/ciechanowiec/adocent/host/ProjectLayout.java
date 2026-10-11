@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.host;
 
 import java.util.List;
 import java.util.Optional;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The fixed layout of the files adocent puts in a project repository.
@@ -15,37 +16,43 @@ final class ProjectLayout {
 
     private static final String ADOCENT = ".adocent";
 
-    private static final String RESOURCES = ".adocent/resources";
+    private static final JsonNode CATALOG = new CarriedJson("project-files").parsed();
 
-    private static final List<String> DIRECTORIES = List.of(
-        ADOCENT,
-        RESOURCES,
-        ".adocent/resources/visuals",
-        ".adocent/resources/sources",
-        ".adocent/resources/conversion"
-    );
+    private static final List<String> DIRECTORIES = CATALOG.get("directories").valueStream()
+        .map(entry -> entry.get("path").asString()).toList();
 
-    private static final List<String> CONTROLLED = List.of(
-        ".editorconfig",
-        ".gitattributes",
-        "README-guideline-writing.adoc",
-        ".adocent/adocent.schema.json",
-        ".adocent/resources/visuals/.gitkeep",
-        ".adocent/resources/sources/.gitkeep",
-        ".adocent/resources/conversion/.gitkeep"
-    );
+    private static final List<String> CONTROLLED = paths("controlled");
 
-    private static final List<String> INITIALIZED = List.of(
-        ".adocent/adocent.yaml",
-        ".adocent/vocabulary.txt"
-    );
+    private static final List<String> INITIALIZED = paths("initialized");
 
-    private static final List<String> TEMPLATES = List.of("README.adoc");
+    private static final List<String> TEMPLATES = paths("template");
 
-    private static final List<String> GUARDED = List.of(IgnoredPaths.FILE);
+    private static final List<String> GUARDED = paths("guarded");
+
+    private static List<String> paths(String policy) {
+        return CATALOG.get("files").valueStream()
+            .filter(entry -> policy.equals(entry.get("policy").asString()))
+            .map(entry -> entry.get("path").asString()).toList();
+    }
 
     List<String> directories() {
         return DIRECTORIES;
+    }
+
+    List<String> closedDirectories() {
+        return CATALOG.get("directories").valueStream()
+            .filter(entry -> !entry.get("allowAdditionalEntries").asBoolean())
+            .map(entry -> entry.get("path").asString()).toList();
+    }
+
+    List<String> optionalDirectories() {
+        return CATALOG.get("optionalDirectories").valueStream().map(JsonNode::asString).toList();
+    }
+
+    List<String> requiredFiles() {
+        return CATALOG.get("files").valueStream()
+            .map(entry -> entry.get("path").asString())
+            .filter(path -> path.startsWith(ADOCENT + '/')).toList();
     }
 
     List<String> controlledFiles() {

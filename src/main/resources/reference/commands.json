@@ -1,0 +1,137 @@
+{
+  "root": {
+    "name": "adocent",
+    "description": "Utilitarian non-fiction prose toolkit for AsciiDoc.",
+    "example": "adocent lint README.adoc",
+    "document": false,
+    "hidden": false,
+    "options": [
+      "help",
+      "version"
+    ]
+  },
+  "commands": [
+    {
+      "name": "init",
+      "description": "Set up the project repository and synchronize its files.",
+      "example": "adocent init",
+      "document": false,
+      "hidden": false,
+      "options": [
+        "help"
+      ]
+    },
+    {
+      "name": "lint",
+      "description": "Run the effective registry over one document.",
+      "example": "adocent lint README.adoc",
+      "document": true,
+      "hidden": false,
+      "options": [
+        "help",
+        "json"
+      ]
+    },
+    {
+      "name": "convert",
+      "description": "Convert one document into every requested output format.",
+      "example": "adocent convert README.adoc --to pdf --to html",
+      "document": true,
+      "hidden": false,
+      "options": [
+        "help",
+        "format"
+      ]
+    },
+    {
+      "name": "watch",
+      "description": "Show one document in a browser and keep it current while it changes.",
+      "example": "adocent watch README.adoc",
+      "document": true,
+      "hidden": false,
+      "options": [
+        "help"
+      ]
+    },
+    {
+      "name": "rules",
+      "description": "Write the complete effective registry.",
+      "example": "adocent rules",
+      "document": false,
+      "hidden": false,
+      "options": [
+        "help",
+        "json"
+      ]
+    },
+    {
+      "name": "completion",
+      "description": "Write the shell completion script of this grammar.",
+      "example": "adocent completion > \"$HOME/.local/share/adocent/adocent_completion\"",
+      "document": false,
+      "hidden": true,
+      "options": [
+        "help"
+      ]
+    }
+  ],
+  "options": {
+    "help": {
+      "names": [
+        "-h",
+        "--help"
+      ],
+      "kind": "help",
+      "description": "Show this help message and exit."
+    },
+    "version": {
+      "names": [
+        "-V",
+        "--version"
+      ],
+      "kind": "version",
+      "description": "Show the version and the matching runtime image reference, and exit."
+    },
+    "json": {
+      "names": [
+        "--json"
+      ],
+      "kind": "flag",
+      "description": "Write the answer as JSON rather than as a report."
+    },
+    "format": {
+      "names": [
+        "-t",
+        "--to"
+      ],
+      "kind": "formats",
+      "description": "Output format to produce: html, pdf or docx. Repeat for several formats.",
+      "label": "<format>",
+      "required": true
+    }
+  },
+  "document": {
+    "label": "<path>",
+    "arity": "1",
+    "description": "Path of the AsciiDoc document, ending in .adoc."
+  },
+  "outputFormats": [
+    "html",
+    "pdf",
+    "docx"
+  ],
+  "exitCodes": {
+    "completed": {
+      "code": 0,
+      "meaning": "The command completed. Lint may still report warnings."
+    },
+    "errorFindings": {
+      "code": 1,
+      "meaning": "Lint completed and found at least one error."
+    },
+    "failed": {
+      "code": 2,
+      "meaning": "The command did not finish."
+    }
+  }
+}

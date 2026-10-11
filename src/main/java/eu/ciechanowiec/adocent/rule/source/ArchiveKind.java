@@ -1,8 +1,9 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.host.CarriedJson;
 import java.nio.file.Path;
 import java.util.Locale;
-import java.util.stream.Stream;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The kinds of archived source the quote check knows how to read text out of.
@@ -12,90 +13,78 @@ import java.util.stream.Stream;
  * about how it is written. A suffix no kind claims is read as text, which is what a file with no
  * container around it is.
  *
- * <p>The suffixes of a kind are held as one string rather than as a list, because a list is a
- * mutable type even when the list itself cannot be changed, and an enum carries only immutable
- * ones.
+ * <p>The suffix declarations are read from the same catalog the manual includes.
  */
 enum ArchiveKind {
 
     /**
      * A page-described document, whose text is read with an external extractor.
      */
-    PORTABLE_DOCUMENT(".pdf"),
+    PORTABLE_DOCUMENT,
 
     /**
      * A word-processed document, whose text is the paragraphs, footnotes and endnotes.
      */
-    WORD(".docx"),
+    WORD,
 
     /**
      * A slide deck, whose text is the paragraphs of the slides and of the presenter notes.
      */
-    SLIDES(".pptx"),
+    SLIDES,
 
     /**
      * A workbook, whose text is its cells in the order of its grid, each as the file stores it.
      */
-    SHEET(".xlsx"),
+    SHEET,
 
     /**
      * An open-format workbook, whose text is its cells in the order of its grid, each as the file
      * shows it.
      */
-    OPEN_SHEET(".ods"),
+    OPEN_SHEET,
 
     /**
      * An open-format document or presentation, whose text is one part of the container.
      */
-    OPEN_DOCUMENT(".odt", ".odp"),
+    OPEN_DOCUMENT,
 
     /**
      * A page of markup, whose text is what the page shows.
      */
-    MARKUP(".html", ".htm", ".xhtml"),
+    MARKUP,
 
     /**
      * A stored message, whose text is the fields that address it and the bodies it carries.
      */
-    MAIL(".eml"),
+    MAIL,
 
     /**
      * A picture, whose text is recognized rather than read.
      */
-    IMAGE(".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp"),
+    IMAGE,
 
     /**
      * Anything else, read as text.
      */
-    PLAIN("");
+    PLAIN;
 
-    private static final String SEPARATOR = " ";
-
-    private final String suffixes;
-
-    ArchiveKind(String... suffixes) {
-        this.suffixes = String.join(SEPARATOR, suffixes);
-    }
+    private static final JsonNode CATALOG = new CarriedJson("source-formats").parsed();
 
     /**
-     * Says which kind a file is, by the suffix of its name.
+     * Selects the archive reader declared for the filename suffix.
      *
-     * @param file the file to read the kind of
-     * @return the kind that claims the suffix, or the plain kind when none does
+     * @param file the archived file
+     * @return its reader, including the declared text fallback
      */
     static ArchiveKind of(Path file) {
         String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
-        return Stream.of(values())
-            .filter(kind -> kind.claims(name))
-            .findFirst()
-            .orElse(PLAIN);
+        return CATALOG.get("formats").valueStream()
+            .filter(entry -> entry.get("suffixes").valueStream().anyMatch(suffix -> name.endsWith(suffix.asString())))
+            .map(entry -> named(entry.get("id").asString())).findFirst()
+            .orElseGet(() -> named(CATALOG.get("fallback").asString()));
     }
 
-    /*
-     * The plain kind carries the empty suffix, which every name ends with, so it claims whatever
-     * reaches it. It is declared last, so a kind naming a real suffix is always found before it.
-     */
-    private boolean claims(String name) {
-        return Stream.of(this.suffixes.split(SEPARATOR)).anyMatch(name::endsWith);
+    private static ArchiveKind named(String name) {
+        return valueOf(name.replace('-', '_').toUpperCase(Locale.ROOT));
     }
 }

@@ -16,13 +16,13 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * The complete catalog of built-in rules the JAR carries.
  *
- * <p>The catalog is derived from the rule tables of the specification and travels as a resource, so
+ * <p>The manual includes this catalog directly from the same resource the runtime reads, so
  * the set of built-in rules is the same in every project repository and cannot be extended from one.
- * A conformance test holds the resource to those tables.
+ * Conformance checks bind its identifiers and settings to the configuration schema.
  */
 public final class RuleCatalog {
 
-    private static final String RESOURCE = "/registry/built-in-rules.json";
+    private static final String RESOURCE = "/reference/built-in-rules.json";
 
     private final List<BuiltInRule> rules;
 

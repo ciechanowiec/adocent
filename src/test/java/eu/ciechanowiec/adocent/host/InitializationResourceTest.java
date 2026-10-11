@@ -11,7 +11,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -25,11 +24,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  */
 class InitializationResourceTest {
 
-    private static final int COPIED_RESOURCES = 10;
-
-    private static final int BUILT_IN_RULES = 160;
-
-    private static final Pattern RULE_IDENTIFIER = Pattern.compile("\\s*\"[A-Z][A-Za-z]*\\.[A-Z][A-Za-z]*\",?");
+    private static final int COPIED_RESOURCES = 9;
 
     @Test
     @SneakyThrows
@@ -136,18 +131,6 @@ class InitializationResourceTest {
         assertFalse(written.contains("convert:"));
     }
 
-    @Test
-    @SneakyThrows
-    void carriesTheSchemaWithEveryBuiltInRuleIdentifier(@TempDir Path workspace) {
-        Path target = written(
-            workspace, new InitializationResource(".adocent/adocent.schema.json"),
-            "adocent.schema.json"
-        );
-        String written = Files.readString(target);
-        long declared = written.lines().filter(InitializationResourceTest::isRuleIdentifier).count();
-        assertEquals(BUILT_IN_RULES, declared);
-    }
-
     /*
      * The staged file is written first and moved onto the target afterwards, so a symbolic link
      * waiting under the staged name is what a write out of the repository would travel through. The
@@ -169,10 +152,6 @@ class InitializationResourceTest {
             () -> new InitializationResource(".adocent/adocent.yaml").copiedTo(repository, target)
         );
         assertFalse(Files.exists(elsewhere.resolve("stolen.yaml")));
-    }
-
-    private static boolean isRuleIdentifier(CharSequence line) {
-        return RULE_IDENTIFIER.matcher(line).matches();
     }
 
     private static boolean copyable(String relative, Path workspace) {

@@ -20,7 +20,7 @@ class NewProjectInitializationTest {
 
     private static final HostAccount ACCOUNT = IsolatedAccount.configured();
 
-    private static final String SCHEMA = ".adocent/adocent.schema.json";
+    private static final String GUIDELINE = "README-guideline-writing.adoc";
 
     private static final String README = "README.adoc";
 
@@ -132,9 +132,9 @@ class NewProjectInitializationTest {
     void needsNoIdentityInARepositoryThatAlreadyHasACommit(@TempDir Path workspace) {
         repositoryAt(workspace);
         new Initialization(workspace, ACCOUNT).performed();
-        Files.delete(workspace.resolve(SCHEMA));
+        Files.delete(workspace.resolve(GUIDELINE));
         new Initialization(workspace, IsolatedAccount.anonymous()).performed();
-        assertTrue(Files.isRegularFile(workspace.resolve(SCHEMA)));
+        assertTrue(Files.isRegularFile(workspace.resolve(GUIDELINE)));
     }
 
     @SneakyThrows

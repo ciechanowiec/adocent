@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
  */
 class CarriedResourceTest {
 
-    private static final String CATALOG = "/registry/built-in-rules.json";
+    private static final String CATALOG = "/reference/built-in-rules.json";
 
     private static final String ABSENT = "/registry/no-such-resource.json";
 

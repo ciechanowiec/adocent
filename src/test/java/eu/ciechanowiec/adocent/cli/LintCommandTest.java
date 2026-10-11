@@ -90,14 +90,15 @@ class LintCommandTest {
     }
 
     /*
-     * A file under the adocent directory that the layout does not name belongs to the project
-     * repository, and a lint run reads nothing from it, whatever it holds.
+     * Additional resource files belong to the project, and lint does not interpret them as rules.
      */
     @Test
-    void readsNoJavaFileUnderTheAdocentDirectory(@TempDir Path workspace) {
+    void readsNoJavaFileUnderAResourceDirectory(@TempDir Path workspace) {
         CommandRun run = prepared(workspace);
         run.document(DOCUMENT, CLEAN);
-        run.document(".adocent/rules/Broken.java", "public final class Broken { void broken() { return 1; } }");
+        run.document(
+            ".adocent/resources/sources/Broken.java", "public final class Broken { void broken() { return 1; } }"
+        );
         Outcome outcome = linted(run);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         assertEquals(0, parsed(outcome).size());

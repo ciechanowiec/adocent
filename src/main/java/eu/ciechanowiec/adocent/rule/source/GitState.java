@@ -5,13 +5,7 @@ import eu.ciechanowiec.adocent.host.ExternalCall;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.io.StringWriter;
 import java.nio.ByteBuffer;
-import java.nio.charset.CharsetDecoder;
-import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -175,23 +169,9 @@ final class GitState {
         try {
             byte[] bytes = call.bytes();
             int code = call.ended().orElseThrow(() -> new FailedRunException(FAILURE + ": timed out"));
-            return new Reply(code, ByteBuffer.wrap(bytes), diagnostic(errors));
+            return new Reply(code, ByteBuffer.wrap(bytes), new GitDiagnostic(errors).text());
         } finally {
             call.discarded();
-        }
-    }
-
-    private static String diagnostic(Path errors) throws IOException {
-        CharsetDecoder decoder = StandardCharsets.UTF_8.newDecoder()
-            .onMalformedInput(CodingErrorAction.REPLACE)
-            .onUnmappableCharacter(CodingErrorAction.REPLACE);
-        try (
-            InputStream stream = Files.newInputStream(errors);
-            Reader reader = new InputStreamReader(stream, decoder)
-        ) {
-            StringWriter written = new StringWriter();
-            reader.transferTo(written);
-            return written.toString().lines().collect(Collectors.joining(" "));
         }
     }
 

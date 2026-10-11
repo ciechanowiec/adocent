@@ -21,9 +21,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class WordingCatalogTest {
 
-    private static final String TEXT = new CarriedResource("/embedded/wording/wording.json").text();
+    private static final String TEXT = new CarriedResource("/reference/wording.json").text();
 
-    private static final String SCHEMA = new CarriedResource("/embedded/wording/wording.schema.json").text();
+    private static final String SCHEMA = new CarriedResource("/reference/wording.schema.json").text();
 
     @Test
     void resolvesBothSpellingsToOneFieldIdentity() {
@@ -106,5 +106,10 @@ class WordingCatalogTest {
                 List.of(MarkerWording.UNKNOWN), "nie ustalono"
             )
         );
+    }
+
+    @Test
+    void refusesAnUnknownSourceFieldIdentity() {
+        assertThrows(FailedRunException.class, () -> WordingCatalog.carried().fieldIdentity("unknown"));
     }
 }

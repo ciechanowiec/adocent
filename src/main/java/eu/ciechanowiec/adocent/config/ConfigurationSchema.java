@@ -15,15 +15,14 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * The JSON schema that defines what a configuration file may hold.
  *
- * <p>The schema is a controlled file of every project repository, so the copy the JAR carries and the
- * copy in the repository hold the same bytes and either answers the same question. Reading the JAR
- * copy keeps the answer independent of whether the run happens to sit inside a repository.
+ * <p>The schema is a bundled reference shared with the manual. Reading it from the JAR keeps
+ * validation independent of files in a writing project.
  */
 public final class ConfigurationSchema {
 
     private static final int DIAGNOSTIC_LENGTH = 160;
 
-    private static final String RESOURCE = "/initialization/.adocent/adocent.schema.json";
+    private static final String RESOURCE = "/reference/adocent.schema.json";
 
     private final String text;
 

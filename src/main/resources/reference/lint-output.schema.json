@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "adocent lint --json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document",
+    "language",
+    "rules",
+    "words",
+    "sentences",
+    "pages",
+    "findings"
+  ],
+  "properties": {
+    "document": {
+      "type": "string",
+      "description": "Input path relative to the Git repository root."
+    },
+    "language": {
+      "enum": [
+        "en",
+        "pl"
+      ]
+    },
+    "rules": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Distinct applied rules across the document and paragraph checking languages."
+    },
+    "words": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Words in the sentences of document prose."
+    },
+    "sentences": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Sentences in document prose."
+    },
+    "pages": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Estimated A4 pages when exported as PDF."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "rule",
+          "message",
+          "line",
+          "column",
+          "severity"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Source path relative to the Git repository root, including an included file when applicable."
+          },
+          "rule": {
+            "type": "string",
+            "description": "Complete rule identifier."
+          },
+          "message": {
+            "type": "string",
+            "description": "Description of the defect."
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Source line, numbered from 1."
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Source column, numbered from 1."
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

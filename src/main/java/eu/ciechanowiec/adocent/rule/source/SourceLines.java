@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.host.CarriedJson;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,6 +12,7 @@ import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import tools.jackson.databind.JsonNode;
 
 /**
  * The text of an archived text file in the form a quote is searched for in, with every line of the
@@ -41,9 +43,8 @@ record SourceLines(String collapsed, List<Integer> starts) {
 
     private static final char BOM = 0xFEFF;
 
-    private static final List<String> CONTAINERS = List.of(
-        ".tar", ".tgz", ".tar.gz", ".tar.bz2", ".tar.xz", ".zip", ".jar", ".7z"
-    );
+    private static final List<String> CONTAINERS = new CarriedJson("source-formats").parsed()
+        .get("lineLocatorExclusions").valueStream().map(JsonNode::asString).toList();
 
     private static final String SPACE = " ";
 

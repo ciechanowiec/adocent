@@ -1,0 +1,397 @@
+{
+  "directories": [
+    {
+      "path": ".adocent",
+      "purpose": "adocent's own files",
+      "allowAdditionalEntries": false
+    },
+    {
+      "path": ".adocent/resources",
+      "purpose": "resources used by the documents",
+      "allowAdditionalEntries": false
+    },
+    {
+      "path": ".adocent/resources/visuals",
+      "purpose": "images your documents show",
+      "allowAdditionalEntries": true
+    },
+    {
+      "path": ".adocent/resources/sources",
+      "purpose": "archived sources your documents cite",
+      "allowAdditionalEntries": true
+    },
+    {
+      "path": ".adocent/resources/conversion",
+      "purpose": "PDF themes, fonts, DOCX references",
+      "allowAdditionalEntries": true
+    }
+  ],
+  "optionalDirectories": [
+    ".adocent/cache"
+  ],
+  "files": [
+    {
+      "path": ".editorconfig",
+      "policy": "controlled",
+      "purpose": "editor settings"
+    },
+    {
+      "path": ".gitattributes",
+      "policy": "controlled",
+      "purpose": "line endings Git stores"
+    },
+    {
+      "path": "README-guideline-writing.adoc",
+      "policy": "controlled",
+      "purpose": "the writing guideline"
+    },
+    {
+      "path": ".adocent/resources/visuals/.gitkeep",
+      "policy": "initialized",
+      "purpose": "keeps the resource directory in Git"
+    },
+    {
+      "path": ".adocent/resources/sources/.gitkeep",
+      "policy": "initialized",
+      "purpose": "keeps the resource directory in Git"
+    },
+    {
+      "path": ".adocent/resources/conversion/.gitkeep",
+      "policy": "initialized",
+      "purpose": "keeps the resource directory in Git"
+    },
+    {
+      "path": ".adocent/adocent.yaml",
+      "policy": "initialized",
+      "purpose": "project settings"
+    },
+    {
+      "path": ".adocent/vocabulary.txt",
+      "policy": "initialized",
+      "purpose": "words the spell check accepts"
+    },
+    {
+      "path": "README.adoc",
+      "policy": "template",
+      "purpose": "your document"
+    },
+    {
+      "path": ".gitignore",
+      "policy": "guarded",
+      "purpose": "paths Git ignores"
+    }
+  ],
+  "ignoredPaths": [
+    {
+      "group": "IDE & editors",
+      "paths": [
+        {
+          "pattern": "*.iml",
+          "example": "project.iml"
+        },
+        {
+          "pattern": ".idea/*",
+          "example": ".idea/workspace.xml"
+        },
+        {
+          "pattern": ".vscode/",
+          "example": ".vscode/settings.json"
+        },
+        {
+          "pattern": ".fleet/",
+          "example": ".fleet/settings.json"
+        }
+      ]
+    },
+    {
+      "group": "OS",
+      "paths": [
+        {
+          "pattern": ".DS_Store",
+          "example": ".DS_Store"
+        },
+        {
+          "pattern": "Thumbs.db",
+          "example": "Thumbs.db"
+        },
+        {
+          "pattern": "~$*.doc*",
+          "example": "~$offer.docx"
+        },
+        {
+          "pattern": "~$*.dot*",
+          "example": "~$letterhead.dotx"
+        },
+        {
+          "pattern": "~$*.xls*",
+          "example": "~$budget.xlsx"
+        },
+        {
+          "pattern": "~$*.xlt*",
+          "example": "~$budget.xltx"
+        },
+        {
+          "pattern": "~$*.ppt*",
+          "example": "~$deck.pptx"
+        },
+        {
+          "pattern": "~$*.pps*",
+          "example": "~$deck.ppsx"
+        },
+        {
+          "pattern": "~$*.pot*",
+          "example": "~$deck.potx"
+        },
+        {
+          "pattern": "*.~vsd*",
+          "example": "diagram.~vsdx"
+        },
+        {
+          "pattern": "*.laccdb",
+          "example": "records.laccdb"
+        },
+        {
+          "pattern": "*.docx.tmp",
+          "example": "offer.docx.tmp"
+        },
+        {
+          "pattern": ".~lock.*#",
+          "example": ".~lock.offer.odt#"
+        }
+      ]
+    },
+    {
+      "group": "Logs",
+      "paths": [
+        {
+          "pattern": "*.log*",
+          "example": "run.log"
+        },
+        {
+          "pattern": "*.logs*",
+          "example": "run.logs"
+        },
+        {
+          "pattern": "logs/",
+          "example": "logs/run.txt"
+        },
+        {
+          "pattern": "log/",
+          "example": "log/run.txt"
+        }
+      ]
+    },
+    {
+      "group": "Java",
+      "paths": [
+        {
+          "pattern": "*.class",
+          "example": "Main.class"
+        },
+        {
+          "pattern": "target/",
+          "example": "target/project.jar"
+        },
+        {
+          "pattern": ".gradle/",
+          "example": ".gradle/caches/state.bin"
+        },
+        {
+          "pattern": "hs_err_pid*",
+          "example": "hs_err_pid1234.log"
+        }
+      ]
+    },
+    {
+      "group": "Python",
+      "paths": [
+        {
+          "pattern": "__pycache__/",
+          "example": "__pycache__/module.cpython-313.pyc"
+        }
+      ]
+    },
+    {
+      "group": "Dependencies",
+      "paths": [
+        {
+          "pattern": "node_modules/",
+          "example": "node_modules/package/index.js"
+        },
+        {
+          "pattern": ".pnp",
+          "example": ".pnp"
+        },
+        {
+          "pattern": ".pnp.js",
+          "example": ".pnp.js"
+        },
+        {
+          "pattern": ".yarn/install-state.gz",
+          "example": ".yarn/install-state.gz"
+        }
+      ]
+    },
+    {
+      "group": "Build output & caches",
+      "paths": [
+        {
+          "pattern": "dist/",
+          "example": "dist/index.js"
+        },
+        {
+          "pattern": "dist-tarballs/",
+          "example": "dist-tarballs/package.tgz"
+        },
+        {
+          "pattern": "build/",
+          "example": "build/index.js"
+        },
+        {
+          "pattern": "out/",
+          "example": "out/index.html"
+        },
+        {
+          "pattern": "*.tsbuildinfo",
+          "example": "tsconfig.tsbuildinfo"
+        },
+        {
+          "pattern": ".type-coverage/",
+          "example": ".type-coverage/report.json"
+        }
+      ]
+    },
+    {
+      "group": "Testing",
+      "paths": [
+        {
+          "pattern": "coverage/",
+          "example": "coverage/index.html"
+        },
+        {
+          "pattern": "/test-results/",
+          "example": "test-results/results.json"
+        },
+        {
+          "pattern": "/playwright-report/",
+          "example": "playwright-report/index.html"
+        },
+        {
+          "pattern": "/blob-report/",
+          "example": "blob-report/report.zip"
+        },
+        {
+          "pattern": "/playwright/.cache/",
+          "example": "playwright/.cache/state.json"
+        }
+      ]
+    },
+    {
+      "group": "Environment & secrets",
+      "paths": [
+        {
+          "pattern": ".env",
+          "example": ".env"
+        },
+        {
+          "pattern": ".env*.local",
+          "example": ".env.local"
+        },
+        {
+          "pattern": "*.pem",
+          "example": "server.pem"
+        }
+      ]
+    },
+    {
+      "group": "Terraform / Cloud",
+      "paths": [
+        {
+          "pattern": ".terraform/",
+          "example": ".terraform/providers/registry.json"
+        },
+        {
+          "pattern": "*.tfstate",
+          "example": "main.tfstate"
+        },
+        {
+          "pattern": "*.tfstate.*",
+          "example": "main.tfstate.backup"
+        },
+        {
+          "pattern": "*.tfplan",
+          "example": "main.tfplan"
+        }
+      ]
+    },
+    {
+      "group": "Drawio",
+      "paths": [
+        {
+          "pattern": "*.drawio.png.bkp",
+          "example": "diagram.drawio.png.bkp"
+        },
+        {
+          "pattern": "*.drawio.png.dtmp",
+          "example": "diagram.drawio.png.dtmp"
+        }
+      ]
+    },
+    {
+      "group": "Compiled documentation",
+      "paths": [
+        {
+          "pattern": "README*.pdf",
+          "example": "README.pdf"
+        },
+        {
+          "pattern": "README*.html",
+          "example": "README.html"
+        },
+        {
+          "pattern": "README*.docx",
+          "example": "README.docx"
+        }
+      ]
+    },
+    {
+      "group": "Derived documentation exports",
+      "paths": [
+        {
+          "pattern": "*.docx-compat.adoc",
+          "example": "README.docx-compat.adoc"
+        }
+      ]
+    },
+    {
+      "group": "Local Claude config",
+      "paths": [
+        {
+          "pattern": "claude/settings.local.json",
+          "example": "claude/settings.local.json"
+        },
+        {
+          "pattern": ".claude/settings.local.json",
+          "example": ".claude/settings.local.json"
+        },
+        {
+          "pattern": "claude/scheduled_tasks.lock",
+          "example": "claude/scheduled_tasks.lock"
+        },
+        {
+          "pattern": ".claude/scheduled_tasks.lock",
+          "example": ".claude/scheduled_tasks.lock"
+        }
+      ]
+    },
+    {
+      "group": "Playwright MCP browser-session artifacts",
+      "paths": [
+        {
+          "pattern": ".playwright-mcp/",
+          "example": ".playwright-mcp/page.yml"
+        }
+      ]
+    }
+  ]
+}

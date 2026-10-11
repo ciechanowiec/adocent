@@ -1,0 +1,127 @@
+{
+  "formats": [
+    {
+      "id": "portable-document",
+      "suffixes": [
+        ".pdf"
+      ],
+      "text": "Text extracted from PDF pages. Optical character recognition is used only when the entire PDF has no text layer.",
+      "locators": [
+        "page N",
+        "pages N-M",
+        "report.pdf, page N"
+      ]
+    },
+    {
+      "id": "word",
+      "suffixes": [
+        ".docx"
+      ],
+      "text": "Paragraphs, footnotes, and endnotes.",
+      "locators": [
+        "section NAME",
+        "section NUMBER",
+        "terms.docx, section NAME"
+      ]
+    },
+    {
+      "id": "slides",
+      "suffixes": [
+        ".pptx"
+      ],
+      "text": "Slide text and presenter notes.",
+      "locators": []
+    },
+    {
+      "id": "sheet",
+      "suffixes": [
+        ".xlsx"
+      ],
+      "text": "Stored cells in worksheet order, including stored formula results. Formulas are not recalculated.",
+      "locators": [
+        "sheet NAME, row N",
+        "sheet NAME, rows N-M",
+        "sheet NAME, cell A1"
+      ]
+    },
+    {
+      "id": "open-sheet",
+      "suffixes": [
+        ".ods"
+      ],
+      "text": "Displayed cell text and body text outside cells, including comments.",
+      "locators": [
+        "sheet NAME, row N",
+        "sheet NAME, rows N-M",
+        "sheet NAME, cell A1"
+      ]
+    },
+    {
+      "id": "open-document",
+      "suffixes": [
+        ".odt",
+        ".odp"
+      ],
+      "text": "Document body text.",
+      "locators": [
+        "section NAME or section NUMBER for .odt only"
+      ]
+    },
+    {
+      "id": "markup",
+      "suffixes": [
+        ".html",
+        ".htm",
+        ".xhtml"
+      ],
+      "text": "Visible text, excluding scripts and styles.",
+      "locators": []
+    },
+    {
+      "id": "mail",
+      "suffixes": [
+        ".eml"
+      ],
+      "text": "Decoded message headers and text bodies, including enclosed messages.",
+      "locators": [
+        "sender@example.com, 22 September 2026 14:05 +02:00"
+      ]
+    },
+    {
+      "id": "image",
+      "suffixes": [
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".tif",
+        ".tiff",
+        ".bmp",
+        ".gif",
+        ".webp"
+      ],
+      "text": "Optically recognized text. A recognition miss requires manual verification.",
+      "locators": []
+    },
+    {
+      "id": "plain",
+      "suffixes": [],
+      "text": "UTF-8 text for every other suffix.",
+      "locators": [
+        "line N",
+        "lines N-M",
+        "service.py, line N"
+      ]
+    }
+  ],
+  "fallback": "plain",
+  "lineLocatorExclusions": [
+    ".tar",
+    ".tgz",
+    ".tar.gz",
+    ".tar.bz2",
+    ".tar.xz",
+    ".zip",
+    ".jar",
+    ".7z"
+  ]
+}

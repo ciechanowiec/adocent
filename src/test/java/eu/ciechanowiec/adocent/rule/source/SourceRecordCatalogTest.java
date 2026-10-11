@@ -1,0 +1,40 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceType;
+import eu.ciechanowiec.adocent.host.CarriedJson;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import tools.jackson.databind.JsonNode;
+
+class SourceRecordCatalogTest {
+
+    @Test
+    void suppliesEverySourceTypeExactlyOnce() {
+        List<SourceType> declared = new SourceRecords().types().stream().map(SourceTypes::name).toList();
+        assertEquals(Arrays.asList(SourceType.values()), declared);
+        assertEquals(declared.size(), declared.stream().distinct().count());
+    }
+
+    @ParameterizedTest
+    @EnumSource(FieldShape.class)
+    void acceptsTheFieldShapeExamplesPublishedInTheManual(FieldShape shape) {
+        JsonNode shapes = new CarriedJson("source-records").parsed().get("shapes");
+        JsonNode examples = shapes.get(shape.name().toLowerCase(Locale.ROOT).replace('_', '-')).get("examples");
+        for (Language language : Language.values()) {
+            assertTrue(
+                examples.get(language.label()).valueStream().allMatch(
+                    example -> shape.fits(example.asString(), language)
+                ),
+                shape + ": " + language
+            );
+        }
+    }
+}

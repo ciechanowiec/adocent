@@ -49,7 +49,7 @@ class ExtractionCoverageTest {
      */
     @Test
     void archivesASourceOfASuffixTheTableLeavesToTheReadingOfLastResort() {
-        Set<String> tabulated = new ExtractionTable().suffixes();
+        Set<String> tabulated = Set.copyOf(new ArchiveFormats().suffixes());
         assertTrue(
             exercised().stream().anyMatch(suffix -> !tabulated.contains(suffix)),
             "No fixture archives a source of a suffix outside the extraction table"
@@ -58,14 +58,14 @@ class ExtractionCoverageTest {
 
     @Test
     void tabulatesEverySuffixOfTheTableJustOnce() {
-        List<String> tabulated = new ExtractionTable().suffixes().stream().toList();
+        List<String> tabulated = new ArchiveFormats().suffixes().stream().toList();
         assertTrue(tabulated.size() > 1, "The extraction table was read as holding nothing");
         assertEquals(tabulated.size(), Set.copyOf(tabulated).size());
     }
 
     private static Set<String> missing() {
         Set<String> exercised = exercised();
-        return new ExtractionTable().suffixes().stream()
+        return new ArchiveFormats().suffixes().stream()
             .filter(suffix -> !exercised.contains(suffix))
             .collect(Collectors.toUnmodifiableSet());
     }
