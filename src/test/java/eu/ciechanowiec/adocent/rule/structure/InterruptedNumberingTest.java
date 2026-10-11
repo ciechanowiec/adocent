@@ -65,6 +65,28 @@ class InterruptedNumberingTest {
         assertTrue(findings.getFirst().message().contains("separate list"));
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "//",
+            "// The English wording preserves the source meaning.\n"
+                + "// adocent-disable-next-line Structure.GenuineList"
+        }
+    )
+    void explainsCommentBreaksAfterAnAlreadyAttachedTable(String comments, @TempDir Path root) {
+        String attached = FIRST + "+\n" + TABLE + LINE_BREAK;
+        String before = attached + LINE_BREAK + comments + LINE_BREAK;
+        List<Finding> findings = findings(root, before + SECOND);
+        assertEquals(
+            List.of(before.lines().count() + 1), findings.stream()
+                .map(finding -> (long) finding.span().startLine()).toList()
+        );
+        assertTrue(findings.getFirst().message().contains("blank line before a '//' line comment caused the split"));
+        assertTrue(findings.getFirst().message().contains("remove that blank line to continue the list"));
+        assertTrue(findings.getFirst().replacement().isEmpty());
+        assertEquals(List.of(), findings(root, attached + comments + LINE_BREAK + SECOND));
+    }
+
     @Test
     void reportsEachLaterGroupOnceRegardlessOfGapSize(@TempDir Path root) {
         String gap = LINE_BREAK + TABLE + "\n\n----\ncontent\n----\n\n";

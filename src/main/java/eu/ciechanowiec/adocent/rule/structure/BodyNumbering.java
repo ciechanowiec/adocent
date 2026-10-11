@@ -48,8 +48,10 @@ record BodyNumbering(ProseBody body, ListWording wording) {
             .map(
                 opening -> Finding.at(
                     opening.paragraph(),
-                    "Numbered prose starts a separate list in the same section body; attach intervening content "
-                        + "to its owning numbered paragraph with '+' or begin a separate section"
+                    "Numbered prose starts a separate list in the same section body; if a blank line before a '//' "
+                        + "line comment caused the split, remove that blank line to continue the list; otherwise "
+                        + "attach intervening content to its owning numbered paragraph with '+' "
+                        + "or begin a separate section"
                 )
             );
     }
