@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.convention;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.QuotationLines;
 import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
@@ -90,7 +91,7 @@ record DateWording(ParsedDocument parsed) {
 
     private List<String> titles() {
         return this.document().markup().bibliography().stream()
-            .flatMap(entry -> Stream.of(entry.label(), entry.fields().getOrDefault("Title", "")))
+            .flatMap(entry -> Stream.of(entry.label(), entry.fields().getOrDefault(CommonField.TITLE, "")))
             .filter(title -> !title.isBlank())
             .filter(
                 title -> DateNotation.defects(title, this.document().language()).stream()

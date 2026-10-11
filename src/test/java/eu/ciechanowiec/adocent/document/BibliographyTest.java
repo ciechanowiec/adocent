@@ -2,7 +2,9 @@ package eu.ciechanowiec.adocent.document;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.AccessField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceClass;
@@ -61,7 +63,7 @@ class BibliographyTest {
         );
         List<BibliographyEntry> entries = new Bibliography(source).all();
         assertEquals(List.of("record"), entries.stream().map(entry -> entry.anchor().id()).toList());
-        assertEquals("Record", entries.getFirst().fields().get("Title"));
+        assertEquals("Record", entries.getFirst().fields().get(CommonField.TITLE));
         assertEquals(Fixtures.span("included.adoc 5:1-5:27"), entries.getFirst().span());
         assertEquals("== Sources", new SourcesSection(source).heading().orElseThrow().text());
     }
@@ -97,7 +99,7 @@ class BibliographyTest {
     @Test
     void stopsReadingFieldsWhereTheEntryStopsBeingWritten(@TempDir Path workspace) {
         BibliographyEntry last = read(workspace).getLast();
-        assertEquals(List.of("Type"), List.copyOf(last.fields().keySet()));
+        assertEquals(List.of(CommonField.TYPE), List.copyOf(last.fields().keySet()));
         assertEquals("Bare Source", last.label());
         assertEquals(Fixtures.span("book.adoc 18:1-18:35"), last.span());
     }
@@ -106,9 +108,11 @@ class BibliographyTest {
     void skipsAnAttributeLineWithoutStoppingAtIt(@TempDir Path workspace) {
         BibliographyEntry first = read(workspace).getFirst();
         assertEquals(
-            List.of("Type", "Archived as", "SHA-256"), List.copyOf(first.fields().keySet())
+            List.of(CommonField.TYPE, AccessField.ARCHIVED_AS, AccessField.SHA_256), List.copyOf(
+                first.fields().keySet()
+            )
         );
-        assertEquals("docs/archive/report.pdf", first.fields().get("Archived as"));
+        assertEquals("docs/archive/report.pdf", first.fields().get(AccessField.ARCHIVED_AS));
     }
 
     private static List<BibliographyEntry> read(Path workspace) {

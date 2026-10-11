@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.wording.LocatorForm;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -25,13 +26,9 @@ import java.util.stream.Stream;
  */
 record SectionAddress(String name, boolean numbered) {
 
-    private static final Pattern FORM = Pattern.compile("^(?:(?<file>.+), )?(?:section|sekcja) (?<name>.+)$");
+    private static final Pattern FORM = LocatorForm.SECTION.pattern();
 
     private static final Pattern NUMBER = Pattern.compile("[0-9]+(?:\\.[0-9]+)*\\.?");
-
-    private static final Pattern BARE = Pattern.compile(
-        "(?![\"'`\\p{Pi}\\p{Pf}\\p{Ps}\\p{Pe}\\s]).*(?<![\"'`\\p{Pi}\\p{Pf}\\p{Ps}\\p{Pe}\\s])", Pattern.DOTALL
-    );
 
     private static final Pattern RUN = Pattern.compile("\\s+");
 
@@ -54,7 +51,7 @@ record SectionAddress(String name, boolean numbered) {
             .filter(Matcher::matches)
             .filter(match -> Optional.ofNullable(match.group("file")).map(files::contains).orElse(true))
             .map(match -> match.group("name"))
-            .filter(BARE.asMatchPredicate())
+            .filter(LocatorForm::bareSectionName)
             .map(SectionAddress::of)
             .findFirst();
     }

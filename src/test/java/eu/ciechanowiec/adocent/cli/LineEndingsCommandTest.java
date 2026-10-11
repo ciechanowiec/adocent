@@ -143,7 +143,11 @@ class LineEndingsCommandTest {
         Files.writeString(archive, email ? MESSAGE : CONTENT);
         if (email) {
             Path entry = root.resolve(INCLUDED);
-            Files.writeString(entry, Files.readString(entry).replace(TEXT, MAIL).replace("line 1", "page 1"));
+            SourceNotation notation = new SourceNotation(language);
+            Files.writeString(
+                entry, Files.readString(entry).replace(TEXT, MAIL)
+                    .replace(notation.locator("line 1"), notation.locator("page 1"))
+            );
         }
         updateDigest(root, archive);
         CommandGit git = new CommandGit(root);

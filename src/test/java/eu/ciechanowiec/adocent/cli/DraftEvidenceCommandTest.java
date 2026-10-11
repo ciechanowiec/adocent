@@ -54,7 +54,7 @@ class DraftEvidenceCommandTest {
         String language, String claim, @TempDir Path root
     ) {
         String quote = proposed(language);
-        assertEquals(List.of(), findings(prepared(root, language, claim + citation(quote), quote), language));
+        assertEquals(List.of(), findings(prepared(root, language, claim + citation(language, quote), quote), language));
     }
 
     @ParameterizedTest
@@ -65,7 +65,7 @@ class DraftEvidenceCommandTest {
             : "Wersja robocza proponuje termin płatności.";
         String settled = ENGLISH.equals(language) ? "The parties agreed to the payment term."
             : "Strony uzgodniły termin płatności.";
-        String body = ". " + acknowledged + citation(quote) + "\n\n. " + settled + "footnote:evidence[]";
+        String body = ". " + acknowledged + citation(language, quote) + "\n\n. " + settled + "footnote:evidence[]";
         CommandRun run = prepared(root, language, body, quote);
         assertEquals(List.of(), findings(run, language));
         ProjectRepository repository = new ProjectRepository(root);
@@ -91,7 +91,7 @@ class DraftEvidenceCommandTest {
             : "Następne zdanie zakłada, że umowa została zatwierdzona.";
         String claim = english ? "The source xref:#record[Draft Proposal] has final status."
             : "Źródło xref:#record[Szkic propozycji] ma status ostateczny.";
-        String body = ". " + premise + "\n\n. " + claim + citation(quote);
+        String body = ". " + premise + "\n\n. " + claim + citation(language, quote);
         assertEquals(List.of(), findings(prepared(root, language, body, quote), language));
     }
 
@@ -100,7 +100,7 @@ class DraftEvidenceCommandTest {
     @SneakyThrows
     void preservesIndependentQuoteAndDigestErrorsThenRestoresTheProposal(String language, @TempDir Path root) {
         String quote = proposed(language);
-        CommandRun run = prepared(root, language, quote + citation(quote), quote);
+        CommandRun run = prepared(root, language, quote + citation(language, quote), quote);
         assertEquals(List.of(), findings(run, language));
         String original = Files.readString(root.resolve(INCLUDED));
         String changed = ENGLISH.equals(language) ? quote.replace("payment", "delivery")
@@ -132,10 +132,10 @@ class DraftEvidenceCommandTest {
     @SneakyThrows
     void preservesTheCompleteBlankStatusFindingsAndRestoresTheField(String language, @TempDir Path root) {
         String quote = proposed(language);
-        CommandRun run = prepared(root, language, quote + citation(quote), quote);
+        CommandRun run = prepared(root, language, quote + citation(language, quote), quote);
         String original = Files.readString(root.resolve(INCLUDED));
         assertEquals(List.of(), findings(run, language));
-        run.document(INCLUDED, original.replace("Status:: draft", "Status:: "));
+        run.document(INCLUDED, original.replace(new SourceNotation(language).fields("Status:: draft"), "Status:: "));
         List<JsonNode> found = findings(run, language);
         assertEquals(
             List.of("Citation.BibliographyFormat", "Source.FieldSchema", "Citation.BibliographyFormat"),
@@ -158,10 +158,10 @@ class DraftEvidenceCommandTest {
     @SneakyThrows
     void keepsArchiveCommitStandingDistinctFromTheDraftSourcesStanding(String language, @TempDir Path root) {
         String quote = proposed(language);
-        CommandRun run = prepared(root, language, quote + citation(quote), quote);
+        CommandRun run = prepared(root, language, quote + citation(language, quote), quote);
         assertEquals(List.of(), findings(run, language));
         String original = Files.readString(root.resolve(INCLUDED));
-        int line = number(original, "Archived as::");
+        int line = number(original, new SourceNotation(language).field("Archived as") + "::");
         CommandGit git = new CommandGit(root);
         git.perform("rm", "--cached", "--", ARCHIVE);
         git.perform("commit", "-q", "-m", "Leave archive uncommitted");
@@ -211,8 +211,10 @@ class DraftEvidenceCommandTest {
         String opening = original.lines().filter(line -> line.contains("footnote:gate[")).findFirst().orElseThrow();
         run.document(
             INCLUDED, original.replace(opening, body)
-                .replace("Type:: Report\n", "Type:: Contract\nParties:: Buyer and seller\nStatus:: draft\n")
-                .replace(previous, digest(quote.getBytes(StandardCharsets.UTF_8)))
+                .replace(
+                    new SourceNotation(language).fields("Type:: Report\n"),
+                    new SourceNotation(language).fields("Type:: Contract\nParties:: Buyer and seller\nStatus:: draft\n")
+                ).replace(previous, digest(quote.getBytes(StandardCharsets.UTF_8)))
         );
         CommandGit git = new CommandGit(root);
         git.perform("add", ".");
@@ -224,8 +226,8 @@ class DraftEvidenceCommandTest {
         return ENGLISH.equals(language) ? "The text proposes a payment term." : "Tekst proponuje termin płatności.";
     }
 
-    private static String citation(String quote) {
-        return "footnote:evidence[<<record>>, line 1: \"+" + quote + "+\".]";
+    private static String citation(String language, String quote) {
+        return "footnote:evidence[<<record>>, " + new SourceNotation(language).line() + " 1: \"+" + quote + "+\".]";
     }
 
     @SneakyThrows

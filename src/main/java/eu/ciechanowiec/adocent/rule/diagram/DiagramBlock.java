@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.List;
 
 /**
@@ -9,9 +10,10 @@ import java.util.List;
  * the last one is how a rule finds out that nothing supports a character there, so the question has
  * an answer at the edges of the drawing rather than an error.
  *
- * @param lines the lines the drawing is made of, in the order they are written
+ * @param lines    the lines the drawing is made of, in the order they are written
+ * @param language the language of the drawing's text after block-role inheritance
  */
-record DiagramBlock(List<DiagramLine> lines) {
+record DiagramBlock(List<DiagramLine> lines, Language language) {
 
     private static final int BLANK = ' ';
 

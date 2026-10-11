@@ -5,11 +5,13 @@ import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.SourcesSection;
 import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,7 +41,7 @@ record BibliographyFormat() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         BibliographySection section = new BibliographySection(parsed);
-        String title = SourcesSection.title(parsed.document().language());
+        String title = WordingCatalog.carried().text(MarkerWording.SOURCES, parsed.document().language());
         return Stream.of(
             section.forbidden().stream().map(BibliographyFormat::refused),
             section.unmarked().stream().map(line -> unmarked(line, title)),

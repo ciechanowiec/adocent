@@ -108,6 +108,7 @@ module AdocentPageFootnotes
   def init_pdf doc
     super
     path = doc.attr 'adocent-footnote-layout'
+    @adocent_continuation = doc.attr 'adocent-footnote-continuation'
     if (doc.attr 'adocent-footnotes', 'end') == 'floating' && path && !path.empty?
       @adocent_layout = AdocentFootnoteLayout.new path
     end
@@ -388,7 +389,10 @@ module AdocentPageFootnotes
       @adocent_layout.add entry[:index], page, entry[:fragments], { height: used, ink_height: ink_height }
       capacity -= used
       unless remaining.empty?
-        prefix = adocent_note_fragments entry[:index], '(continued) ', false
+        label = @adocent_continuation
+        raise 'Missing document footnote continuation wording' unless label
+
+        prefix = adocent_note_fragments entry[:index], label + ' ', false
         pending << entry.merge(fragments: prefix + remaining, continued: true, measurement: nil)
       end
     end

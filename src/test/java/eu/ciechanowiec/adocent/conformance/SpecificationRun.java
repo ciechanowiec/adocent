@@ -4,18 +4,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 
 /**
- * This repository, copied into a workspace and run against by the commands.
+ * This repository's specification and writing guidelines, copied into a workspace for the commands.
  *
- * <p>The end-to-end reading is over the specification of this project, and the specification is a
- * file of this repository that the commands write beside. Converting it where it lies would leave
- * three outputs in the working tree, so the repository is copied into a workspace first. The
+ * <p>The end-to-end checks read this repository's documents with its real project settings.
+ * Conversion writes beside its input, so the documents are copied into a workspace first. The
  * workspace is initialized the way the specification says a project repository is prepared, which
  * is what writes the files adocent keeps control of, and the project files of this repository are
- * then laid over the ones initialization wrote. The copy is what the run reads, so the reading is
+ * then laid over the ones initialization wrote. The copy is what the run reads, so each reading is
  * over this repository rather than over a project invented for it.
  *
  * @param run the run over the copy
@@ -26,6 +26,13 @@ record SpecificationRun(BoundaryRun run) {
      * The file of this repository the end-to-end reading is over.
      */
     static final String SPECIFICATION = "README.adoc";
+
+    /**
+     * The product specification and both writing guidelines checked by the build.
+     */
+    static final List<String> DOCUMENTS = List.of(
+        SPECIFICATION, "README-guideline-writing.adoc", "README-guideline-writing.pl.adoc"
+    );
 
     private static final Path PROJECT = Path.of(".adocent");
 
@@ -41,7 +48,9 @@ record SpecificationRun(BoundaryRun run) {
     static SpecificationRun over(Path workspace) {
         SpecificationRun run = new SpecificationRun(BoundaryRun.initialized(workspace));
         copied(workspace);
-        Files.copy(Path.of(SPECIFICATION), workspace.resolve(SPECIFICATION));
+        for (String name : DOCUMENTS) {
+            Files.copy(Path.of(name), workspace.resolve(name), StandardCopyOption.REPLACE_EXISTING);
+        }
         return run;
     }
 

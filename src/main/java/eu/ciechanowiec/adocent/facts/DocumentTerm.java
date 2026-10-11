@@ -1,0 +1,14 @@
+package eu.ciechanowiec.adocent.facts;
+
+/**
+ * One concept whose prescribed wording the document language selects.
+ */
+public sealed interface DocumentTerm permits SourceFieldName, SourceType, FixedWording {
+
+    /**
+     * Gives the stable identifier in the wording catalog.
+     *
+     * @return the language-independent identifier
+     */
+    String id();
+}

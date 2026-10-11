@@ -1,0 +1,13 @@
+= Displayed Markup
+
+[source,asciidoc]
+----
+= Diagram Wording
+
+.Schemat procesu
+....
++-------+
+| input |
++-------+
+....
+----

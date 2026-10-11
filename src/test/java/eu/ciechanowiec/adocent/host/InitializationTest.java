@@ -22,6 +22,10 @@ class InitializationTest {
 
     private static final String CONFIGURATION = ".adocent/adocent.yaml";
 
+    private static final long CREATED_FILES = 10L;
+
+    private static final long RETAINED_FILES = 9L;
+
     private static final String GUIDELINE = "README-guideline-writing.adoc";
 
     private static final String GITATTRIBUTES = ".gitattributes";
@@ -49,13 +53,15 @@ class InitializationTest {
     void reportsWhatItDidToEachFile(@TempDir Path workspace) {
         repositoryAt(workspace);
         assertEquals(
-            List.of(10L), changes(new Initialization(workspace, ACCOUNT).performed(), Synchronization.Change.CREATED)
+            List.of(CREATED_FILES), changes(
+                new Initialization(workspace, ACCOUNT).performed(), Synchronization.Change.CREATED
+            )
         );
         Files.writeString(workspace.resolve(GUIDELINE), "Edited by hand\n");
         Files.writeString(workspace.resolve(".adocent/vocabulary.txt"), "adocent\n");
         Synchronization again = new Initialization(workspace, ACCOUNT).performed();
         assertEquals(List.of(1L), changes(again, Synchronization.Change.UPDATED));
-        assertEquals(List.of(9L), changes(again, Synchronization.Change.UNCHANGED));
+        assertEquals(List.of(RETAINED_FILES), changes(again, Synchronization.Change.UNCHANGED));
     }
 
     private static List<Long> changes(Synchronization synchronization, Synchronization.Change change) {

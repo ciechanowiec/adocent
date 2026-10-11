@@ -71,6 +71,12 @@ public record DrawingBox(int top, int bottom, int left, int right) {
         return row >= this.top() && row <= this.bottom() && this.across(column);
     }
 
+    boolean inside(int row, int column) {
+        boolean vertical = row > this.top() && row < this.bottom();
+        boolean horizontal = column > this.left() && column < this.right();
+        return vertical && horizontal;
+    }
+
     boolean walled(DrawingGrid grid) {
         return IntStream.range(this.top() + 1, this.bottom())
             .anyMatch(row -> grid.is(row, this.left(), "|") || grid.is(row, this.right(), "|"));

@@ -1,10 +1,14 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CorrespondenceField;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RecordType;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
+import eu.ciechanowiec.adocent.facts.SourceType;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
@@ -32,11 +36,11 @@ import java.util.stream.Stream;
  */
 record EmailFields(ProjectRepository repository) implements BuiltInCheck {
 
-    private static final String EMAIL = "Email";
+    private static final SourceType EMAIL = RecordType.EMAIL;
 
-    private static final String SENDER = "Sender";
+    private static final SourceFieldName SENDER = CorrespondenceField.SENDER;
 
-    private static final String SENT = "Sent on";
+    private static final SourceFieldName SENT = CorrespondenceField.SENT_ON;
 
     /*
      * The entry notation allows more spacing than a locator, a Polish year followed by its
@@ -93,7 +97,7 @@ record EmailFields(ProjectRepository repository) implements BuiltInCheck {
                     .map(
                         from -> reading.found(
                             entry, SENDER, "The \"%s\" value \"%s\" is not the sender of \"%s\", which is %s"
-                                .formatted(SENDER, value, path, from.described())
+                                .formatted(reading.label(SENDER), value, path, from.described())
                         )
                     )
             );
@@ -113,7 +117,7 @@ record EmailFields(ProjectRepository repository) implements BuiltInCheck {
                     .map(
                         moment -> reading.found(
                             entry, SENT, "The \"%s\" value \"%s\" is not when \"%s\" was sent, which is %s"
-                                .formatted(SENT, value, path, moment.described())
+                                .formatted(reading.label(SENT), value, path, moment.described())
                         )
                     )
             );

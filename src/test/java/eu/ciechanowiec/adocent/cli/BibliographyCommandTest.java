@@ -77,7 +77,11 @@ class BibliographyCommandTest {
         assertEquals(0, LintCommandTest.findings(control.output()).size());
         Path first = root.resolve("bibliography/first.adoc");
         String original = Files.readString(first);
-        Files.writeString(first, fieldMutation(original, mutation));
+        Files.writeString(
+            first, new SourceNotation(language).fields(
+                fieldMutation(new SourceNotation("en").fields(original), mutation)
+            )
+        );
         Outcome changed = run.perform(LINT, document, JSON);
         List<String> expected = fieldFindings(mutation);
         assertEquals(
@@ -395,7 +399,9 @@ class BibliographyCommandTest {
         run.configured("document:\n  about: |-\n" + about(language).indent(4) + "rules: {}\n");
         Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\n");
         Files.createDirectories(root.resolve("bibliography"));
-        String entry = "pl".equals(language) ? ENTRY.replace("20 September 2026", "20 września 2026") : ENTRY;
+        String entry = new SourceNotation(language).fields(
+            "pl".equals(language) ? ENTRY.replace("20 September 2026", "20 września 2026") : ENTRY
+        );
         Files.writeString(root.resolve("bibliography/first.adoc"), entry);
         Files.writeString(
             root.resolve(SECOND), entry.replace("record,Record", "copy,Copy").replace("_Record_", "_Copy_")
@@ -420,10 +426,12 @@ class BibliographyCommandTest {
         BuiltInDefaults defaults = new BuiltInDefaults();
         String title = "pl".equals(language) ? "Notatki" : "Notes";
         String claim = "pl".equals(language) ? "Brama jest otwarta." : CLAIM;
-        return "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<record>>, line 1: \"+%s+\"; <<copy>>, line 1: \"+%s+\".]%n%n"
-            .formatted(title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, CLAIM, CLAIM)
-            + about(language) + "\n\ninclude::bibliography/sources.adoc[]\n\n" + fragment(defaults, "htmlFooter")
-            + "\n";
+        String written
+            = "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<record>>, line 1: \"+%s+\"; <<copy>>, line 1: \"+%s+\".]%n%n"
+                .formatted(title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, CLAIM, CLAIM)
+                + about(language) + "\n\ninclude::bibliography/sources.adoc[]\n\n" + fragment(defaults, "htmlFooter")
+                + "\n";
+        return new SourceNotation(language).citation(written);
     }
 
     private static String about(String language) {

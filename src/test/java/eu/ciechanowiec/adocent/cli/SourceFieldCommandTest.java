@@ -50,7 +50,7 @@ class SourceFieldCommandTest {
         assertEquals(0, LintCommandTest.findings(control.output()).size());
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
-        String key = key(kind);
+        String key = new SourceNotation(language).field(key(kind));
         String changed = original.replaceFirst("(?m)^" + key + "::.*$", key + ":: ");
         Files.writeString(included, changed);
         Outcome rejected = run.perform(LINT, document, "--json");
@@ -72,7 +72,7 @@ class SourceFieldCommandTest {
     @ParameterizedTest
     @CsvSource({"en, Archived as", "en, SHA-256", "pl, Archived as", "pl, SHA-256"})
     @SneakyThrows
-    void rejectsOnlyTheUnmarkedLiteralAndRestoresItsDefaultVerdict(String language, String key, @TempDir Path root) {
+    void rejectsOnlyTheUnmarkedLiteralAndRestoresItsDefaultVerdict(String language, String named, @TempDir Path root) {
         CommandRun run = prepared(root, language, SourceClass.ARCHIVED_FILE);
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included).replace("Paper index of records", "server.conf");
@@ -81,6 +81,7 @@ class SourceFieldCommandTest {
         Outcome control = run.perform(LINT, document, "--json");
         assertEquals(ExitCode.COMPLETED, control.code(), control.output() + control.diagnostics());
         assertEquals(0, LintCommandTest.findings(control.output()).size());
+        String key = new SourceNotation(language).field(named);
         String field = original.lines().filter(line -> line.startsWith(key + "::")).findFirst().orElseThrow();
         Files.writeString(included, original.replace(field, field.replace("`", "")));
         Outcome rejected = run.perform(LINT, document, "--json");
@@ -123,15 +124,13 @@ class SourceFieldCommandTest {
 
     @SneakyThrows
     private static CommandRun prepared(Path root, String language, SourceClass kind) {
+        CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        Files.writeString(
+            run.workingDirectory().resolve(INCLUDED), new SourceNotation(language).fields(
+                new SourceNotation(language).citation(text(language, kind))
+            )
+        );
         CommandGit git = new CommandGit(root);
-        git.perform("init", "-q");
-        CommandRun run = new CommandRun(root).initialized();
-        run.configured("document:\n  about: |-\n" + about(language).indent(4) + "rules: {}\n");
-        Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\n");
-        Files.writeString(root.resolve(ARCHIVE), BYTES);
-        Files.createDirectories(root.resolve("bibliography"));
-        Files.writeString(root.resolve(INCLUDED), text(language, kind));
-        run.document("documents/notes.%s.adoc".formatted(language), "include::../bibliography/entry.adoc[]\n");
         git.perform("add", ".");
         git.perform("commit", "-q", "-m", "Record the source fields");
         return run;

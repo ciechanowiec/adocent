@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.diagram;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Every rule of the diagram group.
@@ -21,10 +22,13 @@ public record DiagramChecks() {
      * @return the rules, each ready to read a document
      */
     public List<BuiltInCheck> all() {
+        return Stream.concat(
+            Stream.of(new TitleLanguage(), new Tabs(), new TrailingSpace(), new Charset()), this.geometry().stream()
+        ).toList();
+    }
+
+    private List<BuiltInCheck> geometry() {
         return List.of(
-            new Tabs(),
-            new TrailingSpace(),
-            new Charset(),
             new ElementLabels(),
             new ArrowDirection(),
             new ArrowEndpoints(),

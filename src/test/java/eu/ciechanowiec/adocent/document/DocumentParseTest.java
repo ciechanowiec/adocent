@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.AccessField;
 import eu.ciechanowiec.adocent.facts.Anchor;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Block;
 import eu.ciechanowiec.adocent.facts.BlockKind;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ListItem;
 import eu.ciechanowiec.adocent.facts.Paragraph;
@@ -19,6 +21,7 @@ import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.facts.SourceClass;
 import eu.ciechanowiec.adocent.facts.TableCell;
+import eu.ciechanowiec.adocent.facts.WrittenType;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -174,12 +177,13 @@ class DocumentParseTest {
         assertEquals("web-source", entry.anchor().id());
         assertEquals("Example Source", entry.label());
         assertEquals(SourceClass.WEB_SOURCE, entry.sourceClass());
-        assertEquals(Optional.of("Web page"), entry.type());
+        assertEquals(Optional.of(WrittenType.WEB_PAGE), entry.type());
         assertEquals(Optional.of("Live"), entry.status());
         assertEquals(
-            List.of("Type", "URL", "Accessed", "Status"), List.copyOf(entry.fields().keySet())
+            List.of(CommonField.TYPE, AccessField.URL, AccessField.ACCESSED, CommonField.STATUS), List
+                .copyOf(entry.fields().keySet())
         );
-        assertEquals("https://example.com/page", entry.fields().get("URL"));
+        assertEquals("https://example.com/page", entry.fields().get(AccessField.URL));
     }
 
     @Test

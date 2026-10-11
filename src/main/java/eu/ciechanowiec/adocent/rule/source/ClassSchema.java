@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.DocumentElement;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
@@ -33,18 +34,18 @@ record ClassSchema(ProjectRepository repository) implements BuiltInCheck {
         return new SourceReading(parsed, this.repository())
             .entries()
             .stream()
-            .flatMap(entry -> finding(entry).stream())
+            .flatMap(entry -> finding(entry, parsed.document().language()).stream())
             .toList();
     }
 
-    private static List<Finding> finding(BibliographyEntry entry) {
+    private static List<Finding> finding(BibliographyEntry entry, Language language) {
         Collection<SourceClasses> declared = SourceClasses.declaredBy(entry.fields().keySet());
         if (declared.isEmpty()) {
             return List.of(
                 Finding.at(
                     entry,
                     "The entry states no route the reader reaches the source by, where exactly one of %s applies"
-                        .formatted(SourceClasses.stated())
+                        .formatted(SourceClasses.stated(language))
                 )
             );
         }

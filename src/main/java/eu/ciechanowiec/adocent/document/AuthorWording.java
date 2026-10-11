@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -127,7 +128,7 @@ public record AuthorWording(
 
     private static Set<String> titles(Collection<BibliographyEntry> bibliography) {
         return bibliography.stream()
-            .map(entry -> entry.fields().getOrDefault("Title", ""))
+            .map(entry -> entry.fields().getOrDefault(CommonField.TITLE, ""))
             .filter(title -> !title.isBlank()).collect(Collectors.toUnmodifiableSet());
     }
 

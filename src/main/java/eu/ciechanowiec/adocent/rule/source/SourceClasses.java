@@ -1,6 +1,10 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.AccessField;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -59,7 +63,7 @@ record SourceClasses(
      * @param keys the labels the entry writes its fields under
      * @return every class at least one of those labels belongs to
      */
-    static Set<SourceClasses> declaredBy(Collection<String> keys) {
+    static Set<SourceClasses> declaredBy(Collection<SourceFieldName> keys) {
         return CATALOG.stream()
             .filter(declared -> declared.fields().stream().anyMatch(field -> keys.contains(field.key())))
             .collect(Collectors.toUnmodifiableSet());
@@ -70,12 +74,13 @@ record SourceClasses(
      *
      * @return that wording, for a finding to tell the author what the four routes are
      */
-    static String stated() {
+    static String stated(Language language) {
         return CATALOG.stream()
             .map(
                 declared -> "%s (%s)".formatted(
                     declared.label(),
-                    declared.required().stream().map(SchemaField::key).collect(Collectors.joining(", "))
+                    declared.required().stream().map(field -> WordingCatalog.carried().text(field.key(), language))
+                        .collect(Collectors.joining(", "))
                 )
             ).collect(Collectors.joining(", "));
     }
@@ -86,8 +91,8 @@ record SourceClasses(
                 SourceClass.ARCHIVED_FILE,
                 "archived file",
                 List.of(
-                    new SchemaField("Archived as", FieldShape.PATH),
-                    new SchemaField("SHA-256", FieldShape.DIGEST)
+                    new SchemaField(AccessField.ARCHIVED_AS, FieldShape.PATH),
+                    new SchemaField(AccessField.SHA_256, FieldShape.DIGEST)
                 ),
                 List.of()
             ),
@@ -95,24 +100,24 @@ record SourceClasses(
                 SourceClass.WEB_SOURCE,
                 "web",
                 List.of(
-                    new SchemaField("URL", FieldShape.ADDRESS),
-                    new SchemaField("Accessed", FieldShape.PARTIAL_DATE)
+                    new SchemaField(AccessField.URL, FieldShape.ADDRESS),
+                    new SchemaField(AccessField.ACCESSED, FieldShape.PARTIAL_DATE)
                 ),
-                List.of(new SchemaField("Access", FieldShape.TEXT))
+                List.of(new SchemaField(AccessField.ACCESS, FieldShape.TEXT))
             ),
             new SourceClasses(
                 SourceClass.REQUEST,
                 "request",
                 List.of(
-                    new SchemaField("Request of", FieldShape.PARTIAL_DATE),
-                    new SchemaField("By", FieldShape.TEXT)
+                    new SchemaField(AccessField.REQUEST_OF, FieldShape.PARTIAL_DATE),
+                    new SchemaField(AccessField.BY, FieldShape.TEXT)
                 ),
                 List.of()
             ),
             new SourceClasses(
                 SourceClass.NOT_ARCHIVABLE,
                 "not archived",
-                List.of(new SchemaField("Not archived", FieldShape.TEXT)),
+                List.of(new SchemaField(AccessField.NOT_ARCHIVED, FieldShape.TEXT)),
                 List.of()
             )
         );

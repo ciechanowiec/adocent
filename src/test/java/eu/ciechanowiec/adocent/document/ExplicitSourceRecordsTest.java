@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.AccessField;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceFieldValue;
@@ -40,7 +42,7 @@ class ExplicitSourceRecordsTest {
         );
         assertEquals(1, document.facts().sourceRecords().size());
         assertEquals(List.of("Request of", "By"), fields(document));
-        assertEquals("email", document.document().markup().bibliography().getFirst().fields().get("By"));
+        assertEquals("email", document.document().markup().bibliography().getFirst().fields().get(AccessField.BY));
         assertFalse(new AuthorWording(document).text().contains("Request of::"));
         assertEquals(
             "[horizontal,role=source-fields]".equals(role),
@@ -163,7 +165,9 @@ class ExplicitSourceRecordsTest {
         assertTrue(new AuthorWording(ordinary).text().contains("Title::"));
         ParsedDocument restored = read(root, ordered);
         assertEquals("record", restored.document().markup().bibliography().getFirst().anchor().id());
-        assertEquals("Record", restored.document().markup().bibliography().getFirst().fields().get("Title"));
+        assertEquals(
+            "Record", restored.document().markup().bibliography().getFirst().fields().get(CommonField.TITLE)
+        );
     }
 
     private static List<String> fields(ParsedDocument document) {

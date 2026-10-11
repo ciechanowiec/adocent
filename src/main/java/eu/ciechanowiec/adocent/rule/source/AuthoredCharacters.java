@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.document.BibliographyItem;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -91,7 +92,7 @@ public record AuthoredCharacters(ParsedDocument parsed) {
         String masked = text;
         for (
             String title : this.document().markup().bibliography().stream()
-                .map(entry -> entry.fields().getOrDefault("Title", "")).filter(
+                .map(entry -> entry.fields().getOrDefault(CommonField.TITLE, "")).filter(
                     title -> title.codePoints().anyMatch(Character::isLetter)
                 ).sorted((first, second) -> Integer.compare(second.length(), first.length())).toList()
         ) {

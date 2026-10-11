@@ -4,6 +4,8 @@ import eu.ciechanowiec.adocent.document.CitationBody;
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MarkerWording;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,11 +35,6 @@ public record CitedFootnote(
 ) {
 
     /**
-     * The prefix that marks a footnote as citing the premises of an inference.
-     */
-    static final String INFERENCE = "Inferred from:";
-
-    /**
      * Says whether the footnote reuses a footnote defined earlier.
      *
      * @return whether the macro was written with an empty pair of brackets
@@ -55,7 +52,7 @@ public record CitedFootnote(
      * @return whether the body opens with anything but the inference prefix
      */
     boolean direct() {
-        return !this.body().stripLeading().startsWith(INFERENCE);
+        return WordingCatalog.carried().prefix(MarkerWording.INFERENCE, this.body().stripLeading()).isEmpty();
     }
 
     /**

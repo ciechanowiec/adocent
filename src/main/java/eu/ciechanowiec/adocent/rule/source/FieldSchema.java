@@ -2,12 +2,16 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.SourceField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -29,8 +33,6 @@ import java.util.stream.Stream;
  */
 record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
 
-    private static final String GAP = "unknown";
-
     @Override
     public RuleId id() {
         return SourceReading.rule("FieldSchema");
@@ -44,12 +46,12 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
 
     private static Stream<Finding> entry(SourceReading reading, BibliographyEntry written) {
         EntrySchema schema = new EntrySchema(written);
-        Map<String, FieldShape> shapes = schema.ordered()
+        Map<SourceFieldName, FieldShape> shapes = schema.ordered()
             .orElseGet(List::of)
             .stream()
             .filter(field -> !EntrySchema.TITLE.equals(field))
             .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
-        Collection<String> required = schema.required().stream().map(SchemaField::key).toList();
+        Collection<SourceFieldName> required = schema.required().stream().map(SchemaField::key).toList();
         return SourceDateFields.fields(reading.parsed(), written).stream()
             .flatMap(field -> shaped(field, shapes, required, reading.document().language()));
     }
@@ -59,17 +61,18 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
      * because the lookup that says whether it is named is the same lookup that gives the shape.
      */
     private static Stream<Finding> shaped(
-        SourceField field, Map<String, FieldShape> shapes, Collection<String> required, Language language
+        SourceField field, Map<SourceFieldName, FieldShape> shapes, Collection<SourceFieldName> required,
+        Language language
     ) {
-        return Optional.ofNullable(shapes.get(field.key()))
+        return field.name().map(shapes::get)
             .flatMap(shape -> finding(field, shape, required, language))
             .stream();
     }
 
     private static Optional<Finding> finding(
-        SourceField field, FieldShape shape, Collection<String> required, Language language
+        SourceField field, FieldShape shape, Collection<SourceFieldName> required, Language language
     ) {
-        if (GAP.equals(field.value())) {
+        if (WordingCatalog.carried().find(List.of(MarkerWording.UNKNOWN), field.value()).isPresent()) {
             return stated(field, required);
         }
         boolean blank = !FieldShape.TEXT.fits(field.value(), language);
@@ -81,24 +84,24 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
             : Optional.of(Finding.at(field.line(), message));
     }
 
-    private static Optional<Finding> stated(SourceField field, Collection<String> required) {
-        if (reaching(field.key())) {
+    private static Optional<Finding> stated(SourceField field, Collection<SourceFieldName> required) {
+        if (field.name().filter(FieldSchema::reaching).isPresent()) {
             return Optional.of(
                 Finding.at(
                     field.line(),
                     ("The \"%s\" field cannot be \"%s\", because the class fields record the author's own "
-                        + "acts of archiving, accessing and requesting").formatted(field.key(), GAP)
+                        + "acts of archiving, accessing and requesting").formatted(field.key(), field.value())
                 )
             );
         }
         // Non-Contract standing can be required too. The fields do not establish contestability.
-        return required.contains(field.key()) || EntrySchema.STATUS.key().equals(field.key())
+        return field.name().filter(name -> required.contains(name) || name == CommonField.STATUS).isPresent()
             ? Optional.empty()
             : Optional.of(
                 Finding.at(
                     field.line(),
                     "The optional field \"%s\" states \"%s\", where an optional field with nothing in it is left out"
-                        .formatted(field.key(), GAP)
+                        .formatted(field.key(), field.value())
                 )
             );
     }
@@ -107,7 +110,7 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
      * Whether a field label belongs to some class rather than to a type. A class field records an
      * act of the author, which is why it is the one kind of field that cannot be left unstated.
      */
-    private static boolean reaching(String key) {
+    private static boolean reaching(SourceFieldName key) {
         return !SourceClasses.declaredBy(List.of(key)).isEmpty();
     }
 }

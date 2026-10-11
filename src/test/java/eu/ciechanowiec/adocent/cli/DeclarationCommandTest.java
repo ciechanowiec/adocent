@@ -125,7 +125,11 @@ class DeclarationCommandTest {
         Files.writeString(root.resolve("bibliography/second.adoc"), entry(language, "copy", "Copy"));
         Files.writeString(
             root.resolve(CANDIDATE), DISPLAYED_OPENING + entry(language, "broken", "")
-                .replace("Title:: Record", "Title:: ") + "----\n"
+                .replace(
+                    new SourceNotation(language).field("Title") + ":: Record", new SourceNotation(language).field(
+                        "Title"
+                    ) + ":: "
+                ) + "----\n"
         );
         run.document("notes.%s.adoc".formatted(language), text(language, identifier));
         git.perform("add", ".");
@@ -136,9 +140,11 @@ class DeclarationCommandTest {
     private static String entry(String language, String identifier, String label) {
         String date = "pl".equals(language) ? "21 września 2026" : "21 September 2026";
         String shown = label.isEmpty() ? "Record" : label;
-        return (". [[%s,%s]]_%s_%n[horizontal.source-fields]%nTitle:: Record"
-            + "%nStatus:: unknown%nRequest of:: %s%nBy:: email%n")
-            .formatted(identifier, label, shown, date);
+        return new SourceNotation(language).fields(
+            (". [[%s,%s]]_%s_%n[horizontal.source-fields]%nTitle:: Record"
+                + "%nStatus:: unknown%nRequest of:: %s%nBy:: email%n")
+                .formatted(identifier, label, shown, date)
+        );
     }
 
     private static String text(String language, String identifier) {
@@ -147,7 +153,7 @@ class DeclarationCommandTest {
         String claim = ("pl".equals(language)
             ? "xref:#%s[Brama] jest otwarta."
             : "xref:#%s[The gate] is open.").formatted(identifier);
-        return "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<%s>>, line 1: \"+%s+\"; <<copy>>, line 1: \"+%s+\".]%n%n"
+        String written = "= %s%n%s%n%n%s%n%n%sfootnote:gate[<<%s>>, line 1: \"+%s+\"; <<copy>>, line 1: \"+%s+\".]%n%n"
             .formatted(
                 title, fragment(defaults, "header"), fragment(defaults, "htmlPreamble"), claim, identifier, QUOTE, QUOTE
             )
@@ -155,6 +161,7 @@ class DeclarationCommandTest {
             + "\n\ninclude::bibliography/first.adoc[]\n\n"
             + "include::bibliography/second.adoc[]\n\ninclude::bibliography/candidate.adoc[]\n\n"
             + fragment(defaults, "htmlFooter") + "\n";
+        return new SourceNotation(language).citation(written);
     }
 
     private static String about(String language) {

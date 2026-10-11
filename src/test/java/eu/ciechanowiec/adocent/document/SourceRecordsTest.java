@@ -4,9 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.AccessField;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.facts.SourceFieldValue;
 import eu.ciechanowiec.adocent.facts.SourceFields;
 import eu.ciechanowiec.adocent.facts.SourceLine;
@@ -100,7 +103,11 @@ class SourceRecordsTest {
             List.of(6), new BibliographyItems(document).all().getFirst().block().divided().stream()
                 .map(SourceLine::number).toList()
         );
-        assertEquals("email", document.document().markup().bibliography().getFirst().fields().get(BY));
+        assertEquals(
+            "email", document.document().markup().bibliography().getFirst().fields().get(
+                AccessField.BY
+            )
+        );
         assertTrue(new AuthorWording(document).text().contains("record title"));
     }
 
@@ -114,11 +121,11 @@ class SourceRecordsTest {
             )
         );
         SourceFields fields = sourceRecord(document).fields().orElseThrow();
-        Map<String, String> values = document.document().markup().bibliography().getFirst().fields();
-        assertEquals("Record", values.get(TITLE_KEY));
-        assertEquals("21 September 2026", values.get(REQUEST_KEY));
-        assertEquals("email", values.get(BY));
-        assertEquals("backend-html5".equals(attribute), values.containsKey("Status"));
+        Map<SourceFieldName, String> values = document.document().markup().bibliography().getFirst().fields();
+        assertEquals("Record", values.get(CommonField.TITLE));
+        assertEquals("21 September 2026", values.get(AccessField.REQUEST_OF));
+        assertEquals("email", values.get(AccessField.BY));
+        assertEquals("backend-html5".equals(attribute), values.containsKey(CommonField.STATUS));
         assertTrue(fields.values().stream().allMatch(value -> value.positions().isEmpty()));
         assertTrue(fields.values().stream().allMatch(value -> value.singleLine().isEmpty()));
         assertEquals(List.of(), new BibliographyItems(document).all().getFirst().block().divided());
@@ -194,7 +201,11 @@ class SourceRecordsTest {
             List.of(6, 7, 8), new BibliographyItems(document).all().getFirst().block().fields().stream()
                 .map(field -> field.line().number()).toList()
         );
-        assertEquals("email", document.document().markup().bibliography().getFirst().fields().get(BY));
+        assertEquals(
+            "email", document.document().markup().bibliography().getFirst().fields().get(
+                AccessField.BY
+            )
+        );
         assertEquals("Root prose.", new AuthorWording(document).masked().at(5).text());
     }
 
@@ -217,7 +228,11 @@ class SourceRecordsTest {
     void assignsASiblingsRecordOnlyToThatSibling(@TempDir Path root) {
         ParsedDocument document = read(root, SECTION + ITEM + ITEM.replace("record,Record", "copy,Copy") + FIELDS);
         assertEquals(Map.of(), document.document().markup().bibliography().getFirst().fields());
-        assertEquals("Record", document.document().markup().bibliography().getLast().fields().get(TITLE_KEY));
+        assertEquals(
+            "Record", document.document().markup().bibliography().getLast().fields().get(
+                CommonField.TITLE
+            )
+        );
         assertTrue(document.facts().sourceRecords().getFirst().fields().isEmpty());
         assertTrue(document.facts().sourceRecords().getLast().fields().isPresent());
     }
@@ -252,7 +267,11 @@ class SourceRecordsTest {
         assertEquals(BY, last.key());
         assertEquals("", last.value());
         assertTrue(last.singleLine().orElseThrow());
-        assertTrue(blank.document().markup().bibliography().getFirst().fields().containsKey(BY));
+        assertTrue(
+            blank.document().markup().bibliography().getFirst().fields().containsKey(
+                AccessField.BY
+            )
+        );
         ParsedDocument shared = read(root, SECTION + ITEM + FIELDS.replace(TITLE, "Title::\nType:: Report"));
         List<SourceFieldValue> values = sourceRecord(shared).fields().orElseThrow().values();
         assertEquals("", values.getFirst().value());
@@ -280,10 +299,14 @@ class SourceRecordsTest {
         );
         assertEquals(
             "21 September 2026 By:: email", document.document().markup().bibliography().getFirst().fields().get(
-                REQUEST_KEY
+                AccessField.REQUEST_OF
             )
         );
-        assertFalse(document.document().markup().bibliography().getFirst().fields().containsKey(BY));
+        assertFalse(
+            document.document().markup().bibliography().getFirst().fields().containsKey(
+                AccessField.BY
+            )
+        );
     }
 
     @ParameterizedTest
@@ -316,7 +339,9 @@ class SourceRecordsTest {
             items.getFirst().block().fields().getLast().line(), items.getLast().block().fields().getLast().line()
         );
         assertEquals(
-            "email", read(root, SECTION + first + second).document().markup().bibliography().getLast().fields().get(BY)
+            "email", read(root, SECTION + first + second).document().markup().bibliography().getLast().fields().get(
+                AccessField.BY
+            )
         );
     }
 

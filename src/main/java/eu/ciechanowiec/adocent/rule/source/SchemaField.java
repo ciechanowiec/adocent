@@ -1,10 +1,12 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
+
 /**
  * One field a bibliography entry may carry, and the shape its value takes.
  *
- * @param key   the label the field is written under
+ * @param key   the stable identity of the field
  * @param shape the shape the value of the field is written in
  */
-record SchemaField(String key, FieldShape shape) {
+record SchemaField(SourceFieldName key, FieldShape shape) {
 }

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Source.Wording",
+    "message": "Use \"Title\" instead of \"Tytuł\" in an English document",
+    "line": 8,
+    "column": 1,
+    "severity": "error"
+  }
+]

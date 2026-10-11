@@ -22,13 +22,13 @@ public final class BuiltInDefaults {
 
     private static final String RESOURCE = "/initialization/.adocent/adocent.yaml";
 
-    private final JsonNode document;
+    private final JsonNode configuration;
 
     /**
      * Reads the built-in configuration the JAR carries.
      */
     public BuiltInDefaults() {
-        this.document = new YamlText(read()).parsed().get("document");
+        this.configuration = new YamlText(read()).parsed();
     }
 
     private static String read() {
@@ -49,7 +49,7 @@ public final class BuiltInDefaults {
      * @return the built-in fragment, or an empty result when the built-in configuration omits it
      */
     public Optional<String> fragment(String key) {
-        return Optional.ofNullable(this.document.get(key))
+        return Optional.ofNullable(this.configuration.get("document").get(key))
             .map(JsonNode::asString)
             .map(DocumentFragments::normalized);
     }

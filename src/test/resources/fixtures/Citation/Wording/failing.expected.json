@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.adoc",
+    "rule": "Citation.Wording",
+    "message": "Use \"Inferred from:\" instead of \"Wniosek na podstawie:\" in an English document",
+    "line": 3,
+    "column": 7,
+    "severity": "error"
+  }
+]

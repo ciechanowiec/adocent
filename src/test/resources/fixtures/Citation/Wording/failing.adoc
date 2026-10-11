@@ -1,0 +1,12 @@
+= Citation Wording
+
+Claim.footnote:[Wniosek na podstawie: <<report>>, page 4: "+evidence+".]
+
+[[sources]]
+== Sources
+
+. [[report,Annual report]]_Annual report_
+[horizontal.source-fields]
+Title:: Annual report
+Type:: Report
+Not archived:: paper copy

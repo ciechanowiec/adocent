@@ -393,7 +393,7 @@ The footnote points to an entry in the source list that identifies the vendor's 
 +-----------+ +-----------+ +-----------+ +-----------+
 ....
 
-. An entry states its xref:#source-title[`Title`], every required field of its class and type, and the optional fields that apply, in the catalog order. The field names are exact. A required field whose value the author can't establish states the literal value `unknown`, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts, such as archiving, accessing sources, and receiving the xref:#request-source[writing request].
+. An entry states its xref:#source-title[`Title`], every required field of its class and type, and the optional fields that apply, in the catalog order. The field names and controlled values are exact for the document's language. A required field whose value the author can't establish states the literal value `unknown`, so the reader sees a gap that was checked rather than skipped. An optional field whose value is unknown is omitted. A class field is never unknown, because it records the author's own acts, such as archiving, accessing sources, and receiving the xref:#request-source[writing request].
 
 [.bad-example]
 .{bad-icon} Bad example
@@ -1793,7 +1793,7 @@ The museum director supervises the head of collections, the education manager, a
 Each arrow points from a supervisor to the role they supervise.
 ====
 
-. Every diagram uses ASCII.
+. English diagram text uses only ASCII. Polish diagram text may also use Polish letters. Drawing strokes always use ASCII.
 . [[ascii-diagrams]]Every diagram labels its elements and uses consistent connectors. Each arrow has one direction and connects two named elements. ASCII diagrams align boxes, labels, and connectors and use one consistent set of box characters.
 
 [[alt-text-and-captions]]

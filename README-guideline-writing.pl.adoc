@@ -380,7 +380,7 @@ Przypis prowadzi do pozycji w wykazie źródeł, która identyfikuje skoroszyt z
 [[tozsamosc-zrodla]]
 ==== Dane identyfikujące dokładne źródło
 
-. Każde źródło w wykazie jest opisane na tyle precyzyjnie, by czytelnik mógł uzyskać dokładnie ten materiał, którego użył autor, a nie podobny materiał ani późniejszą wersję. [[wymiary-tozsamosci-zrodla]]Tożsamość podaje się w nazwanych polach należących do czterech grup. [[tytul-zrodla]]Pole `Title` jest wspólne dla wszystkich źródeł i podaje nazwę źródła. Może na przykład zawierać tytuł dokumentu, nazwę normy lub jednowierszowy opis obrazu. Trzy pozostałe grupy to wymiary opisane w osobnych podsekcjach: xref:#definicja-klasy-zrodla[klasa] określa, jak czytelnik może dotrzeć do źródła, xref:#typ-zrodla[typ] określa rodzaj materiału, a xref:#definicja-statusu-zrodla[status] określa jego stan.
+. Każde źródło w wykazie jest opisane na tyle precyzyjnie, by czytelnik mógł uzyskać dokładnie ten materiał, którego użył autor, a nie podobny materiał ani późniejszą wersję. [[wymiary-tozsamosci-zrodla]]Tożsamość podaje się w nazwanych polach należących do czterech grup. [[tytul-zrodla]]Pole `Tytuł` jest wspólne dla wszystkich źródeł i podaje nazwę źródła. Może na przykład zawierać tytuł dokumentu, nazwę normy lub jednowierszowy opis obrazu. Trzy pozostałe grupy to wymiary opisane w osobnych podsekcjach: xref:#definicja-klasy-zrodla[klasa] określa, jak czytelnik może dotrzeć do źródła, xref:#typ-zrodla[typ] określa rodzaj materiału, a xref:#definicja-statusu-zrodla[status] określa jego stan.
 +
 .Cztery grupy pól identyfikujących źródło
 ....
@@ -399,7 +399,7 @@ Przypis prowadzi do pozycji w wykazie źródeł, która identyfikuje skoroszyt z
 +---------------+ +---------------+ +---------------+ +---------------+
 ....
 
-. Pozycja podaje xref:#tytul-zrodla[`Title`], wszystkie wymagane pola swojej klasy i typu oraz mające zastosowanie pola opcjonalne, w kolejności katalogowej. Nazwy pól są dokładne. Pole wymagane, którego wartości autor nie potrafi ustalić, zawiera dosłowną wartość `unknown`, aby czytelnik widział sprawdzoną lukę, a nie pominięcie. Pomija się pole opcjonalne o nieznanej wartości. Pole klasy nigdy nie jest nieznane, ponieważ opisuje własne działania autora, takie jak archiwizowanie, dostęp do źródeł i otrzymanie xref:#zlecenie[zlecenia].
+. Pozycja podaje xref:#tytul-zrodla[`Tytuł`], wszystkie wymagane pola swojej klasy i typu oraz mające zastosowanie pola opcjonalne, w kolejności katalogowej. Nazwy pól i wartości kontrolowane są dokładne dla języka dokumentu. Pole wymagane, którego wartości autor nie potrafi ustalić, zawiera dosłowną wartość `nie ustalono`, aby czytelnik widział sprawdzoną lukę, a nie pominięcie. Pomija się pole opcjonalne o nieznanej wartości. Pole klasy nigdy nie jest nieznane, ponieważ opisuje własne działania autora, takie jak archiwizowanie, dostęp do źródeł i otrzymanie xref:#zlecenie[zlecenia].
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -412,56 +412,56 @@ Liczby pochodzą z arkusza z cennikiem przesłanego przez klienta. (Który plik,
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Pola pozycji mają wartości: `Title` - Cennik na 2026. `Type` - `Workbook`. `Owner` - dział zakupów klienta. `Date` - 20 maja 2026. `Archived as` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - skrót zarchiwizowanych bajtów.
+Pola pozycji mają wartości: `Tytuł` - Cennik na 2026. `Typ` - `Skoroszyt`. `Właściciel` - dział zakupów klienta. `Data` - 20 maja 2026. `Zarchiwizowano jako` - `.adocent/resources/sources/pricing-sheet.xlsx`. `SHA-256` - skrót zarchiwizowanych bajtów.
 ====
 
 [[klasa-zrodla]]
 ===== Dane dostępu i archiwizacji każdego źródła
 
 . [[definicja-klasy-zrodla]]_Klasa_ określa, jak czytelnik może dotrzeć do źródła. Każda z czterech klas wymaga innych danych dostępu lub archiwizacji.
-.. [[plik-zarchiwizowany]]_Plik zarchiwizowany_ to każde źródło, które istnieje jako plik lub zostało utrwalone w pliku. Klasa obejmuje między innymi dokumenty, skoroszyty, prezentacje, pliki wiadomości e-mail, obrazy i kod, niezależnie od ich pochodzenia. Obejmuje też treści, które same nie mają postaci pliku, ale zostały zapisane w pliku podczas korzystania z nich. Przykłady to wyciąg z bazy danych, wynik pobrany z zewnętrznego narzędzia i strona wymagająca logowania. Plik jest przechowywany w `.adocent/resources/sources/` w repozytorium dokumentu i rozpowszechniany wraz z tekstem źródłowym dokumentu. Zapisana ścieżka jest względna wobec katalogu głównego repozytorium dokumentu, na przykład `.adocent/resources/sources/lease.pdf`. Pola wskazują ścieżkę archiwalną (`Archived as`) i skrót zarchiwizowanych bajtów (`SHA-256`).
-.. [[zrodlo-internetowe]]_Źródło internetowe_ to treść, która pozostaje dostępna pod adresem URL. Jego pola podają [[adres-zrodla]]adres (`URL`) i datę dostępu (`Accessed`). Strona wymagająca danych uwierzytelniających lub subskrypcji nadal jest źródłem internetowym, a pole `Access` określa wtedy ten wymóg.
-.. xref:#zlecenie[Zlecenie] ma pola `Request of` (data) i `By` (kanał, którym dotarło). Pozostaje poza archiwum, nie ma skrótu ani typu. Materiał wklejony do zlecenia lub dołączony do niego, na przykład zrzut ekranu rozmowy, interfejsu, kodu lub błędu, fotografia przedmiotu albo plik, zapisuje się jako xref:#plik-zarchiwizowany[plik zarchiwizowany]. Trafia do wykazu źródeł tylko wtedy, gdy dokument go przywołuje.
-.. Źródło, którego nie można lub nie wolno kopiować, deklaruje się polem `Not archived`. Jego wartość określa postać egzemplarza miarodajnego. Przykłady to książka papierowa, norma objęta licencją, poufne akta sprawy i działający system produkcyjny.
+.. [[plik-zarchiwizowany]]_Plik zarchiwizowany_ to każde źródło, które istnieje jako plik lub zostało utrwalone w pliku. Klasa obejmuje między innymi dokumenty, skoroszyty, prezentacje, pliki wiadomości e-mail, obrazy i kod, niezależnie od ich pochodzenia. Obejmuje też treści, które same nie mają postaci pliku, ale zostały zapisane w pliku podczas korzystania z nich. Przykłady to wyciąg z bazy danych, wynik pobrany z zewnętrznego narzędzia i strona wymagająca logowania. Plik jest przechowywany w `.adocent/resources/sources/` w repozytorium dokumentu i rozpowszechniany wraz z tekstem źródłowym dokumentu. Zapisana ścieżka jest względna wobec katalogu głównego repozytorium dokumentu, na przykład `.adocent/resources/sources/lease.pdf`. Pola wskazują ścieżkę archiwalną (`Zarchiwizowano jako`) i skrót zarchiwizowanych bajtów (`SHA-256`).
+.. [[zrodlo-internetowe]]_Źródło internetowe_ to treść, która pozostaje dostępna pod adresem URL. Jego pola podają [[adres-zrodla]]adres (`URL`) i datę dostępu (`Data dostępu`). Strona wymagająca danych uwierzytelniających lub subskrypcji nadal jest źródłem internetowym, a pole `Warunki dostępu` określa wtedy ten wymóg.
+.. xref:#zlecenie[Zlecenie] ma pola `Data zlecenia` (data) i `Kanał` (kanał, którym dotarło). Pozostaje poza archiwum, nie ma skrótu ani typu. Materiał wklejony do zlecenia lub dołączony do niego, na przykład zrzut ekranu rozmowy, interfejsu, kodu lub błędu, fotografia przedmiotu albo plik, zapisuje się jako xref:#plik-zarchiwizowany[plik zarchiwizowany]. Trafia do wykazu źródeł tylko wtedy, gdy dokument go przywołuje.
+.. Źródło, którego nie można lub nie wolno kopiować, deklaruje się polem `Nie zarchiwizowano`. Jego wartość określa postać egzemplarza miarodajnego. Przykłady to książka papierowa, norma objęta licencją, poufne akta sprawy i działający system produkcyjny.
 . Gdy dokument jest przechowywany w systemie kontroli wersji, takim jak Git, jego xref:#plik-zarchiwizowany[pliki zarchiwizowane] przechowuje się tam razem z nim. Każdy, kto otworzy dokument później, znajdzie te same pliki, które autor przeczytał i cytował. Skrót `SHA-256` w pozycji każdego źródła działa jak odcisk palca pliku: każda zmiana pliku zmienia skrót. Zmieniony plik nie odpowiada już swojej pozycji, dopóki skrót nie zostanie obliczony ponownie.
 
 [[typy-zrodel]]
 ===== Wymagane i opcjonalne dane każdego typu źródła
 
-. [[typ-zrodla]]_Typ_ określa rodzaj materiału źródłowego i ustala pola, które go opisują. Poniższy katalog jest zamknięty, a źródło niepasujące do żadnego z wymienionych typów otrzymuje typ `Other`.
+. [[typ-zrodla]]_Typ_ określa rodzaj materiału źródłowego i ustala pola, które go opisują. Poniższy katalog jest zamknięty, a źródło niepasujące do żadnego z wymienionych typów otrzymuje typ `Inny`.
 . Pole wymagane opisuje właściwość, którą ma każde źródło danego typu. Na przykład każda wiadomość e-mail ma nadawcę, a każdy obraz coś przedstawia. Pozostałe pola są opcjonalne i pojawiają się, gdy ich wartości są znane.
 +
 [cols="1,2,2",options="header"]
 |===
 |Typ |Pola wymagane |Pola opcjonalne
-|[[typ-zrodla-umowa]]`Contract` |`Parties` |`Concluded on`, `Governing law`
-|`Legal source` |`Issuing body`, `Identifier` |`Date`
-|`Official record` |`Register` |`Entry number`
-|`Financial record` |`Issuer` |`Kind`, `Number`, `Date`, `Amount`
-|`Correspondence` |`Participants` |`Platform`, `Sender`, `Addressee`, `Sent on`, `Time range`, `Subject`
-|`Email` |`Sender`, `Sent on` |`Recipients`, `Subject`, `Time range`
-|`Minutes` |`Held on` |`Participants`, `Recorder`
-|`Report` | |`Author`, `Date`, `Period covered`
-|`Specification` |`System` |`Author`, `Date`, `Version`
-|`Standard` |`Identifier` |`Issuing body`, `Year`, `Version`
-|`Publication` |`Authors` |`Year`, `Publisher`, `Edition`, `ISBN`, `DOI`
-|`Web page` | |`Site`, `Published on`
-|`Presentation` | |`Author`, `Date`, `Slides`
-|`Workbook` | |`Owner`, `Date`, `Sheets`
-|`Ticket` |`Tracker`, `Ticket number` |`Ticket state`
-|`Repository` |`Host and path` |`Commit`, `Branch`
-|`System output` |`System` |`Query`, `Captured on`
-|`Image` |`Depicts` |`Captured as`, `Captured on`, `Place`
-|`Recording` |`Medium` |`Date`, `Participants`, `Duration`
-|`Other` |`Description` |`Date`, `Version`
+|[[typ-zrodla-umowa]]`Umowa` |`Strony` |`Zawarto`, `Prawo właściwe`
+|`Źródło prawa` |`Organ wydający`, `Identyfikator` |`Data`
+|`Wpis urzędowy` |`Rejestr` |`Numer wpisu`
+|`Dokument finansowy` |`Wystawca` |`Rodzaj`, `Numer`, `Data`, `Kwota`
+|`Korespondencja` |`Uczestnicy` |`Platforma`, `Nadawca`, `Adresat`, `Wysłano`, `Zakres czasu`, `Temat`
+|`Wiadomość e-mail` |`Nadawca`, `Wysłano` |`Odbiorcy`, `Temat`, `Zakres czasu`
+|`Protokół` |`Data spotkania` |`Uczestnicy`, `Protokolant`
+|`Raport` | |`Autor`, `Data`, `Okres objęty raportem`
+|`Specyfikacja` |`System` |`Autor`, `Data`, `Wersja`
+|`Norma` |`Identyfikator` |`Organ wydający`, `Rok`, `Wersja`
+|`Publikacja` |`Autorzy` |`Rok`, `Wydawca`, `Wydanie`, `ISBN`, `DOI`
+|`Strona internetowa` | |`Witryna`, `Opublikowano`
+|`Prezentacja` | |`Autor`, `Data`, `Slajdy`
+|`Skoroszyt` | |`Właściciel`, `Data`, `Arkusze`
+|`Zgłoszenie` |`System zgłoszeń`, `Numer zgłoszenia` |`Stan zgłoszenia`
+|`Repozytorium` |`Host i ścieżka` |`Commit`, `Gałąź`
+|`Dane z systemu` |`System` |`Zapytanie`, `Data utrwalenia`
+|`Obraz` |`Przedstawia` |`Sposób utrwalenia`, `Data utrwalenia`, `Miejsce`
+|`Nagranie` |`Nośnik` |`Data`, `Uczestnicy`, `Czas trwania`
+|`Inny` |`Opis` |`Data`, `Wersja`
 |===
-. Pozycja `Email` wskazuje nadawcę w polu `Sender` za pomocą adresu, poprzedzonego nazwą wyświetlaną, jeśli źródło ją zawiera. Pole `Sent on` zapisuje datę i dokładną godzinę wysłania wiadomości, aby można było odróżnić dwie wiadomości z tego samego dnia.
-. Pozycja `Other` opisuje źródło w polu `Description` i podaje najlepszą dostępną datę lub wersję, aby użycie typu zastępczego nie prowadziło do pozycji bez tożsamości.
+. Pozycja `Wiadomość e-mail` wskazuje nadawcę w polu `Nadawca` za pomocą adresu, poprzedzonego nazwą wyświetlaną, jeśli źródło ją zawiera. Pole `Wysłano` zapisuje datę i dokładną godzinę wysłania wiadomości, aby można było odróżnić dwie wiadomości z tego samego dnia.
+. Pozycja `Inny` opisuje źródło w polu `Opis` i podaje najlepszą dostępną datę lub wersję, aby użycie typu zastępczego nie prowadziło do pozycji bez tożsamości.
 
 [[status-zrodla]]
 ===== Odróżnienie źródeł roboczych od ostatecznych
 
-. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `draft` dla wersji roboczej lub `final` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _draft v3 z 15 lipca 2026_ lub _final, zawarto 30 lipca 2026_. Pozycja xref:#typ-zrodla-umowa[typu `Contract`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
+. [[definicja-statusu-zrodla]]_Status_ określa stan materiału w polu `Status`: `roboczy` dla wersji roboczej lub `ostateczny` dla postaci ostatecznej, na przykład podpisanej, opublikowanej, wysłanej lub obowiązującej. Po tym słowie następuje dowolne rozwinięcie, na przykład _roboczy v3 z 15 lipca 2026_ lub _ostateczny, zawarto 30 lipca 2026_. Pozycja xref:#typ-zrodla-umowa[typu `Umowa`] zawsze podaje status. Pozostałe pozycje podają go wtedy, gdy stan materiału może budzić wątpliwości.
 // Zdanie opisuje pojęcia wytycznych, więc abstrakcyjne słownictwo jest tu dokładne.
 // adocent-disable-next-line Readability.ConcreteVocabulary
 . Wersja robocza pokazuje, co proponowano. Nie ustala, co uzgodniono, wydano lub uchwalono. Takie stwierdzenia wymagają źródła ostatecznego. Twierdzenie traktujące wersję roboczą jako ostateczną otrzymuje xref:#ocena-brak-uzasadnienia[ocenę braku uzasadnienia]. Roboczy lub ostateczny status źródła jest częścią xref:#sprawdzenie-uzasadnienia-twierdzenia[sprawdzenia odsyłacza źródłowego].
@@ -477,7 +477,7 @@ Notatka wskazuje roboczą wersję umowy o świadczenie usług w pliku `docx` jak
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Pozycja dotycząca podpisanego pliku PDF ma pole `Status` o wartości _final, zawarto 30 lipca 2026_. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
+Pozycja dotycząca podpisanego pliku PDF ma pole `Status` o wartości `ostateczny, zawarto 30 lipca 2026`. Notatka wskazuje ją jako źródło uzgodnionego terminu, a pozycję wersji roboczej przywołuje tylko w odniesieniu do historii prac nad umową.
 ====
 
 [[zakres-odsylacza-zrodlowego]]
@@ -1823,7 +1823,7 @@ Dyrektor muzeum nadzoruje kierownika zbiorów, kierownika edukacji i kierownika 
 Każda strzałka prowadzi od przełożonego do nadzorowanej roli.
 ====
 
-. Każdy diagram używa ASCII.
+. Tekst diagramu w języku angielskim używa wyłącznie znaków ASCII, a w języku polskim także polskich liter. Ramki i łączniki zawsze używają znaków ASCII.
 . [[diagramy-ascii]]Każdy diagram ma etykiety elementów i spójne łączniki. Każda strzałka ma jeden kierunek i łączy dwa nazwane elementy. Diagramy ASCII wyrównują ramki, etykiety i łączniki oraz używają jednego spójnego zestawu znaków ramek.
 
 [[teksty-alternatywne-i-podpisy]]
@@ -2520,8 +2520,8 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
 . Pola pozycji następują po jej wierszu, po jednym w wierszu, każde zapisane jako znacznik `Key::` i jego wartość. Otwiera je wiersz atrybutu `[horizontal.source-fields]`, który renderuje rekord małą czcionką w dwóch kolumnach. Wartości dosłowne, takie jak ścieżka archiwalna i skrót, pozostają zapisane czcionką o stałej szerokości.
 
 . Pozycja wymienia pola w tej kolejności:
-.. xref:#tytul-zrodla[`Title`],
-.. xref:#typ-zrodla[`Type`],
+.. xref:#tytul-zrodla[`Tytuł`],
+.. xref:#typ-zrodla[`Typ`],
 .. xref:#typy-zrodel[pola typu źródła], w podanej dla nich kolejności,
 .. pole xref:#definicja-statusu-zrodla[`Status`],
 .. xref:#klasa-zrodla[pola klasy], w podanej dla nich kolejności.
@@ -2536,22 +2536,22 @@ Wniosek musi dotrzeć przed xref:#termin-zlozenia[terminem złożenia].
 
 . [[umowa-dostawy,Umowa Drukarni Portowej na katalogi, 2026]]_Umowa Drukarni Portowej na katalogi, 2026_
 [horizontal.source-fields]
-Title:: Umowa druku katalogów
-Type:: Contract
-Parties:: Drukarnia Portowa i Muzeum Nadbrzeżne
-Concluded on:: 15 czerwca 2026
-Status:: final, podpisano 15 czerwca 2026
-Archived as:: `.adocent/resources/sources/delivery-agreement.pdf`
+Tytuł:: Umowa druku katalogów
+Typ:: Contract
+Strony:: Drukarnia Portowa i Muzeum Nadbrzeżne
+Zawarto:: 15 czerwca 2026
+Status:: ostateczny, podpisano 15 czerwca 2026
+Zarchiwizowano jako:: `.adocent/resources/sources/delivery-agreement.pdf`
 SHA-256:: `+9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08+`
 
 . [[przewodnik-zwiedzajacego,Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026]]_Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026_
 [horizontal.source-fields]
-Title:: Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026
-Type:: Publication
-Authors:: Rada Muzeum
-Year:: 2026
-Edition:: 4.
-Not archived:: książka papierowa
+Tytuł:: Przewodnik dla zwiedzających Muzeum Nadbrzeżne, 2026
+Typ:: Publication
+Autorzy:: Rada Muzeum
+Rok:: 2026
+Wydanie:: 4.
+Nie zarchiwizowano:: książka papierowa
 ----
 ====
 
@@ -2579,10 +2579,10 @@ Dostawca dostarczy 500 katalogów do 30 września 2026.footnote:dostawa[<<umowa-
 
 Termin dostawy to 30 września 2026.footnote:dostawa[]
 
-Pierwsza dostawa zapewnia połowę miejsc siedzących sali.footnote:pojemnosc[Inferred from: <<umowa-dostawy>>, punkt 3: "+pierwsza dostawa zawiera 50 krzeseł+"; <<plan-obiektu>>, s. 2: "+sala mieści 100 krzeseł+".]
+Pierwsza dostawa zapewnia połowę miejsc siedzących sali.footnote:pojemnosc[Wniosek na podstawie: <<umowa-dostawy>>, punkt 3: "+pierwsza dostawa zawiera 50 krzeseł+"; <<plan-obiektu>>, s. 2: "+sala mieści 100 krzeseł+".]
 ----
 
-. [[ponowne-uzycie-przypisu]]Postać z pustymi nawiasami ponownie przywołuje wcześniejszy przypis pod tym samym numerem, więc akapit zaczerpnięty z jednego źródła powtarza odsyłacz przy każdym zdaniu bez powtarzania treści. Prefiks `Inferred from:` rozróżnia xref:#test-pochodzenia[klasy twierdzeń]: z nim przypis wskazuje przesłanki xref:#twierdzenie-wywnioskowane[wniosku], a bez niego uzasadnia xref:#twierdzenie-przytoczone[twierdzenie przytoczone].
+. [[ponowne-uzycie-przypisu]]Postać z pustymi nawiasami ponownie przywołuje wcześniejszy przypis pod tym samym numerem, więc akapit zaczerpnięty z jednego źródła powtarza odsyłacz przy każdym zdaniu bez powtarzania treści. Prefiks `Wniosek na podstawie:` rozróżnia xref:#test-pochodzenia[klasy twierdzeń]: z nim przypis wskazuje przesłanki xref:#twierdzenie-wywnioskowane[wniosku], a bez niego uzasadnia xref:#twierdzenie-przytoczone[twierdzenie przytoczone].
 
 . xref:#cytat[Cytat] ujmuje się w cudzysłów, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus wyłączają podstawienia AsciiDoc w cytowanym tekście.
 

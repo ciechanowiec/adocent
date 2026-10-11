@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import java.util.List;
 import java.util.Map;
@@ -65,7 +66,7 @@ public record QuotationWording(Set<String> evidence) {
             .filter(body -> body.citation(sources)).flatMap(body -> body.items().stream())
             .flatMap(item -> item.quote().stream()).map(quote -> quote.replace("\\]", "]"));
         Stream<String> titles = bibliography.stream()
-            .map(entry -> entry.fields().getOrDefault("Title", ""));
+            .map(entry -> entry.fields().getOrDefault(CommonField.TITLE, ""));
         return Stream.concat(citations, titles).filter(text -> !text.isBlank())
             .collect(Collectors.toUnmodifiableSet());
     }

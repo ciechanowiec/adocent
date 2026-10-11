@@ -37,7 +37,11 @@ class DiagramIdentityCommandTest {
     private static final String UNICODE
         = new CarriedResource("/fixtures/Diagram/Charset/museum-unicode.txt").text().stripTrailing();
 
-    private static final String MESSAGE = "The diagram contains a non-ASCII character; draw the diagram using ASCII";
+    private static final String POLISH_MESSAGE
+        = "Use ASCII drawing characters; only recognized labels may also contain precomposed Polish letters";
+
+    private static final String ENGLISH_MESSAGE
+        = "Use ASCII characters in an English diagram; mark a Polish diagram block with lang-pl";
 
     private static final String SMALL = "+-------+     +-------+\n| input |---->| store |\n+-------+     +-------+";
 
@@ -66,7 +70,7 @@ class DiagramIdentityCommandTest {
         List<JsonNode> findings = findings(run, language);
         assertEquals(List.of(CHARSET), rules(findings));
         assertCharsetLocation(
-            findings.getFirst(), INCLUDED, location(Character.toString(drawing.stripLeading().codePointAt(0)))
+            findings.getFirst(), INCLUDED, location(Character.toString(drawing.stripLeading().codePointAt(0))), language
         );
         assertEquals(1, model(language).facts().diagrams().size());
         restored(run, language, block(drawing, kind), block(ASCII, kind));
@@ -104,7 +108,7 @@ class DiagramIdentityCommandTest {
             : ASCII.replaceFirst(" {14}v", "              " + glyph);
         List<JsonNode> findings = findings(prepared(ENGLISH, block(drawing, LITERAL)), ENGLISH);
         assertEquals(List.of(CHARSET), rules(findings));
-        assertCharsetLocation(findings.getFirst(), INCLUDED, location(glyph));
+        assertCharsetLocation(findings.getFirst(), INCLUDED, location(glyph), ENGLISH);
     }
 
     @Test
@@ -177,7 +181,7 @@ class DiagramIdentityCommandTest {
         assertCharsetLocation(
             original.getFirst(), "bibliography/drawing.adoc", new Place(
                 1, UNICODE.indexOf(CORNER) + 1
-            )
+            ), ENGLISH
         );
         String changed = body.replace("drawing = \"\"\"\n", "").replace("\n\"\"\"", "")
             .replace("[source,python]", "[source,text]");
@@ -213,7 +217,7 @@ class DiagramIdentityCommandTest {
         assertEquals(drawing.span().startLine(), drawing.span().endLine());
         List<JsonNode> original = findings(run, ENGLISH);
         assertEquals(List.of(CHARSET), rules(original));
-        assertCharsetLocation(original.getFirst(), "bibliography/row.adoc", new Place(1, 3));
+        assertCharsetLocation(original.getFirst(), "bibliography/row.adoc", new Place(1, 3), ENGLISH);
         String ascii = row.replace(ACCENTED, "e");
         Files.writeString(source, ascii + "\n");
         QualifierRetirementCommandTest.configured(run, ENGLISH, body.replace(included, ascii));
@@ -255,13 +259,13 @@ class DiagramIdentityCommandTest {
         return new Place(index + 1, lines.get(index).indexOf(token) + 1);
     }
 
-    private static void assertCharsetLocation(JsonNode finding, String path, Place place) {
+    private static void assertCharsetLocation(JsonNode finding, String path, Place place, String language) {
         assertEquals(path, finding.get("path").asString());
         assertEquals(place.line(), finding.get("line").asInt());
         assertEquals(place.column(), finding.get("column").asInt());
         assertEquals("error", finding.get("severity").asString());
         assertEquals(CHARSET, finding.get("rule").asString());
-        assertEquals(MESSAGE, finding.get("message").asString());
+        assertEquals(ENGLISH.equals(language) ? ENGLISH_MESSAGE : POLISH_MESSAGE, finding.get("message").asString());
     }
 
     @SneakyThrows

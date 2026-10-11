@@ -84,7 +84,9 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
             new ConfiguredConversion(this.rules().configuration()),
             new StagedResources()
         );
-        return new Renderings(new SourceDocument(this.input()), parsed, this.pandoc(), resources);
+        return new Renderings(
+            new SourceDocument(this.input(), parsed.document().language()), parsed, this.pandoc(), resources
+        );
     }
 
     private ParsedDocument parsed() {

@@ -496,7 +496,7 @@
     "summary": "Misspelled word in wording marked as written in another language",
     "rationale": "Wording marked with a language role is read by the dictionary of that language rather than of the document, so an example in another language stays checked for typing slips instead of being reported as misspelled or left unread.",
     "reference": "README-guideline-writing.adoc#other-language-wording",
-    "failingExample": "The invoice header reads [.lang-pl]#Terminy p\u0142atno\u015b\u0107i#."
+    "failingExample": "The invoice header reads [.lang-pl]#Terminy płatnośći#."
   },
   {
     "id": "Markup.LinkText",
@@ -1337,6 +1337,17 @@
     }
   },
   {
+    "id": "Diagram.TitleLanguage",
+    "group": "Diagram",
+    "name": "TitleLanguage",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Recognized diagram-title prefix in the wrong document language",
+    "rationale": "Prescribed wording belongs to the document language while recognition preserves the meaning for other checks.",
+    "reference": "README.adoc#diagram-group",
+    "failingExample": ".Schemat procesu\n....\n+-------+\n| input |\n+-------+\n...."
+  },
+  {
     "id": "Diagram.Tabs",
     "group": "Diagram",
     "name": "Tabs",
@@ -1364,10 +1375,10 @@
     "name": "Charset",
     "languages": "any",
     "severity": "error",
-    "summary": "Non-ASCII character in a recognised diagram",
-    "rationale": "Every actual diagram uses ASCII, including its labels and arrows. Literal or listing syntax alone does not establish that its content is a diagram.",
+    "summary": "Unsupported character in drawing strokes or labels",
+    "rationale": "ASCII drawing strokes preserve alignment. English diagram text uses ASCII; Polish diagram text also admits precomposed Polish letters in recognized labels. A block language role overrides the document language.",
     "reference": "README-guideline-writing.adoc#ascii-diagrams",
-    "failingExample": "....\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     +-------+\n\u2502 input \u2502---->| store |\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     +-------+\n...."
+    "failingExample": "....\n┌───────┐     +-------+\n│ input │---->| store |\n└───────┘     +-------+\n...."
   },
   {
     "id": "Diagram.ElementLabels",
@@ -1447,6 +1458,17 @@
     "failingExample": "A sequence diagram whose third row draws one lifeline a column left of where the rest keep it"
   },
   {
+    "id": "Citation.Wording",
+    "group": "Citation",
+    "name": "Wording",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Inference prefix or recognized locator keyword in the wrong document language",
+    "rationale": "Prescribed wording belongs to the document language while recognition preserves the meaning for other checks.",
+    "reference": "README.adoc#citation-group",
+    "failingExample": "Claim.footnote:[<<source>>, strona 4: \"+evidence+\".]"
+  },
+  {
     "id": "Citation.FootnoteFormat",
     "group": "Citation",
     "name": "FootnoteFormat",
@@ -1522,6 +1544,17 @@
     "rationale": "The plus signs of a quote are delimiters rather than wording, so a plus that reaches the page means the passthrough never took effect and the quoted bytes were rewritten by substitution before the reader saw them.",
     "reference": "README-guideline-writing.adoc#citation-footnotes",
     "failingExample": "The retention period is 90 days.footnote:retention[<<storage-spec>>, p. 12: \"+ records are retained for 90 calendar days +\".]"
+  },
+  {
+    "id": "Source.Wording",
+    "group": "Source",
+    "name": "Wording",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Source-field label or controlled value in the wrong document language",
+    "rationale": "Prescribed wording belongs to the document language while recognition preserves the meaning for other checks.",
+    "reference": "README.adoc#source-group",
+    "failingExample": "[horizontal.source-fields]\nTytuł:: Contract"
   },
   {
     "id": "Source.FieldSchema",
@@ -1642,7 +1675,7 @@
     "summary": "Quote absent from the text recognized in an archived image or PDF without a text layer",
     "rationale": "Optical character recognition is lossy, so a quote missing from the recognized text of an image or of a scanned PDF is a reading worth checking by eye rather than proof that the source lacks the wording.",
     "reference": "README-guideline-writing.adoc#quote-and-locator",
-    "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+maj\u0105 odbywa\u0107 si\u0119 co roku+\".]"
+    "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+mają odbywać się co roku+\".]"
   },
   {
     "id": "Source.LineEndings",
@@ -1741,7 +1774,7 @@
     "summary": "Heading outside sentence case",
     "rationale": "Polish capitalizes a title the way it capitalizes a sentence, so a heading that capitalizes every word reads to a Polish reader as a string of proper names rather than as a phrase.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
-    "failingExample": "== Konfiguracja Polityki Usuwania Wpis\u00f3w"
+    "failingExample": "== Konfiguracja Polityki Usuwania Wpisów"
   },
   {
     "id": "Polish.InterrogativeHeadings",
@@ -1752,7 +1785,7 @@
     "summary": "Heading opening with an interrogative word",
     "rationale": "A heading that opens with an interrogative word asks its section rather than naming it, so a reader scanning the table of contents is given a teaser where a label was due.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
-    "failingExample": "== Jak dzia\u0142a usuwanie wpis\u00f3w"
+    "failingExample": "== Jak działa usuwanie wpisów"
   },
   {
     "id": "Polish.BadWords",
@@ -1763,7 +1796,7 @@
     "summary": "Filler phrase that carries no content",
     "rationale": "A filler phrase costs the reader a clause and repays nothing, because the sentence says exactly the same thing with the phrase struck out.",
     "reference": "README-guideline-writing.adoc#no-filler-phrases",
-    "failingExample": "Tak naprawd\u0119 ten parametr w zasadzie nie ma znaczenia."
+    "failingExample": "Tak naprawdę ten parametr w zasadzie nie ma znaczenia."
   },
   {
     "id": "Polish.Substitutions",
@@ -1774,6 +1807,6 @@
     "summary": "Common misspelling of a fixed phrase",
     "rationale": "Each of these is a fixed phrase written in a spelling Polish does not have, and a reader who meets one stops trusting the rest of the page.",
     "reference": "README-guideline-writing.adoc#strict-nomenclature",
-    "failingExample": "Napewno warto to sprawdzi\u0107 conajmniej dwa razy."
+    "failingExample": "Napewno warto to sprawdzić conajmniej dwa razy."
   }
 ]

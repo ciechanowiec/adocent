@@ -33,7 +33,7 @@ class CitationFormCommandTest {
         String control = original.replace(claim, "[quote]\n____\n" + claim + "\n____");
         Files.writeString(input, control);
         List<JsonNode> permitted = findings(run, language);
-        String changed = control.replace(ITEM, "<<record>>: \"+The gate is open.+\"");
+        String changed = control.replace(item(language), "<<record>>: \"+The gate is open.+\"");
         Files.writeString(input, changed);
         List<JsonNode> found = findings(run, language);
         assertEquals(List.of(), permitted, "Missing-locator outcome: " + found);
@@ -57,8 +57,11 @@ class CitationFormCommandTest {
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
         assertEquals(List.of(), findings(run, language));
+        SourceNotation notation = new SourceNotation(language);
         for (String replacement : List.of("<<record>>: \"+The gate is open.+\"", "<<record>>, line 1")) {
-            Files.writeString(input, original.replace(ITEM, replacement));
+            Files.writeString(
+                input, original.replace(item(language), notation.citation(replacement))
+            );
             List<JsonNode> found = findings(run, language);
             assertEquals(List.of(RULE), found.stream().map(node -> node.get("rule").asString()).toList());
             JsonNode finding = found.getFirst();
@@ -83,17 +86,23 @@ class CitationFormCommandTest {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
-        Files.writeString(input, original.replace(ITEM, ITEM + ";\n" + ITEM.replace("line 1", "the first line")));
+        Files.writeString(
+            input, original.replace(
+                item(language), item(language) + ";\n" + item(language).replace(
+                    new SourceNotation(language).line() + " 1", "the first line"
+                )
+            )
+        );
         assertEquals(List.of(), findings(run, language));
         int beginning = original.indexOf(". [[record,");
         String entry = original.substring(beginning, original.indexOf("\n\n", beginning));
         String other = entry.replace("[[record,Record]]_Record_", "[[other,Other Record]]_Other Record_");
         String multiple = original.replace(entry, entry + "\n\n" + other)
-            .replace(ITEM, ITEM + ";\n" + ITEM.replace("<<record>>", "<<other>>"));
+            .replace(item(language), item(language) + ";\n" + item(language).replace("<<record>>", "<<other>>"));
         Files.writeString(input, multiple);
         assertEquals(List.of(), findings(run, language));
         String adjacent = original.replace(
-            "footnote:gate[" + ITEM + ".]", "footnote:gate[" + ITEM + ".]\nfootnote:gate[]"
+            "footnote:gate[" + item(language) + ".]", "footnote:gate[" + item(language) + ".]\nfootnote:gate[]"
         );
         Files.writeString(input, adjacent);
         assertEquals(List.of(RULE), findings(run, language).stream().map(node -> node.get("rule").asString()).toList());
@@ -110,10 +119,10 @@ class CitationFormCommandTest {
         String original = Files.readString(input);
         String claim = original.lines().filter(line -> line.contains("footnote:gate[")).findFirst().orElseThrow();
         String opening = "pl".equals(language) ? "Brama" : "The gate";
-        String fragments = opening + "footnote:first[" + ITEM + ".]" + claim.substring(opening.length());
+        String fragments = opening + "footnote:first[" + item(language) + ".]" + claim.substring(opening.length());
         Files.writeString(input, original.replace(claim, fragments));
         assertEquals(List.of(), findings(run, language));
-        String reused = fragments.replace("footnote:gate[" + ITEM + ".]", "footnote:first[]");
+        String reused = fragments.replace("footnote:gate[" + item(language) + ".]", "footnote:first[]");
         Files.writeString(input, original.replace(claim, reused));
         assertEquals(List.of(), findings(run, language));
     }
@@ -125,10 +134,15 @@ class CitationFormCommandTest {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
+        SourceNotation notation = new SourceNotation(language);
         for (String locator : List.of("section `+<<token>>+`:", "section \"One: More\":")) {
-            Files.writeString(input, original.replace("line 1:", locator));
+            Files.writeString(input, original.replace(notation.line() + " 1:", locator));
             assertEquals(List.of(), findings(run, language));
         }
+    }
+
+    private static String item(String language) {
+        return new SourceNotation(language).citation(ITEM);
     }
 
     static List<JsonNode> findings(CommandRun run, String language) {

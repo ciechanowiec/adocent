@@ -3,10 +3,17 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.document.EntryBlock;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.AccessField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CommonField;
+import eu.ciechanowiec.adocent.facts.CorrespondenceField;
 import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.DocumentField;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.PublicationField;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.TechnicalField;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -25,13 +32,15 @@ import java.util.stream.IntStream;
  */
 public record SourceDateFields() {
 
-    private static final Set<String> EXACT = Set.of(
-        "Title", "Type", "Identifier", "Number", "Entry number", "Version", "ISBN", "DOI",
-        "Commit", "Branch", "Host and path", "Ticket number"
+    private static final Set<SourceFieldName> EXACT = Set.of(
+        CommonField.TITLE, CommonField.TYPE, CommonField.IDENTIFIER, DocumentField.NUMBER,
+        DocumentField.ENTRY_NUMBER, CommonField.VERSION, PublicationField.ISBN, PublicationField.DOI,
+        TechnicalField.COMMIT, TechnicalField.BRANCH, TechnicalField.HOST_AND_PATH, TechnicalField.TICKET_NUMBER
     );
 
-    private static final Set<String> DESCRIPTIONS = Set.of(
-        "Status", "Access", "Not archived", "Description", "Depicts", "Period covered", "Time range", "Duration"
+    private static final Set<SourceFieldName> DESCRIPTIONS = Set.of(
+        CommonField.STATUS, AccessField.ACCESS, AccessField.NOT_ARCHIVED, CommonField.DESCRIPTION,
+        TechnicalField.DEPICTS, DocumentField.PERIOD_COVERED, CorrespondenceField.TIME_RANGE, TechnicalField.DURATION
     );
 
     /**
@@ -45,7 +54,7 @@ public record SourceDateFields() {
     public static List<SourceField> fields(ParsedDocument parsed, BibliographyEntry entry) {
         Set<String> seen = new HashSet<>();
         return occurrence(parsed, entry).fields().stream()
-            .filter(field -> seen.add(field.key()))
+            .filter(field -> seen.add(field.identity()))
             .toList();
     }
 
@@ -83,8 +92,8 @@ public record SourceDateFields() {
 
     private static List<SourceLine> prose(ParsedDocument parsed, BibliographyEntry entry) {
         return authored(parsed, entry).stream()
-            .filter(field -> !"Duration".equals(field.key()))
-            .filter(field -> DESCRIPTIONS.contains(field.key()))
+            .filter(field -> field.name().filter(TechnicalField.DURATION::equals).isEmpty())
+            .filter(field -> field.name().filter(DESCRIPTIONS::contains).isPresent())
             .filter(
                 field -> EntryBlock.field(field.line()).filter(
                     written -> written.key().equals(field.key())
@@ -102,17 +111,18 @@ public record SourceDateFields() {
     public static List<SourceField> authored(ParsedDocument parsed) {
         Document document = parsed.document();
         return document.markup().bibliography().stream().flatMap(entry -> authored(parsed, entry).stream())
-            .filter(field -> DESCRIPTIONS.contains(field.key())).toList();
+            .filter(field -> field.name().filter(DESCRIPTIONS::contains).isPresent()).toList();
     }
 
     private static List<SourceField> authored(ParsedDocument parsed, BibliographyEntry entry) {
-        Map<String, FieldShape> shapes = new EntrySchema(entry).ordered().orElseGet(List::of).stream()
+        Map<SourceFieldName, FieldShape> shapes = new EntrySchema(entry).ordered().orElseGet(List::of).stream()
             .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
         return fields(parsed, entry).stream()
-            .filter(field -> !EXACT.contains(field.key()))
+            .filter(field -> field.name().filter(EXACT::contains).isEmpty())
             .filter(
-                field -> shapes.get(field.key()) == FieldShape.TEXT || shapes.get(field.key()) == FieldShape.STANDING
-                    || shapes.get(field.key()) == FieldShape.DURATION
+                field -> field.name().map(shapes::get).filter(
+                    shape -> shape == FieldShape.TEXT || shape == FieldShape.STANDING || shape == FieldShape.DURATION
+                ).isPresent()
             ).toList();
     }
 }

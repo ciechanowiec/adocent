@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "$schema",
+    "terms"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "wording.schema.json"
+    },
+    "terms": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z]+(?:\\.[a-z][A-Za-z0-9]*)+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/translation"
+      }
+    }
+  },
+  "$defs": {
+    "translation": {
+      "type": "object",
+      "required": [
+        "en",
+        "pl"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
+        "pl": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        }
+      }
+    }
+  }
+}

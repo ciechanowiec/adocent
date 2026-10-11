@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Finding;
 import java.nio.file.Path;
 import java.util.List;
@@ -84,7 +85,7 @@ class SourceReadingTest {
     @Test
     void placesAFindingAboutAFieldTheEntryDoesNotWriteAtTheEntry(@TempDir Path root) {
         SourceReading reading = new SourceWorkspace(root).reading(DOCUMENT);
-        Finding raised = reading.found(reading.entries().getFirst(), "Title", OBJECTION);
+        Finding raised = reading.found(reading.entries().getFirst(), CommonField.TITLE, OBJECTION);
         assertEquals(8, raised.span().startLine());
     }
 

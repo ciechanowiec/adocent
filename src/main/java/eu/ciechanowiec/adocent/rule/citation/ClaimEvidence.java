@@ -1,6 +1,8 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
+import eu.ciechanowiec.adocent.facts.MediaType;
+import eu.ciechanowiec.adocent.facts.SourceType;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,11 +23,11 @@ import java.util.stream.Collectors;
 record ClaimEvidence(
     ClaimSegment segment,
     List<CitedFootnote> citations,
-    Map<String, String> types,
+    Map<String, SourceType> types,
     ClaimSignals signals
 ) {
 
-    private static final String IMAGE = "Image";
+    private static final SourceType IMAGE = MediaType.IMAGE;
 
     ClaimEvidence {
         citations = List.copyOf(citations);
@@ -38,7 +40,7 @@ record ClaimEvidence(
     }
 
     @Override
-    public Map<String, String> types() {
+    public Map<String, SourceType> types() {
         return Map.copyOf(this.types);
     }
 

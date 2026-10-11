@@ -61,19 +61,29 @@ class QuoteLocatedCommandTest {
         Files.writeString(root.resolve(ARCHIVE), TEXT);
         String moved = original.replace(digest(BYTES), digest(TEXT));
         committed(root, included, moved);
+        SourceNotation notation = new SourceNotation(language);
         for (String locator : Stream.concat(WRONG.stream(), RIGHT.stream()).toList()) {
-            Files.writeString(included, moved.replace(ITEM, ITEM.replace("line 1", locator)));
+            Files.writeString(
+                included, moved.replace(
+                    notation.citation(ITEM), notation.item(ITEM, locator)
+                )
+            );
             Outcome outcome = lint(run, language);
             if (WRONG.contains(locator)) {
-                assertElsewhere(outcome, original, locator);
+                assertElsewhere(outcome, original, notation.locator(locator));
             } else {
                 assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
             }
         }
-        Files.writeString(included, moved.replace(ITEM, ITEM.replace("line 1", "line 3")));
+        Files.writeString(
+            included, moved.replace(
+                notation.citation(ITEM), notation.item(ITEM, "line 3")
+            )
+        );
         JsonNode beyond = single(lint(run, language));
         assertEquals(
-            "The locator \"line 3\" names no lines of \"%s\", which has 2 lines".formatted(ARCHIVE),
+            "The locator \"%s\" names no lines of \"%s\", which has 2 lines"
+                .formatted(new SourceNotation(language).locator("line 3"), ARCHIVE),
             beyond.get("message").asString()
         );
         Files.writeString(root.resolve(ARCHIVE), BYTES);
@@ -88,7 +98,13 @@ class QuoteLocatedCommandTest {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
-        Files.writeString(included, original.replace(ITEM, ITEM.replace("open.", "shut.").replace("line 1", "line 9")));
+        Files.writeString(
+            included, original.replace(
+                new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(
+                    ITEM.replace("open.", "shut."), "line 9"
+                )
+            )
+        );
         JsonNode finding = single(lint(run, language));
         assertEquals("Source.QuoteFound", finding.get("rule").asString());
     }
@@ -112,7 +128,7 @@ class QuoteLocatedCommandTest {
         String claim = original.lines().filter(line -> line.contains("footnote:gate[")).findFirst().orElseThrow();
         long number = original.lines().takeWhile(text -> !text.contains("footnote:gate[")).count() + 1;
         assertEquals(number, finding.get("line").asLong());
-        assertEquals(claim.indexOf("line 1") + 1, finding.get("column").asInt());
+        assertEquals(claim.indexOf(">>, ") + ">>, ".length() + 1, finding.get("column").asInt());
         assertEquals("error", finding.get("severity").asString());
         return finding;
     }

@@ -2,9 +2,12 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 
 /**
@@ -34,18 +37,20 @@ record InferencePrefix() implements BuiltInCheck {
         return new ClaimScope(new CitationReading(parsed), signals)
             .unsupported()
             .stream()
-            .map(InferencePrefix::finding)
+            .map(claim -> finding(claim, document.language()))
             .toList();
     }
 
-    private static Finding finding(UnsupportedClaim claim) {
+    private static Finding finding(UnsupportedClaim claim, Language language) {
         SignalMatch signal = claim.missing().getFirst();
         ClaimSegment segment = claim.segment();
         CitedFootnote footnote = segment.lead();
         String written = segment.claim().substring(signal.offset(), signal.offset() + signal.length());
         return footnote.found(
             ("The claim states \"%s\", which no quote the footnote cites states, so the claim is an "
-                + "inference and its footnote opens with \"%s\"").formatted(written, CitedFootnote.INFERENCE),
+                + "inference and its footnote opens with \"%s\"").formatted(
+                    written, WordingCatalog.carried().text(MarkerWording.INFERENCE, language)
+                ),
             segment.claimStart() + signal.offset(),
             signal.length()
         );

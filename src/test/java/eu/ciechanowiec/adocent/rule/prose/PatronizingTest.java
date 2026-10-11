@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -162,7 +163,9 @@ class PatronizingTest {
                 Type:: Report
                 """
         );
-        assertEquals("simple", document.document().markup().bibliography().getFirst().fields().get("Title"));
+        assertEquals(
+            "simple", document.document().markup().bibliography().getFirst().fields().get(CommonField.TITLE)
+        );
         List<Finding> findings = new Patronizing().findings(document);
         assertEquals(1, findings.size());
         assertEquals(new SourceSpan(INPUT, 5, 6, 5, SIMPLE_END), findings.getFirst().span());

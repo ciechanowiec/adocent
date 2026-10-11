@@ -103,12 +103,7 @@ public record SourceChecks(ProjectRepository repository, ProjectEvidence evidenc
      * its type has, and whether an unsettled source says what is left to do about it.
      */
     private List<BuiltInCheck> described() {
-        return List.of(
-            new ClassSchema(this.repository()),
-            new FieldSchema(this.repository()),
-            new StatusRequired(this.repository()),
-            new TypeSchema(this.repository())
-        );
+        return new SourceSchemas(this.repository()).all();
     }
 
     /*

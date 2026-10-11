@@ -116,7 +116,9 @@ class EmailFieldsTest {
     )
     void readsThePolishNotationOfAPolishDocument(String sender, String sent, boolean agrees) {
         String path = MailFiles.written(this.root, EML, MailFiles.single());
-        List<String> expected = agrees ? List.of() : List.of(NOT_SENT.formatted(sent, path, ANNA_WHEN));
+        List<String> expected = agrees ? List.of() : List.of(
+            NOT_SENT.replace("Sent on", "Wysłano").formatted(sent, path, ANNA_WHEN)
+        );
         assertEquals(
             expected,
             findings(this.root, Language.POLISH, entry(sender, sent, path)).stream().map(Finding::message).toList()

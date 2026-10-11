@@ -25,7 +25,9 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
  */
 class InitializationResourceTest {
 
-    private static final int BUILT_IN_RULES = 157;
+    private static final int COPIED_RESOURCES = 10;
+
+    private static final int BUILT_IN_RULES = 160;
 
     private static final Pattern RULE_IDENTIFIER = Pattern.compile("\\s*\"[A-Z][A-Za-z]*\\.[A-Z][A-Za-z]*\",?");
 
@@ -37,7 +39,7 @@ class InitializationResourceTest {
             .flatMap(List::stream)
             .toList();
         assertTrue(named.stream().allMatch(relative -> copyable(relative, workspace)));
-        assertEquals(10, named.size());
+        assertEquals(COPIED_RESOURCES, named.size());
     }
 
     /*
@@ -129,6 +131,8 @@ class InitializationResourceTest {
         assertTrue(written.contains("\nrules: {}\n"));
         assertFalse(written.contains("defaultLanguage"));
         assertFalse(written.contains("languages:"));
+        assertFalse(written.contains("== O dokumencie"));
+        assertFalse(written.contains("README-guideline-writing.pl.adoc"));
         assertFalse(written.contains("convert:"));
     }
 

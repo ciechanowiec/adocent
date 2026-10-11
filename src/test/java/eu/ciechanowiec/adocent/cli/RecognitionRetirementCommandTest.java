@@ -48,7 +48,7 @@ class RecognitionRetirementCommandTest {
     @SneakyThrows
     void retainsDefaultImageRecognitionAndWarnsAboutAnAbsentQuote(String language, @TempDir Path root) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
-        String control = preparedImage(root);
+        String control = preparedImage(root, language);
         Path input = root.resolve(INCLUDED);
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
         String mutated = control.replace("90 calendar days", "20 calendar days").replace("90 dni", "20 dni");
@@ -72,23 +72,24 @@ class RecognitionRetirementCommandTest {
     }
 
     @SneakyThrows
-    private static String preparedImage(Path root) {
+    private static String preparedImage(Path root, String language) {
         Path image = root.resolve(".adocent/resources/sources/record.png");
         drawn(image);
         String digest = HexFormat.of().formatHex(
             MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(image))
         );
         Path input = root.resolve(INCLUDED);
-        String original = Files.readString(input);
+        String original = new SourceNotation("en").fields(new SourceNotation("en").citation(Files.readString(input)));
         String control = original.replace("Type:: Report", "Type:: Image\nDepicts:: The retention statement")
             .replace("record.txt", "record.png").replaceAll("(?m)^SHA-256::.*$", "SHA-256:: `+" + digest + "+`")
             .replace("line 1:", "image:").replace(OLD, QUOTE)
             .replace("Brama jest otwarta.", "Okres przechowywania wynosi 90 dni kalendarzowych.");
-        Files.writeString(input, control);
+        String localized = new SourceNotation(language).fields(control);
+        Files.writeString(input, localized);
         CommandGit git = new CommandGit(root);
         git.perform("add", ".");
         git.perform("commit", "-q", "-m", "Record image evidence");
-        return control;
+        return localized;
     }
 
     @SneakyThrows

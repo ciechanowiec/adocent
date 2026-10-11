@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.facts.MarkerWording;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -14,7 +16,6 @@ import java.util.regex.Pattern;
  */
 public record CitationBody(String body, int offset) {
 
-    private static final String INFERENCE = "Inferred from:";
     private static final Pattern REFERENCE = Pattern.compile("^<<(" + AnchorIdentifier.TOKEN + ")(?:,[^>]*)?>>");
     private static final String SEPARATOR = ";";
     private static final String PERIOD = ".";
@@ -53,7 +54,8 @@ public record CitationBody(String body, int offset) {
 
     private static String payload(String body) {
         String read = body.strip();
-        String bare = read.startsWith(INFERENCE) ? read.substring(INFERENCE.length()).strip() : read;
+        String bare = WordingCatalog.carried().prefix(MarkerWording.INFERENCE, read)
+            .map(prefix -> read.substring(prefix.length()).strip()).orElse(read);
         return bare.endsWith(PERIOD) ? bare.substring(0, bare.length() - 1).stripTrailing() : bare;
     }
 }

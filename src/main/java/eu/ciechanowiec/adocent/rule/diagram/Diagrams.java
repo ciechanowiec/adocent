@@ -1,7 +1,8 @@
 package eu.ciechanowiec.adocent.rule.diagram;
 
-import eu.ciechanowiec.adocent.facts.Block;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.NativeBlock;
+import eu.ciechanowiec.adocent.facts.NativeContent;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -23,15 +24,18 @@ record Diagrams(ParsedDocument parsed) {
      * @return the drawings, in the order they are written
      */
     List<DiagramBlock> all() {
-        return this.parsed().facts().diagrams().stream().map(this::drawn).toList();
+        return this.parsed().facts().blocks().stream().filter(block -> block.origin().diagram())
+            .map(this::drawn).toList();
     }
 
-    private DiagramBlock drawn(Block block) {
-        int first = this.parsed().facts().origin(block).orElseThrow().position();
+    private DiagramBlock drawn(NativeBlock block) {
+        int first = block.origin().position();
         DocumentSource source = this.parsed().document().source();
         return new DiagramBlock(
-            IntStream.range(0, block.lines().size()).mapToObj(offset -> source.at(first + offset))
-                .map(DiagramLine::of).toList()
+            IntStream.range(0, block.block().lines().size()).mapToObj(offset -> source.at(first + offset))
+                .map(DiagramLine::of).toList(),
+            block.origin().content().flatMap(NativeContent::textLanguage)
+                .orElse(this.parsed().document().language())
         );
     }
 }

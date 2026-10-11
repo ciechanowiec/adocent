@@ -2,7 +2,7 @@
   {
     "path": "failing.adoc",
     "rule": "Diagram.Charset",
-    "message": "The diagram contains a non-ASCII character; draw the diagram using ASCII",
+    "message": "Use ASCII characters in an English diagram; mark a Polish diagram block with lang-pl",
     "line": 4,
     "column": 1,
     "severity": "error"

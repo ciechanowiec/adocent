@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.wording.LocatorForm;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Optional;
@@ -38,23 +39,7 @@ record SheetAddress(String sheet, GridStretch rows, GridStretch columns) {
      */
     static final int LAST_COLUMN = 16_384;
 
-    /*
-     * A name starts and ends with a character that is neither a space nor a quotation mark, so a
-     * name written in quotes, in backticks or with spaces around it is not read.
-     */
-    private static final String NAME = "(?<sheet>[^\\s\"'`](?:.*[^\\s\"'`])?), ";
-
-    private static final String CELL = "(?<column>[A-Z]+)(?<at>[0-9]+)";
-
-    private static final List<Pattern> FORMS = List.of(
-        Pattern.compile(
-            "^sheet " + NAME + "(?:row (?<row>[0-9]+)|rows (?<from>[0-9]+)-(?<to>[0-9]+)|cell " + CELL + ")$"
-        ),
-        Pattern.compile(
-            "^arkusz " + NAME
-                + "(?:wiersz (?<row>[0-9]+)|wiersze (?<from>[0-9]+)-(?<to>[0-9]+)|komórka " + CELL + ")$"
-        )
-    );
+    private static final List<Pattern> FORMS = List.of(LocatorForm.SHEET.pattern());
 
     private static final GridStretch EVERY_COLUMN = new GridStretch(1, LAST_COLUMN);
 

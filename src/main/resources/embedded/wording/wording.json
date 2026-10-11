@@ -1,0 +1,465 @@
+{
+  "$schema": "wording.schema.json",
+  "terms": {
+    "source.field.title": {
+      "en": "Title",
+      "pl": "Tytuł"
+    },
+    "source.field.type": {
+      "en": "Type",
+      "pl": "Typ"
+    },
+    "source.field.status": {
+      "en": "Status",
+      "pl": "Status"
+    },
+    "source.field.parties": {
+      "en": "Parties",
+      "pl": "Strony"
+    },
+    "source.field.concludedOn": {
+      "en": "Concluded on",
+      "pl": "Zawarto"
+    },
+    "source.field.governingLaw": {
+      "en": "Governing law",
+      "pl": "Prawo właściwe"
+    },
+    "source.field.issuingBody": {
+      "en": "Issuing body",
+      "pl": "Organ wydający"
+    },
+    "source.field.identifier": {
+      "en": "Identifier",
+      "pl": "Identyfikator"
+    },
+    "source.field.date": {
+      "en": "Date",
+      "pl": "Data"
+    },
+    "source.field.register": {
+      "en": "Register",
+      "pl": "Rejestr"
+    },
+    "source.field.entryNumber": {
+      "en": "Entry number",
+      "pl": "Numer wpisu"
+    },
+    "source.field.issuer": {
+      "en": "Issuer",
+      "pl": "Wystawca"
+    },
+    "source.field.kind": {
+      "en": "Kind",
+      "pl": "Rodzaj"
+    },
+    "source.field.number": {
+      "en": "Number",
+      "pl": "Numer"
+    },
+    "source.field.amount": {
+      "en": "Amount",
+      "pl": "Kwota"
+    },
+    "source.field.participants": {
+      "en": "Participants",
+      "pl": "Uczestnicy"
+    },
+    "source.field.platform": {
+      "en": "Platform",
+      "pl": "Platforma"
+    },
+    "source.field.sender": {
+      "en": "Sender",
+      "pl": "Nadawca"
+    },
+    "source.field.addressee": {
+      "en": "Addressee",
+      "pl": "Adresat"
+    },
+    "source.field.sentOn": {
+      "en": "Sent on",
+      "pl": "Wysłano"
+    },
+    "source.field.timeRange": {
+      "en": "Time range",
+      "pl": "Zakres czasu"
+    },
+    "source.field.subject": {
+      "en": "Subject",
+      "pl": "Temat"
+    },
+    "source.field.recipients": {
+      "en": "Recipients",
+      "pl": "Odbiorcy"
+    },
+    "source.field.heldOn": {
+      "en": "Held on",
+      "pl": "Data spotkania"
+    },
+    "source.field.recorder": {
+      "en": "Recorder",
+      "pl": "Protokolant"
+    },
+    "source.field.author": {
+      "en": "Author",
+      "pl": "Autor"
+    },
+    "source.field.periodCovered": {
+      "en": "Period covered",
+      "pl": "Okres objęty raportem"
+    },
+    "source.field.system": {
+      "en": "System",
+      "pl": "System"
+    },
+    "source.field.version": {
+      "en": "Version",
+      "pl": "Wersja"
+    },
+    "source.field.year": {
+      "en": "Year",
+      "pl": "Rok"
+    },
+    "source.field.authors": {
+      "en": "Authors",
+      "pl": "Autorzy"
+    },
+    "source.field.publisher": {
+      "en": "Publisher",
+      "pl": "Wydawca"
+    },
+    "source.field.edition": {
+      "en": "Edition",
+      "pl": "Wydanie"
+    },
+    "source.field.isbn": {
+      "en": "ISBN",
+      "pl": "ISBN"
+    },
+    "source.field.doi": {
+      "en": "DOI",
+      "pl": "DOI"
+    },
+    "source.field.site": {
+      "en": "Site",
+      "pl": "Witryna"
+    },
+    "source.field.publishedOn": {
+      "en": "Published on",
+      "pl": "Opublikowano"
+    },
+    "source.field.slides": {
+      "en": "Slides",
+      "pl": "Slajdy"
+    },
+    "source.field.owner": {
+      "en": "Owner",
+      "pl": "Właściciel"
+    },
+    "source.field.sheets": {
+      "en": "Sheets",
+      "pl": "Arkusze"
+    },
+    "source.field.tracker": {
+      "en": "Tracker",
+      "pl": "System zgłoszeń"
+    },
+    "source.field.ticketNumber": {
+      "en": "Ticket number",
+      "pl": "Numer zgłoszenia"
+    },
+    "source.field.ticketState": {
+      "en": "Ticket state",
+      "pl": "Stan zgłoszenia"
+    },
+    "source.field.hostAndPath": {
+      "en": "Host and path",
+      "pl": "Host i ścieżka"
+    },
+    "source.field.commit": {
+      "en": "Commit",
+      "pl": "Commit"
+    },
+    "source.field.branch": {
+      "en": "Branch",
+      "pl": "Gałąź"
+    },
+    "source.field.query": {
+      "en": "Query",
+      "pl": "Zapytanie"
+    },
+    "source.field.capturedOn": {
+      "en": "Captured on",
+      "pl": "Data utrwalenia"
+    },
+    "source.field.depicts": {
+      "en": "Depicts",
+      "pl": "Przedstawia"
+    },
+    "source.field.capturedAs": {
+      "en": "Captured as",
+      "pl": "Sposób utrwalenia"
+    },
+    "source.field.place": {
+      "en": "Place",
+      "pl": "Miejsce"
+    },
+    "source.field.medium": {
+      "en": "Medium",
+      "pl": "Nośnik"
+    },
+    "source.field.duration": {
+      "en": "Duration",
+      "pl": "Czas trwania"
+    },
+    "source.field.description": {
+      "en": "Description",
+      "pl": "Opis"
+    },
+    "source.field.archivedAs": {
+      "en": "Archived as",
+      "pl": "Zarchiwizowano jako"
+    },
+    "source.field.sha256": {
+      "en": "SHA-256",
+      "pl": "SHA-256"
+    },
+    "source.field.url": {
+      "en": "URL",
+      "pl": "URL"
+    },
+    "source.field.accessed": {
+      "en": "Accessed",
+      "pl": "Data dostępu"
+    },
+    "source.field.access": {
+      "en": "Access",
+      "pl": "Warunki dostępu"
+    },
+    "source.field.requestOf": {
+      "en": "Request of",
+      "pl": "Data zlecenia"
+    },
+    "source.field.by": {
+      "en": "By",
+      "pl": "Kanał"
+    },
+    "source.field.notArchived": {
+      "en": "Not archived",
+      "pl": "Nie zarchiwizowano"
+    },
+    "source.type.contract": {
+      "en": "Contract",
+      "pl": "Umowa"
+    },
+    "source.type.legalSource": {
+      "en": "Legal source",
+      "pl": "Źródło prawa"
+    },
+    "source.type.officialRecord": {
+      "en": "Official record",
+      "pl": "Wpis urzędowy"
+    },
+    "source.type.financialRecord": {
+      "en": "Financial record",
+      "pl": "Dokument finansowy"
+    },
+    "source.type.correspondence": {
+      "en": "Correspondence",
+      "pl": "Korespondencja"
+    },
+    "source.type.email": {
+      "en": "Email",
+      "pl": "Wiadomość e-mail"
+    },
+    "source.type.minutes": {
+      "en": "Minutes",
+      "pl": "Protokół"
+    },
+    "source.type.report": {
+      "en": "Report",
+      "pl": "Raport"
+    },
+    "source.type.specification": {
+      "en": "Specification",
+      "pl": "Specyfikacja"
+    },
+    "source.type.standard": {
+      "en": "Standard",
+      "pl": "Norma"
+    },
+    "source.type.publication": {
+      "en": "Publication",
+      "pl": "Publikacja"
+    },
+    "source.type.webPage": {
+      "en": "Web page",
+      "pl": "Strona internetowa"
+    },
+    "source.type.presentation": {
+      "en": "Presentation",
+      "pl": "Prezentacja"
+    },
+    "source.type.workbook": {
+      "en": "Workbook",
+      "pl": "Skoroszyt"
+    },
+    "source.type.ticket": {
+      "en": "Ticket",
+      "pl": "Zgłoszenie"
+    },
+    "source.type.repository": {
+      "en": "Repository",
+      "pl": "Repozytorium"
+    },
+    "source.type.systemOutput": {
+      "en": "System output",
+      "pl": "Dane z systemu"
+    },
+    "source.type.image": {
+      "en": "Image",
+      "pl": "Obraz"
+    },
+    "source.type.recording": {
+      "en": "Recording",
+      "pl": "Nagranie"
+    },
+    "source.type.other": {
+      "en": "Other",
+      "pl": "Inny"
+    },
+    "source.status.draft": {
+      "en": "draft",
+      "pl": "roboczy"
+    },
+    "source.status.final": {
+      "en": "final",
+      "pl": "ostateczny"
+    },
+    "source.value.unknown": {
+      "en": "unknown",
+      "pl": "nie ustalono"
+    },
+    "source.heading": {
+      "en": "Sources",
+      "pl": "Źródła"
+    },
+    "citation.inferencePrefix": {
+      "en": "Inferred from:",
+      "pl": "Wniosek na podstawie:"
+    },
+    "diagram.titlePrefix": {
+      "en": "Diagram of",
+      "pl": "Schemat"
+    },
+    "locator.line": {
+      "en": "line",
+      "pl": "wiersz"
+    },
+    "locator.lines": {
+      "en": "lines",
+      "pl": "wiersze"
+    },
+    "locator.page": {
+      "en": "page",
+      "pl": "strona"
+    },
+    "locator.pages": {
+      "en": "pages",
+      "pl": "strony"
+    },
+    "locator.section": {
+      "en": "section",
+      "pl": "sekcja"
+    },
+    "locator.sheet": {
+      "en": "sheet",
+      "pl": "arkusz"
+    },
+    "locator.row": {
+      "en": "row",
+      "pl": "wiersz"
+    },
+    "locator.rows": {
+      "en": "rows",
+      "pl": "wiersze"
+    },
+    "locator.cell": {
+      "en": "cell",
+      "pl": "komórka"
+    },
+    "rendering.footnoteContinuation": {
+      "en": "(continued)",
+      "pl": "(ciąg dalszy)"
+    },
+    "rendering.appendixCaption": {
+      "en": "Appendix",
+      "pl": "Załącznik"
+    },
+    "rendering.cautionCaption": {
+      "en": "Caution",
+      "pl": "Przestroga"
+    },
+    "rendering.chapterSignifier": {
+      "en": "Chapter",
+      "pl": "Rozdział"
+    },
+    "rendering.exampleCaption": {
+      "en": "Example",
+      "pl": "Przykład"
+    },
+    "rendering.figureCaption": {
+      "en": "Figure",
+      "pl": "Rysunek"
+    },
+    "rendering.importantCaption": {
+      "en": "Important",
+      "pl": "Ważne"
+    },
+    "rendering.lastUpdateLabel": {
+      "en": "Last updated",
+      "pl": "Ostatnia aktualizacja"
+    },
+    "rendering.mannameTitle": {
+      "en": "Name",
+      "pl": "Nazwa"
+    },
+    "rendering.noteCaption": {
+      "en": "Note",
+      "pl": "Uwaga"
+    },
+    "rendering.partSignifier": {
+      "en": "Part",
+      "pl": "Część"
+    },
+    "rendering.sectionRefsig": {
+      "en": "Section",
+      "pl": "Sekcja"
+    },
+    "rendering.tableCaption": {
+      "en": "Table",
+      "pl": "Tabela"
+    },
+    "rendering.tipCaption": {
+      "en": "Tip",
+      "pl": "Wskazówka"
+    },
+    "rendering.tocTitle": {
+      "en": "Table of Contents",
+      "pl": "Spis treści"
+    },
+    "rendering.untitledLabel": {
+      "en": "Untitled",
+      "pl": "Bez tytułu"
+    },
+    "rendering.versionLabel": {
+      "en": "Version",
+      "pl": "Wersja"
+    },
+    "rendering.warningCaption": {
+      "en": "Warning",
+      "pl": "Ostrzeżenie"
+    }
+  }
+}

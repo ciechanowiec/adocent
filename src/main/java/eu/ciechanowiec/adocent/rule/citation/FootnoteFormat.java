@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.MediaType;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
@@ -37,7 +38,7 @@ record FootnoteFormat() implements BuiltInCheck {
         CitationReading reading = new CitationReading(parsed);
         Map<String, CitedFootnote> definitions = reading.definitions();
         Set<String> images = document.markup().bibliography().stream()
-            .filter(entry -> entry.type().filter("Image"::equals).isPresent())
+            .filter(entry -> entry.type().filter(MediaType.IMAGE::equals).isPresent())
             .map(entry -> entry.anchor().id()).collect(Collectors.toUnmodifiableSet());
         List<CitedFootnote> footnotes = reading.footnotes();
         Stream<Finding> forms = footnotes.stream().flatMap(

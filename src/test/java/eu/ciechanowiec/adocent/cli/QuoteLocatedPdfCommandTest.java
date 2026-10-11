@@ -52,7 +52,7 @@ class QuoteLocatedPdfCommandTest {
         String reported = reported(root, original, report(GATE, ROAD));
         WRONG.forEach(
             locator -> assertEquals(
-                ELSEWHERE.formatted(locator, REPORT, "page 3"),
+                ELSEWHERE.formatted(new SourceNotation(language).locator(locator), REPORT, "page 3"),
                 QuoteLocatedCommandTest.locatedAt(located(run, language, reported, locator), original).get("message")
                     .asString()
             )
@@ -61,7 +61,8 @@ class QuoteLocatedPdfCommandTest {
             locator -> assertEquals(ExitCode.COMPLETED, located(run, language, reported, locator).code(), locator)
         );
         assertEquals(
-            "The locator \"page 9\" names no pages of \"%s\", which has 4 pages, ".formatted(REPORT)
+            "The locator \"%s\" names no pages of \"%s\", which has 4 pages, "
+                .formatted(new SourceNotation(language).locator("page 9"), REPORT)
                 + "and the pages the quote stands on print no number it names",
             QuoteLocatedCommandTest.locatedAt(located(run, language, reported, "page 9"), original).get("message")
                 .asString()
@@ -85,14 +86,18 @@ class QuoteLocatedPdfCommandTest {
         byte[] moved = report(ROAD, GATE);
         String reported = reported(root, original, report);
         Files.write(root.resolve(REPORT), moved);
-        String cited = reported.replace(ITEM, ITEM.replace("line 1", "page 1"));
+        String cited = reported.replace(
+            new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, "page 1")
+        );
         QuoteLocatedCommandTest.committed(root, included, cited.replace(digest(report), digest(moved)));
         assertEquals(
-            ELSEWHERE.formatted("page 1", REPORT, "page 4"),
+            ELSEWHERE.formatted(new SourceNotation(language).locator("page 1"), REPORT, "page 4"),
             QuoteLocatedCommandTest.locatedAt(QuoteLocatedCommandTest.lint(run, language), original).get("message")
                 .asString()
         );
-        String repaired = reported.replace(ITEM, ITEM.replace("line 1", "page 2"));
+        String repaired = reported.replace(
+            new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, "page 2")
+        );
         QuoteLocatedCommandTest.committed(root, included, repaired.replace(digest(report), digest(moved)));
         assertEquals(ExitCode.COMPLETED, QuoteLocatedCommandTest.lint(run, language).code());
         Files.write(root.resolve(REPORT), report);
@@ -139,7 +144,9 @@ class QuoteLocatedPdfCommandTest {
     @SneakyThrows
     static Outcome located(CommandRun run, String language, String reported, String locator) {
         Files.writeString(
-            run.workingDirectory().resolve(INCLUDED), reported.replace(ITEM, ITEM.replace("line 1", locator))
+            run.workingDirectory().resolve(INCLUDED), reported.replace(
+                new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, locator)
+            )
         );
         return QuoteLocatedCommandTest.lint(run, language);
     }

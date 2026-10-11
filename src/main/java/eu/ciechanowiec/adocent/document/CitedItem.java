@@ -90,21 +90,21 @@ public record CitedItem(String written, int offset) {
     }
 
     /**
-     * Gives the locator of a quoted item exactly as it was written, between the separators around it.
+     * Gives the locator of a source item exactly as it was written, between the separators around it.
      *
-     * @return the written locator, absent when the item carries no quote or writes no locator
+     * @return the written locator, absent when the item writes no locator
      */
     public Optional<String> locator() {
-        return this.quoted().flatMap(match -> Optional.ofNullable(match.group(LOCATOR)));
+        return this.read().flatMap(match -> Optional.ofNullable(match.group(LOCATOR)));
     }
 
     /**
-     * Gives the zero-based offset of the locator of a quoted item in the expanded source.
+     * Gives the zero-based offset of the locator of a source item in the expanded source.
      *
-     * @return the offset, absent when the item carries no quote or writes no locator
+     * @return the offset, absent when the item writes no locator
      */
     public Optional<Integer> locatorOffset() {
-        return this.quoted().flatMap(
+        return this.read().flatMap(
             match -> Optional.ofNullable(match.group(LOCATOR)).map(_ -> this.offset() + match.start(LOCATOR))
         );
     }

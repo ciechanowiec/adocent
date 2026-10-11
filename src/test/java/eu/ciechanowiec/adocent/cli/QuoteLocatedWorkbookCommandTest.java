@@ -79,24 +79,36 @@ class QuoteLocatedWorkbookCommandTest {
         String sheeted = original.replace(ARCHIVE, WORKBOOK).replace(recorded(original), digest(bytes));
         committed(root, included, sheeted);
         WRONG.forEach(
-            (locator, place) -> assertAt(located(run, language, sheeted, locator), original, locator, place)
+            (locator, place) -> assertAt(
+                located(run, language, sheeted, locator), original, new SourceNotation(language).locator(locator), place
+            )
         );
         RIGHT.forEach(
             locator -> assertEquals(ExitCode.COMPLETED, located(run, language, sheeted, locator).code(), locator)
         );
-        Files.writeString(included, sheeted.replace(ITEM, NUMBER));
+        String numeric = sheeted.replace(
+            new SourceNotation(language).citation(ITEM),
+            NUMBER.replace("sheet Gates, cell C2", new SourceNotation(language).locator("sheet Gates, cell C2"))
+        );
+        Files.writeString(included, numeric);
         assertEquals(ExitCode.COMPLETED, lint(run, language).code());
-        Files.writeString(included, sheeted.replace(ITEM, NUMBER.replace("59.8+", "59+")));
+        Files.writeString(included, numeric.replace("59.8+", "59+"));
         assertEquals(
-            "The quote is not in the cells the locator \"sheet Gates, cell C2\" names in \"%s\", ".formatted(WORKBOOK)
+            "The quote is not in the cells the locator \"%s\" names in \"%s\", "
+                .formatted(new SourceNotation(language).locator("sheet Gates, cell C2"), WORKBOOK)
                 + "and no cells of one sheet carry it whole",
             single(lint(run, language)).get("message").asString()
         );
         byte[] moved = workbook(MOVED);
         Files.write(root.resolve(WORKBOOK), moved);
-        String cited = sheeted.replace(ITEM, ITEM.replace("line 1", "sheet Gates, row 2"));
+        String cited = sheeted.replace(
+            new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, "sheet Gates, row 2")
+        );
         committed(root, included, cited.replace(digest(bytes), digest(moved)));
-        assertAt(lint(run, language), original, "sheet Gates, row 2", "sheet Gates, row 3");
+        assertAt(
+            lint(run, language), original, new SourceNotation(language).locator("sheet Gates, row 2"),
+            "sheet Gates, row 3"
+        );
         Files.write(root.resolve(WORKBOOK), bytes);
         committed(root, included, cited);
         assertEquals(ExitCode.COMPLETED, lint(run, language).code());
@@ -107,7 +119,9 @@ class QuoteLocatedWorkbookCommandTest {
     @SneakyThrows
     private static Outcome located(CommandRun run, String language, String sheeted, String locator) {
         Files.writeString(
-            run.workingDirectory().resolve(INCLUDED), sheeted.replace(ITEM, ITEM.replace("line 1", locator))
+            run.workingDirectory().resolve(INCLUDED), sheeted.replace(
+                new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, locator)
+            )
         );
         return lint(run, language);
     }

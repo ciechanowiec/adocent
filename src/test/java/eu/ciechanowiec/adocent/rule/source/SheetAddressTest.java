@@ -23,6 +23,8 @@ class SheetAddressTest {
             "sheet Prices, row 2|Prices|2-2|1-16384",
             "sheet Prices, rows 2-4|Prices|2-4|1-16384",
             "sheet Prices, cell B7|Prices|7-7|2-2",
+            "sheet Prices, wiersz 2|Prices|2-2|1-16384",
+            "arkusz Prices, row 2|Prices|2-2|1-16384",
             "arkusz Prices, wiersz 2|Prices|2-2|1-16384",
             "arkusz Prices, wiersze 3-9|Prices|3-9|1-16384",
             "arkusz Prices, komórka XFD1048576|Prices|1048576-1048576|16384-16384",
@@ -40,7 +42,7 @@ class SheetAddressTest {
     @ValueSource(
         strings = {
             "Prices!B7", "'Price list'!B7", "row 2", "sheet Prices", "Sheet Prices, row 2", "sheet Prices, Row 2",
-            "sheet Prices, cell b7", "sheet Prices, row two", "sheet Prices, wiersz 2", "arkusz Prices, row 2",
+            "sheet Prices, cell b7", "sheet Prices, row two",
             "prices.xlsx, sheet Prices, row 2x", "line 2", "sheet \"Prices\" row 2", "sheet Prices, rows 2 - 4",
             "sheet \"Prices\", row 2", "sheet 'Price list', row 1", "sheet `Prices`, row 2", "sheet  Prices, row 2",
             "sheet Prices , row 2", "arkusz \"Prices\", komórka A1", "sheet Prices\", cell A1", "sheet 'Prices, row 2"

@@ -1,9 +1,13 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.facts.AccessField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.facts.SourceRecord;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -30,11 +34,11 @@ import java.util.stream.Stream;
  */
 record Bibliography(DocumentSource source, Optional<List<SourceRecord>> ownership) {
 
-    private static final List<Map.Entry<SourceClass, List<String>>> CLASSES = List.of(
-        Map.entry(SourceClass.ARCHIVED_FILE, List.of("Archived as", "SHA-256")),
-        Map.entry(SourceClass.REQUEST, List.of("Request of", "By")),
-        Map.entry(SourceClass.NOT_ARCHIVABLE, List.of("Not archived")),
-        Map.entry(SourceClass.WEB_SOURCE, List.of("URL", "Accessed"))
+    private static final List<Map.Entry<SourceClass, List<SourceFieldName>>> CLASSES = List.of(
+        Map.entry(SourceClass.ARCHIVED_FILE, List.of(AccessField.ARCHIVED_AS, AccessField.SHA_256)),
+        Map.entry(SourceClass.REQUEST, List.of(AccessField.REQUEST_OF, AccessField.BY)),
+        Map.entry(SourceClass.NOT_ARCHIVABLE, List.of(AccessField.NOT_ARCHIVED)),
+        Map.entry(SourceClass.WEB_SOURCE, List.of(AccessField.URL, AccessField.ACCESSED))
     );
 
     Bibliography(DocumentSource source) {
@@ -63,23 +67,26 @@ record Bibliography(DocumentSource source, Optional<List<SourceRecord>> ownershi
     }
 
     private static BibliographyEntry entry(BibliographyItem item) {
-        Map<String, String> fields = fields(item);
+        Map<SourceFieldName, String> fields = fields(item);
         return new BibliographyEntry(
             item.declaration().anchor().orElseThrow(), item.label(), fields, classOf(fields.keySet()),
-            Optional.ofNullable(fields.get("Type")), Optional.ofNullable(fields.get("Status")), item.span()
+            Optional.ofNullable(fields.get(CommonField.TYPE)).flatMap(WordingCatalog.carried()::type), Optional
+                .ofNullable(fields.get(CommonField.STATUS)), item.span()
         );
     }
 
-    private static Map<String, String> fields(BibliographyItem item) {
-        return item.block().fields().stream().collect(
+    private static Map<SourceFieldName, String> fields(BibliographyItem item) {
+        return item.block().fields().stream().filter(field -> field.name().isPresent()).collect(
             Collectors.collectingAndThen(
-                Collectors.toMap(SourceField::key, SourceField::value, (_, repeated) -> repeated, LinkedHashMap::new),
+                Collectors.toMap(
+                    field -> field.name().orElseThrow(), SourceField::value, (first, _) -> first, LinkedHashMap::new
+                ),
                 Collections::unmodifiableMap
             )
         );
     }
 
-    private static SourceClass classOf(Collection<String> labels) {
+    private static SourceClass classOf(Collection<SourceFieldName> labels) {
         return CLASSES.stream()
             .filter(declared -> labels.containsAll(declared.getValue()))
             .map(Map.Entry::getKey)

@@ -95,10 +95,14 @@ class QuoteLocatedMailCommandTest {
         Files.writeString(root.resolve(THREAD), moved, StandardCharsets.ISO_8859_1);
         String piotr = "piotr@example.com, 23 September 2026 09:10 +02:00";
         String anna = "anna.nowak@example.com, 24 September 2026 16:45 +02:00";
-        String cited = mailed.replace(ITEM, ITEM.replace("line 1", piotr));
+        String cited = mailed.replace(
+            new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, piotr)
+        );
         QuoteLocatedCommandTest.committed(root, included, cited.replace(digest(thread), digest(moved)));
         assertAt(QuoteLocatedCommandTest.lint(run, language), original, piotr, ANNA);
-        String repaired = mailed.replace(ITEM, ITEM.replace("line 1", anna));
+        String repaired = mailed.replace(
+            new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, anna)
+        );
         QuoteLocatedCommandTest.committed(root, included, repaired.replace(digest(thread), digest(moved)));
         assertEquals(ExitCode.COMPLETED, QuoteLocatedCommandTest.lint(run, language).code());
         Files.writeString(root.resolve(THREAD), thread, StandardCharsets.ISO_8859_1);
@@ -126,7 +130,9 @@ class QuoteLocatedMailCommandTest {
     @SneakyThrows
     private static Outcome located(CommandRun run, String language, String mailed, String locator) {
         Files.writeString(
-            run.workingDirectory().resolve(INCLUDED), mailed.replace(ITEM, ITEM.replace("line 1", locator))
+            run.workingDirectory().resolve(INCLUDED), mailed.replace(
+                new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, locator)
+            )
         );
         return QuoteLocatedCommandTest.lint(run, language);
     }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
@@ -126,7 +127,7 @@ class DeclaredTitleSpellingTest {
             List.of(), document.facts().sourceRecords().getFirst()
                 .fields().orElseThrow().values().getFirst().positions()
         );
-        assertEquals(TITLE, document.document().markup().bibliography().getFirst().fields().get("Title"));
+        assertEquals(TITLE, document.document().markup().bibliography().getFirst().fields().get(CommonField.TITLE));
         assertEquals(List.of(), new AmericanSpelling(NOTHING).findings(document));
         assertEquals(List.of(), new ConsistentSpelling(NOTHING).findings(document));
     }

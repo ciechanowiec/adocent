@@ -49,7 +49,9 @@ class QuoteLocatedSectionCommandTest {
         String reported = reported(root, original, archive, bytes(suffix, GATE, ROAD));
         List.of("section Terms", "sekcja 1", "terms" + suffix + ", section Terms").forEach(
             locator -> assertEquals(
-                ELSEWHERE.formatted(locator, archive, "section \"2.1 Retention\""),
+                ELSEWHERE.formatted(
+                    new SourceNotation(language).locator(locator), archive, "section \"2.1 Retention\""
+                ),
                 message(QuoteLocatedPdfCommandTest.located(run, language, reported, locator), original),
                 locator
             )
@@ -60,7 +62,8 @@ class QuoteLocatedSectionCommandTest {
             )
         );
         assertEquals(
-            "The locator \"section Warranty\" names no section of \"%s\", ".formatted(archive)
+            "The locator \"%s\" names no section of \"%s\", "
+                .formatted(new SourceNotation(language).locator("section Warranty"), archive)
                 + "which has no heading \"Warranty\" and does not mention it",
             message(QuoteLocatedPdfCommandTest.located(run, language, reported, "section Warranty"), original)
         );
@@ -86,13 +89,15 @@ class QuoteLocatedSectionCommandTest {
         byte[] moved = bytes(suffix, ROAD, GATE);
         String reported = reported(root, original, archive, document);
         Files.write(root.resolve(archive), moved);
-        String cited = reported.replace(ITEM, ITEM.replace("line 1", "section 2.1"));
+        String cited = reported.replace(
+            new SourceNotation(language).citation(ITEM), new SourceNotation(language).item(ITEM, "section 2.1")
+        );
         String digested = QuoteLocatedPdfCommandTest.digest(document);
         QuoteLocatedCommandTest.committed(
             root, included, cited.replace(digested, QuoteLocatedPdfCommandTest.digest(moved))
         );
         assertEquals(
-            ELSEWHERE.formatted("section 2.1", archive, "section \"Terms\""),
+            ELSEWHERE.formatted(new SourceNotation(language).locator("section 2.1"), archive, "section \"Terms\""),
             message(QuoteLocatedCommandTest.lint(run, language), original)
         );
         Files.write(root.resolve(archive), document);

@@ -22,7 +22,7 @@ record SourceFieldForm(EntryBlock block) {
     List<Finding> findings() {
         Collection<String> seen = new HashSet<>();
         return Stream.concat(
-            this.block().fields().stream().filter(field -> !seen.add(field.key()))
+            this.block().fields().stream().filter(field -> !seen.add(field.identity()))
                 .map(
                     field -> Finding.at(
                         field.line(), "The field \"%s\" is written twice in one entry"

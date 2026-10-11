@@ -78,6 +78,8 @@ class InitializationCommandTest {
     void writesAReadmeTemplateThatLintPasses(@TempDir Path workspace) {
         CommandRun run = new CommandRun(workspace);
         run.perform(INIT);
+        assertFalse(Files.exists(workspace.resolve(".adocent/wording.json")));
+        assertFalse(Files.exists(workspace.resolve(".adocent/wording.schema.json")));
         Outcome outcome = run.perform(LINT, DOCUMENT);
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
     }

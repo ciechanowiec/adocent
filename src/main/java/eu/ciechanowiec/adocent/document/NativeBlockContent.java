@@ -1,8 +1,11 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.NativeContent;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.asciidoctor.ast.Block;
+import org.asciidoctor.ast.ContentNode;
 import org.asciidoctor.ast.StructuralNode;
 
 /**
@@ -19,6 +22,18 @@ record NativeBlockContent(StructuralNode node) {
      */
     Optional<NativeContent> read() {
         return Optional.of(this.node()).filter(Block.class::isInstance).map(Block.class::cast)
-            .map(block -> new NativeContent(block.getSource(), block.getSubstitutions()));
+            .map(
+                block -> new NativeContent(
+                    block.getSource(), block.getSubstitutions(), Optional.ofNullable(block.getTitle()),
+                    textLanguage(block)
+                )
+            );
+    }
+
+    private static Optional<Language> textLanguage(ContentNode node) {
+        return Stream.of(Language.values()).filter(language -> node.hasRole("lang-" + language.label()))
+            .findFirst().or(
+                () -> Optional.ofNullable(node.getParent()).flatMap(NativeBlockContent::textLanguage)
+            );
     }
 }

@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.wording.LocatorForm;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -22,9 +23,7 @@ import java.util.regex.Pattern;
  */
 record PageAddress(LineAddress span) {
 
-    private static final Pattern FORM = Pattern.compile(
-        "^(?:(?<file>.+), )?(?:(?:page|strona) (?<line>[0-9]+)|(?:pages|strony) (?<from>[0-9]+)-(?<to>[0-9]+))$"
-    );
+    private static final Pattern FORM = LocatorForm.PAGE.pattern();
 
     /**
      * Reads the page address a locator writes.

@@ -2,14 +2,17 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.SourceField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
@@ -39,18 +42,18 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
     }
 
     private static Stream<Finding> title(SourceReading reading, BibliographyEntry entry) {
-        String key = EntrySchema.TITLE.key();
+        SourceFieldName key = EntrySchema.TITLE.key();
         if (!entry.fields().containsKey(key)) {
             return Stream.of(
                 Finding.at(
-                    entry, "Every source entry requires a \"Title\" field, even when its "
-                        + "reference label gives the title"
+                    entry, ("Every source entry requires a \"%s\" field, even when its "
+                        + "reference label gives the title").formatted(reading.label(key))
                 )
             );
         }
         return FieldShape.TEXT.fits(entry.fields().get(key), reading.document().language())
             ? Stream.empty()
-            : Stream.of(reading.found(entry, key, "The \"Title\" field must not be blank"));
+            : Stream.of(reading.found(entry, key, "The \"%s\" field must not be blank".formatted(reading.label(key))));
     }
 
     /*
@@ -68,8 +71,8 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
     }
 
     private static Finding untyped(SourceReading reading, BibliographyEntry entry) {
-        String catalog = String.join(", ", SourceTypes.names());
-        return entry.type()
+        String catalog = String.join(", ", SourceTypes.names(reading.document().language()));
+        return Optional.ofNullable(entry.fields().get(CommonField.TYPE))
             .map(
                 stated -> reading.found(
                     entry,
@@ -81,7 +84,7 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
                 () -> Finding.at(
                     entry,
                     "The entry states no \"%s\", which is picked from the closed type catalog: %s"
-                        .formatted(EntrySchema.TYPE.key(), catalog)
+                        .formatted(reading.label(EntrySchema.TYPE.key()), catalog)
                 )
             );
     }
@@ -89,18 +92,18 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
     private static List<Finding> checked(
         SourceReading reading, BibliographyEntry entry, Collection<SchemaField> ordered
     ) {
-        return Stream.concat(ordered(reading, entry, ordered), lacking(entry, ordered)).toList();
+        return Stream.concat(ordered(reading, entry, ordered), lacking(reading, entry, ordered)).toList();
     }
 
     private static Stream<Finding> ordered(
         SourceReading reading, BibliographyEntry entry, Collection<SchemaField> ordered
     ) {
-        List<String> keys = ordered.stream().map(SchemaField::key).toList();
-        String stated = String.join(", ", keys);
+        List<SourceFieldName> keys = ordered.stream().map(SchemaField::key).toList();
+        String stated = String.join(", ", keys.stream().map(reading::label).toList());
         Collection<Finding> found = new ArrayList<>();
         int previous = -1;
         for (SourceField field : reading.written(entry)) {
-            int index = keys.indexOf(field.key());
+            int index = field.name().map(keys::indexOf).orElse(-1);
             found.addAll(placed(field, index, previous, stated));
             previous = Math.max(previous, index);
         }
@@ -127,7 +130,9 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
             : List.of();
     }
 
-    private static Stream<Finding> lacking(BibliographyEntry entry, Collection<SchemaField> ordered) {
+    private static Stream<Finding> lacking(
+        SourceReading reading, BibliographyEntry entry, Collection<SchemaField> ordered
+    ) {
         return new EntrySchema(entry).required()
             .stream()
             .filter(ordered::contains)
@@ -138,7 +143,7 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
                 field -> Finding.at(
                     entry,
                     "The entry lacks the field \"%s\", which its type and its class require"
-                        .formatted(field.key())
+                        .formatted(reading.label(field.key()))
                 )
             );
     }

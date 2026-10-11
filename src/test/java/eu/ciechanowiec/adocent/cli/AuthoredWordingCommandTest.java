@@ -33,7 +33,10 @@ class AuthoredWordingCommandTest {
         String note = "pl".equals(language) ? "Zwykły przypis." : "An ordinary note.";
         String protectedQuote = "\n\n[quote]\n____\n" + QUOTATION + "\n____";
         String control = original.replace(claim, "[[gate]]" + claim + "footnote:[" + note + "]" + protectedQuote)
-            .replace("Type:: Report", "Type:: Report\nStatus:: final, archived");
+            .replace(
+                new SourceNotation(language).fields("Type:: Report"),
+                new SourceNotation(language).fields("Type:: Report\nStatus:: final, archived")
+            );
         Files.writeString(input, control);
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
         for (String punctuation : List.of(";", Character.toString(ELLIPSIS))) {
@@ -46,9 +49,12 @@ class AuthoredWordingCommandTest {
                 )
             );
         }
-        String field = control.replace("final, archived", "final; archived");
+        String status = new SourceNotation(language).finalStatus();
+        String field = control.replace(status + ", archived", status + "; archived");
         Files.writeString(input, field);
-        assertFinding(CitationFormCommandTest.findings(run, language), "Prose.Semicolons", field, "Status:: final;");
+        assertFinding(
+            CitationFormCommandTest.findings(run, language), "Prose.Semicolons", field, "Status:: " + status + ";"
+        );
         Files.writeString(input, control);
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
         assertInlineProtection(run, input, control, language);

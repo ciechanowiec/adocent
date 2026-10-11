@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -31,11 +34,11 @@ record StatusRequired(ProjectRepository repository) implements BuiltInCheck {
         return new SourceReading(parsed, this.repository())
             .entries()
             .stream()
-            .flatMap(StatusRequired::finding)
+            .flatMap(entry -> finding(entry, parsed.document().language()))
             .toList();
     }
 
-    private static Stream<Finding> finding(BibliographyEntry entry) {
+    private static Stream<Finding> finding(BibliographyEntry entry, Language language) {
         return entry.type()
             .filter(_ -> new EntrySchema(entry).statusRequired())
             .filter(_ -> entry.status().isEmpty())
@@ -43,8 +46,13 @@ record StatusRequired(ProjectRepository repository) implements BuiltInCheck {
             .map(
                 type -> Finding.at(
                     entry,
-                    ("The %s entry states no \"%s\" field, where its standing - draft or final - decides "
-                        + "what it can support").formatted(type, EntrySchema.STATUS.key())
+                    ("The %s entry states no \"%s\" field, where its standing - %s or %s - decides "
+                        + "what it can support").formatted(
+                            WordingCatalog.carried().text(type, language),
+                            WordingCatalog.carried().text(EntrySchema.STATUS.key(), language),
+                            WordingCatalog.carried().text(MarkerWording.STATUS_DRAFT, language),
+                            WordingCatalog.carried().text(MarkerWording.STATUS_FINAL, language)
+                        )
                 )
             );
     }

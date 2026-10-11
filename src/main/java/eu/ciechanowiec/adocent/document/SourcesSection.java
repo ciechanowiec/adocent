@@ -1,10 +1,12 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
-import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceRecord;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -43,10 +45,6 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
 
     private static final Pattern HEADING = Pattern.compile("^(=+)\\s+(\\S.*)$");
 
-    private static final String ENGLISH_TITLE = "Sources";
-
-    private static final String POLISH_TITLE = "Źródła";
-
     private static final int TITLE_OFFSET = 2;
 
     /**
@@ -72,16 +70,6 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
      */
     public SourcesSection(ParsedDocument parsed) {
         this(parsed.document().source(), Optional.of(parsed.facts().sourceRecords()));
-    }
-
-    /**
-     * Gives the title the bibliography section is written under in one document language.
-     *
-     * @param language the language of the document
-     * @return the title of the bibliography section
-     */
-    public static String title(Language language) {
-        return language == Language.POLISH ? POLISH_TITLE : ENGLISH_TITLE;
     }
 
     /**
@@ -243,7 +231,7 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
     }
 
     private static boolean bibliographic(String title) {
-        return ENGLISH_TITLE.equals(title) || POLISH_TITLE.equals(title);
+        return WordingCatalog.carried().find(List.of(MarkerWording.SOURCES), title).isPresent();
     }
 
     private List<Integer> recordsIn(List<Integer> written) {
@@ -254,7 +242,7 @@ public record SourcesSection(DocumentSource source, Optional<List<SourceRecord>>
             .filter(position -> EntryBlock.STYLE.equals(this.source().at(position + 1).text().strip()))
             .filter(
                 position -> EntryBlock.field(this.source().at(position + TITLE_OFFSET))
-                    .filter(field -> "Title".equals(field.key())).isPresent()
+                    .filter(field -> field.name().filter(CommonField.TITLE::equals).isPresent()).isPresent()
             );
         return Stream.concat(
             writtenRecords, this.ownership().stream().flatMap(List::stream).map(SourceRecord::position)

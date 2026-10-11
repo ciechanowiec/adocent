@@ -12,8 +12,6 @@ import java.util.regex.Pattern;
  */
 record DrawingShape(List<String> lines, Optional<String> title) {
 
-    private static final Pattern DECLARED = Pattern.compile("Diagram of [A-Za-z]+(?: [A-Za-z]+)*");
-
     private static final Pattern PARTICIPANTS = Pattern.compile(
         "[ \\t]*[A-Za-z][A-Za-z0-9_-]*"
             + "(?:[ \\t]{2,}[A-Za-z][A-Za-z0-9_-]*)+[ \\t]*"
@@ -29,7 +27,7 @@ record DrawingShape(List<String> lines, Optional<String> title) {
 
     boolean recognised() {
         DrawingGrid grid = new DrawingGrid(this.lines());
-        boolean declared = this.title().filter(value -> DECLARED.matcher(value).matches()).isPresent();
+        boolean declared = this.title().flatMap(value -> new DrawingTitle(value).prefix()).isPresent();
         List<DrawingBox> boxes = DrawingBox.in(grid).stream().filter(box -> declared || box.walled(grid)).toList();
         DrawingGrid annotated = new DrawingGrid(new DrawingLabels(this.lines(), boxes).masked());
         if (boxes.isEmpty() || !annotated.contained(boxes)) {
@@ -50,7 +48,7 @@ record DrawingShape(List<String> lines, Optional<String> title) {
         );
     }
 
-    private static boolean sequence(List<String> rows) {
+    static boolean sequence(List<String> rows) {
         if (rows.size() < 3 || !PARTICIPANTS.matcher(rows.getFirst()).matches()) {
             return false;
         }

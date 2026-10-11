@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
@@ -206,7 +207,9 @@ class BibliographyFormatTest {
         Files.writeString(included, (SECTION + ENTRY).replace("[[sources]]\n", "[[sources]]\n" + gap));
         ParsedDocument changed = workspace.parsed(document);
         assertFinding(new BibliographyFormat().findings(changed), INCLUDED, 1, DETACHED);
-        assertEquals("Record", changed.document().markup().bibliography().getFirst().fields().get("Title"));
+        assertEquals(
+            "Record", changed.document().markup().bibliography().getFirst().fields().get(CommonField.TITLE)
+        );
         Files.writeString(included, SECTION + ENTRY);
         assertEquals(List.of(), new BibliographyFormat().findings(workspace.parsed(document)));
     }

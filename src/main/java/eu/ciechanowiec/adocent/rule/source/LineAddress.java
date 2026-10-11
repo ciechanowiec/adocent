@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.wording.LocatorForm;
 import java.math.BigInteger;
 import java.util.Collection;
 import java.util.Optional;
@@ -25,9 +26,7 @@ import java.util.stream.Stream;
  */
 record LineAddress(int first, int last) {
 
-    private static final Pattern FORM = Pattern.compile(
-        "^(?:(?<file>.+), )?(?:(?:line|wiersz) (?<line>[0-9]+)|(?:lines|wiersze) (?<from>[0-9]+)-(?<to>[0-9]+))$"
-    );
+    private static final Pattern FORM = LocatorForm.LINE.pattern();
 
     private static final BigInteger LARGEST = BigInteger.valueOf(Integer.MAX_VALUE);
 

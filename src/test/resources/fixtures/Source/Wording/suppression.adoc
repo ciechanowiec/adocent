@@ -1,0 +1,13 @@
+// adocent-disable Source.Wording
+= Source Wording
+
+[[sources]]
+== Sources
+
+. [[report,Annual report]]_Annual report_
+[horizontal.source-fields]
+Tytuł:: Annual report
+Type:: Report
+Status:: final
+Not archived:: paper copy
+// adocent-enable Source.Wording

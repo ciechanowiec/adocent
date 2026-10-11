@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Anchor;
+import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
@@ -42,7 +43,9 @@ class BibliographyRecoveryTest {
         assertEquals(List.of("sources", RECORD), anchors(before));
         fixtures.written("records.adoc", control.replace("[[sources]]", marker));
         ParsedDocument changed = included(fixtures);
-        assertEquals("Record", changed.document().markup().bibliography().getFirst().fields().get("Title"));
+        assertEquals(
+            "Record", changed.document().markup().bibliography().getFirst().fields().get(CommonField.TITLE)
+        );
         assertEquals(before.document().markup().bibliography(), changed.document().markup().bibliography());
         assertEquals("[[Sources]]".equals(marker) ? List.of("Sources", RECORD) : List.of(RECORD), anchors(changed));
         assertEquals(
@@ -72,7 +75,9 @@ class BibliographyRecoveryTest {
                 .map(item -> item.declaration().identifier()).toList()
         );
         assertTrue(new SourcesSection(document.document().source()).heading().isEmpty());
-        assertEquals("Record", document.document().markup().bibliography().getFirst().fields().get("Title"));
+        assertEquals(
+            "Record", document.document().markup().bibliography().getFirst().fields().get(CommonField.TITLE)
+        );
         assertEquals(
             Fixtures.span("records.adoc 4:1-4:27"), document.document().markup().bibliography().getFirst().span()
         );

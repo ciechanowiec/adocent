@@ -10,22 +10,23 @@ import java.util.Optional;
  *
  * <p>The class of an entry follows from the fields it carries rather than from anything it declares,
  * so an entry carrying the fields of no class, or of two, is left unclassified for a rule to object
- * to. The fields are kept as written, keyed by the label in front of each of them.
+ * to. Field values retain their original wording and are keyed by stable identities. Native source
+ * records retain the written labels, unknown fields and repeated occurrences.
  *
  * @param anchor      the anchor the entry declares, which a citation points at
  * @param label       the reference label the entry is written with
- * @param fields      the fields of the entry, keyed by their labels and in the order they are written
+ * @param fields      the first value of each recognized field, keyed by identity and kept in written order
  * @param sourceClass the class the fields of the entry put it in
- * @param type        the type the entry states, when it states one
+ * @param type        the recognized source type, absent for a missing or unknown type value
  * @param status      the status the entry states, when it states one
  * @param span        the place in the sources the entry was written at
  */
 public record BibliographyEntry(
     Anchor anchor,
     String label,
-    Map<String, String> fields,
+    Map<SourceFieldName, String> fields,
     SourceClass sourceClass,
-    Optional<String> type,
+    Optional<SourceType> type,
     Optional<String> status,
     SourceSpan span
 ) implements DocumentElement {
@@ -38,11 +39,11 @@ public record BibliographyEntry(
     }
 
     @Override
-    public Map<String, String> fields() {
+    public Map<SourceFieldName, String> fields() {
         return ordered(this.fields);
     }
 
-    private static Map<String, String> ordered(Map<String, String> fields) {
+    private static Map<SourceFieldName, String> ordered(Map<SourceFieldName, String> fields) {
         return Collections.unmodifiableMap(new LinkedHashMap<>(fields));
     }
 }

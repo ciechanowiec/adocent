@@ -51,7 +51,10 @@
       "properties": {
         "footnotes": {
           "type": "string",
-          "enum": ["floating", "end"],
+          "enum": [
+            "floating",
+            "end"
+          ],
           "default": "floating",
           "description": "Place PDF and DOCX notes at the bottom of their markers' pages (floating) or at the end of the whole document (end). DOCX end placement uses Word endnotes. HTML always uses document-end notes. Both article and book use continuous numbering without chapter-end collections."
         },
@@ -347,7 +350,6 @@
         "Structure.AboutSection",
         "Structure.HTMLFooter",
         "Structure.ConfiguredAttribute",
-
         "Markup.ExplicitAnchors",
         "Markup.AnchorFormat",
         "Markup.AnchorInCodeSpan",
@@ -383,7 +385,6 @@
         "Markup.NoUnicodeEllipsis",
         "Markup.RenderDiagnostics",
         "Markup.UnrenderedFootnote",
-
         "Prose.Patronizing",
         "Prose.EditingCommentary",
         "Prose.TooWordy",
@@ -412,7 +413,6 @@
         "Prose.Repetition",
         "Prose.Annotations",
         "Prose.LyHyphens",
-
         "Terminology.Abbreviations",
         "Terminology.Acronyms",
         "Terminology.WordList",
@@ -422,7 +422,6 @@
         "Terminology.GroupTerms",
         "Terminology.RASSyndrome",
         "Terminology.TermForm",
-
         "Convention.DateFormat",
         "Convention.Duration",
         "Convention.Clock",
@@ -439,7 +438,6 @@
         "Convention.SentenceSpacing",
         "Convention.DecimalPlaces",
         "Convention.Arithmetic",
-
         "Readability.SentenceLength",
         "Readability.ParagraphSentences",
         "Readability.ParagraphLength",
@@ -447,7 +445,6 @@
         "Readability.NominalizationDensity",
         "Readability.ConcreteVocabulary",
         "Readability.Index",
-
         "Diagram.Tabs",
         "Diagram.TrailingSpace",
         "Diagram.Charset",
@@ -458,7 +455,6 @@
         "Diagram.CornerSupport",
         "Diagram.JunctionSupport",
         "Diagram.LifelineAlignment",
-
         "Citation.FootnoteFormat",
         "Citation.QuoteDelimiters",
         "Citation.InferencePrefix",
@@ -466,7 +462,6 @@
         "Citation.ClosedSourceList",
         "Citation.Overreach",
         "Citation.UnrenderedQuote",
-
         "Source.FieldSchema",
         "Source.TypeSchema",
         "Source.ClassSchema",
@@ -481,17 +476,18 @@
         "Source.GitPinned",
         "Source.GitPinnedDraft",
         "Source.LineEndings",
-
         "English.AmericanSpelling",
         "English.ConsistentSpelling",
         "English.Contractions",
         "English.HeadingTitleCase",
         "English.InterrogativeHeadings",
-
         "Polish.HeadingSentenceCase",
         "Polish.InterrogativeHeadings",
         "Polish.BadWords",
-        "Polish.Substitutions"
+        "Polish.Substitutions",
+        "Source.Wording",
+        "Citation.Wording",
+        "Diagram.TitleLanguage"
       ]
     }
   }

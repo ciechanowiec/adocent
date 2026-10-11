@@ -2,15 +2,18 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.document.SourceField;
+import eu.ciechanowiec.adocent.facts.AccessField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -36,7 +39,7 @@ record SourceReading(ParsedDocument parsed, ProjectRepository repository) {
     /**
      * The field an entry of the archived file class names its archived copy in.
      */
-    static final String ARCHIVE = "Archived as";
+    static final SourceFieldName ARCHIVE = AccessField.ARCHIVED_AS;
 
     private static final Path SOURCES = Path.of(".adocent", "resources", "sources");
 
@@ -136,10 +139,10 @@ record SourceReading(ParsedDocument parsed, ProjectRepository repository) {
      * @param message what the rule objects to
      * @return the finding
      */
-    Finding found(BibliographyEntry entry, String key, String message) {
+    Finding found(BibliographyEntry entry, SourceFieldName key, String message) {
         return this.written(entry)
             .stream()
-            .filter(field -> field.key().equals(key))
+            .filter(field -> field.name().filter(key::equals).isPresent())
             .map(field -> Finding.at(field.line(), message))
             .findFirst()
             .orElseGet(() -> Finding.at(entry, message));
@@ -164,6 +167,10 @@ record SourceReading(ParsedDocument parsed, ProjectRepository repository) {
         return opened.isEmpty() || opened.charAt(opened.length() - 1) != MONOSPACE
             ? opened
             : opened.substring(0, opened.length() - 1);
+    }
+
+    String label(SourceFieldName key) {
+        return WordingCatalog.carried().text(key, this.document().language());
     }
 
     Document document() {

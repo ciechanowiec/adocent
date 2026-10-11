@@ -1,24 +1,25 @@
 package eu.ciechanowiec.adocent.conformance;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.cli.ExitCode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import lombok.SneakyThrows;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * The lint command run over the specification of this project.
+ * The current build's lint command enforcing its own specification and writing guidelines.
  *
- * <p>The reading is about the run rather than about the document. What it asks is that linting a
- * real document of real length reaches a verdict, writes one well-formed result, and locates every
- * finding well enough for an author to open it. What the specification is found to say is written
- * into the build directory for whoever reads the build, and decides nothing: a document is not
- * required to be free of findings for the command over it to be correct, and silencing a finding by
- * editing the document would prove the opposite of what this reads for.
+ * <p>The real repository configuration and document sources are copied into an isolated workspace.
+ * The commands run the classes Maven just compiled, so no installed adocent supplies the verdict.
+ * Any finding, including a warning, fails the build. Reports retain every finding for repair.
  */
 class SpecificationLintTest {
 
@@ -30,31 +31,35 @@ class SpecificationLintTest {
      */
     private static final String JSON = "--json";
 
-    private static final Path RECORD
-        = Path.of("target", "conformance", "specification-findings.txt");
+    private static final Path RECORDS = Path.of("target", "conformance");
 
     /*
-     * Linting the whole specification takes about a minute on an otherwise idle machine, which leaves
+     * Linting a whole repository document takes about a minute on an otherwise idle machine, which leaves
      * the project-wide ceiling no headroom once the machine does other work. The reading is about the
-     * run finishing with a well-formed result rather than about its speed, so this one run is given
-     * three minutes.
+     * documents meeting their rules rather than about lint speed, so each document gets three minutes.
      */
-    @Test
+    @ParameterizedTest
+    @MethodSource("documents")
     @Timeout(value = 3, unit = TimeUnit.MINUTES)
     @SneakyThrows
-    void reachesAVerdictOverTheSpecificationAndWritesOneWellFormedResult(@TempDir Path workspace) {
-        Completion completion = SpecificationRun.over(workspace)
-            .performed(LINT, SpecificationRun.SPECIFICATION, JSON);
+    void lintsTheRepositoryDocumentWithoutAnyFinding(String document, @TempDir Path workspace) {
+        Completion completion = SpecificationRun.over(workspace).performed(LINT, document, JSON);
         assertTrue(completion.finished(), completion.written());
         Findings raised = new Findings(completion.output());
         assertTrue(raised.wellFormed(), completion.written());
         assertTrue(raised.located(), completion.output());
-        Files.createDirectories(RECORD.getParent());
+        Files.createDirectories(RECORDS);
         Files.writeString(
-            RECORD,
+            RECORDS.resolve(document + "-findings.txt"),
             "Findings raised against %s: %d%n%s%n".formatted(
-                SpecificationRun.SPECIFICATION, raised.count(), raised.stated()
+                document, raised.count(), raised.stated()
             )
         );
+        assertEquals(ExitCode.COMPLETED, completion.code(), raised.stated());
+        assertEquals(0, raised.count(), raised.stated());
+    }
+
+    private static Stream<String> documents() {
+        return SpecificationRun.DOCUMENTS.stream();
     }
 }

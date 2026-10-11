@@ -19,6 +19,7 @@ public record CitationChecks() {
      */
     public List<BuiltInCheck> all() {
         return List.of(
+            new CitationWording(),
             new BibliographyFormat(),
             new ClosedSourceList(),
             new FootnoteFormat(),

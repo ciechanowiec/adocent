@@ -95,7 +95,11 @@ class ArchiveIdentityCommandTest {
         Files.writeString(root.resolve(".adocent/vocabulary.txt"), "Sources\n");
         Files.writeString(root.resolve(ARCHIVE), BYTES);
         Files.createDirectories(root.resolve("bibliography"));
-        Files.writeString(root.resolve(INCLUDED), text(language));
+        Files.writeString(
+            root.resolve(INCLUDED), new SourceNotation(language).fields(
+                new SourceNotation(language).citation(text(language))
+            )
+        );
         run.document(document(language), "include::../bibliography/entry.adoc[]\n");
         git.perform("add", ".");
         git.perform("commit", "-q", "-m", "Record the archive");
@@ -135,7 +139,10 @@ class ArchiveIdentityCommandTest {
     }
 
     static int fieldLine(String original, String key) {
-        return original.lines().takeWhile(line -> !line.startsWith(key + "::")).toList().size() + 1;
+        String english = new SourceNotation("en").field(key) + "::";
+        String polish = new SourceNotation("pl").field(key) + "::";
+        return original.lines().takeWhile(line -> !line.startsWith(english) && !line.startsWith(polish)).toList().size()
+            + 1;
     }
 
     private static String fragment(BuiltInDefaults defaults, String name) {

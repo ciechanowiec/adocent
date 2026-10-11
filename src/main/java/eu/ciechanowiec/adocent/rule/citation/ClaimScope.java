@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import eu.ciechanowiec.adocent.facts.SourceType;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,7 +32,7 @@ record ClaimScope(CitationReading reading, ClaimSignals signals) {
      */
     List<UnsupportedClaim> unsupported() {
         Map<String, CitedFootnote> definitions = this.reading().definitions();
-        Map<String, String> types = this.types();
+        Map<String, SourceType> types = this.types();
         return ClaimSegment.in(this.reading().footnotes())
             .stream()
             .map(segment -> this.evidence(segment, definitions, types))
@@ -43,7 +44,7 @@ record ClaimScope(CitationReading reading, ClaimSignals signals) {
             .toList();
     }
 
-    private Map<String, String> types() {
+    private Map<String, SourceType> types() {
         return this.reading()
             .document()
             .markup()
@@ -62,7 +63,7 @@ record ClaimScope(CitationReading reading, ClaimSignals signals) {
     private ClaimEvidence evidence(
         ClaimSegment segment,
         Map<String, CitedFootnote> definitions,
-        Map<String, String> types
+        Map<String, SourceType> types
     ) {
         List<CitedFootnote> citations = segment.footnotes()
             .stream()

@@ -1,9 +1,12 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import eu.ciechanowiec.adocent.rule.wording.DurationNotation;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * The shape a field value is written in.
@@ -48,7 +51,7 @@ enum FieldShape {
     /**
      * The standing of an artifact, with room for an elaboration after it.
      */
-    STANDING("(?s)(?:draft|final)\\b.*", "draft or final, with an elaboration allowed after it"),
+    STANDING("", "a source status"),
 
     /**
      * An electronic mail address, optionally introduced by the name behind it.
@@ -87,6 +90,8 @@ enum FieldShape {
     boolean fits(CharSequence value, Language language) {
         return switch (this) {
             case DURATION -> DurationNotation.accepts(value);
+            case STANDING -> Stream.of(MarkerWording.STATUS_DRAFT, MarkerWording.STATUS_FINAL)
+                .anyMatch(term -> WordingCatalog.carried().prefix(term, value.toString()).isPresent());
             case PARTIAL_DATE -> DateNotation.partial(value, language);
             case MOMENT -> DateNotation.moment(value, language);
             default -> this.written.matcher(value).matches();
@@ -105,6 +110,10 @@ enum FieldShape {
                 .formatted(DateNotation.fullExample(language), DateNotation.monthExample(language));
             case MOMENT -> "a named-month date and time, such as %s 17:00 UTC, with an explicit time zone"
                 .formatted(DateNotation.fullExample(language));
+            case STANDING -> "%s or %s, with an elaboration allowed after it".formatted(
+                WordingCatalog.carried().text(MarkerWording.STATUS_DRAFT, language),
+                WordingCatalog.carried().text(MarkerWording.STATUS_FINAL, language)
+            );
             default -> this.expected;
         };
     }

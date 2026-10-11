@@ -21,6 +21,8 @@ import tools.jackson.databind.JsonNode;
  */
 class EmailFieldsCommandTest {
 
+    private static final String FIELD_SEPARATOR = ":: ";
+
     private static final String ARCHIVE = ".adocent/resources/sources/record.txt";
 
     private static final String MESSAGE = ".adocent/resources/sources/gate.eml";
@@ -61,32 +63,46 @@ class EmailFieldsCommandTest {
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         Files.writeString(root.resolve(MESSAGE), MAIL, StandardCharsets.ISO_8859_1);
-        String mailed = original.replace(ARCHIVE, MESSAGE)
-            .replace(recorded(original), digest())
-            .replace(ITEM, ITEM.replace("line 1", "page 1"))
-            .replace("Type:: Report\n", "Type:: Email\nSender:: " + SENDER + "\nSent on:: " + sent + "\n");
+        String mailed = mailed(original, language, sent);
+        String senderField = new SourceNotation(language).field("Sender");
         QuoteLocatedCommandTest.committed(root, included, mailed);
         assertEquals(ExitCode.COMPLETED, QuoteLocatedCommandTest.lint(run, language).code());
         String bob = "Bob <bob@example.com>";
-        QuoteLocatedCommandTest.committed(root, included, mailed.replace("Sender:: " + SENDER, "Sender:: " + bob));
-        assertAt(
-            QuoteLocatedCommandTest.lint(run, language), mailed, "Sender:: ",
-            "The \"Sender\" value \"%s\" is not the sender of \"%s\", which is %s".formatted(bob, MESSAGE, SENDER)
+        QuoteLocatedCommandTest.committed(
+            root, included, mailed.replace(senderField + FIELD_SEPARATOR + SENDER, senderField + FIELD_SEPARATOR + bob)
         );
-        String late = sent.replace("14:05", "14:06");
-        QuoteLocatedCommandTest.committed(root, included, mailed.replace("Sent on:: " + sent, "Sent on:: " + late));
         assertAt(
-            QuoteLocatedCommandTest.lint(run, language), mailed, "Sent on:: ",
-            "The \"Sent on\" value \"%s\" is not when \"%s\" was sent, which is 22 September 2026 14:05:31 +02:00"
-                .formatted(late, MESSAGE)
+            QuoteLocatedCommandTest.lint(run, language), mailed, senderField + FIELD_SEPARATOR,
+            "The \"%s\" value \"%s\" is not the sender of \"%s\", which is %s"
+                .formatted(senderField, bob, MESSAGE, SENDER)
+        );
+        String sentField = new SourceNotation(language).field("Sent on");
+        String late = sent.replace("14:05", "14:06");
+        QuoteLocatedCommandTest.committed(
+            root, included, mailed.replace(sentField + FIELD_SEPARATOR + sent, sentField + FIELD_SEPARATOR + late)
+        );
+        assertAt(
+            QuoteLocatedCommandTest.lint(run, language), mailed, sentField + FIELD_SEPARATOR,
+            "The \"%s\" value \"%s\" is not when \"%s\" was sent, which is 22 September 2026 14:05:31 +02:00"
+                .formatted(sentField, late, MESSAGE)
         );
         QuoteLocatedCommandTest.committed(
-            root, included, mailed.replace("Sent on:: " + sent, "Sent on:: " + repaired)
+            root, included, mailed.replace(sentField + FIELD_SEPARATOR + sent, sentField + FIELD_SEPARATOR + repaired)
         );
         assertEquals(ExitCode.COMPLETED, QuoteLocatedCommandTest.lint(run, language).code());
         Files.delete(root.resolve(MESSAGE));
         QuoteLocatedCommandTest.committed(root, included, original);
         assertEquals(ExitCode.COMPLETED, QuoteLocatedCommandTest.lint(run, language).code());
+    }
+
+    private static String mailed(String original, String language, String sent) {
+        SourceNotation notation = new SourceNotation(language);
+        return original.replace(ARCHIVE, MESSAGE).replace(recorded(original), digest())
+            .replace(notation.citation(ITEM), notation.item(ITEM, "page 1"))
+            .replace(
+                notation.fields("Type:: Report\n"),
+                notation.fields("Type:: Email\nSender:: " + SENDER + "\nSent on:: " + sent + "\n")
+            );
     }
 
     private static void assertAt(Outcome outcome, String mailed, String field, String message) {

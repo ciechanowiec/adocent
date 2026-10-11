@@ -1,7 +1,11 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
+import eu.ciechanowiec.adocent.facts.CommonField;
+import eu.ciechanowiec.adocent.facts.InstrumentType;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -23,17 +27,17 @@ record EntrySchema(BibliographyEntry entry) {
     /**
      * The field every entry carries, whatever its type or class.
      */
-    static final SchemaField TITLE = new SchemaField("Title", FieldShape.TEXT);
+    static final SchemaField TITLE = new SchemaField(CommonField.TITLE, FieldShape.TEXT);
 
     /**
      * The field the type of an entry is stated in.
      */
-    static final SchemaField TYPE = new SchemaField("Type", FieldShape.TEXT);
+    static final SchemaField TYPE = new SchemaField(CommonField.TYPE, FieldShape.TEXT);
 
     /**
      * The field the standing of an artifact is stated in.
      */
-    static final SchemaField STATUS = new SchemaField("Status", FieldShape.STANDING);
+    static final SchemaField STATUS = new SchemaField(CommonField.STATUS, FieldShape.STANDING);
 
     /**
      * Gives the one class the fields of the entry put it in.
@@ -88,7 +92,7 @@ record EntrySchema(BibliographyEntry entry) {
      *         standing is contestable, which the available fields do not establish
      */
     boolean statusRequired() {
-        return this.entry().type().filter("Contract"::equals).isPresent();
+        return this.entry().type().filter(InstrumentType.CONTRACT::equals).isPresent();
     }
 
     /**
@@ -96,11 +100,11 @@ record EntrySchema(BibliographyEntry entry) {
      *
      * @return the labels, separated by commas, in the order the entry writes them
      */
-    String stated() {
+    String stated(Language language) {
         return this.ordered()
             .orElseGet(List::of)
             .stream()
-            .map(SchemaField::key)
+            .map(field -> WordingCatalog.carried().text(field.key(), language))
             .collect(Collectors.joining(", "));
     }
 

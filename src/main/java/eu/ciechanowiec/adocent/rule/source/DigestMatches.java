@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.source;
 
+import eu.ciechanowiec.adocent.facts.AccessField;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +21,7 @@ import java.util.Optional;
  */
 record DigestMatches(ProjectEvidence evidence) implements BuiltInCheck {
 
-    private static final String DIGEST = "SHA-256";
+    private static final SourceFieldName DIGEST = AccessField.SHA_256;
 
     private static final int DELIMITERS = 2;
 

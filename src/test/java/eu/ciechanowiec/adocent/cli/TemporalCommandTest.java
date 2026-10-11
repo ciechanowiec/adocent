@@ -27,7 +27,8 @@ class TemporalCommandTest {
         String heading = wording(language, "== About the Document", "== Opis dokumentu");
         String month = wording(language, "August 2028", "sierpień 2028");
         String control = original.replace(previous, sentence).replace(
-            "Type:: Report", "Type:: Report\nDate:: " + month
+            new SourceNotation(language).fields("Type:: Report"),
+            new SourceNotation(language).fields("Type:: Report\nDate:: " + month)
         );
         run.configured("document:\n  about: |-\n" + (heading + "\n\n" + sentence).indent(4) + "rules: {}\n");
         Files.writeString(input, control);
@@ -35,7 +36,7 @@ class TemporalCommandTest {
         assertMutation(
             run, language, new Mutation(
                 control.replace(month, "2028-08"),
-                "Source.FieldSchema", "Date::"
+                "Source.FieldSchema", new SourceNotation(language).field("Date") + "::"
             )
         );
         Files.writeString(input, control);
