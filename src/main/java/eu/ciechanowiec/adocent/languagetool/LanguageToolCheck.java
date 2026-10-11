@@ -174,8 +174,30 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         String worded = checking.readings().worded(sentence);
         ReferenceNaming naming = checking.readings().naming(sentence);
         String shown = naming.shown();
-        return matched(engine, sentence, shown).stream()
-            .filter(match -> AuthorApostrophes.keeps(worded, match))
+        Stream<RuleMatch> authored = matched(engine, sentence, shown).stream()
+            .filter(match -> AuthorApostrophes.keeps(worded, match));
+        return grammatical(authored, standing)
+            .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
+            .filter(match -> MarkedControlLabel.keeps(naming, match))
+            .map(match -> located(match, naming))
+            .filter(match -> MarkedPunctuation.keeps(written, match))
+            .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
+            .filter(match -> FixedCaseName.keeps(worded, this.vocabulary(), match))
+            .filter(match -> objecting(worded, match))
+            .filter(match -> this.objected(written, worded, checking.expansions(), match))
+            .flatMap(
+                match -> checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())
+                    .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, match)))
+                    .stream()
+            ).toList();
+    }
+
+    /*
+     * Grammar filters share the upstream sentence coordinates. Source-wording filters run after
+     * these matches are carried back onto the author's markup.
+     */
+    private static Stream<RuleMatch> grammatical(Stream<RuleMatch> matches, boolean standing) {
+        return matches
             .filter(ApplicationCollocation::keeps)
             .filter(AttributiveParticiple::keeps)
             .filter(BareParticiple::keeps)
@@ -187,6 +209,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(CoordinatedSeries::keeps)
             .filter(DeterminedParticiple::keeps)
             .filter(GerundObject::keeps)
+            .filter(HyphenatedSubject::keeps)
             .filter(IdentifyingNumber::keeps)
             .filter(IntroducedConjunction::keeps)
             .filter(LaterNounPhrase::keeps)
@@ -204,20 +227,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(RelativeAttachment::keeps)
             .filter(RelativeOne::keeps)
             .filter(SeparateNegation::keeps)
-            .filter(TerminalPlural::keeps)
-            .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
-            .filter(match -> MarkedControlLabel.keeps(naming, match))
-            .map(match -> located(match, naming))
-            .filter(match -> MarkedPunctuation.keeps(written, match))
-            .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
-            .filter(match -> FixedCaseName.keeps(worded, this.vocabulary(), match))
-            .filter(match -> objecting(worded, match))
-            .filter(match -> this.objected(written, worded, checking.expansions(), match))
-            .flatMap(
-                match -> checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())
-                    .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, match)))
-                    .stream()
-            ).toList();
+            .filter(TerminalPlural::keeps);
     }
 
     /*
