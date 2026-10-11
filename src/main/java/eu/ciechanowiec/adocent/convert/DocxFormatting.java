@@ -60,7 +60,7 @@ record DocxFormatting(Path target, List<ExampleBoundary> examples) {
         DocxArchive footnoted = corrected(
             corrected(numbered, STYLES, new StyleCorrections().all()), FOOTNOTES, new FootnoteCorrections().all()
         );
-        corrected(footnoted, DOCUMENT, body).writtenTo(this.target());
+        new ConsecutiveNotes().applied(corrected(footnoted, DOCUMENT, body)).writtenTo(this.target());
     }
 
     private static DocxArchive corrected(
