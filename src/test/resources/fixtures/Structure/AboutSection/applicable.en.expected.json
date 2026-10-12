@@ -3,7 +3,7 @@
     "path": "applicable.en.adoc",
     "rule": "Structure.AboutSection",
     "message": "The document.about required document fragment is missing",
-    "line": 25,
+    "line": 37,
     "column": 1,
     "severity": "error"
   }

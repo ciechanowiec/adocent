@@ -44,18 +44,30 @@ document:
 
     . The source text of this document is written in the https://asciidoc.org[AsciiDoc^] markup language.
     . The source text of this document must follow the link:README-guideline-writing.adoc[Writing Guideline for Utilitarian Non-Fiction^]. The guideline is stored beside the source text in the same Git repository.
-    . The https://github.com/ciechanowiec/adocent[`adocent`^] application lints and converts the source text of this document.
-    . To lint the source text of this document, run this command from the directory containing the source text:
+    . The https://github.com/ciechanowiec/adocent[`adocent`^] application lints, converts, and watches the source text of this document.
+    . *Linting*
+    +
+    To lint the source text of this document, run this command from the directory containing the source text:
     +
     [source,bash,subs="attributes+"]
     ----
     adocent lint "{docname}{docfilesuffix}"
     ----
-    . To export this document to HTML, PDF, and DOCX, run this command from the directory containing the source text:
+    . *Converting*
+    +
+    To convert this document to HTML, PDF, and DOCX, run this command from the directory containing the source text:
     +
     [source,bash,subs="attributes+"]
     ----
     adocent convert "{docname}{docfilesuffix}" --to html --to pdf --to docx
+    ----
+    . *Watching*
+    +
+    To open a live HTML preview of this document, run this command from the directory containing the source text:
+    +
+    [source,bash,subs="attributes+"]
+    ----
+    adocent watch "{docname}{docfilesuffix}"
     ----
   htmlFooter: |-
     ifdef::backend-html5[]
@@ -75,18 +87,30 @@ languages:
 
         . Tekst źródłowy tego dokumentu jest napisany w języku znaczników https://asciidoc.org[AsciiDoc^].
         . Tekst źródłowy tego dokumentu musi być zgodny z link:README-guideline-writing.adoc[Wytycznymi pisania tekstów użytkowych^]. Wytyczne są przechowywane obok tekstu źródłowego w tym samym repozytorium Git.
-        . Aplikacja https://github.com/ciechanowiec/adocent[`adocent`^] sprawdza i konwertuje tekst źródłowy tego dokumentu.
-        . Aby sprawdzić tekst źródłowy tego dokumentu, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
+        . Aplikacja https://github.com/ciechanowiec/adocent[`adocent`^] sprawdza, konwertuje i obserwuje tekst źródłowy tego dokumentu.
+        . *Sprawdzanie*
+        +
+        Aby sprawdzić tekst źródłowy tego dokumentu, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
         +
         [source,bash,subs="attributes+"]
         ----
         adocent lint "{docname}{docfilesuffix}"
         ----
-        . Aby wyeksportować ten dokument do formatów HTML, PDF i DOCX, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
+        . *Konwertowanie*
+        +
+        Aby przekonwertować ten dokument do formatów HTML, PDF i DOCX, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
         +
         [source,bash,subs="attributes+"]
         ----
         adocent convert "{docname}{docfilesuffix}" --to html --to pdf --to docx
+        ----
+        . *Obserwowanie*
+        +
+        Aby otworzyć podgląd HTML tego dokumentu odświeżany po zapisaniu zmian, uruchom następujące polecenie z katalogu zawierającego tekst źródłowy:
+        +
+        [source,bash,subs="attributes+"]
+        ----
+        adocent watch "{docname}{docfilesuffix}"
         ----
 
 rules: {}
