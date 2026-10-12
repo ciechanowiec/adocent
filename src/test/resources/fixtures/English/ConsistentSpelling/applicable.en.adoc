@@ -1,0 +1,6 @@
+= Example
+
+[source,text]
+----
+The colour of the label is fixed, and the color of the border follows it.
+----

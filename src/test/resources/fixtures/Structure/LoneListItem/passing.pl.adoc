@@ -1,0 +1,35 @@
+= Dokument
+
+== Alpha
+
+* Pierwszy element
+* Drugi element
+
+== Consecutive Blocks
+
+. Pierwszy element carries two examples.
++
+.First example
+====
+* The first nested item
+* Drugi element zagnieżdżony
+====
++
+.Second example
+====
+The second example.
+====
+
+. Drugi element follows the examples.
+
+== Written Inside Table Cells
+
+|===
+a|
+* Pierwszy element written in a cell
+* Drugi element written in a cell
+
+a|
+* Jedyny element of the cell beside it
+* Drugi element obok niego
+|===

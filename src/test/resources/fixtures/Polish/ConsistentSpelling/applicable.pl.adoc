@@ -1,0 +1,6 @@
+= Dokument
+
+[source,text]
+----
+Pospieszny raport był krótki. Autor pośpiesznego raportu podpisał dokument.
+----

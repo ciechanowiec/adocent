@@ -1,0 +1,13 @@
+= Dokument
+
+. *Zasady Unieważniania Pamięci*
++
+Pamięć usuwa wpis po zmianie rekordu źródłowego.
+
+. *SQL Limity Dzierżaw Puli*
++
+Pula ogranicza liczbę dzierżaw.
+
+. *Zasady unieważniania pamięci.*
++
+Pamięć zachowuje wpis do zmiany rekordu źródłowego.

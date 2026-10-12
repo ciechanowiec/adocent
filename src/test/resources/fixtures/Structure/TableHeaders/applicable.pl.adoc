@@ -1,0 +1,7 @@
+= Dokument
+
+[cols="1,1",options="header"]
+|===
+|Nazwa |
+|Element |Gotowy
+|===

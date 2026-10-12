@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Source.QuoteOcr",
+    "message": "The quote is not in the text recognized in \".adocent/resources/sources/sample.png\", and recognition is lossy, so it has to be verified by eye",
+    "line": 15,
+    "column": 53,
+    "severity": "warning"
+  }
+]

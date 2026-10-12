@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.ExternalLinkTarget
+Dostawca opisuje https://example.com/limits[limit połączeń].

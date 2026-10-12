@@ -1,0 +1,3 @@
+= Dokument
+
+Wybierz wartość między 5-10.

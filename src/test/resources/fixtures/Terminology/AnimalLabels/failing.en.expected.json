@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Terminology.AnimalLabels",
+    "message": "'bird-like' describes what the single adjective 'avine' names",
+    "line": 3,
+    "column": 18,
+    "severity": "error"
+  }
+]

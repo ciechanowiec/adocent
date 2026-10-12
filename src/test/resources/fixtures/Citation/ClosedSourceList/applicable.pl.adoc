@@ -1,0 +1,25 @@
+= Storage Notes
+
+The example below is markup on display rather than a citation of this document:
+
+----
+The retention period is 90 calendar days.footnote:absent[<<missing-spec>>, s. 12: "+The retention period is 90 calendar days.+"]
+----
+
+The notation is written as `footnote:absent[<<missing-spec>>, s. 12]` in the sources.
+
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s. 12: "+The retention period is 90 calendar days.+"]
+
+The chart is described in the appendix.footnote:absent[<<storage-spec>>, s. 1: "+The record.+"; <<missing-spec>>, s. 3: "+the chart is in the appendix+"]
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage of customer records
+Typ:: Specyfikacja
+System:: Records platform
+Status:: ostateczny
+Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

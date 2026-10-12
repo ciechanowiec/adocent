@@ -2,18 +2,23 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.TableCell;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Column coverage follows native headers and physical span slots.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class TableHeadersTest {
 
     private static final int LONG_SVG_PREFIX = 20_000;
@@ -22,11 +27,17 @@ class TableHeadersTest {
 
     private static final String TITLE = "= Title\n\n";
 
+    private final Language language;
+
+    TableHeadersTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void preservesANativeGraphicHeader(@TempDir Path root) {
         String table = "[cols=\"1,1\",options=\"header\"]\n|===\n|image:status.svg[Status] |Name\n|Ready |Item\n|===";
         assertEquals(
-            List.of(), new StructureWorkspace(root).raised(TITLE + table + NEWLINE, new TableHeaders())
+            List.of(), new StructureWorkspace(root, this.language).raised(TITLE + table + NEWLINE, new TableHeaders())
         );
     }
 
@@ -38,7 +49,7 @@ class TableHeadersTest {
     )
     void acceptsRealHeadersAndSpans(String table, @TempDir Path root) {
         assertEquals(
-            List.of(), new StructureWorkspace(root).raised(TITLE + table + NEWLINE, new TableHeaders())
+            List.of(), new StructureWorkspace(root, this.language).raised(TITLE + table + NEWLINE, new TableHeaders())
         );
     }
 
@@ -51,14 +62,14 @@ class TableHeadersTest {
     )
     void rejectsUncoveredColumns(String table, @TempDir Path root) {
         assertEquals(
-            1, new StructureWorkspace(root).raised(TITLE + table + NEWLINE, new TableHeaders()).size()
+            1, new StructureWorkspace(root, this.language).raised(TITLE + table + NEWLINE, new TableHeaders()).size()
         );
     }
 
     @Test
     void projectsVerticalSpansToPhysicalBodyColumns(@TempDir Path root) {
         String table = "[cols=\"1,1,1\",options=\"header\"]\n|===\n.2+|Group |Name |Status\n|Item |Ready\n|===";
-        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root, this.language).parsed(TITLE + table + NEWLINE);
         assertEquals(List.of(), new TableHeaders().findings(document));
         assertEquals(
             List.of(1, 2, 3, 2, 3), document.document().body().paragraphs().stream()
@@ -70,7 +81,7 @@ class TableHeadersTest {
     @ValueSource(strings = {"<i></i>", "<em></em>", "<i> </i>", "<svg></svg>", "<svg><g></g></svg>"})
     void refusesEmptyPassthroughFormattingAsAHeader(String formatting, @TempDir Path root) {
         String table = "[cols=\"1,1\",options=\"header\"]\n|===\n|pass:[" + formatting + "] |Name\n|Ready |Item\n|===";
-        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root, this.language).parsed(TITLE + table + NEWLINE);
         assertEquals(
             formatting, document.facts().structure().tables().getFirst().headers().getFirst().text()
         );
@@ -80,7 +91,9 @@ class TableHeadersTest {
     @Test
     void retainsActualNativeFontIconRendering(@TempDir Path root) {
         String table = "[cols=\"1,1\",options=\"header\"]\n|===\n|icon:check[] |Name\n|Ready |Item\n|===";
-        ParsedDocument document = new StructureWorkspace(root).parsed("= Title\n:icons: font\n\n" + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root, this.language).parsed(
+            "= Title\n:icons: font\n\n" + table + NEWLINE
+        );
         assertEquals(
             "<span class=\"icon\"><i class=\"fa fa-check\"></i></span>",
             document.facts().structure().tables().getFirst().headers().getFirst().text()
@@ -93,7 +106,7 @@ class TableHeadersTest {
     void retainsExplicitSvgDrawingContent(String shape, @TempDir Path root) {
         String graphic = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">" + shape + "</svg>";
         String table = "[cols=\"1,1\",options=\"header\"]\n|===\n|pass:[" + graphic + "] |Name\n|Ready |Item\n|===";
-        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root, this.language).parsed(TITLE + table + NEWLINE);
         assertEquals(
             graphic, document.facts().structure().tables().getFirst().headers().getFirst().text()
         );
@@ -105,7 +118,7 @@ class TableHeadersTest {
         String graphic = "<svg width=\"10\" height=\"10\">" + " ".repeat(LONG_SVG_PREFIX)
             + "<rect width=\"10\" height=\"10\"/></svg>";
         String table = "[cols=\"1,1\",options=\"header\"]\n|===\n|pass:[" + graphic + "] |Name\n|Ready |Item\n|===";
-        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + table + NEWLINE);
+        ParsedDocument document = new StructureWorkspace(root, this.language).parsed(TITLE + table + NEWLINE);
         assertEquals(
             graphic, document.facts().structure().tables().getFirst().headers().getFirst().text()
         );

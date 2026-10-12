@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Slang",
+    "message": "Internet abbreviation 'rtfm' where the phrase is due",
+    "line": 9,
+    "column": 16,
+    "severity": "error"
+  }
+]

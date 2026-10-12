@@ -1,0 +1,16 @@
+= Storage Notes
+
+The web entry writes a date in prose and states nothing where it has nothing to state.
+
+[[sources]]
+== Źródła
+
+. [[retention-page,Retention Page]]_Retention Page_
+[horizontal.source-fields]
+Tytuł:: Retention of customer records
+Typ:: Strona internetowa
+Witryna:: unknown
+Status:: ostateczny
+URL:: https://example.invalid/retention
+Data dostępu:: 2024-03-12
+Warunki dostępu:: unknown

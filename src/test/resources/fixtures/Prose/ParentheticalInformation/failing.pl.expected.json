@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.ParentheticalInformation",
+    "message": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
+    "line": 3,
+    "column": 12,
+    "severity": "error"
+  }
+]

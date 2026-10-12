@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład:
+
+----
+Nagłówek faktury brzmi [.lang-en]#Paymant dates# nad tabelą.
+----
+
+Nagłówek faktury brzmi [.lang-en]#Paymant dates# nad tabelą.

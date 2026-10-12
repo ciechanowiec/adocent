@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+== Jak działa usuwanie wpisów
+
+Sekcja opisuje ten wyzwalacz.
+----

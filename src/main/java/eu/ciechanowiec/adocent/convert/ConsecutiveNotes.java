@@ -22,6 +22,8 @@ record ConsecutiveNotes() {
 
     private static final String DOCUMENT = "word/document.xml";
 
+    private static final String TYPE = "w:type=";
+
     private static final Pattern NOTES = Pattern.compile("<w:footnote\\b[^>]*>");
 
     private static final Pattern IDENTIFIER = Pattern.compile("\\bw:id=\"(-?\\d+)\"");
@@ -72,7 +74,7 @@ record ConsecutiveNotes() {
         Matcher note = NOTES.matcher(notes);
         while (note.find()) {
             Matcher identifier = IDENTIFIER.matcher(note.group());
-            if (identifier.find() && note.group().contains("w:type=") == separators) {
+            if (identifier.find() && note.group().contains(TYPE) == separators) {
                 found.add(identifier.group(1));
             }
         }

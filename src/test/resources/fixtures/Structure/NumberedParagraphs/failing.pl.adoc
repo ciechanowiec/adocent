@@ -1,0 +1,46 @@
+= Dokument
+
+== Alpha
+
+. Pierwszy akapit wprowadza sekcję.
+
+Drugi akapit nie ma numeru.
+
+== Beta
+
+Kroki obejmują:
+
+Po wprowadzeniu następuje kolejny akapit bez numeru.
+
+== Gamma
+
+Sekcję otwiera akapit bez numeru.
+
+A lead-in closes it:
+
+== Detached Introduction
+
+Notatka opisuje bramę.
+
+[cols="1,1",options="header"]
+|===
+|Brama |Drzwi
+|Otwarte |Zamknięte
+|===
+
+. The clerk collects the forms.
+. The guard locks the door.
+
+== Interrupted Numbering
+
+. The clerk collects the forms.
+. The guard locks the door.
+
+[cols="1,1",options="header"]
+|===
+|Brama |Drzwi
+|Otwarte |Zamknięte
+|===
+
+. The courier brings the parcel.
+. The office keeps the forms.

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Terminology.TermForm",
+    "message": "'dziennik błędów' conflicts with the document's form 'Dziennik Błędów'",
+    "line": 3,
+    "column": 51,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Terminology.TermForm",
+    "message": "'architekturę klient serwer' conflicts with the document's form 'architekturę klient-serwer'",
+    "line": 5,
+    "column": 53,
+    "severity": "error"
+  }
+]

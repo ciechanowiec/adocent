@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.awt.Color;
 import java.awt.Font;
@@ -17,12 +18,16 @@ import javax.imageio.ImageIO;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * Citation markup escapes that are not characters of the quoted source wording, the spacing that is
  * significant in extracted text and insignificant in recognized text, and the text of a picture
  * read back from the cache of an earlier run and written down for the runs to come.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class QuoteEvidenceTest {
 
     private static final String SENTENCE = "The retention period is 90 calendar days.";
@@ -40,6 +45,12 @@ class QuoteEvidenceTest {
     private static final int BASELINE = 95;
 
     private static final String FORMAT = "png";
+
+    private final Language language;
+
+    QuoteEvidenceTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     @SneakyThrows
@@ -116,7 +127,7 @@ class QuoteEvidenceTest {
             Archived as:: `.adocent/resources/sources/second.txt`
             SHA-256:: `+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb+`
             """;
-        List<QuoteOutcome> outcomes = new QuoteEvidence(new SourceWorkspace(workspace).reading(document))
+        List<QuoteOutcome> outcomes = new QuoteEvidence(new SourceWorkspace(workspace, this.language).reading(document))
             .checks()
             .stream()
             .map(QuoteCheck::outcome)
@@ -124,7 +135,7 @@ class QuoteEvidenceTest {
         assertEquals(List.of(QuoteOutcome.VERIFIED, QuoteOutcome.VERIFIED, QuoteOutcome.MISSING), outcomes);
     }
 
-    private static List<QuoteOutcome> outcomes(Path workspace, String archived) {
+    private List<QuoteOutcome> outcomes(Path workspace, String archived) {
         String document = """
             = Notes
 
@@ -141,7 +152,7 @@ class QuoteEvidenceTest {
             Archived as:: `.adocent/resources/sources/%s`
             SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
             """.formatted(UNSPACED, archived);
-        return new QuoteEvidence(new SourceWorkspace(workspace).reading(document))
+        return new QuoteEvidence(new SourceWorkspace(workspace, this.language).reading(document))
             .checks()
             .stream()
             .map(QuoteCheck::outcome)
@@ -183,7 +194,7 @@ class QuoteEvidenceTest {
             Archived as:: `.adocent/resources/sources/source.txt`
             SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
             """;
-        List<QuoteOutcome> outcomes = new QuoteEvidence(new SourceWorkspace(workspace).reading(document))
+        List<QuoteOutcome> outcomes = new QuoteEvidence(new SourceWorkspace(workspace, this.language).reading(document))
             .checks()
             .stream()
             .map(QuoteCheck::outcome)

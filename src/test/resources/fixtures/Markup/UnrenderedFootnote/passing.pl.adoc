@@ -1,0 +1,3 @@
+= Dokument
+
+Rozmiar puli ustala operator.footnote:[Domyślnie pula ma trzydzieści połączeń.]

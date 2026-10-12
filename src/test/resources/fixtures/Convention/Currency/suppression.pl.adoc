@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.Currency
+Opłata wynosi 40 zł PLN.
+// adocent-enable Convention.Currency

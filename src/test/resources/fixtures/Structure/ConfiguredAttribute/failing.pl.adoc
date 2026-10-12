@@ -1,0 +1,8 @@
+= Dokument
+:reproducible:
+:pdf-theme: .adocent/resources/conversion/final-report.yml
+:doctype: article
+
+== Alpha
+
+Treść akapitu.

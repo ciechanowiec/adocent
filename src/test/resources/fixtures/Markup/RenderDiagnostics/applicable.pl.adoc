@@ -1,0 +1,5 @@
+= Dokument
+
+An `include::missing-fragment.adoc[]` written inside a sentence is text rather than a directive.
+
+include::missing-fragment.adoc[]

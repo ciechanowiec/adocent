@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Readability.Index
+Dokumentacja infrastruktury przedstawia konfigurację wdrożeniową oraz instrumentację monitorowania. Platforma orkiestracyjna koordynuje skonteneryzowane obciążenia rozproszonego środowiska.
+// adocent-enable Readability.Index

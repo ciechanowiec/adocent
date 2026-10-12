@@ -14,12 +14,16 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Committed context includes every source dependency while findings stay on original archive fields.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class GitDocumentTest {
 
     private static final String ADD = "add";
@@ -35,6 +39,12 @@ class GitDocumentTest {
     private static final String WRAPPER = "bibliography/wrapper.adoc";
 
     private static final String EMPTY = "bibliography/empty.adoc";
+
+    private final Language language;
+
+    GitDocumentTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     @SneakyThrows
@@ -126,7 +136,7 @@ class GitDocumentTest {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
         workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         SourceReading reading = workspace.reading(
-            ArchiveWorkspace.entry("record", ArchiveWorkspace.ARCHIVE, ArchiveWorkspace.EMPTY_DIGEST), Language.ENGLISH
+            ArchiveWorkspace.entry("record", ArchiveWorkspace.ARCHIVE, ArchiveWorkspace.EMPTY_DIGEST), this.language
         );
         assertDraft(GitAnswer.of(reading));
         new GitCommand(root).said(ADD, ".");
@@ -134,7 +144,7 @@ class GitDocumentTest {
     }
 
     @SneakyThrows
-    private static SourceReading prepared(Path root) {
+    private SourceReading prepared(Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
         workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         Files.createDirectories(root.resolve("bibliography"));
@@ -145,17 +155,17 @@ class GitDocumentTest {
         Files.writeString(root.resolve(EMPTY), "");
         Files.writeString(root.resolve(WRAPPER), "include::entry.adoc[]\ninclude::empty.adoc[]\n");
         Files.writeString(root.resolve("tracked.txt"), "Unrelated baseline");
-        workspace.reading("include::../bibliography/wrapper.adoc[]\n", Language.ENGLISH);
+        workspace.reading("include::../bibliography/wrapper.adoc[]\n", this.language);
         GitCommand git = new GitCommand(root);
         git.said(ADD, PATHS, "documents", "bibliography", "tracked.txt");
         git.said("commit", QUIET, "-m", "Record document dependencies");
         return read(root, ROOT);
     }
 
-    private static SourceReading read(Path root, String input) {
+    private SourceReading read(Path root, String input) {
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument document = new DocumentParse(
-            repository, repository.required(root.resolve(input)), Language.ENGLISH
+            repository, repository.required(root.resolve(input)), this.language
         ).parsed();
         return new SourceReading(document, repository);
     }

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.DeclarativeHeading",
+    "message": "Heading asks a question, where a heading states the topic of its section outright",
+    "line": 3,
+    "column": 30,
+    "severity": "error"
+  }
+]

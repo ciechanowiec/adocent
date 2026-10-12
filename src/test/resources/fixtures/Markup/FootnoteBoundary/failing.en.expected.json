@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBoundary",
+    "message": "Footnote macro written directly after a monospaced span held by one backtick, which makes Asciidoctor render the delimiters of the span as literal characters",
+    "line": 3,
+    "column": 15,
+    "severity": "error"
+  }
+]

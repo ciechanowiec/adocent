@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+Spotkanie zacznie się o 12 a.m.
+----
+
+Spotkanie zacznie się o 12 a.m.

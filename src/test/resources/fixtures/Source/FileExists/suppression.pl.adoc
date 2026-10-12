@@ -1,0 +1,26 @@
+= Storage Notes
+
+One entry names a copy that was never kept, and one names a place outside the project.
+
+[[sources]]
+== Źródła
+
+// adocent-disable Source.FileExists
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage of customer records
+Typ:: Specyfikacja
+System:: Records platform
+Status:: ostateczny
+Zarchiwizowano jako:: `.adocent/resources/sources/absent-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[carrier-note,Carrier Note]]_Carrier Note_
+[horizontal.source-fields]
+Tytuł:: Note of the tape carrier
+Typ:: Korespondencja
+Uczestnicy:: Records platform and the tape carrier
+Status:: ostateczny
+Zarchiwizowano jako:: `../outside/.adocent/resources/sources/carrier-note.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+// adocent-enable Source.FileExists

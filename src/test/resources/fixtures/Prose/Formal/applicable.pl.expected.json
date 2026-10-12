@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.Formal",
+    "message": "Legalism 'takowy' where the practitioner's word 'taki' is due",
+    "line": 8,
+    "column": 15,
+    "severity": "error"
+  }
+]

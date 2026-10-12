@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Hyperbole",
+    "message": "Repeated terminal punctuation used for emphasis",
+    "line": 9,
+    "column": 23,
+    "severity": "error"
+  }
+]

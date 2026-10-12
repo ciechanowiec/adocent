@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Terminology.TermForm
+Zespół sprawdza Dziennik Błędów. Operator otwiera dziennik błędów.
+// adocent-enable Terminology.TermForm

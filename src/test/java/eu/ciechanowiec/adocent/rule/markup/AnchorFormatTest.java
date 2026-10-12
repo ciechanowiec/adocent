@@ -14,12 +14,16 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Labels belong to bibliography entries at their actual source locations.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class AnchorFormatTest {
 
     private static final String SOURCES = """
@@ -30,6 +34,12 @@ class AnchorFormatTest {
         [horizontal.source-fields]
         Type:: Report
         """;
+
+    private final Language language;
+
+    AnchorFormatTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"zrodlo-2026", "annual-report"})
@@ -230,15 +240,15 @@ class AnchorFormatTest {
         assertEquals(2, findings.getFirst().span().startColumn());
     }
 
-    private static List<Finding> findings(Path root, String prose) {
+    private List<Finding> findings(Path root, String prose) {
         return new AnchorFormat().findings(parsed(root, prose));
     }
 
     @SneakyThrows
-    private static ParsedDocument parsed(Path root, String prose) {
+    private ParsedDocument parsed(Path root, String prose) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Anchor Example\n\n" + prose + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), this.language).parsed();
     }
 }

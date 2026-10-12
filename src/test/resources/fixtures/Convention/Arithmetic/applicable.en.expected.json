@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Convention.Arithmetic",
+    "message": "'12 + 8 = 21' states 21, but the written calculation gives 20",
+    "line": 9,
+    "column": 35,
+    "severity": "error"
+  }
+]

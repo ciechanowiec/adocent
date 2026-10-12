@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.GenderedTerms",
+    "message": "'policeman' carries a gender the role does not have, where 'police officer(s)' does not",
+    "line": 3,
+    "column": 5,
+    "severity": "error"
+  }
+]

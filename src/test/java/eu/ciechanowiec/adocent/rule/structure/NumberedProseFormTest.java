@@ -10,15 +10,25 @@ import java.nio.file.Path;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Sentence form stays observable when the writer omits its normal marks.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class NumberedProseFormTest {
+
+    private final Language language;
+
+    NumberedProseFormTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @CsvSource(
@@ -68,11 +78,11 @@ class NumberedProseFormTest {
     @SneakyThrows
     void leavesTheCapitalOfAnOpeningCodeLabelToItsSpelling(String item, long expected, @TempDir Path root) {
         Path file = root.resolve("document.adoc");
-        Files.writeString(file, "= Title\n\n. " + item + "\n");
+        Files.writeString(file, "= Title\n\n. " + this.nativeText(item) + "\n");
         ProjectRepository repository = new ProjectRepository(root);
         assertEquals(
             expected, new NumberedParagraphs().findings(
-                new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed()
+                new DocumentParse(repository, repository.required(file), this.language).parsed()
             ).stream().filter(finding -> finding.message().startsWith("Numbered prose")).count()
         );
     }
@@ -84,11 +94,11 @@ class NumberedProseFormTest {
         String body, long expected, @TempDir Path root
     ) {
         Path file = root.resolve("document.adoc");
-        Files.writeString(file, "= Title\n\n" + body + "\n");
+        Files.writeString(file, "= Title\n\n" + this.nativeText(body) + "\n");
         ProjectRepository repository = new ProjectRepository(root);
         assertEquals(
             expected, new NumberedParagraphs().findings(
-                new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed()
+                new DocumentParse(repository, repository.required(file), this.language).parsed()
             ).stream().filter(finding -> finding.message().startsWith("Numbered prose")).count()
         );
     }
@@ -99,5 +109,16 @@ class NumberedProseFormTest {
             Arguments.of(opening + ".. large, for batch work,\n.. small, for tests.", 0L),
             Arguments.of(opening + "\nThe sizes differ.", 1L)
         );
+    }
+
+    private String nativeText(String text) {
+        return this.language == Language.POLISH
+            ? text.replace(" in ", " w pliku ").replace("accepts exactly", "przyjmuje dokładnie")
+                .replace(" or ", " lub ").replace(
+                    "participants receive materials from", "uczestnicy otrzymują materiały z"
+                ).replace("The pool accepts one of these sizes", "Pula przyjmuje jeden z tych rozmiarów")
+                .replace("large, for batch work", "duży, do pracy wsadowej").replace(
+                    "small, for tests", "mały, do testów"
+                ).replace("The sizes differ", "Rozmiary się różnią") : text;
     }
 }

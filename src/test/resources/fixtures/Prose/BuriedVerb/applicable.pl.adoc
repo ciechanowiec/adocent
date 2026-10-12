@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Komisja dokonuje oceny ofert i podejmuje decyzję o przyznaniu nagrody.
+----
+
+Komisja dokonuje oceny ofert i podejmuje decyzję o przyznaniu nagrody.

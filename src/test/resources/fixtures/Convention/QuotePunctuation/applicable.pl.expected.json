@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Convention.QuotePunctuation",
+    "message": "'\"przyjętym.\"' places sentence punctuation inside the Polish quotation mark",
+    "line": 8,
+    "column": 23,
+    "severity": "error"
+  }
+]

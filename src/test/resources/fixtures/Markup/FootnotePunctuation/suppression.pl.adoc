@@ -1,0 +1,14 @@
+= Dokument
+
+// adocent-disable-next-line Markup.FootnotePunctuation
+Rozmiar puli ustala operator.footnote:[Domyślnie pula ma trzydzieści połączeń]
+
+// adocent-disable-next-line Markup.FootnotePunctuation
+Rozmiar puli ustala operator.footnote:[<<report>>, s. 2: "+Thirty connections.+"]
+
+[[sources]]
+== Źródła
+
+. [[report,Report]]_Report_
+[horizontal.source-fields]
+Typ:: Raport

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.Currency",
+    "message": "'$40 dollars' writes the currency symbol and the name of the currency in one amount",
+    "line": 3,
+    "column": 19,
+    "severity": "error"
+  }
+]

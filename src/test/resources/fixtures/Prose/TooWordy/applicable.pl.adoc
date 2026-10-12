@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+W dniu dzisiejszym otwieramy biuro.
+----
+
+W dniu dzisiejszym otwieramy biuro.

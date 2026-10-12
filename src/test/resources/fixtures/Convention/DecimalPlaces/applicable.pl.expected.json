@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Convention.DecimalPlaces",
+    "message": "'p = 0,000' is rounded to fewer decimal places than the claim it supports needs",
+    "line": 8,
+    "column": 28,
+    "severity": "warning"
+  }
+]

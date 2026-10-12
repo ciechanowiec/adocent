@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+Dostawca nazwał wynik "przyjętym."
+----
+
+Dostawca nazwał wynik "przyjętym."

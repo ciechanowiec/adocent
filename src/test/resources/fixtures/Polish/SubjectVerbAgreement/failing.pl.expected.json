@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.SubjectVerbAgreement",
+    "message": "The copula 'jest' disagrees with the grammatical number of 'Raporty'",
+    "line": 3,
+    "column": 9,
+    "severity": "error"
+  }
+]

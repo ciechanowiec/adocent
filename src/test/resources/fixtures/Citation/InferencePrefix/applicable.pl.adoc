@@ -1,0 +1,20 @@
+= Storage Notes
+
+The example below is markup on display rather than a citation of this document:
+
+----
+Specyfikacja opisuje osiem operacji.footnote:endpoints[<<storage-spec>>, s. 4: "+the export endpoint accepts a date range+"]
+----
+
+// Specyfikacja opisuje osiem operacji.footnote:endpoints[<<storage-spec>>, s. 4: "+the export endpoint accepts a date range+"]
+
+The notation is written as `footnote:endpoints[<<storage-spec>>, s. 4]` in the sources.
+
+Specyfikacja opisuje osiem operacji.footnote:endpoints[<<storage-spec>>, s. 4: "+the export endpoint accepts a date range+"]
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Typ:: Specyfikacja

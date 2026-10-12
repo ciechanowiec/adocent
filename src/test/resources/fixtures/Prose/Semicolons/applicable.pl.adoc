@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Pula rośnie; kolejka maleje.
+----
+
+Pula rośnie; kolejka maleje.

@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+The migration completes at 5 p.m. in the evening.
+----
+
+The migration completes at 5 p.m. in the evening.

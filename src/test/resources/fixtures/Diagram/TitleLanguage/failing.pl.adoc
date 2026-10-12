@@ -1,0 +1,8 @@
+= Diagram Wording
+
+.Diagram of the process
+....
++-------+
+| input |
++-------+
+....

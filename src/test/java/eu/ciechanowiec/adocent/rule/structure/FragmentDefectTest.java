@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * The defects of a required document fragment that the four fixtures of a rule cannot show.
@@ -22,6 +24,8 @@ import org.junit.jupiter.api.io.TempDir;
  * configuration blanks out. Each fragment is read from the effective configuration rather than
  * written out again, so no copy of one lives in a test.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class FragmentDefectTest {
 
     private static final String TITLE = "= Title";
@@ -52,9 +56,15 @@ class FragmentDefectTest {
     private static final String UNSEPARATED
         = "At least one blank line is required before and after the document.htmlPreamble required document fragment";
 
+    private final Language language;
+
+    FragmentDefectTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void raisesNothingOverAFragmentTheConfigurationBlanksOut(@TempDir Path root) {
-        StructureWorkspace workspace = new StructureWorkspace(root);
+        StructureWorkspace workspace = new StructureWorkspace(root, this.language);
         String document = document(List.of(List.of(TITLE, BLANK, ALPHA, BLANK, PROSE)));
         assertEquals(
             List.of(List.of(), List.of(), List.of(), List.of()),
@@ -72,7 +82,7 @@ class FragmentDefectTest {
         List<String> footer = fragment("htmlFooter");
         assertEquals(
             List.of(REPEATED.formatted("htmlFooter")),
-            new StructureWorkspace(root).messages(
+            new StructureWorkspace(root, this.language).messages(
                 document(
                     List.of(
                         List.of(TITLE, BLANK, ALPHA, BLANK), footer,
@@ -88,7 +98,7 @@ class FragmentDefectTest {
     void reportsAFooterTheDocumentWritesWhereItDoesNotBelong(@TempDir Path root) {
         assertEquals(
             List.of(MISPLACED.formatted("htmlFooter")),
-            new StructureWorkspace(root).messages(
+            new StructureWorkspace(root, this.language).messages(
                 document(
                     List.of(
                         List.of(TITLE, BLANK, ALPHA, BLANK),
@@ -105,7 +115,7 @@ class FragmentDefectTest {
     void reportsAPreambleTheDocumentBreaksOffAsMissing(@TempDir Path root) {
         assertEquals(
             List.of(MISSING.formatted(HTML_PREAMBLE)),
-            new StructureWorkspace(root).messages(
+            new StructureWorkspace(root, this.language).messages(
                 document(
                     List.of(List.of(TITLE, BLANK), fragment(HTML_PREAMBLE).subList(0, 2))
                 ),
@@ -118,7 +128,7 @@ class FragmentDefectTest {
     void reportsAPreambleMissingFromADocumentThatWritesNoBody(@TempDir Path root) {
         assertEquals(
             List.of(MISSING.formatted(HTML_PREAMBLE)),
-            new StructureWorkspace(root).messages(
+            new StructureWorkspace(root, this.language).messages(
                 document(List.of(List.of(TITLE, ":toc: left"))), HtmlPreamble::new
             )
         );
@@ -128,7 +138,7 @@ class FragmentDefectTest {
     void reportsAPreambleJoinedToTheDocumentHeader(@TempDir Path root) {
         assertEquals(
             List.of(UNSEPARATED),
-            new StructureWorkspace(root).messages(
+            new StructureWorkspace(root, this.language).messages(
                 document(
                     List.of(
                         List.of(
@@ -149,7 +159,7 @@ class FragmentDefectTest {
     void reportsAPreambleJoinedToTheFollowingSource(@TempDir Path root) {
         assertEquals(
             List.of(UNSEPARATED),
-            new StructureWorkspace(root).messages(
+            new StructureWorkspace(root, this.language).messages(
                 document(
                     List.of(
                         List.of(TITLE, ":toc: left", BLANK),
@@ -166,7 +176,7 @@ class FragmentDefectTest {
     void reportsAPreambleAfterAnExtraHeaderDeclaration(@TempDir Path root) {
         assertEquals(
             List.of(MISPLACED.formatted(HTML_PREAMBLE)),
-            new StructureWorkspace(root).messages(
+            new StructureWorkspace(root, this.language).messages(
                 document(
                     List.of(
                         List.of(TITLE),
@@ -186,7 +196,7 @@ class FragmentDefectTest {
         List<String> about = fragment("about");
         assertEquals(
             List.of(REPEATED.formatted("about")),
-            new StructureWorkspace(root).messages(
+            new StructureWorkspace(root, this.language).messages(
                 document(
                     List.of(
                         List.of(TITLE, BLANK, ALPHA, BLANK, PROSE, BLANK), about,
@@ -202,7 +212,7 @@ class FragmentDefectTest {
     void reportsAnAboutSectionTheDocumentDoesNotClose(@TempDir Path root) {
         assertEquals(
             List.of(MISPLACED.formatted("about")),
-            new StructureWorkspace(root).messages(
+            new StructureWorkspace(root, this.language).messages(
                 document(
                     List.of(
                         List.of(TITLE, BLANK, ALPHA, BLANK),

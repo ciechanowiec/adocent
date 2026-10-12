@@ -1,0 +1,16 @@
+= Displayed Markup
+
+[source,asciidoc]
+----
+= Source Wording
+
+[[sources]]
+== Źródła
+
+. [[report,Annual report]]_Annual report_
+[horizontal.source-fields]
+Title:: Annual report
+Typ:: Raport
+Status:: ostateczny
+Nie zarchiwizowano:: paper copy
+----

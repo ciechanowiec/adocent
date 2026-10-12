@@ -1,0 +1,3 @@
+= Dokument
+
+Dwie dostawy zawierają 20 skrzynek: 12 + 8 = 21.

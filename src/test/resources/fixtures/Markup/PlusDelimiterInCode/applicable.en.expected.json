@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.PlusDelimiterInCode",
+    "message": "Run of plus signs written as the content of a monospaced span, which Asciidoctor reads as a passthrough delimiter and consumes instead of showing",
+    "line": 9,
+    "column": 31,
+    "severity": "error"
+  }
+]

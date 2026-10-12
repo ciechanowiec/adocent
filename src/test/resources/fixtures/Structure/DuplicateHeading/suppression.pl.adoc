@@ -1,0 +1,6 @@
+= Dokument
+
+== Konfiguracja
+
+// adocent-disable-next-line Structure.DuplicateHeading
+== Konfiguracja

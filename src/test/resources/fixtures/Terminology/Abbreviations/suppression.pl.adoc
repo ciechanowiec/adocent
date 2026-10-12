@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Terminology.Abbreviations
+Pobierz repo z serwera.
+// adocent-enable Terminology.Abbreviations

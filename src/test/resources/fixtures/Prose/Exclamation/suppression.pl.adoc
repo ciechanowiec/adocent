@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Exclamation
+Zamknij drzwi!
+// adocent-enable Prose.Exclamation

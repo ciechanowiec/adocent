@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.LanguageSpanSpelling",
+    "message": "'Paymant' is misspelled in wording marked as English",
+    "line": 9,
+    "column": 35,
+    "severity": "error"
+  }
+]

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Reference;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
@@ -16,10 +17,14 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * Wrapped source items retain literal text and the original locations of included occurrences.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class ProtectedCitationTest {
 
     private static final int MARKER_COLUMN = 18;
@@ -42,11 +47,19 @@ class ProtectedCitationTest {
         <<record.v1>>, p. 2: "+The second passage.+".]
         """;
 
+    private final Language language;
+
+    ProtectedCitationTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     @SneakyThrows
     void retainsProtectedPayloadsAndRepeatedSourceItemsAcrossIncludes(@TempDir Path root) {
         Files.writeString(root.resolve("claim.adoc"), WRAPPED);
-        ParsedDocument document = new CitationWorkspace(root).parsed("= Notes\n\ninclude::claim.adoc[]\n" + SOURCES);
+        ParsedDocument document = new CitationWorkspace(root, this.language).parsed(
+            "= Notes\n\ninclude::claim.adoc[]\n" + SOURCES
+        );
         CitedFootnote citation = new CitationReading(document).citations().getFirst();
         assertEquals(
             List.of("The `gate` is\nopen; <<literal>> and the path C:\\notes ends [here\\].", "The second passage."),
@@ -77,7 +90,7 @@ class ProtectedCitationTest {
         Path included = root.resolve("claim.adoc");
         Files.writeString(included, WRAPPED);
         String source = "= Notes\n\ninclude::claim.adoc[]\n" + SOURCES;
-        CitationWorkspace workspace = new CitationWorkspace(root);
+        CitationWorkspace workspace = new CitationWorkspace(root, this.language);
         assertEquals(List.of(), new QuoteDelimiters().findings(workspace.parsed(source)));
         Files.writeString(included, WRAPPED.replace("\"+The second passage.+\"", "\"The second passage.\""));
         List<Finding> found = new QuoteDelimiters().findings(workspace.parsed(source));
@@ -91,7 +104,7 @@ class ProtectedCitationTest {
 
     @Test
     void classifiesResolvedOrdinaryReferencesAfterTheOptionalInferencePrefix(@TempDir Path root) {
-        ParsedDocument document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root, this.language).parsed(
             """
                 = Notes
 
@@ -114,7 +127,7 @@ class ProtectedCitationTest {
 
     @Test
     void keepsCodePunctuationOutOfClaimBoundariesAndDoesNotHideLaterParagraphs(@TempDir Path root) {
-        ParsedDocument document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root, this.language).parsed(
             """
                 = Notes
 
@@ -123,17 +136,23 @@ class ProtectedCitationTest {
                 All hosts use `config. value`.footnote:[<<record.v1>>, p. 1: "+Hosts use a setting.+".]
 
                 Another unmatched `tick.
-                """ + SOURCES
+                """.replace(
+                "All hosts use", this.language == Language.ENGLISH ? "All hosts use" : "Wszystkie hosty używają"
+            ) + SOURCES
         );
         List<CitedFootnote> citations = new CitationReading(document).citations();
         assertEquals(1, citations.size());
-        assertTrue(citations.getFirst().claim().startsWith("All hosts use "));
+        assertTrue(
+            citations.getFirst().claim().startsWith(
+                this.language == Language.ENGLISH ? "All hosts use " : "Wszystkie hosty używają "
+            )
+        );
         assertEquals(1, new InferencePrefix().findings(document).size());
     }
 
     @Test
     void doesNotDiscoverMacrosInsideCodeOrJoinUnrelatedParagraphs(@TempDir Path root) {
-        ParsedDocument document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root, this.language).parsed(
             """
                 = Notes
 
@@ -152,7 +171,7 @@ class ProtectedCitationTest {
 
     @Test
     void preservesEscapedAndDisplayedMacroTextAndRejectsExcludedClosers(@TempDir Path root) {
-        ParsedDocument document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root, this.language).parsed(
             """
                 = Notes
 
@@ -175,7 +194,7 @@ class ProtectedCitationTest {
         String text = "= Notes\n\nA dangling +sign.\n  \n"
             + "A claim.footnote:[<<record.v1>>, p. 1: \"+Open.+\".]\n\n"
             + "A closing +sign and <<missing>>.\n" + SOURCES;
-        ParsedDocument document = new CitationWorkspace(root).parsed(text);
+        ParsedDocument document = new CitationWorkspace(root, this.language).parsed(text);
         assertEquals(1, new CitationReading(document).citations().size());
         assertTrue(
             document.document().markup().references().stream().anyMatch(
@@ -191,7 +210,7 @@ class ProtectedCitationTest {
         Files.writeString(
             root.resolve("second.adoc"), "footnote:[Inferred from: <<record.v1>>, p. 1: \"+Hosts.+\".]\n"
         );
-        ParsedDocument document = new CitationWorkspace(root).parsed(
+        ParsedDocument document = new CitationWorkspace(root, this.language).parsed(
             "= Notes\n\ninclude::first.adoc[]\ninclude::second.adoc[]\n" + SOURCES
         );
         List<CitedFootnote> footnotes = new CitationReading(document).footnotes();

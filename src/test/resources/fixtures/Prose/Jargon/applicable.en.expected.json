@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Jargon",
+    "message": "Office idiom 'low-hanging fruit' where a plain statement is due",
+    "line": 9,
+    "column": 20,
+    "severity": "error"
+  }
+]

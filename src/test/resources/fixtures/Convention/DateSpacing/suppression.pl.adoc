@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.DateSpacing
+Spotkanie zacznie się o 5p.m.
+// adocent-enable Convention.DateSpacing

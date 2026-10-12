@@ -1,0 +1,6 @@
+= Dokument
+
+// adocent-disable-next-line Markup.ExplicitAnchors
+Wartości domyślne podano w <<_pula_połączeń>>.
+
+== Pula połączeń

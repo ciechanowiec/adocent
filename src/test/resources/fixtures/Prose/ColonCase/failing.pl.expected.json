@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.ColonCase",
+    "message": "'Źródło' is a common word capitalized directly after a colon",
+    "line": 3,
+    "column": 19,
+    "severity": "error"
+  }
+]

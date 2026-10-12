@@ -1,0 +1,7 @@
+= Dokument
+
+Dostawca opisuje https://example.com/limits[limit połączeń^].
+The vendor also documents link:https://example.com/leases[the lease limit^].
+The team follows link:plans/delivery.html[the delivery plan for each
+site^].
+The team reports link:#results[the delivery results].

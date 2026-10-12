@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Opłata wynosi 40 zł PLN.
+----
+
+Opłata wynosi 40 zł PLN.

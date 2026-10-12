@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Terminology.Abbreviations",
+    "message": "'attr' shortens a word that prose writes out as 'attribute'",
+    "line": 3,
+    "column": 22,
+    "severity": "error"
+  }
+]

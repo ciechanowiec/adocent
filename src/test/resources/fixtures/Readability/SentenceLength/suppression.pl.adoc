@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Readability.SentenceLength
+Serwer odbiera żądanie z gniazda i zapisuje jego identyfikator w dzienniku, a następnie przekazuje rekord do procesu roboczego, który otwiera plik i kopiuje wszystkie wiersze do tabeli, po czym zamyka plik i przekazuje wynik wywołującemu przed kolejnym uruchomieniem zegara, aby operator mógł odczytać pełny raport o zakończeniu zadania i sprawdzić zapisane dane.
+// adocent-enable Readability.SentenceLength

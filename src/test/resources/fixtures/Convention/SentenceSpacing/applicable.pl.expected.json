@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Convention.SentenceSpacing",
+    "message": "'e.  K' separates two sentences by something other than one space",
+    "line": 7,
+    "column": 11,
+    "severity": "error"
+  }
+]

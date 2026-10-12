@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.util.Base64;
@@ -10,6 +11,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * The whole-file quote search reads a stored message as every message it holds, with the headers of
@@ -17,6 +20,8 @@ import org.junit.jupiter.api.io.TempDir;
  * baseline of 25 September 2026 (logs/source-email-2026-09-25, runs baseline-runtime-01 and 02, case
  * numbers in brackets) with a quote whose outcome it kept.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class QuoteFoundMailTest {
 
     private static final String EML = ".eml";
@@ -25,6 +30,12 @@ class QuoteFoundMailTest {
      * A forwarded message was dropped whole and is read now [030, 031, run 03 for the base64 form], and
      * the forward's own text stays found [032].
      */
+    private final Language language;
+
+    QuoteFoundMailTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void findsTheTextAndTheSenderOfAForwardedMessage(@TempDir Path root) {
         assertEquals(
@@ -102,7 +113,7 @@ class QuoteFoundMailTest {
         );
     }
 
-    private static List<QuoteOutcome> outcomes(Path root, String archived, List<String> quotes) {
+    private List<QuoteOutcome> outcomes(Path root, String archived, List<String> quotes) {
         String claims = IntStream.range(0, quotes.size())
             .mapToObj(
                 index -> "Claim %d.footnote:key%d[<<copy>>, page 1: \"+%s+\".]".formatted(
@@ -126,7 +137,7 @@ class QuoteFoundMailTest {
             Archived as:: `%s`
             SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
             """.formatted(claims, archived);
-        return new QuoteEvidence(new SourceWorkspace(root).reading(document))
+        return new QuoteEvidence(new SourceWorkspace(root, this.language).reading(document))
             .checks()
             .stream()
             .map(QuoteCheck::outcome)

@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.InlineFormatting
+Rozmiar puli *nigdy* nie zmienia się podczas dzierżawy.

@@ -13,10 +13,14 @@ import java.util.List;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class ReferenceCodeBoundaryTest {
 
     private static final String SEPARATED_CODE = """
@@ -34,6 +38,12 @@ class ReferenceCodeBoundaryTest {
         Closing word` text.
         """;
 
+    private final Language language;
+
+    ReferenceCodeBoundaryTest(Language language) {
+        this.language = language;
+    }
+
     @ParameterizedTest
     @MethodSource("contexts")
     @SneakyThrows
@@ -41,7 +51,7 @@ class ReferenceCodeBoundaryTest {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, written);
         ProjectRepository repository = new ProjectRepository(root);
-        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), this.language).parsed();
         int expected = live ? 1 : 0;
         assertEquals(expected, document.document().markup().references().size());
         List<Finding> findings = new XrefTargets().findings(document);

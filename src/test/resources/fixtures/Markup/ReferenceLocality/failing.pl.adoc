@@ -1,0 +1,5 @@
+= Dokument
+
+[[amount]]Kwota jest stała.
+
+Zobacz xref:#amount[powyżej].

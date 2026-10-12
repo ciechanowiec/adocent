@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Przedstawiono takowy dokument.
+----
+
+Przedstawiono takowy dokument.

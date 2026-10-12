@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Diagram.ElementLabels",
+    "message": "Box has no label; name the element inside its outline",
+    "line": 4,
+    "column": 15,
+    "severity": "error"
+  }
+]

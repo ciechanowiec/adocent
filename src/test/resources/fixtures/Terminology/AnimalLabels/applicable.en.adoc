@@ -1,0 +1,6 @@
+= Example
+
+[source,text]
+----
+The logo shows a bird-like outline.
+----

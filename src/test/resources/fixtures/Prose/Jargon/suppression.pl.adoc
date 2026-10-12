@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Jargon
+Omówimy sprawę na callu.
+// adocent-enable Prose.Jargon

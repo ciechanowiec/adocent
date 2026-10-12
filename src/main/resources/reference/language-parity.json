@@ -1,0 +1,121 @@
+[
+  {
+    "rule": "Prose.GenderedPronoun",
+    "counterparts": [],
+    "reason": "The English check replaces compound pronouns with singular they. Polish has no directly interchangeable pronoun; grammatical gender alone is not an error."
+  },
+  {
+    "rule": "Prose.GenderedTerms",
+    "counterparts": [],
+    "reason": "The English corpus names established neutral occupation terms. Polish gendered forms can be ordinary grammatical forms or identify a person; replacement requires context that this check cannot establish."
+  },
+  {
+    "rule": "Prose.OxfordComma",
+    "counterparts": [
+      "LanguageTool.category.PUNCTUATION"
+    ],
+    "reason": "English serial-comma policy is language-specific. Polish punctuation uses its own conjunction and clause rules, tested through the Polish engine."
+  },
+  {
+    "rule": "Prose.LyHyphens",
+    "counterparts": [
+      "LanguageTool.MORFOLOGIK_RULE_PL_PL"
+    ],
+    "reason": "The ly ending is English morphology. Polish spelling checks cover malformed compounds without imposing the English ending rule."
+  },
+  {
+    "rule": "Terminology.Diacritical",
+    "counterparts": [
+      "LanguageTool.MORFOLOGIK_RULE_PL_PL"
+    ],
+    "reason": "The Polish dictionary checks unambiguous misspellings with missing diacritics. Valid words such as sad and sąd need context and are not interchangeable."
+  },
+  {
+    "rule": "Terminology.DenizenLabels",
+    "counterparts": [
+      "LanguageTool.MORFOLOGIK_RULE_PL_PL"
+    ],
+    "reason": "The Polish dictionary checks misspelled demonyms. Accepted demonyms and inflections remain valid; an English replacement list is not a Polish naming convention."
+  },
+  {
+    "rule": "Terminology.AnimalLabels",
+    "counterparts": [],
+    "reason": "The English corpus selects English animal adjectives. A Polish description of resemblance need not mean the same as a relational adjective, so no unconditional shortening is prescribed."
+  },
+  {
+    "rule": "English.AmericanSpelling",
+    "counterparts": [
+      "LanguageTool.MORFOLOGIK_RULE_PL_PL"
+    ],
+    "reason": "American spelling is the selected English dialect. Polish follows its bundled Polish dictionary rather than an English dialect conversion."
+  },
+  {
+    "rule": "English.ConsistentSpelling",
+    "counterparts": [
+      "Polish.ConsistentSpelling"
+    ],
+    "reason": "Both languages check document-wide mixing of listed spelling variants. English additionally prefers American forms in dialect pairs."
+  },
+  {
+    "rule": "English.Contractions",
+    "counterparts": [],
+    "reason": "English contractions have grammatical positions without a direct Polish equivalent. Polish natural phrasing is assessed by its prose and grammar checks."
+  },
+  {
+    "rule": "English.HeadingTitleCase",
+    "counterparts": [
+      "Polish.HeadingSentenceCase"
+    ],
+    "reason": "Both languages check heading case using their own title convention."
+  },
+  {
+    "rule": "English.InterrogativeHeadings",
+    "counterparts": [
+      "Polish.InterrogativeHeadings"
+    ],
+    "reason": "Both languages check native interrogative openers while preserving expressions that are not questions."
+  },
+  {
+    "rule": "Polish.HeadingSentenceCase",
+    "counterparts": [
+      "English.HeadingTitleCase"
+    ],
+    "reason": "Both languages check heading case using their own title convention."
+  },
+  {
+    "rule": "Polish.InterrogativeHeadings",
+    "counterparts": [
+      "English.InterrogativeHeadings"
+    ],
+    "reason": "Both languages check native interrogative openers while preserving expressions that are not questions."
+  },
+  {
+    "rule": "Polish.BadWords",
+    "counterparts": [
+      "Prose.TooWordy"
+    ],
+    "reason": "English filler expressions are checked by the English corpus of Prose.TooWordy. The Polish rule keeps its established identifier."
+  },
+  {
+    "rule": "Polish.Substitutions",
+    "counterparts": [
+      "Prose.Nonwords",
+      "LanguageTool.MORFOLOGIK_RULE_EN_US"
+    ],
+    "reason": "English nonstandard forms and fixed-expression spellings are checked by the built-in corpus and the English dictionary."
+  },
+  {
+    "rule": "Polish.ConsistentSpelling",
+    "counterparts": [
+      "English.ConsistentSpelling"
+    ],
+    "reason": "Both languages check document-wide mixing of listed spelling variants; grammatical inflection within a spelling family is accepted."
+  },
+  {
+    "rule": "Polish.SubjectVerbAgreement",
+    "counterparts": [
+      "LanguageTool.AGREEMENT_SENT_START"
+    ],
+    "reason": "English subject and verb number agreement is supplied by LanguageTool. The Polish built-in check covers complete unambiguous noun-copula-adjective clauses; ambiguous and more complex clauses remain outside this narrow check."
+  }
+]

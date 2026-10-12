@@ -65,7 +65,10 @@ class SpecificationConformanceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"adocent.schema.json", "built-in-rules.json", "wording.json", "wording.schema.json"})
+    @ValueSource(
+        strings = {"adocent.schema.json", "built-in-rules.json", "wording.json", "wording.schema.json",
+            "language-parity.json"}
+    )
     @SneakyThrows
     void includesTheSameReferencesTheRuntimeCarries(String name) {
         String manual = Files.readString(Path.of("README.adoc"));

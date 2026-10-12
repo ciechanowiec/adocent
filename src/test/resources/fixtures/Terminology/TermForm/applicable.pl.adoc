@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Zespół sprawdza Dziennik Błędów. Operator otwiera dziennik błędów.
+----
+
+Zespół sprawdza Dziennik Błędów. Operator otwiera dziennik błędów.

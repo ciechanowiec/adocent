@@ -10,10 +10,20 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class ConfiguredSettingTest {
 
     private static final String EMPTY = "{}";
+
+    private final Language language;
+
+    ConfiguredSettingTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     void readsTheSettingTheCatalogDeclaresForTheRule() {
@@ -33,9 +43,9 @@ class ConfiguredSettingTest {
         );
     }
 
-    private static EffectiveConfiguration configuration() {
+    private EffectiveConfiguration configuration() {
         return new EffectiveConfiguration(
-            new YamlText(EMPTY).parsed(), new RuleCatalog(), Language.ENGLISH
+            new YamlText(EMPTY).parsed(), new RuleCatalog(), this.language
         );
     }
 }

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.DateRedundancy",
+    "message": "'5 p.m. wieczorem' names the part of the day the meridiem marker already carries",
+    "line": 3,
+    "column": 25,
+    "severity": "error"
+  }
+]

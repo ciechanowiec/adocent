@@ -1,0 +1,54 @@
+= Storage Notes
+
+// adocent-fixture: source sample.txt
+// adocent-fixture: source sample.pdf
+// adocent-fixture: source sample.xlsx
+// adocent-fixture: source sample.ods
+// adocent-fixture: source sample.eml
+
+Every line, arkusz or message locator below names lines, cells or a message that carry the whole quote, or is not an address of the file read as text, as a workbook or as a stored message.
+
+The period is stated on its line.footnote:one[<<plain-copy>>, wiersz 1: "+The retention period is 90 calendar days.+"]
+
+The destruction is stated across two lines.footnote:two[<<plain-copy>>, wiersze 2-3: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"]
+
+The name of the file may lead the line.footnote:named[<<plain-copy>>, sample.txt, wiersz 1: "+The retention period is 90 calendar days.+"]
+
+The recorded path may lead the line.footnote:path[<<plain-copy>>, .adocent/resources/sources/sample.txt, wiersze 1-2: "+The retention period is 90 calendar days.+"]
+
+The Polish forms are read as well.footnote:polish[<<plain-copy>>, wiersz 1: "+The retention period is 90 calendar days.+"; <<plain-copy>>, wiersze 2-3: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"]
+
+A wider range still carries the quote.footnote:wide[<<plain-copy>>, wiersze 1-3: "+90 calendar days and then+"]
+
+A locator of another form is not read.footnote:other[<<plain-copy>>, page 4: "+The retention period is 90 calendar days.+"; <<plain-copy>>, Line 3: "+The retention period is 90 calendar days.+"; <<plain-copy>>, sample.txt:3: "+The retention period is 90 calendar days.+"; <<plain-copy>>, other.txt, wiersz 3: "+The retention period is 90 calendar days.+"]
+
+A page-described copy has no lines to read.footnote:pdf[<<pdf-copy>>, wiersz 3: "+The retention period is 90 calendar days.+"]
+
+The period is stated in its row of the workbook.footnote:sheet[<<sheet-copy>>, arkusz Records, row 1: "+The retention period is 90 calendar days.+"; <<sheet-copy>>, arkusz records, cell B1: "+90+"]
+
+The Polish forms name the cells of the open workbook.footnote:calc[<<calc-copy>>, arkusz Records, komórka A1: "+The retention period is 90 calendar days.+"; <<calc-copy>>, arkusz Records, wiersze 2-3: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"]
+
+The registrar sent the period in the message the locator names.footnote:mail[<<mail-copy>>, Registrar <registrar@example.invalid>, 15 czerwca 2026 09:12 UTC: "+The retention period is 90 calendar days.+"; <<mail-copy>>, registrar@example.invalid, 15 czerwca 2026 11:12 Europe/Warsaw: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"; <<mail-copy>>, archive@example.invalid, 15 czerwca 2026 09:12: "+The retention period is 90 calendar days.+"]
+
+[[sources]]
+== Źródła
+
+. [[plain-copy,The plain copy]]_The plain copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.txt`
+
+. [[pdf-copy,The pdf copy]]_The pdf copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.pdf`
+
+. [[sheet-copy,The sheet copy]]_The sheet copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.xlsx`
+
+. [[calc-copy,The calc copy]]_The calc copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.ods`
+
+. [[mail-copy,The mail copy]]_The mail copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`

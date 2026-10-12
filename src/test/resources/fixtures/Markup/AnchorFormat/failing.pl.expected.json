@@ -1,0 +1,50 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Anchor identifier 'Connection_Pool' stands outside the lowercase kebab-case every identifier is written in",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Anchor identifier 'connection pool' stands outside the lowercase kebab-case every identifier is written in",
+    "line": 6,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Anchor identifier 'connection_pool' stands outside the lowercase kebab-case every identifier is written in",
+    "line": 9,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Anchor '[#attribute-anchor]' uses the block ID attribute form, where the canonical '[[attribute-anchor]]' anchor form is required",
+    "line": 12,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Only bibliography entries may declare reference labels; use '[[labeled-section]]' for this anchor",
+    "line": 15,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Only bibliography entries may declare reference labels; use '[[ordinary]]' for this anchor",
+    "line": 18,
+    "column": 1,
+    "severity": "error"
+  }
+]

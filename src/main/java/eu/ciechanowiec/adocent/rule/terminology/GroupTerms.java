@@ -1,9 +1,11 @@
 package eu.ciechanowiec.adocent.rule.terminology;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.rule.wording.SwappedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
 import java.util.List;
@@ -16,10 +18,14 @@ import java.util.List;
  */
 record GroupTerms() implements BuiltInCheck {
 
-    private static final SwappedWording SWEEP = SwappedWording.of(
-        "terminology/group-terms",
-        WordingCase.ANY,
-        "'%s' is not the collective noun of the group, which is '%s'"
+    private static final Bilingual<SwappedWording> SWEEP = Bilingual.of(
+        language -> SwappedWording.of(
+            "terminology/group-terms-%s".formatted(language.label()),
+            WordingCase.ANY_SCRIPT,
+            language == Language.POLISH
+                ? "'%s' uses an incompatible collective term; inflect the dictionary form '%s' for this sentence"
+                : "'%s' is not the collective noun of the group, which is '%s'"
+        )
     );
 
     @Override
@@ -29,6 +35,6 @@ record GroupTerms() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

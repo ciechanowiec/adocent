@@ -1,0 +1,9 @@
+= Dokument
+
+== Usługi w cenie
+
+Opłata obejmuje:
+
+// adocent-disable-next-line Structure.GenuineList
+. Materiały,
+. obiad.

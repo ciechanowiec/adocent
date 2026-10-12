@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.Archaisms",
+    "message": "'Enclosed please find' is archaic, and no practitioner says it aloud today",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

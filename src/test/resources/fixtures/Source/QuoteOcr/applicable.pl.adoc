@@ -1,0 +1,22 @@
+= Storage Notes
+
+// adocent-fixture: source sample.png
+
+The example below is markup on display rather than a citation of this document:
+
+----
+The records are held for a month.footnote:retention[<<png-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+----
+
+// The records are held for a month.footnote:retention[<<png-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+The citation is written as `footnote:retention[<<png-copy>>, page 1: "+The retention period is 30 calendar days.+"]` in the source.
+
+The records are held for a month.footnote:retention[<<png-copy>>, page 1: "+The retention period is 30 calendar days.+"]
+
+[[sources]]
+== Źródła
+
+. [[png-copy,The png copy]]_The png copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.png`

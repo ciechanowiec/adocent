@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Readability.ConcreteVocabulary
+Autor analizuje sens cierpienia w kontekście nadziei i odpowiedzialności moralnej.
+// adocent-enable Readability.ConcreteVocabulary

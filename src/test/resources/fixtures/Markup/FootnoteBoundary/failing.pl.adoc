@@ -1,0 +1,3 @@
+= Dokument
+
+Every `commit`footnote:[Signed with the release key.] is signed.

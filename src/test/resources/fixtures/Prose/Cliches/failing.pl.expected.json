@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.Cliches",
+    "message": "Cliche 'strzał w dziesiątkę' carries no information of its own",
+    "line": 3,
+    "column": 4,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.Ranges",
+    "message": "'między 5-10' introduces a range with a word the dash already carries",
+    "line": 3,
+    "column": 17,
+    "severity": "error"
+  }
+]

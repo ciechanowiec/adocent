@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Apologizing",
+    "message": "Apology 'More research is needed' stands in for a stated gap",
+    "line": 9,
+    "column": 1,
+    "severity": "error"
+  }
+]

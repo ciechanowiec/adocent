@@ -1,3 +1,0 @@
-= Tytul
-
-Raport podaje exact estimate czasu oprozniania.

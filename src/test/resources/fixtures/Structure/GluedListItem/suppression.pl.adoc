@@ -1,0 +1,9 @@
+= Dokument
+
+== Alpha
+
+// adocent-disable Structure.GluedListItem
+Kroki obejmują:
+. Pierwszy krok
+. Drugi krok
+// adocent-enable Structure.GluedListItem

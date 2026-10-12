@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.NoCurlyQuotes
+Dostawca nazywa to “dzierżawą”, a nie pożyczką.

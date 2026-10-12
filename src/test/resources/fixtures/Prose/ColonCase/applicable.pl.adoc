@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Wynik jest jeden: Źródło danych nie odpowiada.
+----
+
+Wynik jest jeden: Źródło danych nie odpowiada.

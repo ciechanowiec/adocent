@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.FileExists",
+    "message": "The archive path \".adocent/resources/sources/absent-spec.pdf\" must be relative to the repository root and resolve to a regular file strictly inside .adocent/resources/sources/ without symbolic links",
+    "line": 14,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.FileExists",
+    "message": "The archive path \"../outside/.adocent/resources/sources/carrier-note.pdf\" must be relative to the repository root and resolve to a regular file strictly inside .adocent/resources/sources/ without symbolic links",
+    "line": 23,
+    "column": 1,
+    "severity": "error"
+  }
+]

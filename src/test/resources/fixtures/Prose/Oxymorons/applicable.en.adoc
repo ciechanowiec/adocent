@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+The report gives an exact estimate of the drain time.
+----
+
+The report gives an exact estimate of the drain time.

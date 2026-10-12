@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.SentenceSpacing",
+    "message": "'s.  T' separates two sentences by something other than one space",
+    "line": 3,
+    "column": 14,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.SentenceSpacing",
+    "message": "'s.  P' separates two sentences by something other than one space",
+    "line": 5,
+    "column": 19,
+    "severity": "error"
+  }
+]

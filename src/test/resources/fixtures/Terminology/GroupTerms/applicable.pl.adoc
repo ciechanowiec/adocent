@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+W lesie zaobserwowano ławicę wilków.
+----
+
+W lesie zaobserwowano ławicę wilków.

@@ -485,7 +485,9 @@
         "Polish.HeadingSentenceCase",
         "Polish.InterrogativeHeadings",
         "Polish.BadWords",
+        "Polish.ConsistentSpelling",
         "Polish.Substitutions",
+        "Polish.SubjectVerbAgreement",
         "Source.Wording",
         "Citation.Wording",
         "Diagram.TitleLanguage"

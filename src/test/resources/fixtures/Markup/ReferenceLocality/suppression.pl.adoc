@@ -1,0 +1,6 @@
+= Dokument
+
+[[amount]]Kwota jest stała.
+
+// adocent-disable-next-line Markup.ReferenceLocality
+Zobacz xref:#amount[powyżej].

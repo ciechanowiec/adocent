@@ -1,0 +1,11 @@
+= Dokument
+
+[[retention-schedule]]The schedule keeps records for ninety days.
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Proces czyszczenia stosuje xref:#retention-schedule[].
+----
+
+Proces czyszczenia stosuje xref:#retention-schedule[].

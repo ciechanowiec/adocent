@@ -13,6 +13,8 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * A citation is written after the mark that ends the sentence it supports, so the mark is read in
@@ -20,6 +22,8 @@ import org.junit.jupiter.api.io.TempDir;
  * sentence and then cites its source introduces the numbered paragraphs below it exactly as the same
  * paragraph without the citation does, while a paragraph that ends no sentence is still reported.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class CitedIntroductionTest {
 
     private static final String CITATION
@@ -29,6 +33,12 @@ class CitedIntroductionTest {
         = "Plain paragraph in a section body of 3 paragraphs, where only one period-ended opening "
             + "paragraph immediately followed by numbered paragraphs may remain plain; "
             + "number a paragraph introducing a standalone block and attach the block with '+'";
+
+    private final Language language;
+
+    CitedIntroductionTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     void acceptsAnOpeningParagraphThatEndsASentenceAndThenCitesIt(@TempDir Path workspace) {
@@ -53,7 +63,7 @@ class CitedIntroductionTest {
     }
 
     @SneakyThrows
-    private static List<String> raised(Path workspace, String opening) {
+    private List<String> raised(Path workspace, String opening) {
         Path written = workspace.resolve("notes.adoc");
         Files.writeString(
             written,
@@ -62,7 +72,7 @@ class CitedIntroductionTest {
         );
         ProjectRepository repository = new ProjectRepository(workspace);
         ParsedDocument document
-            = new DocumentParse(repository, repository.required(written), Language.ENGLISH).parsed();
+            = new DocumentParse(repository, repository.required(written), this.language).parsed();
         return new NumberedParagraphs().findings(document).stream().map(Finding::message).toList();
     }
 }

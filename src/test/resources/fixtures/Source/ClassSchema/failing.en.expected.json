@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Source.ClassSchema",
+    "message": "The entry carries the fields of the not archived and the web classes at once, where exactly one of them applies",
+    "line": 8,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Source.ClassSchema",
+    "message": "The entry states no route the reader reaches the source by, where exactly one of archived file (Archived as, SHA-256), web (URL, Accessed), request (Request of, By), not archived (Not archived) applies",
+    "line": 17,
+    "column": 1,
+    "severity": "error"
+  }
+]

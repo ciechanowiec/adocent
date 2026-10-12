@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 record Hyperbole() implements BuiltInCheck {
 
     private static final String SHOUTED
-        = "\\p{Ll}+[!?]{2,}";
+        = "\\p{L}+[!?]{2,}";
 
     private static final TokenSweep SWEEP = new TokenSweep(
         Pattern.compile(SHOUTED),

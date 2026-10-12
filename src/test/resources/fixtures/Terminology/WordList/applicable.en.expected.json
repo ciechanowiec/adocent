@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Terminology.WordList",
+    "message": "'e-mail' is outside the spelling the word list fixes, which is 'email'",
+    "line": 9,
+    "column": 5,
+    "severity": "error"
+  }
+]

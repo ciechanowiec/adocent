@@ -1,7 +1,11 @@
 package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.registry.BuiltInRule;
+import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -32,7 +36,7 @@ class FixtureCompletenessTest {
 
     private static final Path CORPUS = Path.of("src", "test", "resources", "fixtures");
 
-    private static final int BUILT_IN_RULES = 160;
+    private static final int BUILT_IN_RULES = 162;
 
     private static final String DOCUMENT = ".adoc";
 
@@ -55,7 +59,7 @@ class FixtureCompletenessTest {
     @CsvSource(
         {
             "Structure, 22", "Markup, 35", "Prose, 28", "Terminology, 9", "Convention, 16",
-            "Readability, 7", "Diagram, 11", "Citation, 8", "Source, 15", "English, 5", "Polish, 4"
+            "Readability, 7", "Diagram, 11", "Citation, 8", "Source, 15", "English, 5", "Polish, 6"
         }
     )
     void writesTheCountTheSpecificationGivesForEachGroup(String group, int expected) {
@@ -65,7 +69,7 @@ class FixtureCompletenessTest {
     @ParameterizedTest
     @MethodSource("groups")
     void writesTheFourFixturesAndTheirExpectationsForEveryRuleOfTheGroup(String group) {
-        rules(group).forEach(rule -> assertEquals(required(), written(group, rule), rule));
+        rules(group).forEach(rule -> assertTrue(written(group, rule).containsAll(required(group, rule)), rule));
     }
 
     @ParameterizedTest
@@ -83,8 +87,16 @@ class FixtureCompletenessTest {
      * The file names one rule directory owes: each of the four fixtures as a document, and the
      * findings expected over it standing beside it under the same name.
      */
-    private static Set<String> required() {
-        return KINDS.stream()
+    private static Set<String> required(String group, String name) {
+        BuiltInRule rule = new RuleCatalog().rule(RuleId.of(group, name)).orElseThrow();
+        List<String> languages = "any".equals(rule.languages()) ? List.of("en", "pl") : List.of(rule.languages());
+        Stream<String> applicable = languages.stream().flatMap(
+            language -> KINDS.stream().map(kind -> kind + "." + language)
+        );
+        String other = "en".equals(rule.languages()) ? "pl" : "en";
+        Stream<String> outside = "any".equals(rule.languages()) ? Stream.empty()
+            : Stream.of("inapplicable." + other);
+        return Stream.concat(applicable, outside)
             .flatMap(kind -> Stream.of(kind + DOCUMENT, kind + EXPECTED))
             .collect(Collectors.toUnmodifiableSet());
     }

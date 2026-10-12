@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Wpis zawiera słowo czarnuch.
+----
+
+Wpis zawiera słowo czarnuch.

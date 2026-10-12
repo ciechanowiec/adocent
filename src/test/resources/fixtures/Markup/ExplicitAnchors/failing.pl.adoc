@@ -1,0 +1,5 @@
+= Dokument
+
+Wartości domyślne podano w <<_pula_połączeń>>.
+
+== Pula połączeń

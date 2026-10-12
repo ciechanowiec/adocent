@@ -1,0 +1,38 @@
+= Dokument
+
+== Alpha
+
+Kroki obejmują:
+
+. Pierwszy krok
+. Drugi krok
+
+====
+* A list opened directly under a block delimiter
+* needs no blank line above it
+====
+
+.A block title
+* The first titled item
+* The second titled item
+
+[square]
+* The first attributed item
+* The second attributed item
+
+// A comment stands above this list
+* The first commented item
+* The second commented item
+
+== Beta
+
+* Pierwszy element
++
+Dołączony blok tekstu.
+* Drugi element
+
+== Gamma
+
+. Pierwszy krok.
+. Drugi krok runs on and is wrapped
+across two source lines mid-sentence.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.SplitCodeDlist",
+    "message": "Description list term opens a monospaced span it never closes, so the span is split at the colons and both halves render their delimiters as characters",
+    "line": 9,
+    "column": 15,
+    "severity": "error"
+  }
+]

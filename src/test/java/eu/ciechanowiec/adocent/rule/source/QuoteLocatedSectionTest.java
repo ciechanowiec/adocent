@@ -394,7 +394,7 @@ class QuoteLocatedSectionTest {
         assertEquals(List.of(), findings(root, new Cited(".odp", REPORT), terms, GATE));
         assertEquals(List.of(), findings(root, new Cited(".odp", REPORT), "section Warranty", GATE));
         String text = QuoteLocatedPdfTest.archived(root, "report.txt", REPORT.word());
-        assertEquals(List.of(), QuoteLocatedPdfTest.located(root, text, "section Warranty", GATE));
+        assertEquals(List.of(), QuoteLocatedPdfTest.located(new SourceWorkspace(root), text, "section Warranty", GATE));
     }
 
     private static List<String> messages(Path root, Cited cited, String locator, String quote) {
@@ -404,7 +404,7 @@ class QuoteLocatedSectionTest {
     private static List<Finding> findings(Path root, Cited cited, String locator, String quote) {
         byte[] bytes = DOCX.equals(cited.suffix()) ? cited.document().word() : cited.document().open();
         String archived = QuoteLocatedPdfTest.archived(root, "report" + cited.suffix(), bytes);
-        return QuoteLocatedPdfTest.located(root, archived, locator, quote);
+        return QuoteLocatedPdfTest.located(new SourceWorkspace(root), archived, locator, quote);
     }
 
     private static String path(String suffix) {

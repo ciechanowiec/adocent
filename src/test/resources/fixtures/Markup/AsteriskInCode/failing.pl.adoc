@@ -1,0 +1,3 @@
+= Dokument
+
+Run `SELECT * FROM lease` to list the leases.

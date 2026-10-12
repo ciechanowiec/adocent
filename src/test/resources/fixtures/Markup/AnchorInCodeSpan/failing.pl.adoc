@@ -1,0 +1,5 @@
+= Dokument
+
+The `[[connection-pool]]` anchor names the section.
+
+The `footnote:pool[Domyślnie pula ma trzydzieści połączeń.]` macro names the footnote.

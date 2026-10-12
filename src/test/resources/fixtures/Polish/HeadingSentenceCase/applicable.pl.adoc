@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+== Konfiguracja Polityki Usuwania Wpisów
+
+Sekcja opisuje to ustawienie.
+----

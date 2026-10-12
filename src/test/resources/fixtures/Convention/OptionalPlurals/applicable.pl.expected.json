@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Convention.OptionalPlurals",
+    "message": "'plik(i)' writes the plural ending in parentheses",
+    "line": 8,
+    "column": 9,
+    "severity": "error"
+  }
+]

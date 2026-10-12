@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.CitedItem;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,12 +13,16 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Source items retain mandatory fields while images, fragments and ordinary notes keep their permissions.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class CitationFormTest {
 
     private static final String SOURCES = """
@@ -39,6 +44,12 @@ class CitationFormTest {
     private static final String END = ".]";
 
     private static final String ITEM = "<<source>>, line 1: \"+The gate is open.+\"";
+
+    private final Language language;
+
+    CitationFormTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -133,7 +144,7 @@ class CitationFormTest {
         Files.writeString(early, reuse);
         Files.writeString(late, definition);
         String text = "= Notes\n\ninclude::early.adoc[]\n\ninclude::late.adoc[]\n" + SOURCES;
-        CitationWorkspace workspace = new CitationWorkspace(root);
+        CitationWorkspace workspace = new CitationWorkspace(root, this.language);
         List<Finding> findings = new FootnoteFormat().findings(workspace.parsed(text));
         assertEquals(1, findings.size());
         assertEquals(Path.of("early.adoc"), findings.getFirst().span().path());
@@ -170,7 +181,7 @@ class CitationFormTest {
         assertEquals(wording, item.quote().orElseThrow());
     }
 
-    private static ParsedDocument document(Path root, String body) {
-        return new CitationWorkspace(root).parsed("= Notes\n\n" + body + "\n" + SOURCES);
+    private ParsedDocument document(Path root, String body) {
+        return new CitationWorkspace(root, this.language).parsed("= Notes\n\n" + body + "\n" + SOURCES);
     }
 }

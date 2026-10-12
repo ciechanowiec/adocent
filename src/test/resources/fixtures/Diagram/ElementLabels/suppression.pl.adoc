@@ -1,0 +1,9 @@
+= Dokument
+
+// adocent-disable Diagram.ElementLabels
+....
++-------+     +-------+
+| input |---->|       |
++-------+     +-------+
+....
+// adocent-enable Diagram.ElementLabels

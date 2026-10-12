@@ -1,0 +1,8 @@
+= Dokument
+
+Park ma jedną bramę.
+
+// adocent-disable Structure.AbstractPosition
+[abstract]
+Notatka opisuje godziny otwarcia bramy parku.
+// adocent-enable Structure.AbstractPosition

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -18,13 +19,17 @@ import java.util.zip.ZipOutputStream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Slide archives read directly from their text parts, including when an earlier reading or an
  * unrelated recognition-cache entry could otherwise hide their current wording.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class ExtractedTextTest {
 
     private static final String SOURCE = "source.pptx";
@@ -68,6 +73,12 @@ class ExtractedTextTest {
         SHA-256:: `+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa+`
         """;
 
+    private final Language language;
+
+    ExtractedTextTest(Language language) {
+        this.language = language;
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"source.pptx", "source.PPTX"})
     void extractsOnlySlideAndPresenterNoteText(String name, @TempDir Path root) {
@@ -108,7 +119,7 @@ class ExtractedTextTest {
     @Test
     void distinguishesRepeatedValidQuotesFromAnAbsentQuote(@TempDir Path root) {
         written(root, SOURCE);
-        List<QuoteOutcome> outcomes = new QuoteEvidence(new SourceWorkspace(root).reading(DOCUMENT))
+        List<QuoteOutcome> outcomes = new QuoteEvidence(new SourceWorkspace(root, this.language).reading(DOCUMENT))
             .checks().stream().map(QuoteCheck::outcome).toList();
         assertEquals(List.of(QuoteOutcome.VERIFIED, QuoteOutcome.VERIFIED, QuoteOutcome.MISSING), outcomes);
     }

@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * What a table cell is read as, where the fixtures never take one.
@@ -20,6 +23,8 @@ import org.junit.jupiter.api.io.TempDir;
  * on the line of its own specifier are left to the reading that skips a table row, while a comment
  * written between a specifier and the content below it changes nothing.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class CellLinesTest {
 
     private static final String ORDERED
@@ -33,11 +38,17 @@ class CellLinesTest {
         = "Single-item list: the `..` list has one item where a list needs two or more, so write "
             + "the item as prose";
 
+    private final Language language;
+
+    CellLinesTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void countsTheItemsOfOneCellApartFromThoseOfTheCellBesideIt(@TempDir Path root) {
         assertEquals(
             List.of(ORDERED, ORDERED),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -57,7 +68,7 @@ class CellLinesTest {
     void countsAContinuationAttachedUnderAnItemAsNoItemOfItsOwn(@TempDir Path root) {
         assertEquals(
             List.of(ORDERED),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -77,7 +88,7 @@ class CellLinesTest {
     void endsAListOfACellAtTheProseWrittenOfItsOwnBelowIt(@TempDir Path root) {
         assertEquals(
             List.of(ORDERED, ORDERED),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -99,7 +110,7 @@ class CellLinesTest {
     void countsALevelNestedInsideACellApartFromTheLevelAroundIt(@TempDir Path root) {
         assertEquals(
             List.of(NESTED),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -119,7 +130,7 @@ class CellLinesTest {
     void countsNoListInACellThatWritesPlainTextAlone(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -137,7 +148,7 @@ class CellLinesTest {
     void readsMarkupOfACellThatOpensItsContentOnTheLineOfItsOwnSpecifier(@TempDir Path root) {
         assertEquals(
             List.of(DEEP, DEEP),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -155,7 +166,7 @@ class CellLinesTest {
     void readsNoMarkupOfACellTheDocumentWritesAsPlainText(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -172,7 +183,7 @@ class CellLinesTest {
     void readsTheMarkupOfACellWrittenUnderACommentOfItsOwn(@TempDir Path root) {
         assertEquals(
             List.of(DEEP),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -191,7 +202,7 @@ class CellLinesTest {
     void readsABlockNestedInsideACellAsABlockOfItsOwn(@TempDir Path root) {
         assertEquals(
             List.of(ORDERED),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 

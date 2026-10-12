@@ -1,0 +1,3637 @@
+[
+  {
+    "rule": "Convention.Clock",
+    "scenario": "defect-1",
+    "en": "Start at <error>5 pm</error>.",
+    "pl": "Zacznij o <error>5 pm</error>."
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "defect-2",
+    "en": "The train leaves at <error>11:30P.M.</error>",
+    "pl": "Pociąg odjedzie o <error>11:30P.M.</error>"
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "defect-3",
+    "en": "The counter resets at <error>12:00:00 AM</error>.",
+    "pl": "Licznik zeruje się o <error>12:00:00 AM</error>."
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "accepted-1",
+    "en": "Start at 17:00.",
+    "pl": "Zacznij o 17:00."
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "accepted-2",
+    "en": "The identifier is job5pm and the unit is 5amp.",
+    "pl": "Identyfikator to job5pm, a jednostka to 5amp."
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "accepted-3",
+    "en": "The code is A5pm, 15pmx, and 3:75pm.",
+    "pl": "Kod to A5pm, 15pmx i 3:75pm."
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nStart at 5 pm.\n----",
+    "pl": "[source,text]\n----\nZacznij o 5 pm.\n----"
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nStart at 5 pm.\n____",
+    "pl": "[quote]\n____\nZacznij o 5 pm.\n____"
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "heading",
+    "en": "== Start at <error>5 pm</error>.",
+    "pl": "== Zacznij o <error>5 pm</error>."
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "list",
+    "en": ". Start at <error>5 pm</error>.",
+    "pl": ". Zacznij o <error>5 pm</error>."
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "table",
+    "en": "|===\n|Start at <error>5 pm</error>.\n|===",
+    "pl": "|===\n|Zacznij o <error>5 pm</error>.\n|==="
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Convention.Clock\nStart at 5 pm.",
+    "pl": "// adocent-disable-next-line Convention.Clock\nZacznij o 5 pm."
+  },
+  {
+    "rule": "Convention.Clock",
+    "scenario": "multiple",
+    "en": "Start at <error>5 pm</error>.\n\nThe train leaves at <error>11:30P.M.</error>",
+    "pl": "Zacznij o <error>5 pm</error>.\n\nPociąg odjedzie o <error>11:30P.M.</error>"
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "defect-1",
+    "en": "Start at <error>5pm</error>.",
+    "pl": "Zacznij o <error>5pm</error>."
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "defect-2",
+    "en": "The train leaves at <error>11:30 am</error>.",
+    "pl": "Pociąg odjedzie o <error>11:30 am</error>."
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "defect-3",
+    "en": "The clock shows <error>7 pm</error>.",
+    "pl": "Zegar wskazuje <error>7 pm</error>."
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "accepted-1",
+    "en": "Start at 5 PM.",
+    "pl": "Zacznij o 5 PM."
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "accepted-2",
+    "en": "Wait until 11:30 a.m.",
+    "pl": "Czekaj do 11:30 a.m."
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "accepted-3",
+    "en": "Read job5pm and 5amp.",
+    "pl": "Odczytaj job5pm i 5amp."
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nStart at 5pm.\n----",
+    "pl": "[source,text]\n----\nZacznij o 5pm.\n----"
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nStart at 5pm.\n____",
+    "pl": "[quote]\n____\nZacznij o 5pm.\n____"
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "heading",
+    "en": "== Start at <error>5pm</error>.",
+    "pl": "== Zacznij o <error>5pm</error>."
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "list",
+    "en": ". Start at <error>5pm</error>.",
+    "pl": ". Zacznij o <error>5pm</error>."
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "table",
+    "en": "|===\n|Start at <error>5pm</error>.\n|===",
+    "pl": "|===\n|Zacznij o <error>5pm</error>.\n|==="
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Convention.DateCase\nStart at 5pm.",
+    "pl": "// adocent-disable-next-line Convention.DateCase\nZacznij o 5pm."
+  },
+  {
+    "rule": "Convention.DateCase",
+    "scenario": "multiple",
+    "en": "Start at <error>5pm</error>.\n\nThe train leaves at <error>11:30 am</error>.",
+    "pl": "Zacznij o <error>5pm</error>.\n\nPociąg odjedzie o <error>11:30 am</error>."
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "defect-1",
+    "en": "Start at <error>5p.m.</error>",
+    "pl": "Zacznij o <error>5p.m.</error>"
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "defect-2",
+    "en": "Leave at <error>11:30AM</error>.",
+    "pl": "Wyjdź o <error>11:30AM</error>."
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "defect-3",
+    "en": "Reset at <error>7am</error>.",
+    "pl": "Wyzeruj o <error>7am</error>."
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "accepted-1",
+    "en": "Start at 5 p.m.",
+    "pl": "Zacznij o 5 p.m."
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "accepted-2",
+    "en": "Leave at 11:30 AM.",
+    "pl": "Wyjdź o 11:30 AM."
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "accepted-3",
+    "en": "Read job5pm and 5amp.",
+    "pl": "Odczytaj job5pm i 5amp."
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nStart at 5p.m.\n----",
+    "pl": "[source,text]\n----\nZacznij o 5p.m.\n----"
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nStart at 5p.m.\n____",
+    "pl": "[quote]\n____\nZacznij o 5p.m.\n____"
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "heading",
+    "en": "== Start at <error>5p.m.</error>",
+    "pl": "== Zacznij o <error>5p.m.</error>"
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "list",
+    "en": ". Start at <error>5p.m.</error>",
+    "pl": ". Zacznij o <error>5p.m.</error>"
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "table",
+    "en": "|===\n|Start at <error>5p.m.</error>\n|===",
+    "pl": "|===\n|Zacznij o <error>5p.m.</error>\n|==="
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Convention.DateSpacing\nStart at 5p.m.",
+    "pl": "// adocent-disable-next-line Convention.DateSpacing\nZacznij o 5p.m."
+  },
+  {
+    "rule": "Convention.DateSpacing",
+    "scenario": "multiple",
+    "en": "Start at <error>5p.m.</error>\n\nLeave at <error>11:30AM</error>.",
+    "pl": "Zacznij o <error>5p.m.</error>\n\nWyjdź o <error>11:30AM</error>."
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "defect-1",
+    "en": "Reset at <error>12 AM</error>.",
+    "pl": "Wyzeruj o <error>12 AM</error>."
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "defect-2",
+    "en": "Leave at <error>12:00 p.m.</error>",
+    "pl": "Wyjdź o <error>12:00 p.m.</error>"
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "defect-3",
+    "en": "Start at <error>12:00:00am</error>.",
+    "pl": "Zacznij o <error>12:00:00am</error>."
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "accepted-1",
+    "en": "Reset at midnight.",
+    "pl": "Wyzeruj o północy."
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "accepted-2",
+    "en": "Start at 12:30 AM.",
+    "pl": "Zacznij o 12:30 AM."
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "accepted-3",
+    "en": "Read job12am and 112am.",
+    "pl": "Odczytaj job12am i 112am."
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nReset at 12 AM.\n----",
+    "pl": "[source,text]\n----\nWyzeruj o 12 AM.\n----"
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nReset at 12 AM.\n____",
+    "pl": "[quote]\n____\nWyzeruj o 12 AM.\n____"
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "heading",
+    "en": "== Reset at <error>12 AM</error>.",
+    "pl": "== Wyzeruj o <error>12 AM</error>."
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "list",
+    "en": ". Reset at <error>12 AM</error>.",
+    "pl": ". Wyzeruj o <error>12 AM</error>."
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "table",
+    "en": "|===\n|Reset at <error>12 AM</error>.\n|===",
+    "pl": "|===\n|Wyzeruj o <error>12 AM</error>.\n|==="
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Convention.DateMidnight\nReset at 12 AM.",
+    "pl": "// adocent-disable-next-line Convention.DateMidnight\nWyzeruj o 12 AM."
+  },
+  {
+    "rule": "Convention.DateMidnight",
+    "scenario": "multiple",
+    "en": "Reset at <error>12 AM</error>.\n\nLeave at <error>12:00 p.m.</error>",
+    "pl": "Wyzeruj o <error>12 AM</error>.\n\nWyjdź o <error>12:00 p.m.</error>"
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "defect-1",
+    "en": "Start at <error>5 p.m. in the evening</error>.",
+    "pl": "Zacznij o <error>5 p.m. wieczorem</error>."
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "defect-2",
+    "en": "Leave at <error>11:30 am in the morning</error>.",
+    "pl": "Wyjdź o <error>11:30 am rano</error>."
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "defect-3",
+    "en": "Reset at <error>2 PM in the afternoon</error>.",
+    "pl": "Wyzeruj o <error>2 PM po południu</error>."
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "accepted-1",
+    "en": "Start at 5 p.m.",
+    "pl": "Zacznij o 5 p.m."
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "accepted-2",
+    "en": "Leave at 11:30 in the morning.",
+    "pl": "Wyjdź o 11:30 rano."
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "accepted-3",
+    "en": "Read job5pm in the evening.",
+    "pl": "Odczytaj job5pm wieczorem."
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nStart at 5 p.m. in the evening.\n----",
+    "pl": "[source,text]\n----\nZacznij o 5 p.m. wieczorem.\n----"
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nStart at 5 p.m. in the evening.\n____",
+    "pl": "[quote]\n____\nZacznij o 5 p.m. wieczorem.\n____"
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "heading",
+    "en": "== Start at <error>5 p.m. in the evening</error>.",
+    "pl": "== Zacznij o <error>5 p.m. wieczorem</error>."
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "list",
+    "en": ". Start at <error>5 p.m. in the evening</error>.",
+    "pl": ". Zacznij o <error>5 p.m. wieczorem</error>."
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "table",
+    "en": "|===\n|Start at <error>5 p.m. in the evening</error>.\n|===",
+    "pl": "|===\n|Zacznij o <error>5 p.m. wieczorem</error>.\n|==="
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Convention.DateRedundancy\nStart at 5 p.m. in the evening.",
+    "pl": "// adocent-disable-next-line Convention.DateRedundancy\nZacznij o 5 p.m. wieczorem."
+  },
+  {
+    "rule": "Convention.DateRedundancy",
+    "scenario": "multiple",
+    "en": "Start at <error>5 p.m. in the evening</error>.\n\nLeave at <error>11:30 am in the morning</error>.",
+    "pl": "Zacznij o <error>5 p.m. wieczorem</error>.\n\nWyjdź o <error>11:30 am rano</error>."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "defect-1",
+    "en": "The result is <error>p = 0.00</error>.",
+    "pl": "Wynik to <error>p = 0,00</error>."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "defect-2",
+    "en": "The report gives <error>P=0.000</error>.",
+    "pl": "Raport podaje <error>P=0,000</error>."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "defect-3",
+    "en": "The record states <error>p = 0.0000</error>.",
+    "pl": "Rekord podaje <error>p = 0.0000</error>."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "accepted-1",
+    "en": "The result is p = 0.003.",
+    "pl": "Wynik to p = 0,003."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "accepted-2",
+    "en": "The report gives p = 0.00001.",
+    "pl": "Raport podaje p = 0,00001."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "accepted-3",
+    "en": "Read mp = 0.00 and p = 0.00e-5.",
+    "pl": "Odczytaj mp = 0,00 i p = 0,00e-5."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe result is p = 0.00.\n----",
+    "pl": "[source,text]\n----\nWynik to p = 0,00.\n----"
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe result is p = 0.00.\n____",
+    "pl": "[quote]\n____\nWynik to p = 0,00.\n____"
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "heading",
+    "en": "== The result is <error>p = 0.00</error>.",
+    "pl": "== Wynik to <error>p = 0,00</error>."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "list",
+    "en": ". The result is <error>p = 0.00</error>.",
+    "pl": ". Wynik to <error>p = 0,00</error>."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "table",
+    "en": "|===\n|The result is <error>p = 0.00</error>.\n|===",
+    "pl": "|===\n|Wynik to <error>p = 0,00</error>.\n|==="
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Convention.DecimalPlaces\nThe result is p = 0.00.",
+    "pl": "// adocent-disable-next-line Convention.DecimalPlaces\nWynik to p = 0,00."
+  },
+  {
+    "rule": "Convention.DecimalPlaces",
+    "scenario": "multiple",
+    "en": "The result is <error>p = 0.00</error>.\n\nThe report gives <error>P=0.000</error>.",
+    "pl": "Wynik to <error>p = 0,00</error>.\n\nRaport podaje <error>P=0,000</error>."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "defect-1",
+    "en": "Enter the <error>PIN number</error>.",
+    "pl": "Wprowadź <error>numer PIN</error>."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "defect-2",
+    "en": "Read the <error>LCD display</error>.",
+    "pl": "Odczytaj <error>wyświetlacz LCD</error>."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "defect-3",
+    "en": "The form needs an <error>ISBN number</error>.",
+    "pl": "Formularz wymaga <error>numeru ISBN</error>."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "accepted-1",
+    "en": "Enter the PIN.",
+    "pl": "Wprowadź PIN."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "accepted-2",
+    "en": "Read the LCD model number.",
+    "pl": "Odczytaj numer modelu LCD."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "accepted-3",
+    "en": "The token PIN_number is stable.",
+    "pl": "Token numer_PIN jest stały."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nEnter the PIN number.\n----",
+    "pl": "[source,text]\n----\nWprowadź numer PIN.\n----"
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nEnter the PIN number.\n____",
+    "pl": "[quote]\n____\nWprowadź numer PIN.\n____"
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "heading",
+    "en": "== Enter the <error>PIN number</error>.",
+    "pl": "== Wprowadź <error>numer PIN</error>."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "list",
+    "en": ". Enter the <error>PIN number</error>.",
+    "pl": ". Wprowadź <error>numer PIN</error>."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "table",
+    "en": "|===\n|Enter the <error>PIN number</error>.\n|===",
+    "pl": "|===\n|Wprowadź <error>numer PIN</error>.\n|==="
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Terminology.RASSyndrome\nEnter the PIN number.",
+    "pl": "// adocent-disable-next-line Terminology.RASSyndrome\nWprowadź numer PIN."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "multiple",
+    "en": "Enter the <error>PIN number</error>.\n\nRead the <error>LCD display</error>.",
+    "pl": "Wprowadź <error>numer PIN</error>.\n\nOdczytaj <error>wyświetlacz LCD</error>."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "defect-1",
+    "en": "A <error>school of wolves</error> crossed the yard.",
+    "pl": "Przez las przeszła <error>ławica wilków</error>."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "defect-2",
+    "en": "We saw a <error>pack of fish</error>.",
+    "pl": "Widzieliśmy <error>watahę ryb</error>."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "defect-3",
+    "en": "The drawing shows a <error>herd of bees</error>.",
+    "pl": "Rysunek przedstawia <error>watahę pszczół</error>."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "accepted-1",
+    "en": "A brood of chickens crossed the yard.",
+    "pl": "Przez las przeszła wataha wilków."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "accepted-2",
+    "en": "We saw a murder of crows.",
+    "pl": "Widzieliśmy ławicę ryb."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "accepted-3",
+    "en": "The variable is pack_of_chickens.",
+    "pl": "Zmienna to ławica_wilków."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nA school of wolves crossed the yard.\n----",
+    "pl": "[source,text]\n----\nPrzez las przeszła ławica wilków.\n----"
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nA school of wolves crossed the yard.\n____",
+    "pl": "[quote]\n____\nPrzez las przeszła ławica wilków.\n____"
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "heading",
+    "en": "== A <error>school of wolves</error> crossed the yard.",
+    "pl": "== Przez las przeszła <error>ławica wilków</error>."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "list",
+    "en": ". A <error>school of wolves</error> crossed the yard.",
+    "pl": ". Przez las przeszła <error>ławica wilków</error>."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "table",
+    "en": "|===\n|A <error>school of wolves</error> crossed the yard.\n|===",
+    "pl": "|===\n|Przez las przeszła <error>ławica wilków</error>.\n|==="
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Terminology.GroupTerms\nA school of wolves crossed the yard.",
+    "pl": "// adocent-disable-next-line Terminology.GroupTerms\nPrzez las przeszła ławica wilków."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "multiple",
+    "en": "A <error>school of wolves</error> crossed the yard.\n\nWe saw a <error>pack of fish</error>.",
+    "pl": "Przez las przeszła <error>ławica wilków</error>.\n\nWidzieliśmy <error>watahę ryb</error>."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "defect-1",
+    "en": "It was <error>a serial experience</error>.",
+    "pl": "<error>Adoptowano budynek na</error> biuro."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "defect-2",
+    "en": "They describe <error>the infinitesimal universe</error>.",
+    "pl": "Wybrano drogę <error>po najmniejszej linii oporu</error>."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "defect-3",
+    "en": "They <error>attack my voracity</error>.",
+    "pl": "Na potrzeby szkoły <error>adoptowano pomieszczenie do</error> nauki."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "accepted-1",
+    "en": "It was a surreal experience.",
+    "pl": "Adaptowano budynek na biuro."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "accepted-2",
+    "en": "They describe the infinite universe.",
+    "pl": "Adoptowano dziecko."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "accepted-3",
+    "en": "They attack my veracity.",
+    "pl": "To bynajmniej nie jest obowiązkowe."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nIt was a serial experience.\n----",
+    "pl": "[source,text]\n----\nAdoptowano budynek na biuro.\n----"
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nIt was a serial experience.\n____",
+    "pl": "[quote]\n____\nAdoptowano budynek na biuro.\n____"
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "heading-outside-body-scope",
+    "en": "== It was a serial experience.",
+    "pl": "== Adoptowano budynek na biuro."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "list",
+    "en": ". It was <error>a serial experience</error>.",
+    "pl": ". <error>Adoptowano budynek na</error> biuro."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "table",
+    "en": "|===\n|It was <error>a serial experience</error>.\n|===",
+    "pl": "|===\n|<error>Adoptowano budynek na</error> biuro.\n|==="
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Malapropisms\nIt was a serial experience.",
+    "pl": "// adocent-disable-next-line Prose.Malapropisms\nAdoptowano budynek na biuro."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "multiple",
+    "en": "It was <error>a serial experience</error>.\n\nThey describe <error>the infinitesimal universe</error>.",
+    "pl": "<error>Adoptowano budynek na</error> biuro.\n\nWybrano drogę <error>po najmniejszej linii oporu</error>."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "defect-1",
+    "en": "The author is an <error>amateur expert</error>.",
+    "pl": "Wdrożono <error>całkowicie częściowe</error> rozwiązanie."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "defect-2",
+    "en": "The response <error>alludes explicitly to</error> the change.",
+    "pl": "Wpis pojawia się <error>zawsze sporadycznie</error>."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "defect-3",
+    "en": "The form offers a <error>mandatory choice</error>.",
+    "pl": "Autor używa zwrotu <error>nigdy zawsze</error>."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "accepted-1",
+    "en": "The author is an expert.",
+    "pl": "Wdrożono częściowe rozwiązanie."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "accepted-2",
+    "en": "The response refers explicitly to the change.",
+    "pl": "Wpis pojawia się sporadycznie."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "accepted-3",
+    "en": "Virtual reality simulates a room.",
+    "pl": "Wirtualna rzeczywistość symuluje pokój."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe author is an amateur expert.\n----",
+    "pl": "[source,text]\n----\nWdrożono całkowicie częściowe rozwiązanie.\n----"
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe author is an amateur expert.\n____",
+    "pl": "[quote]\n____\nWdrożono całkowicie częściowe rozwiązanie.\n____"
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "heading-outside-body-scope",
+    "en": "== The author is an amateur expert.",
+    "pl": "== Wdrożono całkowicie częściowe rozwiązanie."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "list",
+    "en": ". The author is an <error>amateur expert</error>.",
+    "pl": ". Wdrożono <error>całkowicie częściowe</error> rozwiązanie."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "table",
+    "en": "|===\n|The author is an <error>amateur expert</error>.\n|===",
+    "pl": "|===\n|Wdrożono <error>całkowicie częściowe</error> rozwiązanie.\n|==="
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Oxymorons\nThe author is an amateur expert.",
+    "pl": "// adocent-disable-next-line Prose.Oxymorons\nWdrożono całkowicie częściowe rozwiązanie."
+  },
+  {
+    "rule": "Prose.Oxymorons",
+    "scenario": "multiple",
+    "en": "The author is an <error>amateur expert</error>.\n\nThe response <error>alludes explicitly to</error> the change.",
+    "pl": "Wdrożono <error>całkowicie częściowe</error> rozwiązanie.\n\nWpis pojawia się <error>zawsze sporadycznie</error>."
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "defect-1",
+    "en": "The outcome is <error>\"accepted\".</error>",
+    "pl": "Wynik jest <error>\"przyjęty.\"</error>"
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "defect-2",
+    "en": "The label is <error>\"ready\",</error> and the next is pending.",
+    "pl": "Etykieta to <error>\"gotowe,\"</error> a następna czeka."
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "defect-3",
+    "en": "She wrote <error>\"complete\".</error>",
+    "pl": "Napisała <error>\"zakończone.\"</error>"
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "accepted-1",
+    "en": "The outcome is \"accepted.\"",
+    "pl": "Wynik jest \"przyjęty\"."
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "accepted-2",
+    "en": "Did she say \"complete\"?",
+    "pl": "Czy napisała \"zakończone\"?"
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "accepted-3",
+    "en": "He said \"wait...\"",
+    "pl": "Napisał \"poczekaj...\""
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe outcome is \"accepted\".\n----",
+    "pl": "[source,text]\n----\nWynik jest \"przyjęty.\"\n----"
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe outcome is \"accepted\".\n____",
+    "pl": "[quote]\n____\nWynik jest \"przyjęty.\"\n____"
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "heading",
+    "en": "== The outcome is <error>\"accepted\".</error>",
+    "pl": "== Wynik jest <error>\"przyjęty.\"</error>"
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "list",
+    "en": ". The outcome is <error>\"accepted\".</error>",
+    "pl": ". Wynik jest <error>\"przyjęty.\"</error>"
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "table",
+    "en": "|===\n|The outcome is <error>\"accepted\".</error>\n|===",
+    "pl": "|===\n|Wynik jest <error>\"przyjęty.\"</error>\n|==="
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Convention.QuotePunctuation\nThe outcome is \"accepted\".",
+    "pl": "// adocent-disable-next-line Convention.QuotePunctuation\nWynik jest \"przyjęty.\""
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "multiple",
+    "en": "The outcome is <error>\"accepted\".</error>\n\nThe label is <error>\"ready\",</error> and the next is pending.",
+    "pl": "Wynik jest <error>\"przyjęty.\"</error>\n\nEtykieta to <error>\"gotowe,\"</error> a następna czeka."
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "abbreviation-period",
+    "en": "The note reads \"arrive at 5 p.m.\"",
+    "pl": "Notatka brzmi \"wracam za 2 godz.\"."
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "initial-period",
+    "en": "The name is \"A.\"",
+    "pl": "Imię to \"A.\"."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "defect-1",
+    "en": "There are <error>a number of</error> files.",
+    "pl": "<error>W dniu dzisiejszym</error> zapisujemy pliki."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "defect-2",
+    "en": "The files are missing <error>due to the fact that</error> the disk failed.",
+    "pl": "Zapis przerwano <error>z powodu faktu, że</error> zabrakło miejsca."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "defect-3",
+    "en": "The report contains an <error>abundance</error> of figures.",
+    "pl": "Raport jest dostępny <error>w chwili obecnej</error>."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "accepted-1",
+    "en": "There are three files.",
+    "pl": "Dzisiaj zapisujemy pliki."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "accepted-2",
+    "en": "`There are a number of files.`",
+    "pl": "`W dniu dzisiejszym zapisujemy pliki.`"
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThere are a number of files.\n----",
+    "pl": "[source,text]\n----\nW dniu dzisiejszym zapisujemy pliki.\n----"
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThere are a number of files.\n____",
+    "pl": "[quote]\n____\nW dniu dzisiejszym zapisujemy pliki.\n____"
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "heading-outside-body-scope",
+    "en": "== There are a number of files.",
+    "pl": "== W dniu dzisiejszym zapisujemy pliki."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "list",
+    "en": ". There are <error>a number of</error> files.",
+    "pl": ". <error>W dniu dzisiejszym</error> zapisujemy pliki."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "table",
+    "en": "|===\n|There are <error>a number of</error> files.\n|===",
+    "pl": "|===\n|<error>W dniu dzisiejszym</error> zapisujemy pliki.\n|==="
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.TooWordy\nThere are a number of files.",
+    "pl": "// adocent-disable-next-line Prose.TooWordy\nW dniu dzisiejszym zapisujemy pliki."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "multiple",
+    "en": "There are <error>a number of</error> files.\n\nThe files are missing <error>due to the fact that</error> the disk failed.",
+    "pl": "<error>W dniu dzisiejszym</error> zapisujemy pliki.\n\nZapis przerwano <error>z powodu faktu, że</error> zabrakło miejsca."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "defect-1",
+    "en": "We are <error>back to square one</error>.",
+    "pl": "To <error>strzał w dziesiątkę</error>."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "defect-2",
+    "en": "We need <error>a clean slate</error>.",
+    "pl": "Ta pomoc jest <error>na wagę złota</error>."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "defect-3",
+    "en": "This is <error>a far cry</error> from the requirement.",
+    "pl": "Ta kwota to <error>kropla w morzu</error> potrzeb."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "accepted-1",
+    "en": "We must restart the migration.",
+    "pl": "Zespół zaakceptował wynik."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "accepted-2",
+    "en": "`We are back to square one.`",
+    "pl": "`To strzał w dziesiątkę.`"
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nWe are back to square one.\n----",
+    "pl": "[source,text]\n----\nTo strzał w dziesiątkę.\n----"
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nWe are back to square one.\n____",
+    "pl": "[quote]\n____\nTo strzał w dziesiątkę.\n____"
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "heading-outside-body-scope",
+    "en": "== We are back to square one.",
+    "pl": "== To strzał w dziesiątkę."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "list",
+    "en": ". We are <error>back to square one</error>.",
+    "pl": ". To <error>strzał w dziesiątkę</error>."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "table",
+    "en": "|===\n|We are <error>back to square one</error>.\n|===",
+    "pl": "|===\n|To <error>strzał w dziesiątkę</error>.\n|==="
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Cliches\nWe are back to square one.",
+    "pl": "// adocent-disable-next-line Prose.Cliches\nTo strzał w dziesiątkę."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "multiple",
+    "en": "We are <error>back to square one</error>.\n\nWe need <error>a clean slate</error>.",
+    "pl": "To <error>strzał w dziesiątkę</error>.\n\nTa pomoc jest <error>na wagę złota</error>."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "defect-1",
+    "en": "We pick the <error>low-hanging fruit</error>.",
+    "pl": "Omówimy sprawę <error>na callu</error>."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "defect-2",
+    "en": "Please <error>ping me</error> after the meeting.",
+    "pl": "Musimy <error>zaadresować problem</error> dostawy."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "defect-3",
+    "en": "The proposal promises <error>operational excellence</error>.",
+    "pl": "Projekt obiecuje <error>doskonałość operacyjną</error>."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "accepted-1",
+    "en": "We select available work.",
+    "pl": "Omówimy sprawę na spotkaniu."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "accepted-2",
+    "en": "`We pick the low-hanging fruit.`",
+    "pl": "`Omówimy sprawę na callu.`"
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nWe pick the low-hanging fruit.\n----",
+    "pl": "[source,text]\n----\nOmówimy sprawę na callu.\n----"
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nWe pick the low-hanging fruit.\n____",
+    "pl": "[quote]\n____\nOmówimy sprawę na callu.\n____"
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "heading-outside-body-scope",
+    "en": "== We pick the low-hanging fruit.",
+    "pl": "== Omówimy sprawę na callu."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "list",
+    "en": ". We pick the <error>low-hanging fruit</error>.",
+    "pl": ". Omówimy sprawę <error>na callu</error>."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "table",
+    "en": "|===\n|We pick the <error>low-hanging fruit</error>.\n|===",
+    "pl": "|===\n|Omówimy sprawę <error>na callu</error>.\n|==="
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Jargon\nWe pick the low-hanging fruit.",
+    "pl": "// adocent-disable-next-line Prose.Jargon\nOmówimy sprawę na callu."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "multiple",
+    "en": "We pick the <error>low-hanging fruit</error>.\n\nPlease <error>ping me</error> after the meeting.",
+    "pl": "Omówimy sprawę <error>na callu</error>.\n\nMusimy <error>zaadresować problem</error> dostawy."
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "defect-1",
+    "en": "<error>More research is needed</error>.",
+    "pl": "<error>Konieczne są dalsze badania</error>."
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "defect-2",
+    "en": "<error>More research is needed</error> before the team publishes its estimate.",
+    "pl": "<error>Potrzeba dodatkowych badań</error> przed publikacją szacunku."
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "defect-3",
+    "en": "The report concludes: <error>more research is needed</error> on the transfer.",
+    "pl": "Raport kończy się uwagą: <error>wymaga to dalszych badań</error>."
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "accepted-1",
+    "en": "The study covered two years.",
+    "pl": "Badania trwały dwa lata."
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "accepted-2",
+    "en": "`More research is needed.`",
+    "pl": "`Konieczne są dalsze badania.`"
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nMore research is needed.\n----",
+    "pl": "[source,text]\n----\nKonieczne są dalsze badania.\n----"
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nMore research is needed.\n____",
+    "pl": "[quote]\n____\nKonieczne są dalsze badania.\n____"
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "heading-outside-body-scope",
+    "en": "== More research is needed.",
+    "pl": "== Konieczne są dalsze badania."
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "list",
+    "en": ". <error>More research is needed</error>.",
+    "pl": ". <error>Konieczne są dalsze badania</error>."
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "table",
+    "en": "|===\n|<error>More research is needed</error>.\n|===",
+    "pl": "|===\n|<error>Konieczne są dalsze badania</error>.\n|==="
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Apologizing\nMore research is needed.",
+    "pl": "// adocent-disable-next-line Prose.Apologizing\nKonieczne są dalsze badania."
+  },
+  {
+    "rule": "Prose.Apologizing",
+    "scenario": "multiple",
+    "en": "<error>More research is needed</error>.\n\n<error>More research is needed</error> before the team publishes its estimate.",
+    "pl": "<error>Konieczne są dalsze badania</error>.\n\n<error>Potrzeba dodatkowych badań</error> przed publikacją szacunku."
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "defect-1",
+    "en": "<error>Irregardless</error> of the result, save the file.",
+    "pl": "Wczoraj <error>poszłem</error> do biura."
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "defect-2",
+    "en": "The teams reached <error>agreeance</error> on the date.",
+    "pl": "Opis jest <error>przekonywujący</error>."
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "defect-3",
+    "en": "Please <error>liase</error> with the editor.",
+    "pl": "Wczoraj <error>przyszłem</error> do biura."
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "accepted-1",
+    "en": "Regardless of the result, save the file.",
+    "pl": "Wczoraj poszedłem do biura."
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "accepted-2",
+    "en": "`Irregardless of the result, save the file.`",
+    "pl": "`Wczoraj poszłem do biura.`"
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nIrregardless of the result, save the file.\n----",
+    "pl": "[source,text]\n----\nWczoraj poszłem do biura.\n----"
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nIrregardless of the result, save the file.\n____",
+    "pl": "[quote]\n____\nWczoraj poszłem do biura.\n____"
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "heading-outside-body-scope",
+    "en": "== Irregardless of the result, save the file.",
+    "pl": "== Wczoraj poszłem do biura."
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "list",
+    "en": ". <error>Irregardless</error> of the result, save the file.",
+    "pl": ". Wczoraj <error>poszłem</error> do biura."
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "table",
+    "en": "|===\n|<error>Irregardless</error> of the result, save the file.\n|===",
+    "pl": "|===\n|Wczoraj <error>poszłem</error> do biura.\n|==="
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Nonwords\nIrregardless of the result, save the file.",
+    "pl": "// adocent-disable-next-line Prose.Nonwords\nWczoraj poszłem do biura."
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "multiple",
+    "en": "<error>Irregardless</error> of the result, save the file.\n\nThe teams reached <error>agreeance</error> on the date.",
+    "pl": "Wczoraj <error>poszłem</error> do biura.\n\nOpis jest <error>przekonywujący</error>."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "defect-1",
+    "en": "The <error>abolishment</error> of the queue leaves one pool.",
+    "pl": "Operator <error>cofa się do tyłu</error>."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "defect-2",
+    "en": "The decision is <error>revokable</error>.",
+    "pl": "To <error>fakt autentyczny</error>."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "defect-3",
+    "en": "The rule is <error>retributionary</error>.",
+    "pl": "Uczestnicy podejmują <error>wzajemną współpracę</error>."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "accepted-1",
+    "en": "The abolition of the queue leaves one pool.",
+    "pl": "Operator cofa się."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "accepted-2",
+    "en": "`The abolishment of the queue leaves one pool.`",
+    "pl": "`Operator cofa się do tyłu.`"
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe abolishment of the queue leaves one pool.\n----",
+    "pl": "[source,text]\n----\nOperator cofa się do tyłu.\n----"
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe abolishment of the queue leaves one pool.\n____",
+    "pl": "[quote]\n____\nOperator cofa się do tyłu.\n____"
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "heading-outside-body-scope",
+    "en": "== The abolishment of the queue leaves one pool.",
+    "pl": "== Operator cofa się do tyłu."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "list",
+    "en": ". The <error>abolishment</error> of the queue leaves one pool.",
+    "pl": ". Operator <error>cofa się do tyłu</error>."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "table",
+    "en": "|===\n|The <error>abolishment</error> of the queue leaves one pool.\n|===",
+    "pl": "|===\n|Operator <error>cofa się do tyłu</error>.\n|==="
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Needless\nThe abolishment of the queue leaves one pool.",
+    "pl": "// adocent-disable-next-line Prose.Needless\nOperator cofa się do tyłu."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "multiple",
+    "en": "The <error>abolishment</error> of the queue leaves one pool.\n\nThe decision is <error>revokable</error>.",
+    "pl": "Operator <error>cofa się do tyłu</error>.\n\nTo <error>fakt autentyczny</error>."
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "defect-1",
+    "en": "<error>Enclosed please find</error> the report.",
+    "pl": "<error>Azaliż</error> raport jest gotowy?"
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "defect-2",
+    "en": "<error>Alack</error>, the report was lost.",
+    "pl": "<error>Albowiem</error> raport zaginął."
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "defect-3",
+    "en": "The courier left <error>betimes</error>.",
+    "pl": "<error>Atoli</error> kurier odjechał."
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "accepted-1",
+    "en": "The report is attached.",
+    "pl": "Czy raport jest gotowy?"
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "accepted-2",
+    "en": "`Enclosed please find the report.`",
+    "pl": "`Azaliż raport jest gotowy?`"
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nEnclosed please find the report.\n----",
+    "pl": "[source,text]\n----\nAzaliż raport jest gotowy?\n----"
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nEnclosed please find the report.\n____",
+    "pl": "[quote]\n____\nAzaliż raport jest gotowy?\n____"
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "heading-outside-body-scope",
+    "en": "== Enclosed please find the report.",
+    "pl": "== Azaliż raport jest gotowy?"
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "list",
+    "en": ". <error>Enclosed please find</error> the report.",
+    "pl": ". <error>Azaliż</error> raport jest gotowy?"
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "table",
+    "en": "|===\n|<error>Enclosed please find</error> the report.\n|===",
+    "pl": "|===\n|<error>Azaliż</error> raport jest gotowy?\n|==="
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Archaisms\nEnclosed please find the report.",
+    "pl": "// adocent-disable-next-line Prose.Archaisms\nAzaliż raport jest gotowy?"
+  },
+  {
+    "rule": "Prose.Archaisms",
+    "scenario": "multiple",
+    "en": "<error>Enclosed please find</error> the report.\n\n<error>Alack</error>, the report was lost.",
+    "pl": "<error>Azaliż</error> raport jest gotowy?\n\n<error>Albowiem</error> raport zaginął."
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "defect-1",
+    "en": "<error>Whilst</error> the pool drains, the probe reports a warning.",
+    "pl": "Przedstawiono <error>takowy</error> dokument."
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "defect-2",
+    "en": "The report and the contents <error>thereof</error> are final.",
+    "pl": "Zapisano uwagi <error>tudzież</error> odpowiedzi."
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "defect-3",
+    "en": "The requested file is <error>herewith</error> attached.",
+    "pl": "<error>Uprzejmie informuję</error> o terminie spotkania."
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "accepted-1",
+    "en": "While the pool drains, the probe reports a warning.",
+    "pl": "Przedstawiono taki dokument."
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "accepted-2",
+    "en": "`Whilst the pool drains, the probe reports a warning.`",
+    "pl": "`Przedstawiono takowy dokument.`"
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nWhilst the pool drains, the probe reports a warning.\n----",
+    "pl": "[source,text]\n----\nPrzedstawiono takowy dokument.\n----"
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nWhilst the pool drains, the probe reports a warning.\n____",
+    "pl": "[quote]\n____\nPrzedstawiono takowy dokument.\n____"
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "heading-outside-body-scope",
+    "en": "== Whilst the pool drains, the probe reports a warning.",
+    "pl": "== Przedstawiono takowy dokument."
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "list",
+    "en": ". <error>Whilst</error> the pool drains, the probe reports a warning.",
+    "pl": ". Przedstawiono <error>takowy</error> dokument."
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "table",
+    "en": "|===\n|<error>Whilst</error> the pool drains, the probe reports a warning.\n|===",
+    "pl": "|===\n|Przedstawiono <error>takowy</error> dokument.\n|==="
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Formal\nWhilst the pool drains, the probe reports a warning.",
+    "pl": "// adocent-disable-next-line Prose.Formal\nPrzedstawiono takowy dokument."
+  },
+  {
+    "rule": "Prose.Formal",
+    "scenario": "multiple",
+    "en": "<error>Whilst</error> the pool drains, the probe reports a warning.\n\nThe report and the contents <error>thereof</error> are final.",
+    "pl": "Przedstawiono <error>takowy</error> dokument.\n\nZapisano uwagi <error>tudzież</error> odpowiedzi."
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "defect-1",
+    "en": "The reply says <error>rtfm</error>.",
+    "pl": "<error>Nwm</error>, czy zapis się powiódł."
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "defect-2",
+    "en": "<error>YMMV</error> with this setting.",
+    "pl": "<error>Wgl</error> nie widzę raportu."
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "defect-3",
+    "en": "The result is acceptable, <error>imo</error>.",
+    "pl": "Załączam raport, <error>pzdr</error>."
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "accepted-1",
+    "en": "The reply names the manual.",
+    "pl": "Nie wiem, czy zapis się powiódł."
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "accepted-2",
+    "en": "`The reply says rtfm.`",
+    "pl": "`Nwm, czy zapis się powiódł.`"
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe reply says rtfm.\n----",
+    "pl": "[source,text]\n----\nNwm, czy zapis się powiódł.\n----"
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe reply says rtfm.\n____",
+    "pl": "[quote]\n____\nNwm, czy zapis się powiódł.\n____"
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "heading-outside-body-scope",
+    "en": "== The reply says rtfm.",
+    "pl": "== Nwm, czy zapis się powiódł."
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "list",
+    "en": ". The reply says <error>rtfm</error>.",
+    "pl": ". <error>Nwm</error>, czy zapis się powiódł."
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "table",
+    "en": "|===\n|The reply says <error>rtfm</error>.\n|===",
+    "pl": "|===\n|<error>Nwm</error>, czy zapis się powiódł.\n|==="
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Slang\nThe reply says rtfm.",
+    "pl": "// adocent-disable-next-line Prose.Slang\nNwm, czy zapis się powiódł."
+  },
+  {
+    "rule": "Prose.Slang",
+    "scenario": "multiple",
+    "en": "The reply says <error>rtfm</error>.\n\n<error>YMMV</error> with this setting.",
+    "pl": "<error>Nwm</error>, czy zapis się powiódł.\n\n<error>Wgl</error> nie widzę raportu."
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "defect-1",
+    "en": "The draft carries the phrase <error>gay agenda</error>.",
+    "pl": "Wpis zawiera słowo <error>czarnuch</error>."
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "defect-2",
+    "en": "The note uses <error>faggot</error> as an insult.",
+    "pl": "Wpis zawiera obelgę <error>ciapatego</error>."
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "defect-3",
+    "en": "The label contains <error>sodomite</error>.",
+    "pl": "Etykieta zawiera słowo <error>kacap</error>."
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "accepted-1",
+    "en": "The draft names the proposed work.",
+    "pl": "Wpis zawiera nazwę grupy."
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "accepted-2",
+    "en": "`The draft carries the phrase gay agenda.`",
+    "pl": "`Wpis zawiera słowo czarnuch.`"
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe draft carries the phrase gay agenda.\n----",
+    "pl": "[source,text]\n----\nWpis zawiera słowo czarnuch.\n----"
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe draft carries the phrase gay agenda.\n____",
+    "pl": "[quote]\n____\nWpis zawiera słowo czarnuch.\n____"
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "heading-outside-body-scope",
+    "en": "== The draft carries the phrase gay agenda.",
+    "pl": "== Wpis zawiera słowo czarnuch."
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "list",
+    "en": ". The draft carries the phrase <error>gay agenda</error>.",
+    "pl": ". Wpis zawiera słowo <error>czarnuch</error>."
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "table",
+    "en": "|===\n|The draft carries the phrase <error>gay agenda</error>.\n|===",
+    "pl": "|===\n|Wpis zawiera słowo <error>czarnuch</error>.\n|==="
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.OffensiveTerms\nThe draft carries the phrase gay agenda.",
+    "pl": "// adocent-disable-next-line Prose.OffensiveTerms\nWpis zawiera słowo czarnuch."
+  },
+  {
+    "rule": "Prose.OffensiveTerms",
+    "scenario": "multiple",
+    "en": "The draft carries the phrase <error>gay agenda</error>.\n\nThe note uses <error>faggot</error> as an insult.",
+    "pl": "Wpis zawiera słowo <error>czarnuch</error>.\n\nWpis zawiera obelgę <error>ciapatego</error>."
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "defect-1",
+    "en": "The message calls it a <error>turd</error>.",
+    "pl": "Ten <error>kurwa</error> plik zniknął."
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "defect-2",
+    "en": "The comment says <error>shit</error>.",
+    "pl": "Komentarz zawiera słowo <error>chuj</error>."
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "defect-3",
+    "en": "The reply contains <error>fuck</error>.",
+    "pl": "Odpowiedź zawiera słowo <error>skurwysyn</error>."
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "accepted-1",
+    "en": "The message calls it an error.",
+    "pl": "Ten plik zniknął."
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "accepted-2",
+    "en": "`The message calls it a turd.`",
+    "pl": "`Ten kurwa plik zniknął.`"
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe message calls it a turd.\n----",
+    "pl": "[source,text]\n----\nTen kurwa plik zniknął.\n----"
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe message calls it a turd.\n____",
+    "pl": "[quote]\n____\nTen kurwa plik zniknął.\n____"
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "heading-outside-body-scope",
+    "en": "== The message calls it a turd.",
+    "pl": "== Ten kurwa plik zniknął."
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "list",
+    "en": ". The message calls it a <error>turd</error>.",
+    "pl": ". Ten <error>kurwa</error> plik zniknął."
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "table",
+    "en": "|===\n|The message calls it a <error>turd</error>.\n|===",
+    "pl": "|===\n|Ten <error>kurwa</error> plik zniknął.\n|==="
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Cursing\nThe message calls it a turd.",
+    "pl": "// adocent-disable-next-line Prose.Cursing\nTen kurwa plik zniknął."
+  },
+  {
+    "rule": "Prose.Cursing",
+    "scenario": "multiple",
+    "en": "The message calls it a <error>turd</error>.\n\nThe comment says <error>shit</error>.",
+    "pl": "Ten <error>kurwa</error> plik zniknął.\n\nKomentarz zawiera słowo <error>chuj</error>."
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "defect-1",
+    "en": "Close the <error>door!</error>",
+    "pl": "Zamknij <error>drzwi!</error>"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "defect-2",
+    "en": "Save the <error>report!</error>",
+    "pl": "Zapisz <error>raport!</error>"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "defect-3",
+    "en": "The payment <error>arrived!</error>",
+    "pl": "Płatność <error>dotarła!</error>"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "accepted-1",
+    "en": "Close the door.",
+    "pl": "Zamknij drzwi."
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "accepted-2",
+    "en": "`Close the door!`",
+    "pl": "`Zamknij drzwi!`"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nClose the door!\n----",
+    "pl": "[source,text]\n----\nZamknij drzwi!\n----"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nClose the door!\n____",
+    "pl": "[quote]\n____\nZamknij drzwi!\n____"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "heading-outside-body-scope",
+    "en": "== Close the door!",
+    "pl": "== Zamknij drzwi!"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "list",
+    "en": ". Close the <error>door!</error>",
+    "pl": ". Zamknij <error>drzwi!</error>"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "table",
+    "en": "|===\n|Close the <error>door!</error>\n|===",
+    "pl": "|===\n|Zamknij <error>drzwi!</error>\n|==="
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Exclamation\nClose the door!",
+    "pl": "// adocent-disable-next-line Prose.Exclamation\nZamknij drzwi!"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "multiple",
+    "en": "Close the <error>door!</error>\n\nSave the <error>report!</error>",
+    "pl": "Zamknij <error>drzwi!</error>\n\nZapisz <error>raport!</error>"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "defect-1",
+    "en": "It <error>works!!</error>",
+    "pl": "To <error>działa!!</error>"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "defect-2",
+    "en": "Is the server <error>ready?!</error>",
+    "pl": "Czy serwer jest <error>gotowy?!</error>"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "defect-3",
+    "en": "Was the file <error>deleted?!?</error>",
+    "pl": "Czy usunięto <error>plik?!?</error>"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "accepted-1",
+    "en": "It works.",
+    "pl": "To działa."
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "accepted-2",
+    "en": "`It works!!`",
+    "pl": "`To działa!!`"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nIt works!!\n----",
+    "pl": "[source,text]\n----\nTo działa!!\n----"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nIt works!!\n____",
+    "pl": "[quote]\n____\nTo działa!!\n____"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "heading-outside-body-scope",
+    "en": "== It works!!",
+    "pl": "== To działa!!"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "list",
+    "en": ". It <error>works!!</error>",
+    "pl": ". To <error>działa!!</error>"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "table",
+    "en": "|===\n|It <error>works!!</error>\n|===",
+    "pl": "|===\n|To <error>działa!!</error>\n|==="
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Hyperbole\nIt works!!",
+    "pl": "// adocent-disable-next-line Prose.Hyperbole\nTo działa!!"
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "multiple",
+    "en": "It <error>works!!</error>\n\nIs the server <error>ready?!</error>",
+    "pl": "To <error>działa!!</error>\n\nCzy serwer jest <error>gotowy?!</error>"
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "defect-1",
+    "en": "The gate <error>is is</error> open.",
+    "pl": "Brama <error>jest jest</error> otwarta."
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "defect-2",
+    "en": "Read <error>the the</error> report.",
+    "pl": "Zmianę zapisano <error>w w</error> rejestrze."
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "defect-3",
+    "en": "<error>Every every</error> record has a name.",
+    "pl": "Wpis dotyczy <error>każdej każdej</error> pozycji."
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "accepted-1",
+    "en": "The gate is open.",
+    "pl": "Brama jest otwarta."
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "accepted-2",
+    "en": "`The gate is is open.`",
+    "pl": "`Brama jest jest otwarta.`"
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe gate is is open.\n----",
+    "pl": "[source,text]\n----\nBrama jest jest otwarta.\n----"
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe gate is is open.\n____",
+    "pl": "[quote]\n____\nBrama jest jest otwarta.\n____"
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "heading-outside-body-scope",
+    "en": "== The gate is is open.",
+    "pl": "== Brama jest jest otwarta."
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "list",
+    "en": ". The gate <error>is is</error> open.",
+    "pl": ". Brama <error>jest jest</error> otwarta."
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "table",
+    "en": "|===\n|The gate <error>is is</error> open.\n|===",
+    "pl": "|===\n|Brama <error>jest jest</error> otwarta.\n|==="
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Repetition\nThe gate is is open.",
+    "pl": "// adocent-disable-next-line Prose.Repetition\nBrama jest jest otwarta."
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "multiple",
+    "en": "The gate <error>is is</error> open.\n\nRead <error>the the</error> report.",
+    "pl": "Brama <error>jest jest</error> otwarta.\n\nZmianę zapisano <error>w w</error> rejestrze."
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "defect-1",
+    "en": "Save the file. <error>TODO</error> check the result.",
+    "pl": "Zapisz plik. <error>TODO</error> sprawdź wynik."
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "defect-2",
+    "en": "<error>FIXME</error> describe the result.",
+    "pl": "<error>FIXME</error> opisz wynik."
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "defect-3",
+    "en": "The draft ends with <error>XXX</error>.",
+    "pl": "Szkic kończy się na <error>XXX</error>."
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "accepted-1",
+    "en": "Save the file and check the result.",
+    "pl": "Zapisz plik i sprawdź wynik."
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "accepted-2",
+    "en": "`Save the file. TODO check the result.`",
+    "pl": "`Zapisz plik. TODO sprawdź wynik.`"
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nSave the file. TODO check the result.\n----",
+    "pl": "[source,text]\n----\nZapisz plik. TODO sprawdź wynik.\n----"
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nSave the file. TODO check the result.\n____",
+    "pl": "[quote]\n____\nZapisz plik. TODO sprawdź wynik.\n____"
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "heading-outside-body-scope",
+    "en": "== Save the file. TODO check the result.",
+    "pl": "== Zapisz plik. TODO sprawdź wynik."
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "list",
+    "en": ". Save the file. <error>TODO</error> check the result.",
+    "pl": ". Zapisz plik. <error>TODO</error> sprawdź wynik."
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "table",
+    "en": "|===\n|Save the file. <error>TODO</error> check the result.\n|===",
+    "pl": "|===\n|Zapisz plik. <error>TODO</error> sprawdź wynik.\n|==="
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Annotations\nSave the file. TODO check the result.",
+    "pl": "// adocent-disable-next-line Prose.Annotations\nZapisz plik. TODO sprawdź wynik."
+  },
+  {
+    "rule": "Prose.Annotations",
+    "scenario": "multiple",
+    "en": "Save the file. <error>TODO</error> check the result.\n\n<error>FIXME</error> describe the result.",
+    "pl": "Zapisz plik. <error>TODO</error> sprawdź wynik.\n\n<error>FIXME</error> opisz wynik."
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "defect-1",
+    "en": "Read the <error>attr</error> before starting.",
+    "pl": "Pobierz <error>repo</error> z serwera."
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "defect-2",
+    "en": "Save the <error>config</error> first.",
+    "pl": "Najpierw zapisz <error>konfig</error>."
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "defect-3",
+    "en": "The <error>btn</error> opens a form.",
+    "pl": "Otwórz <error>apkę</error> na telefonie."
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "accepted-1",
+    "en": "Read the attribute before starting.",
+    "pl": "Pobierz repozytorium z serwera."
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "accepted-2",
+    "en": "`Read the attr before starting.`",
+    "pl": "`Pobierz repo z serwera.`"
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nRead the attr before starting.\n----",
+    "pl": "[source,text]\n----\nPobierz repo z serwera.\n----"
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nRead the attr before starting.\n____",
+    "pl": "[quote]\n____\nPobierz repo z serwera.\n____"
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "heading",
+    "en": "== Read the <error>attr</error> before starting.",
+    "pl": "== Pobierz <error>repo</error> z serwera."
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "list",
+    "en": ". Read the <error>attr</error> before starting.",
+    "pl": ". Pobierz <error>repo</error> z serwera."
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "table",
+    "en": "|===\n|Read the <error>attr</error> before starting.\n|===",
+    "pl": "|===\n|Pobierz <error>repo</error> z serwera.\n|==="
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Terminology.Abbreviations\nRead the attr before starting.",
+    "pl": "// adocent-disable-next-line Terminology.Abbreviations\nPobierz repo z serwera."
+  },
+  {
+    "rule": "Terminology.Abbreviations",
+    "scenario": "multiple",
+    "en": "Read the <error>attr</error> before starting.\n\nSave the <error>config</error> first.",
+    "pl": "Pobierz <error>repo</error> z serwera.\n\nNajpierw zapisz <error>konfig</error>."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "defect-1",
+    "en": "The <error>e-mail</error> address is current.",
+    "pl": "Sieć <error>WiFi</error> jest dostępna."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "defect-2",
+    "en": "The <error>WiFi</error> network is available.",
+    "pl": "Protokół <error>Oauth</error> jest dostępny."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "defect-3",
+    "en": "Deploy on <error>k8s</error>.",
+    "pl": "Wdróż na <error>k8s</error>."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "accepted-1",
+    "en": "The email address is current.",
+    "pl": "Sieć Wi-Fi jest dostępna."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "accepted-2",
+    "en": "`The e-mail address is current.`",
+    "pl": "`Sieć WiFi jest dostępna.`"
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe e-mail address is current.\n----",
+    "pl": "[source,text]\n----\nSieć WiFi jest dostępna.\n----"
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe e-mail address is current.\n____",
+    "pl": "[quote]\n____\nSieć WiFi jest dostępna.\n____"
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "heading",
+    "en": "== The <error>e-mail</error> address is current.",
+    "pl": "== Sieć <error>WiFi</error> jest dostępna."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "list",
+    "en": ". The <error>e-mail</error> address is current.",
+    "pl": ". Sieć <error>WiFi</error> jest dostępna."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "table",
+    "en": "|===\n|The <error>e-mail</error> address is current.\n|===",
+    "pl": "|===\n|Sieć <error>WiFi</error> jest dostępna.\n|==="
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Terminology.WordList\nThe e-mail address is current.",
+    "pl": "// adocent-disable-next-line Terminology.WordList\nSieć WiFi jest dostępna."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "multiple",
+    "en": "The <error>e-mail</error> address is current.\n\nThe <error>WiFi</error> network is available.",
+    "pl": "Sieć <error>WiFi</error> jest dostępna.\n\nProtokół <error>Oauth</error> jest dostępny."
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "defect-1",
+    "en": "The pool grows<error>;</error> the queue drains.",
+    "pl": "Pula rośnie<error>;</error> kolejka maleje."
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "defect-2",
+    "en": "The gate opens<error>;</error> visitors enter.",
+    "pl": "Brama otwiera się<error>;</error> goście wchodzą."
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "defect-3",
+    "en": "The report is ready<error>;</error> the editor signs it.",
+    "pl": "Raport jest gotowy<error>;</error> redaktor go podpisuje."
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "accepted-1",
+    "en": "The pool grows. The queue drains.",
+    "pl": "Pula rośnie. Kolejka maleje."
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "accepted-2",
+    "en": "`The pool grows; the queue drains.`",
+    "pl": "`Pula rośnie; kolejka maleje.`"
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "accepted-3",
+    "en": "The record is ready.",
+    "pl": "Rekord jest gotowy."
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe pool grows; the queue drains.\n----",
+    "pl": "[source,text]\n----\nPula rośnie; kolejka maleje.\n----"
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe pool grows; the queue drains.\n____",
+    "pl": "[quote]\n____\nPula rośnie; kolejka maleje.\n____"
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "heading",
+    "en": "== The pool grows<error>;</error> the queue drains.",
+    "pl": "== Pula rośnie<error>;</error> kolejka maleje."
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "list",
+    "en": ". The pool grows<error>;</error> the queue drains.",
+    "pl": ". Pula rośnie<error>;</error> kolejka maleje."
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "table",
+    "en": "|===\n|The pool grows<error>;</error> the queue drains.\n|===",
+    "pl": "|===\n|Pula rośnie<error>;</error> kolejka maleje.\n|==="
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.Semicolons\nThe pool grows; the queue drains.",
+    "pl": "// adocent-disable-next-line Prose.Semicolons\nPula rośnie; kolejka maleje."
+  },
+  {
+    "rule": "Prose.Semicolons",
+    "scenario": "multiple",
+    "en": "The pool grows<error>;</error> the queue drains.\n\nThe gate opens<error>;</error> visitors enter.",
+    "pl": "Pula rośnie<error>;</error> kolejka maleje.\n\nBrama otwiera się<error>;</error> goście wchodzą."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "first-choice",
+    "en": "The advisor works with an <error>adviser</error>.",
+    "pl": "Autor pisze pospiesznie i czyta <error>pośpiesznie</error>."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "reverse-choice",
+    "en": "The adviser works with an <error>advisor</error>.",
+    "pl": "Autor pisze pośpiesznie i czyta <error>pospiesznie</error>."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "inflections",
+    "en": "The advisor reviews a report. The <error>adviser</error> signs it.",
+    "pl": "Pospieszny raport czeka na podpis. Autor <error>pośpiesznego</error> raportu wrócił."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "same-family",
+    "en": "The advisor reviews a report. The advisor signs it.",
+    "pl": "Pospieszny raport czeka na podpis. Autor pospiesznego raportu wrócił."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "other-family",
+    "en": "The adviser reviews a report. The adviser signs it.",
+    "pl": "Pośpieszny raport czeka na podpis. Autor pośpiesznego raportu wrócił."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "quoted-choice",
+    "en": "[quote]\n____\nThe adviser works here.\n____\n\nThe advisor works here.",
+    "pl": "[quote]\n____\nAutor pisze pośpiesznie.\n____\n\nAutor pisze pospiesznie."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "literal-choice",
+    "en": "The `adviser` works here. The advisor works here.",
+    "pl": "Autor pisze `pośpiesznie`. Redaktor pisze pospiesznie."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "sentence-case",
+    "en": "Advisor is the title. The advisor works here.",
+    "pl": "Pospiesznie zamknięto drzwi. Autor wyszedł pospiesznie."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "multiple",
+    "en": "The advisor works here. The <error>adviser</error> signs. The <error>adviser</error> leaves.",
+    "pl": "Autor pisze pospiesznie. Redaktor czyta <error>pośpiesznie</error>. Korektor pracuje <error>pośpiesznie</error>."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "word-boundary",
+    "en": "The advisor works on advisory tasks.",
+    "pl": "Autor pracuje pospiesznie, ale niepośpiesznie czyta."
+  },
+  {
+    "rule": "Prose.Malapropisms",
+    "scenario": "negative-clause",
+    "en": "The serial number identifies the report.",
+    "pl": "Nie są to bynajmniej trzy niezależne badania."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "non-repeated-word",
+    "en": "Read the ISBN code.",
+    "pl": "Odczytaj kod ISBN."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "neutral-group",
+    "en": "We saw a group of crows.",
+    "pl": "Widzieliśmy grupę wilków."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "accepted-collective",
+    "en": "A flock of hawks passed overhead.",
+    "pl": "Nad polem przeleciało stado ptaków."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "inflected-dative",
+    "en": "We watched a <error>school of wolves</error>.",
+    "pl": "Przyglądam się <error>ławicy wilków</error>."
+  },
+  {
+    "rule": "Terminology.GroupTerms",
+    "scenario": "inflected-plural",
+    "en": "Several observers reported a <error>herd of bees</error>.",
+    "pl": "<error>Watahy pszczół</error> przelatują nad polem."
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "abbreviation-tj",
+    "en": "The note reads \"wait.\"",
+    "pl": "Wyjaśnij skrót \"tj.\"."
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "abbreviation-tzn",
+    "en": "The note reads \"wait.\"",
+    "pl": "Wyjaśnij skrót \"tzn.\"."
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "abbreviation-zob",
+    "en": "The note reads \"wait.\"",
+    "pl": "Wyjaśnij skrót \"zob.\"."
+  },
+  {
+    "rule": "Convention.QuotePunctuation",
+    "scenario": "abbreviation-por",
+    "en": "The note reads \"wait.\"",
+    "pl": "Wyjaśnij skrót \"por.\"."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "literal-meaning",
+    "en": "The bank is beside the bank.",
+    "pl": "Należy spieszyć żołnierzy. Nie trzeba się śpieszyć."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "masculine-plural",
+    "en": "The advisor reviewed the report. The <error>adviser</error> signed it.",
+    "pl": "Pospieszny autor skończył. <error>Pośpieszni</error> redaktorzy wrócili."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "inflected-family",
+    "en": "The advisor reviews reports. The advisor signs them.",
+    "pl": "Pospieszny autor skończył. Pospieszni redaktorzy wrócili."
+  },
+  {
+    "enRule": "Prose.TooWordy",
+    "plRule": "Polish.BadWords",
+    "scenario": "speech-filler",
+    "en": "The report is, <error>so to speak</error>, complete.",
+    "pl": "Raport jest, <error>że tak powiem</error>, gotowy."
+  },
+  {
+    "enRule": "Prose.TooWordy",
+    "plRule": "Polish.BadWords",
+    "scenario": "general-filler",
+    "en": "<error>Generally speaking</error>, reports arrive on Monday.",
+    "pl": "<error>Ogólnie rzecz biorąc</error>, raporty przychodzą w poniedziałek."
+  },
+  {
+    "enRule": "Prose.TooWordy",
+    "plRule": "Polish.BadWords",
+    "scenario": "shared-knowledge-filler",
+    "en": "<error>As everyone knows</error>, the office opens at nine.",
+    "pl": "<error>Jak wiadomo</error>, biuro otwiera się o dziewiątej."
+  },
+  {
+    "enRule": "Prose.TooWordy",
+    "plRule": "Polish.BadWords",
+    "scenario": "announcement-filler",
+    "en": "<error>Needless to say</error>, the deadline applies.",
+    "pl": "<error>Rzecz jasna</error>, termin obowiązuje."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "plural-subject",
+    "en": "The reports <error>is</error> ready.",
+    "pl": "Raporty <error>jest</error> gotowe."
+  },
+  {
+    "enRule": "LanguageTool.SINGULAR_AGREEMENT_SENT_START",
+    "plRule": "LanguageTool.NIEZGODNOSC_LICZBY_PODMIOTU_I_ORZECZENIA",
+    "scenario": "singular-subject",
+    "en": "The document <error>are</error> ready.",
+    "pl": "<error>Dokument są</error> gotowy."
+  },
+  {
+    "enRule": "LanguageTool.DT_NNS_AGREEMENT",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "negated-clause",
+    "en": "The reports <error>is</error> not available.",
+    "pl": "Raporty nie <error>jest</error> dostępne."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "plural-agreement",
+    "en": "The reports are ready.",
+    "pl": "Raporty są gotowe."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "singular-agreement",
+    "en": "The document is ready.",
+    "pl": "Dokument jest gotowy."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "genitive-quantity",
+    "en": "There are many reports.",
+    "pl": "Raportów jest dużo."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "ambiguous-number",
+    "en": "There is much work.",
+    "pl": "Dania jest mała."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "coordinated-subject",
+    "en": "The report and the file are ready.",
+    "pl": "Raport i plik są gotowe."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "question",
+    "en": "Are the reports ready?",
+    "pl": "Czy raporty są gotowe?"
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "literal-clause",
+    "en": "`The reports is ready.`",
+    "pl": "`Raporty jest gotowe.`"
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "quoted-clause",
+    "en": "[quote]\n____\nThe reports is ready.\n____",
+    "pl": "[quote]\n____\nRaporty jest gotowe.\n____"
+  },
+  {
+    "enRule": "LanguageTool.MORFOLOGIK_RULE_EN_US",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "misspelling",
+    "en": "The <error>adress</error> is incorrect.",
+    "pl": "Ten <error>adress</error> jest niepoprawny."
+  },
+  {
+    "enRule": "LanguageTool.MORFOLOGIK_RULE_EN_US",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "accepted",
+    "en": "The address is correct.",
+    "pl": "Ten adres jest poprawny."
+  },
+  {
+    "enRule": "LanguageTool.MORFOLOGIK_RULE_EN_US",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "literal",
+    "en": "The `adress` label is stored.",
+    "pl": "Etykieta `adress` jest zapisana."
+  },
+  {
+    "enRule": "LanguageTool.MORFOLOGIK_RULE_EN_US",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe adress is incorrect.\n____",
+    "pl": "[quote]\n____\nTen adress jest niepoprawny.\n____"
+  },
+  {
+    "enRule": "Terminology.Diacritical",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "missing-diacritics",
+    "en": "The report describes a <error>cliche</error>.",
+    "pl": "<error>Zrodlo</error> danych działa."
+  },
+  {
+    "enRule": "Terminology.DenizenLabels",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "malformed-demonym",
+    "en": "The reviewer is a <error>Michiganite</error>.",
+    "pl": "Autor to <error>Szwajcarczyk</error>."
+  },
+  {
+    "enRule": "Prose.LyHyphens",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "adverb-compound",
+    "en": "A <error>newly-created</error> file is ready.",
+    "pl": "To <error>nowo-wybudowany</error> budynek."
+  },
+  {
+    "enRule": "Prose.LyHyphens",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "accepted-compound",
+    "en": "A newly created file is ready.",
+    "pl": "To nowo wybudowany budynek."
+  },
+  {
+    "rule": "LanguageTool.UPPERCASE_SENTENCE_START",
+    "scenario": "sentence-opening",
+    "en": "<error>the</error> gate is open.",
+    "pl": "<error>brama</error> jest otwarta."
+  },
+  {
+    "rule": "LanguageTool.UPPERCASE_SENTENCE_START",
+    "scenario": "sentence-opening-correct",
+    "en": "The gate is open.",
+    "pl": "Brama jest otwarta."
+  },
+  {
+    "enRule": "LanguageTool.ENGLISH_WORD_REPEAT_RULE",
+    "plRule": "LanguageTool.WORD_REPEAT_RULE",
+    "scenario": "immediate-repeat",
+    "en": "The report <error>is is</error> ready.",
+    "pl": "Raport <error>jest jest</error> gotowy."
+  },
+  {
+    "enRule": "Prose.Malapropisms",
+    "plRule": "LanguageTool.BYNAJMNIEJ",
+    "scenario": "word-sense",
+    "en": "It was <error>a serial experience</error>.",
+    "pl": "To jest <error>bynajmniej</error> dobry wynik."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "vehicles",
+    "en": "The cars <error>is</error> ready.",
+    "pl": "Samochody <error>jest</error> sprawne."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "documents",
+    "en": "The invoices <error>is</error> ready.",
+    "pl": "Dokumenty <error>jest</error> kompletne."
+  },
+  {
+    "rule": "Prose.Repetition",
+    "scenario": "initial-capital",
+    "en": "<error>Every every</error> record is signed.",
+    "pl": "<error>Każdy każdy</error> rekord jest podpisany."
+  },
+  {
+    "rule": "Prose.Hyperbole",
+    "scenario": "uppercase-emphasis",
+    "en": "<error>STOP!!</error>",
+    "pl": "<error>STÓJ!!</error>"
+  },
+  {
+    "enRule": "Prose.OxfordComma",
+    "plRule": "LanguageTool.BRAK_PRZECINKA_ZE",
+    "scenario": "conjunction-comma",
+    "en": "The pool holds sockets, buffers <error>and</error> timers.",
+    "pl": "<error>Wiem że</error> raport jest gotowy."
+  },
+  {
+    "enRule": "Prose.OxfordComma",
+    "plRule": "LanguageTool.BRAK_PRZECINKA_ZE",
+    "scenario": "correct-conjunction-comma",
+    "en": "The pool holds sockets, buffers, and timers.",
+    "pl": "Wiem, że raport jest gotowy."
+  },
+  {
+    "enRule": "Terminology.Diacritical",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "accepted-diacritics",
+    "en": "The report describes a cliché.",
+    "pl": "Źródło danych działa."
+  },
+  {
+    "enRule": "Terminology.Diacritical",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "different-valid-words",
+    "en": "The record distinguishes affect from effect.",
+    "pl": "Sad jest obok sądu. Sąd jest obok sadu."
+  },
+  {
+    "enRule": "Terminology.DenizenLabels",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "accepted-demonym",
+    "en": "The reviewer is a Michigander.",
+    "pl": "Autor to Szwajcar."
+  },
+  {
+    "enRule": "Terminology.DenizenLabels",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "inflected-demonym",
+    "en": "The reviewers are Michiganders.",
+    "pl": "Spotkałem Szwajcarów."
+  },
+  {
+    "enRule": "LanguageTool.MORFOLOGIK_RULE_EN_US",
+    "plRule": "Polish.Substitutions",
+    "scenario": "fixed-expression-spacing",
+    "en": "We have <error>alot</error> of data.",
+    "pl": "<error>Napewno</error> zapisano dane."
+  },
+  {
+    "enRule": "LanguageTool.MORFOLOGIK_RULE_EN_US",
+    "plRule": "Polish.Substitutions",
+    "scenario": "fixed-expression-correct",
+    "en": "We have a lot of data.",
+    "pl": "Na pewno zapisano dane."
+  },
+  {
+    "enRule": "Prose.Nonwords",
+    "plRule": "Polish.Substitutions",
+    "scenario": "nonstandard-form",
+    "en": "Please <error>liase</error> with the editor.",
+    "pl": "Trzeba <error>wziąść</error> raport."
+  },
+  {
+    "enRule": "Prose.Nonwords",
+    "plRule": "Polish.Substitutions",
+    "scenario": "standard-form",
+    "en": "Please liaise with the editor.",
+    "pl": "Trzeba wziąć raport."
+  },
+  {
+    "enRule": "English.AmericanSpelling",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "standard-orthography",
+    "en": "The <error>colour</error> is red.",
+    "pl": "To jest <error>zrodlo</error> danych."
+  },
+  {
+    "enRule": "English.AmericanSpelling",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "accepted-orthography",
+    "en": "The color is red.",
+    "pl": "To jest źródło danych."
+  },
+  {
+    "enRule": "English.HeadingTitleCase",
+    "plRule": "Polish.HeadingSentenceCase",
+    "scenario": "heading-case",
+    "en": "== <error>Configuring the cache eviction policy</error>",
+    "pl": "== <error>Konfiguracja Polityki Usuwania Wpisów</error>"
+  },
+  {
+    "enRule": "English.HeadingTitleCase",
+    "plRule": "Polish.HeadingSentenceCase",
+    "scenario": "accepted-heading-case",
+    "en": "== Cache Eviction Policy",
+    "pl": "== Zasady usuwania wpisów"
+  },
+  {
+    "enRule": "English.InterrogativeHeadings",
+    "plRule": "Polish.InterrogativeHeadings",
+    "scenario": "question-heading",
+    "en": "== <error>How</error> Does The Cache Evict Entries",
+    "pl": "== <error>Jak</error> działa usuwanie wpisów"
+  },
+  {
+    "enRule": "English.InterrogativeHeadings",
+    "plRule": "Polish.InterrogativeHeadings",
+    "scenario": "topic-heading",
+    "en": "== Cache Eviction",
+    "pl": "== Usuwanie wpisów"
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "non-adjective-predicate",
+    "en": "The reports are here.",
+    "pl": "Raporty jest tutaj."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "expanded-clause",
+    "en": "The detailed reports are ready.",
+    "pl": "Nowe raporty jest gotowe."
+  },
+  {
+    "enRule": "LanguageTool.AGREEMENT_SENT_START",
+    "plRule": "Polish.SubjectVerbAgreement",
+    "scenario": "relative-clause",
+    "en": "The reports that arrived are ready.",
+    "pl": "Raporty, które dotarły, jest gotowe."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "case-mismatch",
+    "en": "The Error Log is stored. Operators read the <error>error log</error>.",
+    "pl": "Zespół sprawdza Dziennik Błędów. Operator otwiera <error>dziennik błędów</error>."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "same-form",
+    "en": "The error log is stored. Operators read the error log.",
+    "pl": "Zespół sprawdza dziennik błędów. Operator otwiera dziennik błędów."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "inflection",
+    "en": "The user journey starts here. Two user journeys end here.",
+    "pl": "Umowa ramowa obowiązuje. Strony podpisały umowę ramową."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "code-cannot-choose",
+    "en": "The `Error Log` is stored. Operators read the error log.",
+    "pl": "Zespół sprawdza `Dziennik Błędów`. Operator otwiera dziennik błędów."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "quotation-cannot-choose",
+    "en": "[quote]\n____\nThe Error Log is stored.\n____\n\nOperators read the error log.",
+    "pl": "[quote]\n____\nZespół sprawdza Dziennik Błędów.\n____\n\nOperator otwiera dziennik błędów."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "listing-cannot-choose",
+    "en": "[source,text]\n----\nThe Error Log is stored.\n----\n\nOperators read the error log.",
+    "pl": "[source,text]\n----\nZespół sprawdza Dziennik Błędów.\n----\n\nOperator otwiera dziennik błędów."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "list-owner",
+    "en": ". The Error Log is stored.\n. Operators read the <error>error log</error>.",
+    "pl": ". Zespół sprawdza Dziennik Błędów.\n. Operator otwiera <error>dziennik błędów</error>."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "table-body",
+    "en": "The Error Log is stored.\n\n|===\n|Name |Details\n\n|Check |the <error>error log</error>\n|===",
+    "pl": "Zespół sprawdza Dziennik Błędów.\n\n|===\n|Nazwa |Opis\n\n|Kontrola |otwórz <error>dziennik błędów</error>\n|==="
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "heading-cannot-choose",
+    "en": "== Error Log\n\nOperators read the error log.",
+    "pl": "== Dziennik Błędów\n\nOperator otwiera dziennik błędów."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "multiple-findings",
+    "en": "The Error Log is stored. Operators read the <error>error log</error>. The <error>error log</error> is rotated.",
+    "pl": "Zespół sprawdza Dziennik Błędów. Operator otwiera <error>dziennik błędów</error>. Redaktor czyta <error>dziennik błędów</error>."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "distant-occurrence",
+    "en": "The Error Log is stored.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nOperators read the <error>error log</error>.",
+    "pl": "Zespół sprawdza Dziennik Błędów.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nOperator otwiera <error>dziennik błędów</error>."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "xref-label-preserves-reference-wording",
+    "en": "The Error Log is stored. Operators read xref:#log[the error log].\n\n[[log]]\n== Records",
+    "pl": "Zespół sprawdza Dziennik Błędów. Operator otwiera xref:#log[dziennik błędów].\n\n[[log]]\n== Rekordy"
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "link-label",
+    "en": "The Error Log is stored. Read https://example.invalid/log[the <error>error log</error>].",
+    "pl": "Zespół sprawdza Dziennik Błędów. Otwórz https://example.invalid/log[<error>dziennik błędów</error>]."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "exact-name-cannot-choose",
+    "en": "The Central Error Log is listed. Operators read the error log. The <error>Error Log</error> is stored.",
+    "pl": "Zespół otwiera Centralny Dziennik Błędów. Operator czyta dziennik błędów. Redaktor sprawdza <error>Dziennik Błędów</error>.",
+    "enVocabulary": "Central Error Log\n",
+    "plVocabulary": "Centralny Dziennik Błędów\n"
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "name-cannot-choose",
+    "en": "The Community Adviser is listed. An advisor arrives. The <error>adviser</error> signs.",
+    "pl": "Pośpieszny Kurier jest dostępny. Zespół przygotował pospieszny raport. Redaktor poprawił <error>pośpieszny</error> raport.",
+    "enVocabulary": "Community Adviser\n",
+    "plVocabulary": "Pośpieszny Kurier\n"
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "partial-name-remains-checked",
+    "en": "The adviser arrives. An <error>advisor</error> signs.",
+    "pl": "Pośpieszny redaktor wrócił. Powstał <error>pospieszny</error> raport.",
+    "enVocabulary": "Community Adviser\n",
+    "plVocabulary": "Pośpieszny Kurier\n"
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "reader-completion",
+    "en": "It is <error>simple</error> for you to complete the task.",
+    "pl": "To zadanie jest <error>proste</error> do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "future-completion",
+    "en": "Your task is <error>easy</error> for you to finish.",
+    "pl": "Twoje zadanie będzie <error>łatwe</error> do ukończenia."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "activity",
+    "en": "Returning the parcel is <error>straightforward</error> - follow the process.",
+    "pl": "Zwrot paczki jest <error>łatwy</error> - wystarczy wykonać procedurę."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "negation",
+    "en": "It is not simple for you to complete the task.",
+    "pl": "To zadanie nie jest proste do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "question",
+    "en": "Is it simple for you to complete the task?",
+    "pl": "Czy to zadanie jest proste do wykonania?"
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "structural-property",
+    "en": "The task is simple.",
+    "pl": "Zadanie jest proste."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "nbsp",
+    "en": "It is <error>simple</error> for you to complete the task.",
+    "pl": "To zadanie jest <error>proste</error> do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "emphasized",
+    "en": "It is _<error>simple</error>_ for you to complete the task.",
+    "pl": "To zadanie jest _<error>proste</error>_ do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "wrapped",
+    "en": "It is <error>simple</error>\nfor you to complete the task.",
+    "pl": "To zadanie jest <error>proste</error>\ndo wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "split-paragraphs",
+    "en": "It is simple\n\nfor you to complete the task.",
+    "pl": "To zadanie jest proste\n\ndo wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "split-cells",
+    "en": "|===\n|It is simple |for you to complete the task.\n|===",
+    "pl": "|===\n|To zadanie jest proste |do wykonania.\n|==="
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "protected-qualifier",
+    "en": "It is simple `in structure` for you to complete the task.",
+    "pl": "To zadanie jest proste `pod względem budowy` do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "literal",
+    "en": "`It is simple for you to complete the task.`",
+    "pl": "`To zadanie jest proste do wykonania.`"
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nIt is simple for you to complete the task.\n____",
+    "pl": "[quote]\n____\nTo zadanie jest proste do wykonania.\n____"
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "exact-name",
+    "en": "It is Simple for You to complete the task. It is <error>simple</error> for you to complete the task.",
+    "pl": "To zadanie jest Proste do Wykonania. To zadanie jest <error>proste</error> do wykonania.",
+    "enVocabulary": "Simple for You\n",
+    "plVocabulary": "Proste do Wykonania\n"
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "numeric-date",
+    "en": "The deadline is <error>2028-08-31</error>.",
+    "pl": "Termin to <error>2028-08-31</error>."
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "accepted-date",
+    "en": "The deadline is 31 August 2028.",
+    "pl": "Termin to 31 sierpnia 2028."
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "heading",
+    "en": "== Events on <error>2028-08-31</error>",
+    "pl": "== Zdarzenia z <error>2028-08-31</error>"
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "caption",
+    "en": ".Attendance on <error>2028-08-31</error>\n|===\n|Name |Count\n|===",
+    "pl": ".Obecność z <error>2028-08-31</error>\n|===\n|Nazwa |Liczba\n|==="
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "table-cell",
+    "en": "|===\n|Day |<error>2028-08-31</error>\n|===",
+    "pl": "|===\n|Dzień |<error>2028-08-31</error>\n|==="
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "literal",
+    "en": "The token is `2028-08-31`.",
+    "pl": "Token to `2028-08-31`."
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe deadline is 2028-08-31.\n____",
+    "pl": "[quote]\n____\nTermin to 2028-08-31.\n____"
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "source-title",
+    "en": "Read the _2028-08-31 Notice_.\n\n[[sources]]\n== Sources\n\n. [[notice,2028-08-31 Notice]]_2028-08-31 Notice_\n[horizontal.source-fields]\nTitle:: 2028-08-31 Notice\nType:: Report\nNot archived:: paper copy",
+    "pl": "Przeczytaj _2028-08-31 Notice_.\n\n[[sources]]\n== Źródła\n\n. [[notice,2028-08-31 Notice]]_2028-08-31 Notice_\n[horizontal.source-fields]\nTytuł:: 2028-08-31 Notice\nTyp:: Raport\nNie zarchiwizowano:: papierowy wydruk"
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "typed-field",
+    "en": "[[sources]]\n== Sources\n\n. [[report,Report]]_Report_\n[horizontal.source-fields]\nTitle:: Report\nType:: Report\nDate:: 2028-08-31\nNot archived:: paper copy",
+    "pl": "[[sources]]\n== Źródła\n\n. [[report,Report]]_Report_\n[horizontal.source-fields]\nTytuł:: Report\nTyp:: Raport\nData:: 2028-08-31\nNie zarchiwizowano:: papierowy wydruk"
+  },
+  {
+    "rule": "Convention.DateFormat",
+    "scenario": "exact-name-boundary",
+    "en": "Read Release 2028-08-31.\n\nThe deadline is <error>2028-08-31</error>.",
+    "pl": "Przeczytaj Wydanie 2028-08-31.\n\nTermin to <error>2028-08-31</error>.",
+    "enVocabulary": "Release 2028-08-31\n",
+    "plVocabulary": "Wydanie 2028-08-31\n"
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "unicode-word-boundary",
+    "en": "Read the protoATM machine label.",
+    "pl": "Odczytaj półsystem GPS."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "uppercase-surrounding-word",
+    "en": "Enter the <error>PIN NUMBER</error>.",
+    "pl": "Odczytaj <error>WYŚWIETLACZ LCD</error>."
+  },
+  {
+    "rule": "Terminology.RASSyndrome",
+    "scenario": "acronym-case-boundary",
+    "en": "Read pin number as text.",
+    "pl": "Odczytaj numer pin jako tekst."
+  },
+  {
+    "enRule": "Prose.TooWordy",
+    "plRule": "Polish.BadWords",
+    "scenario": "literal-statement",
+    "en": "It's needless to say the password aloud when the terminal accepts typing.",
+    "pl": "Ta rzecz jasna jest widoczna na ciemnym tle."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "source-title-cannot-choose",
+    "en": "Read _The Adviser Handbook_. An advisor arrives. The <error>adviser</error> signs.\n\n[[sources]]\n== Sources\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: The Adviser Handbook\nBy:: email",
+    "pl": "Przeczytaj _Pośpieszny Kurier_. Powstał pospieszny raport. Redaktor poprawił <error>pośpieszny</error> raport.\n\n[[sources]]\n== Źródła\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTytuł:: Pośpieszny Kurier\nPrzez:: email"
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "source-title-double-italic",
+    "en": "Read __The Adviser Handbook__. An advisor arrives. The <error>adviser</error> signs.\n\n[[sources]]\n== Sources\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: The Adviser Handbook\nBy:: email",
+    "pl": "Przeczytaj __Pośpieszny Kurier__. Powstał pospieszny raport. Redaktor poprawił <error>pośpieszny</error> raport.\n\n[[sources]]\n== Źródła\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTytuł:: Pośpieszny Kurier\nPrzez:: email"
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "source-title-unmarked",
+    "en": "Read The Adviser Handbook. An <error>advisor</error> arrives.\n\n[[sources]]\n== Sources\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: The Adviser Handbook\nBy:: email",
+    "pl": "Przeczytaj Pośpieszny Kurier. Powstał <error>pospieszny</error> raport.\n\n[[sources]]\n== Źródła\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTytuł:: Pośpieszny Kurier\nPrzez:: email"
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "source-title-different-case",
+    "en": "Read _The adviser Handbook_. An <error>advisor</error> arrives.\n\n[[sources]]\n== Sources\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: The Adviser Handbook\nBy:: email",
+    "pl": "Przeczytaj _Pośpieszny kurier_. Powstał <error>pospieszny</error> raport.\n\n[[sources]]\n== Źródła\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTytuł:: Pośpieszny Kurier\nPrzez:: email"
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "source-title-partial",
+    "en": "Read _Adviser_. An <error>advisor</error> arrives.\n\n[[sources]]\n== Sources\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: The Adviser Handbook\nBy:: email",
+    "pl": "Przeczytaj _Pośpieszny_. Powstał <error>pospieszny</error> raport.\n\n[[sources]]\n== Źródła\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTytuł:: Pośpieszny Kurier\nPrzez:: email"
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "source-title-extended",
+    "en": "Read _The Adviser Handbook Revised_. An <error>advisor</error> arrives.\n\n[[sources]]\n== Sources\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: The Adviser Handbook\nBy:: email",
+    "pl": "Przeczytaj _Pośpieszny Kurier Warszawski_. Powstał <error>pospieszny</error> raport.\n\n[[sources]]\n== Źródła\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTytuł:: Pośpieszny Kurier\nPrzez:: email"
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "source-title-ordinary-neighbor",
+    "en": "An adviser reads _The Adviser Handbook_. An <error>advisor</error> signs.\n\n[[sources]]\n== Sources\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: The Adviser Handbook\nBy:: email",
+    "pl": "Pośpieszny redaktor czyta _Pośpieszny Kurier_. Powstał <error>pospieszny</error> raport.\n\n[[sources]]\n== Źródła\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTytuł:: Pośpieszny Kurier\nPrzez:: email"
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "italic-variant",
+    "en": "An adviser reads. An _<error>advisor</error>_ signs.",
+    "pl": "Powstał pospieszny raport. Redaktor poprawił _<error>pośpieszny</error>_ raport."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "double-italic-variant",
+    "en": "An adviser reads. An __<error>advisor</error>__ signs.",
+    "pl": "Powstał pospieszny raport. Redaktor poprawił __<error>pośpieszny</error>__ raport."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "underscore-identifier",
+    "en": "An adviser reads. The field_advisor_code token is stored.",
+    "pl": "Powstał pospieszny raport. Token pole_pośpieszny_kod jest zapisany."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "escaped-italic",
+    "en": "An adviser reads. The token is \\_advisor_.",
+    "pl": "Powstał pospieszny raport. Token to \\_pośpieszny_."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "unclosed-italic",
+    "en": "An adviser reads. The token is _advisor.",
+    "pl": "Powstał pospieszny raport. Token to _pośpieszny."
+  },
+  {
+    "enRule": "English.ConsistentSpelling",
+    "plRule": "Polish.ConsistentSpelling",
+    "scenario": "unopened-italic",
+    "en": "An adviser reads. The token is advisor_.",
+    "pl": "Powstał pospieszny raport. Token to pośpieszny_."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "worded-interval-1",
+    "en": "The interval runs from 2026-04-01 to 2026-04-30.",
+    "pl": "Termin przypada między 2026-04-01 a 2026-04-30."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "worded-interval-2",
+    "en": "The interval runs between 2026-04-01 and 2026-04-30.",
+    "pl": "Termin przypada pomiędzy 2026-04-01 a 2026-04-30."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "worded-interval-3",
+    "en": "The interval runs from 2026-04-01T09:00 to 2026-04-01T12:00.",
+    "pl": "Termin przypada między 2026-04-01T09:00 a 2026-04-01T12:00."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "worded-interval-4",
+    "en": "The interval runs from 5 to 10.",
+    "pl": "Wartość mieści się między 5 a 10."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "redundant-interval-1",
+    "en": "The interval runs <error>from 5-10</error>.",
+    "pl": "Wartość mieści się <error>między 5-10</error>."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "redundant-interval-2",
+    "en": "The interval runs <error>between 5-10</error>.",
+    "pl": "Wartość mieści się <error>pomiędzy 5-10</error>."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "redundant-interval-3",
+    "en": "The interval runs <error>from 5 - 10</error>.",
+    "pl": "Wartość mieści się <error>między 5 - 10</error>."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "redundant-interval-4",
+    "en": "The interval runs <error>from 2020-2025</error>.",
+    "pl": "Termin przypada <error>między 2020-2025</error>."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "date-neighbor-1",
+    "en": "From 2026-04-01 to 2026-04-30, values run <error>from 5-10</error>.",
+    "pl": "Od 2026-04-01 do 2026-04-30 wartości mieszczą się <error>między 5-10</error>."
+  },
+  {
+    "rule": "Convention.Ranges",
+    "scenario": "date-neighbor-2",
+    "en": "From 2026-04-01 to 2026-04-30, values run <error>between 5-10</error>.",
+    "pl": "Od 2026-04-01 do 2026-04-30 wartości mieszczą się <error>pomiędzy 5-10</error>."
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "all-capitals",
+    "en": "The field is named: HTTP handles it.",
+    "pl": "Pole ma nazwę: ŁĄCZNIK_GŁÓWNY."
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "internal-capital",
+    "en": "The type is named: HikariPool handles it.",
+    "pl": "Typ ma nazwę: HikariPool."
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "qualified-name",
+    "en": "Read the file: Pool.properties holds it.",
+    "pl": "Odczytaj plik: Pool.properties zawiera wpis."
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "dictionary-person",
+    "en": "One person sent the letter: Alice.",
+    "pl": "List wysłała jedna osoba: Jan."
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "dictionary-place",
+    "en": "One city hosts the event: London.",
+    "pl": "Zjazd organizuje jedno miasto: Warszawa."
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "proper-neighbor",
+    "en": "One city hosts the event: London. The record contains one field: <error>Value</error>.",
+    "pl": "Zjazd organizuje jedno miasto: Warszawa. Rekord zawiera jedno pole: <error>Źródło</error> danych."
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "common-word",
+    "en": "The record contains one field: <error>Value</error>.",
+    "pl": "Rekord zawiera jedno pole: <error>Źródło</error> danych."
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "lowercase",
+    "en": "The record contains one field: value.",
+    "pl": "Rekord zawiera jedno pole: źródło danych."
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "fixed-name",
+    "en": "The tool is: Pandoc handles it.",
+    "pl": "Narzędzie to: Pandoc obsługuje plik.",
+    "enVocabulary": "Pandoc\n",
+    "plVocabulary": "Pandoc\n"
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "name-period",
+    "en": "The tool is: Zzqxword.",
+    "pl": "Narzędzie to: Zzqxword.",
+    "enVocabulary": "Zzqxword.\n",
+    "plVocabulary": "Zzqxword.\n"
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "either-case-vocabulary",
+    "en": "The container names one component: <error>Servlet</error> handles it.",
+    "pl": "Kontener wskazuje jeden składnik: <error>Moduł</error> obsługuje plik.",
+    "enVocabulary": "Servlet\nservlet\n",
+    "plVocabulary": "Moduł\nmoduł\n"
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "management-operational-quality",
+    "en": "Customer satisfaction and <error>operational excellence</error> remain our focus.",
+    "pl": "Liczy się <error>doskonałość operacyjna</error> zespołu."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "management-added-value",
+    "en": "The team creates <error>added value</error> for every client.",
+    "pl": "Zespół tworzy <error>wartość dodaną</error> dla klientów."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "management-culture",
+    "en": "We support talent through a <error>culture of openness</error>.",
+    "pl": "Wspieramy talenty przez <error>kulturę otwartości</error>."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "management-capacity",
+    "en": "The project strengthens <error>institutional capacity</error> in the region.",
+    "pl": "Projekt wzmacnia <error>potencjał instytucjonalny</error> regionu."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "management-solutions",
+    "en": "We deliver <error>comprehensive solutions</error> for business.",
+    "pl": "Oferujemy <error>kompleksowe rozwiązania</error> dla firm."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "management-success-foundation",
+    "en": "Innovation is the <error>foundation of our success</error>.",
+    "pl": "Innowacje to <error>fundament naszego sukcesu</error>."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "management-advantage",
+    "en": "We build <error>competitive advantage</error> through quality.",
+    "pl": "Budujemy <error>przewagę konkurencyjną</error> dzięki jakości."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "management-literal-tax",
+    "en": "The invoice shows the value added tax.",
+    "pl": "Faktura podaje podatek od wartości dodanej."
+  },
+  {
+    "rule": "Prose.Jargon",
+    "scenario": "management-literal-monitoring",
+    "en": "The team set up proactive monitoring of the disks.",
+    "pl": "Zespół uruchomił proaktywny monitoring dysków."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "management-literal-repair",
+    "en": "The engineer found a solution to the leak.",
+    "pl": "Inżynier znalazł rozwiązanie problemu wycieku."
+  },
+  {
+    "rule": "Prose.Cliches",
+    "scenario": "management-literal-capacity",
+    "en": "The report compares the capacity of two pumps.",
+    "pl": "Raport porównuje wydajność dwóch pomp."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "analysis",
+    "en": "The analyst performs an <error>analysis</error> of the data.",
+    "pl": "Analityk dokonał <error>analizy</error> danych."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "decision",
+    "en": "The manager makes a <error>decision</error> about the release.",
+    "pl": "Kierownik podjął <error>decyzję</error> o wdrożeniu."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "assessment",
+    "en": "The team performs an <error>assessment</error> of the risk.",
+    "pl": "Zespół dokonał <error>oceny</error> ryzyka."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "wrapped",
+    "en": "The analyst performs an\n<error>analysis</error> of the data.",
+    "pl": "Analityk dokonał\n<error>analizy</error> danych."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "modified-noun",
+    "en": "The analyst performs a detailed analysis of the data.",
+    "pl": "Analityk dokonał szczegółowej analizy danych."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "adjective-after-noun",
+    "en": "The analyst performs an analysis suitable for the project.",
+    "pl": "Analityk dokonał analizy statystycznej."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "ordinary-noun",
+    "en": "The analysis took two days.",
+    "pl": "Analiza trwała dwa dni."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "direct-verb",
+    "en": "The analyst analyzes the data.",
+    "pl": "Analityk analizuje dane."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "literal",
+    "en": "The phrase is `performs an analysis of the data`.",
+    "pl": "Fraza to `dokonał analizy danych`."
+  },
+  {
+    "rule": "Prose.BuriedVerb",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe analyst performs an analysis of the data.\n____",
+    "pl": "[quote]\n____\nAnalityk dokonał analizy danych.\n____"
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "exact-name-control",
+    "en": "Irregardless Records released the album. The editor wrote <error>irregardless</error> of the outcome.",
+    "pl": "Orginalny Album jest dostępny. Powstał <error>orginalny</error> raport.",
+    "enVocabulary": "Irregardless Records\n",
+    "plVocabulary": "Orginalny Album\n"
+  },
+  {
+    "rule": "Prose.Nonwords",
+    "scenario": "partial-name-control",
+    "en": "The <error>Irregardless</error> label released the album.",
+    "pl": "Powstał <error>Orginalny</error> raport.",
+    "enVocabulary": "Irregardless Records\n",
+    "plVocabulary": "Orginalny Album\n"
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "completion-label-1",
+    "en": "It is <error>easy</error> for you to complete the task.",
+    "pl": "To zadanie jest <error>łatwe</error> do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "negated-label-1",
+    "en": "It is not easy for you to complete the task.",
+    "pl": "To zadanie nie jest łatwe do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "completion-label-2",
+    "en": "It is <error>simple</error> for you to complete the task.",
+    "pl": "To zadanie jest <error>proste</error> do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "negated-label-2",
+    "en": "It is not simple for you to complete the task.",
+    "pl": "To zadanie nie jest proste do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "completion-label-3",
+    "en": "It is <error>straightforward</error> for you to complete the task.",
+    "pl": "To zadanie jest <error>nieskomplikowane</error> do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "negated-label-3",
+    "en": "It is not straightforward for you to complete the task.",
+    "pl": "To zadanie nie jest nieskomplikowane do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "completion-label-4",
+    "en": "It is <error>trivial</error> for you to complete the task.",
+    "pl": "To zadanie jest <error>trywialne</error> do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "negated-label-4",
+    "en": "It is not trivial for you to complete the task.",
+    "pl": "To zadanie nie jest trywialne do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "completion-label-5",
+    "en": "It is <error>effortless</error> for you to complete the task.",
+    "pl": "To zadanie jest <error>banalne</error> do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "negated-label-5",
+    "en": "It is not effortless for you to complete the task.",
+    "pl": "To zadanie nie jest banalne do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "technical-interest",
+    "en": "Simple interest is charged daily.",
+    "pl": "Naliczane są odsetki proste."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "technical-connected",
+    "en": "The region is simply connected.",
+    "pl": "Obszar jest jednospójny."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "noun-modifier",
+    "en": "A simple task accepts one value.",
+    "pl": "Proste zadanie przyjmuje jedną wartość."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "pain",
+    "en": "Moving the limb is painless.",
+    "pl": "Poruszanie kończyną jest bezbolesne."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "unlisted-predicate",
+    "en": "It is painless for you to complete the task.",
+    "pl": "To zadanie jest bezbolesne do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "temporal-just",
+    "en": "The nurse just left.",
+    "pl": "Pielęgniarka właśnie wyszła."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "imperative-alone",
+    "en": "Just file the report.",
+    "pl": "Po prostu zapisz raport."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "split-minimizer",
+    "en": "The task requires no effort. Just file the report.",
+    "pl": "Zadanie nie wymaga wysiłku. Po prostu zapisz raport."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "structural-activity",
+    "en": "Mapping the circle is simple - follow the steps.",
+    "pl": "Mapowanie koła jest proste - wykonaj kroki."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "nonactivity-noun",
+    "en": "The shooting star is straightforward - follow the steps.",
+    "pl": "Spadająca gwiazda jest łatwa - wykonaj kroki."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "invalid-object",
+    "en": "Returning the swiftly is straightforward - follow the steps.",
+    "pl": "Zwrot szybko jest łatwy - wykonaj kroki."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "conditional-clause",
+    "en": "If it is simple for you to complete the task, continue.",
+    "pl": "Jeśli zadanie jest proste do wykonania, kontynuuj."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "reported-clause",
+    "en": "The guide says it is simple for you to complete the task.",
+    "pl": "Przewodnik podaje, że zadanie jest proste do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "attributed-clause",
+    "en": "It is simple for you to complete the task, according to the guide.",
+    "pl": "To zadanie jest proste do wykonania według przewodnika."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "coordinated-clause",
+    "en": "It is simple for you to complete the task or it may fail.",
+    "pl": "To zadanie jest proste do wykonania albo może się nie udać."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "tag-question",
+    "en": "It is simple for you to complete the task, is it not?",
+    "pl": "To zadanie jest proste do wykonania, prawda?"
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "ellipsis",
+    "en": "It is simple for you to complete the task...",
+    "pl": "To zadanie jest proste do wykonania..."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "no-terminal-mark",
+    "en": "It is simple for you to complete the task",
+    "pl": "To zadanie jest proste do wykonania"
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "mismatched-emphasis",
+    "en": "It is _simple* for you to complete the task.",
+    "pl": "To zadanie jest _proste* do wykonania."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "inline-quoted-sentence",
+    "en": "\"It is simple for you to complete the task.\"",
+    "pl": "\"To zadanie jest proste do wykonania.\""
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "semicolon-clause",
+    "en": "It is simple for you to complete the task; continue.",
+    "pl": "To zadanie jest proste do wykonania; kontynuuj."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "negated-instruction",
+    "en": "Returning the parcel is straightforward - do not follow the steps.",
+    "pl": "Zwrot paczki jest łatwy - nie postępuj według instrukcji."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "qualified-instruction",
+    "en": "Returning the parcel is straightforward - follow the steps if possible.",
+    "pl": "Zwrot paczki jest łatwy - wykonaj kroki, jeśli to możliwe."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "declared-title-neighbor",
+    "en": "It is _simple_ for you to complete the task.\n\nIt is <error>simple</error> for you to complete the task.\n\n[[sources]]\n== Sources\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTitle:: simple\nBy:: email",
+    "pl": "To zadanie jest _proste_ do wykonania.\n\nTo zadanie jest <error>proste</error> do wykonania.\n\n[[sources]]\n== Źródła\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\nTytuł:: proste\nPrzez:: email"
+  },
+  {
+    "rule": "Prose.ColonCase",
+    "scenario": "qualified-name-sentence-end",
+    "en": "Read the file: Pool.properties.",
+    "pl": "Odczytaj plik: Pool.properties."
+  },
+  {
+    "rule": "Prose.Patronizing",
+    "scenario": "affirmative-instruction-control",
+    "en": "Returning the parcel is <error>straightforward</error> - follow the steps.",
+    "pl": "Zwrot paczki jest <error>łatwy</error> - postępuj według instrukcji."
+  }
+]

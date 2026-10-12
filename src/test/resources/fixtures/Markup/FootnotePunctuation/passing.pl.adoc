@@ -1,0 +1,20 @@
+= Dokument
+
+Rozmiar puli ustala operator.footnote:[Domyślnie pula ma trzydzieści połączeń.]
+
+The same note applies to the lease.footnote:pool[]
+
+The report was never closed.footnote:[The default is thirty
+
+Rozmiar puli ustala operator.footnote:[Does the count include spare connections?]
+
+Rozmiar puli ustala operator.footnote:[Keep one connection available!]
+
+Rozmiar puli ustala operator.footnote:[<<report>>, s. 2: "+Thirty connections.+".]
+
+[[sources]]
+== Źródła
+
+. [[report,Report]]_Report_
+[horizontal.source-fields]
+Typ:: Raport

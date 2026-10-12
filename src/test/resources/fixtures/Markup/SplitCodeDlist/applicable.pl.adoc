@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Set `namespace:: value` in the configuration file.
+----
+
+Set `namespace:: value` in the configuration file.

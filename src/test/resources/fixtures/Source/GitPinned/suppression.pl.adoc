@@ -1,0 +1,16 @@
+= Storage Notes
+
+// adocent-fixture: git document sources changed
+// adocent-fixture: source sample.pdf
+
+The archived copy was written to after it was committed.
+
+// adocent-disable Source.GitPinned
+
+[[sources]]
+== Źródła
+
+. [[pdf-copy,The pdf copy]]_The pdf copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.pdf`
+// adocent-enable Source.GitPinned

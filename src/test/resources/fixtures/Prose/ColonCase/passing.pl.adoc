@@ -1,0 +1,3 @@
+= Dokument
+
+Wynik jest jeden: źródło danych nie odpowiada.

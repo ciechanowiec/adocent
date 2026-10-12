@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.ParentheticalInformation
+Biblioteka (która przechowuje archiwum) wypożycza książki.
+// adocent-enable Prose.ParentheticalInformation

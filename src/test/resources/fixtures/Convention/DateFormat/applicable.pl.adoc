@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Migrację zakończono 2026-05-19.
+----
+
+Migrację zakończono 2026-05-19.

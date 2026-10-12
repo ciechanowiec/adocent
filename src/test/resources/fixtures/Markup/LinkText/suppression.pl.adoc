@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.LinkText
+Dostawca opisuje limit połączeń https://example.com/limits[tutaj^].

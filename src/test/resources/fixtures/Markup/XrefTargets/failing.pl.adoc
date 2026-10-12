@@ -1,0 +1,3 @@
+= Dokument
+
+Rozmiar opisano w xref:#connection-pool[sekcji puli].

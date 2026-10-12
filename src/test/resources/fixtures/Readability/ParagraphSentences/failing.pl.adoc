@@ -1,0 +1,3 @@
+= Dokument
+
+Pula rośnie. Kolejka maleje. Gniazdo zamyka się. Bufor zapełnia się. Pamięć wygasa. Proces ponawia żądanie. Zegar odmierza czas. Plik otwiera się. Dziennik zmienia nazwę.

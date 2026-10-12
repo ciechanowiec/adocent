@@ -1,0 +1,14 @@
+= Storage Notes
+
+// adocent-fixture: git sources crlf
+// adocent-fixture: source sample.eml
+
+The copy supplies the evidence.
+
+[[sources]]
+== Źródła
+
+. [[copy,The copy]]_The copy_
+[horizontal.source-fields]
+// adocent-disable-next-line Source.LineEndings
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`

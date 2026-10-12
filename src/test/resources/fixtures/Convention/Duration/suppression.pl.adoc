@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.Duration
+Nagranie trwało 30.
+// adocent-enable Convention.Duration

@@ -1,0 +1,26 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Source.FieldSchema",
+    "message": "The optional field \"Site\" states \"unknown\", where an optional field with nothing in it is left out",
+    "line": 12,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Source.FieldSchema",
+    "message": "The \"Accessed\" value \"2024-03-12\" is not a date written as 31 August 2028, August 2028 or a four-digit year",
+    "line": 15,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Source.FieldSchema",
+    "message": "The \"Access\" field cannot be \"unknown\", because the class fields record the author's own acts of archiving, accessing and requesting",
+    "line": 16,
+    "column": 1,
+    "severity": "error"
+  }
+]

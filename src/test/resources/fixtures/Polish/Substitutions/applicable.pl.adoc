@@ -1,0 +1,6 @@
+= Example
+
+[source,text]
+----
+Napewno warto to sprawdzić conajmniej dwa razy.
+----

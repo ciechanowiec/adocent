@@ -1,0 +1,7 @@
+= Dokument
+
+----
+pool.acquire() — one for each handler
+----
+
+Pula zawiera dziesięć połączeń — one for each handler.

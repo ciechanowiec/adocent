@@ -10,7 +10,7 @@ generalnie rzecz biorąc
 w każdym bądź razie
 swoją drogą
 prawdę mówiąc
-rzecz jasna
+rzecz jasna(?=\s*,)
 w gruncie rzeczy
 jak wiadomo
 poniekąd

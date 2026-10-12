@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.SectionReferenceQualifier",
+    "message": "Section reference 'payment-dates' needs a qualifier on one side only, such as 'the section', or concise explicit link text",
+    "line": 9,
+    "column": 21,
+    "severity": "error"
+  }
+]

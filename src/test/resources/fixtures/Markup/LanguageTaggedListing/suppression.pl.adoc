@@ -1,0 +1,8 @@
+= Dokument
+
+// adocent-disable Markup.LanguageTaggedListing
+[source]
+----
+pool.acquire();
+----
+// adocent-enable Markup.LanguageTaggedListing

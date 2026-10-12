@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Readability.OpenerRuns",
+    "message": "5 sentences in a row open with the word 'the', exceeding the cap of 4; vary the sentence openers",
+    "line": 7,
+    "column": 1,
+    "severity": "error"
+  }
+]

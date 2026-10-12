@@ -1,0 +1,3 @@
+= Dokument
+
+Wartości domyślne podano w <<connection-pool>>.

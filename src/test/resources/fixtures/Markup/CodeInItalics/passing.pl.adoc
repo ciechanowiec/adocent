@@ -1,0 +1,3 @@
+= Dokument
+
+`commit` jest podpisany kluczem wydania.

@@ -1,0 +1,11 @@
+= Dokument
+
+[[budget]]_Zatwierdzony Budżet_ to limit wydatków.
+
+// adocent-disable-next-line Markup.DefinitionUse
+Zespół sprawdza xref:#budget[zatwierdzony budżet].
+
+. [[latarnia]]_Latarnia_ to aplikacja administracyjna.
+
+// adocent-disable-next-line Markup.DefinitionUse
+Zespół używa xref:#latarnia[_latarnia_].

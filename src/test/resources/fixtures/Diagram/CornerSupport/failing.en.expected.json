@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Diagram.CornerSupport",
+    "message": "Box corner has no wall directly above or below it",
+    "line": 7,
+    "column": 4,
+    "severity": "error"
+  }
+]

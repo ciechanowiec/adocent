@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Nonwords
+Wczoraj poszłem do biura.
+// adocent-enable Prose.Nonwords

@@ -1,0 +1,13 @@
+= Dokument
+
+[source,python]
+----
+drawing = """
+alpha    beta
+  |        |
+  |------->|
+  |        |
+  |<-------|
+  |       |
+"""
+----

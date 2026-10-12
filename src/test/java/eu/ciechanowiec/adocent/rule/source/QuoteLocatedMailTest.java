@@ -3,12 +3,15 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -17,6 +20,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * it names occurs nowhere in the thread. Every other locator, format and outcome is left to the rules
  * that already own it.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class QuoteLocatedMailTest {
 
     private static final String OPENING = "The delivery is postponed.footnote:mail[<<mail>>, ";
@@ -35,6 +40,12 @@ class QuoteLocatedMailTest {
     private static final String EARLY = "Early note.";
 
     private static final String LATE = "Late note.";
+
+    private final Language language;
+
+    QuoteLocatedMailTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -290,8 +301,8 @@ class QuoteLocatedMailTest {
         );
     }
 
-    private static List<Finding> findings(Path root, String path, String locator, String quote) {
-        SourceReading reading = new SourceWorkspace(root).reading(document(path, locator, quote));
+    private List<Finding> findings(Path root, String path, String locator, String quote) {
+        SourceReading reading = new SourceWorkspace(root, this.language).reading(document(path, locator, quote));
         return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.parsed());
     }
 

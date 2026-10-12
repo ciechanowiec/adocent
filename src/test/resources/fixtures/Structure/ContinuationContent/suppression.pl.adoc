@@ -1,0 +1,10 @@
+= Dokument
+
+== Alpha
+
+// adocent-disable Structure.ContinuationContent
+. Element nadrzędny
++
+Akapit kontynuacji.
+.. Element zagnieżdżony
+// adocent-enable Structure.ContinuationContent

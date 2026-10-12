@@ -1,0 +1,22 @@
+= Archive Notes
+
+[source,asciidoc]
+----
+[[sources]]
+== Źródła
+
+. [[record,Record]]_Record_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/missing.txt`
+SHA-256:: `+0000000000000000000000000000000000000000000000000000000000000000+`
+----
+
+[[sources]]
+== Źródła
+
+. [[web,Web]]_Web_
+[horizontal.source-fields]
+Tytuł:: Web
+Typ:: Strona internetowa
+URL:: https://example.invalid/
+Data dostępu:: 20 września 2026

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.SentenceSpacing",
+    "message": "'e.  K' separates two sentences by something other than one space",
+    "line": 3,
+    "column": 11,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.SentenceSpacing",
+    "message": "'ę.  C' separates two sentences by something other than one space",
+    "line": 5,
+    "column": 25,
+    "severity": "error"
+  }
+]

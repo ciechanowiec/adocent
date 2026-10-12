@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * The quotes whose plus signs never reach the rendered page.
@@ -15,6 +18,8 @@ import org.junit.jupiter.api.io.TempDir;
  * page shows the wording and not the marks. Both stand, and neither can be shown by the failing
  * fixture, which is written about the one arrangement where the marks do reach the reader.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class UnrenderedQuoteTest {
 
     private static final String DOCUMENT = """
@@ -32,10 +37,16 @@ class UnrenderedQuoteTest {
         Title:: Storage of customer records
         """;
 
+    private final Language language;
+
+    UnrenderedQuoteTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void objectsToNeitherAQuoteWithoutPlusSignsNorOneWhosePassthroughTakesEffect(@TempDir Path root) {
         assertEquals(
-            List.of(), new CitationWorkspace(root).raised(DOCUMENT, new UnrenderedQuote())
+            List.of(), new CitationWorkspace(root, this.language).raised(DOCUMENT, new UnrenderedQuote())
         );
     }
 }

@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+== How the cache evicts entries
+
+The section explains the trigger.
+----

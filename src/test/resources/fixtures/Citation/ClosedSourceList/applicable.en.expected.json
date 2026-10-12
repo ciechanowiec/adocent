@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Citation.ClosedSourceList",
+    "message": "The citation points at \"missing-spec\", which is no entry of the bibliography",
+    "line": 13,
+    "column": 97,
+    "severity": "error"
+  }
+]

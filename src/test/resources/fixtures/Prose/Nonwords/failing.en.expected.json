@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.Nonwords",
+    "message": "'Irregardless' isn't a standard form of the language, where 'regardless' is",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

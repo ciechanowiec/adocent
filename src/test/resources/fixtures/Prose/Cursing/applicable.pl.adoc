@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Ten kurwa plik zniknął.
+----
+
+Ten kurwa plik zniknął.

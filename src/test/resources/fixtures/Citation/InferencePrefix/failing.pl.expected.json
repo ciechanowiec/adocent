@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Citation.InferencePrefix",
+    "message": "The claim states \"osiem\", which no quote the footnote cites states, so the claim is an inference and its footnote opens with \"Wniosek na podstawie:\"",
+    "line": 3,
+    "column": 22,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Citation.InferencePrefix",
+    "message": "The claim states \"12\", which no quote the footnote cites states, so the claim is an inference and its footnote opens with \"Wniosek na podstawie:\"",
+    "line": 5,
+    "column": 19,
+    "severity": "error"
+  }
+]

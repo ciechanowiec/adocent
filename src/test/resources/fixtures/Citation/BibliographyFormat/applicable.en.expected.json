@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Citation.BibliographyFormat",
+    "message": "The bibliography is marked with the \"[[sources]]\" anchor and its entries anchor as \"[[id,Reference Label]]\", rather than with the native AsciiDoc bibliography",
+    "line": 11,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,6 @@
+= Umowa
+
+Zobacz xref:#payment-dates[].
+
+[[payment-dates]]
+== Terminy płatności

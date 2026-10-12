@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Cursing",
+    "message": "Profanity 'turd' where the technical word is due",
+    "line": 9,
+    "column": 43,
+    "severity": "error"
+  }
+]

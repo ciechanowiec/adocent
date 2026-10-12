@@ -1,0 +1,8 @@
+= Dokument
+
+== Wymagania
+
+Obowiązują następujące dwa wymagania.
+
+. Usługa sprawdza żądania.
+. Usługa szyfruje odpowiedzi.

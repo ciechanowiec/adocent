@@ -13,9 +13,8 @@ import lombok.SneakyThrows;
 /**
  * A Polish document written around one body of text and read by one rule.
  *
- * <p>The fixture corpus reads a rule that applies to both languages in English only, so the Polish
- * reading of such a rule is shown by tests that write a document of their own and parse it as
- * Polish.
+ * <p>Focused grammatical examples complement the paired fixture corpus with Polish inflections
+ * and accepted wording that resembles the defect.
  *
  * @param root the directory the document is written to
  */

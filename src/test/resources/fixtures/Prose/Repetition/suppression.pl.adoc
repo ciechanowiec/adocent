@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Repetition
+Brama jest jest otwarta.
+// adocent-enable Prose.Repetition

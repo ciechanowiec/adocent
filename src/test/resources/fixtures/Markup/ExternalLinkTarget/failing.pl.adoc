@@ -1,0 +1,3 @@
+= Dokument
+
+Dostawca opisuje https://example.com/limits[limit połączeń].

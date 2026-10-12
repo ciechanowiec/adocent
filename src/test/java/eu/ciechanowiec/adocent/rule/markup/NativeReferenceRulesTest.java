@@ -14,12 +14,22 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class NativeReferenceRulesTest {
 
     private static final String TARGETS = "\n\n[[dates]]\n== Payment Dates\n\n[appendix]\n[[terms]]\n== Extra Terms\n";
+
+    private final Language language;
+
+    NativeReferenceRulesTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -177,7 +187,7 @@ class NativeReferenceRulesTest {
     @Test
     @SneakyThrows
     void keepsWholeParagraphOwnershipAcrossAnInclude(@TempDir Path root) {
-        Files.writeString(root.resolve("part.adoc"), "xref:#dates[Payment\nDates] section.\n");
+        Files.writeString(root.resolve("part.adoc"), this.nativeText("xref:#dates[Payment\nDates] section.\n"));
         ParsedDocument accepted = parsed(root, "See the\ninclude::part.adoc[]" + TARGETS);
         assertEquals(List.of(), new SectionReferenceQualifier().findings(accepted));
         Files.writeString(root.resolve("part.adoc"), "xref:#dates[Payment\nDates].\n");
@@ -289,10 +299,19 @@ class NativeReferenceRulesTest {
     }
 
     @SneakyThrows
-    private static ParsedDocument parsed(Path root, String prose) {
+    private ParsedDocument parsed(Path root, String prose) {
         Path path = root.resolve("book.adoc");
-        Files.writeString(path, "= Book\n\n" + prose + "\n");
+        Files.writeString(path, "= Book\n\n" + this.nativeText(prose) + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(path), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(path), this.language).parsed();
+    }
+
+    private String nativeText(String text) {
+        return this.language == Language.POLISH
+            ? text.replace("See the appendix xref:#terms[] appendix.", "See xref:#terms[] załącznik.")
+                .replaceAll("(xref:[^\\[]*\\[[^]]*]) section", "sekcja $1")
+                .replaceAll("(xref:[^\\[]*\\[[^]]*]) appendix", "załącznik $1")
+                .replace(" section", " sekcja").replace("|section", "|sekcja")
+                .replace(" appendix", " załącznik") : text;
     }
 }

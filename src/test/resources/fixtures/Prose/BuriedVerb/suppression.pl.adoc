@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.BuriedVerb
+Komisja dokonuje oceny ofert i podejmuje decyzję o przyznaniu nagrody.
+// adocent-enable Prose.BuriedVerb

@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+The photograph shows a school of wolves.
+----
+
+The photograph shows a school of wolves.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Malapropisms",
+    "message": "'a serial experience' does not carry the sense the sentence needs",
+    "line": 8,
+    "column": 17,
+    "severity": "error"
+  }
+]

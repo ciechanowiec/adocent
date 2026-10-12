@@ -1,0 +1,17 @@
+= Storage Notes
+
+// adocent-fixture: source storage-spec.pdf
+
+The archived copy the entry names is kept beside the document.
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage of customer records
+Typ:: Specyfikacja
+System:: Records platform
+Status:: ostateczny
+Zarchiwizowano jako:: `./.adocent/./resources/sources/nested/../storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

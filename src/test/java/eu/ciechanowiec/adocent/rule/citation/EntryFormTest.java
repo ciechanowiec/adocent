@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.document.BibliographyItems;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,7 +12,9 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -22,6 +25,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * written here in a bibliography of its own, so that the entry departs in one way and the finding
  * raised over it is the finding about that way.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class EntryFormTest {
 
     private static final String OPENED = """
@@ -34,6 +39,12 @@ class EntryFormTest {
         [horizontal.source-fields]
         Title:: Storage of customer records
         """;
+
+    private final Language language;
+
+    EntryFormTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     void objectsToAnAnchorThatIsNotWrittenInKebabCase(@TempDir Path root) {
@@ -124,7 +135,9 @@ class EntryFormTest {
     void reportsAMissingIncludedLabelAtItsOriginalLine(@TempDir Path root) {
         Files.writeString(root.resolve("entry.adoc"), ". [[storage-spec]]_Storage Specification_\n" + FIELDS);
         List<Finding> findings = new BibliographyFormat().findings(
-            new CitationWorkspace(root).parsed(CitationWorkspace.around(OPENED + "include::entry.adoc[]"))
+            new CitationWorkspace(root, this.language).parsed(
+                CitationWorkspace.around(OPENED + "include::entry.adoc[]")
+            )
         );
         assertEquals(
             List.of("The bibliography entry declares no reference label"),
@@ -144,7 +157,9 @@ class EntryFormTest {
         assertEquals(List.of(), raised(root, "include::entry.adoc[]"));
         Files.writeString(fields, valid + "Type:: Report\n");
         List<Finding> findings = new BibliographyFormat().findings(
-            new CitationWorkspace(root).parsed(CitationWorkspace.around(OPENED + "include::entry.adoc[]"))
+            new CitationWorkspace(root, this.language).parsed(
+                CitationWorkspace.around(OPENED + "include::entry.adoc[]")
+            )
         );
         assertEquals(
             List.of("The field \"Type\" is written twice in one entry"),
@@ -175,13 +190,15 @@ class EntryFormTest {
         assertEquals(List.of(), lastForm(root, item + "\n" + item));
     }
 
-    private static List<Finding> lastForm(Path root, String items) {
-        ParsedDocument document = new CitationWorkspace(root).parsed(CitationWorkspace.around(OPENED + items));
+    private List<Finding> lastForm(Path root, String items) {
+        ParsedDocument document = new CitationWorkspace(root, this.language).parsed(
+            CitationWorkspace.around(OPENED + items)
+        );
         return new EntryForm(new BibliographyItems(document.document().source()).all().getLast()).findings();
     }
 
-    private static List<String> raised(Path root, String entry) {
-        return new CitationWorkspace(root)
+    private List<String> raised(Path root, String entry) {
+        return new CitationWorkspace(root, this.language)
             .raised(CitationWorkspace.around(OPENED + entry), new BibliographyFormat());
     }
 }

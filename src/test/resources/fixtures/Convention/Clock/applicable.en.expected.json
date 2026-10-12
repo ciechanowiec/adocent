@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Convention.Clock",
+    "message": "'5pm' writes a time of day outside the twenty-four hour form the product fixes",
+    "line": 8,
+    "column": 28,
+    "severity": "error"
+  }
+]

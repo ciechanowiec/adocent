@@ -1,7 +1,7 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.adocent.host.ShownPath;
+import eu.ciechanowiec.adocent.host.MissingVocabulary;
 import eu.ciechanowiec.adocent.host.TextFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,11 +27,7 @@ public record VocabularyFile(Path path) {
      */
     public List<VocabularyTerm> terms() {
         if (Files.notExists(this.path())) {
-            throw new FailedRunException(
-                ("The vocabulary file %s is missing. Restore it from version control "
-                    + "or run 'adocent init' to create an empty file")
-                    .formatted(ShownPath.here().of(this.path()))
-            );
+            throw new MissingVocabulary(this.path()).failure();
         }
         return new VocabularyText(
             this.path().toString(), new TextFile("vocabulary file", this.path()).text()

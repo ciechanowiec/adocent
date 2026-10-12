@@ -1,0 +1,10 @@
+= Dokument
+
+[source,text]
+----
+To bardzo optymalne ustawienie.
+
+Kod działa bardziej idealnie.
+----
+
+To bardzo optymalne ustawienie.

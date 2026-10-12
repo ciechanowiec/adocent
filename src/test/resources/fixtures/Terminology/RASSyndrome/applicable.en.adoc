@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+The form asks for a PIN number.
+----
+
+The form asks for a PIN number.

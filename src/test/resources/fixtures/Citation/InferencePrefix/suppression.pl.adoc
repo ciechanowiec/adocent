@@ -1,0 +1,15 @@
+= Storage Notes
+
+// adocent-disable-next-line Citation.InferencePrefix
+Specyfikacja opisuje osiem operacji.footnote:endpoints[<<storage-spec>>, s. 4: "+the export endpoint accepts a date range+"]
+
+// adocent-disable Citation.InferencePrefix
+The platform runs 12 checks before an export.footnote:checks[<<storage-spec>>, s. 5: "+the platform runs a check before export+"]
+// adocent-enable Citation.InferencePrefix
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Typ:: Specyfikacja

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Terminology.Abbreviations",
+    "message": "'repo' shortens a word that prose writes out as 'repozytorium'",
+    "line": 8,
+    "column": 9,
+    "severity": "error"
+  }
+]

@@ -19,12 +19,16 @@ import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Native description-list terms distinguished from double colons displayed in ordinary text.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class SplitCodeDlistTest {
 
     private static final Path INPUT = Path.of("README.adoc");
@@ -39,6 +43,12 @@ class SplitCodeDlistTest {
 
     @TempDir
     private Path root;
+
+    private final Language language;
+
+    SplitCodeDlistTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     void acceptsTheReadmeExampleAsAnIntactCodeSpanInANumberedParagraph() {
@@ -136,6 +146,6 @@ class SplitCodeDlistTest {
         Path input = this.root.resolve(INPUT);
         Files.writeString(input, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), this.language).parsed();
     }
 }

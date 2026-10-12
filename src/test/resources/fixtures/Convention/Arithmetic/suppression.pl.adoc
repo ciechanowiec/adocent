@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Convention.Arithmetic
+Dwie dostawy zawierają 20 skrzynek: 12 + 8 = 21.

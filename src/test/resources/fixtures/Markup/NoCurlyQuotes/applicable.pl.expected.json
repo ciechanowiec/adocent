@@ -1,0 +1,18 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "Curly quotation mark '“' where the straight mark this document writes every quotation with is due",
+    "line": 7,
+    "column": 20,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "Curly quotation mark '”' where the straight mark this document writes every quotation with is due",
+    "line": 7,
+    "column": 30,
+    "severity": "error"
+  }
+]

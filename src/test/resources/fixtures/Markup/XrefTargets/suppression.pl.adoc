@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.XrefTargets
+Rozmiar opisano w xref:#connection-pool[sekcji puli].

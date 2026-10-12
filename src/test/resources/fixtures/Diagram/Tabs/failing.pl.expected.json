@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Diagram.Tabs",
+    "message": "A tab shifts every column of the diagram after it; draw the diagram with spaces",
+    "line": 5,
+    "column": 2,
+    "severity": "error"
+  }
+]

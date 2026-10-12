@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Apologizing
+Konieczne są dalsze badania.
+// adocent-enable Prose.Apologizing

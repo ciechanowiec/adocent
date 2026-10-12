@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Sieć WiFi jest dostępna.
+----
+
+Sieć WiFi jest dostępna.

@@ -1,0 +1,3 @@
+= Dokument
+
+Rozmiar puli *nigdy* nie zmienia się podczas dzierżawy.

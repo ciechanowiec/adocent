@@ -1,0 +1,6 @@
+= Example
+
+[source,text]
+----
+The newly-created pool answers the probe.
+----

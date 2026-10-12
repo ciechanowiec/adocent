@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Convention.Currency",
+    "message": "'40 zł PLN' writes the currency symbol and the name of the currency in one amount",
+    "line": 8,
+    "column": 15,
+    "severity": "error"
+  }
+]

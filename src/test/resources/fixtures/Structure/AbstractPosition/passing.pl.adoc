@@ -1,0 +1,8 @@
+= Dokument
+
+[abstract]
+Notatka opisuje godziny otwarcia bramy parku.
+
+== Godziny otwarcia bramy
+
+Brama parku otwiera się każdego ranka.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Source.QuoteLocated",
+    "message": "The quote is not on the lines the locator \"wiersz 2\" names in \".adocent/resources/sources/sample.txt\", but on line 1",
+    "line": 13,
+    "column": 73,
+    "severity": "error"
+  }
+]

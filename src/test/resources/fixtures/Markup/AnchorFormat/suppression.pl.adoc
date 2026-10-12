@@ -1,0 +1,9 @@
+= Dokument
+
+// adocent-disable-next-line Markup.AnchorFormat
+[#connection-pool]
+== Pula połączeń
+
+// The labeled anchor demonstrates a suppressed format defect.
+// adocent-disable-next-line Markup.AnchorFormat
+[[ordinary,Ordinary Definition]]A definition.

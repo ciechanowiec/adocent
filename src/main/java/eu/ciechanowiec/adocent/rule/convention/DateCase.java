@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 record DateCase() implements BuiltInCheck {
 
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile("\\d{1,2} ?[ap]m\\b"),
+        Pattern.compile(MeridiemTime.START + MeridiemTime.HOUR + "\\h*[ap]m" + MeridiemTime.END),
         "'%s' writes the meridiem marker in lowercase without the periods that form takes"
     );
 

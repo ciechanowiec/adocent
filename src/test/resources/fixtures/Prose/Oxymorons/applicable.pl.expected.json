@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.Oxymorons",
+    "message": "'całkowicie częściowe' pairs two halves that contradict",
+    "line": 8,
+    "column": 10,
+    "severity": "error"
+  }
+]

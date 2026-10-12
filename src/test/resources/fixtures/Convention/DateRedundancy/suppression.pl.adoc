@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.DateRedundancy
+Spotkanie zacznie się o 5 p.m. wieczorem.
+// adocent-enable Convention.DateRedundancy

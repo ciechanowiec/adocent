@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.LanguageTaggedListing",
+    "message": "Source block declares no nonblank language tag",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  }
+]

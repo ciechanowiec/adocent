@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Every `commit`footnote:[Signed with the release key.] is signed.
+----
+
+Every `commit`footnote:[Signed with the release key.] is signed.

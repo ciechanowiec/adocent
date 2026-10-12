@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 record Clock() implements BuiltInCheck {
 
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile("\\d{1,2}[AP]M\\b|\\d{1,2} ?[ap]m\\b|\\d{1,2} ?[aApP]\\.[mM]\\."),
+        Pattern.compile(MeridiemTime.START + MeridiemTime.HOUR + "\\h*" + MeridiemTime.MARKER + MeridiemTime.END),
         "'%s' writes a time of day outside the twenty-four hour form the product fixes"
     );
 

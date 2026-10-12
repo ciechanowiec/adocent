@@ -1,0 +1,24 @@
+= Dokument
+
+== Quoted Example
+
+----
+Kroki obejmują:
+. Pierwszy krok
+. Drugi krok
+----
+
+== Written Example
+
+Kroki obejmują:
+. Pierwszy krok
+. Drugi krok
+
+== Written Inside a Table Cell
+
+|===
+a|
+Kroki obejmują:
+. Pierwszy krok
+. Drugi krok
+|===

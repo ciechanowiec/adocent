@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.Units",
+    "message": "'512MB' writes no non-breaking space between the number and the unit",
+    "line": 3,
+    "column": 21,
+    "severity": "error"
+  }
+]

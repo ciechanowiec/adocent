@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Malapropisms
+Adoptowano budynek na biuro.
+// adocent-enable Prose.Malapropisms

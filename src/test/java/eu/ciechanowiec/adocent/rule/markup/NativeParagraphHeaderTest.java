@@ -15,15 +15,25 @@ import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Bold headers belong to one actual attached ordered-item occurrence.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class NativeParagraphHeaderTest {
 
     private static final ParagraphHeaderCase CASING = new ParagraphHeaderCase(new Vocabulary(Set.of()));
+
+    private final Language language;
+
+    NativeParagraphHeaderTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -90,11 +100,14 @@ class NativeParagraphHeaderTest {
     }
 
     @SneakyThrows
-    private static ParsedDocument parsed(Path root, String body) {
+    private ParsedDocument parsed(Path root, String body) {
         Path file = root.resolve("document.adoc");
-        Files.writeString(file, "= Title\n\n" + body + "\n");
+        Files.writeString(
+            file, "= Title\n\n" + (this.language == Language.POLISH ? body.replace("Document Scope", "Zakres Dokumentu")
+                : body) + "\n"
+        );
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(file), this.language).parsed();
     }
 
     @Test

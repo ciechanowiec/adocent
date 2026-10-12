@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.Repetition",
+    "message": "'jest jest' repeats the same word twice in a row",
+    "line": 3,
+    "column": 7,
+    "severity": "error"
+  }
+]

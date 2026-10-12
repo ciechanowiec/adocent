@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.OffensiveTerms",
+    "message": "'czarnuch' demeans a group and belongs in no document",
+    "line": 8,
+    "column": 20,
+    "severity": "error"
+  }
+]

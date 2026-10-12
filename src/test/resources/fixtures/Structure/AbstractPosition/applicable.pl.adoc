@@ -1,0 +1,6 @@
+= Dokument
+
+Park ma jedną bramę.
+
+[abstract]
+Notatka opisuje godziny otwarcia bramy parku.

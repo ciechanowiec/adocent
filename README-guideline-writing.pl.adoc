@@ -1097,6 +1097,25 @@ Organizacja dobroczynna porównuje swoje dochody z DNB i opisuje współpracę z
 Organizacja dobroczynna porównuje swoje dochody z dochodem narodowym brutto (DNB), czyli łącznym dochodem uzyskanym przez rezydentów kraju. Opisuje też współpracę z organizacjami społeczeństwa obywatelskiego (OSO), takimi jak stowarzyszenia sąsiedzkie.
 ====
 
+[[spojna-pisownia]]
+==== Spójna pisownia wariantów
+
+Jeśli język dopuszcza więcej niż jeden wariant pisowni słowa, dokument konsekwentnie stosuje jeden wariant. Formy odmiany tego wariantu pozostają poprawne. Dosłowne cytaty, identyfikatory techniczne i utrwalone nazwy własne zachowują oryginalną pisownię.
+
+[.bad-example]
+.{bad-icon} Zły przykład
+====
+// Połączenie poprawnych wariantów jest tu celowym błędem.
+// adocent-disable-next-line Polish.ConsistentSpelling
+Autor przygotował pospieszny raport. Redaktor poprawił pośpieszny raport.
+====
+
+[.good-example]
+.{good-icon} Dobry przykład
+====
+Autor przygotował pospieszny raport. Redaktor poprawił pospieszny raport.
+====
+
 [[pisownia-amerykanska]]
 ==== Pisownia amerykańska w tekstach angielskich
 

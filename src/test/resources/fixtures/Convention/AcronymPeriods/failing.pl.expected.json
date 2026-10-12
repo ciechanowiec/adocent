@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.AcronymPeriods",
+    "message": "'X.M.L.' writes a period between the letters of an acronym",
+    "line": 3,
+    "column": 20,
+    "severity": "error"
+  }
+]

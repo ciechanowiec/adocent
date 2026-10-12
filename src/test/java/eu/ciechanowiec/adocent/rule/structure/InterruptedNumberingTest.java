@@ -4,18 +4,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Standalone blocks cannot stand between an introduction and its prose or split its numbering.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class InterruptedNumberingTest {
 
     private static final String LINE_BREAK = "\n";
@@ -29,6 +34,12 @@ class InterruptedNumberingTest {
     private static final String SECOND = ". The courier brings the parcel.\n. The office keeps the forms.\n";
 
     private static final String TABLE = "[cols=\"1,1\",options=\"header\"]\n|===\n|Gate |Door\n|Open |Closed\n|===";
+
+    private final Language language;
+
+    InterruptedNumberingTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @MethodSource("blocks")
@@ -122,7 +133,7 @@ class InterruptedNumberingTest {
         );
     }
 
-    private static List<Finding> findings(Path root, String body) {
-        return new NumberedParagraphs().findings(new StructureWorkspace(root).parsed(body));
+    private List<Finding> findings(Path root, String body) {
+        return new NumberedParagraphs().findings(new StructureWorkspace(root, this.language).parsed(body));
     }
 }

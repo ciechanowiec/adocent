@@ -1,0 +1,13 @@
+= Dokument
+
+. *Zasady unieważniania pamięci*
++
+Pamięć usuwa wpis po zmianie rekordu źródłowego.
+
+. *PostgreSQL limity dzierżaw*
++
+Pula ogranicza liczbę dzierżaw.
+
+. *Zasady unieważniania pamięci*
++
+Pamięć zachowuje wpis do zmiany rekordu źródłowego.

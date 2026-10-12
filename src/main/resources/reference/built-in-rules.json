@@ -496,7 +496,7 @@
     "summary": "Misspelled word in wording marked as written in another language",
     "rationale": "Wording marked with a language role is read by the dictionary of that language rather than of the document, so an example in another language stays checked for typing slips instead of being reported as misspelled or left unread.",
     "reference": "README-guideline-writing.adoc#other-language-wording",
-    "failingExample": "The invoice header reads [.lang-pl]#Terminy p\u0142atno\u015b\u0107i#."
+    "failingExample": "The invoice header reads [.lang-pl]#Terminy płatnośći#."
   },
   {
     "id": "Markup.LinkText",
@@ -744,7 +744,7 @@
     "id": "Prose.Malapropisms",
     "group": "Prose",
     "name": "Malapropisms",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Phrase whose words don't carry the intended sense",
     "rationale": "A malapropism lands on a word that sounds like the intended one and means something else, leaving the reader to guess which reading was meant.",
@@ -755,7 +755,7 @@
     "id": "Prose.Oxymorons",
     "group": "Prose",
     "name": "Oxymorons",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Pairing whose two halves contradict",
     "rationale": "When the two halves of a phrase cancel, the phrase names no state and the reader has to decide which half to believe.",
@@ -1019,21 +1019,21 @@
     "id": "Terminology.GroupTerms",
     "group": "Terminology",
     "name": "GroupTerms",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Wrong collective noun for a group",
-    "rationale": "A group of animals has a collective noun, and the generic word for a group leaves the reader unsure whether the writer meant the collective noun or something looser.",
+    "rationale": "An animal group paired with an incompatible collective term misidentifies its members. Ordinary group descriptions and valid alternatives remain accepted. Polish guidance names a dictionary form to inflect for the sentence.",
     "reference": "README-guideline-writing.adoc#concrete-vocabulary",
-    "failingExample": "The photograph shows a group of crows."
+    "failingExample": "The photograph shows a school of wolves."
   },
   {
     "id": "Terminology.RASSyndrome",
     "group": "Terminology",
     "name": "RASSyndrome",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
-    "summary": "Word that repeats the final word of the preceding acronym",
-    "rationale": "An acronym followed by the word its last letter already stands for states that word twice, and the reader who expands the acronym reads it twice.",
+    "summary": "Word beside an acronym that repeats a word already expressed by the acronym",
+    "rationale": "Repeating a word already expressed by an acronym states the same information twice. English and Polish use separate expressions and word orders.",
     "reference": "README-guideline-writing.adoc#no-restatement",
     "failingExample": "The form asks for a PIN number."
   },
@@ -1074,7 +1074,7 @@
     "id": "Convention.Clock",
     "group": "Convention",
     "name": "Clock",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Time of day outside the product twenty-four-hour convention",
     "rationale": "The product uses a twenty-four-hour clock independently of the guideline requirement for an explicit timezone.",
@@ -1085,7 +1085,7 @@
     "id": "Convention.DateCase",
     "group": "Convention",
     "name": "DateCase",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Meridiem marker outside its standard case",
     "rationale": "A meridiem marker written in lowercase takes the periods that form comes with, and one written without them reads as a word rather than as a marker.",
@@ -1096,7 +1096,7 @@
     "id": "Convention.DateSpacing",
     "group": "Convention",
     "name": "DateSpacing",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Meridiem marker with no preceding space",
     "rationale": "A meridiem marker written against the hour reads as one token, so a space separates the number from the marker.",
@@ -1107,7 +1107,7 @@
     "id": "Convention.DateRedundancy",
     "group": "Convention",
     "name": "DateRedundancy",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
     "summary": "Meridiem marker followed by the part of day already named by the marker",
     "rationale": "A meridiem marker already names the part of the day, so naming it again states the same fact twice in one clause.",
@@ -1118,9 +1118,9 @@
     "id": "Convention.DateMidnight",
     "group": "Convention",
     "name": "DateMidnight",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
-    "summary": "Ambiguous clock reading for midnight or noon",
+    "summary": "Meridiem clock reading for midnight or noon, with zero or omitted minutes and seconds",
     "rationale": "Twelve with a meridiem marker reads as midnight to one reader and as noon to another, so the two are written by name.",
     "reference": "README-guideline-writing.adoc#dates-and-times",
     "failingExample": "The migration completes at 12 a.m."
@@ -1184,10 +1184,10 @@
     "id": "Convention.QuotePunctuation",
     "group": "Convention",
     "name": "QuotePunctuation",
-    "languages": "en",
+    "languages": "any",
     "severity": "error",
-    "summary": "Comma or period outside the quotation mark",
-    "rationale": "A comma or a period written outside the quotation mark separates the quotation from the sentence it belongs to, so the mark closes behind the punctuation.",
+    "summary": "Comma or period on the wrong side of a quotation mark for the language",
+    "rationale": "English puts the comma or period inside the closing mark. Polish puts sentence punctuation outside it while retaining abbreviation periods. Verbatim evidence preserves its punctuation.",
     "reference": "README-guideline-writing.adoc#inline-formatting-semantics",
     "failingExample": "The vendor calls the outcome \"accepted\"."
   },
@@ -1208,7 +1208,7 @@
     "name": "DecimalPlaces",
     "languages": "any",
     "severity": "warning",
-    "summary": "Statistic rounded to fewer places than its claim needs",
+    "summary": "Zero p-value written with two to four decimal places, using a decimal point in English or a point or comma in Polish",
     "rationale": "A statistic rounded until it reads as zero states less than the run that produced it measured, so it is written to the places the claim it supports rests on.",
     "reference": "README-guideline-writing.adoc#no-false-universals",
     "failingExample": "The difference held at p = 0.000 across the runs."
@@ -1378,7 +1378,7 @@
     "summary": "Unsupported character in drawing strokes or labels",
     "rationale": "ASCII drawing strokes preserve alignment. English diagram text uses ASCII; Polish diagram text also admits precomposed Polish letters in recognized labels. A block language role overrides the document language.",
     "reference": "README-guideline-writing.adoc#ascii-diagrams",
-    "failingExample": "....\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     +-------+\n\u2502 input \u2502---->| store |\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     +-------+\n...."
+    "failingExample": "....\n┌───────┐     +-------+\n│ input │---->| store |\n└───────┘     +-------+\n...."
   },
   {
     "id": "Diagram.ElementLabels",
@@ -1554,7 +1554,7 @@
     "summary": "Source-field label or controlled value in the wrong document language",
     "rationale": "Prescribed wording belongs to the document language while recognition preserves the meaning for other checks.",
     "reference": "README.adoc#source-records",
-    "failingExample": "[horizontal.source-fields]\nTytu\u0142:: Contract"
+    "failingExample": "[horizontal.source-fields]\nTytuł:: Contract"
   },
   {
     "id": "Source.FieldSchema",
@@ -1675,7 +1675,7 @@
     "summary": "Quote absent from the text recognized in an archived image or PDF without a text layer",
     "rationale": "Optical character recognition is lossy, so a quote missing from the recognized text of an image or of a scanned PDF is a reading worth checking by eye rather than proof that the source lacks the wording.",
     "reference": "README-guideline-writing.adoc#quote-and-locator",
-    "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+maj\u0105 odbywa\u0107 si\u0119 co roku+\".]"
+    "failingExample": "The publication has to take place.footnote:statute[<<scan>>, p. 1: \"+mają odbywać się co roku+\".]"
   },
   {
     "id": "Source.LineEndings",
@@ -1729,7 +1729,7 @@
     "severity": "error",
     "summary": "Two accepted spellings of one word in one document",
     "rationale": "Both spellings are correct English, so neither is a mistake on its own; what a reader notices is the document using one of them and then the other.",
-    "reference": "README-guideline-writing.adoc#strict-nomenclature",
+    "reference": "README-guideline-writing.adoc#consistent-spelling",
     "failingExample": "The colour of the label matches the color of the border."
   },
   {
@@ -1774,7 +1774,7 @@
     "summary": "Heading outside sentence case",
     "rationale": "Polish capitalizes a title the way it capitalizes a sentence, so a heading that capitalizes every word reads to a Polish reader as a string of proper names rather than as a phrase.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
-    "failingExample": "== Konfiguracja Polityki Usuwania Wpis\u00f3w"
+    "failingExample": "== Konfiguracja Polityki Usuwania Wpisów"
   },
   {
     "id": "Polish.InterrogativeHeadings",
@@ -1785,7 +1785,7 @@
     "summary": "Heading opening with an interrogative word",
     "rationale": "A heading that opens with an interrogative word asks its section rather than naming it, so a reader scanning the table of contents is given a teaser where a label was due.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
-    "failingExample": "== Jak dzia\u0142a usuwanie wpis\u00f3w"
+    "failingExample": "== Jak działa usuwanie wpisów"
   },
   {
     "id": "Polish.BadWords",
@@ -1796,7 +1796,7 @@
     "summary": "Filler phrase that carries no content",
     "rationale": "A filler phrase costs the reader a clause and repays nothing, because the sentence says exactly the same thing with the phrase struck out.",
     "reference": "README-guideline-writing.adoc#no-filler-phrases",
-    "failingExample": "Tak naprawd\u0119 ten parametr w zasadzie nie ma znaczenia."
+    "failingExample": "Tak naprawdę ten parametr w zasadzie nie ma znaczenia."
   },
   {
     "id": "Polish.Substitutions",
@@ -1807,6 +1807,28 @@
     "summary": "Common misspelling of a fixed phrase",
     "rationale": "Each of these is a fixed phrase written in a spelling Polish does not have, and a reader who meets one stops trusting the rest of the page.",
     "reference": "README-guideline-writing.adoc#strict-nomenclature",
-    "failingExample": "Napewno warto to sprawdzi\u0107 conajmniej dwa razy."
+    "failingExample": "Napewno warto to sprawdzić conajmniej dwa razy."
+  },
+  {
+    "id": "Polish.ConsistentSpelling",
+    "group": "Polish",
+    "name": "ConsistentSpelling",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Two accepted spelling variants of one word in Polish authored prose",
+    "rationale": "The first occurrence chooses between accepted spelling variants. Inflections of that spelling remain consistent, and exact names and quotations preserve their own spelling.",
+    "reference": "README-guideline-writing.adoc#consistent-spelling",
+    "failingExample": "Przygotowano pospieszny raport. Drugi raport był pośpieszny."
+  },
+  {
+    "id": "Polish.SubjectVerbAgreement",
+    "group": "Polish",
+    "name": "SubjectVerbAgreement",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Singular jest after an unambiguously plural noun in a complete simple Polish clause",
+    "rationale": "A nominative noun with an unambiguous grammatical number takes a copula of the same number. The check covers a plural subject with jest, optional nie, and one dictionary adjective. Ambiguous nouns and more complex clauses require other grammar checks or author review.",
+    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "failingExample": "Raporty jest gotowe."
   }
 ]

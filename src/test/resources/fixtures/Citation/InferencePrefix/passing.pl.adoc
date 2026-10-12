@@ -1,0 +1,12 @@
+= Storage Notes
+
+Specyfikacja opisuje osiem operacji.footnote:endpoints[Wniosek na podstawie: <<storage-spec>>, s. 4: "+the export endpoint accepts a date range+".]
+
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s. 12: "+The retention period is 90 calendar days.+"]
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Typ:: Specyfikacja

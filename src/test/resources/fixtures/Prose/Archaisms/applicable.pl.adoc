@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Azaliż raport jest gotowy?
+----
+
+Azaliż raport jest gotowy?

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.Archaisms",
+    "message": "'Azaliż' is archaic, and no practitioner says it aloud today",
+    "line": 8,
+    "column": 1,
+    "severity": "error"
+  }
+]

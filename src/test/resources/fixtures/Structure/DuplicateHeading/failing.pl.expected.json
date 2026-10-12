@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.DuplicateHeading",
+    "message": "Heading repeats the content and the level of an earlier heading: Konfiguracja",
+    "line": 5,
+    "column": 4,
+    "severity": "error"
+  }
+]

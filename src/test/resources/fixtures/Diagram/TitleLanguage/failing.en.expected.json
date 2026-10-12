@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Diagram.TitleLanguage",
+    "message": "Use \"Diagram of\" instead of \"Schemat\" in an English document",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  }
+]

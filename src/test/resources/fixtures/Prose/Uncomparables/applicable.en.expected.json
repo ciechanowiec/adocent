@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Uncomparables",
+    "message": "'very unique' puts a degree modifier on an absolute adjective",
+    "line": 9,
+    "column": 19,
+    "severity": "error"
+  }
+]

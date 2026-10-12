@@ -1,0 +1,58 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.QuoteLocated",
+    "message": "The quote is not on the lines the locator \"wiersz 2\" names in \".adocent/resources/sources/sample.txt\", but on line 1",
+    "line": 10,
+    "column": 73,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.QuoteLocated",
+    "message": "The quote is not on the lines the locator \"wiersz 2\" names in \".adocent/resources/sources/sample.txt\", but on lines 2-3",
+    "line": 12,
+    "column": 66,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.QuoteLocated",
+    "message": "The locator \"sample.txt, wiersz 4\" names no lines of \".adocent/resources/sources/sample.txt\", which has 3 lines",
+    "line": 14,
+    "column": 58,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.QuoteLocated",
+    "message": "The locator \"wiersze 3-2\" names no lines of \".adocent/resources/sources/sample.txt\", which has 3 lines",
+    "line": 16,
+    "column": 61,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.QuoteLocated",
+    "message": "The quote is not in the cells the locator \"arkusz Records, row 2\" names in \".adocent/resources/sources/sample.xlsx\", but in sheet Records, row 1",
+    "line": 18,
+    "column": 68,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.QuoteLocated",
+    "message": "The locator \"arkusz Ledger, wiersz 1\" names no worksheet of \".adocent/resources/sources/sample.ods\", whose worksheets are \"Records\"",
+    "line": 20,
+    "column": 66,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.QuoteLocated",
+    "message": "The locator \"nobody@example.invalid, 15 czerwca 2026 09:12 UTC\" names no message of \".adocent/resources/sources/sample.eml\", whose messages are from Registrar <registrar@example.invalid> sent 15 June 2026 09:12:00 +00:00",
+    "line": 22,
+    "column": 65,
+    "severity": "error"
+  }
+]

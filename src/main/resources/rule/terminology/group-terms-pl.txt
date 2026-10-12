@@ -1,0 +1,9 @@
+ławica wilków=wataha
+ławicę wilków=wataha
+ławicy wilków=wataha
+wataha ryb=ławica
+watahę ryb=ławica
+watahy ryb=ławica
+wataha pszczół=rój
+watahę pszczół=rój
+watahy pszczół=rój

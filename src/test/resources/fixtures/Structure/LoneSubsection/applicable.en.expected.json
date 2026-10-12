@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Structure.LoneSubsection",
+    "message": "Lone subsection where a section needs zero subsections or two or more",
+    "line": 15,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Structure.NumberedParagraphs",
+    "message": "Plain paragraph in a section body of 2 paragraphs, where only one period-ended opening paragraph immediately followed by numbered paragraphs may remain plain; number a paragraph introducing a standalone block and attach the block with '+'",
+    "line": 15,
+    "column": 1,
+    "severity": "error"
+  }
+]

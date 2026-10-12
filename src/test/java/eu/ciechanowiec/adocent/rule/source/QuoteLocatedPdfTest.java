@@ -3,14 +3,17 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -18,6 +21,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * to the quote, counting the pages of the file or reading the numbers the pages print, and every other
  * locator, format and outcome is left to the rules that already own it.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class QuoteLocatedPdfTest {
 
     private static final String PATH = ".adocent/resources/sources/report.pdf";
@@ -73,6 +78,12 @@ class QuoteLocatedPdfTest {
         ),
         false
     );
+
+    private final Language language;
+
+    QuoteLocatedPdfTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -207,15 +218,21 @@ class QuoteLocatedPdfTest {
     @Test
     void leavesAMissingQuoteAndOtherFormatsToTheirOwnRules(@TempDir Path root) {
         assertEquals(List.of(), findings(root, PLAIN, "page 4", "The gate is closed."));
-        assertEquals(List.of(), located(root, archived(root, "report.txt", PLAIN.bytes()), "page 4", GATE));
+        assertEquals(
+            List.of(), located(
+                new SourceWorkspace(root, this.language), archived(root, "report.txt", PLAIN.bytes()), "page 4", GATE
+            )
+        );
     }
 
-    private static List<String> messages(Path root, PagedPdf document, String locator, String quote) {
+    private List<String> messages(Path root, PagedPdf document, String locator, String quote) {
         return findings(root, document, locator, quote).stream().map(Finding::message).toList();
     }
 
-    private static List<Finding> findings(Path root, PagedPdf document, String locator, String quote) {
-        return located(root, archived(root, "report.pdf", document.bytes()), locator, quote);
+    private List<Finding> findings(Path root, PagedPdf document, String locator, String quote) {
+        return located(
+            new SourceWorkspace(root, this.language), archived(root, "report.pdf", document.bytes()), locator, quote
+        );
     }
 
     /**
@@ -238,14 +255,14 @@ class QuoteLocatedPdfTest {
     /**
      * Runs the rule over a document quoting an archived file with a locator.
      *
-     * @param root     the project
-     * @param archived the archive path of the file
-     * @param locator  the locator of the quote
-     * @param quote    the quote
+     * @param workspace the project and document language
+     * @param archived  the archive path of the file
+     * @param locator   the locator of the quote
+     * @param quote     the quote
      * @return the findings of the rule
      */
-    static List<Finding> located(Path root, String archived, String locator, String quote) {
-        SourceReading reading = new SourceWorkspace(root).reading(document(archived, locator, quote));
+    static List<Finding> located(SourceWorkspace workspace, String archived, String locator, String quote) {
+        SourceReading reading = workspace.reading(document(archived, locator, quote));
         return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.parsed());
     }
 

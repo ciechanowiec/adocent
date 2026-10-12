@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.Ranges
+Wybierz wartość między 5-10.
+// adocent-enable Convention.Ranges

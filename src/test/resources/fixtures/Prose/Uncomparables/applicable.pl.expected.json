@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.Uncomparables",
+    "message": "'bardzo optymalne' puts a degree modifier on an absolute adjective",
+    "line": 10,
+    "column": 4,
+    "severity": "error"
+  }
+]

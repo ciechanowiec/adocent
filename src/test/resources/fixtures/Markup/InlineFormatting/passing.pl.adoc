@@ -1,0 +1,6 @@
+= Dokument
+
+Rozmiar puli nie zmienia się podczas dzierżawy.
+
+* Pula zawiera dziesięć połączeń.
+* Każda dzierżawa wraca po zamknięciu procedury.

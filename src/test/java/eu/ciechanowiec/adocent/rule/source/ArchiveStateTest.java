@@ -13,6 +13,8 @@ import java.nio.file.attribute.FileTime;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * What an archived file reads as when there is no file to read the state of, and when its bytes
@@ -23,6 +25,8 @@ import org.junit.jupiter.api.io.TempDir;
  * over in place has to read as another state even when its size and its moment of writing stay the
  * same. Neither can be seen through a rule, so both are read here instead.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class ArchiveStateTest {
 
     private static final long UNREADABLE = -1;
@@ -37,6 +41,12 @@ class ArchiveStateTest {
 
     private static final String OTHER = "other";
 
+    private final Language language;
+
+    ArchiveStateTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void readsAFileThatIsNotThereAsSizedAndDigestedUnreadable(@TempDir Path root) {
         Path file = root.resolve(ABSENT);
@@ -50,7 +60,7 @@ class ArchiveStateTest {
         workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         SourceReading reading = workspace.reading(
             ArchiveWorkspace.entry("record", ArchiveWorkspace.ARCHIVE, ArchiveWorkspace.EMPTY_DIGEST),
-            Language.ENGLISH
+            this.language
         );
         Path validated = reading.file(reading.entries().getFirst()).orElseThrow();
         Files.delete(validated);

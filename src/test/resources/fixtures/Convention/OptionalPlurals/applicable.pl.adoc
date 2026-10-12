@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Skopiuj plik(i) do katalogu.
+----
+
+Skopiuj plik(i) do katalogu.

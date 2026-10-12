@@ -1,0 +1,10 @@
+= Dokument
+
+== Godziny otwarcia bramy
+
+Brama parku otwiera się każdego ranka.
+
+[abstract]
+== Streszczenie
+
+Notatka opisuje godziny otwarcia bramy parku.

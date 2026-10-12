@@ -1,0 +1,8 @@
+= Dokument
+
+include::missing-fragment.adoc[]
+
+[source,text]
+----
+include::README-guideline-writing.adoc[tag=absent]
+----

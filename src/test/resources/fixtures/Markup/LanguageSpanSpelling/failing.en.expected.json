@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.LanguageSpanSpelling",
+    "message": "'płatnośći' is misspelled in wording marked as Polish",
+    "line": 3,
+    "column": 45,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Terminology.RASSyndrome
+Wprowadź numer PIN.
+// adocent-enable Terminology.RASSyndrome

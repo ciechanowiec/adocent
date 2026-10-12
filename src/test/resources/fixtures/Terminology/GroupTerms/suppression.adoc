@@ -1,4 +1,0 @@
-= Title
-
-// adocent-disable-next-line Terminology.GroupTerms
-The photograph shows a group of crows.

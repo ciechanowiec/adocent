@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Dokumentacja infrastruktury przedstawia konfigurację wdrożeniową oraz instrumentację monitorowania. Platforma orkiestracyjna koordynuje skonteneryzowane obciążenia rozproszonego środowiska.
+----
+
+Dokumentacja infrastruktury przedstawia konfigurację wdrożeniową oraz instrumentację monitorowania. Platforma orkiestracyjna koordynuje skonteneryzowane obciążenia rozproszonego środowiska.

@@ -1,0 +1,9 @@
+= Dokument
+
+== Alpha
+
+Akapit tekstu.
+
+// adocent-disable-next-line Structure.OrphanContinuation
++
+Dołączony blok tekstu.

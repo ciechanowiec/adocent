@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.InternalReferences",
+    "message": "Reference to 'connection-pool' written in the angle-bracket form, where a reference inside the document is written with the xref macro",
+    "line": 3,
+    "column": 24,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,8 @@
+= Dokument
+
+[[connection-pool]]
+== Pula połączeń
+
+== Leases
+
+Rozmiar opisano w xref:#connection-pool[sekcji puli].

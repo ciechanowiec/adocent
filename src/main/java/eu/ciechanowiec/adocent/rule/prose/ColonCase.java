@@ -66,13 +66,13 @@ record ColonCase(Vocabulary vocabulary) implements BuiltInCheck {
 
     private boolean common(String word, CapitalizedWord capital) {
         String spelling = TRAILING_PERIODS.matcher(word).replaceFirst("");
-        return !this.named(word) && !capital.properName(spelling);
+        return !this.named(word, spelling) && !capital.properName(spelling);
     }
 
-    private boolean named(String word) {
+    private boolean named(String word, String spelling) {
         return SHOUTED.matcher(word).matches()
             || INTERNAL.matcher(word).find()
-            || QUALIFIED.matcher(word).matches()
+            || QUALIFIED.matcher(spelling).matches()
             || this.vocabulary().fixes(word);
     }
 }

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.AnchorFormat",
+    "message": "Anchor identifier 'Connection_Pool' stands outside the lowercase kebab-case every identifier is written in",
+    "line": 10,
+    "column": 1,
+    "severity": "error"
+  }
+]

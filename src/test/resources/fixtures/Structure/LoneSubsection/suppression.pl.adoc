@@ -1,0 +1,8 @@
+= Dokument
+
+== Alpha
+
+// adocent-disable-next-line Structure.LoneSubsection
+=== Alpha One
+
+== Beta

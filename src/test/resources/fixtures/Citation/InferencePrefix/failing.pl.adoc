@@ -1,0 +1,12 @@
+= Storage Notes
+
+Specyfikacja opisuje osiem operacji.footnote:endpoints[<<storage-spec>>, s. 4: "+the export endpoint accepts a date range+"]
+
+The platform runs 12 checks before an export.footnote:checks[<<storage-spec>>, s. 5: "+the platform runs a check before export+"]
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Typ:: Specyfikacja

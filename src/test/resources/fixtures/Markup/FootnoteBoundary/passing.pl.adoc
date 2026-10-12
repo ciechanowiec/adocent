@@ -1,0 +1,5 @@
+= Dokument
+
+Every `commit` footnote:[Signed with the release key.] is signed.
+
+Every ``commit``footnote:[Closed by its own delimiter.] is signed.

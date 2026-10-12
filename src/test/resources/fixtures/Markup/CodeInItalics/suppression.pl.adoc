@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.CodeInItalics
+_`commit`_ jest podpisany kluczem wydania.

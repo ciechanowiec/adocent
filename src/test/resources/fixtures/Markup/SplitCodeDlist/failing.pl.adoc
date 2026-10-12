@@ -1,0 +1,3 @@
+= Dokument
+
+Set `namespace:: value` in the configuration file.

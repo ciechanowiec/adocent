@@ -1,0 +1,10 @@
+= Dokument
+
+Ordinary table text supplies no paragraph header:
+
+|===
+|*Setting* |Default
+|Pool size |Thirty
+|===
+
+Rozmiar puli *nigdy* nie zmienia się podczas dzierżawy.

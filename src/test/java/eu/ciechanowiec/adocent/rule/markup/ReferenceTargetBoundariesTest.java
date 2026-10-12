@@ -13,10 +13,20 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class ReferenceTargetBoundariesTest {
+
+    private final Language language;
+
+    ReferenceTargetBoundariesTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"https://example.test/other.adoc#part", "other\n.adoc#part", "other.html#part"})
@@ -47,7 +57,11 @@ class ReferenceTargetBoundariesTest {
     @SneakyThrows
     void distinguishesAWholeDocumentFromItsGeneratedSectionTarget(@TempDir Path root) {
         Files.writeString(root.resolve("other.adoc"), "= Other\n\n== Part\n");
-        ParsedDocument document = parsed(root, "See xref:other.adoc[Other] and the section xref:other.adoc#_part[].");
+        ParsedDocument document = parsed(
+            root, this.language == Language.ENGLISH
+                ? "See xref:other.adoc[Other] and the section xref:other.adoc#_part[]."
+                : "Zobacz xref:other.adoc[Other] oraz sekcję xref:other.adoc#_part[]."
+        );
         assertEquals(1, document.facts().structure().references().documents().size());
         assertEquals(List.of(), new ExplicitAnchors().findings(document));
         assertEquals(List.of(), new SectionReferenceQualifier().findings(document));
@@ -82,15 +96,15 @@ class ReferenceTargetBoundariesTest {
         assertEquals(6, findings.getFirst().span().startColumn());
     }
 
-    private static ParsedDocument parsed(Path root, String body) {
+    private ParsedDocument parsed(Path root, String body) {
         return raw(root, "= Title\n\n" + body);
     }
 
     @SneakyThrows
-    private static ParsedDocument raw(Path root, String body) {
+    private ParsedDocument raw(Path root, String body) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), this.language).parsed();
     }
 }

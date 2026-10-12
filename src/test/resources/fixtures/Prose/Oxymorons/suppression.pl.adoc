@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Oxymorons
+Wdrożono całkowicie częściowe rozwiązanie.
+// adocent-enable Prose.Oxymorons

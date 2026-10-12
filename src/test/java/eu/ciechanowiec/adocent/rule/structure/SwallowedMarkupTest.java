@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * What the rules about swallowed markup report once the parse rather than the walk decides.
@@ -15,6 +18,8 @@ import org.junit.jupiter.api.io.TempDir;
  * lines reads as a defect while the renderer honours them, and the constructs it reads as sound
  * while the renderer swallows them.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class SwallowedMarkupTest {
 
     private static final String GLUED_MARKER
@@ -24,11 +29,17 @@ class SwallowedMarkupTest {
     private static final String DETACHED
         = "Deeper list follows a continuation paragraph without the required extra `+` line";
 
+    private final Language language;
+
+    SwallowedMarkupTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void readsADescriptionListOpenedUnderABlankLineAsTheListItIs(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -46,7 +57,7 @@ class SwallowedMarkupTest {
     void readsADescriptionListGluedToTheProseAboveItAsSwallowed(@TempDir Path root) {
         assertEquals(
             List.of(GLUED_MARKER),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -63,7 +74,7 @@ class SwallowedMarkupTest {
     void readsAMarkerWrittenInsideAVerseAsTheTextTheVerseShows(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -83,7 +94,7 @@ class SwallowedMarkupTest {
     void readsAListInsideAQuoteAsTheListTheRendererOpens(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -103,7 +114,7 @@ class SwallowedMarkupTest {
     void requiresExtraPlusEvenWhenTheRendererNestsAfterABlankLine(@TempDir Path root) {
         assertEquals(
             List.of("Deeper list follows a continuation paragraph without the required extra `+` line"),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -123,7 +134,7 @@ class SwallowedMarkupTest {
     void readsADeeperListWrittenWithNoBlankLineAsSwallowed(@TempDir Path root) {
         assertEquals(
             List.of(DETACHED),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -141,7 +152,7 @@ class SwallowedMarkupTest {
     void readsASecondContinuationOfOneItemAsTheAttachmentItIs(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -162,7 +173,7 @@ class SwallowedMarkupTest {
     void retainsANewSentenceWrappedInsideAnItem(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -179,7 +190,7 @@ class SwallowedMarkupTest {
     void readsAnItemWrappedAcrossTwoLinesAsTheOneItemItIs(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -196,7 +207,7 @@ class SwallowedMarkupTest {
     void readsProseUnderAFragmentItemAsTheWordingOfThatItem(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -213,7 +224,7 @@ class SwallowedMarkupTest {
     void readsASwallowedMarkerOfTheParentsOwnLevelAsNoDeeperList(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -231,7 +242,7 @@ class SwallowedMarkupTest {
     void readsAMarkerSwallowedByPlainProseAsNoDeeperList(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -248,7 +259,7 @@ class SwallowedMarkupTest {
     void readsAMarkerUnderAnUnattachedContinuationAsNoDeeperList(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -266,7 +277,7 @@ class SwallowedMarkupTest {
     void readsASwallowedMarkerShallowerThanItsParentAsNoDeeperList(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -284,7 +295,7 @@ class SwallowedMarkupTest {
     void readsADeeperListUnderTheSecondBlockOfAnItemAsSwallowed(@TempDir Path root) {
         assertEquals(
             List.of(DETACHED),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 

@@ -1,0 +1,19 @@
+= Storage Notes
+
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s. 12: "+The retention period is 90 calendar days.+"]
+
+. [[retention-period,retention period]]_Retention period_ is the span a record is kept for before it is purged.
+
+. Every record carries the period it is stored under.
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage of customer records
+Typ:: Specyfikacja
+System:: Records platform
+Status:: ostateczny
+Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

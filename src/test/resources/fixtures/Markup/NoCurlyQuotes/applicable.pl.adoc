@@ -1,0 +1,7 @@
+= Dokument
+
+----
+pool.acquire(“lease”)
+----
+
+Dostawca nazywa to “dzierżawą”, a nie pożyczką.

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.Uncomparables",
+    "message": "'bardzo optymalne' puts a degree modifier on an absolute adjective",
+    "line": 3,
+    "column": 4,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.Uncomparables",
+    "message": "'bardziej idealnie' puts a degree modifier on an absolute adjective",
+    "line": 5,
+    "column": 12,
+    "severity": "error"
+  }
+]

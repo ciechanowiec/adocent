@@ -1,0 +1,9 @@
+= Dokument
+
+== Quoted Example
+
+----
+== Jak działa usuwanie wpisów?
+----
+
+== Jak działa usuwanie wpisów?

@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Operator cofa się do tyłu.
+----
+
+Operator cofa się do tyłu.

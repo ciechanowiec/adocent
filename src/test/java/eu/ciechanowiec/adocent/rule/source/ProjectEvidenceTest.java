@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.io.IOException;
@@ -15,6 +16,8 @@ import java.util.concurrent.CompletionException;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * The evidence of a document is gathered once and kept: a search is not run again when a rule asks
@@ -22,6 +25,8 @@ import org.junit.jupiter.api.io.TempDir;
  * the rule as it was thrown while any other stays wrapped, and the checks about a quote are the ones
  * handed out last.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class ProjectEvidenceTest {
 
     private static final String SENTENCE = "The retention period is 90 calendar days.";
@@ -51,13 +56,19 @@ class ProjectEvidenceTest {
 
     private static final List<String> QUOTED = List.of("QuoteFound", "QuoteLocated", "QuoteOcr", "QuoteUnverifiable");
 
+    private final Language language;
+
+    ProjectEvidenceTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     @SneakyThrows
     void searchesTheQuotesOfADocumentOnce(@TempDir Path workspace) {
         Path archive = workspace.resolve(ARCHIVE);
         Files.createDirectories(archive.getParent());
         Files.writeString(archive, SENTENCE);
-        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        SourceReading reading = new SourceWorkspace(workspace, this.language).reading(DOCUMENT);
         ProjectEvidence evidence = new ProjectEvidence(reading.repository());
         List<QuoteOutcome> first = outcomes(evidence.quotes(reading.parsed()));
         Files.writeString(archive, OTHER);
@@ -71,7 +82,7 @@ class ProjectEvidenceTest {
         Path archive = workspace.resolve(ARCHIVE);
         Files.createDirectories(archive.getParent());
         Files.writeString(archive, SENTENCE);
-        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        SourceReading reading = new SourceWorkspace(workspace, this.language).reading(DOCUMENT);
         ProjectEvidence evidence = new ProjectEvidence(reading.repository());
         evidence.quotesAhead(reading.parsed());
         assertEquals(List.of(QuoteOutcome.VERIFIED), outcomes(evidence.quotes(reading.parsed())));
@@ -80,7 +91,7 @@ class ProjectEvidenceTest {
     @Test
     void asksVersionControlAboutADocumentOnce(@TempDir Path workspace) {
         new GitCommand(workspace).said("init", "-q");
-        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        SourceReading reading = new SourceWorkspace(workspace, this.language).reading(DOCUMENT);
         ProjectEvidence evidence = new ProjectEvidence(reading.repository());
         evidence.pinningAhead(reading.parsed());
         assertSame(evidence.pinning(reading.parsed()), evidence.pinning(reading.parsed()));
@@ -102,7 +113,9 @@ class ProjectEvidenceTest {
 
     @Test
     void handsOutTheChecksAboutAQuoteLast(@TempDir Path workspace) {
-        SourceChecks checks = new SourceChecks(new SourceWorkspace(workspace).reading(DOCUMENT).repository());
+        SourceChecks checks = new SourceChecks(
+            new SourceWorkspace(workspace, this.language).reading(DOCUMENT).repository()
+        );
         assertEquals(QUOTED, checks.deferred().stream().map(check -> check.id().name()).toList());
         assertEquals(
             checks.all().stream().map(BuiltInCheck::id).toList().size(),
@@ -117,7 +130,7 @@ class ProjectEvidenceTest {
         Path archive = workspace.resolve(ARCHIVE);
         Files.createDirectories(archive.getParent());
         Files.writeString(archive, SENTENCE);
-        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        SourceReading reading = new SourceWorkspace(workspace, this.language).reading(DOCUMENT);
         SourceChecks checks = new SourceChecks(reading.repository());
         checks.gathered(reading.parsed(), check -> QUOTED.contains(check.id().name()));
         List<QuoteOutcome> outcomes = outcomes(checks.evidence().quotes(reading.parsed()));
@@ -132,7 +145,7 @@ class ProjectEvidenceTest {
         Path archive = workspace.resolve(ARCHIVE);
         Files.createDirectories(archive.getParent());
         Files.writeString(archive, SENTENCE);
-        SourceReading reading = new SourceWorkspace(workspace).reading(DOCUMENT);
+        SourceReading reading = new SourceWorkspace(workspace, this.language).reading(DOCUMENT);
         SourceChecks checks = new SourceChecks(reading.repository());
         checks.gathered(reading.parsed(), _ -> false);
         Files.writeString(archive, OTHER);

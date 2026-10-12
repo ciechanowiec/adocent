@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+Wdrożono całkowicie częściowe rozwiązanie.
+----
+
+Wdrożono całkowicie częściowe rozwiązanie.

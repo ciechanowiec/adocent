@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+_`commit`_ jest podpisany kluczem wydania.
+----
+
+_`commit`_ jest podpisany kluczem wydania.

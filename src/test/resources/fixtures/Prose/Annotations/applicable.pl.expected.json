@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.Annotations",
+    "message": "Editing marker 'TODO' left in the text",
+    "line": 8,
+    "column": 16,
+    "severity": "error"
+  }
+]

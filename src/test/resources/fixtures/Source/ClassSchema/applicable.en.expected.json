@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Source.ClassSchema",
+    "message": "The entry states no route the reader reaches the source by, where exactly one of archived file (Archived as, SHA-256), web (URL, Accessed), request (Request of, By), not archived (Not archived) applies",
+    "line": 18,
+    "column": 1,
+    "severity": "error"
+  }
+]

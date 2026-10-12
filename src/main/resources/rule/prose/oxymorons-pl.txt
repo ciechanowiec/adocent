@@ -1,0 +1,3 @@
+całkowicie częściow(?:y|a|e|ego|ej|ych|ym|ymi|ą)
+(?:zawsze sporadycznie|sporadycznie zawsze)
+(?:nigdy zawsze|zawsze nigdy)

@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+A pair of `#` characters opens a highlighted span.
+----
+
+A pair of `#` characters opens a highlighted span.

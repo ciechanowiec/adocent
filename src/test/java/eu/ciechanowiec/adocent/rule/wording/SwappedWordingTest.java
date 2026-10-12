@@ -16,9 +16,13 @@ import java.util.regex.Pattern;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class SwappedWordingTest {
 
     private static final String PREFIX = "Atlas 2";
@@ -29,6 +33,12 @@ class SwappedWordingTest {
 
     @TempDir
     private Path root;
+
+    private final Language language;
+
+    SwappedWordingTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"Atlas 2.0", "(Atlas 2.0).", "The _Atlas 2.0 (A2)_ protocol", "Atlas 2.0 and Atlas 2.0"})
@@ -101,6 +111,6 @@ class SwappedWordingTest {
         Path input = this.root.resolve("README.adoc");
         Files.writeString(input, "= Title\n\n" + text + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), this.language).parsed();
     }
 }

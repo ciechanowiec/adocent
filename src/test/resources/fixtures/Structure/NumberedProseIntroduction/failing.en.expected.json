@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Structure.NumberedProseIntroduction",
+    "message": "Introduce numbered explanatory paragraphs with a direct statement of their shared subject, scope, or conditions instead of a forward-pointing enumeration.",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  }
+]

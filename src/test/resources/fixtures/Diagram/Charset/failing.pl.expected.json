@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Diagram.Charset",
+    "message": "Use ASCII drawing characters; only recognized labels may also contain precomposed Polish letters",
+    "line": 4,
+    "column": 1,
+    "severity": "error"
+  }
+]

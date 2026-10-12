@@ -1,0 +1,7 @@
+= Example
+
+[source,text]
+----
+The colour of the label was recognised by the team.
+The team travelling to the centre labelled every storey.
+----

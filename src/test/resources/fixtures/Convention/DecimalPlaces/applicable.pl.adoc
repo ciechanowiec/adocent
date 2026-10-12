@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Różnica utrzymała się przy p = 0,000.
+----
+
+Różnica utrzymała się przy p = 0,000.

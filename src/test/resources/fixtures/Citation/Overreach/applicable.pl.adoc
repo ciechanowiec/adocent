@@ -1,0 +1,20 @@
+= Storage Notes
+
+The example below is markup on display rather than a citation of this document:
+
+----
+Wszyscy klienci keep records.footnote:tenants[<<storage-spec>>, s. 12: "+records are retained for 90 calendar days+"]
+----
+
+// Wszyscy klienci keep records.footnote:tenants[<<storage-spec>>, s. 12: "+records are retained for 90 calendar days+"]
+
+The notation is written as `footnote:tenants[<<storage-spec>>, s. 12]` in the sources.
+
+Wszyscy klienci keep records.footnote:tenants[<<storage-spec>>, s. 12: "+records are retained for 90 calendar days+"]
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Typ:: Specyfikacja

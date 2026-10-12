@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.ExplicitAnchors",
+    "message": "Reference to an identifier the renderer generated from a heading, which retitling that heading breaks without a word of warning",
+    "line": 9,
+    "column": 28,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,9 @@
+= Dokument
+
+----
+Rozmiar puli ustala operator.footnote:shown[Domyślnie pula ma trzydzieści połączeń.]
+----
+
+++++
+The lease is released by hand.footnote:broken[Domyślny czas wynosi dziesięć sekund.]
+++++

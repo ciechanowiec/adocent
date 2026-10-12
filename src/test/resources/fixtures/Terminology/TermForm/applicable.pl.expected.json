@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Terminology.TermForm",
+    "message": "'dziennik błędów' conflicts with the document's form 'Dziennik Błędów'",
+    "line": 8,
+    "column": 51,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,6 @@
+(?iu:numer(?:u|owi|em|ze|y|ów|om|ami|ach)?) (?:PIN|NIP|ISBN)
+(?iu:kod(?:u|owi|em|zie|y|ów|om|ami|ach)?) UPC
+(?iu:wirus(?:a|owi|em|ie|y|ów|om|ami|ach)?) HIV
+(?iu:system(?:u|owi|em|ie|y|ów|om|ami|ach)?) (?:GPS|ABS)
+(?iu:interfejs(?:u|owi|em|ie|y|ów|om|ami|ach)?) GUI
+(?iu:wyświetlacz(?:a|owi|em|u|e|y|om|ami|ach)?) LCD

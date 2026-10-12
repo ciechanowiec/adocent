@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Wybierz wartość między 5-10.
+----
+
+Wybierz wartość między 5-10.

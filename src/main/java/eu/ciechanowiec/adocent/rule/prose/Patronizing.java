@@ -24,7 +24,9 @@ import org.languagetool.AnalyzedToken;
  */
 record Patronizing() implements BuiltInCheck {
 
-    private static final String LABEL = "(?<label>łatwe|proste|banalne|trywialne|nieskomplikowane)";
+    private static final String LABEL = "(?<decoration>_{1,2}|\\*{1,2}|)(?<label>%s)\\k<decoration>";
+
+    private static final String EASE = LABEL.formatted("łatwe|proste|banalne|trywialne|nieskomplikowane");
 
     /*
      * The Polish counterparts of the English task constructions: the task is labeled easy to
@@ -33,12 +35,12 @@ record Patronizing() implements BuiltInCheck {
      */
     private static final List<Pattern> POLISH = List.of(
         Pattern.compile(
-            ProseCorpus.CASELESS + "^\\s*(?:(?:to|twoje)\\s+)?zadanie\\s+(?:jest|będzie)\\s+" + LABEL
+            ProseCorpus.CASELESS + "(?U)^\\s*(?:(?:to|twoje)\\s+)?zadanie\\s+(?:jest|będzie)\\s+" + EASE
                 + "\\s+do\\s+(?:wykonania|ukończenia|zrobienia)(?:\\s+dla\\s+(?:ciebie|was|użytkownika))?[.!]\\s*$"
         ),
         Pattern.compile(
-            ProseCorpus.CASELESS + "^\\s*(?:wykonanie|ukończenie|zrobienie)\\s+(?:(?:tego|twojego)\\s+)?zadania"
-                + "\\s+(?:jest|będzie)\\s+" + LABEL + "(?:\\s+dla\\s+(?:ciebie|was|użytkownika))?[.!]\\s*$"
+            ProseCorpus.CASELESS + "(?U)^\\s*(?:wykonanie|ukończenie|zrobienie)\\s+(?:(?:tego|twojego)\\s+)?zadania"
+                + "\\s+(?:jest|będzie)\\s+" + EASE + "(?:\\s+dla\\s+(?:ciebie|was|użytkownika))?[.!]\\s*$"
         )
     );
 
@@ -48,8 +50,8 @@ record Patronizing() implements BuiltInCheck {
      * banal stay out, because they can describe the structure of what is followed rather than effort.
      */
     private static final Pattern ACTIVITY = Pattern.compile(
-        ProseCorpus.CASELESS + "^\\s*(?<activity>\\p{L}+\\s+\\p{L}+)\\s+(?:jest|będzie)\\s+"
-            + "(?<label>łatw[yae]|nieskomplikowan[yae])\\s+[-\\u2013]\\s+"
+        ProseCorpus.CASELESS + "(?U)^\\s*(?<activity>\\p{L}+\\s+\\p{L}+)\\s+(?:jest|będzie)\\s+"
+            + LABEL.formatted("łatw[yae]|nieskomplikowan[yae]") + "\\s+[-\\u2013]\\s+"
             + "(?:(?:wystarczy|po\\s+prostu|tylko)\\s+)?"
             + "(?:wykonać|wykonaj|postępuj(?:ować)?\\s+(?:zgodnie\\s+z|według))\\s+"
             + "(?:(?:prost|łatw|nieskomplikowan)\\p{L}*\\s+)?(?:procedur|krok|instrukcj|proces)\\p{L}*[.!]\\s*$"

@@ -1,0 +1,6 @@
+= Example
+
+[source,text]
+----
+The reviewer is a Michiganite.
+----

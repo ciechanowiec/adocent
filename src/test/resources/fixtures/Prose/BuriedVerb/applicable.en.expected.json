@@ -1,0 +1,18 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.BuriedVerb",
+    "message": "'performs an assessment of' expresses an action; use 'assess' directly while keeping the rest of the sentence",
+    "line": 9,
+    "column": 27,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.BuriedVerb",
+    "message": "'makes a decision about' expresses an action; use 'decide' directly while keeping the rest of the sentence",
+    "line": 9,
+    "column": 62,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,27 @@
+= Dokument
+
+== Quoted Example
+
+----
+. Element nadrzędny
++
+Akapit kontynuacji.
+.. Element zagnieżdżony
+----
+
+== Written Example
+
+. Element nadrzędny
++
+Akapit kontynuacji.
+.. Element zagnieżdżony
+
+== Written Inside a Table Cell
+
+|===
+a|
+. Element nadrzędny
++
+Akapit kontynuacji.
+.. Element zagnieżdżony
+|===

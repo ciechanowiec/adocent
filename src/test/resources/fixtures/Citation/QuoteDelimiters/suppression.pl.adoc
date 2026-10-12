@@ -1,0 +1,15 @@
+= Storage Notes
+
+// adocent-disable-next-line Citation.QuoteDelimiters
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s. 12: "The retention period is 90 calendar days."]
+
+// adocent-disable Citation.QuoteDelimiters
+The range is inclusive of both ends.footnote:range[<<storage-spec>>, s. 5: +the range is inclusive+]
+// adocent-enable Citation.QuoteDelimiters
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Typ:: Specyfikacja

@@ -1,0 +1,11 @@
+= Dokument
+
+== Introduction
+
+// adocent-disable-next-line Prose.EditingCommentary
+Zredaguję sekcję xref:#sources[Źródła] zgodnie z xref:README-guideline-writing.adoc#direct-verbs[wytycznymi].
+
+[[sources]]
+== Źródła
+
+The record lists the sources.

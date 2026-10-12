@@ -32,7 +32,12 @@ public enum WordingCase {
     /**
      * Matches the corpus only where the wording is cased as the corpus writes it.
      */
-    EXACT("");
+    EXACT(""),
+
+    /**
+     * Preserves literal case while recognizing word boundaries in every supported alphabet.
+     */
+    EXACT_SCRIPT("(?U)");
 
     private final String flag;
 

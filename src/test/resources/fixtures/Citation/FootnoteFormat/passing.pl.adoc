@@ -1,0 +1,23 @@
+= Storage Notes
+
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s. 12: "+The retention period is 90 calendar days.+"]
+
+The chart numbers the storage tiers.footnote:tiers[<<storage-spec>>, figure 2: "+The chart numbers the storage tiers.+"]
+
+The index closes each row with a bracket.footnote:bracket[<<storage-spec>>, s. 7: "+the index writes a bracket \] and closes the row+"]
+
+Two readings of the source agree.footnote:both[<<storage-spec>>, s. 4: "+the endpoint accepts a date range+"; <<storage-spec>>, s. 5: "+the range is inclusive+".]
+
+The retention period is 90 calendar days.footnote:retention[]
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage of customer records
+Typ:: Specyfikacja
+System:: Records platform
+Status:: ostateczny
+Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

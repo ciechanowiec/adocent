@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Citation.InferencePrefix",
+    "message": "The claim states \"osiem\", which no quote the footnote cites states, so the claim is an inference and its footnote opens with \"Wniosek na podstawie:\"",
+    "line": 13,
+    "column": 22,
+    "severity": "error"
+  }
+]

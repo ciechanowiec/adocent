@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.Nonwords",
+    "message": "'poszłem' isn't a standard form of the language, where 'poszedłem' is",
+    "line": 3,
+    "column": 9,
+    "severity": "error"
+  }
+]

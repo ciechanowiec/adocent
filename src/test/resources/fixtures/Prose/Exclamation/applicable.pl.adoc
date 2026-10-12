@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Zamknij drzwi!
+----
+
+Zamknij drzwi!

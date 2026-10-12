@@ -1,0 +1,6 @@
+= Dokument
+
+Pospieszny raport był krótki.
+
+// adocent-disable-next-line Polish.ConsistentSpelling
+Autor pośpiesznego raportu podpisał dokument.

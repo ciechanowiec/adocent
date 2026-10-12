@@ -1,0 +1,16 @@
+= Dokument
+
+== Usługi w cenie
+
+Opłata obejmuje:
+
+. materiały,
+. tłumaczenia angielskie,
+. obiad.
+
+== Numerowane akapity
+
+Warunki regulują dostawę.
+
+. Dostawca przygotowuje paczkę.
+. Przewoźnik dostarcza paczkę.

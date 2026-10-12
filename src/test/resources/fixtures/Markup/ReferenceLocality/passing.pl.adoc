@@ -1,0 +1,3 @@
+= Dokument
+
+[[amount]]The amount is fixed; see xref:#amount[above].

@@ -1,0 +1,6 @@
+= Example
+
+[source,text]
+----
+The report calls the outcome a cliche.
+----

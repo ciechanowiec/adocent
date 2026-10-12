@@ -3,18 +3,24 @@ package eu.ciechanowiec.adocent.rule.citation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.rule.NativeRecords;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Native ownership and physical field layouts affect the actual bibliography rule verdict.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class SourceOwnershipFormatTest {
 
     private static final String CONTROL = """
@@ -30,6 +36,12 @@ class SourceOwnershipFormatTest {
 
     private static final String PHYSICAL = "Each source field and its value must occupy one physical source line "
         + "without shared or attached content";
+
+    private final Language language;
+
+    SourceOwnershipFormatTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"backend-html5", "unavailable"})
@@ -111,10 +123,10 @@ class SourceOwnershipFormatTest {
     }
 
     @SneakyThrows
-    private static List<Finding> findings(Path root, String text) {
-        Files.writeString(root.resolve("records.adoc"), text);
+    private List<Finding> findings(Path root, String text) {
+        Files.writeString(root.resolve("records.adoc"), new NativeRecords(this.language).text(text));
         List<Finding> found = new BibliographyFormat().findings(
-            new CitationWorkspace(root)
+            new CitationWorkspace(root, this.language)
                 .parsed(CitationWorkspace.around("include::records.adoc[]"))
         );
         assertEquals(

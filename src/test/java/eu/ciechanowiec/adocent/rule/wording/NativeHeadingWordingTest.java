@@ -8,28 +8,36 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The language heading rules read only headings owned by the native outer document.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class NativeHeadingWordingTest {
+
+    private final Language language;
+
+    NativeHeadingWordingTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"====", "****", "____", "----", "....", "--"})
     void excludesDisplayedHeadingsInBothLanguages(String delimiter, @TempDir Path root) {
         String body = "== Actual Heading\n\n" + delimiter + "\n== How to Sort Packaging\n" + delimiter;
-        List<List<String>> actual = Arrays.stream(Language.values()).map(language -> parsed(root, body, language))
-            .map(Wording::new).map(wording -> wording.headings().stream().map(WordedHeading::wording).toList())
-            .toList();
+        List<String> actual = new Wording(parsed(root, body, this.language)).headings().stream()
+            .map(WordedHeading::wording).toList();
         List<String> expected = List.of("Sample Document", "Actual Heading");
-        assertEquals(List.of(expected, expected), actual);
+        assertEquals(expected, actual);
     }
 
     @Test
@@ -46,7 +54,7 @@ class NativeHeadingWordingTest {
                 |===
                 a|== Cell Heading
                 |===\
-                """, Language.ENGLISH
+                """, this.language
         );
         assertEquals(
             List.of("Sample Document", "Actual Heading"),
@@ -65,7 +73,7 @@ class NativeHeadingWordingTest {
         Files.writeString(input, header + "\n\nText.");
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument document = new DocumentParse(
-            repository, repository.verified(input).orElseThrow(), Language.ENGLISH
+            repository, repository.verified(input).orElseThrow(), this.language
         ).parsed();
         assertEquals(header.lines().count(), document.facts().headings().getFirst().position());
         assertEquals(1, new Wording(document).headings().size());
@@ -75,7 +83,7 @@ class NativeHeadingWordingTest {
     @SneakyThrows
     void retainsTheOriginalIncludedHeadingLocation(@TempDir Path root) {
         Files.writeString(root.resolve("part.adoc"), "== Why Collection\n\nText.");
-        ParsedDocument document = parsed(root, "include::part.adoc[]", Language.ENGLISH);
+        ParsedDocument document = parsed(root, "include::part.adoc[]", this.language);
         WordedHeading heading = new Wording(document).headings().getLast();
         assertEquals(Path.of("part.adoc"), heading.written().path());
         assertEquals(1, heading.written().number());
@@ -89,7 +97,7 @@ class NativeHeadingWordingTest {
         Files.writeString(input, "= How to Sort Packaging\n\n== Examples\n\n====\n= How to Sort Packaging\n====");
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument document = new DocumentParse(
-            repository, repository.verified(input).orElseThrow(), Language.ENGLISH
+            repository, repository.verified(input).orElseThrow(), this.language
         ).parsed();
         assertEquals(
             List.of("How to Sort Packaging", "Examples"),

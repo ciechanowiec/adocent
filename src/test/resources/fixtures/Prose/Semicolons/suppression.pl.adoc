@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Semicolons
+Pula rośnie; kolejka maleje.
+// adocent-enable Prose.Semicolons

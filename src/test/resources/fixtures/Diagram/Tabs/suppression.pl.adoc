@@ -1,0 +1,9 @@
+= Dokument
+
+// adocent-disable Diagram.Tabs
+....
++-------+     +-------+
+|	input |---->| store |
++-------+     +-------+
+....
+// adocent-enable Diagram.Tabs

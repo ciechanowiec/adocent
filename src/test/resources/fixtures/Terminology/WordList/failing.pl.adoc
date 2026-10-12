@@ -1,0 +1,3 @@
+= Dokument
+
+Sieć WiFi jest dostępna.

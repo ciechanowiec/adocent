@@ -1,0 +1,10 @@
+// adocent-disable Diagram.TitleLanguage
+= Diagram Wording
+
+.Diagram of the process
+....
++-------+
+| input |
++-------+
+....
+// adocent-enable Diagram.TitleLanguage

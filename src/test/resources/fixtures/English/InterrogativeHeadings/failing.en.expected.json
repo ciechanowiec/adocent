@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "English.InterrogativeHeadings",
+    "message": "'How' opens a question-style heading, where a heading names its topic with a noun phrase",
+    "line": 3,
+    "column": 4,
+    "severity": "error"
+  }
+]

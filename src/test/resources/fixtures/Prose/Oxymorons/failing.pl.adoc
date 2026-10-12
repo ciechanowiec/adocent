@@ -1,0 +1,3 @@
+= Dokument
+
+Wdrożono całkowicie częściowe rozwiązanie.

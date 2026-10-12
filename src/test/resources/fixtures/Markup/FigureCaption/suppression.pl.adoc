@@ -1,0 +1,9 @@
+= Dokument
+
+// adocent-disable Markup.FigureCaption
+....
++-------+     +-------+
+| input |---->| store |
++-------+     +-------+
+....
+// adocent-enable Markup.FigureCaption

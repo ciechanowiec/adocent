@@ -16,14 +16,24 @@ import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class AcronymOrderTest {
 
     private static final int SECOND_USE_LINE = 17;
 
     private static final Vocabulary NONE = new Vocabulary(Set.of());
+
+    private final Language language;
+
+    AcronymOrderTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     void reportsOnlyTheUseBeforeAnExpansionOnTheSameLine(@TempDir Path root) {
@@ -51,7 +61,7 @@ class AcronymOrderTest {
     )
     void doesNotBorrowWordsFromAnotherNativeOwner(String prose, @TempDir Path root) {
         assertEquals(
-            List.of("'GNI' is used before the document expands it"),
+            List.of("'%s' is used before the document expands it".formatted(this.acronym())),
             raised(root, prose).stream().map(Finding::message).toList()
         );
     }
@@ -99,9 +109,11 @@ class AcronymOrderTest {
     @Test
     @SneakyThrows
     void keepsItalicizedExpansionOffsetsAcrossAnInclude(@TempDir Path root) {
-        Files.writeString(root.resolve("words.adoc"), "income (GNI)_. GNI rose.\n");
+        Files.writeString(root.resolve("words.adoc"), this.nativeText("income (GNI)_. GNI rose.\n"));
         assertEquals(List.of(), raised(root, "_gross national\ninclude::words.adoc[]"));
-        Files.writeString(root.resolve("words.adoc"), "income (GNI)_. GNI rose.\n\n== Growth\n\nGNI fell.\n");
+        Files.writeString(
+            root.resolve("words.adoc"), this.nativeText("income (GNI)_. GNI rose.\n\n== Growth\n\nGNI fell.\n")
+        );
         List<Finding> findings = raised(root, "_gross national\ninclude::words.adoc[]");
         assertEquals(1, findings.size());
         assertEquals(Path.of("words.adoc"), findings.getFirst().span().path());
@@ -132,7 +144,7 @@ class AcronymOrderTest {
     @Test
     @SneakyThrows
     void usesTheNativeDepthAfterAnExplicitLevelOffset(@TempDir Path root) {
-        Files.writeString(root.resolve("part.adoc"), "== Nested\n\nGNI rose.\n");
+        Files.writeString(root.resolve("part.adoc"), this.nativeText("== Nested\n\nGNI rose.\n"));
         assertEquals(
             List.of(), raised(
                 root, """
@@ -152,7 +164,9 @@ class AcronymOrderTest {
     @Test
     @SneakyThrows
     void keepsRepeatedIncludeOccurrencesSeparate(@TempDir Path root) {
-        Files.writeString(root.resolve("part.adoc"), "== Part\n\nGNI rose.\n\ngross national income (GNI).\n");
+        Files.writeString(
+            root.resolve("part.adoc"), this.nativeText("== Part\n\nGNI rose.\n\ngross national income (GNI).\n")
+        );
         Path included = Path.of("part.adoc");
         List<Finding> raised = raised(root, "include::part.adoc[]\n\ninclude::part.adoc[]");
         assertEquals(
@@ -165,7 +179,7 @@ class AcronymOrderTest {
     @Test
     @SneakyThrows
     void mapsAnExpansionAcrossAnIncludeAndReportsItsEarlierUse(@TempDir Path root) {
-        Files.writeString(root.resolve("words.adoc"), "income (GNI). GNI rose.\n");
+        Files.writeString(root.resolve("words.adoc"), this.nativeText("income (GNI). GNI rose.\n"));
         assertEquals(
             List.of(3), raised(root, "GNI rose. gross national\ninclude::words.adoc[]")
                 .stream().map(finding -> finding.span().startLine()).toList()
@@ -185,13 +199,15 @@ class AcronymOrderTest {
 
                 The GNI Institute opened."""
         );
-        assertEquals(List.of(), new Acronyms(new Vocabulary(Set.of("GNI Institute"))).findings(document));
+        assertEquals(
+            List.of(), new Acronyms(new Vocabulary(Set.of(this.nativeText("GNI Institute")))).findings(document)
+        );
     }
 
     @Test
     void stillReportsUnintroducedPluralForms(@TempDir Path root) {
         assertEquals(
-            List.of("'CSOs' is used before the document expands it"),
+            List.of(this.nativeText("'CSOs' is used before the document expands it")),
             raised(root, "The CSOs met.").stream().map(Finding::message).toList()
         );
     }
@@ -220,15 +236,27 @@ class AcronymOrderTest {
         assertEquals(List.of(), new AcronymSections(uncovered).offsets());
     }
 
-    private static List<Finding> raised(Path root, String prose) {
+    private List<Finding> raised(Path root, String prose) {
         return new Acronyms(NONE).findings(parsed(root, prose));
     }
 
     @SneakyThrows
-    private static ParsedDocument parsed(Path root, String prose) {
+    private ParsedDocument parsed(Path root, String prose) {
         Path input = root.resolve("notes.adoc");
-        Files.writeString(input, "= Notes\n\n" + prose + "\n");
+        Files.writeString(input, this.nativeText("= Notes\n\n" + prose + "\n"));
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), this.language).parsed();
+    }
+
+    private String acronym() {
+        return this.language == Language.ENGLISH ? "GNI" : "DNB";
+    }
+
+    private String nativeText(String text) {
+        return this.language == Language.ENGLISH ? text : text
+            .replace("gross national", "dochód narodowy").replace("Gross National", "Dochód Narodowy")
+            .replace("income", "brutto").replace("Income", "Brutto").replace("GNI", "DNB")
+            .replace("civil society organizations", "organizacje społeczeństwa obywatelskiego")
+            .replace("CSOs", "OSO").replace("GNI Institute", "Instytut DNB");
     }
 }

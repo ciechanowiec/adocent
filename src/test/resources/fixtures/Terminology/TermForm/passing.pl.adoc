@@ -1,0 +1,3 @@
+= Dokument
+
+Zespół sprawdza dziennik błędów. Operator otwiera dziennik błędów.

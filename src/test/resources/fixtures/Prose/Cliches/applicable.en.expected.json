@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Cliches",
+    "message": "Cliche 'back to square one' carries no information of its own",
+    "line": 9,
+    "column": 18,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.PlusDelimiterInCode
+Operator łączenia to `+++`.

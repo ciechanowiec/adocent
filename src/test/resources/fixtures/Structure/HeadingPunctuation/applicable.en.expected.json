@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Structure.HeadingPunctuation",
+    "message": "Heading ends in a period, where a heading names a topic instead of stating a sentence",
+    "line": 9,
+    "column": 22,
+    "severity": "error"
+  }
+]

@@ -13,15 +13,25 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class ReferenceReviewRegressionTest {
 
     private static final int SECOND_LIST_POSITION = 14;
 
     private static final String TARGETS
         = "\n\n[[dates]]\n== Payment Dates\n\n[[fees]]\n== Fees\n\n[[terms]]\n== Terms\n";
+
+    private final Language language;
+
+    ReferenceReviewRegressionTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     @SneakyThrows
@@ -188,10 +198,18 @@ class ReferenceReviewRegressionTest {
     }
 
     @SneakyThrows
-    private static ParsedDocument parsed(Path root, String body) {
+    private ParsedDocument parsed(Path root, String body) {
         Path input = root.resolve("document.adoc");
-        Files.writeString(input, "= Title\n\n" + body + "\n");
+        Files.writeString(input, "= Title\n\n" + this.nativeText(body) + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), this.language).parsed();
+    }
+
+    private String nativeText(String text) {
+        return this.language == Language.POLISH
+            ? text.replaceAll("(xref:[^\\[]*\\[[^]]*]) section", "sekcja $1")
+                .replaceAll("(xref:[^\\[]*\\[[^]]*]) appendix", "załącznik $1")
+                .replace(" section", " sekcja").replace("|section", "|sekcja")
+                .replace(" appendix", " załącznik") : text;
     }
 }

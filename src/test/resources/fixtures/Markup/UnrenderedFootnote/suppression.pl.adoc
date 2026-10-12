@@ -1,0 +1,7 @@
+= Dokument
+
+// adocent-disable Markup.UnrenderedFootnote
+++++
+Rozmiar puli ustala operator.footnote:[Domyślnie pula ma trzydzieści połączeń.]
+++++
+// adocent-enable Markup.UnrenderedFootnote

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Source.QuoteFound",
+    "message": "The quote is not in the text extracted from \".adocent/resources/sources/sample.pdf\", so what the claim rests on is not there",
+    "line": 15,
+    "column": 50,
+    "severity": "error"
+  }
+]

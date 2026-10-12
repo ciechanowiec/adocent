@@ -1,0 +1,3 @@
+= Dokument
+
+Serwer zapisuje żądanie i zwraca wynik.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.Ranges",
+    "message": "'between 10 - 20' introduces a range with a word the dash already carries",
+    "line": 3,
+    "column": 17,
+    "severity": "error"
+  }
+]

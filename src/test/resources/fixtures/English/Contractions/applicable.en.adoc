@@ -1,0 +1,12 @@
+= Example
+
+[source,text]
+----
+The cache does not expire, and the value is not refreshed.
+It is ready.
+When it's, the reader can see that.
+It's.
+Do you know what's?
+It is not ready.
+The cache is not.
+----

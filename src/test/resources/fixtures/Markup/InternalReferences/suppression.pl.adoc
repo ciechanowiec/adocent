@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.InternalReferences
+Wartości domyślne podano w <<connection-pool>>.

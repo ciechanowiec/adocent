@@ -1,0 +1,15 @@
+= Dokument
+
+Rozmiar puli ustala operator.footnote:[See the table for the defaults.]
+
+Rozmiar puli ustala operator.footnote:[See the table \[3\] for the defaults.]
+
+Rozmiar puli ustala operator.footnote:[See the table [3\] for the defaults.]
+
+Rozmiar puli ustala operator.footnote:[See xref:#pool[sekcji puli] for the defaults.]
+
+Rozmiar puli ustala operator.footnote:[The default is thirty
+
+Rozmiar puli ustala operator.footnote:[See the table [3
+
+Rozmiar puli ustala operator.footnote:[The size field reads [ten in every row.]

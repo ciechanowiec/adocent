@@ -4,21 +4,32 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * Native group identities survive includes without borrowing independent nested prose.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class NumberingBoundaryTest {
 
     private static final String ITEMS = ". The clerk collects the forms.\n. The guard locks the door.\n";
 
     private static final String BLOCK = "\n----\ncontent\n----\n\n";
+
+    private final Language language;
+
+    NumberingBoundaryTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     @SneakyThrows
@@ -80,8 +91,8 @@ class NumberingBoundaryTest {
         assertEquals(List.of(), findings(root, body));
     }
 
-    private static List<Finding> findings(Path root, String body) {
-        return new NumberedParagraphs().findings(new StructureWorkspace(root).parsed(body));
+    private List<Finding> findings(Path root, String body) {
+        return new NumberedParagraphs().findings(new StructureWorkspace(root, this.language).parsed(body));
     }
 
     private static List<String> locations(List<Finding> findings) {

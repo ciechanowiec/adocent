@@ -1,0 +1,25 @@
+= Storage Notes
+
+Every field is written in the form its schema states, and the one gap left is a field the schema requires.
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage of customer records
+Typ:: Specyfikacja
+System:: unknown
+Data:: 15 stycznia 2026
+Status:: ostateczny
+Zarchiwizowano jako:: `./.adocent/./resources/sources/nested/../storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[retention-page,Retention Page]]_Retention Page_
+[horizontal.source-fields]
+Tytuł:: Retention of customer records
+Typ:: Strona internetowa
+Witryna:: Records platform handbook
+Status:: ostateczny
+URL:: https://example.invalid/retention
+Data dostępu:: 12 marca 2026

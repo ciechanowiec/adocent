@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Autor analizuje sens cierpienia w kontekście nadziei i odpowiedzialności moralnej.
+----
+
+Autor analizuje sens cierpienia w kontekście nadziei i odpowiedzialności moralnej.

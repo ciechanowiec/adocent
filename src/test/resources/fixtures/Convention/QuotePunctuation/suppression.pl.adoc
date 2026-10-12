@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.QuotePunctuation
+Dostawca nazwał wynik "przyjętym."
+// adocent-enable Convention.QuotePunctuation

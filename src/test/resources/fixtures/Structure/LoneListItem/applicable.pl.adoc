@@ -1,0 +1,24 @@
+= Dokument
+
+== Quoted Example
+
+----
+* Jedyny element
+----
+
+== Written Example
+
+* Jedyny element
+
+== Written Inside a Block
+
+====
+* Jedyny element inside the block
+====
+
+== Written Inside a Table Cell
+
+|===
+a|
+* Jedyny element written in a cell
+|===

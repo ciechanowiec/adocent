@@ -1,0 +1,7 @@
+= Dokument
+
+// adocent-disable Markup.VerbatimFlushLeft
+----
+    pool.acquire()
+----
+// adocent-enable Markup.VerbatimFlushLeft

@@ -20,6 +20,8 @@ import java.util.stream.Stream;
  */
 record ProjectStructure(ProjectRepository repository) {
 
+    private static final String VOCABULARY = ".adocent/vocabulary.txt";
+
     /**
      * Verifies required path types and rejects extra entries in closed directories.
      *
@@ -41,7 +43,11 @@ record ProjectStructure(ProjectRepository repository) {
     }
 
     private void file(String relative) {
-        if (!Files.isRegularFile(this.path(relative))) {
+        Path path = this.path(relative);
+        if (VOCABULARY.equals(relative) && Files.notExists(path)) {
+            throw new MissingVocabulary(path).failure();
+        }
+        if (!Files.isRegularFile(path)) {
             throw missing(relative, "regular file");
         }
     }

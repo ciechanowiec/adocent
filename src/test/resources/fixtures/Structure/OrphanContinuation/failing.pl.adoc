@@ -1,0 +1,8 @@
+= Dokument
+
+== Alpha
+
+Akapit tekstu.
+
++
+Dołączony blok tekstu.

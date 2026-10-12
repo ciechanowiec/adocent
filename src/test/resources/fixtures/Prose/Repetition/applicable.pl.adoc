@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Brama jest jest otwarta.
+----
+
+Brama jest jest otwarta.

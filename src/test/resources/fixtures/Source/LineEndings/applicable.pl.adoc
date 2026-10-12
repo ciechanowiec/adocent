@@ -1,0 +1,19 @@
+= Storage Notes
+
+// adocent-fixture: git sources crlf
+// adocent-fixture: source sample.eml
+
+The displayed entry is not an archived source record:
+
+----
+. [[copy,The copy]]_The copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`
+----
+
+[[sources]]
+== Źródła
+
+. [[web,The page]]_The page_
+[horizontal.source-fields]
+URL:: https://example.com

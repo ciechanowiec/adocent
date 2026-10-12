@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Diagram.TitleLanguage",
+    "message": "Use \"Schemat\" instead of \"Diagram of\" in a Polish document",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  }
+]

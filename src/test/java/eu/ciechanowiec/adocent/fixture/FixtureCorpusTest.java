@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.fixture;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.YamlText;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Every fixture the corpus carries, run over the rule the directory it sits in names.
@@ -52,22 +54,19 @@ class FixtureCorpusTest {
     @MethodSource("corpus")
     void raisesOverTheFixtureWhatTheFixtureExpects(RuleFixture fixture, @TempDir Path workspace) {
         assertEquals(
-            fixture.expected().strip(),
-            new FixtureRun(workspace).findings(fixture.source(), fixture.rule()),
+            JsonMapper.shared().readTree(fixture.expected()),
+            JsonMapper.shared().readTree(new FixtureRun(workspace).findings(fixture.source(), fixture.rule())),
             fixture.toString()
         );
     }
 
     @ParameterizedTest
-    @MethodSource("groups")
-    void writesTheFourRequiredFixturesForEveryRuleOfTheGroup(String group) {
-        Set<String> written = RuleFixture.all(group).stream()
-            .map(fixture -> "%s/%s".formatted(fixture.ruleName(), fixture.kind()))
-            .collect(Collectors.toUnmodifiableSet());
-        Set<String> required = declared(group).stream()
-            .flatMap(name -> KINDS.stream().map(kind -> "%s/%s".formatted(name, kind)))
-            .collect(Collectors.toUnmodifiableSet());
-        assertEquals(required, written);
+    @MethodSource("bilingual")
+    void givesBothLanguagesTheSameScenarios(BuiltInRule rule) {
+        Set<String> english = scenarios(rule, Language.ENGLISH);
+        Set<String> polish = scenarios(rule, Language.POLISH);
+        assertTrue(english.containsAll(KINDS), rule.id().toString());
+        assertEquals(english, polish, rule.id().toString());
     }
 
     @ParameterizedTest
@@ -115,6 +114,16 @@ class FixtureCorpusTest {
 
     private static List<RuleFixture> corpus() {
         return groups().stream().map(RuleFixture::all).flatMap(List::stream).toList();
+    }
+
+    private static List<BuiltInRule> bilingual() {
+        return new RuleCatalog().rules().stream().filter(rule -> "any".equals(rule.languages())).toList();
+    }
+
+    private static Set<String> scenarios(BuiltInRule rule, Language language) {
+        return RuleFixture.all(rule.id().group()).stream()
+            .filter(fixture -> fixture.rule().equals(rule.id()) && fixture.language() == language)
+            .map(RuleFixture::kind).collect(Collectors.toUnmodifiableSet());
     }
 
     @SneakyThrows

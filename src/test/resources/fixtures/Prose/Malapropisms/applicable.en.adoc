@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+The rollout was a serial experience for the team.
+----
+
+The rollout was a serial experience for the team.

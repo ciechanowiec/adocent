@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.rule.NativeRecords;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;
@@ -16,11 +17,16 @@ import lombok.SneakyThrows;
  * monospaced, and a field an entry does not write at all. The document is written from here so that
  * the reading is asked about entries as they stand rather than about entries a rule let through.
  *
- * @param root the directory the document is written into
+ * @param root     the directory the document is written into
+ * @param language the document language exercised by the scenario
  */
-record SourceWorkspace(Path root) {
+record SourceWorkspace(Path root, Language language) {
 
     private static final String NAME = "sources.adoc";
+
+    SourceWorkspace(Path root) {
+        this(root, Language.ENGLISH);
+    }
 
     /**
      * Parses one document and gives the reading the source rules read it through.
@@ -31,10 +37,10 @@ record SourceWorkspace(Path root) {
     @SneakyThrows
     SourceReading reading(CharSequence text) {
         Path file = this.root().resolve(NAME);
-        Files.writeString(file, text);
+        Files.writeString(file, new NativeRecords(this.language()).text(text));
         ProjectRepository repository = new ProjectRepository(this.root());
         ParsedDocument document = new DocumentParse(
-            repository, repository.required(file), Language.ENGLISH
+            repository, repository.required(file), this.language()
         ).parsed();
         return new SourceReading(document, repository);
     }

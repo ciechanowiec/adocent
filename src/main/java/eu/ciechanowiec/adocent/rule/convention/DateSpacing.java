@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 record DateSpacing() implements BuiltInCheck {
 
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile("(?i)\\d{1,2}[ap]\\.?m\\.?"),
+        Pattern.compile(MeridiemTime.START + MeridiemTime.HOUR + MeridiemTime.MARKER + MeridiemTime.END),
         "'%s' writes the meridiem marker with no space in front of it"
     );
 

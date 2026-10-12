@@ -1,0 +1,15 @@
+= Dokument
+
+Pula rośnie. Kolejka maleje.
+
+Pierwsza część kończy się. xref:#part-one[Część 1] zaczyna się dalej.
+
+[[part-one]]
+== Część pierwsza
+
+Część zaczyna się.
+
+The supplied wording stays at xref:#supplied[].
+
+[[supplied,One ends.  Two begins]]
+The supplied wording belongs here.

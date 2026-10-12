@@ -1,0 +1,11 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Pula zawiera dziesięć połączeń.
+Każda dzierżawa wraca po zamknięciu procedury.
+----
+
+Pula zawiera dziesięć połączeń.
+Każda dzierżawa wraca po zamknięciu procedury.

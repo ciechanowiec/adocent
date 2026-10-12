@@ -1,0 +1,11 @@
+= Dokument
+
+[[budget]]_Zatwierdzony Budżet_ to limit wydatków.
+
+Zespół sprawdza xref:#budget[Zatwierdzony Budżet].
+
+. [[latarnia]]_Latarnia_ to aplikacja administracyjna.
+
+Zespół używa xref:#latarnia[_Latarnia_].
+
+Administrator otwiera xref:#latarnia[_Latarnia_].

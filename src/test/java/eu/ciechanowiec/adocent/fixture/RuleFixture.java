@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.fixture;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -29,6 +30,10 @@ record RuleFixture(String group, Path source) {
     private static final String DOCUMENT = ".adoc";
 
     private static final String EXPECTED = ".expected.json";
+
+    private static final String ENGLISH = ".en.adoc";
+
+    private static final String POLISH = ".pl.adoc";
 
     /*
      * How far the directory naming the rule stands from the end of the path of a fixture: the
@@ -78,7 +83,23 @@ record RuleFixture(String group, Path source) {
      */
     String kind() {
         String name = this.source().getFileName().toString();
-        return name.substring(0, name.length() - DOCUMENT.length());
+        return name.substring(0, name.indexOf('.'));
+    }
+
+    /**
+     * Reads the explicit language suffix instead of inferring language from rule applicability.
+     *
+     * @return the language stated by this fixture
+     */
+    Language language() {
+        String name = this.source().getFileName().toString();
+        if (name.endsWith(ENGLISH)) {
+            return Language.ENGLISH;
+        }
+        if (name.endsWith(POLISH)) {
+            return Language.POLISH;
+        }
+        throw new IllegalArgumentException("Fixture needs an explicit language: " + this.source());
     }
 
     /**
@@ -87,7 +108,8 @@ record RuleFixture(String group, Path source) {
      * @return the text of the expected findings file
      */
     String expected() {
-        Path beside = this.source().resolveSibling(this.kind() + EXPECTED);
+        String name = this.source().getFileName().toString();
+        Path beside = this.source().resolveSibling(name.substring(0, name.length() - DOCUMENT.length()) + EXPECTED);
         try {
             return Files.readString(beside);
         } catch (IOException exception) {
@@ -98,6 +120,6 @@ record RuleFixture(String group, Path source) {
     @Override
     @NonNull
     public String toString() {
-        return "%s/%s/%s".formatted(this.group(), this.ruleName(), this.kind());
+        return "%s/%s/%s.%s".formatted(this.group(), this.ruleName(), this.kind(), this.language().label());
     }
 }

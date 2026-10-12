@@ -1,0 +1,3 @@
+= Dokument
+
+Analizowanie wymagań, projektowanie rozwiązania, testowanie wersji, wdrażanie aktualizacji, dokumentowanie konfiguracji i monitorowanie wydajności wymagają koordynacji.

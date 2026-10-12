@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Formal
+Przedstawiono takowy dokument.
+// adocent-enable Prose.Formal

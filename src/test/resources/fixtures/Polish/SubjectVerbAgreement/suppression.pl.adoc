@@ -1,0 +1,4 @@
+= Example
+
+// adocent-disable-next-line Polish.SubjectVerbAgreement
+Raporty jest gotowe.

@@ -1,0 +1,3 @@
+= Tytul
+
+Brama odrzuca kazde zadanie skierowane do tej uslugi.

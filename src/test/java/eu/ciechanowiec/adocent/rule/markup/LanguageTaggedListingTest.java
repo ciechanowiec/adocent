@@ -19,12 +19,16 @@ import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Native source identity and resolved tag presence remain independent of rendering capability.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class LanguageTaggedListingTest {
 
     private static final String SOURCE = "source";
@@ -35,6 +39,12 @@ class LanguageTaggedListingTest {
 
     @TempDir
     private Path root;
+
+    private final Language language;
+
+    LanguageTaggedListingTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"[source]", "[source,\"\"]", "[source,\" \"]", "[source,language=\" \"]"})
@@ -183,6 +193,6 @@ class LanguageTaggedListingTest {
         Path file = this.root.resolve("document.adoc");
         Files.writeString(file, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(file), this.language).parsed();
     }
 }

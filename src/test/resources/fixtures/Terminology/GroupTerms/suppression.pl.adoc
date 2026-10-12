@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Terminology.GroupTerms
+W lesie zaobserwowano ławicę wilków.
+// adocent-enable Terminology.GroupTerms

@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Readability.OpenerRuns
+Pula rośnie. Pula maleje. Pula znika. Pula wraca. Pula czeka. Serwer odpowiada.
+// adocent-enable Readability.OpenerRuns

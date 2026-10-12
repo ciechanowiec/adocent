@@ -1,0 +1,6 @@
+= Dokument
+
+[source,json]
+----
+{"id": 7,}
+----

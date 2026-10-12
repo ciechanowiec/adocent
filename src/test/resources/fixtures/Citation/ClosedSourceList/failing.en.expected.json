@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Citation.ClosedSourceList",
+    "message": "The citation points at \"missing-spec\", which is no entry of the bibliography",
+    "line": 3,
+    "column": 100,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Citation.ClosedSourceList",
+    "message": "The listed source \"storage-spec\" is cited by no claim, so the document does not rest on it",
+    "line": 8,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,3 @@
+= Dokument
+
+Komisja ocenia oferty i decyduje o przyznaniu nagrody.

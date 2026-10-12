@@ -3,17 +3,22 @@ package eu.ciechanowiec.adocent.rule.structure;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * A fragment is found at every position the document writes it from outside a quoted block, and
  * the first line the document differs on from a position is named.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class FragmentBlockTest {
 
     private static final List<String> FRAGMENT = List.of("alpha", "beta");
@@ -33,6 +38,12 @@ class FragmentBlockTest {
         beta
         """;
 
+    private final Language language;
+
+    FragmentBlockTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void findsEveryPositionTheFragmentIsWrittenFromOutsideAQuotedBlock(@TempDir Path root) {
         assertEquals(List.of(2, 10), new FragmentBlock(source(root), FRAGMENT).occurrences());
@@ -50,7 +61,7 @@ class FragmentBlockTest {
         assertEquals(Set.of(5, 6, 7, 8), new FragmentBlock(source(root), FRAGMENT).quoted());
     }
 
-    private static DocumentSource source(Path root) {
-        return new StructureWorkspace(root).parsed(DOCUMENT).document().source();
+    private DocumentSource source(Path root) {
+        return new StructureWorkspace(root, this.language).parsed(DOCUMENT).document().source();
     }
 }

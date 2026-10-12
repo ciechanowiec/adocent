@@ -1,0 +1,93 @@
+= Storage Notes
+
+// adocent-fixture: source sample.pdf
+// adocent-fixture: source sample.docx
+// adocent-fixture: source sample.pptx
+// adocent-fixture: source sample.xlsx
+// adocent-fixture: source sample.odt
+// adocent-fixture: source sample.ods
+// adocent-fixture: source sample.odp
+// adocent-fixture: source sample.html
+// adocent-fixture: source sample.htm
+// adocent-fixture: source sample.xhtml
+// adocent-fixture: source sample.eml
+// adocent-fixture: source sample.txt
+
+Every quote below is in the text extracted from the copy it names.
+
+The retention period is settled by the page-described copy.footnote:pdf-copy[<<pdf-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the word-processed copy.footnote:word-copy[<<word-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the presented copy.footnote:slides-copy[<<slides-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the tabulated copy.footnote:sheet-copy[<<sheet-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the open-text copy.footnote:text-copy[<<text-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the open-tabulated copy.footnote:calc-copy[<<calc-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the open-presented copy.footnote:deck-copy[<<deck-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the published copy.footnote:page-copy[<<page-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the short-named copy.footnote:short-page-copy[<<short-page-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the strictly-marked copy.footnote:strict-page-copy[<<strict-page-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the mailed copy.footnote:mail-copy[<<mail-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The retention period is settled by the plain copy.footnote:plain-copy[<<plain-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The records are destroyed after that period.footnote:wrapped[<<pdf-copy>>, page 1: "+Records are retained for 90 calendar days and then destroyed under the storage policy of the platform.+"]
+
+[[sources]]
+== Źródła
+
+. [[pdf-copy,The pdf copy]]_The pdf copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.pdf`
+
+. [[word-copy,The word copy]]_The word copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.docx`
+
+. [[slides-copy,The slides copy]]_The slides copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.pptx`
+
+. [[sheet-copy,The sheet copy]]_The sheet copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.xlsx`
+
+. [[text-copy,The text copy]]_The text copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.odt`
+
+. [[calc-copy,The calc copy]]_The calc copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.ods`
+
+. [[deck-copy,The deck copy]]_The deck copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.odp`
+
+. [[page-copy,The page copy]]_The page copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.html`
+
+. [[short-page-copy,The short page copy]]_The short page copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.htm`
+
+. [[strict-page-copy,The strict page copy]]_The strict page copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.xhtml`
+
+. [[mail-copy,The mail copy]]_The mail copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.eml`
+
+. [[plain-copy,The plain copy]]_The plain copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.txt`

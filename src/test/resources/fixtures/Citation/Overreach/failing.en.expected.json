@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Citation.Overreach",
+    "message": "The claim states \"All\", which none of the quotes it cites carries, so the claim may reach past what its sources support",
+    "line": 3,
+    "column": 1,
+    "severity": "warning"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Citation.Overreach",
+    "message": "The claim states \"every\", which none of the quotes it cites carries, so the claim may reach past what its sources support",
+    "line": 3,
+    "column": 18,
+    "severity": "warning"
+  }
+]

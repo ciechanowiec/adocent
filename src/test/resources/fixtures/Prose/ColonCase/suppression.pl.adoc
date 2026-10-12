@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.ColonCase
+Wynik jest jeden: Źródło danych nie odpowiada.
+// adocent-enable Prose.ColonCase

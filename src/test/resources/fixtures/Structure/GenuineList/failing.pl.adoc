@@ -1,0 +1,15 @@
+= Dokument
+
+== Usługi w cenie
+
+Opłata obejmuje:
+
+. Materiały,
+. obiad,
+
+== Wyjaśnienia
+
+Warunki obejmują:
+
+. dostawa. Przewoźnik odbiera paczkę.
+. ubezpieczenie.

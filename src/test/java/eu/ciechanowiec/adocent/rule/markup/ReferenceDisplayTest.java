@@ -13,12 +13,22 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class ReferenceDisplayTest {
 
     private static final String TARGET = "\n\n[[target]]\n== Payment Dates, Fees\n";
+
+    private final Language language;
+
+    ReferenceDisplayTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -30,7 +40,8 @@ class ReferenceDisplayTest {
             List.of(), new SectionReferenceQualifier().findings(
                 parsed(
                     root,
-                    "See the section xref:#target[" + body + "]." + TARGET
+                    (this.language == Language.ENGLISH ? "See the section " : "Zobacz sekcję ") + "xref:#target[" + body
+                        + "]." + TARGET
                 )
             )
         );
@@ -126,10 +137,10 @@ class ReferenceDisplayTest {
     }
 
     @SneakyThrows
-    private static ParsedDocument parsed(Path root, String body) {
+    private ParsedDocument parsed(Path root, String body) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), this.language).parsed();
     }
 }

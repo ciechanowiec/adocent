@@ -1,0 +1,6 @@
+= Dokument
+
+[[connection-pool]]
+== Pula połączeń
+
+Rozmiar opisano w xref:#connection-pool[sekcji puli].

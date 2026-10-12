@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.InlineFormatting",
+    "message": "Bold is reserved for a numbered-item header standing alone before attached body content",
+    "line": 3,
+    "column": 14,
+    "severity": "error"
+  }
+]

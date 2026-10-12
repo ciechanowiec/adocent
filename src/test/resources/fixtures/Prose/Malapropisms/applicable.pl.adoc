@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+Adoptowano budynek na biuro.
+----
+
+Adoptowano budynek na biuro.

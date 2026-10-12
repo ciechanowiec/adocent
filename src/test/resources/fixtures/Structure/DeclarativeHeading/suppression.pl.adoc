@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Structure.DeclarativeHeading
+== Jak działa usuwanie wpisów?

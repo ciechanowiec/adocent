@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.ContinuationContent",
+    "message": "Deeper list follows a continuation paragraph without the required extra `+` line",
+    "line": 8,
+    "column": 1,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Convention.SentenceSpacing
+Pula rośnie.  Kolejka maleje.

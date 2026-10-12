@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -13,19 +14,9 @@ import java.util.regex.Pattern;
  */
 record DateRedundancy() implements BuiltInCheck {
 
-    private static final String MORNING = "\\d{1,2} ?a\\.?m\\.? in the morning";
-
-    private static final String EVENING = "\\d{1,2} ?p\\.?m\\.? in the evening";
-
-    private static final String NIGHT = "\\d{1,2} ?p\\.?m\\.? at night";
-
-    private static final String AFTERNOON = "\\d{1,2} ?p\\.?m\\.? in the afternoon";
-
-    private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile(
-            "(?i)%s|%s|%s|%s".formatted(MORNING, EVENING, NIGHT, AFTERNOON)
-        ),
-        "'%s' names the part of the day the meridiem marker already carries"
+    private static final Bilingual<BannedWording> SWEEP = new Bilingual<>(
+        sweep("in the morning", "in the (?:evening|afternoon)|at night"),
+        sweep("rano|przed południem", "po południu|wieczorem|w nocy")
     );
 
     @Override
@@ -35,6 +26,17 @@ record DateRedundancy() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
+    }
+
+    private static BannedWording sweep(String morning, String evening) {
+        return new BannedWording(
+            Pattern.compile(
+                "(?iu)" + MeridiemTime.START + MeridiemTime.HOUR
+                    + "\\h*(?:(?:am|a\\.m\\.)\\h+(?:" + morning + ")|(?:pm|p\\.m\\.)\\h+(?:"
+                    + evening + "))" + MeridiemTime.END
+            ),
+            "'%s' names the part of the day the meridiem marker already carries"
+        );
     }
 }

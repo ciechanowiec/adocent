@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Slang
+Nwm, czy zapis się powiódł.
+// adocent-enable Prose.Slang

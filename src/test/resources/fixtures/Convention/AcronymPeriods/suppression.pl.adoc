@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.AcronymPeriods
+Serwer zwraca dane X.M.L.
+// adocent-enable Convention.AcronymPeriods

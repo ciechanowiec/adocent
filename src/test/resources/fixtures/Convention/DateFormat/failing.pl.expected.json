@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.DateFormat",
+    "message": "'2026-05-19' uses a date form outside the Polish convention; use '31 sierpnia 2028', 'sierpień 2028', or a four-digit year as appropriate",
+    "line": 3,
+    "column": 21,
+    "severity": "error"
+  }
+]

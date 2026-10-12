@@ -1,0 +1,37 @@
+= Title
+
+== Alpha
+
+. The first paragraph introduces the section.
+
+// adocent-disable-next-line Structure.NumberedParagraphs
+The second paragraph is plain.
+
+== Detached Introduction
+
+// adocent-disable-next-line Structure.NumberedParagraphs
+The note describes the gate.
+
+[cols="1,1",options="header"]
+|===
+|Gate |Door
+|Open |Closed
+|===
+
+. The clerk collects the forms.
+. The guard locks the door.
+
+== Interrupted Numbering
+
+. The clerk collects the forms.
+. The guard locks the door.
+
+[cols="1,1",options="header"]
+|===
+|Gate |Door
+|Open |Closed
+|===
+
+// adocent-disable-next-line Structure.NumberedParagraphs
+. The courier brings the parcel.
+. The office keeps the forms.

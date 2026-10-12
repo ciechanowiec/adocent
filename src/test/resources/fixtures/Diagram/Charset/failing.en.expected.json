@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Diagram.Charset",
+    "message": "Use ASCII characters in an English diagram; mark a Polish diagram block with lang-pl",
+    "line": 4,
+    "column": 1,
+    "severity": "error"
+  }
+]

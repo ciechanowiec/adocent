@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.HTMLPreamble",
+    "message": "The document.htmlPreamble required document fragment is missing",
+    "line": 21,
+    "column": 1,
+    "severity": "error"
+  }
+]

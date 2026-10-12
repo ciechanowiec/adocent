@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.TooWordy
+W dniu dzisiejszym otwieramy biuro.
+// adocent-enable Prose.TooWordy

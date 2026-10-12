@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Operator łączenia to `+++`.
+----
+
+Operator łączenia to `+++`.

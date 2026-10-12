@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Structure.TableHeaders",
+    "message": "Table columns require nonblank headers; uncovered columns: [1, 2]",
+    "line": 4,
+    "column": 1,
+    "severity": "error"
+  }
+]

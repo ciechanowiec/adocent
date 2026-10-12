@@ -1,0 +1,11 @@
+= Storage Notes
+
+The example below is markup on display rather than a bibliography of this document:
+
+----
+* [[[storage-spec]]] The specification the customer sent.
+----
+
+// * [[[storage-spec]]] The specification the customer sent.
+
+* [[[storage-spec]]] The specification the customer sent.

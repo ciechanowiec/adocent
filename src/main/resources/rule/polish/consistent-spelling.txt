@@ -1,0 +1,2 @@
+pospieszn(?:y|a|e|i|ego|ej|emu|ą|ym|ych|ymi)=pośpieszn(?:y|a|e|i|ego|ej|emu|ą|ym|ych|ymi)
+pospiesznie=pośpiesznie

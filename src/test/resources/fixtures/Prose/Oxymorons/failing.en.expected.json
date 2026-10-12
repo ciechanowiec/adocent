@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.Oxymorons",
+    "message": "'exact estimate' pairs two halves that contradict",
+    "line": 3,
+    "column": 21,
+    "severity": "error"
+  }
+]

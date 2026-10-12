@@ -1,0 +1,3 @@
+= Dokument
+
+Archiwum ma rozmiar 512MB.

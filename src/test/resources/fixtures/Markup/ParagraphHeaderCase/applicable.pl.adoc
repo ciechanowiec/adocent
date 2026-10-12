@@ -1,0 +1,11 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+. *Zasady Unieważniania Pamięci*
+----
+
+. *Zasady Unieważniania Pamięci*
++
+Pamięć usuwa wpis po zmianie rekordu źródłowego.

@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.DecimalPlaces
+Różnica utrzymała się przy p = 0,000.
+// adocent-enable Convention.DecimalPlaces

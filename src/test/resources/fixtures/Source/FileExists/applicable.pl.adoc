@@ -1,0 +1,26 @@
+= Storage Notes
+
+The example below is markup on display rather than a bibliography of this document:
+
+----
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/absent-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+----
+
+// . [[storage-spec,Storage Specification]]_Storage Specification_
+
+The copy is named as `Archived as:: .adocent/resources/sources/absent-spec.pdf` under the entry.
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage of customer records
+Typ:: Specyfikacja
+System:: Records platform
+Status:: ostateczny
+Zarchiwizowano jako:: `.adocent/resources/sources/absent-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

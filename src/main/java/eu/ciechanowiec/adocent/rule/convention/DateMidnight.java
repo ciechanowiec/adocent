@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 record DateMidnight() implements BuiltInCheck {
 
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile("(?i)12 ?[ap]\\.?m\\.?"),
+        Pattern.compile(MeridiemTime.START + "12(?::00){0,2}\\h*" + MeridiemTime.MARKER + MeridiemTime.END),
         "'%s' reads as midnight to one reader and as noon to another"
     );
 

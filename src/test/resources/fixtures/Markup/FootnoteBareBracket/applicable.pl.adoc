@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Rozmiar puli ustala operator.footnote:[See the table [3] for the defaults.]
+----
+
+Rozmiar puli ustala operator.footnote:[See the table [3] for the defaults.]

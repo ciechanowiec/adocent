@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * What the scan of a line makes of a marker that is not written the way a marker is written.
@@ -16,6 +19,8 @@ import org.junit.jupiter.api.io.TempDir;
  * is not a footnote at all, and a marker standing in a line that goes on into another sentence
  * covers the sentence it stands in rather than everything the line says.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class CitationReadingTest {
 
     private static final String UNCLOSED = """
@@ -36,6 +41,12 @@ class CitationReadingTest {
         A recommendation follows xref:#an-04[the advice].footnote:a[<<s>>: "x"]
         """;
 
+    private final Language language;
+
+    CitationReadingTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void retainsTheClaimOfALiveCitationInsideAQuotationBlock(@TempDir Path root) {
         String text = """
@@ -55,7 +66,8 @@ class CitationReadingTest {
             Title:: Record
             Type:: Report
             """;
-        List<CitedFootnote> notes = new CitationReading(new CitationWorkspace(root).parsed(text)).footnotes();
+        List<CitedFootnote> notes = new CitationReading(new CitationWorkspace(root, this.language).parsed(text))
+            .footnotes();
         assertEquals(1, notes.size());
         assertTrue(notes.getFirst().citation());
         assertEquals("The gate is open.", notes.getFirst().claim().strip());
@@ -85,7 +97,8 @@ class CitationReadingTest {
             Title:: Record
             Type:: Report
             """;
-        List<CitedFootnote> notes = new CitationReading(new CitationWorkspace(root).parsed(text)).footnotes();
+        List<CitedFootnote> notes = new CitationReading(new CitationWorkspace(root, this.language).parsed(text))
+            .footnotes();
         assertEquals(
             List.of("May", "June"), notes.stream().map(note -> note.claim().strip()).toList()
         );
@@ -93,13 +106,13 @@ class CitationReadingTest {
 
     @Test
     void readsNoFootnoteOutOfAMarkerWhoseBracketIsNeverClosed(@TempDir Path root) {
-        CitationReading reading = new CitationReading(new CitationWorkspace(root).parsed(UNCLOSED));
+        CitationReading reading = new CitationReading(new CitationWorkspace(root, this.language).parsed(UNCLOSED));
         assertEquals(List.of(), reading.footnotes());
     }
 
     @Test
     void readsTheClaimOfAMarkerAsTheSentenceItStandsIn(@TempDir Path root) {
-        CitationReading reading = new CitationReading(new CitationWorkspace(root).parsed(FOLLOWED));
+        CitationReading reading = new CitationReading(new CitationWorkspace(root, this.language).parsed(FOLLOWED));
         assertEquals(
             List.of("A record lasts 90 days."),
             reading.footnotes().stream().map(CitedFootnote::claim).toList()
@@ -108,7 +121,7 @@ class CitationReadingTest {
 
     @Test
     void readsAClaimWithoutTheNamingOfItsCrossReference(@TempDir Path root) {
-        String claim = new CitationReading(new CitationWorkspace(root).parsed(REFERENCE))
+        String claim = new CitationReading(new CitationWorkspace(root, this.language).parsed(REFERENCE))
             .footnotes()
             .getFirst()
             .claim();

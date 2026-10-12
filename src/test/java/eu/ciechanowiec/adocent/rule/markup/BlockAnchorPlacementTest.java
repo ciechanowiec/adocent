@@ -18,9 +18,13 @@ import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class BlockAnchorPlacementTest {
 
     private static final String ANCHOR = "[[access-map]]";
@@ -35,6 +39,12 @@ class BlockAnchorPlacementTest {
 
     @TempDir
     private Path root;
+
+    private final Language language;
+
+    BlockAnchorPlacementTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {TABLE, IMAGE, DRAWING})
@@ -178,6 +188,6 @@ class BlockAnchorPlacementTest {
         Path input = this.root.resolve("README.adoc");
         Files.writeString(input, "= Title\n\n" + prose + LINE_BREAK);
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), this.language).parsed();
     }
 }

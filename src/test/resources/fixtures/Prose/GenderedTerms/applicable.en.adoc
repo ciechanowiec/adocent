@@ -1,0 +1,6 @@
+= Example
+
+[source,text]
+----
+The policeman must carry a badge. The role is open to applicants of any gender.
+----

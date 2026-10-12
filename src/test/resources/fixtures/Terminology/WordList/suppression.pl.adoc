@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Terminology.WordList
+Sieć WiFi jest dostępna.
+// adocent-enable Terminology.WordList

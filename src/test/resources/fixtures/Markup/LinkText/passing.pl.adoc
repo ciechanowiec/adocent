@@ -1,0 +1,5 @@
+= Dokument
+
+Dostawca opisuje https://example.com/limits[limit połączeń^].
+The vendor also documents https://example.com/leases[the lease limit for each
+tenant^].

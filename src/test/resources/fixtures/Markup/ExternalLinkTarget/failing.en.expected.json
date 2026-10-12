@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.ExternalLinkTarget",
+    "message": "Link leading away from the document ends its text without the caret that requests a separate browsing context, so following it costs the reader their place in the document",
+    "line": 3,
+    "column": 22,
+    "severity": "error"
+  }
+]

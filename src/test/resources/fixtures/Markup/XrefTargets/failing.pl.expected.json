@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.XrefTargets",
+    "message": "Cross-reference targets the anchor 'connection-pool', which the document declares nowhere",
+    "line": 3,
+    "column": 19,
+    "severity": "error"
+  }
+]

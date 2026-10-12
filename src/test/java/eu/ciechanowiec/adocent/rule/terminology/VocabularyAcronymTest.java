@@ -16,12 +16,16 @@ import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * An acronym the project vocabulary declares is familiar to the readers of that project, so it needs
  * no expansion before its first use. An acronym the vocabulary never names still needs one, and the
  * office formats the embedded corpus carries need none from any project.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class VocabularyAcronymTest {
 
     private static final String DECLARED = "ZQD";
@@ -33,6 +37,12 @@ class VocabularyAcronymTest {
     private static final String FILE = "notes.adoc";
 
     private static final Vocabulary NOTHING = new Vocabulary(Set.of());
+
+    private final Language language;
+
+    VocabularyAcronymTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     void acceptsAnAcronymTheProjectVocabularyDeclares(@TempDir Path workspace) {
@@ -103,17 +113,17 @@ class VocabularyAcronymTest {
         );
     }
 
-    private static List<String> raised(Path workspace, String acronym, Vocabulary vocabulary) {
+    private List<String> raised(Path workspace, String acronym, Vocabulary vocabulary) {
         return new Acronyms(vocabulary).findings(
             document(workspace, "The calendar covers %s racing.".formatted(acronym))
         ).stream().map(Finding::message).toList();
     }
 
     @SneakyThrows
-    private static ParsedDocument document(Path workspace, String prose) {
+    private ParsedDocument document(Path workspace, String prose) {
         Path written = workspace.resolve(FILE);
         Files.writeString(written, "= Notes%n%n%s%n".formatted(prose));
         ProjectRepository repository = new ProjectRepository(workspace);
-        return new DocumentParse(repository, repository.required(written), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(written), this.language).parsed();
     }
 }

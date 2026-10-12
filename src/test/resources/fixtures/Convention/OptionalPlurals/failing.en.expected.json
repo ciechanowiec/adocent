@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.OptionalPlurals",
+    "message": "'node(s)' writes the plural ending in parentheses",
+    "line": 3,
+    "column": 27,
+    "severity": "error"
+  }
+]

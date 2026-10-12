@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Readability.OpenerRuns",
+    "message": "5 sentences in a row open with the word 'pula', exceeding the cap of 4; vary the sentence openers",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

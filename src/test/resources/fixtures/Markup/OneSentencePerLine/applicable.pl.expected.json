@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.OneSentencePerLine",
+    "message": "Paragraph writes exactly one sentence on each source line; write continuous prose without a line break for every sentence",
+    "line": 10,
+    "column": 1,
+    "severity": "error"
+  }
+]

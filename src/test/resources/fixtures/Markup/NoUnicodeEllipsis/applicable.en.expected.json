@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.NoUnicodeEllipsis",
+    "message": "Single-character ellipsis '…' where the three periods this document writes every ellipsis with are due",
+    "line": 7,
+    "column": 20,
+    "severity": "error"
+  }
+]

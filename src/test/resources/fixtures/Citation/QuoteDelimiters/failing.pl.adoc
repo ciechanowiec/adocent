@@ -1,0 +1,12 @@
+= Storage Notes
+
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s. 12: "The retention period is 90 calendar days."]
+
+The range is inclusive of both ends.footnote:range[<<storage-spec>>, s. 5: +the range is inclusive+]
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Typ:: Specyfikacja

@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Hyperbole
+To działa od razu!!
+// adocent-enable Prose.Hyperbole

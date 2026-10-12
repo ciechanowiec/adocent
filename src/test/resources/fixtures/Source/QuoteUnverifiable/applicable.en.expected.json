@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Source.QuoteUnverifiable",
+    "message": "No text can be extracted from \".adocent/resources/sources/blank-page.pdf\", so the quote has to be verified by eye",
+    "line": 15,
+    "column": 58,
+    "severity": "warning"
+  }
+]

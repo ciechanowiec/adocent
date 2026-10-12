@@ -1,0 +1,7 @@
+= Dokument
+:reproducible:
+:doctype: article
+
+== Alpha
+
+Treść akapitu.

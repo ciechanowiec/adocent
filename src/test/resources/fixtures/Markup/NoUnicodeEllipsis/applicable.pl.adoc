@@ -1,0 +1,7 @@
+= Dokument
+
+----
+pool.acquire(…)
+----
+
+Dzierżawy gromadzą się … i procedura blokuje się.

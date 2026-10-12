@@ -1081,6 +1081,25 @@ The charity compares its income with GNI and reports its work with local CSOs.
 The charity compares its income with gross national income (GNI), the total income earned by a country's residents. It also reports its work with civil society organizations (CSOs), such as neighborhood associations.
 ====
 
+[[consistent-spelling]]
+==== Consistent Spelling Variants
+
+When a word has two accepted spellings, choose one for the document. Keep that spelling when adding an ending, such as a plural ending. Preserve the spelling of quoted words, code identifiers, and proper names.
+
+[.bad-example]
+.{bad-icon} Bad example
+====
+// Mixing the accepted variants is the deliberate defect.
+// adocent-disable-next-line English.ConsistentSpelling
+The adviser sent the report. A second advisor approved it.
+====
+
+[.good-example]
+.{good-icon} Good example
+====
+The adviser sent the report. A second adviser approved it.
+====
+
 [[american-spelling]]
 ==== American Spelling in English Prose
 

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Terminology.GroupTerms",
+    "message": "'school of wolves' is not the collective noun of the group, which is 'pack of wolves'",
+    "line": 8,
+    "column": 24,
+    "severity": "error"
+  }
+]

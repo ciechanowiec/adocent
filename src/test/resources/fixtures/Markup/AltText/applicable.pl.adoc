@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+image::pool.png[]
+----
+
+image::pool.png[]

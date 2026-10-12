@@ -1,0 +1,12 @@
+= Dokument
+
+[[connection-pool]]
+== Pula połączeń
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Rozmiar opisano w xref:#connection-pool[sekcji puli].
+----
+
+Rozmiar opisano w xref:#connection-pool[sekcji puli].

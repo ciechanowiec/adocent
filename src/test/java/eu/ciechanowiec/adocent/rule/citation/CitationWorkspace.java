@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.NativeRecords;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -19,11 +20,31 @@ import lombok.SneakyThrows;
  * written from here instead, each in a document of its own, so that what a rule says about one
  * departure is read without the others standing beside it.
  *
- * @param root the directory the document is written into
+ * @param root     the directory the document is written into
+ * @param language the document language exercised by the scenario
  */
-record CitationWorkspace(Path root) {
+record CitationWorkspace(Path root, Language language) {
 
     private static final String NAME = "sources.adoc";
+
+    CitationWorkspace(Path root) {
+        this(root, Language.ENGLISH);
+    }
+
+    /**
+     * Prepares a localized include for a citation scenario.
+     *
+     * @param root     the workspace directory
+     * @param language the language of the document
+     * @param name     the relative included filename
+     * @param text     the included source records
+     * @return the workspace whose include is ready to parse
+     */
+    @SneakyThrows
+    static CitationWorkspace including(Path root, Language language, String name, String text) {
+        Files.writeString(root.resolve(name), new NativeRecords(language).text(text));
+        return new CitationWorkspace(root, language);
+    }
 
     /**
      * Runs one citation rule over one document.
@@ -61,8 +82,8 @@ record CitationWorkspace(Path root) {
     @SneakyThrows
     ParsedDocument parsed(CharSequence text) {
         Path file = this.root().resolve(NAME);
-        Files.writeString(file, text);
+        Files.writeString(file, new NativeRecords(this.language()).text(text));
         ProjectRepository repository = new ProjectRepository(this.root());
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(file), this.language()).parsed();
     }
 }

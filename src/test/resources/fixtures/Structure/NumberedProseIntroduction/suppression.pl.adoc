@@ -1,0 +1,9 @@
+= Dokument
+
+== Wymagania
+
+// adocent-disable-next-line Structure.NumberedProseIntroduction
+Obowiązują następujące dwa wymagania.
+
+. Usługa sprawdza żądania.
+. Usługa szyfruje odpowiedzi.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Structure.SectionNesting",
+    "message": "Heading is 6 levels deep, exceeding the guideline maximum of 5",
+    "line": 11,
+    "column": 1,
+    "severity": "error"
+  }
+]

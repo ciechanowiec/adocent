@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Diagram.ArrowDirection",
+    "message": "Arrow has two directions; use one head or draw separate arrows",
+    "line": 5,
+    "column": 10,
+    "severity": "error"
+  }
+]

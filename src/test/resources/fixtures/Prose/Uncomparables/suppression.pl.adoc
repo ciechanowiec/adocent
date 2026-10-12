@@ -1,0 +1,7 @@
+= Dokument
+
+// adocent-disable Prose.Uncomparables
+To bardzo optymalne ustawienie.
+
+Kod działa bardziej idealnie.
+// adocent-enable Prose.Uncomparables

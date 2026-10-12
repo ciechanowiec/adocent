@@ -2,17 +2,28 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * One introductory paragraph before numbered paragraphs and the boundaries that keep it singular.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class IntroductoryParagraphTest {
+
+    private final Language language;
+
+    IntroductoryParagraphTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = ".")
@@ -77,10 +88,10 @@ class IntroductoryParagraphTest {
         );
     }
 
-    private static List<Integer> findings(Path workspace, String body) {
+    private List<Integer> findings(Path workspace, String body) {
         String document = "= Title%n%n== Section%n%n" + body;
         return new NumberedParagraphs()
-            .findings(new StructureWorkspace(workspace).parsed(document.formatted()))
+            .findings(new StructureWorkspace(workspace, this.language).parsed(document.formatted()))
             .stream()
             .map(finding -> finding.span().startLine())
             .toList();

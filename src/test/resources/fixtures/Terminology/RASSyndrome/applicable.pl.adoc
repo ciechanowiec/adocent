@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+Wprowadź numer PIN.
+----
+
+Wprowadź numer PIN.

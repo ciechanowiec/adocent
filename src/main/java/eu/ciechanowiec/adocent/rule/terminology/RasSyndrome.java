@@ -5,21 +5,24 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.BannedWording;
+import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import eu.ciechanowiec.adocent.rule.wording.WordingCase;
 import java.util.List;
 
 /**
- * Objects to a word that repeats the word the acronym in front of it already ends with.
+ * Objects to a word beside an acronym that repeats a word already expressed by that acronym.
  *
- * <p>The corpus is matched case for case, because every entry of it opens with an acronym and an
- * acronym written in lowercase is not the acronym.
+ * <p>Acronym case is retained while the surrounding words use scoped case folding. Unicode word
+ * boundaries prevent a Polish letter from exposing the middle of a longer word as a new token.
  */
 record RasSyndrome() implements BuiltInCheck {
 
-    private static final BannedWording SWEEP = BannedWording.of(
-        "terminology/ras-syndrome",
-        WordingCase.EXACT,
-        "'%s' repeats the word the acronym in front of it already ends with"
+    private static final Bilingual<BannedWording> SWEEP = Bilingual.of(
+        language -> BannedWording.of(
+            "terminology/ras-syndrome-%s".formatted(language.label()),
+            WordingCase.EXACT_SCRIPT,
+            "'%s' repeats a word already expressed by the acronym"
+        )
     );
 
     @Override
@@ -29,6 +32,6 @@ record RasSyndrome() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed);
+        return SWEEP.in(parsed).found(parsed);
     }
 }

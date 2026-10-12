@@ -1,0 +1,26 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.FieldSchema",
+    "message": "The optional field \"Witryna\" states \"unknown\", where an optional field with nothing in it is left out",
+    "line": 12,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.FieldSchema",
+    "message": "The \"Data dostępu\" value \"2024-03-12\" is not a date written as 31 sierpnia 2028, sierpień 2028 or a four-digit year",
+    "line": 15,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Source.FieldSchema",
+    "message": "The \"Warunki dostępu\" field cannot be \"unknown\", because the class fields record the author's own acts of archiving, accessing and requesting",
+    "line": 16,
+    "column": 1,
+    "severity": "error"
+  }
+]

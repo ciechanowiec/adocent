@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "English.ConsistentSpelling",
+    "message": "'colour' conflicts with the document's spelling 'color'",
+    "line": 3,
+    "column": 5,
+    "severity": "error"
+  }
+]

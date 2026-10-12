@@ -2,9 +2,12 @@ package eu.ciechanowiec.adocent.fixture;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
+import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.languagetool.LanguageToolCheck;
 import eu.ciechanowiec.adocent.lint.BuiltInChecks;
 import eu.ciechanowiec.adocent.lint.RaisedFinding;
 import eu.ciechanowiec.adocent.lint.Suppressions;
@@ -38,6 +41,8 @@ record FixtureCheck(
     Vocabulary vocabulary
 ) {
 
+    private static final String LANGUAGE_TOOL = "LanguageTool";
+
     /**
      * Runs the rule over one document.
      *
@@ -45,6 +50,9 @@ record FixtureCheck(
      * @return the findings that survive suppression, in the order a report writes them
      */
     List<RaisedFinding> surviving(ParsedDocument document) {
+        if (LANGUAGE_TOOL.equals(this.rule().group())) {
+            return this.grammar(document);
+        }
         BuiltInRule declared = this.configuration().catalog().rule(this.rule()).orElseThrow(
             () -> new IllegalStateException("The catalog carries no %s".formatted(this.rule()))
         );
@@ -58,6 +66,18 @@ record FixtureCheck(
         List<RaisedFinding> raised = this.checked().findings(document).stream()
             .map(finding -> new RaisedFinding(declared.id(), finding, declared.severity()))
             .toList();
+        return this.suppressed(raised, document);
+    }
+
+    private List<RaisedFinding> grammar(ParsedDocument document) {
+        RuleSelection selection = RuleSelection.of(this.configuration());
+        List<RaisedFinding> raised = new LanguageToolCheck(document, this.vocabulary()).raised().stream()
+            .filter(finding -> finding.rule().equals(this.rule()) && selection.contains(finding.rule()))
+            .map(finding -> new RaisedFinding(finding.rule(), finding.finding(), Severity.ERROR)).toList();
+        return this.suppressed(raised, document);
+    }
+
+    private List<RaisedFinding> suppressed(List<RaisedFinding> raised, ParsedDocument document) {
         return new Suppressions(
             document.document().source(), new RuleNames(new EffectiveRegistry(new RuleCatalog()))
         ).surviving(raised).stream().sorted().toList();

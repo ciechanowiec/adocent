@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.FootnoteBareBracket
+Rozmiar puli ustala operator.footnote:[See the table [3] for the defaults.]

@@ -1,0 +1,23 @@
+= Storage Notes
+
+The contract states the standing its claims can rest on.
+
+[[sources]]
+== Źródła
+
+. [[vendor-contract,Vendor Contract]]_Vendor Contract_
+[horizontal.source-fields]
+Tytuł:: Contract with the storage vendor
+Typ:: Umowa
+Strony:: Records platform and the storage vendor
+Status:: ostateczny
+Zarchiwizowano jako:: `.adocent/resources/sources/vendor-contract.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage of customer records
+Typ:: Specyfikacja
+System:: Records platform
+Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`

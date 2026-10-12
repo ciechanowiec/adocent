@@ -1,0 +1,9 @@
+= Dokument
+
+== Alpha
+
+// adocent-disable Structure.NumberingDepth
+........ Ósmy poziom uporządkowanej listy
+
+*** Trzeci poziom nieuporządkowanej listy
+// adocent-enable Structure.NumberingDepth

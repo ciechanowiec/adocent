@@ -14,29 +14,48 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
+@ParameterizedClass
+@EnumSource(Language.class)
 class BuriedVerbTest {
+
+    private final Language language;
+
+    BuriedVerbTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     @SneakyThrows
     void placesTheNounAcrossAnIncludeWithoutOfferingAnInvalidNounEdit(@TempDir Path root) {
         Path file = root.resolve("document.adoc");
-        Files.writeString(file, "= Title\n\nThe analyst performs an\ninclude::action.adoc[]\n");
-        Files.writeString(root.resolve("action.adoc"), "analysis of the data.\n");
+        String prefix = this.nativeText("The analyst performs an", "Analityk dokonał");
+        String noun = this.nativeText("analysis", "analizy");
+        String suffix = this.nativeText(" of the data.", " danych.");
+        Files.writeString(file, "= Title\n\n" + prefix + "\ninclude::action.adoc[]\n");
+        Files.writeString(root.resolve("action.adoc"), noun + suffix + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        ParsedDocument document = new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
+        ParsedDocument document = new DocumentParse(repository, repository.required(file), this.language).parsed();
         List<Finding> findings = new BuriedVerb().findings(document);
         assertEquals(1, findings.size());
         Finding finding = findings.getFirst();
         assertEquals("action.adoc", finding.span().path().toString());
         assertEquals(1, finding.span().startLine());
         assertEquals(1, finding.span().startColumn());
-        assertEquals("analysis".length(), finding.span().endColumn());
+        assertEquals(noun.length(), finding.span().endColumn());
         assertEquals(
-            "'performs an analysis of' expresses an action; use 'analyze' directly "
-                + "while keeping the rest of the sentence",
+            "'%s' expresses an action; use '%s' directly while keeping the rest of the sentence".formatted(
+                this.nativeText("performs an analysis of", "dokonał analizy"),
+                this.nativeText("analyze", "przeanalizować")
+            ),
             finding.message()
         );
         assertTrue(finding.replacement().isEmpty());
+    }
+
+    private String nativeText(String english, String polish) {
+        return this.language == Language.POLISH ? polish : english;
     }
 }

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Convention.QuotePunctuation",
+    "message": "'\"accepted\".' leaves the comma or the period outside the quotation mark",
+    "line": 8,
+    "column": 30,
+    "severity": "error"
+  }
+]

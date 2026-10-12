@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.Malapropisms",
+    "message": "'Adoptowano budynek na' does not carry the sense the sentence needs",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

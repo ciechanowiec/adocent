@@ -1,0 +1,13 @@
+= Dokument
+
+== Alpha
+
+Kroki obejmują:
+. Pierwszy krok
+. Drugi krok
+
+== Beta
+
+. Pierwszy krok.
+. Drugi krok.
+This prose is absorbed into the second step.

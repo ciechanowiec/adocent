@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+See `https://example.com/limits`footnote:[The vendor page.] for the cap.
+----
+
+See `https://example.com/limits`footnote:[The vendor page.] for the cap.

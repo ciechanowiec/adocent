@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.Uncomparables",
+    "message": "'very unique' puts a degree modifier on an absolute adjective",
+    "line": 3,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.Uncomparables",
+    "message": "'more singular' puts a degree modifier on an absolute adjective",
+    "line": 5,
+    "column": 18,
+    "severity": "error"
+  }
+]

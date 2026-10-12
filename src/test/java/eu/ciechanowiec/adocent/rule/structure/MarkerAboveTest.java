@@ -2,10 +2,13 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * What the walk for a list item open above one line answers where the fixtures never take it.
@@ -14,17 +17,25 @@ import org.junit.jupiter.api.io.TempDir;
  * before it runs out of lines, and none of them writes a paragraph directly under a list item. Those
  * two readings are checked here, through the rule that asks for them.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class MarkerAboveTest {
 
     private static final String GLUED
         = "List item is glued to the paragraph above it with no blank line between them, so the list "
             + "opens no continuations and any `+` under it renders as literal text";
 
+    private final Language language;
+
+    MarkerAboveTest(Language language) {
+        this.language = language;
+    }
+
     @Test
     void findsNoItemOpenAboveAParagraphTheDocumentOpensWith(@TempDir Path root) {
         assertEquals(
             List.of(GLUED),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     The steps are glued:
                     . The first step
@@ -38,7 +49,7 @@ class MarkerAboveTest {
     void findsNoItemOpenAboveAParagraphWrittenStraightUnderAHeading(@TempDir Path root) {
         assertEquals(
             List.of(GLUED),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -55,7 +66,7 @@ class MarkerAboveTest {
     void findsTheItemOpenAboveAParagraphWrittenUnderOne(@TempDir Path root) {
         assertEquals(
             List.of(),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 

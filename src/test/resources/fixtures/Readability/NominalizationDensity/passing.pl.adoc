@@ -1,0 +1,3 @@
+= Dokument
+
+Zespół sprawdza projekt i zapisuje wyniki.

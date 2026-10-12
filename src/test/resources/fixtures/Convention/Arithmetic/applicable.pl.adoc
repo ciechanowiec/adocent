@@ -1,0 +1,9 @@
+= Dokument
+
+----
+Dwie dostawy zawierają 20 skrzynek: 12 + 8 = 21.
+----
+
+The ticket reads `12 + 8 = 21`.
+
+Dwie dostawy zawierają 20 skrzynek: 12 + 8 = 21.

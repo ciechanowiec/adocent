@@ -1,3 +1,0 @@
-= Tytul
-
-Formularz prosi o kod PIN.

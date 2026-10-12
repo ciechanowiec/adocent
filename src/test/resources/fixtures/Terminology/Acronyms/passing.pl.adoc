@@ -1,0 +1,3 @@
+= Dokument
+
+The gateway rejects every Extended Yield Zone (XYZ) request.

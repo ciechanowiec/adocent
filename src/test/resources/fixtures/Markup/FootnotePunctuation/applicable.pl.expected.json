@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.FootnotePunctuation",
+    "message": "Ordinary footnote text must end with a period, question mark, or exclamation mark",
+    "line": 9,
+    "column": 30,
+    "severity": "error"
+  }
+]

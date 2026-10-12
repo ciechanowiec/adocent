@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.SelfReference",
+    "message": "Cross-reference to 'connection-pool' targets the heading of the section the reference stands in, so it navigates nowhere",
+    "line": 6,
+    "column": 19,
+    "severity": "error"
+  }
+]

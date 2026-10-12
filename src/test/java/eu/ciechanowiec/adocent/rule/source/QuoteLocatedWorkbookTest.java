@@ -3,13 +3,16 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -17,6 +20,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * without cutting a number, and a sheet the workbook has, and every other locator, format and outcome
  * is left to the rules that already own it.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class QuoteLocatedWorkbookTest {
 
     private static final String OPENING = "The chair is listed.footnote:sheet[<<sheet>>, ";
@@ -29,6 +34,12 @@ class QuoteLocatedWorkbookTest {
 
     private static final String ELSEWHERE
         = "The quote is not in the cells the locator \"%s\" names in \"%s\", but in %s";
+
+    private final Language language;
+
+    QuoteLocatedWorkbookTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -212,16 +223,16 @@ class QuoteLocatedWorkbookTest {
         );
     }
 
-    private static List<Finding> office(Path root, String locator, String quote) {
+    private List<Finding> office(Path root, String locator, String quote) {
         return findings(root, archived(root, XLSX), locator, quote);
     }
 
-    private static List<Finding> open(Path root, String locator, String quote) {
+    private List<Finding> open(Path root, String locator, String quote) {
         return findings(root, archived(root, ODS), locator, quote);
     }
 
-    private static List<Finding> findings(Path root, String path, String locator, String quote) {
-        SourceReading reading = new SourceWorkspace(root).reading(document(path, locator, quote));
+    private List<Finding> findings(Path root, String path, String locator, String quote) {
+        SourceReading reading = new SourceWorkspace(root, this.language).reading(document(path, locator, quote));
         return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.parsed());
     }
 

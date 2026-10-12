@@ -1,0 +1,16 @@
+= Dokument
+
+== Alpha
+
+The footer this document should carry:
+
+----
+ifdef::backend-html5[]
+ifndef::env-github[]
+++++
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
+<script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+++++
+endif::[]
+endif::[]
+----

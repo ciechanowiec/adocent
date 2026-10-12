@@ -1,0 +1,3 @@
+= Dokument
+
+Wpis zawiera nazwę grupy.

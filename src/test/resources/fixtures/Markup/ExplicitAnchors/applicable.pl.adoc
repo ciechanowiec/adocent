@@ -1,0 +1,11 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Wartości domyślne podano w <<_pula_połączeń>>.
+----
+
+Wartości domyślne podano w <<_pula_połączeń>>.
+
+== Pula połączeń

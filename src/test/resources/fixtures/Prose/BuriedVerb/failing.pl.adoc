@@ -1,0 +1,3 @@
+= Dokument
+
+Komisja dokonuje oceny ofert i podejmuje decyzję o przyznaniu nagrody.

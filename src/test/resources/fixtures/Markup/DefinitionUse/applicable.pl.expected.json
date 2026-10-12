@@ -1,0 +1,18 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.DefinitionUse",
+    "message": "Use the defined capitalization 'latarnia'",
+    "line": 9,
+    "column": 14,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.DefinitionUse",
+    "message": "Use the defined capitalization 'latarnia'",
+    "line": 11,
+    "column": 23,
+    "severity": "error"
+  }
+]

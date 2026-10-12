@@ -7,6 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Runs definition-use fixtures with their project vocabulary and ordinary finding pipeline.
@@ -16,7 +17,11 @@ class DefinitionUseFixtureTest {
     @ParameterizedTest
     @MethodSource("fixtures")
     void checksDefinitionsWithTheEffectiveVocabulary(RuleFixture fixture, @TempDir Path workspace) {
-        assertEquals(fixture.expected().strip(), new FixtureRun(workspace).findings(fixture.source(), fixture.rule()));
+        assertEquals(
+            JsonMapper.shared().readTree(fixture.expected()), JsonMapper.shared().readTree(
+                new FixtureRun(workspace).findings(fixture.source(), fixture.rule())
+            )
+        );
     }
 
     private static List<RuleFixture> fixtures() {

@@ -61,6 +61,11 @@ manual as well as documents produced with adocent.
   the schema and catalog agreement checks for IDs, settings, categories, and supported formats.
 - Existing fixture coverage proves every built-in rule and every declared archive suffix. Maintain
   those behavioral fixtures when reorganizing reference data.
+- Every new or extended check has diverse failing, passing, and boundary examples in each supported
+  language. Bilingual checks retain matching behavioral scenarios and equally deep English and Polish
+  tests, including existing checks. Native grammatical cases supplement shared scenarios.
+- Review counterpart coverage across built-in rules and LanguageTool. A language-specific rule needs
+  a tested counterpart or a concrete linguistic or reliability limitation in the parity catalog.
 - Render the manual to HTML, PDF, and DOCX for review. Use Chrome for interactive browser inspection.
   Keep generated review artifacts under `target/` rather than committing them.
 - Run the writing guideline's evidence, paragraph, and terminology reviews, with an independent

@@ -13,12 +13,16 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Only a section supplies default cross-reference wording. Bibliography citations keep their labels.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class AnchorReferenceTextTest {
 
     private static final String TARGETS = """
@@ -35,6 +39,12 @@ class AnchorReferenceTextTest {
         [horizontal.source-fields]
         Type:: Report
         """;
+
+    private final Language language;
+
+    AnchorReferenceTextTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -130,11 +140,11 @@ class AnchorReferenceTextTest {
     }
 
     @SneakyThrows
-    private static List<Finding> findings(Path root, String prose) {
+    private List<Finding> findings(Path root, String prose) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Reference Example\n\n" + prose + "\n" + TARGETS);
         ProjectRepository repository = new ProjectRepository(root);
-        ParsedDocument document = new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        ParsedDocument document = new DocumentParse(repository, repository.required(input), this.language).parsed();
         return new AnchorReferenceText().findings(document);
     }
 }

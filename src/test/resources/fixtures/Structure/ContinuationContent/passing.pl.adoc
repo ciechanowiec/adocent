@@ -1,0 +1,36 @@
+= Dokument
+
+== Alpha
+
+. Element nadrzędny
++
+Akapit kontynuacji.
++
+.. Element zagnieżdżony
+
+== Beta
+
+. Element nadrzędny
++
+Akapit kontynuacji.
+
+. A sibling item at the same level
+
+== Gamma
+
+. Element nadrzędny
++
+====
+An example block attached to the item.
+====
++
+.. A nested item under the block
+
+== Delta
+
+. Element nadrzędny
++
+Akapit kontynuacji.
++
+.. Element zagnieżdżony attached to the same parent
+.. Drugi element zagnieżdżony

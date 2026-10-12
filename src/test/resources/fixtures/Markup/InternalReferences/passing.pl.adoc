@@ -1,0 +1,16 @@
+= Dokument
+
+[[connection-pool]]
+== Pula połączeń
+
+== Leases
+
+Wartości domyślne podano w xref:#connection-pool[sekcji puli].
+The vendor manual states the cap <<vendor-manual>>.
+
+[[sources]]
+== Źródła
+
+. [[vendor-manual,Vendor Manual]]_Vendor Manual_
+[horizontal.source-fields]
+Typ:: Specyfikacja

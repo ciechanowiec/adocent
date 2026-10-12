@@ -1,0 +1,5 @@
+= Dokument
+
+To dobre ustawienie.
+
+Kod działa prawidłowo.

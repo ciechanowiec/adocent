@@ -1,0 +1,19 @@
+= Dokument
+
+== Przykłady
+
+[quote]
+____
+Obowiązują następujące dwa wymagania.
+
+. Usługa sprawdza żądania.
+. Usługa szyfruje odpowiedzi.
+____
+
+[source,asciidoc]
+----
+Obowiązują następujące dwa wymagania.
+
+. Usługa sprawdza żądania.
+. Usługa szyfruje odpowiedzi.
+----

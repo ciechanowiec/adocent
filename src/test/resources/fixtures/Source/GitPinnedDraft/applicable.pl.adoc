@@ -1,0 +1,23 @@
+= Storage Notes
+
+// adocent-fixture: git
+// adocent-fixture: source sample.pdf
+
+The example below is markup on display rather than a bibliography of this document:
+
+----
+. [[pdf-copy,The pdf copy]]_The pdf copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.pdf`
+----
+
+// . [[pdf-copy,The pdf copy]]_The pdf copy_
+
+The copy is named as `Archived as:: .adocent/resources/sources/sample.pdf` under the entry.
+
+[[sources]]
+== Źródła
+
+. [[pdf-copy,The pdf copy]]_The pdf copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.pdf`

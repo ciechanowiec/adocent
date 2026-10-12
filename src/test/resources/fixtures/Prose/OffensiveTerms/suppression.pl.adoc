@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.OffensiveTerms
+Wpis zawiera słowo czarnuch.
+// adocent-enable Prose.OffensiveTerms

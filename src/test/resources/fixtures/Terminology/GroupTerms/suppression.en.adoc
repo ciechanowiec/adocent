@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Terminology.GroupTerms
+The photograph shows a school of wolves.

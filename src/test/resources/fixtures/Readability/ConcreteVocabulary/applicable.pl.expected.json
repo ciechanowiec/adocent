@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Readability.ConcreteVocabulary",
+    "message": "Sentence averages 66.0 of 100 in abstractness over 7 graded words, exceeding the cap of 58; anchor it in terms a reader can picture",
+    "line": 8,
+    "column": 1,
+    "severity": "error"
+  }
+]

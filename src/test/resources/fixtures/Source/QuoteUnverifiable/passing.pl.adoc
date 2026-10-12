@@ -1,0 +1,14 @@
+= Storage Notes
+
+// adocent-fixture: source sample.pdf
+
+Text comes out of the archived copy, so the quote is checked rather than left to the eye.
+
+The retention period is settled by the archived copy.footnote:retention[<<pdf-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+[[sources]]
+== Źródła
+
+. [[pdf-copy,The pdf copy]]_The pdf copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.pdf`

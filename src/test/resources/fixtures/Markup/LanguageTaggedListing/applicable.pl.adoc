@@ -1,0 +1,10 @@
+= Dokument
+
+....
+pool.acquire()
+....
+
+[source]
+----
+pool.acquire();
+----

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.NumberingDepth",
+    "message": "Ordered list marker has 8 dots; at most seven ordered levels are permitted",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.NumberingDepth",
+    "message": "Unordered lists are prohibited; use one dot per ordered nesting level",
+    "line": 7,
+    "column": 1,
+    "severity": "error"
+  }
+]

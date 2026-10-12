@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.NoUnicodeEllipsis
+Dzierżawy gromadzą się … i procedura blokuje się.

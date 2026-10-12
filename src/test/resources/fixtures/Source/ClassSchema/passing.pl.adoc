@@ -1,0 +1,37 @@
+= Storage Notes
+
+Every listed source states one route the reader reaches it by.
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage of customer records
+Typ:: Specyfikacja
+System:: Records platform
+Status:: ostateczny
+Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[retention-page,Retention Page]]_Retention Page_
+[horizontal.source-fields]
+Tytuł:: Retention of customer records
+Typ:: Strona internetowa
+Status:: ostateczny
+URL:: https://example.invalid/retention
+Data dostępu:: 2026-03-12
+
+. [[audit-answer,Audit Answer]]_Audit Answer_
+[horizontal.source-fields]
+Tytuł:: Answer of the audit team about the records vault
+Data zlecenia:: 2026-02-01
+Kanał:: Herman Ciechanowiec
+
+. [[vault-tape,Vault Tape]]_Vault Tape_
+[horizontal.source-fields]
+Tytuł:: Backup tape of the records vault
+Typ:: Nagranie
+Nośnik:: Magnetic tape
+Status:: ostateczny
+Nie zarchiwizowano:: The tape is held in the vault of the operator

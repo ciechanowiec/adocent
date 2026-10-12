@@ -1,0 +1,8 @@
+= Dokument
+
+.Transfer between the nodes
+....
++-------+     +-------+
+| input |---->| store |
++-------+     +-------+
+....

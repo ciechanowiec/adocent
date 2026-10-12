@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Serwer zwraca dane X.M.L.
+----
+
+Serwer zwraca dane X.M.L.

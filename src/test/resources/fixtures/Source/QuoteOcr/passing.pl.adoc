@@ -1,0 +1,32 @@
+= Storage Notes
+
+// adocent-fixture: source sample.png
+// adocent-fixture: source scanned-statute-1919.png
+// adocent-fixture: source scanned-statute-1919.pdf
+
+Every quote is in the text recognized in the picture or the rendered pages that carry it.
+
+The retention period is settled by the pictured copy.footnote:retention[<<png-copy>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The statute settles where the acts are published.footnote:statute[<<statute-scan>>, page 1: "+wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.+"]
+
+The rendered statute settles the same.footnote:statute-pages[<<statute-pages>>, page 1: "+wydawania Dziennika Ustaw Rzeczypospolitej Polskiej.+"]
+
+The publication has to take place.footnote:blot[<<statute-scan>>, page 1: "+mają odbywać się+"]
+
+The rendered publication has to take place.footnote:blot-pages[<<statute-pages>>, page 1: "+mają odbywać się+"]
+
+[[sources]]
+== Źródła
+
+. [[png-copy,The png copy]]_The png copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.png`
+
+. [[statute-scan,The statute scan]]_The statute scan_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/scanned-statute-1919.png`
+
+. [[statute-pages,The statute pages]]_The statute pages_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/scanned-statute-1919.pdf`

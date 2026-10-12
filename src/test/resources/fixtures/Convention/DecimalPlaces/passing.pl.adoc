@@ -1,0 +1,3 @@
+= Dokument
+
+Różnica utrzymała się przy p = 0,003.

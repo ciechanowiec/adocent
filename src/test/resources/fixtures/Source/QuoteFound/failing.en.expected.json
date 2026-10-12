@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Source.QuoteFound",
+    "message": "The quote is not in the text extracted from \".adocent/resources/sources/sample.pdf\", so what the claim rests on is not there",
+    "line": 7,
+    "column": 69,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Source.QuoteFound",
+    "message": "The quote is not in the text extracted from \".adocent/resources/sources/sample.pdf\", so what the claim rests on is not there",
+    "line": 9,
+    "column": 50,
+    "severity": "error"
+  }
+]

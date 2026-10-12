@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.GenderedPronoun",
+    "message": "Compound pronoun 'he/she' where a gender-neutral pronoun is due",
+    "line": 3,
+    "column": 34,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.Needless",
+    "message": "'abolishment' is the longer variant of 'abolition'",
+    "line": 3,
+    "column": 5,
+    "severity": "error"
+  }
+]

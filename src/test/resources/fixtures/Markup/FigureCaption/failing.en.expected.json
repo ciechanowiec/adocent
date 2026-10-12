@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FigureCaption",
+    "message": "Figure has no caption; add a title to the visual or its qualifying enclosing example",
+    "line": 4,
+    "column": 1,
+    "severity": "error"
+  }
+]

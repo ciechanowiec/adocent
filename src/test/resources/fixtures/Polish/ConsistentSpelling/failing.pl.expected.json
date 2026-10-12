@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ConsistentSpelling",
+    "message": "'pośpiesznego' conflicts with the document's spelling 'pospieszny'",
+    "line": 3,
+    "column": 37,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,12 @@
+= Umowa
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Daty podano w xref:#payment-dates[].
+----
+
+Daty podano w xref:#payment-dates[].
+
+[[payment-dates]]
+== Terminy płatności

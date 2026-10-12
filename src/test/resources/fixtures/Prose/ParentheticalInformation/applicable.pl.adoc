@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Biblioteka (która przechowuje archiwum) wypożycza książki.
+----
+
+Biblioteka (która przechowuje archiwum) wypożycza książki.

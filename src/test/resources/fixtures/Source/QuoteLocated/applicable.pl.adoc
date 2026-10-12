@@ -1,0 +1,20 @@
+= Storage Notes
+
+// adocent-fixture: source sample.txt
+
+The example below is markup on display rather than a citation of this document:
+
+----
+The period is stated on another line.footnote:shown[<<plain-copy>>, wiersz 2: "+The retention period is 90 calendar days.+"]
+----
+
+// The period is stated on another line.footnote:hidden[<<plain-copy>>, wiersz 2: "+The retention period is 90 calendar days.+"]
+
+The period is stated on another line.footnote:elsewhere[<<plain-copy>>, wiersz 2: "+The retention period is 90 calendar days.+"]
+
+[[sources]]
+== Źródła
+
+. [[plain-copy,The plain copy]]_The plain copy_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/sample.txt`

@@ -1,0 +1,15 @@
+= Dokument
+
+== Quoted Example
+
+----
+. Pierwszy akapit wprowadza sekcję.
+
+Drugi akapit nie ma numeru.
+----
+
+== Written Example
+
+. Pierwszy akapit wprowadza sekcję.
+
+Drugi akapit nie ma numeru.

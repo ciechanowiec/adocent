@@ -2,17 +2,28 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * Boundaries that keep one claim segment from absorbing another.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class ClaimSegmentTest {
+
+    private final Language language;
+
+    ClaimSegmentTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     void separatesClaimsWrittenOnTheSameSourceLine(@TempDir Path workspace) {
@@ -53,8 +64,8 @@ class ClaimSegmentTest {
         assertEquals("All hosts\nuse the gate.", segments.getFirst().claim());
     }
 
-    private static List<ClaimSegment> segments(Path workspace, String document) {
-        CitationReading reading = new CitationReading(new CitationWorkspace(workspace).parsed(document));
+    private List<ClaimSegment> segments(Path workspace, String document) {
+        CitationReading reading = new CitationReading(new CitationWorkspace(workspace, this.language).parsed(document));
         return ClaimSegment.in(reading.footnotes());
     }
 }

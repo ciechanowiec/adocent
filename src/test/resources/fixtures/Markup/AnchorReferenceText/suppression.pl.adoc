@@ -1,0 +1,6 @@
+= Dokument
+
+[[retention-schedule]]The schedule keeps records for ninety days.
+
+// adocent-disable-next-line Markup.AnchorReferenceText
+Proces czyszczenia stosuje xref:#retention-schedule[].

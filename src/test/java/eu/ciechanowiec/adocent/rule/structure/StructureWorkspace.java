@@ -24,9 +24,10 @@ import lombok.SneakyThrows;
  * all. Everything else about the run is what the corpus does, so a finding raised here is the
  * finding the command would print.
  *
- * @param root the directory the document is written into
+ * @param root     the directory the document is written into
+ * @param language the document language exercised by the scenario
  */
-record StructureWorkspace(Path root) {
+record StructureWorkspace(Path root, Language language) {
 
     private static final String EMPTY = "{}";
 
@@ -87,6 +88,6 @@ record StructureWorkspace(Path root) {
         Path file = this.root().resolve(NAME);
         Files.writeString(file, text);
         ProjectRepository repository = new ProjectRepository(this.root());
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(file), this.language()).parsed();
     }
 }

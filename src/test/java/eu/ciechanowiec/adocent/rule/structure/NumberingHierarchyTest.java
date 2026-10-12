@@ -2,25 +2,36 @@ package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * The seven-level ordered hierarchy counted within each actual list context.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class NumberingHierarchyTest {
+
+    private final Language language;
+
+    NumberingHierarchyTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"..", "...", "....", ".....", "......", "......."})
     void rejectsSkippedOpeningLevels(String marker, @TempDir Path root) {
         assertEquals(
-            2, new StructureWorkspace(root).raised(
+            2, new StructureWorkspace(root, this.language).raised(
                 "= Title\n\n" + marker + " first\n" + marker + " second\n", new NumberingDepth()
             ).size()
         );
@@ -29,7 +40,7 @@ class NumberingHierarchyTest {
     @Test
     void acceptsTheFullHierarchy(@TempDir Path root) {
         assertEquals(
-            List.of(), new StructureWorkspace(root).raised(
+            List.of(), new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -55,7 +66,7 @@ class NumberingHierarchyTest {
     @Test
     void restartsWithinAnExample(@TempDir Path root) {
         assertEquals(
-            List.of(), new StructureWorkspace(root).raised(
+            List.of(), new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -79,7 +90,7 @@ class NumberingHierarchyTest {
                 "Unordered lists are prohibited; use one dot per ordered nesting level",
                 "Unordered lists are prohibited; use one dot per ordered nesting level"
             ),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 "= Title\n\n. Parent.\n" + marker + " first\n" + marker + " second\n. Sibling.\n",
                 new NumberingDepth()
             )
@@ -91,7 +102,9 @@ class NumberingHierarchyTest {
     void rejectsExplicitOrderedMarkers(String marker, @TempDir Path root) {
         assertEquals(
             List.of("Explicit list numbers and letters are prohibited; use one dot per nesting level"),
-            new StructureWorkspace(root).raised("= Title\n\n" + marker + " Item.\n", new NumberingDepth())
+            new StructureWorkspace(root, this.language).raised(
+                "= Title\n\n" + marker + " Item.\n", new NumberingDepth()
+            )
         );
     }
 
@@ -99,7 +112,7 @@ class NumberingHierarchyTest {
     void reportsAnEighthLevelOnlyOnce(@TempDir Path root) {
         assertEquals(
             List.of("Ordered list marker has 8 dots; at most seven ordered levels are permitted"),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -121,14 +134,14 @@ class NumberingHierarchyTest {
     void rejectsADotMarkerThatSkipsAnIntermediateLevel(@TempDir Path root) {
         assertEquals(
             List.of("List nesting level 2 requires marker '..', not '....'"),
-            new StructureWorkspace(root).raised("= Title\n\n. One.\n.... Four.\n", new NumberingDepth())
+            new StructureWorkspace(root, this.language).raised("= Title\n\n. One.\n.... Four.\n", new NumberingDepth())
         );
     }
 
     @Test
     void recognizesIndentedOrderedMarkers(@TempDir Path root) {
         assertEquals(
-            List.of(), new StructureWorkspace(root).raised(
+            List.of(), new StructureWorkspace(root, this.language).raised(
                 "= Title\n\n. Parent.\n  .. Child.\n  .. Other child.\n. Sibling.\n", new NumberingDepth()
             )
         );
@@ -137,7 +150,7 @@ class NumberingHierarchyTest {
     @Test
     void leavesLiteralMarkersAndDescriptionFieldsAlone(@TempDir Path root) {
         assertEquals(
-            List.of(), new StructureWorkspace(root).raised(
+            List.of(), new StructureWorkspace(root, this.language).raised(
                 """
                     = Title
 
@@ -163,7 +176,7 @@ class NumberingHierarchyTest {
             List.of(
                 "Deeper list follows a continuation paragraph without the required extra `+` line"
             ),
-            new StructureWorkspace(root).raised(
+            new StructureWorkspace(root, this.language).raised(
                 "= Title\n\n" + ".".repeat(depth - 1) + " Parent.\n+\nAn attached explanation.\n"
                     + ".".repeat(depth) + " Child.\n", new ContinuationContent()
             )
@@ -177,7 +190,7 @@ class NumberingHierarchyTest {
         assertEquals(
             List.of("nested.adoc:1", "nested.adoc:2"),
             new NumberingDepth().findings(
-                new StructureWorkspace(root).parsed("= Title\n\ninclude::nested.adoc[]\n")
+                new StructureWorkspace(root, this.language).parsed("= Title\n\ninclude::nested.adoc[]\n")
             ).stream().map(finding -> finding.span().path() + ":" + finding.span().startLine()).toList()
         );
     }

@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Cursing
+Ten kurwa plik zniknął.
+// adocent-enable Prose.Cursing

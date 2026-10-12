@@ -1,0 +1,3 @@
+= Dokument
+
+Przedstawiono takowy dokument.

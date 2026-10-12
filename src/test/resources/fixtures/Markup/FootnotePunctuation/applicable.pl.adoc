@@ -1,0 +1,16 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Rozmiar puli ustala operator.footnote:[Domyślnie pula ma trzydzieści połączeń]
+----
+
+Rozmiar puli ustala operator.footnote:[Domyślnie pula ma trzydzieści połączeń]
+
+[[sources]]
+== Źródła
+
+. [[report,Report]]_Report_
+[horizontal.source-fields]
+Typ:: Raport

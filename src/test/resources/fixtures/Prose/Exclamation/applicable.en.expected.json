@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Exclamation",
+    "message": "Exclamation point in body text, where the sentence carries its own weight",
+    "line": 9,
+    "column": 23,
+    "severity": "error"
+  }
+]

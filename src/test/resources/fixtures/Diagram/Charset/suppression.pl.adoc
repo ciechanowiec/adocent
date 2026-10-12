@@ -1,0 +1,9 @@
+= Dokument
+
+// adocent-disable Diagram.Charset
+....
+┌-------+     +-------+
+| input |---->| store |
++-------+     +-------+
+....
+// adocent-enable Diagram.Charset

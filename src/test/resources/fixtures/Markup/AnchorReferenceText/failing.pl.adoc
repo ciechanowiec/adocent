@@ -1,0 +1,5 @@
+= Dokument
+
+[[retention-schedule]]The schedule keeps records for ninety days.
+
+Proces czyszczenia stosuje xref:#retention-schedule[].

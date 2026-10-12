@@ -1,0 +1,7 @@
+= Dokument
+
+== Alpha
+
+........ Ósmy poziom uporządkowanej listy
+
+*** Trzeci poziom nieuporządkowanej listy

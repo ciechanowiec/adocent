@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.Semicolons",
+    "message": "Semicolon in authored prose; use separate sentences or a joining word",
+    "line": 7,
+    "column": 15,
+    "severity": "error"
+  }
+]

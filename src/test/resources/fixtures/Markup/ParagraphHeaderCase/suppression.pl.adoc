@@ -1,0 +1,6 @@
+= Dokument
+
+// adocent-disable-next-line Markup.ParagraphHeaderCase
+. *Zasady Unieważniania Pamięci*
++
+Pamięć usuwa wpis po zmianie rekordu źródłowego.

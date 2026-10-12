@@ -1,0 +1,6 @@
+= Example
+
+[source,text]
+----
+The operator runs the probe, and he/she reads the result.
+----

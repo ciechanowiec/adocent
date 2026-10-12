@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Nagranie trwało 30.
+----
+
+Nagranie trwało 30.

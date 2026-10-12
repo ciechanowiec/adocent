@@ -1,0 +1,5 @@
+= Dokument
+
+Serwer zapisuje żądanie.
+
+Operator odczytuje wynik.

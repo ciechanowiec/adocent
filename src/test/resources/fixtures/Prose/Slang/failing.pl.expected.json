@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Prose.Slang",
+    "message": "Internet abbreviation 'Nwm' where the phrase is due",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

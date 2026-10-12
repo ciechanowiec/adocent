@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.NoDashes",
+    "message": "Dash '—' where the hyphen this document writes every dash with is due",
+    "line": 7,
+    "column": 32,
+    "severity": "error"
+  }
+]

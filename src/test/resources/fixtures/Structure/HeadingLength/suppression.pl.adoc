@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Structure.HeadingLength
+== Sposób pobierania i zwalniania połączeń oraz odzyskiwania połączeń utraconych podczas przetwarzania

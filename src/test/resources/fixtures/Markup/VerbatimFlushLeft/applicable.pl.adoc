@@ -1,0 +1,13 @@
+= Dokument
+
+////
+The block below stands inside a comment, which no reader ever reads:
+
+----
+    pool.acquire()
+----
+////
+
+----
+    pool.acquire()
+----

@@ -1,0 +1,22 @@
+= Storage Notes
+
+// adocent-fixture: source blank-page.pdf
+
+The example below is markup on display rather than a citation of this document:
+
+----
+The page settles nothing that can be read.footnote:blank[<<blank-page>>, page 1: "+The retention period is 90 calendar days.+"]
+----
+
+// The page settles nothing that can be read.footnote:blank[<<blank-page>>, page 1: "+The retention period is 90 calendar days.+"]
+
+The citation is written as `footnote:blank[<<blank-page>>, page 1: "+The retention period is 90 calendar days.+"]` in the source.
+
+The page settles nothing that can be read.footnote:blank[<<blank-page>>, page 1: "+The retention period is 90 calendar days.+"]
+
+[[sources]]
+== Źródła
+
+. [[blank-page,The blank page]]_The blank page_
+[horizontal.source-fields]
+Zarchiwizowano jako:: `.adocent/resources/sources/blank-page.pdf`

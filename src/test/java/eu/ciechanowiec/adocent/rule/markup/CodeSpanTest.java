@@ -20,12 +20,16 @@ import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Literal backticks inside a protected example do not close its enclosing code span.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class CodeSpanTest {
 
     private static final String PROTECTED = "``+``X-Content-Type-Options``footnote:[A note.]+``";
@@ -38,6 +42,12 @@ class CodeSpanTest {
 
     @TempDir
     private Path root;
+
+    private final Language language;
+
+    CodeSpanTest(Language language) {
+        this.language = language;
+    }
 
     @Test
     void retainsTheWholeProtectedSpanAndItsOriginalCoordinates() {
@@ -95,6 +105,6 @@ class CodeSpanTest {
         Path input = this.root.resolve(INPUT);
         Files.writeString(input, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(input), this.language).parsed();
     }
 }

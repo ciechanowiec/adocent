@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.AnchorReferenceText",
+    "message": "Cross-reference to non-section anchor 'retention-schedule' requires explicit link text inside the brackets",
+    "line": 5,
+    "column": 28,
+    "severity": "error"
+  }
+]

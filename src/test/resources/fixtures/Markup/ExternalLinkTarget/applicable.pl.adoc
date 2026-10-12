@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład znaczników:
+
+----
+Dostawca opisuje https://example.com/limits[limit połączeń].
+----
+
+Dostawca opisuje https://example.com/limits[limit połączeń].

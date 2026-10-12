@@ -1,0 +1,28 @@
+= Dokument
+
+== Cytowane źródło
+
+[quote]
+____
+Opłata obejmuje:
+
+. Materiały.
+. Obiad.
+____
+
+== Dosłowny przykład
+
+[source,asciidoc]
+----
+Opłata obejmuje:
+
+. Materiały.
+. Obiad.
+----
+
+== Lista
+
+Opłata obejmuje:
+
+. Materiały,
+. obiad.

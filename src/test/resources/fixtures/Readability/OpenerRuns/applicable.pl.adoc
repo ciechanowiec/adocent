@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Pula rośnie. Pula maleje. Pula znika. Pula wraca. Pula czeka. Serwer odpowiada.
+----
+
+Pula rośnie. Pula maleje. Pula znika. Pula wraca. Pula czeka. Serwer odpowiada.

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.EditingCommentary",
+    "message": "Remove the commentary about editing this section to apply the writing guideline",
+    "line": 5,
+    "column": 6,
+    "severity": "error"
+  }
+]

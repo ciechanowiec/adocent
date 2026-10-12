@@ -1,0 +1,25 @@
+= Dokument
+
+== One
+
+=== Two
+
+==== Three
+
+===== Four
+
+====== Five
+
+====
+======= A heading shown inside an example block
+====
+
+--
+An open block holds a paragraph of prose.
+--
+
+|===
+|Head A |Head B
+
+|Body A |Body B
+|===

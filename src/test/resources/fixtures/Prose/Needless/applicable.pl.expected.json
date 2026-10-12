@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.Needless",
+    "message": "'cofa się do tyłu' is the longer variant of 'cofać się'",
+    "line": 8,
+    "column": 10,
+    "severity": "error"
+  }
+]

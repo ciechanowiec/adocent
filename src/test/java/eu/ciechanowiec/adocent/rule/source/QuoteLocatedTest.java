@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -11,13 +12,17 @@ import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * A line locator of a quote found in an archived text file must name lines carrying the whole quote,
  * and every other locator, format and outcome is left to the rules that already own it.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class QuoteLocatedTest {
 
     private static final String CODE = "import json\nfrom shop import Client\n\ndef store(order):\n    return order\n";
@@ -51,6 +56,12 @@ class QuoteLocatedTest {
     private static final int MASK = 0xFF;
 
     private static final String OPENING = "The service stores the order.footnote:code[<<code>>, ";
+
+    private final Language language;
+
+    QuoteLocatedTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -140,7 +151,7 @@ class QuoteLocatedTest {
         Path archive = root.resolve(PATH);
         Files.createDirectories(archive.getParent());
         Files.writeString(archive, "café = 1\nstore = 2\n", StandardCharsets.ISO_8859_1);
-        SourceReading reading = new SourceWorkspace(root).reading(document(PATH, "line 1", "store = 2"));
+        SourceReading reading = new SourceWorkspace(root, this.language).reading(document(PATH, "line 1", "store = 2"));
         assertEquals(List.of(), located(reading));
     }
 
@@ -151,7 +162,7 @@ class QuoteLocatedTest {
         Path archive = root.resolve(page);
         Files.createDirectories(archive.getParent());
         Files.writeString(archive, "<p>first</p>\n<p>second</p>\n");
-        SourceReading reading = new SourceWorkspace(root).reading(document(page, "line 1", "second"));
+        SourceReading reading = new SourceWorkspace(root, this.language).reading(document(page, "line 1", "second"));
         assertEquals(List.of(), located(reading));
     }
 
@@ -225,22 +236,22 @@ class QuoteLocatedTest {
     }
 
     @SneakyThrows
-    private static List<Finding> archived(Path root, String path, byte[] bytes) {
+    private List<Finding> archived(Path root, String path, byte[] bytes) {
         Path archive = root.resolve(path);
         Files.createDirectories(archive.getParent());
         Files.write(archive, bytes);
-        return located(new SourceWorkspace(root).reading(document(path, "line 2", DEFINITION)));
+        return located(new SourceWorkspace(root, this.language).reading(document(path, "line 2", DEFINITION)));
     }
 
     @SneakyThrows
-    private static List<Finding> findings(Path root, String text, String locator, String quote) {
+    private List<Finding> findings(Path root, String text, String locator, String quote) {
         Path archive = root.resolve(PATH);
         Files.createDirectories(archive.getParent());
         Files.writeString(archive, text);
-        return located(new SourceWorkspace(root).reading(document(PATH, locator, quote)));
+        return located(new SourceWorkspace(root, this.language).reading(document(PATH, locator, quote)));
     }
 
-    private static List<Finding> located(SourceReading reading) {
+    private List<Finding> located(SourceReading reading) {
         return new QuoteLocated(new ProjectEvidence(reading.repository())).findings(reading.parsed());
     }
 

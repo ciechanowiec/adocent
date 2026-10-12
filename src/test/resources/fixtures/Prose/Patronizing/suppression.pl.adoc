@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.Patronizing
+To zadanie jest proste do wykonania.
+// adocent-enable Prose.Patronizing

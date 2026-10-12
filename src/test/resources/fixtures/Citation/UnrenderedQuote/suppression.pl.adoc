@@ -1,0 +1,11 @@
+= Storage Notes
+
+// adocent-disable-next-line Citation.UnrenderedQuote
+The retention period is 90 calendar days.footnote:retention[<<storage-spec>>, s. 12: "+ The retention period is 90 calendar days. +"]
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Typ:: Specyfikacja

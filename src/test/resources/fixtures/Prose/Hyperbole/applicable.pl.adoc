@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+To działa od razu!!
+----
+
+To działa od razu!!

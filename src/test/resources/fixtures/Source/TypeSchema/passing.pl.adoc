@@ -1,0 +1,31 @@
+= Storage Notes
+
+Every entry states a type the catalog carries and writes the fields that type and its class ask for.
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Tytuł:: Storage Specification
+Typ:: Specyfikacja
+System:: Records platform
+Autor:: Herman Ciechanowiec
+Data:: 2026-01-15
+Wersja:: 3.1
+Status:: ostateczny
+Zarchiwizowano jako:: `.adocent/resources/sources/storage-spec.pdf`
+SHA-256:: `+0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef+`
+
+. [[audit-answer,Audit Answer]]_Audit Answer_
+[horizontal.source-fields]
+Tytuł:: Answer of the audit team about the records vault
+Data zlecenia:: 2026-02-01
+Kanał:: Herman Ciechanowiec
+
+ifdef::backend-html5[]
+++++
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tocbot/4.32.2/tocbot.min.js"></script>
+<script src="https://www.ciechanowiec.eu/linux_mantra/adoc-docinfo-footer.js"></script>
+++++
+endif::[]

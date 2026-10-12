@@ -1,0 +1,6 @@
+= Example
+
+[source,text]
+----
+The pool holds sockets, buffers and timers.
+----

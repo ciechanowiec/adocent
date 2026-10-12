@@ -1,0 +1,11 @@
+= Storage Notes
+
+// adocent-disable-next-line Citation.Overreach
+Wszyscy klienci zachowują każdy rekord.footnote:tenants[<<storage-spec>>, s. 12: "+records are retained for 90 calendar days+"]
+
+[[sources]]
+== Źródła
+
+. [[storage-spec,Storage Specification]]_Storage Specification_
+[horizontal.source-fields]
+Typ:: Specyfikacja

@@ -1,0 +1,8 @@
+= Dokument
+
+[source,text]
+----
+Wczoraj poszłem do biura.
+----
+
+Wczoraj poszłem do biura.

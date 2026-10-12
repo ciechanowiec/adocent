@@ -20,12 +20,16 @@ import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Native JSON and HTTP source content is parsed as shown, from real native parses.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class SourceSyntaxTest {
 
     private static final String INVALID = "{\"a\": 1,}";
@@ -36,6 +40,12 @@ class SourceSyntaxTest {
 
     @TempDir
     private Path root;
+
+    private final Language language;
+
+    SourceSyntaxTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -218,6 +228,6 @@ class SourceSyntaxTest {
         Path file = this.root.resolve("document.adoc");
         Files.writeString(file, "= Title\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed();
+        return new DocumentParse(repository, repository.required(file), this.language).parsed();
     }
 }

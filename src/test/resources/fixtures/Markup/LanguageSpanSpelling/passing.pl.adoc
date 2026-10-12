@@ -1,0 +1,3 @@
+= Dokument
+
+Nagłówek faktury brzmi [.lang-en]#Payment dates# nad tabelą.

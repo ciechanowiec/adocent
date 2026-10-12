@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Citation.QuoteDelimiters",
+    "message": "The quote is written as \"The retention period is 90 calendar days.\" rather than between the paired \"+ and +\" delimiters",
+    "line": 3,
+    "column": 86,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Citation.QuoteDelimiters",
+    "message": "The quote is written as +the range is inclusive+ rather than between the paired \"+ and +\" delimiters",
+    "line": 5,
+    "column": 76,
+    "severity": "error"
+  }
+]

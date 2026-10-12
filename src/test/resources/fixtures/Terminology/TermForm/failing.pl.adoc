@@ -1,0 +1,5 @@
+= Dokument
+
+Zespół sprawdza Dziennik Błędów. Operator otwiera dziennik błędów.
+
+System ma architekturę klient-serwer. Zespół opisał architekturę klient serwer.

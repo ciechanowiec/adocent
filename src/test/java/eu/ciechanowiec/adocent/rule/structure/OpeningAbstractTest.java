@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.DocumentStructure;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.MarkedAbstract;
 import eu.ciechanowiec.adocent.facts.NativeFacts;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -13,13 +14,17 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * A natively marked abstract opens the document, and only a section heading, paragraph, list or earlier
  * marked abstract before it establishes that it does not.
  */
+@ParameterizedClass
+@EnumSource(Language.class)
 class OpeningAbstractTest {
 
     private static final int OPENING_LINE = 6;
@@ -35,6 +40,12 @@ class OpeningAbstractTest {
     private static final String SECTION = "[abstract]\n== Summary\n\nThe note describes when the park gate opens.\n\n";
 
     private static final String GATE = "== Gate Hours\n\nThe park gate opens every morning.\n";
+
+    private final Language language;
+
+    OpeningAbstractTest(Language language) {
+        this.language = language;
+    }
 
     @ParameterizedTest
     @ValueSource(
@@ -56,7 +67,9 @@ class OpeningAbstractTest {
         }
     )
     void acceptsAMarkedAbstractThatOpensTheDocumentAndUnmarkedOnes(String body, @TempDir Path root) {
-        assertEquals(List.of(), new StructureWorkspace(root).raised(TITLE + body, new OpeningAbstract()));
+        assertEquals(
+            List.of(), new StructureWorkspace(root, this.language).raised(TITLE + body, new OpeningAbstract())
+        );
     }
 
     @ParameterizedTest
@@ -72,12 +85,14 @@ class OpeningAbstractTest {
         }
     )
     void rejectsAMarkedAbstractAfterContent(String body, @TempDir Path root) {
-        assertEquals(1, new StructureWorkspace(root).raised(TITLE + body, new OpeningAbstract()).size());
+        assertEquals(1, new StructureWorkspace(root, this.language).raised(TITLE + body, new OpeningAbstract()).size());
     }
 
     @Test
     void reportsEveryMarkedAbstractAfterTheFirstAtItsNativeLine(@TempDir Path root) {
-        ParsedDocument document = new StructureWorkspace(root).parsed(TITLE + BLOCK + SECTION + GATE + "\n" + SECTION);
+        ParsedDocument document = new StructureWorkspace(root, this.language).parsed(
+            TITLE + BLOCK + SECTION + GATE + "\n" + SECTION
+        );
         assertEquals(
             List.of(
                 new MarkedAbstract(OPENING_LINE, true), new MarkedAbstract(SUMMARY_LINE, false),
@@ -93,7 +108,7 @@ class OpeningAbstractTest {
 
     @Test
     void readsNothingFromAContextWithoutMarkedAbstracts(@TempDir Path root) {
-        ParsedDocument parsed = new StructureWorkspace(root).parsed(TITLE + GATE + "\n" + BLOCK);
+        ParsedDocument parsed = new StructureWorkspace(root, this.language).parsed(TITLE + GATE + "\n" + BLOCK);
         NativeFacts facts = parsed.facts();
         DocumentStructure structure = facts.structure();
         ReferenceContext references = structure.references();

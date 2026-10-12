@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.LanguageSpanSpelling
+Nagłówek faktury brzmi [.lang-en]#Paymant dates# nad tabelą.

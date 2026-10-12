@@ -1,0 +1,3 @@
+= Dokument
+
+== Jak działa usuwanie wpisów?

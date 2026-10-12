@@ -1,0 +1,7 @@
+= Umowa
+
+// adocent-disable-next-line Markup.SectionReferenceQualifier
+Zobacz xref:#payment-dates[].
+
+[[payment-dates]]
+== Terminy płatności

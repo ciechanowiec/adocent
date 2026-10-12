@@ -1,0 +1,5 @@
+= Dokument
+
+To bardzo optymalne ustawienie.
+
+Kod działa bardziej idealnie.

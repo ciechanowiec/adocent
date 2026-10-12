@@ -1,0 +1,8 @@
+= Example
+
+[source,text]
+----
+== Configuring the cache eviction policy
+
+The section explains the setting.
+----

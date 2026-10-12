@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Convention.DateFormat
+Migrację zakończono 2026-05-19.
+// adocent-enable Convention.DateFormat

@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.AsteriskInCode
+Run `SELECT * FROM lease` to list the leases.

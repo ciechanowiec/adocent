@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Source.StatusRequired",
+    "message": "The Contract entry states no \"Status\" field, where its standing - draft or final - decides what it can support",
+    "line": 8,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Source.StatusRequired",
+    "message": "The Contract entry states no \"Status\" field, where its standing - draft or final - decides what it can support",
+    "line": 16,
+    "column": 1,
+    "severity": "error"
+  }
+]
