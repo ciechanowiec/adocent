@@ -164,6 +164,24 @@ record TermSpan(SourceLine line, List<TermWord> words, boolean embedded) {
     }
 
     /**
+     * Tells whether two fragments share characters of the same physical source line.
+     *
+     * <p>Overlapping fragments reuse authored words, so they cannot establish two independently
+     * chosen word orders. Identical columns on different lines or in different included files are
+     * separate occurrences.
+     *
+     * @param other the fragment to compare
+     * @return whether the source character ranges overlap
+     */
+    boolean overlaps(TermSpan other) {
+        boolean sameLine = this.line().path().equals(other.line().path())
+            && this.line().number() == other.line().number();
+        boolean columnsOverlap = this.words().getFirst().start() < other.words().getLast().end()
+            && other.words().getFirst().start() < this.words().getLast().end();
+        return sameLine && columnsOverlap;
+    }
+
+    /**
      * Raises a finding about the occurrence.
      *
      * @param message what the rule objects to

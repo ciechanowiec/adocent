@@ -1,0 +1,23 @@
+language,body
+POLISH,Bibliotekarz ustawia obok półki Działu Historii półki pozostałych działów.
+ENGLISH,The librarian places shelves for other sections beside the History Section shelf.
+POLISH,Magazynier ustawia obok skrzyni Działu Transportu skrzynie pozostałych działów.
+ENGLISH,Staff place other boxes beside the Transport Section box.
+POLISH,Mapa pokazuje obok budynku Szkoły Muzycznej budynki pozostałych szkół.
+ENGLISH,The map shows other school buildings beside the Music School building.
+POLISH,Bibliotekarz ustawia obok półki działu historii półki pozostałych działów.
+ENGLISH,The librarian places shelves beside the history section shelf.
+POLISH,Zespół wybrał Ofertę Wiążącą. Klient przyjął Ofertę Wiążącą.
+ENGLISH,Staff chose the Binding Offer. The customer accepted the Binding Offer.
+POLISH,[[section]]Oto _Dział Historii_. Bibliotekarz ustawia obok półki xref:#section[Działu Historii] półki pozostałych działów.
+ENGLISH,[[section]]The _History Section_ is open. Staff place other shelves beside the xref:#section[History Section] shelf.
+POLISH,"|===
+|Czynność |Stan
+
+|Bibliotekarz ustawia obok półki Działu Historii półki pozostałych działów. |Gotowe
+|==="
+ENGLISH,"|===
+|Action |State
+
+|Staff place other shelves beside the History Section shelf. |Ready
+|==="

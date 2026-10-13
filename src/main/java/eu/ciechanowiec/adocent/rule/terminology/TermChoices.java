@@ -121,6 +121,7 @@ record TermChoices(
     private Optional<TermSpan> reordered(TermSpan span) {
         return Optional.ofNullable(this.ordered().get(span.orderKey()))
             .filter(_ -> this.polish() && span.named())
+            .filter(chosen -> !span.overlaps(chosen))
             .filter(chosen -> !chosen.key().equals(span.key()));
     }
 
