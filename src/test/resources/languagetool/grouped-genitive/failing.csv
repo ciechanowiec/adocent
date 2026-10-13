@@ -1,0 +1,17 @@
+language,body,rejected
+POLISH,Magazyn przechowuje 4 632 paczek.,paczek
+ENGLISH,We removed 4 632 timer.,timer
+POLISH,Dostawa przechodzi przez 4 632 magazynów.,magazynów
+ENGLISH,The signal passed through 4 632 sensor.,sensor
+POLISH,Przygotowano miejsce na 8 742 czujników.,czujników
+ENGLISH,Staff prepared space for 8 742 sensor.,sensor
+POLISH,Poproszono o 5 632 paczek.,paczek
+ENGLISH,We requested 5 632 timer.,timer
+POLISH,4 paczek.,paczek
+ENGLISH,4 timer.,timer
+POLISH,Magazyn przechowuje https://example.test/count[4 632] paczek.,paczek
+ENGLISH,We removed https://example.test/count[4 632] timer.,timer
+POLISH,Wybrano część z 4 632 paczek. Magazyn przechowuje 4 632 skrzynek.,skrzynek
+ENGLISH,Staff selected a sample from 4 632 packages. We removed 4 632 timer.,timer
+POLISH,Wysłano do magazynu 4 632 skrzynek.,skrzynek
+ENGLISH,"To the depot, we sent 4 632 timer.",timer

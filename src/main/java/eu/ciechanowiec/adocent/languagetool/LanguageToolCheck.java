@@ -210,6 +210,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(CoordinatedSeries::keeps)
             .filter(DeterminedParticiple::keeps)
             .filter(GerundObject::keeps)
+            .filter(GroupedGenitiveNumber::keeps)
             .filter(HyphenatedSubject::keeps)
             .filter(IdentifyingNumber::keeps)
             .filter(IntroducedConjunction::keeps)
