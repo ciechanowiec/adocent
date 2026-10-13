@@ -94,10 +94,17 @@ record ForwardIntroduction(Language language, Vocabulary vocabulary) {
             .map(word -> word.group(1)).filter(this::preposition).isPresent();
         boolean predicate = next(text, head.end()).map(word -> word.group(1)).filter(this::temporalVerb).isPresent();
         boolean enumerating = text.substring(head.end()).strip().matches("[.!?]")
-            && new EnumerationPrefix(this.language(), this.vocabulary()).matches(sentence, trigger.start());
+            && this.enumerating(sentence, head, trigger);
         boolean temporalPrefix = prefix && !enumerating;
         boolean time = temporalPrefix || predicate;
         return period && time;
+    }
+
+    private boolean enumerating(IntroductionWording sentence, MatchResult head, MatchResult trigger) {
+        return new EnumerationPrefix(this.language(), this.vocabulary()).matches(sentence, trigger.start())
+            || new StepEnumeration(this.language(), this.vocabulary()).matches(
+                sentence, trigger.start(), head.group(1)
+            );
     }
 
     private boolean additional(String word) {

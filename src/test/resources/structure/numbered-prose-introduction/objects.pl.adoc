@@ -1,0 +1,15 @@
+= Obsługa paczek
+
+. [[pakowanie]]Pakowanie przygotowuje paczki do transportu. xref:#pracownik[Pracownik] kończy `pakowanie` w następujących krokach.
+.. [[pracownik]]Pracownik wybiera paczkę z półki `gotowe`. Półka mieści dwanaście paczek.
+.. Skaner odczytuje etykietę. Potwierdzenie zawiera dane:
++
+[source,text]
+----
+paczka: próbka
+status: gotowe
+----
+
+. xref:#pracownik[Pracownik] przyjmuje xref:#paczka[paczkę] w następujących krokach.
+.. [[paczka]]Pracownik waży paczkę. Waga pokazuje jej masę.
+.. Skaner odczytuje etykietę. Drukarka tworzy potwierdzenie.

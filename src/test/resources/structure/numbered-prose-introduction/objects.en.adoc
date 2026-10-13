@@ -1,0 +1,15 @@
+= Parcel Handling
+
+. [[packing]]Packing prepares parcels for transport. A xref:#worker[worker] completes `packing` through the following steps.
+.. [[worker]]The worker selects a parcel from the `ready` shelf. The shelf holds twelve parcels.
+.. The scanner verifies the label. The receipt contains these fields:
++
+[source,text]
+----
+parcel: sample
+status: ready
+----
+
+. The xref:#worker[worker] accepts a xref:#parcel[parcel] through the following steps.
+.. [[parcel]]The worker weighs the parcel. The scale displays its mass.
+.. The scanner verifies the label. The printer creates a receipt.

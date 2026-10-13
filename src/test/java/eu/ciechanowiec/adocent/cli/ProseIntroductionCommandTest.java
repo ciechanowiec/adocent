@@ -30,6 +30,10 @@ class ProseIntroductionCommandTest {
             "pl|Pracownik przechodzi przez następujące etapy.",
             "en|The procedure consists of the following steps.",
             "pl|Procedura składa się z następujących kroków.",
+            "en|The guard completes a check through the following steps.",
+            "pl|Pracownik kończy kontrolę w następujących krokach.",
+            "en|The clerk accepts a parcel through the following steps.",
+            "pl|Pracownik przyjmuje paczkę w następujących krokach.",
             "en|The following additional rules apply.",
             "pl|Obowiązują następujące dodatkowe wymagania."
         }
