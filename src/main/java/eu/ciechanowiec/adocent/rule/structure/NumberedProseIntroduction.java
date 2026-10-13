@@ -48,8 +48,32 @@ record NumberedProseIntroduction(Vocabulary vocabulary) implements BuiltInCheck 
         ListGroup group, ListWording wording, ClauseShape shape, ExplanatoryClause clause
     ) {
         boolean placed = group.ordered() && group.introductionAdjacent() && group.items().size() >= MINIMUM_ITEMS;
-        return placed && !GenuineList.candidate(group, wording, shape)
-            && group.items().stream().allMatch(member -> explanatory(member, wording, clause));
+        boolean definite = group.items().stream().allMatch(member -> explanatory(member, wording, clause));
+        boolean corroborated = group.items().stream().anyMatch(member -> extended(member, wording, clause))
+            && group.items().stream().allMatch(
+                member -> explanatory(member, wording, clause) || corroborated(member, wording, clause)
+            );
+        return placed && !GenuineList.candidate(group, wording, shape) && (definite || corroborated);
+    }
+
+    private static boolean extended(ListMember member, ListWording wording, ExplanatoryClause clause) {
+        return explanatory(member, wording, clause) && member.item().header().filter(
+            paragraph -> wording.sentences(paragraph) > 1 || continued(paragraph, wording)
+        ).isPresent();
+    }
+
+    /**
+     * Accepts a sibling sentence whose predicate may also read as a noun beside a multi-sentence explanation.
+     */
+    private static boolean corroborated(ListMember member, ListWording wording, ExplanatoryClause clause) {
+        return member.item().header().filter(
+            paragraph -> capitalized(wording.of(paragraph)) && END.matcher(wording.of(paragraph)).find()
+                && clause.admits(paragraph, wording)
+        ).isPresent();
+    }
+
+    private static boolean capitalized(String text) {
+        return text.codePoints().filter(Character::isLetter).limit(1).anyMatch(Character::isUpperCase);
     }
 
     private static boolean explanatory(ListMember member, ListWording wording, ExplanatoryClause clause) {

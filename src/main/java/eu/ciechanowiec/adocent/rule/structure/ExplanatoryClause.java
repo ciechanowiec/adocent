@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.document.CrossReference;
 import eu.ciechanowiec.adocent.document.CrossReferences;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Paragraph;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
@@ -28,10 +29,27 @@ record ExplanatoryClause(Language language) {
      * @return whether an opening subject and finite predicate are established
      */
     boolean matches(Paragraph paragraph, ListWording wording) {
+        ClauseShape shape = new ClauseShape(this.language());
+        return this.opens(paragraph, wording, shape::finite);
+    }
+
+    /**
+     * Recognizes the same opening when its predicate may also read as a noun or participle.
+     *
+     * @param paragraph the native item header
+     * @param wording   its protected author wording
+     * @return whether an opening subject and a possibly finite predicate are present
+     */
+    boolean admits(Paragraph paragraph, ListWording wording) {
+        ClauseShape shape = new ClauseShape(this.language());
+        return this.opens(paragraph, wording, shape::possiblyFinite);
+    }
+
+    private boolean opens(Paragraph paragraph, ListWording wording, Predicate<String> clause) {
         String text = wording.of(paragraph);
-        return this.opening(text) || new CrossReferences(paragraph.text()).all().stream()
+        return opening(text, clause) || new CrossReferences(paragraph.text()).all().stream()
             .filter(reference -> this.subject(reference, text))
-            .anyMatch(reference -> this.opening(this.pronoun() + text.substring(reference.end())));
+            .anyMatch(reference -> opening(this.pronoun() + text.substring(reference.end()), clause));
     }
 
     private boolean subject(CrossReference reference, String text) {
@@ -46,8 +64,8 @@ record ExplanatoryClause(Language language) {
         return this.language() == Language.ENGLISH ? "It " : "On ";
     }
 
-    private boolean opening(String text) {
+    private static boolean opening(String text, Predicate<String> clause) {
         return OPENING.matcher(text).results().findFirst()
-            .filter(match -> new ClauseShape(this.language()).finite(match.group())).isPresent();
+            .filter(match -> clause.test(match.group())).isPresent();
     }
 }

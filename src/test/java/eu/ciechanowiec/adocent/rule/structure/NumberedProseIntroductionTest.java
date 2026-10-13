@@ -296,6 +296,61 @@ class NumberedProseIntroductionTest {
         assertEquals(3, found.getFirst().span().startColumn());
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = ';', value = {
+            "ENGLISH;A parcel passes the following checks before the xref:#depot[depot] accepts it."
+                + ";The xref:#scanner[scanner] reads the label, as described in xref:#labels[]. "
+                + "A failed reading returns the parcel."
+                + "|The worker matches `weight` and `size` to the xref:#order[order record].",
+            "ENGLISH;The following checks apply."
+                + ";The xref:#hub[HUB] matches the label. A mismatch returns the parcel."
+                + "|The worker records `weight` in the xref:#order[order record].",
+            "POLISH;Paczka przechodzi przez następujące kontrole, zanim xref:#magazyn[magazyn] ją przyjmie."
+                + ";xref:#skaner[Skaner] odczytuje etykietę, jak opisano w xref:#etykiety[]. "
+                + "Nieudany odczyt zwraca paczkę."
+                + "|Pilot lata nad xref:#rampa[rampą] z `waga` paczki.",
+            "POLISH;Obowiązują następujące kontrole."
+                + ";xref:#hub[HUB] porównuje etykietę. Niezgodność zwraca paczkę."
+                + "|Pilot lata nad xref:#rampa[rampą]."
+        }
+    )
+    void corroboratesAmbiguousPredicatesBesideAMultiSentenceExplanation(
+        Language language, String introduction, String items, @TempDir Path root
+    ) {
+        String body = ". " + introduction + "\n.. " + items.replace("|", "\n.. ") + "\n";
+        List<Finding> found = RULE.findings(parsed(root, body, language));
+        assertEquals(1, found.size());
+        assertEquals(5, found.getFirst().span().startLine());
+        assertEquals(3, found.getFirst().span().startColumn());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = ';', value = {
+            "ENGLISH;The following checks apply.;The service validates requests.|The worker matches parcels.",
+            "ENGLISH;The following checks apply.;The worker matches labels.|The worker matches parcels.",
+            "ENGLISH;The following checks apply.;The service validates requests. It logs them.|matches parcels.",
+            "ENGLISH;The following checks apply.;The service validates requests. It logs them.|Parcel matches",
+            "ENGLISH;The following checks the request.;The service validates requests. It logs them."
+                + "|The client encrypts responses. It logs them.",
+            "ENGLISH;The following checks out.;The service validates requests. It logs them."
+                + "|The client encrypts responses. It logs them.",
+            "POLISH;Obowiązują następujące kontrole.;Serwer sprawdza żądania.|Pilot lata nad rampą.",
+            "POLISH;Obowiązują następujące kontrole.;Pilot lata nad magazynem.|Pilot lata nad rampą.",
+            "POLISH;Obowiązują następujące kontrole.;Serwer sprawdza żądania. Zapisuje je.|lata nad rampą.",
+            "POLISH;Obowiązują następujące kontrole.;Serwer sprawdza żądania. Zapisuje je.|Pilot lata nad rampą",
+            "POLISH;Obowiązują następujące sprawdzenia.;Serwer sprawdza żądania. Zapisuje je."
+                + "|Klient zapisuje odpowiedzi. Loguje je."
+        }
+    )
+    void requiresDefiniteSiblingEvidenceAndASupportedHead(
+        Language language, String introduction, String items, @TempDir Path root
+    ) {
+        String body = ". " + introduction + "\n.. " + items.replace("|", "\n.. ") + "\n";
+        assertEquals(List.of(), RULE.findings(parsed(root, body, language)));
+    }
+
     @Test
     void recognizesTheAdjacentContinuationIntroduction(@TempDir Path root) {
         String body = """

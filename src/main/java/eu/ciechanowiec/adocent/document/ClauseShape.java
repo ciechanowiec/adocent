@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import org.languagetool.AnalyzedTokenReadings;
@@ -52,11 +53,28 @@ public record ClauseShape(Language language) {
      * @return whether the supported finite-clause form is established
      */
     public boolean finite(String text) {
+        return this.predicated(text, this::finiteWord);
+    }
+
+    /**
+     * Recognizes a predicate that may be finite after an established simple nominal subject.
+     *
+     * <p>Unlike {@link #finite(String)}, a noun/verb or participle/verb word qualifies, so callers
+     * must corroborate the clause with independent evidence.
+     *
+     * @param text the wording to classify
+     * @return whether a finite reading follows the supported subject form
+     */
+    public boolean possiblyFinite(String text) {
+        return this.predicated(text, this::finiteReading);
+    }
+
+    private boolean predicated(String text, Predicate<AnalyzedTokenReadings> predicate) {
         String first = Languages.getLanguageForShortCode(this.language().label()).getSentenceTokenizer()
             .tokenize(text).stream().filter(sentence -> !sentence.isBlank()).findFirst().orElse("");
         List<AnalyzedTokenReadings> words = this.words(first);
         return IntStream.range(1, words.size()).anyMatch(
-            index -> this.finiteWord(words.get(index))
+            index -> predicate.test(words.get(index))
                 && this.subject(words.subList(0, index))
         );
     }

@@ -37,6 +37,7 @@ class ForwardIntroductionCatalogueTest {
             "ENGLISH|The decision depends on the following conditions.",
             "ENGLISH|The workshop operates according to the following rules.",
             "ENGLISH|The following additional requirements apply.",
+            "ENGLISH|The parcel goes through the following checks.",
             "POLISH|Obowiązują następujące wymagania.",
             "POLISH|Obowiązują następujące dwie zasady.",
             "POLISH|Pracownia egzekwuje następujące wymagania.",
@@ -44,7 +45,8 @@ class ForwardIntroductionCatalogueTest {
             "POLISH|Pracownik przechodzi przez następujące etapy.",
             "POLISH|Decyzja zależy od następujących warunków.",
             "POLISH|Pracownia działa zgodnie z następującymi zasadami.",
-            "POLISH|Obowiązują następujące dodatkowe wymagania."
+            "POLISH|Obowiązują następujące dodatkowe wymagania.",
+            "POLISH|Paczka przechodzi przez następujące kontrole."
         }
     )
     void reportsEachDeclaredEnumerationPattern(Language language, String introduction, @TempDir Path root) {

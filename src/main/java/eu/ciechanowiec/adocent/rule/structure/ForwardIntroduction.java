@@ -37,12 +37,13 @@ record ForwardIntroduction(Language language, Vocabulary vocabulary) {
 
     private static final Set<String> ENGLISH_HEADS = Set.of(
         "constraint", "condition", "rule", "case", "phase", "step", "example", "configuration",
-        "procedure", "requirement", "paragraph", "item"
+        "procedure", "requirement", "paragraph", "item", "check"
     );
 
     private static final Set<String> POLISH_HEADS = Set.of(
         "ograniczenie", "warunek", "zasada", "reguła", "przypadek", "faza", "etap", "krok",
-        "przykład", "konfiguracja", "procedura", "wymaganie", "akapit", "punkt", "element"
+        "przykład", "konfiguracja", "procedura", "wymaganie", "akapit", "punkt", "element",
+        "kontrola"
     );
 
     private static final Set<String> VERBAL_TAIL = Set.of(

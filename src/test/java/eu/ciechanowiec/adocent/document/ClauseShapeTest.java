@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -75,5 +76,40 @@ class ClauseShapeTest {
     )
     void preservesFragments(String text) {
         assertFalse(new ClauseShape(Language.ENGLISH).finite(text), text);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', value = {
+            "ENGLISH|The worker matches parcels.", "ENGLISH|The service records responses",
+            "ENGLISH|The clerk receives materials.", "POLISH|Pilot lata nad rampą.",
+            "POLISH|Serwer sprawdza żądania."
+        }
+    )
+    void admitsAmbiguousPredicatesOnlyAsPossiblyFinite(Language language, String text) {
+        ClauseShape shape = new ClauseShape(language);
+        assertTrue(shape.possiblyFinite(text), text);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', value = {
+            "ENGLISH|The worker matches parcels.", "ENGLISH|The service records responses",
+            "POLISH|Pilot lata nad rampą."
+        }
+    )
+    void keepsAmbiguousPredicatesOutOfDefiniteClauses(Language language, String text) {
+        assertFalse(new ClauseShape(language).finite(text), text);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', value = {
+            "ENGLISH|training materials", "ENGLISH|the matching parcels", "ENGLISH|`itemCount`,",
+            "POLISH|walidacja żądań", "POLISH|lata nad rampą", "POLISH|Dron lata nad rampą."
+        }
+    )
+    void preservesFragmentsAsImpossibleClauses(Language language, String text) {
+        assertFalse(new ClauseShape(language).possiblyFinite(text), text);
     }
 }
