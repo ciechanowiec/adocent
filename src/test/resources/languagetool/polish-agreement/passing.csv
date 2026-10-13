@@ -1,0 +1,53 @@
+language,body
+POLISH,Wyniki przesłano zarządowi pocztą tradycyjną.
+ENGLISH,The results were sent to the board by ordinary mail.
+POLISH,Wyniki przesłano urzędowi przesyłką poleconą.
+ENGLISH,The results were sent to the office by registered mail.
+POLISH,Wyniki przesłano wczoraj zarządowi pocztą tradycyjną.
+ENGLISH,The results were sent to the board by ordinary mail yesterday.
+POLISH,Była też jedyną poprawną odpowiedzią oznaczoną `Q8`.
+ENGLISH,It was the only correct response marked `Q8`.
+POLISH,Była też jedyną prawidłową odpowiedzią oznaczoną `R7`.
+ENGLISH,It was the only valid response marked `R7`.
+POLISH,Były poprawnymi odpowiedziami oznaczonymi `S5`.
+ENGLISH,They were correct responses marked `S5`.
+POLISH,Zaprzestanie rejestrowania odwiedzających.
+ENGLISH,Completion of visitor registration.
+POLISH,Zakończenie śledzenia oczekujących.
+ENGLISH,Completion of tracking those who are waiting.
+POLISH,Od decyzji oczekującego zależy wynik.
+ENGLISH,The result depends on the decision of the person waiting.
+POLISH,Od zgody odwiedzającego zależy wynik.
+ENGLISH,The result depends on the consent of the visitor.
+POLISH,Od zgody odwiedzających zależy wynik.
+ENGLISH,The result depends on the consent of the visitors.
+POLISH,Tą drogą wiadomość nie jest ujawniana.
+ENGLISH,The message is not disclosed through that route.
+POLISH,Tamtą drogą wiadomość nie jest ujawniana.
+ENGLISH,The message is not disclosed through the other route.
+POLISH,Wysłana tą drogą kopia dotarła.
+ENGLISH,The copy sent through that route arrived.
+POLISH,Przesłana tą drogą kopia dokumentu dotarła.
+ENGLISH,The copy of the document sent through that route arrived.
+POLISH,Wysłany tą drogą pakiet sieciowy dotarł.
+ENGLISH,The network packet sent through that route arrived.
+POLISH,Przesłany tamtą drogą pakiet roboczy dotarł.
+ENGLISH,The working packet sent through the other route arrived.
+POLISH,Nie podlega narzędziom pomiaru ani regulacji skonfigurowanym lokalnie.
+ENGLISH,It is not subject to locally configured measurement or control tools.
+POLISH,Nie podlega urządzeniom pomiaru oraz regulacji skonfigurowanym lokalnie.
+ENGLISH,It is not subject to locally configured measurement and control devices.
+POLISH,Nie podlega narzędziom pomiaru ani kontroli skonfigurowanym lokalnie.
+ENGLISH,It is not subject to locally configured measurement or monitoring tools.
+POLISH,Zapisano wynik. Wyniki przesłano zarządowi pocztą tradycyjną.
+ENGLISH,The result was saved. The results were sent to the board by ordinary mail.
+POLISH,Wyniki przesłano https://example.test/board[zarządowi] pocztą tradycyjną.
+ENGLISH,The results were sent to https://example.test/board[the board] by ordinary mail.
+POLISH,Wyniki przesłano _zarządowi_ pocztą tradycyjną.
+ENGLISH,The results were sent to _the board_ by ordinary mail.
+POLISH,Wysłana tą drogąfootnote:[Opis trasy.] kopia dotarła.
+ENGLISH,The copy sent through that routefootnote:[Route description.] arrived.
+POLISH,Od zgody https://example.test/visitor[odwiedzającego] zależy wynik.
+ENGLISH,The result depends on the consent of https://example.test/visitor[the visitor].
+POLISH,Nie podlega narzędziom pomiaru ani regulacji _skonfigurowanym_ lokalnie.
+ENGLISH,It is not subject to _locally configured_ measurement or control tools.

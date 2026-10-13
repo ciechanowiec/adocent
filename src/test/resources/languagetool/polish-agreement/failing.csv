@@ -1,0 +1,35 @@
+language,body,rule,rejected
+POLISH,Sosna jest duży drzewem iglastym.,ADJ_SUBST_ADJ_UNIFY,duży drzewem iglastym
+ENGLISH,This lamps are bright.,THIS_NNS,This
+POLISH,Wyniki przesłano zarządowi pocztą tradycyjny.,ADJ_SUBST_ADJ_UNIFY,zarządowi pocztą tradycyjny
+ENGLISH,The reports is ready.,AGREEMENT_SENT_START,is
+POLISH,Była też jedyną poprawną odpowiedzią oznaczonym `Q8`.,ADJ_SUBST_ADJ_UNIFY,poprawną odpowiedzią oznaczonym
+ENGLISH,This responses are marked `Q8`.,THIS_NNS,This
+POLISH,Kupiłem tą drogą książkę.,TA_KSIAZKA,tą
+ENGLISH,This books are expensive.,THIS_NNS,This
+POLISH,Kupiłem tą książkę.,TA_KSIAZKA,tą
+ENGLISH,This lamps are bright.,THIS_NNS,This
+POLISH,Tą drogą rzecz kupił.,TA_KSIAZKA,Tą
+ENGLISH,This objects are expensive.,THIS_NNS,This
+POLISH,Zajmuję się dokładną definicja.,NIEZGODNO_PRZYPADKW_PRZYMIOTNIKA_I_RZECZOWNIKA_RODZAJU_ESKIEGO,definicja
+ENGLISH,This definitions are precise.,THIS_NNS,This
+POLISH,Zaprzestanie rejestrowania odwiedzającym.,SUBST_ADJ_UNIFY,rejestrowania odwiedzającym
+ENGLISH,This visitors are waiting.,THIS_NNS,This
+POLISH,Od zgody odwiedzającym zależy wynik.,SUBST_ADJ_UNIFY,zgody odwiedzającym
+ENGLISH,This decisions are final.,THIS_NNS,This
+POLISH,Nie podlega narzędziom pomiaru ani regulacji skonfigurowanymi lokalnie.,SUBST_ADJ_UNIFY,regulacji skonfigurowanymi
+ENGLISH,This devices are configured locally.,THIS_NNS,This
+POLISH,Nie podlega narzędziom pomiaru ani regulacji skonfigurowany lokalnie.,SUBST_ADJ_UNIFY,regulacji skonfigurowany
+ENGLISH,This tools are configured locally.,THIS_NNS,This
+POLISH,Zapisano wynik. Kupiłem tą drogą książkę.,TA_KSIAZKA,tą
+ENGLISH,The result was saved. This lamps are bright.,THIS_NNS,This
+POLISH,Kupiłem tą https://example.test/book[drogą] książkę.,TA_KSIAZKA,tą
+ENGLISH,This https://example.test/lamps[lamps] are bright.,THIS_NNS,This
+POLISH,Kupiłem _tą drogą_ książkę.,TA_KSIAZKA,tą
+ENGLISH,This _lamps_ are bright.,THIS_NNS,This
+POLISH,Kupiłem tąfootnote:[Opis zakupu.] drogą książkę.,TA_KSIAZKA,tą
+ENGLISH,Thisfootnote:[Description.] lamps are bright.,THIS_NNS,This
+POLISH,Wyniki przesłano zarządowi pocztą tradycyjną. Kupiłem tą drogą książkę.,TA_KSIAZKA,tą
+ENGLISH,The results were sent to the board by ordinary mail. This lamps are bright.,THIS_NNS,This
+POLISH,To jest zarządowi pocztą tradycyjną.,ADJ_SUBST_ADJ_UNIFY,zarządowi pocztą tradycyjną
+ENGLISH,This letters are ready.,THIS_NNS,This
