@@ -1,0 +1,25 @@
+language,body,rejected
+POLISH,"Nie termin, a koszt decyduje o wyborze.",a
+ENGLISH,I didn't see nothing.,n't see nothing
+POLISH,"Nie cena, a jakość decyduje o wyborze.",a
+ENGLISH,I didn't repair nothing.,n't repair nothing
+POLISH,"Nie kot śpi, a pies szczeka.",a
+ENGLISH,Nobody told me nothing.,nothing
+POLISH,"Nie naprawił urządzenia, a jego obudowę wymienił.",a
+ENGLISH,The operator didn't repair nothing.,n't repair nothing
+POLISH,"Operator nie kupił lampy, a żarówkę wymienił.",a
+ENGLISH,The operator didn't replace nothing.,n't replace nothing
+POLISH,"Nie termin, a koszt jest najważniejszy.",a
+ENGLISH,I didn't change nothing.,n't change nothing
+POLISH,"Zapisano wynik. Nie termin, a koszt decyduje o wyborze.",a
+ENGLISH,We saved the result. I didn't see nothing.,n't see nothing
+POLISH,"_Nie termin_, a koszt decyduje o wyborze.",a
+ENGLISH,I didn't see _nothing_.,n't see _nothing
+POLISH,"Nie https://example.test/date[termin], a koszt decyduje o wyborze.",a
+ENGLISH,I didn't see https://example.test/result[nothing].,n't see https://example.test/result[nothing
+POLISH,"Nie termin,footnote:[Opis terminu.] a koszt decyduje o wyborze.",a
+ENGLISH,I didn't see footnote:[Test description.]nothing.,n't see footnote:[Test description.]nothing
+POLISH,"Moduł nie zapisuje danych, a kolejka rośnie. Nie termin, a koszt decyduje o wyborze.",a
+ENGLISH,"The module doesn't write data, and the queue grows. I didn't see nothing.",n't see nothing
+POLISH,"Nie termin, a koszt zdecyduje o wyborze.",a
+ENGLISH,I won't change nothing.,n't change nothing

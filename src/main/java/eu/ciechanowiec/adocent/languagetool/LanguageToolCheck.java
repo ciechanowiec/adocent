@@ -204,6 +204,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(BareParticiple::keeps)
             .filter(CallableNoun::keeps)
             .filter(ClassificationObject::keeps)
+            .filter(ClausalNegation::keeps)
             .filter(CodeBoundaryRepetition::keeps)
             .filter(CodeModifiedNoun::keeps)
             .filter(CompoundSubject::keeps)
