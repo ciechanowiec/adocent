@@ -42,6 +42,12 @@ class StepIntroductionTest {
             "ENGLISH|The worker accepts a xref:#parcel[parcel] through the following steps.",
             "ENGLISH|The worker accepts <<parcel,a parcel>> through the following steps.",
             "ENGLISH|The worker completes packing through the following\\nsteps.",
+            "ENGLISH|The editor issues an invitation through the following steps.",
+            "ENGLISH|The editor creates an account through the following steps.",
+            "ENGLISH|The editor registered a device through the following steps.",
+            "ENGLISH|The operator configures a printer through the following steps.",
+            "ENGLISH|The operator installs a scanner through the following steps.",
+            "ENGLISH|The editor publishes a report through the following steps.",
             "POLISH|Pracownik kończy pakowanie w następujących krokach.",
             "POLISH|Pracownik przyjmuje paczkę w następujących krokach.",
             "POLISH|Pracownik wykonuje kontrolę w następujących dwóch dodatkowych krokach.",
@@ -52,7 +58,13 @@ class StepIntroductionTest {
             "POLISH|Pracownik kończy `pakowanie` w następujących krokach.",
             "POLISH|Pracownik przyjmuje xref:#paczka[paczkę] w następujących krokach.",
             "POLISH|Pracownik przyjmuje <<paczka,paczkę>> w następujących krokach.",
-            "POLISH|Pracownik kończy pakowanie w następujących\\nkrokach."
+            "POLISH|Pracownik kończy pakowanie w następujących\\nkrokach.",
+            "POLISH|Redaktor wydaje zaproszenie w następujących krokach.",
+            "POLISH|Redaktor tworzy konto w następujących krokach.",
+            "POLISH|Redaktor zarejestrował urządzenie w następujących krokach.",
+            "POLISH|Operator konfiguruje drukarkę w następujących krokach.",
+            "POLISH|Operator instaluje skaner w następujących krokach.",
+            "POLISH|Redaktor publikuje raport w następujących krokach."
         }
     )
     void reportsSupportedActionsWithTheirObjects(Language language, String introduction, @TempDir Path root) {
@@ -80,6 +92,11 @@ class StepIntroductionTest {
             "ENGLISH|The worker completes packing through the `following steps`.",
             "ENGLISH|The worker completes through the following steps.",
             "ENGLISH|The worker completes zorp through the following steps.",
+            "ENGLISH|The worker holds a parcel through the following steps.",
+            "ENGLISH|The worker keeps a record through the following steps.",
+            "ENGLISH|The editor issues an invitation through the following phases.",
+            "ENGLISH|The editor issues an invitation during the following steps.",
+            "ENGLISH|The editor issues an invitation and waits through the following steps.",
             "POLISH|Pracownik czeka w następujących krokach.",
             "POLISH|Pracownik kończy pakowanie podczas następujących kroków.",
             "POLISH|Pracownik kończy pakowanie w następujących fazach.",
@@ -93,7 +110,12 @@ class StepIntroductionTest {
             "POLISH|Pracownik 'przyjmuje' paczkę w następujących krokach.",
             "POLISH|Pracownik kończy pakowanie w `następujących krokach`.",
             "POLISH|Pracownik kończy w następujących krokach.",
-            "POLISH|Pracownik kończy zorp w następujących krokach."
+            "POLISH|Pracownik kończy zorp w następujących krokach.",
+            "POLISH|Pracownik trzyma paczkę w następujących krokach.",
+            "POLISH|Pracownik przechowuje rejestr w następujących krokach.",
+            "POLISH|Redaktor wydaje zaproszenie w następujących fazach.",
+            "POLISH|Redaktor wydaje zaproszenie podczas następujących kroków.",
+            "POLISH|Redaktor wydaje zaproszenie i czeka w następujących krokach."
         }
     )
     void preservesTemporalProtectedAndUnprovenConstructions(

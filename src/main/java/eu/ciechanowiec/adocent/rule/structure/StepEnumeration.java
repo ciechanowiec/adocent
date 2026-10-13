@@ -13,7 +13,8 @@ import java.util.regex.Pattern;
 /**
  * Bounded action-and-object predicates that enumerate steps rather than locate an action in time.
  *
- * <p>The object must be a dictionary-established noun phrase without prepositions, or one code span.
+ * <p>Each predicate is a telic action, so steps after it describe the means rather than a duration.
+ * The object must be a dictionary-established noun phrase without prepositions, or one code span.
  * A second clause, an unknown object or another temporal head supplies no evidence. This keeps an
  * earlier completed action from turning a later wait through steps into an enumeration.
  *
@@ -24,10 +25,14 @@ record StepEnumeration(Language language, Vocabulary vocabulary) {
 
     private static final Pattern WORD = Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}_])([\\p{L}\\p{M}]+)\\s+");
 
-    private static final Set<String> ENGLISH = Set.of("complete", "accept", "perform");
+    private static final Set<String> ENGLISH = Set.of(
+        "complete", "accept", "perform", "issue", "create", "register", "configure", "install", "publish"
+    );
 
     private static final Set<String> POLISH = Set.of(
-        "kończyć", "skończyć", "zakończyć", "przyjmować", "przyjąć", "wykonywać", "wykonać"
+        "kończyć", "skończyć", "zakończyć", "przyjmować", "przyjąć", "wykonywać", "wykonać", "wydawać", "wydać",
+        "tworzyć", "utworzyć", "rejestrować", "zarejestrować", "konfigurować", "skonfigurować", "instalować",
+        "zainstalować", "publikować", "opublikować"
     );
 
     /**
