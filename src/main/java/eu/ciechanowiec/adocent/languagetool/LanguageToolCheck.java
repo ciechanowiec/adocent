@@ -206,6 +206,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(ClassificationObject::keeps)
             .filter(CodeModifiedNoun::keeps)
             .filter(CompoundSubject::keeps)
+            .filter(CoordinatedGenitiveNumber::keeps)
             .filter(CoordinatedNounModifiers::keeps)
             .filter(CoordinatedSeries::keeps)
             .filter(DeterminedParticiple::keeps)

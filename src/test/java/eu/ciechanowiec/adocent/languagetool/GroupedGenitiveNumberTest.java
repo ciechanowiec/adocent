@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import lombok.SneakyThrows;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -44,12 +43,6 @@ class GroupedGenitiveNumberTest {
         int start = body.indexOf(rejected);
         assertEquals(start + 1, finding.finding().span().startColumn());
         assertEquals(start + rejected.length(), finding.finding().span().endColumn());
-    }
-
-    @Test
-    void leavesPolishCoordinatedCountsOutsideTheGroupedNumberException() {
-        String body = "Zestaw składa się z 17 paneli i 2 modułów.";
-        assertEquals(1, this.findings(Language.POLISH, body).size(), body);
     }
 
     @SneakyThrows
