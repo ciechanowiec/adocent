@@ -127,6 +127,21 @@ class ParagraphHeaderWordsTest {
         assertEquals(expected, raised(root, body, Language.POLISH).size());
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|TASK-42: Storage policy|1", "POLISH|TASK-42: Porządkowanie danych|1",
+            "ENGLISH|TASK-42: storage policy|0", "POLISH|TASK-42: porządkowanie danych|0"
+        }
+    )
+    void keepsParagraphHeadersOutsideTheHeadingLabelConvention(
+        Language language, String header, int expected, @TempDir Path root
+    ) {
+        String body = language == Language.ENGLISH ? ENGLISH_BODY : POLISH_BODY;
+        assertEquals(expected, raised(root, ". *" + header + "*" + body, language).size());
+    }
+
     @SneakyThrows
     private static List<Finding> raised(Path root, String body, Language language) {
         Path file = root.resolve("document.adoc");

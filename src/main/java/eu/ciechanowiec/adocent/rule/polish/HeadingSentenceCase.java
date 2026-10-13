@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
+import eu.ciechanowiec.adocent.rule.wording.HeadingTitle;
 import eu.ciechanowiec.adocent.rule.wording.SentenceCase;
 import eu.ciechanowiec.adocent.rule.wording.WordedHeading;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
@@ -47,10 +48,10 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
      * ordinary words yields here: the first word settles nothing and nothing follows it to count.
      */
     private boolean sentenced(WordedHeading heading, SentenceCase sentence) {
-        HeadingCase casing = new HeadingCase(heading.wording(), List.of(), this.vocabulary());
-        String written = heading.written().text().substring(heading.column() - 1);
-        return casing.opening(written).map(HeadingCase::capitalized).orElse(true)
-            && sentence.lowered(casing, written);
+        HeadingTitle title = HeadingTitle.of(heading);
+        HeadingCase casing = new HeadingCase(title.wording(), List.of(), this.vocabulary());
+        return casing.opening(title.written()).map(HeadingCase::capitalized).orElse(true)
+            && sentence.lowered(casing, title.written());
     }
 
     private static Finding at(WordedHeading heading) {

@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
+import eu.ciechanowiec.adocent.rule.wording.HeadingTitle;
 import eu.ciechanowiec.adocent.rule.wording.WordedHeading;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
@@ -62,9 +63,9 @@ record HeadingTitleCase(Vocabulary vocabulary) implements BuiltInCheck {
      * ordinary words yields here: the first word settles nothing and the rest match vacuously.
      */
     private boolean titled(WordedHeading heading) {
-        HeadingCase casing = new HeadingCase(heading.wording(), EXCEPTED, this.vocabulary());
-        String written = heading.written().text().substring(heading.column() - 1);
-        return casing.opening(written).map(HeadingCase::capitalized).orElse(true)
+        HeadingTitle title = HeadingTitle.of(heading);
+        HeadingCase casing = new HeadingCase(title.wording(), EXCEPTED, this.vocabulary());
+        return casing.opening(title.written()).map(HeadingCase::capitalized).orElse(true)
             && casing.ordinary().stream().filter(HeadingTitleCase::major).allMatch(HeadingCase::capitalized);
     }
 
