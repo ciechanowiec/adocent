@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Diagram.DrawioGeometry",
+    "message": "Embedded draw.io source in .adocent/resources/sources/drawio-negative-width.en.svg, page page-one: cell a has invalid mxGeometry.width; use a finite decimal value and nonnegative ordinary vertex dimensions",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

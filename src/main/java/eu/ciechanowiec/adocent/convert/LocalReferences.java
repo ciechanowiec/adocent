@@ -20,9 +20,8 @@ import java.util.stream.Stream;
 /**
  * The check that everything one document pulls in is a file of the project repository.
  *
- * <p>A conversion reads more of the surroundings of a document than a lint run does, because an image
- * a lint run only reads the macro of is a file the conversion opens and embeds. Both the included
- * files and the images therefore pass project path safety before any of them is opened, and a target
+ * <p>Conversion opens and embeds every image while lint reads supported diagram candidates. Both the
+ * included files and the images pass project path safety before being opened, and a target
  * naming a host instead of a file stops the run rather than being fetched.
  *
  * <p>The include directives are read from the files as they were written, because a directive project

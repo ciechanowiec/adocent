@@ -1,0 +1,6 @@
+// adocent-fixture: source drawio-malformed-xml.pl.svg
+
+[source,asciidoc]
+----
+image::.adocent/resources/sources/drawio-malformed-xml.pl.svg[Diagram]
+----

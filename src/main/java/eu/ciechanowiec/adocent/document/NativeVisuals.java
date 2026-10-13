@@ -40,9 +40,17 @@ record NativeVisuals(StructuralNode node, ProseContext context) {
         return Optional.of(
             new NativeVisual(
                 new VisualOrigin(position, span, ownership.declaredFigure()), ownership.caption(),
-                Optional.of(this.alternative(line, ownership))
+                Optional.of(this.alternative(line, ownership)),
+                Optional.of(this.asset())
             )
         );
+    }
+
+    private String asset() {
+        String target = String.valueOf(this.node().getAttribute("target"));
+        String directory = String.valueOf(this.node().getDocument().getAttribute("imagesdir", ""));
+        // Path normalization does not read an asset, even when the author enables data-uri.
+        return this.node().normalizeWebPath(target, directory, true);
     }
 
     private ImageAlternative alternative(SourceLine line, VisualContext ownership) {
@@ -62,7 +70,7 @@ record NativeVisuals(StructuralNode node, ProseContext context) {
         );
         return new NativeVisual(
             new VisualOrigin(drawing.origin().position(), point, true),
-            ownership.caption(), Optional.empty()
+            ownership.caption(), Optional.empty(), Optional.empty()
         );
     }
 }

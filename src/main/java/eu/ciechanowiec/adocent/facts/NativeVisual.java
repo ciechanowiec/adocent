@@ -8,6 +8,9 @@ import java.util.Optional;
  * @param origin  original occurrence and positive figure-use evidence
  * @param caption the attached title or a qualified enclosing example title
  * @param image   image-specific alternatives, absent for a recognised ASCII drawing
+ * @param asset   native image URI after attribute and image-directory expansion, absent for drawings
  */
-public record NativeVisual(VisualOrigin origin, VisualCaption caption, Optional<ImageAlternative> image) {
+public record NativeVisual(
+    VisualOrigin origin, VisualCaption caption, Optional<ImageAlternative> image, Optional<String> asset
+) {
 }

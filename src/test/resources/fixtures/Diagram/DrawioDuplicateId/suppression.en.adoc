@@ -1,0 +1,5 @@
+// adocent-fixture: source drawio-duplicate-id.en.svg
+
+// This source is intentionally broken to demonstrate a suppressed finding.
+// adocent-disable-next-line Diagram.DrawioDuplicateId
+image::.adocent/resources/sources/drawio-duplicate-id.en.svg[Diagram]

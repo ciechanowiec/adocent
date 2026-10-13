@@ -1337,6 +1337,61 @@
     }
   },
   {
+    "id": "Diagram.DrawioParse",
+    "group": "Diagram",
+    "name": "DrawioParse",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Undecodable embedded draw.io source",
+    "rationale": "A supported source encoding must decode without malformed XML, damaged PNG framing, conflicting wrapper identities, or duplicate model payloads.",
+    "reference": "README.adoc#drawio-source-checks",
+    "failingExample": "PNG zTXt metadata named mxGraphModel contains truncated XML"
+  },
+  {
+    "id": "Diagram.DrawioDuplicateId",
+    "group": "Diagram",
+    "name": "DrawioDuplicateId",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Repeated cell identifier within one draw.io page",
+    "rationale": "Page-local identifiers preserve each cell when references are resolved. Object wrappers and their nested cells have one identity.",
+    "reference": "README.adoc#drawio-source-checks",
+    "failingExample": "Two cells on page page-one both declare id=\"a\""
+  },
+  {
+    "id": "Diagram.DrawioReference",
+    "group": "Diagram",
+    "name": "DrawioReference",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Draw.io reference to an absent cell",
+    "rationale": "A present parent, source, or target reference must resolve within its graph page. Omitted references and free endpoints remain valid.",
+    "reference": "README.adoc#drawio-source-checks",
+    "failingExample": "Cell route declares target=\"absent\" without a cell named absent"
+  },
+  {
+    "id": "Diagram.DrawioHierarchy",
+    "group": "Diagram",
+    "name": "DrawioHierarchy",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Cycle in draw.io parent references",
+    "rationale": "Containment must be acyclic. Workflow loops and connector self-loops do not define containment.",
+    "reference": "README.adoc#drawio-source-checks",
+    "failingExample": "Cell a has parent=\"b\" and cell b has parent=\"a\""
+  },
+  {
+    "id": "Diagram.DrawioGeometry",
+    "group": "Diagram",
+    "name": "DrawioGeometry",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Invalid numeric draw.io geometry",
+    "rationale": "Declared coordinates must be finite decimal numbers. An ordinary absolute rectangular vertex must have nonnegative dimensions. Negative positions and offsets, omitted coordinates, and zero dimensions remain valid.",
+    "reference": "README.adoc#drawio-source-checks",
+    "failingExample": "An ordinary vertex declares width=\"-20\" or a waypoint declares x=\"Infinity\""
+  },
+  {
     "id": "Diagram.TitleLanguage",
     "group": "Diagram",
     "name": "TitleLanguage",

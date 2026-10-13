@@ -1,0 +1,6 @@
+// adocent-fixture: source drawio-negative-width.pl.svg
+
+[source,asciidoc]
+----
+image::.adocent/resources/sources/drawio-negative-width.pl.svg[Diagram]
+----

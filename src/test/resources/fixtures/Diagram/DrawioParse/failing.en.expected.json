@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Diagram.DrawioParse",
+    "message": "Embedded draw.io source in .adocent/resources/sources/drawio-malformed-xml.en.svg, page unknown: malformed XML; repair the source and export the image again",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

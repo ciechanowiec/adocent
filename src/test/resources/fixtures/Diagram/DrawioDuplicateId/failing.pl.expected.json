@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Diagram.DrawioDuplicateId",
+    "message": "Embedded draw.io source in .adocent/resources/sources/drawio-duplicate-id.pl.svg, page page-one: cell a repeats an identifier; give each cell a unique ID",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

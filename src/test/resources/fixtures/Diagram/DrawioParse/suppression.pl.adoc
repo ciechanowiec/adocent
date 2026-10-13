@@ -1,0 +1,5 @@
+// adocent-fixture: source drawio-malformed-xml.pl.svg
+
+// This source is intentionally broken to demonstrate a suppressed finding.
+// adocent-disable-next-line Diagram.DrawioParse
+image::.adocent/resources/sources/drawio-malformed-xml.pl.svg[Diagram]

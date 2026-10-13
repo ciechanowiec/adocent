@@ -192,7 +192,7 @@ class DiagramIdentityCommandTest {
         ParsedDocument two = model(ENGLISH);
         assertEquals(2, two.facts().diagrams().size());
         assertEquals(
-            2, new DiagramChecks().all().stream()
+            2, new DiagramChecks(new ProjectRepository(this.root)).all().stream()
                 .filter(check -> "Charset".equals(check.id().name()))
                 .mapToLong(check -> check.findings(two).size()).sum()
         );

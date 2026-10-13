@@ -1,0 +1,5 @@
+// adocent-fixture: source drawio-missing-terminal.en.svg
+
+// This source is intentionally broken to demonstrate a suppressed finding.
+// adocent-disable-next-line Diagram.DrawioReference
+image::.adocent/resources/sources/drawio-missing-terminal.en.svg[Diagram]

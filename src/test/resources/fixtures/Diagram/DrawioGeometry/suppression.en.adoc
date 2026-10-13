@@ -1,0 +1,5 @@
+// adocent-fixture: source drawio-negative-width.en.svg
+
+// This source is intentionally broken to demonstrate a suppressed finding.
+// adocent-disable-next-line Diagram.DrawioGeometry
+image::.adocent/resources/sources/drawio-negative-width.en.svg[Diagram]

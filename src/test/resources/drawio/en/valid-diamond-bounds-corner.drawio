@@ -1,0 +1,29 @@
+<mxfile host="synthetic-fixture" compressed="false">
+  <diagram id="page-one" name="Synthetic example">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="a" value="Start" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8eef7;strokeColor=#365573;fontFamily=Arial;fontSize=16;">
+          <mxGeometry as="geometry" x="60" y="80" width="110" height="60" />
+        </mxCell>
+        <mxCell id="b" value="Finish" vertex="1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8eef7;strokeColor=#365573;fontFamily=Arial;fontSize=16;">
+          <mxGeometry as="geometry" x="500" y="80" width="110" height="60" />
+        </mxCell>
+        <mxCell id="route" source="a" edge="1" parent="1" style="edgeStyle=none;noEdgeStyle=1;rounded=0;html=1;strokeWidth=2;strokeColor=#263442;endArrow=block;endFill=1;endSize=12;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitPerimeter=0;entryPerimeter=0;" target="b">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="300" y="110" />
+              <mxPoint x="300" y="80" />
+              <mxPoint x="440" y="80" />
+              <mxPoint x="440" y="110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="other" value="Ready?" vertex="1" parent="1" style="rhombus;rounded=0;whiteSpace=wrap;html=1;fillColor=#e8eef7;strokeColor=#365573;fontFamily=Arial;fontSize=16;">
+          <mxGeometry as="geometry" x="280" y="100" width="120" height="80" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

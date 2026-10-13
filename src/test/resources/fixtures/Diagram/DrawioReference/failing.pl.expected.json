@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Diagram.DrawioReference",
+    "message": "Embedded draw.io source in .adocent/resources/sources/drawio-missing-terminal.pl.svg, page page-one: cell route names missing target absent; restore that cell or correct the reference",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  }
+]

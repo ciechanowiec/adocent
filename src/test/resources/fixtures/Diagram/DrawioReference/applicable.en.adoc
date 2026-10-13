@@ -1,0 +1,6 @@
+// adocent-fixture: source drawio-missing-terminal.en.svg
+
+[source,asciidoc]
+----
+image::.adocent/resources/sources/drawio-missing-terminal.en.svg[Diagram]
+----

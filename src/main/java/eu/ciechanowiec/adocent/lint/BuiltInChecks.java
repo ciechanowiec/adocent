@@ -108,7 +108,7 @@ public record BuiltInChecks(
         return Stream.of(
             new StructureChecks(this.configuration(), this.vocabulary()).all(),
             new MarkupChecks(this.vocabulary()).all(),
-            new DiagramChecks().all(),
+            new DiagramChecks(this.repository()).all(),
             new CitationChecks().all(),
             this.sources().ahead()
         ).flatMap(List::stream).toList();

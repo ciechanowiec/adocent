@@ -1,0 +1,6 @@
+// adocent-fixture: source drawio-parent-cycle.pl.svg
+
+[source,asciidoc]
+----
+image::.adocent/resources/sources/drawio-parent-cycle.pl.svg[Diagram]
+----

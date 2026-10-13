@@ -1,0 +1,6 @@
+// adocent-fixture: source drawio-duplicate-id.pl.svg
+
+[source,asciidoc]
+----
+image::.adocent/resources/sources/drawio-duplicate-id.pl.svg[Diagram]
+----

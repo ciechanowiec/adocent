@@ -31,7 +31,7 @@ class ImageAltProvenanceCommandTest {
     @SneakyThrows
     void preservesNonemptyAltWithEitherMarkerValueAndRestoresTheControl(String marker) {
         String original = "image::gate.svg[alt=\"Map of the gate\"]";
-        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, ENGLISH, original);
+        CommandRun run = this.prepared(original);
         assertEquals(List.of(), CitationFormCommandTest.findings(run, ENGLISH));
         Path file = this.root.resolve("bibliography/entry.adoc");
         String saved = Files.readString(file);
@@ -47,7 +47,7 @@ class ImageAltProvenanceCommandTest {
     @Test
     void leavesUnsupportedProvenanceUnassessedInTheDefaultVerdict() {
         String body = ":fields: title=\"Gate\"\n\nimage::gate.svg[{fields},default-alt=\"marker\"]";
-        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, ENGLISH, body);
+        CommandRun run = this.prepared(body);
         ProjectRepository repository = new ProjectRepository(this.root);
         List<NativeVisual> visuals = new DocumentParse(
             repository, repository.required(this.root.resolve(ArchiveIdentityCommandTest.document(ENGLISH))),
@@ -56,5 +56,14 @@ class ImageAltProvenanceCommandTest {
         assertEquals(1, visuals.size());
         assertFalse(visuals.getFirst().image().orElseThrow().assessed());
         assertEquals(List.of(), CitationFormCommandTest.findings(run, ENGLISH));
+    }
+
+    private CommandRun prepared(String body) {
+        CommandRun run = QualifierRetirementCommandTest.prepared(this.root, ENGLISH, body);
+        run.document(
+            Path.of(ArchiveIdentityCommandTest.document(ENGLISH)).resolveSibling("gate.svg").toString(),
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" height=\"1\"/>"
+        );
+        return run;
     }
 }

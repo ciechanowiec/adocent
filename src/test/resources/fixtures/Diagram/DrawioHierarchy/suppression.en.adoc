@@ -1,0 +1,5 @@
+// adocent-fixture: source drawio-parent-cycle.en.svg
+
+// This source is intentionally broken to demonstrate a suppressed finding.
+// adocent-disable-next-line Diagram.DrawioHierarchy
+image::.adocent/resources/sources/drawio-parent-cycle.en.svg[Diagram]
