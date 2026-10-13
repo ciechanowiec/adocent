@@ -73,6 +73,16 @@ class VocabularyAssemblyTest {
         assertFalse(embedded.accepts("miB"));
     }
 
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void carriesTheOperatingSystemNameWithItsFixedCaseInEveryLanguage(Language language) {
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(language, Path.of(NAME)).embedded());
+        assertTrue(embedded.accepts("macOS"));
+        assertTrue(embedded.fixes("macOS"));
+        assertFalse(embedded.accepts("macos"));
+        assertFalse(embedded.accepts("MacOS"));
+    }
+
     @Test
     void addsTheTermsTheProjectVocabularyWrites(@TempDir Path workspace) {
         Vocabulary assembled = new VocabularyAssembly(

@@ -21,6 +21,7 @@ Jira
 JMeter
 Keycloak
 Lucene
+macOS
 Maven
 Metabase
 Mixpanel

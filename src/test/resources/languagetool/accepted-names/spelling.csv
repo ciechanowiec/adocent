@@ -1,0 +1,37 @@
+language,entry,written,expected
+POLISH,QZForms,QZForms,0
+POLISH,Unrelated,QZForms,1
+POLISH,NQMaps,NQMaps,0
+POLISH,Unrelated,NQMaps,1
+POLISH,VXTools,VXTools,0
+POLISH,Unrelated,VXTools,1
+POLISH,QZForms,QZFOrms,1
+POLISH,QZForms,XQZForms,1
+POLISH,QZForms,QZFormsxx,1
+POLISH,QZForms,_QZForms_,0
+POLISH,QZForms,https://example.test/tool[QZForms],0
+POLISH,QZForms Suite,QZForms Suite,0
+POLISH,QZForms Suite,QZForms,1
+POLISH,QZForms Suite,QZForms suite,1
+POLISH,QZForms,QZForms NQMaps,1
+POLISH,Unrelated,`QZForms`,0
+ENGLISH,Velnorax,Velnorax,0
+ENGLISH,Unrelated,Velnorax,1
+ENGLISH,Zunelix,Zunelix,0
+ENGLISH,Unrelated,Zunelix,1
+ENGLISH,Qivatora,Qivatora,0
+ENGLISH,Unrelated,Qivatora,1
+ENGLISH,Velnorax,velnorax,1
+ENGLISH,Velnorax,XVelnorax,1
+ENGLISH,Velnorax,Velnoraxxx,1
+ENGLISH,Velnorax,_Velnorax_,0
+ENGLISH,Velnorax,https://example.test/tool[Velnorax],0
+ENGLISH,Velnorax Suite,Velnorax Suite,0
+ENGLISH,Velnorax Suite,Velnorax,1
+ENGLISH,Velnorax Suite,Velnorax suite,1
+ENGLISH,Velnorax,Velnorax Zunelix,1
+ENGLISH,Unrelated,`Velnorax`,0
+POLISH,QZR,QZRem,1
+POLISH,QZR,QZR-em,0
+ENGLISH,Velnorax,Velnoraxx,1
+ENGLISH,Velnorax,Velnorax,0

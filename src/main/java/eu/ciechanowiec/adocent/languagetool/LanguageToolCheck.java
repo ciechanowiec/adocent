@@ -183,6 +183,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> MarkedPunctuation.keeps(written, match))
             .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
             .filter(match -> FixedCaseName.keeps(worded, this.vocabulary(), match))
+            .filter(match -> AcronymNameSpelling.keeps(worded, this.vocabulary(), match))
             .filter(match -> objecting(worded, match))
             .filter(match -> this.objected(written, worded, checking.expansions(), match))
             .flatMap(
