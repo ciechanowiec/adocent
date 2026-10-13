@@ -98,6 +98,28 @@ record TermSpan(SourceLine line, List<TermWord> words, boolean embedded) {
     }
 
     /**
+     * Tells whether a changed spelling lacks a dictionary-backed inflection of the chosen word.
+     *
+     * <p>An unchanged name needs no dictionary entry. A changed word needs a reading on both sides
+     * and the same dictionary form, so unfamiliar neighbors cannot turn inflection into a typo or
+     * excuse a spelling change in another unfamiliar word.
+     *
+     * @param chosen the occurrence with the same words after diacritics are removed
+     * @return whether a difference remains after accepting case and dictionary-backed inflection
+     */
+    boolean misspelledOtherwise(TermSpan chosen) {
+        return IntStream.range(0, this.words().size()).anyMatch(
+            index -> {
+                TermWord current = this.words().get(index);
+                TermWord previous = chosen.words().get(index);
+                boolean sameSpelling = current.written().equalsIgnoreCase(previous.written());
+                boolean inflection = current.known() && previous.known() && current.lemma().equals(previous.lemma());
+                return !sameSpelling && !inflection;
+            }
+        );
+    }
+
+    /**
      * Tells whether the occurrence is a name: two adjacent capitalized words, at least one of them
      * capitalized by choice rather than by position.
      *

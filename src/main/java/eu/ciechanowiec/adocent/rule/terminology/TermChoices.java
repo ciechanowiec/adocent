@@ -127,7 +127,7 @@ record TermChoices(
     private Optional<TermSpan> misspelled(TermSpan span) {
         return Optional.ofNullable(this.spelled().get(span.foldKey()))
             .filter(_ -> this.polish())
-            .filter(chosen -> !chosen.lowered().equals(span.lowered()))
+            .filter(span::misspelledOtherwise)
             .filter(chosen -> !chosen.known() || !span.known());
     }
 

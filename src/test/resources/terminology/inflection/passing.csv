@@ -1,0 +1,41 @@
+language,body
+ENGLISH,The draft label Velnora is ready. Staff use the draft labels Velnora.
+POLISH,Etykieta robocza Velnora jest gotowa. Zespół wybiera etykietę roboczą Velnora.
+ENGLISH,Staff use the draft labels Velnora. The draft label Velnora is ready.
+POLISH,Zespół wybiera etykietę roboczą Velnora. Etykieta robocza Velnora jest gotowa.
+ENGLISH,The signed contract Zunelix is ready. Staff file the signed contracts Zunelix.
+POLISH,Umowa ramowa Zunelix jest gotowa. Zespół pracuje nad umową ramową Zunelix.
+ENGLISH,Staff file the signed contracts Zunelix. The signed contract Zunelix is ready.
+POLISH,Zespół pracuje nad umową ramową Zunelix. Umowa ramowa Zunelix jest gotowa.
+ENGLISH,The work sample Velnora is ready. Staff label the work samples Velnora.
+POLISH,Próbka robocza Velnora jest gotowa. Zespół pracuje z próbką roboczą Velnora.
+ENGLISH,"== Instructions Velnora
+
+Staff select the instruction Velnora."
+POLISH,"== Instrukcje Velnora
+
+Zespół wybiera instrukcję Velnora."
+ENGLISH,The green label Velnora is ready. Staff use the green labels Velnora.
+POLISH,Etykieta zielona Velnora jest gotowa. Zespół wybiera etykietę zieloną Velnora.
+ENGLISH,The short form Zunelix is ready. Staff check the short forms Zunelix.
+POLISH,Instrukcja krótka Zunelix jest gotowa. Zespół wybiera instrukcję krótką Zunelix.
+ENGLISH,[[sample]]The _Work Sample Velnora_ is ready. Staff check xref:#sample[Work Samples Velnora].
+POLISH,[[sample]]Oto _Próbka Robocza Velnora_. Zespół pracuje z xref:#sample[Próbką Roboczą Velnora].
+ENGLISH,"The work sample Velnora is ready.
+
+|===
+|Item |State
+
+|work samples Velnora |ready
+|==="
+POLISH,"Próbka robocza Velnora jest gotowa.
+
+|===
+|Element |Stan
+
+|próbką roboczą Velnora |gotowa
+|==="
+ENGLISH,The Zunelix Draft Form is ready. Staff check the Zunelix Draft Forms.
+POLISH,Oto Zunelix Umowa Ramowa. Zespół pracuje nad Zunelix Umową Ramową.
+ENGLISH,The green label is ready. Staff use the green labels.
+POLISH,Etykieta zielona jest gotowa. Zespół wybiera etykietę zieloną.
