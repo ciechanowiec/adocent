@@ -220,6 +220,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(MainClause::keeps)
             .filter(ModalInversion::keeps)
             .filter(ModifiedOther::keeps)
+            .filter(NamedEnumeration::keeps)
             .filter(match -> NominalHead.keeps(match, standing))
             .filter(NumberedStage::keeps)
             .filter(PluralSubject::keeps)
