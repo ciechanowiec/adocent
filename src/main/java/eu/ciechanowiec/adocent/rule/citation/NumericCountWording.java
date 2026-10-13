@@ -14,9 +14,18 @@ import java.util.regex.Pattern;
  * to the
  * column where the author wrote it.
  *
- * @param text the text to mask without changing its length
+ * @param text         the text to mask without changing its length
+ * @param decimalComma whether an ambiguous single comma is a decimal separator in authored prose
  */
-record NumericCountWording(CharSequence text) {
+record NumericCountWording(CharSequence text, boolean decimalComma) {
+
+    private static final String SPACED_INTEGER = "\\p{N}{1,3}(?:[ \\x{00A0}\\x{202F}]\\p{N}{3})+";
+
+    private static final Pattern COMMA_DECIMAL = Pattern.compile(
+        "(?<![\\p{L}\\p{N}_,])(?:%s|\\p{N}+),\\p{N}+(?![\\p{L}\\p{N}_]|,\\p{N})".formatted(SPACED_INTEGER)
+    );
+
+    private static final Pattern GROUPED_INTEGER = Pattern.compile("\\p{N}{1,3},\\p{N}{3}");
 
     private static final Pattern YEAR = Pattern.compile(
         "(?<![\\p{L}\\p{N}_./-])[1-9][0-9]{3}\\h*(r\\.)(?![\\p{L}\\p{N}_./-])"
@@ -39,6 +48,7 @@ record NumericCountWording(CharSequence text) {
         Pattern.compile("\\b\\p{N}{4}-\\p{N}{2}-\\p{N}{2}\\b"),
         Pattern.compile("\\b\\p{N}{1,2}:\\p{N}{2}(?::\\p{N}{2})?\\b"),
         Pattern.compile("\\b[vV]?\\p{N}+(?:\\.\\p{N}+)+\\b"),
+        Pattern.compile("\\b\\p{N}{1,3}(?:[, \\x{00A0}\\x{202F}]\\p{N}{3})+\\.\\p{N}+\\b"),
         Pattern.compile("\\b\\p{L}[\\p{L}\\p{N}_]*-\\p{N}+(?:-[\\p{L}\\p{N}_]+)*\\b"),
         Pattern.compile(
             "\\b(?:\\p{N}{1,2}\\s+)?%s(?:\\s+\\p{N}{1,2},?)?\\s+\\p{N}{4}\\b"
@@ -59,6 +69,9 @@ record NumericCountWording(CharSequence text) {
         String normalized = masked.toString();
         NON_COUNTS.stream()
             .flatMap(pattern -> pattern.matcher(normalized).results())
+            .forEach(match -> blank(masked, match));
+        COMMA_DECIMAL.matcher(normalized).results()
+            .filter(match -> this.decimalComma() || !GROUPED_INTEGER.matcher(match.group()).matches())
             .forEach(match -> blank(masked, match));
         return masked.toString();
     }

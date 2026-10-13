@@ -1,0 +1,33 @@
+language,claim,quote
+ENGLISH,The measurement takes 8.0 seconds and covers 47 samples,duration: 8.0 seconds; samples: 12
+ENGLISH,The measurement takes 0.72 seconds and covers 47 samples,duration: 0.72 seconds; samples: 12
+ENGLISH,The measurement takes 41.36 seconds and covers 47 samples,duration: 41.36 seconds; samples: 12
+ENGLISH,The measurement takes 1.234 seconds and covers 47 samples,duration: 1.234 seconds; samples: 12
+ENGLISH,The measurement takes 0.001 seconds and covers 47 samples,duration: 0.001 seconds; samples: 12
+ENGLISH,The measurement takes 2.71828 seconds and covers 47 samples,duration: 2.71828 seconds; samples: 12
+ENGLISH,The mass is 2 468.125 kg for 47 samples,samples: 12
+ENGLISH,The mass is 2 468.125 kg for 47 samples,samples: 12
+ENGLISH,The mass is 2 468.125 kg for 47 samples,samples: 12
+ENGLISH,"Samples have identifiers 6, 12 and 47","identifiers: 6, 12, 18"
+ENGLISH,Release 3.7.2 processes 47 samples,release: 3.7.2; samples: 12
+ENGLISH,The record covers 47 samples,duration: 47.6 seconds
+ENGLISH,The record covers 47 samples,"duration: 47,6 seconds"
+ENGLISH,The record covers 47 samples,"samples: 47,600"
+ENGLISH,The result is 0.72 for 47 samples,samples: 12
+POLISH,"Pomiar trwa 8,0 sekundy i obejmuje 47 próbek",duration: 8.0 seconds; samples: 12
+POLISH,"Pomiar trwa 0,72 sekundy i obejmuje 47 próbek",duration: 0.72 seconds; samples: 12
+POLISH,"Pomiar trwa 41,36 sekundy i obejmuje 47 próbek",duration: 41.36 seconds; samples: 12
+POLISH,"Pomiar trwa 1,234 sekundy i obejmuje 47 próbek",duration: 1.234 seconds; samples: 12
+POLISH,"Pomiar trwa 0,001 sekundy i obejmuje 47 próbek",duration: 0.001 seconds; samples: 12
+POLISH,"Pomiar trwa 2,71828 sekundy i obejmuje 47 próbek",duration: 2.71828 seconds; samples: 12
+POLISH,"Masa wynosi 2 468,125 kg dla 47 próbek",samples: 12
+POLISH,"Masa wynosi 2 468,125 kg dla 47 próbek",samples: 12
+POLISH,"Masa wynosi 2 468,125 kg dla 47 próbek",samples: 12
+POLISH,"Próbki mają identyfikatory 6, 12 i 47","identifiers: 6, 12, 18"
+POLISH,Wydanie 3.7.2 przetwarza 47 próbek,release: 3.7.2; samples: 12
+POLISH,Zapis obejmuje 47 próbek,duration: 47.6 seconds
+POLISH,Zapis obejmuje 47 próbek,"duration: 47,6 seconds"
+POLISH,Zapis obejmuje 47 próbek,"samples: 47,600"
+POLISH,"Wynik wynosi 0,72 dla 47 próbek",samples: 12
+ENGLISH,"The mass is 2,468.125 kg for 47 samples",samples: 12
+POLISH,"Masa wynosi 2468,125 kg dla 47 próbek",samples: 12

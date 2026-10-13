@@ -1,0 +1,47 @@
+language,claim,quote
+ENGLISH,The measurement takes 8.0 seconds,duration: 8.0 seconds
+ENGLISH,The measurement takes 8.0 seconds and covers 12 samples,duration: 8.0 seconds; samples: 12
+ENGLISH,The measurement takes 0.72 seconds,duration: 0.72 seconds
+ENGLISH,The measurement takes 0.72 seconds and covers 12 samples,duration: 0.72 seconds; samples: 12
+ENGLISH,The measurement takes 41.36 seconds,duration: 41.36 seconds
+ENGLISH,The measurement takes 41.36 seconds and covers 12 samples,duration: 41.36 seconds; samples: 12
+ENGLISH,The measurement takes 1.234 seconds,duration: 1.234 seconds
+ENGLISH,The measurement takes 1.234 seconds and covers 12 samples,duration: 1.234 seconds; samples: 12
+ENGLISH,The measurement takes 0.001 seconds,duration: 0.001 seconds
+ENGLISH,The measurement takes 0.001 seconds and covers 12 samples,duration: 0.001 seconds; samples: 12
+ENGLISH,The measurement takes 2.71828 seconds,duration: 2.71828 seconds
+ENGLISH,The measurement takes 2.71828 seconds and covers 12 samples,duration: 2.71828 seconds; samples: 12
+ENGLISH,The value is 8.25 according to the measurement,duration: 8.25 seconds
+ENGLISH,The value is -0.72 according to the measurement,duration change: -0.72 seconds
+ENGLISH,The value is +0.72 according to the measurement,duration change: +0.72 seconds
+ENGLISH,"The value is 0.72, according to the measurement",duration: 0.72 seconds
+ENGLISH,The record covers 2 468 samples,samples: 2468
+ENGLISH,The record covers 2 468 samples,samples: 2468
+ENGLISH,The record covers 2 468 samples,samples: 2468
+ENGLISH,"The record covers 2,468 samples","samples: 2,468"
+ENGLISH,"The record covers 2,468,135 samples","samples: 2,468,135"
+ENGLISH,"Samples have identifiers 6, 12 and 18","identifiers: 6, 12, 18"
+POLISH,"Pomiar trwa 8,0 sekundy",duration: 8.0 seconds
+POLISH,"Pomiar trwa 8,0 sekundy i obejmuje 12 próbek",duration: 8.0 seconds; samples: 12
+POLISH,"Pomiar trwa 0,72 sekundy",duration: 0.72 seconds
+POLISH,"Pomiar trwa 0,72 sekundy i obejmuje 12 próbek",duration: 0.72 seconds; samples: 12
+POLISH,"Pomiar trwa 41,36 sekundy",duration: 41.36 seconds
+POLISH,"Pomiar trwa 41,36 sekundy i obejmuje 12 próbek",duration: 41.36 seconds; samples: 12
+POLISH,"Pomiar trwa 1,234 sekundy",duration: 1.234 seconds
+POLISH,"Pomiar trwa 1,234 sekundy i obejmuje 12 próbek",duration: 1.234 seconds; samples: 12
+POLISH,"Pomiar trwa 0,001 sekundy",duration: 0.001 seconds
+POLISH,"Pomiar trwa 0,001 sekundy i obejmuje 12 próbek",duration: 0.001 seconds; samples: 12
+POLISH,"Pomiar trwa 2,71828 sekundy",duration: 2.71828 seconds
+POLISH,"Pomiar trwa 2,71828 sekundy i obejmuje 12 próbek",duration: 2.71828 seconds; samples: 12
+POLISH,Wartość wynosi 8.25 zgodnie z pomiarem,duration: 8.25 seconds
+POLISH,"Wartość wynosi -0,72 zgodnie z pomiarem",duration change: -0.72 seconds
+POLISH,"Wartość wynosi +0,72 zgodnie z pomiarem",duration change: +0.72 seconds
+POLISH,"Wartość wynosi 0,72, zgodnie z pomiarem",duration: 0.72 seconds
+POLISH,Zapis obejmuje 2 468 próbek,samples: 2468
+POLISH,Zapis obejmuje 2 468 próbek,samples: 2468
+POLISH,Zapis obejmuje 2 468 próbek,samples: 2468
+POLISH,Zapis obejmuje 2 468 próbek,"samples: 2,468"
+POLISH,Zapis obejmuje 2 468 135 próbek,"samples: 2,468,135"
+POLISH,"Próbki mają identyfikatory 6, 12 i 18","identifiers: 6, 12, 18"
+ENGLISH,The measurement takes 8.50 seconds,duration: 8.5 seconds
+POLISH,"Pomiar trwa 8,50 sekundy",duration: 8.5 seconds

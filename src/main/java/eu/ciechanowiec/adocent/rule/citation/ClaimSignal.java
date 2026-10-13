@@ -80,12 +80,13 @@ record ClaimSignal(String name, Pattern written, Kind kind) {
     /**
      * Finds every place this signal is written in a stretch of text.
      *
-     * @param text the stretch to read
+     * @param text         the stretch to read
+     * @param decimalComma whether authored prose uses a comma as its decimal separator
      * @return the matches, in the order they are written
      */
-    Stream<SignalMatch> in(CharSequence text) {
+    Stream<SignalMatch> in(CharSequence text, boolean decimalComma) {
         CharSequence searched = this.kind() == Kind.NUMERIC_COUNT
-            ? new NumericCountWording(text).masked()
+            ? new NumericCountWording(text, decimalComma).masked()
             : text;
         return this.written()
             .matcher(searched)
