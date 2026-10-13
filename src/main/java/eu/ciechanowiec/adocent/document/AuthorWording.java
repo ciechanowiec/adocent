@@ -53,6 +53,8 @@ public record AuthorWording(
         Pattern.compile("^(?:_{4,}|--)\\s*$")
     );
 
+    private static final Pattern CODE = Pattern.compile("`+[^`]+`+");
+
     private static final List<Pattern> INLINE = List.of(
         LanguageMarks.SPAN,
         Pattern.compile("\\b\\p{Alpha}[\\p{Alnum}+_-]*:[^\\s\\[]*\\[[^]]*]"),
@@ -61,7 +63,6 @@ public record AuthorWording(
         Pattern.compile("<<[^>]*>>"),
         Pattern.compile("&(?:#[0-9]+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);"),
         Pattern.compile("\\[\\[[^]]*]]"),
-        Pattern.compile("`+[^`]+`+"),
         Pattern.compile("\\+\\+?\\+?[^+\\s][^+]*\\+\\+?\\+?"),
         Pattern.compile("\\{[\\p{Alnum}_][\\p{Alnum}_-]*}")
     );
@@ -276,8 +277,13 @@ public record AuthorWording(
         );
     }
 
+    /*
+     * Code owns its complete delimiters before a URL or macro inside it can consume the closing
+     * backticks. Reading those damaged delimiters later would pair them with the next code span,
+     * hiding the prose between the spans and exposing the literals they were meant to protect.
+     */
     private static String notation(String text) {
-        String hidden = new ReferenceNaming(text).blanked();
+        String hidden = new ReferenceNaming(blanked(text, CODE)).blanked();
         for (Pattern pattern : INLINE) {
             hidden = blanked(hidden, pattern);
         }
