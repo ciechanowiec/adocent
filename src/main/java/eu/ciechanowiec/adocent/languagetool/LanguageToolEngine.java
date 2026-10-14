@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.airness.Justification;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.languagetool.JLanguageTool;
@@ -38,6 +39,8 @@ public record LanguageToolEngine() {
         Language.ENGLISH, "en-US", Language.POLISH, "pl-PL"
     );
 
+    @SuppressWarnings("AirnessStaticStateIsBounded")
+    @Justification("Keyed by the language enum, so bounded by its constants")
     private static final Map<Language, JLanguageTool> STARTED = new ConcurrentHashMap<>();
 
     /**

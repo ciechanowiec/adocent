@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.fixture;
 
 import java.util.stream.Collectors;
+import lombok.experimental.UtilityClass;
 
 /**
  * One page of markup carrying the wording of the generated sources.
@@ -11,7 +12,8 @@ import java.util.stream.Collectors;
  * so a fixture quoting it would find nothing, which is what proves the block was dropped rather
  * than merely stripped of its tags.
  */
-record WrittenPage() {
+@UtilityClass
+final class WrittenPage {
 
     /**
      * Writes a page of markup carrying the wording of the generated sources.

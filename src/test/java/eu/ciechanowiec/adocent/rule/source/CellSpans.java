@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import java.util.List;
 import java.util.stream.IntStream;
+import lombok.experimental.UtilityClass;
 
 /**
  * Where every cell with text of a workbook stands, read out of the reading for the tests to assert.
@@ -9,7 +10,8 @@ import java.util.stream.IntStream;
  * <p>The reading keeps the places of its cells as numbers, and the tests turn them back into cells to
  * prove where each cell was laid out.
  */
-record CellSpans() {
+@UtilityClass
+final class CellSpans {
 
     /**
      * Gives where every cell that has text stands.

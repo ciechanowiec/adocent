@@ -1,12 +1,14 @@
 package eu.ciechanowiec.adocent.document;
 
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 import org.asciidoctor.ast.StructuralNode;
 
 /**
  * Complete ordinary-prose clauses that explicitly identify or explain one adjacent visual.
  */
-record VisualClauses() {
+@UtilityClass
+final class VisualClauses {
 
     private static final String WORDS = "[\\p{L}\\p{N}][\\p{L}\\p{N} ,'-]*";
 

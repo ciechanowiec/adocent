@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * Named-month date notation shared by prose and typed bibliography fields.
@@ -12,7 +13,8 @@ import java.util.regex.Pattern;
  * date receives one finding, while a number that carries no date shape is left alone. This is a
  * notation check, not a calendar or historical-accuracy check.
  */
-public record DateNotation() {
+@UtilityClass
+public final class DateNotation {
 
     private static final String MONTH = "January|February|March|April|May|June|July|August"
         + "|September|October|November|December";

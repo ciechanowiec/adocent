@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.convert;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * The columns of a list paragraph of a converted DOCX, written into the paragraph itself.
@@ -15,7 +16,8 @@ import java.util.regex.Pattern;
  * everything it may follow and precedes a fixed set of properties, so it goes directly before the
  * first of that set or, where none is present, at the end.
  */
-record DirectListLayout() {
+@UtilityClass
+final class DirectListLayout {
 
     private static final Pattern PROPERTIES = Pattern.compile("<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL);
 

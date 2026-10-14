@@ -9,11 +9,11 @@ import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -32,11 +32,11 @@ public record CitationReading(ParsedDocument parsed) {
     private static final String GROUP = "Citation";
 
     /*
-     * The footnotes of a document, read once for the lifetime of the process. Bounding the claim of
+     * The footnotes of a document, read once while the document is recent. Bounding the claim of
      * each footnote reads the document up to it, and every citation rule reads the same footnotes.
      * The parsed document is a value, so a document read twice is remembered under the same key.
      */
-    private static final Map<ParsedDocument, List<CitedFootnote>> READ = new ConcurrentHashMap<>();
+    private static final BoundedMemory<ParsedDocument, List<CitedFootnote>> READ = BoundedMemory.ofDocuments();
 
     private static final Pattern BOUNDARY = Pattern.compile("[.!?]\\s+");
 
@@ -62,7 +62,7 @@ public record CitationReading(ParsedDocument parsed) {
      * @return the footnotes as written, without substitutions inside their bodies
      */
     public List<CitedFootnote> footnotes() {
-        return READ.computeIfAbsent(this.parsed(), read -> new CitationReading(read).read());
+        return READ.recalled(this.parsed(), read -> new CitationReading(read).read());
     }
 
     private List<CitedFootnote> read() {

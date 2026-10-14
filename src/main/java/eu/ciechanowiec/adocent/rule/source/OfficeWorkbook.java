@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipFile;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
+import lombok.experimental.UtilityClass;
 
 /**
  * An archived workbook of the office format, read for the cells of its worksheets.
@@ -29,7 +30,8 @@ import javax.xml.stream.XMLStreamException;
  * since the office format keeps no shown text beside a number. A formula is not its value, so its
  * text is not read, and a formula the file keeps no result for holds nothing.
  */
-record OfficeWorkbook() {
+@UtilityClass
+final class OfficeWorkbook {
 
     private static final String PACKAGE = "_rels/.rels";
 

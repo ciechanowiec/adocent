@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  *
  * @param characters the character class matching one member of the set
  */
-record SymbolSet(Pattern characters) {
+record Symbols(Pattern characters) {
 
     /**
      * Tells whether a character belongs to the set.

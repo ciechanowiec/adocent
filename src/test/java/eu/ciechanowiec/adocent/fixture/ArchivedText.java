@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.fixture;
 
 import java.util.List;
+import lombok.experimental.UtilityClass;
 
 /**
  * The wording every generated archived source carries.
@@ -17,7 +18,8 @@ import java.util.List;
  * note, a cell written inline - is written where that container is written, because it exists to
  * prove that one part of one format is read at all.
  */
-record ArchivedText() {
+@UtilityClass
+final class ArchivedText {
 
     /**
      * The line a quote is taken from whole.

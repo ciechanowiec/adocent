@@ -13,6 +13,7 @@ import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import lombok.SneakyThrows;
+import lombok.experimental.UtilityClass;
 
 /**
  * Minimal valid workbooks of both formats, written the way the programs that write them lay them out.
@@ -23,7 +24,8 @@ import lombok.SneakyThrows;
  * the open format carries its media type first and uncompressed, a manifest, and a content part whose
  * styles hold the literal text of a number format ahead of the body.
  */
-record WorkbookFiles() {
+@UtilityClass
+final class WorkbookFiles {
 
     /**
      * The archive path the workbooks of the tests are kept under, without a suffix.

@@ -27,8 +27,6 @@ class GenuineListTest {
 
     private static final int COMMENTED_LAST_ITEM = 18;
 
-    private static final GenuineList RULE = new GenuineList(new Vocabulary(Set.of()));
-
     @ParameterizedTest
     @ValueSource(
         strings = {
@@ -46,7 +44,7 @@ class GenuineListTest {
         }
     )
     void acceptsSupportedFormsAndConservativeBoundaries(String body, @TempDir Path root) {
-        assertEquals(List.of(), RULE.findings(parsed(root, body.formatted(), Language.ENGLISH)));
+        assertEquals(List.of(), rule().findings(parsed(root, body.formatted(), Language.ENGLISH)));
     }
 
     @ParameterizedTest
@@ -64,7 +62,7 @@ class GenuineListTest {
         }
     )
     void rejectsClearFormattingDefects(String body, @TempDir Path root) {
-        assertEquals(1, RULE.findings(parsed(root, body.formatted(), Language.ENGLISH)).size());
+        assertEquals(1, rule().findings(parsed(root, body.formatted(), Language.ENGLISH)).size());
     }
 
     @ParameterizedTest
@@ -74,14 +72,14 @@ class GenuineListTest {
             root, "The agreement ends when one of the following events happens:\n\n. " + clause
                 + ",\n. the deadline passes.", Language.ENGLISH
         );
-        assertEquals(List.of(), RULE.findings(document));
+        assertEquals(List.of(), rule().findings(document));
         assertEquals(List.of(), new NumberedParagraphs().findings(document));
     }
 
     @Test
     void retainsAZeroRelativeNounPhrase(@TempDir Path root) {
         assertEquals(
-            List.of(), RULE.findings(
+            List.of(), rule().findings(
                 parsed(root, "The fee includes:\n\n. the materials participants receive,\n. lunch.", Language.ENGLISH)
             )
         );
@@ -90,7 +88,7 @@ class GenuineListTest {
     @Test
     void acceptsPolishNamesAndFragments(@TempDir Path root) {
         assertEquals(
-            List.of(), RULE.findings(
+            List.of(), rule().findings(
                 parsed(
                     root,
                     "Wyjazd obejmuje:\n\n. Warszawę,\n. Kraków,\n. materiały.", Language.POLISH
@@ -101,7 +99,7 @@ class GenuineListTest {
 
     @Test
     void rejectsCapitalizedPolishCommonWords(@TempDir Path root) {
-        List<Finding> found = RULE.findings(
+        List<Finding> found = rule().findings(
             parsed(
                 root,
                 "Opłata obejmuje:\n\n. Materiały,\n. obiad.", Language.POLISH
@@ -144,21 +142,25 @@ class GenuineListTest {
                 |===
                 """, Language.ENGLISH
         );
-        List<Finding> found = RULE.findings(document);
+        List<Finding> found = rule().findings(document);
         assertEquals(1, found.size());
         assertTrue(found.getFirst().message().contains("final fragment"));
     }
 
     @Test
     void retainsItemsAfterCommentsInsideATableCell(@TempDir Path root) {
-        assertEquals(List.of(), RULE.findings(parsed(root, commentedCell("."), Language.ENGLISH)));
+        assertEquals(List.of(), rule().findings(parsed(root, commentedCell("."), Language.ENGLISH)));
     }
 
     @Test
     void reportsTheActualLastItemAfterComments(@TempDir Path root) {
-        List<Finding> found = RULE.findings(parsed(root, commentedCell(","), Language.ENGLISH));
+        List<Finding> found = rule().findings(parsed(root, commentedCell(","), Language.ENGLISH));
         assertEquals(1, found.size());
         assertEquals(COMMENTED_LAST_ITEM, found.getFirst().span().startLine());
+    }
+
+    private static GenuineList rule() {
+        return new GenuineList(new Vocabulary(Set.of()));
     }
 
     private static String commentedCell(String ending) {
@@ -186,7 +188,7 @@ class GenuineListTest {
     @SneakyThrows
     void retainsTheIncludedSourceLocation(@TempDir Path root) {
         Files.writeString(root.resolve("items.adoc"), "The fee includes:\n\n. Materials,\n. lunch.");
-        List<Finding> found = RULE.findings(parsed(root, "include::items.adoc[]", Language.ENGLISH));
+        List<Finding> found = rule().findings(parsed(root, "include::items.adoc[]", Language.ENGLISH));
         assertEquals(1, found.size());
         assertEquals(Path.of("items.adoc"), found.getFirst().span().path());
         assertEquals(3, found.getFirst().span().startLine());
@@ -203,7 +205,7 @@ class GenuineListTest {
             root.resolve("second.adoc"),
             "== Second Set\n\nThe fee includes:\n\n. materials:\n.. paper,\n.. pens.\n. lunch.\n"
         );
-        List<Finding> found = RULE.findings(
+        List<Finding> found = rule().findings(
             parsed(
                 root,
                 "include::first.adoc[]\n\ninclude::second.adoc[]", Language.ENGLISH
@@ -241,7 +243,7 @@ class GenuineListTest {
                     "\\s+", " "
                 )
         );
-        assertEquals(List.of(), RULE.findings(document));
+        assertEquals(List.of(), rule().findings(document));
         assertEquals(List.of(), new NumberedParagraphs().findings(document));
     }
 
@@ -255,7 +257,7 @@ class GenuineListTest {
             root,
             "include::first.adoc[]\nreceive " + object + "\ninclude::second.adoc[]\nreceive leaflets.", Language.ENGLISH
         );
-        assertEquals(List.of(), RULE.findings(document));
+        assertEquals(List.of(), rule().findings(document));
         assertEquals(
             List.of("first.adoc:1:3"), new NumberedParagraphs().findings(document).stream()
                 .map(

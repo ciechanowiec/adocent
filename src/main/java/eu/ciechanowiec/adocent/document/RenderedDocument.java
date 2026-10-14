@@ -1,9 +1,8 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
@@ -40,7 +39,7 @@ public record RenderedDocument(DocumentSource source) {
 
     private static final String SPACE = " ";
 
-    private static final Map<DocumentSource, String> SHOWN = new ConcurrentHashMap<>();
+    private static final BoundedMemory<DocumentSource, String> SHOWN = BoundedMemory.ofDocuments();
 
     /**
      * Renders the document and gives the text a reader reads in it.
@@ -48,7 +47,7 @@ public record RenderedDocument(DocumentSource source) {
      * @return the rendered text, with the markup and the set-aside content dropped
      */
     public String visible() {
-        return SHOWN.computeIfAbsent(this.source(), RenderedDocument::shownIn);
+        return SHOWN.recalled(this.source(), RenderedDocument::shownIn);
     }
 
     private static String shownIn(DocumentSource source) {

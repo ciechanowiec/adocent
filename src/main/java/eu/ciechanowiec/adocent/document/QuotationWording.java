@@ -3,10 +3,9 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -22,15 +21,15 @@ public record QuotationWording(Set<String> evidence) {
     private static final Pattern INLINE = Pattern.compile("\"([^\"\n]+)\"");
 
     /*
-     * The citation originals and the quotation-block lines of a document, each read once for the
-     * lifetime of the process. Reading either costs a pass over the whole document, and every author
+     * The citation originals and the quotation-block lines of a document, each read once while the
+     * document is recent. Reading either costs a pass over the whole document, and every author
      * wording view is built from them, while rules build such a view once per list item or line. The
      * sources are a value, so a document read twice is remembered under the same key, and a lint run
      * holds one document.
      */
-    private static final Map<Cited, Set<String>> CITED = new ConcurrentHashMap<>();
+    private static final BoundedMemory<Cited, Set<String>> CITED = BoundedMemory.ofDocuments();
 
-    private static final Map<DocumentSource, List<String>> BLOCKS = new ConcurrentHashMap<>();
+    private static final BoundedMemory<DocumentSource, List<String>> BLOCKS = BoundedMemory.ofDocuments();
 
     /**
      * Copies the available originals.
@@ -46,7 +45,7 @@ public record QuotationWording(Set<String> evidence) {
      * @param bibliography the bibliography entries those sources declare
      */
     public QuotationWording(DocumentSource source, List<BibliographyEntry> bibliography) {
-        this(CITED.computeIfAbsent(new Cited(source, bibliography), read -> cited(read.source(), read.bibliography())));
+        this(CITED.recalled(new Cited(source, bibliography), read -> cited(read.source(), read.bibliography())));
     }
 
     /**
@@ -78,7 +77,7 @@ public record QuotationWording(Set<String> evidence) {
      * @return the combined local evidence
      */
     public QuotationWording withBlocks(DocumentSource source) {
-        List<String> blocks = BLOCKS.computeIfAbsent(source, QuotationWording::blocks);
+        List<String> blocks = BLOCKS.recalled(source, QuotationWording::blocks);
         return new QuotationWording(
             Stream.concat(this.evidence().stream(), blocks.stream()).collect(Collectors.toSet())
         );

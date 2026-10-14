@@ -48,12 +48,16 @@ record NumberedProseIntroduction(Vocabulary vocabulary) implements BuiltInCheck 
         ListGroup group, ListWording wording, ClauseShape shape, ExplanatoryClause clause
     ) {
         boolean placed = group.ordered() && group.introductionAdjacent() && group.items().size() >= MINIMUM_ITEMS;
+        return placed && !GenuineList.candidate(group, wording, shape) && explained(group, wording, clause);
+    }
+
+    private static boolean explained(ListGroup group, ListWording wording, ExplanatoryClause clause) {
         boolean definite = group.items().stream().allMatch(member -> explanatory(member, wording, clause));
         boolean corroborated = group.items().stream().anyMatch(member -> extended(member, wording, clause))
             && group.items().stream().allMatch(
                 member -> explanatory(member, wording, clause) || corroborated(member, wording, clause)
             );
-        return placed && !GenuineList.candidate(group, wording, shape) && (definite || corroborated);
+        return definite || corroborated;
     }
 
     private static boolean extended(ListMember member, ListWording wording, ExplanatoryClause clause) {

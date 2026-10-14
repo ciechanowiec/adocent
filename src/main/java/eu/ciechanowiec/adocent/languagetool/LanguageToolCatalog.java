@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.airness.Justification;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,8 +43,12 @@ public record LanguageToolCatalog(Language language) {
      * in this process. Reading it once keeps the cost off the callers that ask about one rule at a
      * time, of which the effective registry output alone has several thousand.
      */
+    @SuppressWarnings("AirnessStaticStateIsBounded")
+    @Justification("Keyed by the language enum, so bounded by its constants")
     private static final Map<Language, Map<String, LanguageToolRule>> READ = new ConcurrentHashMap<>();
 
+    @SuppressWarnings("AirnessStaticStateIsBounded")
+    @Justification("Keyed by the language enum, so bounded by its constants")
     private static final Map<Language, Set<RuleId>> AVAILABLE = new ConcurrentHashMap<>();
 
     /*

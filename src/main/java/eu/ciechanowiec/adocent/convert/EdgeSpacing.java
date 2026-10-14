@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.convert;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * The space one paragraph of a converted DOCX asks for above or below itself.
@@ -16,7 +17,8 @@ import java.util.regex.Pattern;
  * sequence and drops one written out of turn, and a space follows the style of a paragraph and the
  * list it belongs to.
  */
-record EdgeSpacing() {
+@UtilityClass
+final class EdgeSpacing {
 
     private static final Pattern EMPTY = Pattern.compile("<w:p\\b([^>]*)/>", Pattern.DOTALL);
 

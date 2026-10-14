@@ -29,15 +29,15 @@ record CalculationReading(CalculationEdges edges, NumberNotation notation) {
 
     private static final char OPENING = '(';
 
-    private static final SymbolSet ADDITIVE = new SymbolSet(Pattern.compile("[+\\x{2212}]"));
+    private static final Symbols ADDITIVE = new Symbols(Pattern.compile("[+\\x{2212}]"));
 
-    private static final SymbolSet MULTIPLICATIVE = new SymbolSet(
+    private static final Symbols MULTIPLICATIVE = new Symbols(
         Pattern.compile("[*\\x{00D7}\\x{00B7}\\x{22C5}/\\x{00F7}]")
     );
 
-    private static final SymbolSet SPACED_MULTIPLICATIVE = new SymbolSet(Pattern.compile("[x:]"));
+    private static final Symbols SPACED_MULTIPLICATIVE = new Symbols(Pattern.compile("[x:]"));
 
-    private static final SymbolSet SIGNS = new SymbolSet(Pattern.compile("[\\-\\x{2212}]"));
+    private static final Symbols SIGNS = new Symbols(Pattern.compile("[\\-\\x{2212}]"));
 
     /**
      * Reads every calculation the line writes out with an equals sign.

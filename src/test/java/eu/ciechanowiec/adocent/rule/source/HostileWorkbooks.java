@@ -4,12 +4,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.experimental.UtilityClass;
 
 /**
  * Workbooks small on disk and built to be large once read, in the shapes an independent review of
  * the workbook reading found (logs/source-workbook-2026-09-24/review-probes).
  */
-record HostileWorkbooks() {
+@UtilityClass
+final class HostileWorkbooks {
 
     /**
      * The number of worksheet parts of {@link #manyParts()}.

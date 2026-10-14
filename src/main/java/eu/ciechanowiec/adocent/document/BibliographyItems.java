@@ -3,10 +3,9 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceRecord;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 /**
@@ -21,11 +20,11 @@ import java.util.stream.Stream;
 public record BibliographyItems(DocumentSource source, Optional<List<SourceRecord>> ownership) {
 
     /*
-     * The items of a document, read once for the lifetime of the process. Reading them costs a pass
+     * The items of a document, read once while the document is recent. Reading them costs a pass
      * over the whole sources section, while rules ask for them once per entry and field. The sources
      * and ownership facts are values, so a document read twice is remembered under the same key.
      */
-    private static final Map<BibliographyItems, List<BibliographyItem>> READ = new ConcurrentHashMap<>();
+    private static final BoundedMemory<BibliographyItems, List<BibliographyItem>> READ = BoundedMemory.ofDocuments();
 
     /**
      * Keeps supplied ownership facts immutable.
@@ -58,7 +57,7 @@ public record BibliographyItems(DocumentSource source, Optional<List<SourceRecor
      * @return the items in expanded encounter order
      */
     public List<BibliographyItem> all() {
-        return READ.computeIfAbsent(this, BibliographyItems::read);
+        return READ.recalled(this, BibliographyItems::read);
     }
 
     private List<BibliographyItem> read() {

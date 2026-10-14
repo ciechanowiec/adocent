@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.experimental.UtilityClass;
 
 /**
  * The seven-level ordered-list definition every ordered list of a converted DOCX is numbered by.
@@ -21,7 +22,8 @@ import java.util.stream.IntStream;
  * over: once as the custom scheme a recent word processor reads, and once as letters for a reader
  * that does not. The namespaces that markup needs are declared by {@link CompatNamespaces}.
  */
-record OrderedLevels() {
+@UtilityClass
+final class OrderedLevels {
 
     /**
      * The identifier the definition is given, high enough not to meet one the converter wrote.

@@ -7,11 +7,11 @@ import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -43,7 +43,7 @@ record ProseText(ParsedDocument parsed) {
      */
     private static final char BLANK = ' ';
 
-    private static final Map<Document, Prose> READ = new ConcurrentHashMap<>();
+    private static final BoundedMemory<Document, Prose> READ = BoundedMemory.ofDocuments();
 
     /**
      * Gives every line the document writes body prose on, masked down to that prose.
@@ -64,7 +64,7 @@ record ProseText(ParsedDocument parsed) {
     }
 
     private Prose remembered() {
-        return READ.computeIfAbsent(this.parsed().document(), _ -> read(this.parsed()));
+        return READ.recalled(this.parsed().document(), _ -> read(this.parsed()));
     }
 
     private static Prose read(ParsedDocument parsed) {

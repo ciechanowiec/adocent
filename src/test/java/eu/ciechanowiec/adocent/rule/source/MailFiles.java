@@ -7,13 +7,15 @@ import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.SneakyThrows;
+import lombok.experimental.UtilityClass;
 
 /**
  * Stored messages written the way a mail client writes them, shaped like the messages of the installed
  * baseline of 25 September 2026 (logs/source-email-2026-09-25, written there by the Python standard
  * mail package): header lines ending in a carriage return and a line feed, a blank line, and a body.
  */
-record MailFiles() {
+@UtilityClass
+final class MailFiles {
 
     /**
      * The archive path the messages of the tests are kept under, without a suffix.

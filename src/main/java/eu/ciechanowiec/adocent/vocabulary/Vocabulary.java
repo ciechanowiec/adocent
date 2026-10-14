@@ -1,8 +1,7 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
-import java.util.Map;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -19,7 +18,13 @@ public record Vocabulary(Set<String> accepted) {
 
     private static final String SPACE = " ";
 
-    private static final Map<String, Pattern> NAME_PATTERNS = new ConcurrentHashMap<>();
+    /*
+     * Room for the names of the largest vocabularies, which every spelling finding is matched against,
+     * while a preview open while the vocabulary is edited cannot gather names without end.
+     */
+    private static final int NAMES = 4096;
+
+    private static final BoundedMemory<String, Pattern> NAME_PATTERNS = new BoundedMemory<>(NAMES);
 
     /**
      * Copies the spellings so that the vocabulary stays the vocabulary it was assembled as.
@@ -94,7 +99,7 @@ public record Vocabulary(Set<String> accepted) {
     }
 
     private static Pattern exact(String name) {
-        return NAME_PATTERNS.computeIfAbsent(
+        return NAME_PATTERNS.recalled(
             name, term -> term.contains(SPACE) ? TermText.bounded(term, 0) : TermText.complete(term, 0)
         );
     }

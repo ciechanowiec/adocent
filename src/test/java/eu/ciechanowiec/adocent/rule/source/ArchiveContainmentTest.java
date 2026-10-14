@@ -20,8 +20,6 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class ArchiveContainmentTest {
 
-    private static final byte[] EMPTY = new byte[0];
-
     @ParameterizedTest
     @ValueSource(
         strings = {
@@ -32,7 +30,7 @@ class ArchiveContainmentTest {
     )
     void acceptsNormalizedRegularFilesWithinTheArchive(String path, @TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
-        Path file = workspace.archive(Path.of(path).normalize().toString(), EMPTY);
+        Path file = workspace.archive(Path.of(path).normalize().toString(), new byte[0]);
         SourceReading reading = workspace.reading(entry(path), Language.ENGLISH);
         assertEquals(Optional.of(file.normalize()), reading.file(reading.entries().getFirst()));
         assertEquals(List.of(), new FileExists(reading.repository()).findings(reading.parsed()));
@@ -49,7 +47,7 @@ class ArchiveContainmentTest {
     )
     void rejectsRealFilesOutsideTheCanonicalArchive(String path, @TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root.resolve("repository"));
-        workspace.archive(Path.of(path).normalize().toString(), EMPTY);
+        workspace.archive(Path.of(path).normalize().toString(), new byte[0]);
         SourceReading reading = workspace.reading(entry(path), Language.POLISH);
         assertEquals(Optional.empty(), reading.file(reading.entries().getFirst()));
         assertRejected(reading);
@@ -63,7 +61,7 @@ class ArchiveContainmentTest {
     @Test
     void rejectsAnAbsolutePathEvenInsideTheArchive(@TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
-        Path file = workspace.archive(ArchiveWorkspace.ARCHIVE, EMPTY);
+        Path file = workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         SourceReading reading = workspace.reading(entry(file.toString()), Language.ENGLISH);
         assertRejected(reading);
     }
@@ -72,7 +70,7 @@ class ArchiveContainmentTest {
     @ValueSource(strings = {".adocent/resources/sources", ".adocent/resources/sources/", "missing.bin", ""})
     void rejectsMissingAndDirectoryPaths(String path, @TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
-        workspace.archive(ArchiveWorkspace.ARCHIVE, EMPTY);
+        workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         assertRejected(workspace.reading(entry(path), Language.ENGLISH));
     }
 
@@ -81,9 +79,9 @@ class ArchiveContainmentTest {
     @SneakyThrows
     void rejectsSurvivingSymlinkComponentsIncludingInternalTargets(String path, @TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root.resolve("repository"));
-        Path file = workspace.archive(ArchiveWorkspace.ARCHIVE, EMPTY);
+        Path file = workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         Path directory = workspace.root().resolve(".adocent/resources/sources");
-        Path outside = workspace.archive("../else.bin", EMPTY).normalize();
+        Path outside = workspace.archive("../else.bin", new byte[0]).normalize();
         Files.createSymbolicLink(directory.resolve("record-link.bin"), file);
         Files.createSymbolicLink(directory.resolve("linked"), directory);
         Files.createSymbolicLink(directory.resolve("outside"), outside.getParent());
@@ -98,7 +96,7 @@ class ArchiveContainmentTest {
     @SneakyThrows
     void preservesNormalizationBeforeSymlinkChecks(@TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
-        Path file = workspace.archive(ArchiveWorkspace.ARCHIVE, EMPTY);
+        Path file = workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         Files.createSymbolicLink(root.resolve(".adocent/resources/sources/link"), root);
         SourceReading reading = workspace.reading(
             entry(".adocent/resources/sources/link/../record.bin"), Language.ENGLISH
@@ -110,7 +108,7 @@ class ArchiveContainmentTest {
     @SneakyThrows
     void reportsTheOriginalIncludedArchiveField(@TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
-        workspace.archive("else.txt", EMPTY);
+        workspace.archive("else.txt", new byte[0]);
         Files.createDirectories(root.resolve("bibliography"));
         Files.writeString(root.resolve("bibliography/entry.adoc"), entry("else.txt"));
         SourceReading reading = workspace.reading("include::../bibliography/entry.adoc[]\n", Language.ENGLISH);
@@ -123,7 +121,7 @@ class ArchiveContainmentTest {
     @Test
     void usesNormalizedValidatedPathsForGitPinning(@TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
-        workspace.archive(ArchiveWorkspace.ARCHIVE, EMPTY);
+        workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         SourceReading reading = workspace.reading(
             entry(".adocent/resources/sources/nested/../record.bin"), Language.ENGLISH
         );
@@ -139,7 +137,7 @@ class ArchiveContainmentTest {
     @SneakyThrows
     void rejectsASpecialFileWithoutTryingToReadItsBytes(@TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
-        Path file = workspace.archive(ArchiveWorkspace.ARCHIVE, EMPTY);
+        Path file = workspace.archive(ArchiveWorkspace.ARCHIVE, new byte[0]);
         Files.delete(file);
         Process process = new ProcessBuilder("mkfifo", file.toString()).start();
         assertEquals(0, process.waitFor());
@@ -153,7 +151,7 @@ class ArchiveContainmentTest {
     @Test
     void quoteReadersCannotReadAnArchiveOutsideTheSubtree(@TempDir Path root) {
         ArchiveWorkspace workspace = new ArchiveWorkspace(root);
-        workspace.archive("else.txt", EMPTY);
+        workspace.archive("else.txt", new byte[0]);
         SourceReading reading = workspace.reading(
             entry("else.txt") + "The gate is open.footnote:gate[<<record>>, line 1: \"+The gate is open.+\".]\n",
             Language.ENGLISH

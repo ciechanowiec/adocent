@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
+import lombok.experimental.UtilityClass;
+
 /**
  * The page a converted DOCX is written onto, and the room a line of it has.
  *
@@ -12,7 +14,8 @@ package eu.ciechanowiec.adocent.convert;
  * four hundred and forty. A drawing is measured in a smaller unit again, of which an inch holds nine
  * hundred fourteen thousand four hundred, so one unit of a page is six hundred thirty five of them.
  */
-record PageArea() {
+@UtilityClass
+final class PageArea {
 
     private static final int WIDTH = 11_906;
 

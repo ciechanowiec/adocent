@@ -2,11 +2,13 @@ package eu.ciechanowiec.adocent.rule.markup;
 
 import eu.ciechanowiec.adocent.document.CharacterReferences;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * Visible reference wording for title comparison, preserving underscores inside names and technical tokens.
  */
-record ReferenceWords() {
+@UtilityClass
+final class ReferenceWords {
 
     private static final Pattern STYLE = Pattern.compile(
         "(?s)(?<![\\p{L}\\p{N}\\\\])([*_`]+)(\\S(?:.*?\\S)?)\\1(?![\\p{L}\\p{N}])"

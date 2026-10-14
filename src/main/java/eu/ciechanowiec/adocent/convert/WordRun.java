@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.convert;
 
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import lombok.experimental.UtilityClass;
 
 /**
  * The runs of text a piece of a converted DOCX is made of.
@@ -11,7 +12,8 @@ import java.util.stream.Collectors;
  * is every piece of text it carries, joined, because a word processor is free to break one written
  * word across as many runs as it likes.
  */
-record WordRun() {
+@UtilityClass
+final class WordRun {
 
     private static final Pattern RUNS = Pattern.compile("<w:r\\b[^>]*>.*?</w:r>", Pattern.DOTALL);
 

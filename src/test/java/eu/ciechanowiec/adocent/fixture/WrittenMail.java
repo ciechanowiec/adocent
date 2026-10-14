@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.fixture;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import lombok.experimental.UtilityClass;
 
 /**
  * One stored message carrying the wording twice, as text and as markup.
@@ -12,7 +13,8 @@ import java.util.Base64;
  * with soft line breaks and one encoded whole - so that the fixture exercises the assembling rather
  * than a message simple enough to need none of it.
  */
-record WrittenMail() {
+@UtilityClass
+final class WrittenMail {
 
     private static final String DELIMITER = "cut-here";
 

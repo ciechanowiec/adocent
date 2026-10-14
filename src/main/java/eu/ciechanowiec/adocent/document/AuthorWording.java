@@ -7,13 +7,13 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceRecord;
+import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -68,13 +68,13 @@ public record AuthorWording(
     );
 
     /*
-     * The two views of a document, read once for the lifetime of the process. Reading them costs a
+     * The two views of a document, read once while the document is recent. Reading them costs a
      * pass over every line with every pattern, and finding the bibliography inside that pass costs a
      * pass of its own, while more than a hundred rules read the same document through them. The
      * sources are a value, so a document read twice is remembered under the same key, and a lint run
      * holds one document.
      */
-    private static final Map<AuthorWording, Views> VIEWED = new ConcurrentHashMap<>();
+    private static final BoundedMemory<AuthorWording, Views> VIEWED = BoundedMemory.ofDocuments();
 
     /**
      * Copies the occurrence set that distinguishes this view from other readings of the same source.
@@ -207,7 +207,7 @@ public record AuthorWording(
     }
 
     private Views views() {
-        return VIEWED.computeIfAbsent(this, AuthorWording::viewsOf);
+        return VIEWED.recalled(this, AuthorWording::viewsOf);
     }
 
     private static Views viewsOf(AuthorWording wording) {

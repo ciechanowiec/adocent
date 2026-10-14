@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.model.ModelDirectory;
 import eu.ciechanowiec.adocent.model.ModelSession;
+import eu.ciechanowiec.airness.Justification;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.util.List;
@@ -31,6 +32,8 @@ record RecognitionModels(ModelSession detector, ModelSession reader, List<String
 
     private static final String READER_DIGEST = "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884";
 
+    @SuppressWarnings("AirnessStaticStateIsBounded")
+    @Justification("Keyed by the model directory the run was started with, so it holds one entry per process")
     private static final Map<Path, RecognitionModels> LOADED = new ConcurrentHashMap<>();
 
     RecognitionModels {

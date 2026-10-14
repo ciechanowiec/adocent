@@ -23,31 +23,31 @@ import java.util.regex.Pattern;
  */
 record CalculationEdges(String text, boolean joinedBefore, boolean joinedAfter, boolean wordedAfter) {
 
-    private static final SymbolSet SPACES = new SymbolSet(Pattern.compile("[ \\t\\x{00A0}\\x{202F}]"));
+    private static final Symbols SPACES = new Symbols(Pattern.compile("[ \\t\\x{00A0}\\x{202F}]"));
 
-    private static final SymbolSet EMPHASIS = new SymbolSet(Pattern.compile("[*_]"));
+    private static final Symbols EMPHASIS = new Symbols(Pattern.compile("[*_]"));
 
-    private static final SymbolSet OPENERS = new SymbolSet(
+    private static final Symbols OPENERS = new Symbols(
         Pattern.compile("[(\\[{|\"'\\x{201C}\\x{201D}\\x{201E}\\x{2018}\\x{2019}\\x{00AB}\\x{00BB}]")
     );
 
-    private static final SymbolSet CONTINUING = new SymbolSet(
+    private static final Symbols CONTINUING = new Symbols(
         Pattern.compile("[)%+\\-\\x{2212}\\x{00D7}*\\x{00B7}\\x{22C5}/\\x{00F7}^]")
     );
 
-    private static final SymbolSet FREE_OPERATORS = new SymbolSet(
+    private static final Symbols FREE_OPERATORS = new Symbols(
         Pattern.compile("[+\\x{2212}\\x{00D7}*\\x{00B7}\\x{22C5}/\\x{00F7}=]")
     );
 
-    private static final SymbolSet SPACED_OPERATORS = new SymbolSet(Pattern.compile("[\\-x:]"));
+    private static final Symbols SPACED_OPERATORS = new Symbols(Pattern.compile("[\\-x:]"));
 
-    private static final SymbolSet SIGNS = new SymbolSet(Pattern.compile("[\\-\\x{2212}]"));
+    private static final Symbols SIGNS = new Symbols(Pattern.compile("[\\-\\x{2212}]"));
 
-    private static final SymbolSet WORDED = new SymbolSet(Pattern.compile("[\\p{L}\\x{2030}\\x{2031}]"));
+    private static final Symbols WORDED = new Symbols(Pattern.compile("[\\p{L}\\x{2030}\\x{2031}]"));
 
-    private static final SymbolSet WORDED_LINE = new SymbolSet(Pattern.compile("[\\p{L}%\\x{2030}\\x{2031}]"));
+    private static final Symbols WORDED_LINE = new Symbols(Pattern.compile("[\\p{L}%\\x{2030}\\x{2031}]"));
 
-    private static final SymbolSet WRAPPING = new SymbolSet(
+    private static final Symbols WRAPPING = new Symbols(
         Pattern.compile("[+\\-\\x{2212}\\x{00D7}*\\x{00B7}\\x{22C5}/\\x{00F7}=]")
     );
 

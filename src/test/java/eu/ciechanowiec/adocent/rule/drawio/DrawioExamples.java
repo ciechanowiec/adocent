@@ -6,11 +6,13 @@ import java.util.Base64;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import lombok.SneakyThrows;
+import lombok.experimental.UtilityClass;
 
 /**
  * Small original XML models and their actual compressed encodings for boundary tests.
  */
-record DrawioExamples() {
+@UtilityClass
+final class DrawioExamples {
 
     static String model(String cells) {
         return "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/>"

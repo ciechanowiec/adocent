@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.airness.Justification;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.util.Collection;
@@ -59,6 +60,10 @@ public record AsciidoctorEngine(Asciidoctor engine) {
 
     private static final Asciidoctor SHARED = started();
 
+    @SuppressWarnings("AirnessStaticStateIsBounded")
+    @Justification(
+        "Keyed by the shared engine and the engine the PDF styling is loaded into, each started once per process"
+    )
     private static final Map<Asciidoctor, ReadWriteLock> CALLS = new ConcurrentHashMap<>();
 
     /**

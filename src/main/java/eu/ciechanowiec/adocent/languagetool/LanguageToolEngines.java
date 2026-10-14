@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.airness.Justification;
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -46,6 +47,8 @@ import org.languagetool.JLanguageTool;
  */
 public record LanguageToolEngines() {
 
+    @SuppressWarnings("AirnessStaticStateIsBounded")
+    @Justification("Keyed by the language enum, so bounded by its constants")
     private static final Map<Language, LentEngines> LENDING = new ConcurrentHashMap<>();
 
     /*
@@ -53,6 +56,8 @@ public record LanguageToolEngines() {
      */
     private static final int LENT_AT_ONCE = ForkJoinPool.getCommonPoolParallelism() + 1;
 
+    @SuppressWarnings("AirnessStaticStateIsBounded")
+    @Justification("Keyed by the language enum, so bounded by its constants")
     private static final Map<Language, Warming> WARMING = new ConcurrentHashMap<>();
 
     /*

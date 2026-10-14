@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.source;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import lombok.experimental.UtilityClass;
 
 /**
  * One connected patch of ink on a map, grown from one of its pixels.
@@ -10,7 +11,8 @@ import java.util.Deque;
  * grown by walking from the first pixel to every pixel that touches one already reached, and what
  * is kept of it is the box that spans it.
  */
-record InkPatch() {
+@UtilityClass
+final class InkPatch {
 
     private static final int[][] NEIGHBOURS = {
         {-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}

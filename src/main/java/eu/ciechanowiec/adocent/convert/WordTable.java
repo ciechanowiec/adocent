@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * The tables of a converted DOCX, and the pieces one of them is made of.
@@ -10,7 +11,8 @@ import java.util.regex.Pattern;
  * renders it as a two-column table naming that role as its style, and the corrections that shape an
  * ordinary table would undo the receding look the record is given elsewhere.
  */
-record WordTable() {
+@UtilityClass
+final class WordTable {
 
     private static final Pattern TABLES = Pattern.compile("<w:tbl>.*?</w:tbl>", Pattern.DOTALL);
 

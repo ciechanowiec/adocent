@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.experimental.UtilityClass;
 
 /**
  * Source fields whose dates are typed values or author-written descriptions.
@@ -30,7 +31,8 @@ import java.util.stream.IntStream;
  * other text fields follows the document's date convention. Typed date fields are checked only by
  * the field-schema rule.
  */
-public record SourceDateFields() {
+@UtilityClass
+public final class SourceDateFields {
 
     private static final Set<SourceFieldName> EXACT = Set.of(
         CommonField.TITLE, CommonField.TYPE, CommonField.IDENTIFIER, DocumentField.NUMBER,

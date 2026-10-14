@@ -5,11 +5,13 @@ import java.util.Map;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * Month cases after explicit Polish prepositions, without inferring an omitted grammatical relation.
  */
-record PolishDateGrammar() {
+@UtilityClass
+final class PolishDateGrammar {
 
     private static final Pattern GOVERNOR = Pattern.compile("(?iu)\\b(w|we|od|do|przed|na)\\s+$");
 

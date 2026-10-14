@@ -8,6 +8,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 import javax.xml.stream.XMLStreamException;
+import lombok.experimental.UtilityClass;
 
 /**
  * The marked-up parts of an archived compressed container, each read on request as it is inflated.
@@ -20,7 +21,8 @@ import javax.xml.stream.XMLStreamException;
  * whole. A part that inflates past the most a workbook part is written to is refused, because a
  * container can compress almost any amount of repeated bytes into almost none.
  */
-record ContainerParts() {
+@UtilityClass
+final class ContainerParts {
 
     /**
      * Opens a container for one reading and closes it when the reading is over.

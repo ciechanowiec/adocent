@@ -3,11 +3,13 @@ package eu.ciechanowiec.adocent.rule.wording;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * Duration values whose role is established by a source field or explicit prose wording.
  */
-public record DurationNotation() {
+@UtilityClass
+public final class DurationNotation {
 
     private static final String UNIT = "(?iu:years?|months?|weeks?|days?|hours?|minutes?|seconds?|milliseconds?"
         + "|lat|lata|rok|roku|miesiąc|miesiące|miesięcy|tydzień|tygodnie|tygodni|dzień|dni"

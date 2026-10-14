@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import lombok.SneakyThrows;
+import lombok.experimental.UtilityClass;
 
 /**
  * A process that speaks on the standard error stream once while muted and once after.
@@ -15,7 +16,8 @@ import lombok.SneakyThrows;
  * the device of the stream, which is the descriptor the muting moves, rather than through a stream
  * object a test harness may have replaced.
  */
-record ErrorStreamVoice() {
+@UtilityClass
+final class ErrorStreamVoice {
 
     static final String MUTED = "muted";
 

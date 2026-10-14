@@ -4,11 +4,13 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.experimental.UtilityClass;
 
 /**
  * Genuine WordprocessingML blocks with editable runs, explicit breaks and measurable cells.
  */
-record CodeBlockFixture() {
+@UtilityClass
+final class CodeBlockFixture {
 
     static final String CHARACTER = "<w:rStyle w:val=\"VerbatimChar\" />";
 

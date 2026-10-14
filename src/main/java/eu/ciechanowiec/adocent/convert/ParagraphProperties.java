@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.convert;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * The properties one paragraph of a converted DOCX declares for itself.
@@ -11,7 +12,8 @@ import java.util.regex.Pattern;
  * out of turn is a property a word processor refuses. Everything written into a paragraph from here
  * therefore goes in beside the property it has to follow rather than wherever it fits.
  */
-record ParagraphProperties() {
+@UtilityClass
+final class ParagraphProperties {
 
     private static final Pattern DECLARED = Pattern.compile(
         "<w:pPr\\b[^>]*>(.*?)</w:pPr>", Pattern.DOTALL

@@ -32,8 +32,8 @@ final class InstrumentalPhrase {
         return switch (match.getRule().getFullId()) {
             case null -> throw new IllegalStateException("A LanguageTool match has no rule identity");
             case "TA_KSIAZKA[2]" -> !demonstrative(match);
-            case FEMININE -> !intervening(match, false);
-            case "ADJ_SUBST_ADJ_UNIFY[1]" -> !intervening(match, true);
+            case FEMININE -> !intervening(match);
+            case "ADJ_SUBST_ADJ_UNIFY[1]" -> !modifiedIntervening(match);
             default -> true;
         };
     }
@@ -44,17 +44,20 @@ final class InstrumentalPhrase {
             && independentNoun(match, words.getLast(), words.getFirst());
     }
 
-    private static boolean intervening(RuleMatch match, boolean withModifier) {
-        List<AnalyzedTokenReadings> words = withModifier ? MarkedTokens.of(match) : PatternTokens.of(match);
-        int expected = withModifier ? TRIPLE : 2;
-        if (words.size() != expected) {
-            return false;
-        }
-        boolean phrase = preceding(match, words.getFirst())
+    private static boolean intervening(RuleMatch match) {
+        List<AnalyzedTokenReadings> words = PatternTokens.of(match);
+        return words.size() == 2 && phrase(match, words);
+    }
+
+    private static boolean modifiedIntervening(RuleMatch match) {
+        List<AnalyzedTokenReadings> words = MarkedTokens.of(match);
+        return words.size() == TRIPLE && phrase(match, words) && agreeing(words.getLast(), words.get(1));
+    }
+
+    private static boolean phrase(RuleMatch match, List<AnalyzedTokenReadings> words) {
+        return preceding(match, words.getFirst())
             .filter(determiner -> instrumental(determiner, words.getFirst()))
             .filter(determiner -> independentNoun(match, words.get(1), determiner)).isPresent();
-        boolean modifierAgrees = !withModifier || agreeing(words.getLast(), words.get(1));
-        return phrase && modifierAgrees;
     }
 
     private static boolean instrumental(AnalyzedTokenReadings modifier, AnalyzedTokenReadings noun) {

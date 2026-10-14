@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import java.util.List;
+import lombok.experimental.UtilityClass;
 
 /**
  * One small price list written in both workbook formats, with the same sheets, rows and cells.
@@ -12,7 +13,8 @@ import java.util.List;
  * price. The office copy stores each number as its literal, and the open copy as the text the writing
  * program showed for it.
  */
-record PricedWorkbooks() {
+@UtilityClass
+final class PricedWorkbooks {
 
     /**
      * The sheets as the workbook lists them.
