@@ -9,6 +9,7 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.languagetool.AnalyzedToken;
+import org.languagetool.AnalyzedTokenReadings;
 
 /**
  * One dictionary reading with the features used in Polish nominal agreement.
@@ -52,6 +53,17 @@ record PolishForm(String kind, Set<String> numbers, Set<String> cases, Set<Strin
      */
     static List<PolishForm> of(String word) {
         return new WordReadings(Language.POLISH).of(word).stream().flatMap(token -> form(token).stream())
+            .filter(form -> form.noun() || form.modifier()).toList();
+    }
+
+    /**
+     * Retains only the nominal readings that remain in the analyzed sentence.
+     *
+     * @param word the contextual token whose readings must not be broadened
+     * @return the noun and modifier forms retained by the engine
+     */
+    static List<PolishForm> analyzed(AnalyzedTokenReadings word) {
+        return word.getReadings().stream().flatMap(token -> form(token).stream())
             .filter(form -> form.noun() || form.modifier()).toList();
     }
 

@@ -23,7 +23,8 @@ final class IntroducedConjunction {
     private static final String COMMA = ",";
 
     private static final List<List<String>> EXPRESSIONS = List.of(
-        List.of("na", "przykład"), List.of("np."), List.of("np", "."), List.of("zwłaszcza"), List.of("szczególnie")
+        List.of("na", "przykład"), List.of("np."), List.of("np", "."), List.of("zwłaszcza"), List.of("szczególnie"),
+        List.of("również")
     );
 
     /**

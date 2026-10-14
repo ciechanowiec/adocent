@@ -42,6 +42,17 @@ final class MarkedTokens {
         return sentence(match).filter(earlier -> earlier.getEndPos() <= token.getStartPos()).toList();
     }
 
+    /**
+     * Gives the later tokens without crossing the sentence that owns the match.
+     *
+     * @param match the LanguageTool match whose sentence is read
+     * @param token the token the others follow
+     * @return the later tokens, in sentence order
+     */
+    static List<AnalyzedTokenReadings> after(RuleMatch match, AnalyzedTokenReadings token) {
+        return sentence(match).filter(later -> later.getStartPos() >= token.getEndPos()).toList();
+    }
+
     private static Stream<AnalyzedTokenReadings> sentence(RuleMatch match) {
         return Optional.ofNullable(match.getSentence()).stream()
             .flatMap(sentence -> Arrays.stream(sentence.getTokensWithoutWhitespace()))

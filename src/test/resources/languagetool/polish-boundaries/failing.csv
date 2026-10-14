@@ -1,0 +1,45 @@
+language,body,rule,column
+POLISH,W katalogu jest pięć pliki.,NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU,17
+ENGLISH,The sample contains 12 module.,CD_NN,24
+POLISH,Pięć jeden z dwustu wniosków odrzucono.,NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU,1
+ENGLISH,The sample contains 42 module.,CD_NN,24
+POLISH,Dwadzieścia jeden z dwustu wnioski odrzucono.,NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU,1
+ENGLISH,The sample contains 200 module.,CD_NN,25
+POLISH,Dziesięć jeden z dwustu wniosków odrzucono.,NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU,1
+ENGLISH,The sample contains 12 new module.,CD_NN,28
+POLISH,Zapisano wynik. Pięć jeden z dwustu wniosków odrzucono.,NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU,17
+ENGLISH,The result was saved. The sample contains 42 module.,CD_NN,46
+POLISH,Przyjdę również gdy zadzwonisz.,BRAK_PRZECINKA_GDY,9
+ENGLISH,"I will come,even when you call.",COMMA_PARENTHESIS_WHITESPACE,12
+POLISH,Wyślij list również gdy urząd jest zamknięty.,BRAK_PRZECINKA_GDY,13
+ENGLISH,"Send the letter,even when the office is closed.",COMMA_PARENTHESIS_WHITESPACE,16
+POLISH,"Wyślij list, potem również gdy urząd jest zamknięty.",BRAK_PRZECINKA_GDY,20
+ENGLISH,"Send the letter,then again when the office is closed.",COMMA_PARENTHESIS_WHITESPACE,16
+POLISH,Wyślij list na przykład gdy urząd jest zamknięty.,BRAK_PRZECINKA_GDY,16
+ENGLISH,"Send the letter,for example when the office is closed.",COMMA_PARENTHESIS_WHITESPACE,16
+POLISH,Paczka jest tak duża jak skrzynia.,ROWNIE_JAK,21
+ENGLISH,"The parcel is large,like the box.",COMMA_PARENTHESIS_WHITESPACE,20
+POLISH,"Zmień etykietę, tak aby paczka mogła być pakowana tak szybko jak potrafisz.",ROWNIE_JAK,61
+ENGLISH,"Change the label so that the parcel can be packed quickly,as you requested.",COMMA_PARENTHESIS_WHITESPACE,58
+POLISH,Wygląda równie dobrze jak dawniej.,ROWNIE_JAK,22
+ENGLISH,"It looks good,as it did before.",COMMA_PARENTHESIS_WHITESPACE,14
+POLISH,"Zmień etykietę, tak aby paczka wyglądała jak chce kierownik.",ROWNIE_JAK,41
+ENGLISH,"Change the label so that the parcel looks good,as the manager requested.",COMMA_PARENTHESIS_WHITESPACE,47
+POLISH,"System wymienia plik, na których działa edytor.",ZDANIE_PODRZEDNE_Z_KTORY_LUB_JAKI,26
+ENGLISH,The files that holds the records are ready.,PLURAL_THAT_WHICH_WHO_AGREEMENT,16
+POLISH,"To program, w których działa moduł.",ZDANIE_PODRZEDNE_Z_KTORY_LUB_JAKI,15
+ENGLISH,The programs that runs the tests are ready.,PLURAL_THAT_WHICH_WHO_AGREEMENT,19
+POLISH,"To dokument, o których mówi autor.",ZDANIE_PODRZEDNE_Z_KTORY_LUB_JAKI,16
+ENGLISH,The documents that describes the records are ready.,PLURAL_THAT_WHICH_WHO_AGREEMENT,20
+POLISH,"Wymieniono autorów, na które czeka redaktor.",ZDANIE_PODRZEDNE_Z_KTORY_LUB_JAKI,24
+ENGLISH,The authors that writes the records are ready.,PLURAL_THAT_WHICH_WHO_AGREEMENT,18
+POLISH,Można czytać lub pisać lub rysować.,BRAK_PRZECINKA_ANI,23
+ENGLISH,I can read or write or or draw.,ENGLISH_WORD_REPEAT_RULE,21
+POLISH,W hotelu lub na dworcu lub w domu można pisać.,BRAK_PRZECINKA_ANI,23
+ENGLISH,In a hotel or at a station or or at home I can write.,ENGLISH_WORD_REPEAT_RULE,28
+POLISH,W hotelu lub na dworcu można czytać lub pisać lub rysować.,BRAK_PRZECINKA_ANI,46
+ENGLISH,In a hotel or at a station I can read or write or or draw.,ENGLISH_WORD_REPEAT_RULE,48
+POLISH,Można czytać albo pisać albo rysować.,BRAK_PRZECINKA_ANI,24
+ENGLISH,I can read or or write or draw.,ENGLISH_WORD_REPEAT_RULE,12
+POLISH,"Zmień etykietę, tak aby paczka wyglądała jak każda działa.",ROWNIE_JAK,41
+ENGLISH,"Change the label so that the parcel looks good,as each one works.",COMMA_PARENTHESIS_WHITESPACE,47

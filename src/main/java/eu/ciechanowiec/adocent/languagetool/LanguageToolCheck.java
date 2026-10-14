@@ -207,6 +207,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(ClausalNegation::keeps)
             .filter(CodeBoundaryRepetition::keeps)
             .filter(CodeModifiedNoun::keeps)
+            .filter(CompoundCardinal::keeps)
             .filter(CompoundSubject::keeps)
             .filter(CoordinatedGenitiveNumber::keeps)
             .filter(CoordinatedNounModifiers::keeps)
@@ -231,10 +232,13 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(PossessiveIts::keeps)
             .filter(PossessiveNoun::keeps)
             .filter(PostposedModifier::keeps)
+            .filter(PrepositionalRelative::keeps)
             .filter(PrepositionalTo::keeps)
+            .filter(PurposeComparison::keeps)
             .filter(RangedCause::keeps)
             .filter(RelativeAttachment::keeps)
             .filter(RelativeOne::keeps)
+            .filter(SeparateAlternatives::keeps)
             .filter(SeparateNegation::keeps)
             .filter(TerminalPlural::keeps);
     }
