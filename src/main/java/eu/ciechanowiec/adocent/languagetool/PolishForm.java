@@ -107,8 +107,12 @@ record PolishForm(String kind, Set<String> numbers, Set<String> cases, Set<Strin
      */
     static boolean agree(PolishForm... readings) {
         List<PolishForm> forms = List.of(readings);
-        return !forms.isEmpty() && shared(forms, PolishForm::numbers)
-            && shared(forms, PolishForm::cases) && shared(forms, PolishForm::genders);
+        return !forms.isEmpty() && consistent(forms);
+    }
+
+    private static boolean consistent(List<PolishForm> forms) {
+        return shared(forms, PolishForm::numbers) && shared(forms, PolishForm::cases)
+            && shared(forms, PolishForm::genders);
     }
 
     private static boolean shared(List<PolishForm> forms, Function<PolishForm, Set<String>> feature) {

@@ -35,10 +35,7 @@ final class PolishAgreement {
 
     private static boolean triple(RuleMatch match) {
         List<AnalyzedTokenReadings> words = MarkedTokens.of(match);
-        if (words.size() != TRIPLE) {
-            return false;
-        }
-        return agreeing(words) || recipient(match, words);
+        return words.size() == TRIPLE && (agreeing(words) || recipient(match, words));
     }
 
     private static boolean agreeing(List<AnalyzedTokenReadings> words) {

@@ -61,8 +61,9 @@ final class ClausalNegation {
             && COMMA.equals(before.getLast().getToken());
         List<AnalyzedTokenReadings> instruction = before.reversed().stream().skip(1)
             .takeWhile(token -> !COMMA.equals(token.getToken())).toList();
-        return negativeAlternative && closed && !instruction.isEmpty()
+        boolean adverbial = !instruction.isEmpty()
             && instruction.stream().allMatch(token -> token.hasPosTagStartingWith("adv"));
+        return negativeAlternative && closed && adverbial;
     }
 
     private static boolean pairedExplanation(

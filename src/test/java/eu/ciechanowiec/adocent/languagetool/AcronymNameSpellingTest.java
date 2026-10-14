@@ -36,8 +36,7 @@ class AcronymNameSpellingTest {
     @ParameterizedTest
     @CsvFileSource(resources = "/languagetool/accepted-names/spelling.csv", numLinesToSkip = 1)
     void acceptsOnlyCompleteDeclaredSpellings(Language language, String entry, String written, int expected) {
-        String body = language == Language.POLISH
-            ? "Test dotyczy %s.".formatted(written) : "The sample uses %s.".formatted(written);
+        String body = (language == Language.POLISH ? "Test dotyczy %s." : "The sample uses %s.").formatted(written);
         String rule = language == Language.POLISH ? POLISH_ENDING : ENGLISH_SPELLING;
         List<LanguageToolFinding> raised = this.raised(language, body, new Vocabulary(Set.of(entry)));
         assertEquals(expected, raised.stream().filter(finding -> rule.equals(finding.rule().name())).count(), body);

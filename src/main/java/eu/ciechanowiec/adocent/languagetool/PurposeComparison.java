@@ -33,16 +33,20 @@ final class PurposeComparison {
 
     private static boolean independent(RuleMatch match) {
         List<AnalyzedTokenReadings> marked = MarkedTokens.of(match);
-        return !marked.isEmpty() && "jak".equalsIgnoreCase(marked.getLast().getToken())
+        return endsWithJak(marked)
             && purpose(MarkedTokens.before(match, marked.getLast()))
             && nominal(MarkedTokens.after(match, marked.getLast()));
+    }
+
+    private static boolean endsWithJak(List<AnalyzedTokenReadings> marked) {
+        return !marked.isEmpty() && "jak".equalsIgnoreCase(marked.getLast().getToken());
     }
 
     private static boolean purpose(List<AnalyzedTokenReadings> before) {
         int opener = IntStream.range(0, before.size()).filter(index -> comparison(before.get(index)))
             .reduce((_, last) -> last).orElse(-1);
-        return opener >= 0 && opener + 1 < before.size()
-            && "tak".equalsIgnoreCase(before.get(opener).getToken())
+        boolean followed = opener >= 0 && opener + 1 < before.size();
+        return followed && "tak".equalsIgnoreCase(before.get(opener).getToken())
             && PURPOSE.contains(before.get(opener + 1).getToken());
     }
 

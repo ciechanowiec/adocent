@@ -45,8 +45,12 @@ final class CompoundCardinal {
 
     private static boolean compound(RuleMatch match) {
         List<AnalyzedTokenReadings> words = PatternTokens.of(match);
-        return words.size() == 2 && tens(words.getFirst()) && "jeden".equalsIgnoreCase(words.getLast().getToken())
+        return tensAndOne(words)
             && counted(MarkedTokens.after(match, words.getLast()), genders(words.getFirst()));
+    }
+
+    private static boolean tensAndOne(List<AnalyzedTokenReadings> words) {
+        return words.size() == 2 && tens(words.getFirst()) && "jeden".equalsIgnoreCase(words.getLast().getToken());
     }
 
     private static boolean tens(AnalyzedTokenReadings token) {
