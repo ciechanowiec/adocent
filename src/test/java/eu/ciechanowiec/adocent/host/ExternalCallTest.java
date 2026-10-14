@@ -83,16 +83,7 @@ class ExternalCallTest {
     void boundsReadingThenWaitingWhetherOrNotTheToolClosesItsOutput(String command) {
         ExternalCall call = new ExternalCall(new ProcessBuilder("sh", "-c", command).start(), BRIEF);
         try {
-            IOException failure = assertTimeout(
-                COMPLETION,
-                () -> assertThrows(
-                    IOException.class,
-                    () -> {
-                        call.bytes();
-                        call.ended();
-                    }
-                )
-            );
+            IOException failure = assertTimeout(COMPLETION, () -> assertThrows(IOException.class, call::bytes));
             assertTrue(String.valueOf(failure.getMessage()).contains("timed out"));
             assertTrue(call.started().waitFor(TERMINATION));
             assertFalse(call.started().isAlive());
