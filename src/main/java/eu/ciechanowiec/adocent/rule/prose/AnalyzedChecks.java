@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
+import lombok.experimental.UtilityClass;
 
 /**
  * The batch of prose rules that read a sentence through a model rather than through a pattern.
@@ -9,14 +10,15 @@ import java.util.List;
  * <p>The rules read the parts of speech the grammar engine gives the words of a sentence.
  * They retain their separate grammatical predicates and source scopes.
  */
-record AnalyzedChecks() {
+@UtilityClass
+final class AnalyzedChecks {
 
     /**
      * Gives every rule of the batch.
      *
      * @return the rules, each ready to read a document
      */
-    List<BuiltInCheck> all() {
+    static List<BuiltInCheck> all() {
         return List.of(
             new BuriedVerb()
         );

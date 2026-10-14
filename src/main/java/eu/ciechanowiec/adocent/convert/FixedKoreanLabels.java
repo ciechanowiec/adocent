@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * Exact Korean labels in an exported DOCX, independent of Word's repeating native counter.
@@ -17,7 +18,8 @@ import java.util.regex.Pattern;
  * labels are left alone, so formatting twice neither duplicates definitions nor renumbers edited
  * items. Reordering these items requires another export from the AsciiDoc source.
  */
-record FixedKoreanLabels() {
+@UtilityClass
+final class FixedKoreanLabels {
 
     private static final String DOCUMENT = "word/document.xml";
 
@@ -50,8 +52,8 @@ record FixedKoreanLabels() {
      * @param archive the archive after its ordered numbering has been unified
      * @return the archive with exact Korean markers
      */
-    DocxArchive applied(DocxArchive archive) {
-        String part = new NumberingPart().name();
+    static DocxArchive applied(DocxArchive archive) {
+        String part = NumberingPart.name();
         String numbering = archive.text(part);
         if (!archive.carries(DOCUMENT) || !numbering.contains(CLOSING)) {
             return archive;

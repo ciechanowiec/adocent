@@ -10,13 +10,15 @@ import eu.ciechanowiec.adocent.facts.TechnicalField;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
+import lombok.experimental.UtilityClass;
 
 /**
  * The source-field identities the wording catalog must define.
  */
-record SourceFieldNames() {
+@UtilityClass
+final class SourceFieldNames {
 
-    List<SourceFieldName> all() {
+    static List<SourceFieldName> all() {
         return Stream.<SourceFieldName[]>of(
             CommonField.values(), AccessField.values(), CorrespondenceField.values(), PublicationField.values(),
             DocumentField.values(), TechnicalField.values()

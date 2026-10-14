@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
 import java.util.List;
+import lombok.experimental.UtilityClass;
 
 /**
  * Everything corrected in the numbering of a converted DOCX, in the order it is corrected.
@@ -9,7 +10,8 @@ import java.util.List;
  * lists is unified, so that the shape the headings were given is already standing when the ordered
  * shapes are gathered up and can be told apart from them.
  */
-record NumberingCorrections() {
+@UtilityClass
+final class NumberingCorrections {
 
     /**
      * Names everything corrected in the numbering, in order.
@@ -17,7 +19,7 @@ record NumberingCorrections() {
      * @param archive the converted document carrying its reference fonts and styles
      * @return the corrections to apply, first to last
      */
-    List<PartTransform> all(DocxArchive archive) {
+    static List<PartTransform> all(DocxArchive archive) {
         StyleFonts styles = new StyleFonts(archive.text("word/styles.xml"));
         return List.of(
             new CompatNamespaces(),

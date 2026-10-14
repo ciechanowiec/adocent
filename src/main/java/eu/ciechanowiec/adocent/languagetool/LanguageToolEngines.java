@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ForkJoinPool;
 import java.util.function.Function;
+import lombok.experimental.UtilityClass;
 import org.languagetool.JLanguageTool;
 
 /**
@@ -45,7 +46,8 @@ import org.languagetool.JLanguageTool;
  * reads with it while a thread of its own reads with it too. The warming starts it as well, so the
  * rules of the language are read while the document is parsed rather than after.
  */
-public record LanguageToolEngines() {
+@UtilityClass
+public final class LanguageToolEngines {
 
     @SuppressWarnings("AirnessStaticStateIsBounded")
     @Justification("Keyed by the language enum, so bounded by its constants")
@@ -79,7 +81,7 @@ public record LanguageToolEngines() {
      * @param reading  what is read with the engine
      * @return what the reading answered with
      */
-    public <T> T with(Language language, Function<? super JLanguageTool, T> reading) {
+    public static <T> T with(Language language, Function<? super JLanguageTool, T> reading) {
         return lending(language).withAny(reading);
     }
 
@@ -93,7 +95,7 @@ public record LanguageToolEngines() {
      * @return what the reading answered with
      * @throws FailedRunException when the thread is interrupted while it waits for an engine
      */
-    public <T> T with(IgnoredSpellings ignored, Function<? super JLanguageTool, T> reading) {
+    public static <T> T with(IgnoredSpellings ignored, Function<? super JLanguageTool, T> reading) {
         return lending(ignored.language()).with(ignored, reading);
     }
 
@@ -103,7 +105,7 @@ public record LanguageToolEngines() {
      *
      * @param language the language the engines read
      */
-    public void warmingAhead(Language language) {
+    public static void warmingAhead(Language language) {
         warming(language);
     }
 
@@ -115,9 +117,9 @@ public record LanguageToolEngines() {
      * @return the engine that was warmed, told those spellings, which is the one lent next
      * @throws FailedRunException when the engine cannot read the sentence it is warmed with
      */
-    public JLanguageTool warmed(IgnoredSpellings ignored) {
+    public static JLanguageTool warmed(IgnoredSpellings ignored) {
         warming(ignored.language()).awaited();
-        return this.with(ignored, engine -> engine);
+        return with(ignored, engine -> engine);
     }
 
     private static LentEngines lending(Language language) {
@@ -133,8 +135,8 @@ public record LanguageToolEngines() {
      * built, and the lent engine is left idle for the reading that waits for it.
      */
     private static void warm(Language language) {
-        read(new LanguageToolEngine().startedFor(language));
-        new LanguageToolEngines().with(language, LanguageToolEngines::read);
+        read(LanguageToolEngine.startedFor(language));
+        with(language, LanguageToolEngines::read);
     }
 
     private static JLanguageTool read(JLanguageTool engine) {

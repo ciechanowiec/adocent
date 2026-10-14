@@ -132,7 +132,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             expansions,
             IgnoredSpellings.of(this.parsed().document().language(), this.vocabulary(), expansions)
         );
-        new LanguageToolEngines().warmed(checking.ignored());
+        LanguageToolEngines.warmed(checking.ignored());
         return this.checked()
             .toList()
             .parallelStream()
@@ -150,7 +150,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             checking.expansions(), checking.ignored()
         );
         PairedPunctuation punctuation = PairedPunctuation.of(prose, scoped.readings());
-        return new LanguageToolEngines().with(scoped.ignored(), engine -> this.raised(engine, scoped, prose))
+        return LanguageToolEngines.with(scoped.ignored(), engine -> this.raised(engine, scoped, prose))
             .stream()
             .filter(punctuation::keeps)
             .filter(raised -> prose.standing() || !SENTENCE_SHAPE.contains(raised.rule().name()))

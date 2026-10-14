@@ -40,7 +40,7 @@ class FootnoteMeasurementReuseTest {
 
     private static JsonNode rendered(Path root, String change, boolean warm) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        new PdfPasses().rendered(manifest -> changedPass(workspace, manifest, change, warm));
+        PdfPasses.rendered(manifest -> changedPass(workspace, manifest, change, warm));
         return new FootnoteEvidence(root).read();
     }
 
@@ -53,7 +53,7 @@ class FootnoteMeasurementReuseTest {
         workspace.written("= Measurements\n:notitle:\n\n" + paragraphs);
         String face = changed && FONT_CHANGE.equals(change) ? "SourceSerif4-Bold.ttf" : "SourceSerif4-Regular.ttf";
         Files.copy(
-            workspace.resources().carried().fonts().resolve(face), workspace.root().resolve("note.ttf"),
+            StagedResources.fonts().resolve(face), workspace.root().resolve("note.ttf"),
             StandardCopyOption.REPLACE_EXISTING
         );
         Path theme = workspace.written("measurement.yml", theme(change, changed)).value();
@@ -94,11 +94,11 @@ class FootnoteMeasurementReuseTest {
             .attribute("adocent-footnote-layout", manifest.toString())
             .attribute("pdf-theme", theme.toString())
             .attribute("pdf-themesdir", resources.themes().toString())
-            .attribute("pdf-fontsdir", workspace.root() + "," + resources.carried().fonts() + ",GEM_FONTS_DIR")
+            .attribute("pdf-fontsdir", workspace.root() + "," + StagedResources.fonts() + ",GEM_FONTS_DIR")
             .build();
         Options options = Options.builder().backend("pdf").safe(SafeMode.UNSAFE).standalone(true)
             .baseDir(workspace.root().toFile()).toFile(workspace.root().resolve("notes.pdf").toFile())
             .attributes(attributes).build();
-        new StyledEngine().engine().rendered(workspace.root().resolve("document.adoc").toFile(), options);
+        StyledEngine.engine().rendered(workspace.root().resolve("document.adoc").toFile(), options);
     }
 }

@@ -32,16 +32,16 @@ class LanguageToolEnginesTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void lendsTheSameEngineAgainOnceItIsHandedBack(Language language) {
-        LanguageToolEngines engines = new LanguageToolEngines();
-        assertSame(engines.with(language, engine -> engine), engines.with(language, engine -> engine));
+        assertSame(
+            LanguageToolEngines.with(language, engine -> engine), LanguageToolEngines.with(language, engine -> engine)
+        );
     }
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void lendsAnotherEngineWhileOneIsLent(Language language) {
-        LanguageToolEngines engines = new LanguageToolEngines();
-        List<JLanguageTool> both = engines.with(
-            language, outer -> engines.with(language, inner -> List.of(outer, inner))
+        List<JLanguageTool> both = LanguageToolEngines.with(
+            language, outer -> LanguageToolEngines.with(language, inner -> List.of(outer, inner))
         );
         assertNotSame(both.getFirst(), both.getLast());
     }
@@ -50,8 +50,8 @@ class LanguageToolEnginesTest {
     @EnumSource(Language.class)
     void lendsNoEngineTheRunReadsWithOnItsOwnThread(Language language) {
         assertNotSame(
-            new LanguageToolEngine().startedFor(language),
-            new LanguageToolEngines().with(language, engine -> engine)
+            LanguageToolEngine.startedFor(language),
+            LanguageToolEngines.with(language, engine -> engine)
         );
     }
 
@@ -59,30 +59,36 @@ class LanguageToolEnginesTest {
     @EnumSource(Language.class)
     void lendsAnEngineWithEveryRuleOn(Language language) {
         assertEquals(
-            active(new LanguageToolEngine().startedFor(language)),
-            new LanguageToolEngines().with(language, LanguageToolEnginesTest::active)
+            active(LanguageToolEngine.startedFor(language)),
+            LanguageToolEngines.with(language, LanguageToolEnginesTest::active)
         );
     }
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void lendsTheWarmedEngineNext(Language language) {
-        LanguageToolEngines engines = new LanguageToolEngines();
-        assertSame(engines.warmed(IgnoredSpellings.none(language)), engines.with(language, engine -> engine));
+        assertSame(
+            LanguageToolEngines.warmed(IgnoredSpellings.none(language)), LanguageToolEngines.with(
+                language, engine -> engine
+            )
+        );
     }
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void lendsTheEngineWarmedAheadNext(Language language) {
-        LanguageToolEngines engines = new LanguageToolEngines();
-        engines.warmingAhead(language);
-        assertSame(engines.warmed(IgnoredSpellings.none(language)), engines.with(language, engine -> engine));
+        LanguageToolEngines.warmingAhead(language);
+        assertSame(
+            LanguageToolEngines.warmed(IgnoredSpellings.none(language)), LanguageToolEngines.with(
+                language, engine -> engine
+            )
+        );
     }
 
     @Test
     void lendsAnEngineThatSkipsTheToldSpellingAndObjectsToItsLowercaseForm() {
         String prefix = "The %s report and the ".formatted(TOLD);
-        List<Integer> objected = new LanguageToolEngines().with(
+        List<Integer> objected = LanguageToolEngines.with(
             new IgnoredSpellings(Language.ENGLISH, Set.of(TOLD)),
             engine -> misspelled(engine, prefix + TOLD.toLowerCase(Locale.ROOT) + " report arrived.")
         );

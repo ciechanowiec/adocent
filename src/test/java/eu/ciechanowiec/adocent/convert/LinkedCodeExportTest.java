@@ -92,7 +92,7 @@ class LinkedCodeExportTest {
             new SourceDocument(input), new CitationTree(new CitationReading(workspace.parsed(input))),
             workspace.resources()
         ).into(root.resolve("linked-code.pdf"));
-        new StyledEngine().engine().requiring(workspace.carried("linked-code-evidence.rb").value().toString());
+        StyledEngine.engine().requiring(workspace.carried("linked-code-evidence.rb").value().toString());
         JsonNode pages = new ObjectMapper().readTree(Files.readString(root.resolve("linked-code-evidence.json")));
         for (String example : TOKENS) {
             assertFrame(pages, example, 1, NAVY);

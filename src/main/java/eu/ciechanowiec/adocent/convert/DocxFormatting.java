@@ -44,13 +44,12 @@ record DocxFormatting(Path target, List<ExampleBoundary> examples) {
      * Corrects the archive where it stands.
      */
     void applied() {
-        NumberingPart part = new NumberingPart();
         DocxArchive original = DocxArchive.read(this.target());
         DocxArchive unified = corrected(
-            original, part.name(), new NumberingCorrections().all(original)
+            original, NumberingPart.name(), NumberingCorrections.all(original)
         );
-        DocxArchive numbered = new FixedKoreanLabels().applied(unified);
-        String numbering = numbered.text(part.name());
+        DocxArchive numbered = FixedKoreanLabels.applied(unified);
+        String numbering = numbered.text(NumberingPart.name());
         List<PartTransform> body = new DocumentCorrections(this.examples()).all(
             NumberingLevels.in(numbering),
             ContinuationNumbers.in(numbering),
@@ -58,9 +57,9 @@ record DocxFormatting(Path target, List<ExampleBoundary> examples) {
             new CodeStyles(numbered.text(STYLES))
         );
         DocxArchive footnoted = corrected(
-            corrected(numbered, STYLES, new StyleCorrections().all()), FOOTNOTES, new FootnoteCorrections().all()
+            corrected(numbered, STYLES, StyleCorrections.all()), FOOTNOTES, FootnoteCorrections.all()
         );
-        new ConsecutiveNotes().applied(corrected(footnoted, DOCUMENT, body)).writtenTo(this.target());
+        ConsecutiveNotes.applied(corrected(footnoted, DOCUMENT, body)).writtenTo(this.target());
     }
 
     private static DocxArchive corrected(

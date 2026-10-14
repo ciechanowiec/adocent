@@ -36,7 +36,7 @@ record Abstractness(String word) {
         Map.entry("ies", "y"), Map.entry("es", ""), Map.entry("s", "")
     );
 
-    private static final Map<String, Integer> GRADES = new GradeList(List.of(BASE, CURATED)).assembled();
+    private static final Map<String, Integer> GRADES = new GradedWords(List.of(BASE, CURATED)).assembled();
 
     private static final Set<String> FUNCTION = Set.copyOf(
         new WordingCorpus(FUNCTION_WORDS).entries()

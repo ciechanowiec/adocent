@@ -2,17 +2,10 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
-import lombok.SneakyThrows;
 
 /**
  * The LanguageTool findings of one rule per language, raised against a one-paragraph document.
@@ -31,18 +24,9 @@ record SingleRuleCheck(Path root, String title, String polish, String english) {
      * @param body     the paragraph
      * @return the findings of the rule of the language
      */
-    @SneakyThrows
     List<LanguageToolFinding> findings(Language language, String body) {
-        Path input = this.root().resolve(
-            "%s.%s.adoc".formatted(this.title().toLowerCase(Locale.ROOT), language.label())
-        );
-        Files.writeString(input, "= %s%n%n%s%n".formatted(this.title(), body));
-        ProjectRepository repository = new ProjectRepository(this.root());
-        ParsedDocument parsed = new DocumentParse(repository, repository.required(input), language).parsed();
-        String rule = language == Language.POLISH ? this.polish() : this.english();
-        return new LanguageToolCheck(parsed, new Vocabulary(Set.of())).raised().stream()
-            .filter(finding -> rule.equals(finding.rule().name()))
-            .toList();
+        return new RuleSetCheck(this.root(), this.title(), Set.of(this.polish()), Set.of(this.english()))
+            .findings(language, body);
     }
 
     /**

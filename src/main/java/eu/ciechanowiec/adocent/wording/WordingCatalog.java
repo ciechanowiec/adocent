@@ -35,11 +35,11 @@ public final class WordingCatalog {
 
     private static final String DIRECTORY = "/reference/";
 
-    private static final List<SourceFieldName> FIELDS = new SourceFieldNames().all();
+    private static final List<SourceFieldName> FIELDS = SourceFieldNames.all();
 
     private static final List<DocumentTerm> TERMS = Stream.concat(
         Stream.concat(FIELDS.stream(), Arrays.stream(SourceType.values())),
-        new FixedTerms().all().stream()
+        FixedTerms.all().stream()
     ).toList();
 
     private static final WordingCatalog CARRIED = of(

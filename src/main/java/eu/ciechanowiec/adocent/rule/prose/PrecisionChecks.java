@@ -2,20 +2,22 @@ package eu.ciechanowiec.adocent.rule.prose;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
+import lombok.experimental.UtilityClass;
 
 /**
  * Every prose rule about wording that names something other than what was meant.
  *
  * <p>The batch exists so that no one type has to name every prose rule.
  */
-record PrecisionChecks() {
+@UtilityClass
+final class PrecisionChecks {
 
     /**
      * Gives every rule of the batch.
      *
      * @return the rules, each ready to read a document
      */
-    List<BuiltInCheck> all() {
+    static List<BuiltInCheck> all() {
         return List.of(
             new Jargon(),
             new Uncomparables(),

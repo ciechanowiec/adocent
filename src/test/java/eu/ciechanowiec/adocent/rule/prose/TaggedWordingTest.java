@@ -30,6 +30,6 @@ class TaggedWordingTest {
     }
 
     private static List<TaggedToken> tokens(String wording) {
-        return new TaggedWording().tokens(wording);
+        return TaggedWording.tokens(wording);
     }
 }

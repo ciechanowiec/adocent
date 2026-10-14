@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
+import lombok.experimental.UtilityClass;
+
 /**
  * The paragraph properties of one style, opened again so that more can be written into them.
  *
@@ -8,7 +10,8 @@ package eu.ciechanowiec.adocent.convert;
  * need the block without the element that closes it, and the last such element is the one that closes
  * the block rather than anything the block itself carries.
  */
-record StyleProperties() {
+@UtilityClass
+final class StyleProperties {
 
     private static final String CLOSING = "</w:pPr>";
 
@@ -18,7 +21,7 @@ record StyleProperties() {
      * @param properties the block
      * @return the block, still open
      */
-    String closing(String properties) {
+    static String closing(String properties) {
         int last = properties.lastIndexOf(CLOSING);
         return last < 0 ? properties : properties.substring(0, last);
     }

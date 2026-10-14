@@ -42,7 +42,7 @@ class OxfordClauseTest {
     void excludesOnlyTheUnfinishedPatternBeforeMatching() {
         assertEquals(
             List.of("OXFORD_NEW_CLAUSE[1]"),
-            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).getAllActiveRules().stream()
                 .filter(rule -> RULE.name().equals(rule.getId())).map(Rule::getFullId).toList()
         );
         LanguageToolCatalog catalog = new LanguageToolCatalog(Language.ENGLISH);

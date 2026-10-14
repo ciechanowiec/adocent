@@ -11,27 +11,27 @@ class VocabularySyntaxTest {
 
     @Test
     void acceptsAPlainWord() {
-        assertTrue(new VocabularySyntax().accepts("AsciidoctorJ"));
+        assertTrue(VocabularySyntax.accepts("AsciidoctorJ"));
     }
 
     @Test
     void acceptsABracketedFirstLetter() {
-        assertTrue(new VocabularySyntax().accepts("[Ss]ubcommand"));
+        assertTrue(VocabularySyntax.accepts("[Ss]ubcommand"));
     }
 
     @Test
     void acceptsAWordThatCarriesPunctuation() {
-        assertTrue(new VocabularySyntax().accepts("JCR's"));
+        assertTrue(VocabularySyntax.accepts("JCR's"));
     }
 
     @Test
     void acceptsAnExactMultiwordName() {
-        assertTrue(new VocabularySyntax().accepts("Really Simple Security"));
+        assertTrue(VocabularySyntax.accepts("Really Simple Security"));
     }
 
     @Test
     void acceptsABracketedFirstLetterOnAMultiwordName() {
-        assertTrue(new VocabularySyntax().accepts("[Rr]eally Simple Security"));
+        assertTrue(VocabularySyntax.accepts("[Rr]eally Simple Security"));
     }
 
     /*
@@ -49,12 +49,12 @@ class VocabularySyntaxTest {
         }
     )
     void refusesEveryFormTheSpecificationCallsInvalid(CharSequence written) {
-        assertFalse(new VocabularySyntax().accepts(written));
+        assertFalse(VocabularySyntax.accepts(written));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"colou?r", "hardcod\\w*", "(one|other)"})
     void admitsRegularExpressionSyntaxAsTheCharactersItIsWrittenIn(CharSequence written) {
-        assertTrue(new VocabularySyntax().accepts(written));
+        assertTrue(VocabularySyntax.accepts(written));
     }
 }

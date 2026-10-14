@@ -41,7 +41,7 @@ class LanguageToolCatalogTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void declaresNoRuleAdocentCouldNotRun(Language language) {
-        List<Rule> declared = new LanguageToolEngine().startedFor(language).getAllRules();
+        List<Rule> declared = LanguageToolEngine.startedFor(language).getAllRules();
         assertFalse(declared.isEmpty());
         assertTrue(declared.stream().noneMatch(Rule::isPremium));
         assertTrue(declared.stream().noneMatch(RemoteRule.class::isInstance));
@@ -52,7 +52,7 @@ class LanguageToolCatalogTest {
     void exposesNoRuleFiledOutsideTheCategoriesTheSpecificationNames(Language language) {
         assertTrue(
             new LanguageToolCatalog(language).rules().stream()
-                .allMatch(rule -> new LanguageToolCategories().holds(rule.category()))
+                .allMatch(rule -> LanguageToolCategories.holds(rule.category()))
         );
     }
 

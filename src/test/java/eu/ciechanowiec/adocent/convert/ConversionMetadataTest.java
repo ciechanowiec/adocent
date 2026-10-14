@@ -71,7 +71,7 @@ class ConversionMetadataTest {
     @SneakyThrows
     void omitsPdfProducerWithoutChangingDocumentMetadataOrText(String attributes, @TempDir Path root) {
         ConvertWorkspace workspace = converted(root, attributes, OutputFormat.PDF);
-        new StyledEngine().engine().requiring(workspace.carried("metadata.rb").value().toString());
+        StyledEngine.engine().requiring(workspace.carried("metadata.rb").value().toString());
         JsonNode evidence = new ObjectMapper().readTree(Files.readString(root.resolve("metadata.json")));
         JsonNode info = evidence.get("info");
         assertEquals("", info.get("Producer").asString());

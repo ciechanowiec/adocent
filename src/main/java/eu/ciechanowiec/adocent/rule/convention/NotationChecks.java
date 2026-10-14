@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import java.util.List;
+import lombok.experimental.UtilityClass;
 
 /**
  * The convention rules that read how a value or a sentence is notated.
@@ -12,14 +13,15 @@ import java.util.List;
  * range, a plural, an acronym, a quotation, the space after a sentence, a decimal, and a
  * calculation written out with its result.
  */
-record NotationChecks() {
+@UtilityClass
+final class NotationChecks {
 
     /**
      * Gives the rules of this batch.
      *
      * @return the rules, each ready to read a document
      */
-    List<BuiltInCheck> all() {
+    static List<BuiltInCheck> all() {
         return List.of(
             new Units(),
             new Currency(),

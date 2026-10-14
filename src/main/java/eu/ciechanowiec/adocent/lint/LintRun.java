@@ -53,7 +53,7 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
     public LintResult result() {
         Language language = this.language();
         Vocabulary vocabulary = new ProjectVocabulary(this.rules().repository(), language).assembled();
-        new LanguageToolEngines().warmingAhead(language);
+        LanguageToolEngines.warmingAhead(language);
         Gathered<RuleSelection> selecting = Gathered.started(
             () -> RuleSelection.of(this.effective(language)), "The rules could not be selected"
         );

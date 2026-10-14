@@ -32,7 +32,7 @@ record DocxConversion(
     @Override
     public void into(Path target) {
         ExampleDocbook docbook = ExampleDocbook.in(
-            new EmphasizedBlockLabels().applied(
+            EmphasizedBlockLabels.applied(
                 new DocbookText(this.document(), this.preparation()).rendered() + CLOSING
             )
         );

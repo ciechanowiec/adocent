@@ -92,7 +92,7 @@ class ConversionResourcesTest {
     @Test
     void searchesTheConfiguredFontDirectoryAheadOfTheCarriedOne(@TempDir Path root) {
         assertEquals(
-            List.of(root.resolve(FONTS), new StagedResources().fonts()), supplied(root).fonts()
+            List.of(root.resolve(FONTS), StagedResources.fonts()), supplied(root).fonts()
         );
     }
 
@@ -101,7 +101,7 @@ class ConversionResourcesTest {
     void keepsACarriedResourceThatTheConfigurationFileNamesWithNothing(@TempDir Path root) {
         ConversionResources resources = ConvertWorkspace.at(root)
             .resources("convert:\n  pdf:\n    theme: ''\n");
-        assertEquals(new StagedResources().theme(), resources.theme());
+        assertEquals(StagedResources.theme(), resources.theme());
     }
 
     @Test
@@ -150,7 +150,7 @@ class ConversionResourcesTest {
     @SneakyThrows
     void writesACarriedResourceOutAsTheFileTheArchiveHoldsItAs(@TempDir Path root) {
         assertEquals(
-            Files.readString(new StagedResources().theme()),
+            Files.readString(StagedResources.theme()),
             Files.readString(new StagedFile(CARRIED).writtenTo(root))
         );
     }

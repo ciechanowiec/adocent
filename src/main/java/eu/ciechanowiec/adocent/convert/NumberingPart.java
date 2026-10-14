@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
+import lombok.experimental.UtilityClass;
+
 /**
  * The numbering part of a converted DOCX, named as the part it is.
  *
@@ -7,7 +9,8 @@ package eu.ciechanowiec.adocent.convert;
  * all, and a part that carries none has no place among them to write one at. Both write in the same
  * place instead, which is directly inside the element that opens the part.
  */
-record NumberingPart() {
+@UtilityClass
+final class NumberingPart {
 
     private static final String NAME = "word/numbering.xml";
 
@@ -18,7 +21,7 @@ record NumberingPart() {
      *
      * @return the name the archive gives it
      */
-    String name() {
+    static String name() {
         return NAME;
     }
 
@@ -29,7 +32,7 @@ record NumberingPart() {
      * @param written the markup to write
      * @return the part, written into
      */
-    String opening(String xml, String written) {
+    static String opening(String xml, String written) {
         int opened = xml.indexOf('>', xml.indexOf(ROOT)) + 1;
         return xml.substring(0, opened) + written + xml.substring(opened);
     }

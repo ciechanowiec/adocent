@@ -64,8 +64,8 @@ class StylePartTest {
         assertEquals(
             List.of("<w:pPr><w:spacing />", NAME),
             List.of(
-                new StyleProperties().closing("<w:pPr><w:spacing /></w:pPr>"),
-                new StyleProperties().closing(NAME)
+                StyleProperties.closing("<w:pPr><w:spacing /></w:pPr>"),
+                StyleProperties.closing(NAME)
             )
         );
     }

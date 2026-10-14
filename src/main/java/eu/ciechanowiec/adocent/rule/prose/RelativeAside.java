@@ -44,13 +44,13 @@ record RelativeAside(String wording) {
 
     private static boolean nouns(MatchResult sentence) {
         return Stream.of("subject", "relativeobject", "hostobject")
-            .map(sentence::group).map(wording -> new TaggedWording().tokens(wording).getLast())
+            .map(sentence::group).map(wording -> TaggedWording.tokens(wording).getLast())
             .allMatch(token -> token.tagged("NN"));
     }
 
     private static boolean finite(MatchResult sentence, String part) {
         Set<String> expected = Optional.ofNullable(sentence.group(part + "aux")).isPresent() ? BASE : FINITE;
-        List<TaggedToken> words = new TaggedWording().tokens(sentence.group(part + "verb"));
+        List<TaggedToken> words = TaggedWording.tokens(sentence.group(part + "verb"));
         return words.getFirst().tags().stream().anyMatch(expected::contains);
     }
 

@@ -28,11 +28,11 @@ public record ProseChecks(Vocabulary vocabulary) {
      */
     public List<BuiltInCheck> all() {
         return Stream.of(
-            new AntiFluffChecks().all(),
-            new PrecisionChecks().all(),
-            new VoiceChecks().all(),
+            AntiFluffChecks.all(),
+            PrecisionChecks.all(),
+            VoiceChecks.all(),
             new MechanicsChecks(this.vocabulary()).all(),
-            new AnalyzedChecks().all()
+            AnalyzedChecks.all()
         ).flatMap(List::stream)
             .map(this::named)
             .toList();

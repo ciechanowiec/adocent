@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.airness.Justification;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.experimental.UtilityClass;
 import org.languagetool.JLanguageTool;
 import org.languagetool.Languages;
 import org.languagetool.rules.Rule;
@@ -28,7 +29,8 @@ import org.languagetool.rules.Rule;
  * <p>The engine kept here reads on the thread of the run alone. The threads that read a document
  * side by side are lent engines of their own by {@link LanguageToolEngines}, started the same way.
  */
-public record LanguageToolEngine() {
+@UtilityClass
+public final class LanguageToolEngine {
 
     /*
      * The language codes the specification names, which are more specific than the two languages
@@ -49,7 +51,7 @@ public record LanguageToolEngine() {
      * @param language the language of the documents to check
      * @return the started engine, with the normal-runtime pattern scope applied
      */
-    public JLanguageTool startedFor(Language language) {
+    public static JLanguageTool startedFor(Language language) {
         return STARTED.computeIfAbsent(language, LanguageToolEngine::started);
     }
 

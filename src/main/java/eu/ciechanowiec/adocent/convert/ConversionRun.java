@@ -81,8 +81,7 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
     private Renderings renderings(ParsedDocument parsed) {
         ConversionResources resources = new ConversionResources(
             this.rules().repository(),
-            new ConfiguredConversion(this.rules().configuration()),
-            new StagedResources()
+            new ConfiguredConversion(this.rules().configuration())
         );
         return new Renderings(
             new SourceDocument(this.input(), parsed.document().language()), parsed, this.pandoc(), resources

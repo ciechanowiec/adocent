@@ -11,8 +11,6 @@ import org.junit.jupiter.api.Test;
  */
 class EmphasizedBlockLabelsTest {
 
-    private static final EmphasizedBlockLabels LABELS = new EmphasizedBlockLabels();
-
     @Test
     void marksTheLabelOfAFormalParagraph() {
         String docbook = """
@@ -30,7 +28,7 @@ class EmphasizedBlockLabelsTest {
                 <programlisting>int a = 1;</programlisting>
                 </para>
                 </formalpara>""",
-            LABELS.applied(docbook)
+            EmphasizedBlockLabels.applied(docbook)
         );
     }
 
@@ -47,7 +45,7 @@ class EmphasizedBlockLabelsTest {
                 <title><anchor xml:id="adocentlabel1"/><emphasis>Quote label</emphasis></title>
                 <simpara>quoted</simpara>
                 </blockquote>""",
-            LABELS.applied(docbook)
+            EmphasizedBlockLabels.applied(docbook)
         );
     }
 
@@ -58,7 +56,7 @@ class EmphasizedBlockLabelsTest {
             <title>Example label</title>
             <simpara>body</simpara>
             </example>""";
-        assertEquals(docbook, LABELS.applied(docbook));
+        assertEquals(docbook, EmphasizedBlockLabels.applied(docbook));
     }
 
     @Test
@@ -73,7 +71,7 @@ class EmphasizedBlockLabelsTest {
                 "<title>Table label</title>",
                 "<title><anchor xml:id=\"adocentlabel1\"/><emphasis>Table label</emphasis></title>"
             ),
-            LABELS.applied(table)
+            EmphasizedBlockLabels.applied(table)
         );
     }
 
@@ -84,7 +82,7 @@ class EmphasizedBlockLabelsTest {
             <title>Figure label</title>
             <mediaobject/>
             </figure>""";
-        assertEquals(figure, LABELS.applied(figure));
+        assertEquals(figure, EmphasizedBlockLabels.applied(figure));
     }
 
     @Test
@@ -94,7 +92,7 @@ class EmphasizedBlockLabelsTest {
             <title>Section title</title>
             <simpara>text</simpara>
             </section>""";
-        assertEquals(docbook, LABELS.applied(docbook));
+        assertEquals(docbook, EmphasizedBlockLabels.applied(docbook));
     }
 
     @Test
@@ -110,7 +108,7 @@ class EmphasizedBlockLabelsTest {
                 <title><anchor xml:id="adocentlabel1"/><emphasis>Already marked</emphasis></title>
                 <para/>
                 </formalpara>""",
-            LABELS.applied(docbook)
+            EmphasizedBlockLabels.applied(docbook)
         );
     }
 
@@ -121,7 +119,7 @@ class EmphasizedBlockLabelsTest {
             <title>adocentlabel1 explained</title>
             <para/>
             </formalpara>""";
-        String applied = LABELS.applied(docbook);
+        String applied = EmphasizedBlockLabels.applied(docbook);
         assertTrue(applied.contains("<anchor xml:id=\"adocentlabelx1\"/>"), applied);
     }
 
@@ -138,7 +136,7 @@ class EmphasizedBlockLabelsTest {
                 <example><title>Second</title></example>
                 <blockquote><title><anchor xml:id="adocentlabel2"/><emphasis>Third</emphasis></title>\
                 </blockquote>""",
-            LABELS.applied(docbook)
+            EmphasizedBlockLabels.applied(docbook)
         );
     }
 }

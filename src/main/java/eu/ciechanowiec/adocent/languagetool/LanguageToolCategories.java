@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.languagetool;
 import eu.ciechanowiec.adocent.host.CarriedJson;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.experimental.UtilityClass;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -22,7 +23,8 @@ import tools.jackson.databind.JsonNode;
  * one of the languages is nothing this set has to answer for, because the configuration refuses an
  * entry that can never affect a document of the language it is written under.
  */
-public record LanguageToolCategories() {
+@UtilityClass
+public final class LanguageToolCategories {
 
     private static final Set<String> NAMES = new CarriedJson("languagetool-policy").parsed()
         .get("categories").valueStream().map(JsonNode::asString).collect(Collectors.toUnmodifiableSet());
@@ -32,7 +34,7 @@ public record LanguageToolCategories() {
      *
      * @return the category names, as LanguageTool spells them
      */
-    public Set<String> names() {
+    public static Set<String> names() {
         return Set.copyOf(NAMES);
     }
 
@@ -42,7 +44,7 @@ public record LanguageToolCategories() {
      * @param category the category name as LanguageTool spells it
      * @return whether rules of that category reach a run
      */
-    public boolean holds(String category) {
+    public static boolean holds(String category) {
         return NAMES.contains(category);
     }
 }

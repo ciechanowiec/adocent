@@ -60,7 +60,7 @@ class SourceWordingTest {
             )
         );
         assertTrue(
-            new CitationChecks().all().stream().filter(check -> "BibliographyFormat".equals(check.id().name()))
+            CitationChecks.all().stream().filter(check -> "BibliographyFormat".equals(check.id().name()))
                 .flatMap(check -> check.findings(parsed).stream()).anyMatch(
                     finding -> finding.message().contains("written twice")
                 )

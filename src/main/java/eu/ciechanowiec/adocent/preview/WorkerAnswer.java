@@ -48,7 +48,7 @@ public sealed interface WorkerAnswer
      * @throws FailedRunException when the line holds no answer
      */
     static WorkerAnswer of(String line) {
-        JsonNode read = new ExchangeJson().parsed(line);
+        JsonNode read = ExchangeJson.parsed(line);
         long update = read.path(UPDATE).asLong();
         return switch (read.path(ANSWER).asString()) {
             case Rendered.KIND -> Rendered.read(update, read);
@@ -94,12 +94,11 @@ public sealed interface WorkerAnswer
 
         @Override
         public String line() {
-            ExchangeJson json = new ExchangeJson();
-            ObjectNode written = json.answer(this.update(), KIND);
+            ObjectNode written = ExchangeJson.answer(this.update(), KIND);
             written.put(HTML, this.html());
             written.set(MARKS, this.marks());
             this.files().forEach(written.putArray(FILES)::add);
-            return json.line(written);
+            return ExchangeJson.line(written);
         }
 
         private static Rendered read(long update, JsonNode read) {
@@ -126,8 +125,7 @@ public sealed interface WorkerAnswer
 
         @Override
         public String line() {
-            ExchangeJson json = new ExchangeJson();
-            return json.line(json.answer(this.update(), KIND).put(REASON, this.reason()));
+            return ExchangeJson.line(ExchangeJson.answer(this.update(), KIND).put(REASON, this.reason()));
         }
     }
 
@@ -142,8 +140,7 @@ public sealed interface WorkerAnswer
 
         @Override
         public String line() {
-            ExchangeJson json = new ExchangeJson();
-            return json.line(json.answer(this.update(), KIND));
+            return ExchangeJson.line(ExchangeJson.answer(this.update(), KIND));
         }
     }
 
@@ -161,8 +158,7 @@ public sealed interface WorkerAnswer
 
         @Override
         public String line() {
-            ExchangeJson json = new ExchangeJson();
-            return json.line(json.answer(this.update(), KIND).set(FINDINGS, this.findings()));
+            return ExchangeJson.line(ExchangeJson.answer(this.update(), KIND).set(FINDINGS, this.findings()));
         }
     }
 
@@ -180,8 +176,7 @@ public sealed interface WorkerAnswer
 
         @Override
         public String line() {
-            ExchangeJson json = new ExchangeJson();
-            return json.line(json.answer(this.update(), KIND).put(REASON, this.reason()));
+            return ExchangeJson.line(ExchangeJson.answer(this.update(), KIND).put(REASON, this.reason()));
         }
     }
 }

@@ -30,7 +30,7 @@ public record UpdateRequest(long update, FileStates files) {
      * @throws eu.ciechanowiec.adocent.host.FailedRunException when the line holds no request
      */
     public static UpdateRequest of(String line) {
-        JsonNode read = new ExchangeJson().parsed(line);
+        JsonNode read = ExchangeJson.parsed(line);
         Map<String, String> states = read.path(FILES).propertyStream()
             .collect(
                 Collectors.toMap(
@@ -47,11 +47,10 @@ public record UpdateRequest(long update, FileStates files) {
      * @return the line holding the request
      */
     public String line() {
-        ExchangeJson json = new ExchangeJson();
-        ObjectNode written = json.object();
+        ObjectNode written = ExchangeJson.object();
         written.put(UPDATE, this.update());
         ObjectNode states = written.putObject(FILES);
         this.files().states().forEach(states::put);
-        return json.line(written);
+        return ExchangeJson.line(written);
     }
 }

@@ -74,7 +74,7 @@ class ReplacementProjectionTest {
     ) {
         String sentence = "The " + written + " is ready.";
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).check(sentence).stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).check(sentence).stream()
                 .anyMatch(match -> match.getRule().getId().equals(emittedId))
         );
         assertEquals(List.of(), replacements(workspace, sentence));

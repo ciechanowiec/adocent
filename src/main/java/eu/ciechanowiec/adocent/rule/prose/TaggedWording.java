@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedSentence;
 import org.languagetool.AnalyzedTokenReadings;
 import org.languagetool.JLanguageTool;
@@ -20,7 +21,8 @@ import org.languagetool.JLanguageTool;
  * is tagging waits for those tokens rather than tagging it again. The engine may split the wording into several
  * sentences. Their grammatical readings retain that order.
  */
-record TaggedWording() {
+@UtilityClass
+final class TaggedWording {
 
     /*
      * Room for every wording of the longest documents, which the rules reading parts of speech tag
@@ -36,13 +38,13 @@ record TaggedWording() {
      * @param wording the wording, as the author wrote it with the excluded contexts masked
      * @return the tokens in the order they are written, without the engine's sentence markers
      */
-    List<TaggedToken> tokens(String wording) {
-        return TAGGED.recalled(wording, this::tagged);
+    static List<TaggedToken> tokens(String wording) {
+        return TAGGED.recalled(wording, TaggedWording::tagged);
     }
 
-    private List<TaggedToken> tagged(String wording) {
+    private static List<TaggedToken> tagged(String wording) {
         List<TaggedToken> tokens = new ArrayList<>();
-        for (AnalyzedSentence sentence : this.analyzed(wording)) {
+        for (AnalyzedSentence sentence : analyzed(wording)) {
             added(tokens, sentence);
         }
         return List.copyOf(tokens);
@@ -56,8 +58,8 @@ record TaggedWording() {
         }
     }
 
-    private List<AnalyzedSentence> analyzed(String wording) {
-        return new LanguageToolEngines().with(Language.ENGLISH, engine -> analyzed(engine, wording));
+    private static List<AnalyzedSentence> analyzed(String wording) {
+        return LanguageToolEngines.with(Language.ENGLISH, engine -> analyzed(engine, wording));
     }
 
     private static List<AnalyzedSentence> analyzed(JLanguageTool engine, String wording) {

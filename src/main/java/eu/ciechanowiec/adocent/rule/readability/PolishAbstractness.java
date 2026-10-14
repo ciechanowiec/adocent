@@ -44,7 +44,7 @@ record PolishAbstractness(String word) {
 
     private static final WordReadings READINGS = new WordReadings(Language.POLISH);
 
-    private static final Map<String, Integer> GRADES = new GradeList(List.of(ESTIMATED, HUMAN)).assembled();
+    private static final Map<String, Integer> GRADES = new GradedWords(List.of(ESTIMATED, HUMAN)).assembled();
 
     private static final Set<String> FUNCTION = Set.copyOf(new WordingCorpus(FUNCTION_WORDS).entries());
 

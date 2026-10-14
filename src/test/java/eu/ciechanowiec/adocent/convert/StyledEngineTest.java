@@ -61,14 +61,14 @@ class StyledEngineTest {
 
     @Test
     void restylesEveryOrderedListByHowDeeplyThatListIsNested() {
-        assertEquals(RESTYLED, styles(new StyledEngine().engine()));
+        assertEquals(RESTYLED, styles(StyledEngine.engine()));
     }
 
     @Test
     void keepsThatStylingOutOfTheEngineEveryDocumentIsReadWith() {
         assertEquals(
             List.of(RESTYLED, PLAIN),
-            List.of(styles(new StyledEngine().engine()), styles(new AsciidoctorEngine()))
+            List.of(styles(StyledEngine.engine()), styles(new AsciidoctorEngine()))
         );
     }
 
@@ -76,7 +76,7 @@ class StyledEngineTest {
     void restylesListsInsideATableCell() {
         String table = "= Title\n\n[cols=\"a\"]\n|===\n|\n"
             + NESTED.substring(NESTED.indexOf(". First")) + "|===\n";
-        assertEquals(RESTYLED, styles(new StyledEngine().engine(), table));
+        assertEquals(RESTYLED, styles(StyledEngine.engine(), table));
     }
 
     @Test
@@ -125,7 +125,7 @@ class StyledEngineTest {
 
     @SneakyThrows
     private static JsonNode pdfRuns(ConvertWorkspace workspace) {
-        new StyledEngine().engine().requiring(workspace.carried("source-record-runs.rb").value().toString());
+        StyledEngine.engine().requiring(workspace.carried("source-record-runs.rb").value().toString());
         return new ObjectMapper().readTree(Files.readString(workspace.root().resolve("source-record-runs.json")));
     }
 

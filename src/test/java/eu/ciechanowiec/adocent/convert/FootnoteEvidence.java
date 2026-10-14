@@ -32,7 +32,7 @@ record FootnoteEvidence(Path root) {
     @SneakyThrows
     JsonNode read() {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
-        new StyledEngine().engine().requiring(workspace.carried("footnote-evidence.rb").value().toString());
+        StyledEngine.engine().requiring(workspace.carried("footnote-evidence.rb").value().toString());
         return new ObjectMapper().readTree(Files.readString(root.resolve("footnote-evidence.json")));
     }
 }

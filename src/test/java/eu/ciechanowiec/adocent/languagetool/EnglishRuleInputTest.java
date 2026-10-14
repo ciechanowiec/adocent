@@ -46,7 +46,7 @@ class EnglishRuleInputTest {
         );
         String shown = readings.naming(sentence).shown();
         assertEquals(prose, shown);
-        List<RuleMatch> matches = new LanguageToolEngine().startedFor(Language.ENGLISH).check(shown).stream()
+        List<RuleMatch> matches = LanguageToolEngine.startedFor(Language.ENGLISH).check(shown).stream()
             .filter(match -> pattern.equals(match.getRule().getFullId())).toList();
         assertEquals(1, matches.size());
         RuleMatch match = matches.getFirst();

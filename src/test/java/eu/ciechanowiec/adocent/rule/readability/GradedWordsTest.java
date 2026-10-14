@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
  * <p>The lists the JAR carries hold no blank line and no malformed row, so the reader is shown both
  * on a sample list of its own, together with a later list that corrects an earlier one.
  */
-class GradeListTest {
+class GradedWordsTest {
 
     private static final String SAMPLE = "/readability/sample-grades.tsv";
 
@@ -26,13 +26,13 @@ class GradeListTest {
 
     @Test
     void readsGradedRowsAndSkipsCommentsBlankLinesAndMalformedRows() {
-        assertEquals(Map.of("stół", TABLE, "dom", HOUSE), new GradeList(List.of(SAMPLE)).assembled());
+        assertEquals(Map.of("stół", TABLE, "dom", HOUSE), new GradedWords(List.of(SAMPLE)).assembled());
     }
 
     @Test
     void letsALaterListCorrectAnEarlierOne() {
         assertEquals(
-            Map.of("stół", TABLE, "dom", CORRECTED_HOUSE), new GradeList(List.of(SAMPLE, CORRECTIONS)).assembled()
+            Map.of("stół", TABLE, "dom", CORRECTED_HOUSE), new GradedWords(List.of(SAMPLE, CORRECTIONS)).assembled()
         );
     }
 }

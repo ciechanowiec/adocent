@@ -21,7 +21,7 @@ class ConsecutiveNotesTest {
 
     @Test
     void numbersSparseNotesFromJustPastTheSeparatorsInReferenceOrder() {
-        DocxArchive result = new ConsecutiveNotes().applied(
+        DocxArchive result = ConsecutiveNotes.applied(
             archive(
                 SEPARATORS + note("54", "Third.") + note("50", "First.") + note("52", "Second."),
                 "<w:footnoteReference w:id=\"50\" /><w:t>Body text.</w:t><w:footnoteReference w:id=\"52\" />"
@@ -37,7 +37,7 @@ class ConsecutiveNotesTest {
                 + "<w:footnoteReference w:id=\"3\" />",
             result.text(DOCUMENT)
         );
-        assertEquals(result.text(FOOTNOTES), new ConsecutiveNotes().applied(result).text(FOOTNOTES));
+        assertEquals(result.text(FOOTNOTES), ConsecutiveNotes.applied(result).text(FOOTNOTES));
     }
 
     @Test
@@ -45,7 +45,7 @@ class ConsecutiveNotesTest {
         String separators
             = "<w:footnote w:type=\"separator\" w:id=\"0\" />"
                 + "<w:footnote w:type=\"continuationSeparator\" w:id=\"1\" />";
-        DocxArchive result = new ConsecutiveNotes().applied(
+        DocxArchive result = ConsecutiveNotes.applied(
             archive(separators + note("7", "Only."), "<w:footnoteReference w:id=\"7\" />")
         );
         assertEquals(separators + note("2", "Only."), result.text(FOOTNOTES));
@@ -54,7 +54,7 @@ class ConsecutiveNotesTest {
 
     @Test
     void placesAnUnreferencedNoteAfterTheReferencedOnes() {
-        DocxArchive result = new ConsecutiveNotes().applied(
+        DocxArchive result = ConsecutiveNotes.applied(
             archive(
                 SEPARATORS + note("60", "Orphan.") + note("62", "Referenced."),
                 "<w:footnoteReference w:id=\"62\" /><w:footnoteReference w:id=\"62\" />"
@@ -71,7 +71,7 @@ class ConsecutiveNotesTest {
         DocxArchive original = new DocxArchive(
             Map.of(DOCUMENT, "<w:t>w:id=\"53\"</w:t>".getBytes(StandardCharsets.UTF_8))
         );
-        assertEquals("<w:t>w:id=\"53\"</w:t>", new ConsecutiveNotes().applied(original).text(DOCUMENT));
+        assertEquals("<w:t>w:id=\"53\"</w:t>", ConsecutiveNotes.applied(original).text(DOCUMENT));
     }
 
     private static String note(String identifier, String text) {

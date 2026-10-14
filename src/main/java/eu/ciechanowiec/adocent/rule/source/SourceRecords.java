@@ -8,20 +8,22 @@ import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import lombok.experimental.UtilityClass;
 import tools.jackson.databind.JsonNode;
 
 /**
  * Source-record field declarations shared with the manual.
  */
-record SourceRecords() {
+@UtilityClass
+final class SourceRecords {
 
     private static final JsonNode CATALOG = new CarriedJson("source-records").parsed();
 
-    List<SourceTypes> types() {
+    static List<SourceTypes> types() {
         return CATALOG.get("types").valueStream().map(SourceRecords::type).toList();
     }
 
-    List<SourceClasses> classes() {
+    static List<SourceClasses> classes() {
         return CATALOG.get("classes").valueStream().map(SourceRecords::sourceClass).toList();
     }
 

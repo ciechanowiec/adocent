@@ -51,7 +51,7 @@ class PrincipalPartiesTest {
 
     @Test
     void excludesOnlyTheFifthPatternBeforeMatching() {
-        List<String> active = new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+        List<String> active = LanguageToolEngine.startedFor(Language.ENGLISH).getAllActiveRules().stream()
             .filter(rule -> RULE.name().equals(rule.getId())).map(Rule::getFullId).toList();
         assertFalse(active.contains("IN_PRINCIPAL[5]"), active.toString());
         assertTrue(active.contains("IN_PRINCIPAL[1]"), active.toString());

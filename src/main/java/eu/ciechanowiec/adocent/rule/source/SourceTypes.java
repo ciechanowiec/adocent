@@ -23,7 +23,7 @@ import java.util.stream.Stream;
  */
 record SourceTypes(SourceType name, List<SchemaField> required, List<SchemaField> optional, boolean statusRequired) {
 
-    private static final List<SourceTypes> CATALOG = new SourceRecords().types();
+    private static final List<SourceTypes> CATALOG = SourceRecords.types();
 
     /**
      * Copies the fields so that the type stays the type the catalog declares.

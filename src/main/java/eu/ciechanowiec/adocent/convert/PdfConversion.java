@@ -48,14 +48,14 @@ record PdfConversion(SourceDocument document, Treeprocessor preparation, Convers
     @Override
     public void into(Path target) {
         if (this.resources().configured().footnotes() == FootnotePlacement.FLOATING) {
-            new PdfPasses().rendered(manifest -> this.pass(target, manifest.toString()));
+            PdfPasses.rendered(manifest -> this.pass(target, manifest.toString()));
         } else {
             this.pass(target, "");
         }
     }
 
     private void pass(Path target, String manifest) {
-        new StyledEngine().engine().rendered(
+        StyledEngine.engine().rendered(
             this.document().file(), this.options(target, manifest), this.preparation()
         );
     }

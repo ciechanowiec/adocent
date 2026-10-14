@@ -44,7 +44,7 @@ public record VocabularyText(String origin, String text) {
     }
 
     private VocabularyTerm checked(String written, int number) {
-        if (!new VocabularySyntax().accepts(written)) {
+        if (!VocabularySyntax.accepts(written)) {
             throw new FailedRunException(
                 "Line %d of the vocabulary %s writes %s, which is not a term".formatted(
                     number, this.origin(), written

@@ -5,12 +5,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
+import lombok.experimental.UtilityClass;
 import tools.jackson.databind.ObjectMapper;
 
 /**
  * Fresh native document conversions sharing only measured page reservations.
  */
-record PdfPasses() {
+@UtilityClass
+final class PdfPasses {
 
     private static final int LIMIT = 32;
 
@@ -21,7 +23,7 @@ record PdfPasses() {
      *
      * @param conversion one pass, given its private reservation manifest
      */
-    void rendered(Consumer<Path> conversion) {
+    static void rendered(Consumer<Path> conversion) {
         Path manifest = temporary();
         ObjectMapper mapper = new ObjectMapper();
         try {

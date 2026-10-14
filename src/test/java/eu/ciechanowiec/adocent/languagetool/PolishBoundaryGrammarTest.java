@@ -2,16 +2,10 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
-import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -66,14 +60,7 @@ class PolishBoundaryGrammarTest {
         assertEquals(1, this.findings(Language.POLISH, body).size(), body);
     }
 
-    @SneakyThrows
     private List<LanguageToolFinding> findings(Language language, String body) {
-        Path input = this.root.resolve("boundaries." + language.label() + ".adoc");
-        Files.writeString(input, "= Boundaries\n\n" + body + "\n");
-        ProjectRepository repository = new ProjectRepository(this.root);
-        ParsedDocument parsed = new DocumentParse(repository, repository.required(input), language).parsed();
-        Set<String> rules = language == Language.POLISH ? POLISH : ENGLISH;
-        return new LanguageToolCheck(parsed, new Vocabulary(Set.of())).raised().stream()
-            .filter(finding -> rules.contains(finding.rule().name())).toList();
+        return new RuleSetCheck(this.root, "Boundaries", POLISH, ENGLISH).findings(language, body);
     }
 }

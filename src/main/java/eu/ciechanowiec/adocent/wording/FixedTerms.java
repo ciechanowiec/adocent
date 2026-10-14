@@ -7,13 +7,15 @@ import eu.ciechanowiec.adocent.facts.RenderLabel;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
+import lombok.experimental.UtilityClass;
 
 /**
  * The fixed labels, markers and keywords the wording catalog must define.
  */
-record FixedTerms() {
+@UtilityClass
+final class FixedTerms {
 
-    List<FixedWording> all() {
+    static List<FixedWording> all() {
         return Stream.<FixedWording[]>of(
             MarkerWording.values(), LocatorWord.values(), RenderLabel.values()
         ).flatMap(Arrays::stream).toList();

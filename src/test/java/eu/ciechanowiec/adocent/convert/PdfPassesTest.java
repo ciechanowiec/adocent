@@ -33,7 +33,7 @@ class PdfPassesTest {
         Files.writeString(output.path(), earlier);
         FailedRunException failure = assertThrows(
             FailedRunException.class,
-            () -> output.replacedBy(target -> new PdfPasses().rendered(_ -> end.into(target)))
+            () -> output.replacedBy(target -> PdfPasses.rendered(_ -> end.into(target)))
         );
         assertTrue(String.valueOf(failure.getMessage()).contains("32 passes"));
         assertEquals(earlier, Files.readString(output.path()));
@@ -43,7 +43,7 @@ class PdfPassesTest {
     @Test
     void explainsUnreadableMeasurements(@TempDir Path root) {
         FailedRunException failure = assertThrows(
-            FailedRunException.class, () -> new PdfPasses().rendered(
+            FailedRunException.class, () -> PdfPasses.rendered(
                 path -> moved(path, root.resolve("measurement.json"))
             )
         );

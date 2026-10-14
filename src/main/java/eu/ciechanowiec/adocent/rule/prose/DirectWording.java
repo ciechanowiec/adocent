@@ -97,7 +97,7 @@ record DirectWording(String wording) {
     }
 
     private static boolean common(String phrase) {
-        List<TaggedToken> tokens = new TaggedWording().tokens(phrase);
+        List<TaggedToken> tokens = TaggedWording.tokens(phrase);
         return tokens.getLast().tagged("NN") && !tokens.getLast().tagged("NNP");
     }
 

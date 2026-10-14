@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
+import lombok.experimental.UtilityClass;
 
 /**
  * The conversion resources the adocent archive carries, written out as files a converter can open.
@@ -18,7 +19,8 @@ import java.util.stream.Stream;
  * <p>The files are written outside the project repository, because a conversion adds nothing to the
  * repository it converts a document of.
  */
-record StagedResources() {
+@UtilityClass
+final class StagedResources {
 
     private static final String THEME = "basic.yml";
 
@@ -61,7 +63,7 @@ record StagedResources() {
      *
      * @return the directory a PDF conversion searches for a font it cannot find elsewhere
      */
-    Path fonts() {
+    static Path fonts() {
         return DIRECTORY;
     }
 
@@ -70,7 +72,7 @@ record StagedResources() {
      *
      * @return the directory a configured theme extends the carried one from
      */
-    Path themes() {
+    static Path themes() {
         return DIRECTORY;
     }
 
@@ -79,7 +81,7 @@ record StagedResources() {
      *
      * @return the path of the carried theme file
      */
-    Path theme() {
+    static Path theme() {
         return DIRECTORY.resolve(THEME);
     }
 
@@ -88,7 +90,7 @@ record StagedResources() {
      *
      * @return the path of the carried extension file
      */
-    Path style() {
+    static Path style() {
         return DIRECTORY.resolve(STYLE);
     }
 
@@ -97,7 +99,7 @@ record StagedResources() {
      *
      * @return the path of the carried reference document
      */
-    Path reference() {
+    static Path reference() {
         return DIRECTORY.resolve(REFERENCE);
     }
 

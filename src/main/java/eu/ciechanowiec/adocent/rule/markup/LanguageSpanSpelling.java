@@ -60,7 +60,7 @@ record LanguageSpanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
         if (lines.isEmpty()) {
             return List.of();
         }
-        return new LanguageToolEngines().with(language, engine -> this.misspelled(lines, speller(engine), language));
+        return LanguageToolEngines.with(language, engine -> this.misspelled(lines, speller(engine), language));
     }
 
     private List<Finding> misspelled(List<WordedLine> lines, SpellingCheckRule speller, Language language) {

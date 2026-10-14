@@ -41,7 +41,7 @@ class SpecificationRegistryTest {
         assertTrue(completion.finished(), completion.written());
         RegistryReading read = new RegistryReading(completion.output());
         assertTrue(read.answers(Set.of(ENGLISH, POLISH)), completion.output());
-        assertTrue(read.identifiers().containsAll(new RegisteredRules().names()), completion.output());
+        assertTrue(read.identifiers().containsAll(RegisteredRules.names()), completion.output());
     }
 
     @Test

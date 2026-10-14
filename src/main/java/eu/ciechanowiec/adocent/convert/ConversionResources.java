@@ -24,10 +24,9 @@ import java.util.stream.Stream;
  *
  * @param repository the project repository a configured path is resolved inside
  * @param configured what the configuration file names
- * @param carried    the resources the adocent archive carries, written out as files
  */
 record ConversionResources(
-    ProjectRepository repository, ConfiguredConversion configured, StagedResources carried
+    ProjectRepository repository, ConfiguredConversion configured
 ) {
 
     private static final String THEME_SUFFIX = ".yml";
@@ -37,7 +36,7 @@ record ConversionResources(
             .map(this::resolved)
             .map(ConversionResources::readable)
             .map(ConversionResources::named)
-            .orElseGet(() -> this.carried().theme());
+            .orElseGet(StagedResources::theme);
     }
 
     /**
@@ -52,13 +51,13 @@ record ConversionResources(
      * @return the directory a theme resolves another theme against
      */
     Path themes() {
-        return this.carried().themes();
+        return StagedResources.themes();
     }
 
     List<Path> fonts() {
         return Stream.concat(
             this.configured().fonts().map(this::resolved).map(ConversionResources::browsable).stream(),
-            Stream.of(this.carried().fonts())
+            Stream.of(StagedResources.fonts())
         ).toList();
     }
 
@@ -66,11 +65,11 @@ record ConversionResources(
         return this.configured().reference()
             .map(this::resolved)
             .map(ConversionResources::readable)
-            .orElseGet(() -> this.carried().reference());
+            .orElseGet(StagedResources::reference);
     }
 
     Path style() {
-        return this.carried().style();
+        return StagedResources.style();
     }
 
     /*

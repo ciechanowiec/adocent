@@ -35,7 +35,7 @@ class FixedKoreanLabelsTest {
     @CsvSource({"0,0", "1,ㄱ", "14,ㅎ", "15,ㄱㄱ", "28,ㄱㅎ", "29,ㄴㄱ", "211,ㄱㄱㄱ"})
     void writesTheExactLabelBeyondTheNativeCounterRange(int start, String label) {
         DocxArchive original = archive(number(FIRST_LIST, start), paragraph(4, FIRST_LIST, "Text."));
-        assertEquals(List.of(label + "."), labels(new FixedKoreanLabels().applied(original)));
+        assertEquals(List.of(label + "."), labels(FixedKoreanLabels.applied(original)));
     }
 
     @Test
@@ -43,7 +43,7 @@ class FixedKoreanLabelsTest {
         String document = paragraph(4, FIRST_LIST, "First.") + paragraph(5, FIRST_LIST, "Nested.")
             + paragraph(4, FIRST_LIST, "Second.") + paragraph(4, "20", "Restart.");
         DocxArchive original = archive(number(FIRST_LIST, LAST_SINGLE) + number("20", 1), document);
-        DocxArchive fixed = new FixedKoreanLabels().applied(original);
+        DocxArchive fixed = FixedKoreanLabels.applied(original);
         assertEquals(List.of("ㅎ.", "ㄱㄱ.", "ㄱ."), labels(fixed));
         assertEquals(
             List.of("21", FIRST_LIST, "22", "23"),
@@ -56,7 +56,7 @@ class FixedKoreanLabelsTest {
         String document = paragraph(4, FIRST_LIST, "&lt;unchanged&gt;")
             .replace("</w:p>", "<w:bookmarkEnd w:id=\"7\" /></w:p>");
         DocxArchive original = archive(number(FIRST_LIST, FIRST_DOUBLE), document);
-        DocxArchive fixed = new FixedKoreanLabels().applied(original);
+        DocxArchive fixed = FixedKoreanLabels.applied(original);
         assertEquals(
             original.text(DOCUMENT).replace("w:numId w:val=\"10\"", "w:numId w:val=\"11\""), fixed.text(DOCUMENT)
         );
@@ -68,9 +68,8 @@ class FixedKoreanLabelsTest {
         DocxArchive original = archive(
             number(FIRST_LIST, LAST_SINGLE), paragraph(4, FIRST_LIST, "First.") + paragraph(4, FIRST_LIST, "Second.")
         );
-        FixedKoreanLabels correction = new FixedKoreanLabels();
-        DocxArchive first = correction.applied(original);
-        DocxArchive second = correction.applied(first);
+        DocxArchive first = FixedKoreanLabels.applied(original);
+        DocxArchive second = FixedKoreanLabels.applied(first);
         assertEquals(first.text(DOCUMENT), second.text(DOCUMENT));
         assertEquals(first.text(NUMBERING), second.text(NUMBERING));
     }
@@ -79,7 +78,7 @@ class FixedKoreanLabelsTest {
     void defaultsToTheFirstOrdinalWhenNoStartOverrideIsPresent() {
         String number = "<w:num w:numId=\"10\"><w:abstractNumId w:val=\"9992\" /></w:num>";
         assertEquals(
-            List.of("ㄱ."), labels(new FixedKoreanLabels().applied(archive(number, paragraph(4, FIRST_LIST, "Text."))))
+            List.of("ㄱ."), labels(FixedKoreanLabels.applied(archive(number, paragraph(4, FIRST_LIST, "Text."))))
         );
     }
 
@@ -87,7 +86,7 @@ class FixedKoreanLabelsTest {
     @ValueSource(ints = {0, 3, 5, 6})
     void leavesOtherLevelsUnchanged(int level) {
         DocxArchive original = archive(number(FIRST_LIST, 1), paragraph(level, FIRST_LIST, "Text."));
-        DocxArchive fixed = new FixedKoreanLabels().applied(original);
+        DocxArchive fixed = FixedKoreanLabels.applied(original);
         assertEquals(original.text(DOCUMENT), fixed.text(DOCUMENT));
         assertEquals(original.text(NUMBERING), fixed.text(NUMBERING));
     }
@@ -98,7 +97,7 @@ class FixedKoreanLabelsTest {
         DocxArchive original = archive(
             numbers, paragraph(4, FIRST_LIST, "Other list.") + "<w:p><w:r><w:t>Plain.</w:t></w:r></w:p>"
         );
-        assertEquals(original.text(DOCUMENT), new FixedKoreanLabels().applied(original).text(DOCUMENT));
+        assertEquals(original.text(DOCUMENT), FixedKoreanLabels.applied(original).text(DOCUMENT));
     }
 
     @ParameterizedTest
@@ -107,14 +106,14 @@ class FixedKoreanLabelsTest {
         Map<String, byte[]> parts = archive(number(FIRST_LIST, 1), paragraph(4, FIRST_LIST, "Text.")).parts();
         parts.remove(missing);
         DocxArchive original = new DocxArchive(parts);
-        assertEquals(parts, new FixedKoreanLabels().applied(original).parts());
+        assertEquals(parts, FixedKoreanLabels.applied(original).parts());
     }
 
     @Test
     void leavesAnUnclosedNumberingPartAlone() {
         DocxArchive original = archive(number(FIRST_LIST, 1), paragraph(4, FIRST_LIST, "Text."));
         DocxArchive unclosed = original.with(NUMBERING, original.text(NUMBERING).replace("</w:numbering>", ""));
-        assertEquals(unclosed.text(DOCUMENT), new FixedKoreanLabels().applied(unclosed).text(DOCUMENT));
+        assertEquals(unclosed.text(DOCUMENT), FixedKoreanLabels.applied(unclosed).text(DOCUMENT));
     }
 
     private static DocxArchive archive(String numbers, String document) {

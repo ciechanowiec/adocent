@@ -32,7 +32,7 @@ record DocumentCorrections(List<ExampleBoundary> examples) {
         NumberingLevels levels, ContinuationNumbers continuations, ReferencedAnchors anchors, CodeStyles styles
     ) {
         return Stream.of(
-            body(), new TableCorrections().all(), new MeasuredCorrections(this.examples()).all(
+            body(), TableCorrections.all(), new MeasuredCorrections(this.examples()).all(
                 levels, continuations, anchors, styles
             )
         ).flatMap(List::stream)
@@ -50,7 +50,7 @@ record DocumentCorrections(List<ExampleBoundary> examples) {
                 new KeptParagraphHeaders(),
                 new HighlightedPlaceholders()
             ),
-            new BlockCorrections().all(),
+            BlockCorrections.all(),
             List.<PartTransform>of(new A4Section())
         ).flatMap(List::stream)
             .toList();

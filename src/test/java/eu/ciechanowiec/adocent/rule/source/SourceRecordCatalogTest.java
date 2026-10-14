@@ -18,7 +18,7 @@ class SourceRecordCatalogTest {
 
     @Test
     void suppliesEverySourceTypeExactlyOnce() {
-        List<SourceType> declared = new SourceRecords().types().stream().map(SourceTypes::name).toList();
+        List<SourceType> declared = SourceRecords.types().stream().map(SourceTypes::name).toList();
         assertEquals(Arrays.asList(SourceType.values()), declared);
         assertEquals(declared.size(), declared.stream().distinct().count());
     }

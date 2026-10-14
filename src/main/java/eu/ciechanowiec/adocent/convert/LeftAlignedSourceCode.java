@@ -46,7 +46,7 @@ record LeftAlignedSourceCode() implements PartTransform {
         Matcher properties = PROPERTIES.matcher(body);
         return properties.find()
             ? body.substring(0, properties.start())
-                + new StyleProperties().closing(properties.group()) + ALIGNED + CLOSING
+                + StyleProperties.closing(properties.group()) + ALIGNED + CLOSING
                 + body.substring(properties.end())
             : "<w:pPr>" + ALIGNED + CLOSING + body;
     }

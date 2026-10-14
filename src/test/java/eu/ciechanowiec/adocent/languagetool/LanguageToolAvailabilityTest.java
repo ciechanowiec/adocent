@@ -19,7 +19,7 @@ class LanguageToolAvailabilityTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void pinsTheAbsenceOfGoalSpecificToneRules(Language language) {
-        List<Rule> declared = new LanguageToolEngine().startedFor(language).getAllRules();
+        List<Rule> declared = LanguageToolEngine.startedFor(language).getAllRules();
         assertFalse(declared.isEmpty());
         assertTrue(declared.stream().noneMatch(Rule::isGoalSpecific));
     }
@@ -56,7 +56,7 @@ class LanguageToolAvailabilityTest {
     @Test
     void countsSeveralActivePatternsAsOneRuleIdentity() {
         String identifier = "ARROWS";
-        List<Rule> patterns = new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+        List<Rule> patterns = LanguageToolEngine.startedFor(Language.ENGLISH).getAllActiveRules().stream()
             .filter(rule -> identifier.equals(rule.getId())).toList();
         assertTrue(patterns.size() > 1);
         assertEquals(
@@ -68,7 +68,7 @@ class LanguageToolAvailabilityTest {
 
     @Test
     void retainsTheUpstreamCategoryActivationBoundary() {
-        List<Rule> inactive = new LanguageToolEngine().startedFor(Language.ENGLISH).getAllRules().stream()
+        List<Rule> inactive = LanguageToolEngine.startedFor(Language.ENGLISH).getAllRules().stream()
             .filter(rule -> rule.getCategory().isDefaultOff() && !rule.isDefaultOff()).toList();
         assertFalse(inactive.isEmpty());
         Set<RuleId> available = new LanguageToolCatalog(Language.ENGLISH).available();

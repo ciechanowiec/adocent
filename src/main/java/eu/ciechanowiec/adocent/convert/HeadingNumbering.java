@@ -47,7 +47,7 @@ record HeadingNumbering(StyleFonts fonts) implements PartTransform {
         int first = xml.indexOf("<w:abstractNum ");
         String definition = this.written();
         return first < 0
-            ? new NumberingPart().opening(xml, definition + NUM)
+            ? NumberingPart.opening(xml, definition + NUM)
             : XmlRewrite.once(
                 xml.substring(0, first) + definition + xml.substring(first),
                 "</w:numbering>", NUM + "</w:numbering>"

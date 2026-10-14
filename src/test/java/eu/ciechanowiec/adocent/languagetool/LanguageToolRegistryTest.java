@@ -48,7 +48,7 @@ class LanguageToolRegistryTest {
     @Test
     void statesARuleOfEveryCategoryTheReleaseDeclares() {
         assertEquals(
-            new LanguageToolCategories().names(),
+            LanguageToolCategories.names(),
             entries().stream()
                 .map(entry -> entry.rule().category())
                 .collect(Collectors.toUnmodifiableSet())
@@ -63,6 +63,6 @@ class LanguageToolRegistryTest {
     }
 
     private static List<LanguageToolEntry> entries() {
-        return new LanguageToolRegistry().entries();
+        return LanguageToolRegistry.entries();
     }
 }

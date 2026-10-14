@@ -22,7 +22,7 @@ class MarkerSequenceTest {
 
     @SneakyThrows
     private static AsciidoctorEngine started() {
-        AsciidoctorEngine engine = new StyledEngine().engine();
+        AsciidoctorEngine engine = StyledEngine.engine();
         Path probe = Files.createTempFile("adocent-marker-probe", ".rb");
         probe.toFile().deleteOnExit();
         engine.requiring(ConvertWorkspace.copied("marker-probe.rb", probe).toString());

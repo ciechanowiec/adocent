@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.SequencedSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * Note identifiers renumbered consecutively without changing a note's content, placement or number.
@@ -16,7 +17,8 @@ import java.util.regex.Pattern;
  * references keeps its place after them, and the separators keep theirs. Sparse identifiers are also
  * valid DOCX, and renumbering them does not establish compatibility with a particular editor.
  */
-record ConsecutiveNotes() {
+@UtilityClass
+final class ConsecutiveNotes {
 
     private static final String FOOTNOTES = "word/footnotes.xml";
 
@@ -40,7 +42,7 @@ record ConsecutiveNotes() {
      * @param archive the converted Word archive
      * @return the archive with consecutive note identifiers, or the archive itself when it has no notes
      */
-    DocxArchive applied(DocxArchive archive) {
+    static DocxArchive applied(DocxArchive archive) {
         if (!archive.carries(FOOTNOTES)) {
             return archive;
         }

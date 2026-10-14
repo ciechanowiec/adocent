@@ -18,15 +18,15 @@ class LanguageToolEngineTest {
     @EnumSource(Language.class)
     void startsOneEngineForALanguageAndKeepsIt(Language language) {
         assertSame(
-            new LanguageToolEngine().startedFor(language),
-            new LanguageToolEngine().startedFor(language)
+            LanguageToolEngine.startedFor(language),
+            LanguageToolEngine.startedFor(language)
         );
     }
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void admitsDefaultOffRulesWithinTheNormalPatternScope(Language language) {
-        JLanguageTool started = new LanguageToolEngine().startedFor(language);
+        JLanguageTool started = LanguageToolEngine.startedFor(language);
         assertFalse(started.getAllActiveRules().isEmpty());
         assertTrue(
             started.getAllRules().stream()
@@ -47,7 +47,7 @@ class LanguageToolEngineTest {
     void excludesEveryApostrophePatternWhileRetainingItsCatalogEntry(String identifier) {
         assertTrue(new LanguageToolCatalog(Language.ENGLISH).rule(identifier).isPresent());
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).getAllActiveRules().stream()
                 .noneMatch(rule -> identifier.equals(rule.getId()))
         );
     }

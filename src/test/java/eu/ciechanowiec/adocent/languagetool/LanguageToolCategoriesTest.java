@@ -17,17 +17,17 @@ class LanguageToolCategoriesTest {
 
     @Test
     void namesTheCategoriesTheSpecificationStates() {
-        assertEquals(NAMED, new LanguageToolCategories().names().size());
+        assertEquals(NAMED, LanguageToolCategories.names().size());
     }
 
     @Test
     void holdsACategoryTheSpecificationNames() {
-        assertTrue(new LanguageToolCategories().holds("TYPOS"));
+        assertTrue(LanguageToolCategories.holds("TYPOS"));
     }
 
     @Test
     void holdsNoCategoryLanguageToolNeverDeclares() {
-        assertFalse(new LanguageToolCategories().holds("NO_SUCH_CATEGORY"));
+        assertFalse(LanguageToolCategories.holds("NO_SUCH_CATEGORY"));
     }
 
     /*
@@ -37,12 +37,12 @@ class LanguageToolCategoriesTest {
      */
     @Test
     void namesEveryCategoryTheEmbeddedReleaseDeclares() {
-        assertEquals(declared(), new LanguageToolCategories().names());
+        assertEquals(declared(), LanguageToolCategories.names());
     }
 
     private static Set<String> declared() {
         return Arrays.stream(Language.values())
-            .flatMap(language -> new LanguageToolEngine().startedFor(language).getAllRules().stream())
+            .flatMap(language -> LanguageToolEngine.startedFor(language).getAllRules().stream())
             .map(Rule::getCategory)
             .map(category -> category.getId().toString())
             .collect(Collectors.toUnmodifiableSet());

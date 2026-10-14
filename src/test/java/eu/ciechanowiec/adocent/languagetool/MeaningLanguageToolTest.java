@@ -47,7 +47,7 @@ class MeaningLanguageToolTest {
     @Test
     void excludesTheWholeUnsupportedRedundancyPredicate() {
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).getAllActiveRules().stream()
                 .noneMatch(rule -> REDUNDANCY.equals(rule.getId()))
         );
     }
@@ -55,12 +55,12 @@ class MeaningLanguageToolTest {
     @Test
     void excludesTheActualSingleIntensifierIdentity() {
         assertEquals(
-            List.of("TIRED_INTENSIFIERS[1]"), new LanguageToolEngine().startedFor(Language.ENGLISH)
+            List.of("TIRED_INTENSIFIERS[1]"), LanguageToolEngine.startedFor(Language.ENGLISH)
                 .getAllRules().stream().filter(rule -> "TIRED_INTENSIFIERS".equals(rule.getId()))
                 .map(Rule::getFullId).toList()
         );
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).getAllActiveRules().stream()
                 .noneMatch(rule -> "TIRED_INTENSIFIERS".equals(rule.getId()))
         );
     }
@@ -68,12 +68,12 @@ class MeaningLanguageToolTest {
     @Test
     void excludesTheSingleUnsupportedObviousnessPredicate() {
         assertEquals(
-            List.of("IT_IS_OBVIOUS[1]"), new LanguageToolEngine().startedFor(Language.ENGLISH)
+            List.of("IT_IS_OBVIOUS[1]"), LanguageToolEngine.startedFor(Language.ENGLISH)
                 .getAllRules().stream().filter(rule -> "IT_IS_OBVIOUS".equals(rule.getId()))
                 .map(Rule::getFullId).toList()
         );
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).getAllActiveRules().stream()
                 .noneMatch(rule -> "IT_IS_OBVIOUS".equals(rule.getId()))
         );
     }
@@ -81,12 +81,12 @@ class MeaningLanguageToolTest {
     @Test
     void excludesTheSingleUnsupportedPurposeSubstitution() {
         assertEquals(
-            List.of("IN_ORDER_TO[1]"), new LanguageToolEngine().startedFor(Language.ENGLISH)
+            List.of("IN_ORDER_TO[1]"), LanguageToolEngine.startedFor(Language.ENGLISH)
                 .getAllRules().stream().filter(rule -> "IN_ORDER_TO".equals(rule.getId()))
                 .map(Rule::getFullId).toList()
         );
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).getAllActiveRules().stream()
                 .noneMatch(rule -> "IN_ORDER_TO".equals(rule.getId()))
         );
     }

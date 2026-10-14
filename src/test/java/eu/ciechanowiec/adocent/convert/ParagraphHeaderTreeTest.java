@@ -74,7 +74,7 @@ class ParagraphHeaderTreeTest {
         Options options = Options.builder().sourcemap(true).safe(SafeMode.UNSAFE).baseDir(root.toFile()).build();
         try (Asciidoctor engine = Asciidoctor.Factory.create()) {
             Document document = engine.loadFile(input.value().toFile(), options);
-            new ParagraphHeaderTree().mark(document);
+            ParagraphHeaderTree.mark(document);
             return nodes(document).filter(ListItem.class::isInstance).map(node -> node.hasAttribute(HEADER)).toList();
         }
     }

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import lombok.SneakyThrows;
+import lombok.experimental.UtilityClass;
 
 /**
  * A page rendered into a scratch file of its own and read back as text.
@@ -13,7 +14,8 @@ import lombok.SneakyThrows;
  * running process. The file is taken away however the rendering turns out, so a preview kept current
  * for hours leaves nothing behind for each time it was rendered.
  */
-record ScratchPage() {
+@UtilityClass
+final class ScratchPage {
 
     private static final String PREFIX = "adocent-preview-";
 
@@ -26,7 +28,7 @@ record ScratchPage() {
      * @return the page the rendering wrote
      */
     @SneakyThrows
-    String written(Rendering rendering) {
+    static String written(Rendering rendering) {
         Path scratch = Files.createTempFile(PREFIX, SUFFIX);
         try {
             rendering.into(scratch);

@@ -72,7 +72,7 @@ public record LanguageToolCatalog(Language language) {
     }
 
     private static Set<RuleId> available(Language language) {
-        return new LanguageToolEngine().startedFor(language).getAllActiveRules().stream()
+        return LanguageToolEngine.startedFor(language).getAllActiveRules().stream()
             .filter(LanguageToolCatalog::exposed)
             .filter(LanguageToolCatalog::normal)
             .filter(rule -> !UNPROJECTED.contains(rule.getId()))
@@ -126,7 +126,7 @@ public record LanguageToolCatalog(Language language) {
 
     private static Map<String, LanguageToolRule> read(Language language) {
         return Collections.unmodifiableMap(
-            new LanguageToolEngine().startedFor(language).getAllRules().stream()
+            LanguageToolEngine.startedFor(language).getAllRules().stream()
                 .filter(LanguageToolCatalog::exposed)
                 .map(LanguageToolRule::of)
                 .collect(
@@ -141,6 +141,6 @@ public record LanguageToolCatalog(Language language) {
     }
 
     private static boolean exposed(Rule declared) {
-        return new LanguageToolCategories().holds(declared.getCategory().getId().toString());
+        return LanguageToolCategories.holds(declared.getCategory().getId().toString());
     }
 }

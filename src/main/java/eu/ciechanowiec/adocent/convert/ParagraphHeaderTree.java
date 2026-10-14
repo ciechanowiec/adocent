@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.rule.markup.ParagraphHeaders;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import lombok.experimental.UtilityClass;
 import org.asciidoctor.ast.ListItem;
 import org.asciidoctor.ast.StructuralNode;
 import org.asciidoctor.ast.Table;
@@ -15,19 +16,22 @@ import org.asciidoctor.ast.Table;
  * can point to an include directive instead of its content, so eligibility reads the item's actual
  * text and ownership rather than depending on those cursors.
  */
-record ParagraphHeaderTree() {
+@UtilityClass
+final class ParagraphHeaderTree {
 
     private static final String ORDERED = "olist";
 
-    void mark(StructuralNode node) {
+    static void mark(StructuralNode node) {
         if (node instanceof ListItem item && header(item)) {
             node.setAttribute("adocent-paragraph-header", "", true);
         }
-        node.getBlocks().forEach(this::mark);
+        node.getBlocks().forEach(ParagraphHeaderTree::mark);
         if (node instanceof Table table) {
             Stream.of(table.getHeader(), table.getBody(), table.getFooter()).flatMap(List::stream)
                 .flatMap(row -> row.getCells().stream())
-                .flatMap(cell -> Optional.ofNullable(cell.getInnerDocument()).stream()).forEach(this::mark);
+                .flatMap(cell -> Optional.ofNullable(cell.getInnerDocument()).stream()).forEach(
+                    ParagraphHeaderTree::mark
+                );
         }
     }
 

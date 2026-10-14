@@ -341,7 +341,7 @@ class FootnotePlacementTest {
     void compactsEmptyPagesLeftByEarlierPagePins(@TempDir Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         SafePath input = workspace.written("= Pinned\n:notitle:\n\nClaim.footnote:[Short note.]\n");
-        new PdfPasses().rendered(manifest -> pinnedPass(workspace, input, manifest, "{\"pins\":{\"unit-2\":5}}"));
+        PdfPasses.rendered(manifest -> pinnedPass(workspace, input, manifest, "{\"pins\":{\"unit-2\":5}}"));
         JsonNode result = evidence(workspace);
         assertEquals(1, result.get(PAGES).size(), result.toString());
         assertMarkerPages(result, 1);
@@ -377,7 +377,7 @@ class FootnotePlacementTest {
     void releasesPagePinsWhenTheHeadingParagraphAndNoteFitTogether(@TempDir Path root) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         SafePath input = workspace.written(PINNED);
-        new PdfPasses().rendered(manifest -> pinnedPass(workspace, input, manifest, "{\"pins\":{\"unit-5\":2}}"));
+        PdfPasses.rendered(manifest -> pinnedPass(workspace, input, manifest, "{\"pins\":{\"unit-5\":2}}"));
         JsonNode result = evidence(workspace);
         assertEquals(1, result.get(PAGES).size(), result.toString());
         assertTrue(result.get(PAGES).get(0).get(TEXT).asString().contains("Following section"));
@@ -397,10 +397,10 @@ class FootnotePlacementTest {
                     .attribute("adocent-footnotes", "floating")
                     .attribute("adocent-footnote-layout", manifest.toString())
                     .attribute("pdf-theme", resources.theme().toString())
-                    .attribute("pdf-fontsdir", resources.carried().fonts() + ",GEM_FONTS_DIR")
+                    .attribute("pdf-fontsdir", StagedResources.fonts() + ",GEM_FONTS_DIR")
                     .build()
             ).build();
-        new StyledEngine().engine().rendered(input.value().toFile(), options);
+        StyledEngine.engine().rendered(input.value().toFile(), options);
     }
 
     private static void assertMarkerPages(JsonNode evidence, int count) {

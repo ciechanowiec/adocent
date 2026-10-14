@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
+import lombok.experimental.UtilityClass;
 
 /**
  * The engine the PDF styling is loaded into.
@@ -14,17 +15,18 @@ import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
  * <p>The runtime is started once, because the styling is loaded by the path it was written out to and
  * loading the same path twice into one runtime does nothing.
  */
-record StyledEngine() {
+@UtilityClass
+final class StyledEngine {
 
     private static final AsciidoctorEngine ENGINE = started();
 
-    AsciidoctorEngine engine() {
+    static AsciidoctorEngine engine() {
         return ENGINE;
     }
 
     private static AsciidoctorEngine started() {
         AsciidoctorEngine engine = AsciidoctorEngine.isolated();
-        engine.requiring(new StagedResources().style().toString());
+        engine.requiring(StagedResources.style().toString());
         return engine;
     }
 }

@@ -109,7 +109,7 @@ public record BuiltInChecks(
             new StructureChecks(this.configuration(), this.vocabulary()).all(),
             new MarkupChecks(this.vocabulary()).all(),
             new DiagramChecks(this.repository()).all(),
-            new CitationChecks().all(),
+            CitationChecks.all(),
             this.sources().ahead()
         ).flatMap(List::stream).toList();
     }

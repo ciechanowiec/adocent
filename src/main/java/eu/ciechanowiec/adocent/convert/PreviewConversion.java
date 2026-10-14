@@ -33,7 +33,7 @@ record PreviewConversion(ProjectRepository repository, SafePath input, ParsedDoc
             .distinct()
             .toList();
         SourceMarks marks = this.renderings().marks();
-        String html = new ScratchPage().written(this.renderings().preview(marks));
+        String html = ScratchPage.written(this.renderings().preview(marks));
         return new PreviewRendering(html, marks.marks(), files);
     }
 }

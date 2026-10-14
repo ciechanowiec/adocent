@@ -27,9 +27,9 @@ public record MarkupChecks(Vocabulary vocabulary) {
     public List<BuiltInCheck> all() {
         return Stream.of(
             new AnchorChecks(this.vocabulary()).all(),
-            new FootnoteChecks().all(),
+            FootnoteChecks.all(),
             new InlineChecks(this.vocabulary()).all(),
-            new LinkChecks().all(),
+            LinkChecks.all(),
             new BlockChecks(this.vocabulary()).all()
         ).flatMap(List::stream)
             .toList();

@@ -94,7 +94,7 @@ class SpecificationConformanceTest {
     void declaresEveryLanguageToolCategoryInTheConfigurationSchema() {
         JsonNode schema = JsonMapper.shared().readTree(new CarriedResource("/reference/adocent.schema.json").text());
         JsonNode declared = schema.get("$defs").get("languageToolCategoryId").get("enum");
-        Set<String> expected = new LanguageToolCategories().names().stream()
+        Set<String> expected = LanguageToolCategories.names().stream()
             .map(name -> "LanguageTool.category." + name).collect(Collectors.toSet());
         assertEquals(expected, declared.valueStream().map(JsonNode::asString).collect(Collectors.toSet()));
     }

@@ -57,7 +57,7 @@ record TaskEvaluation(String wording) {
     }
 
     private static boolean activity(String wording) {
-        List<TaggedToken> words = new TaggedWording().tokens(wording);
+        List<TaggedToken> words = TaggedWording.tokens(wording);
         return words.size() == ACTIVITY_WORDS && words.getFirst().tagged("VBG") && words.getLast().tagged("NN");
     }
 

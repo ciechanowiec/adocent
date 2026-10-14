@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  *
  * @param resources the paths of the lists, earliest first
  */
-record GradeList(List<String> resources) {
+record GradedWords(List<String> resources) {
 
     private static final Pattern GRADE = Pattern.compile("\\d+");
 
@@ -31,7 +31,7 @@ record GradeList(List<String> resources) {
     /**
      * Copies the paths so that the lists stay the lists the caller named.
      */
-    GradeList {
+    GradedWords {
         resources = List.copyOf(resources);
     }
 
@@ -45,7 +45,7 @@ record GradeList(List<String> resources) {
             .flatMap(carried -> new CarriedResource(carried).text().lines())
             .map(String::strip)
             .filter(line -> !line.isEmpty() && !line.startsWith(COMMENT))
-            .map(GradeList::entry)
+            .map(GradedWords::entry)
             .flatMap(Optional::stream)
             .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue, (_, later) -> later));
     }

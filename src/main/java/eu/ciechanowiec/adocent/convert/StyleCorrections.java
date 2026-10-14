@@ -1,18 +1,20 @@
 package eu.ciechanowiec.adocent.convert;
 
 import java.util.List;
+import lombok.experimental.UtilityClass;
 
 /**
  * Everything corrected in the styles of a converted DOCX, in the order it is corrected.
  */
-record StyleCorrections() {
+@UtilityClass
+final class StyleCorrections {
 
     /**
      * Names everything corrected in the styles, in order.
      *
      * @return the corrections to apply, first to last
      */
-    List<PartTransform> all() {
+    static List<PartTransform> all() {
         return List.of(
             new LeftAlignedSourceCode(),
             new CompactFootnotes(),

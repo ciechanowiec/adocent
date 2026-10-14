@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.vocabulary;
 
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 
 /**
  * What a written vocabulary entry has to look like.
@@ -11,7 +12,8 @@ import java.util.regex.Pattern;
  * bracket holding other than two characters, any other whitespace, and an entry that spells no word
  * at all are each refused.
  */
-public record VocabularySyntax() {
+@UtilityClass
+public final class VocabularySyntax {
 
     /*
      * The optional group is the bracketed first letter, followed by the rest of the first word and
@@ -28,7 +30,7 @@ public record VocabularySyntax() {
      * @param term the entry as written, with the surrounding whitespace already removed
      * @return whether the entry is one this syntax admits
      */
-    public boolean accepts(CharSequence term) {
+    public static boolean accepts(CharSequence term) {
         return SHAPE.matcher(term).matches()
             && term.codePoints().anyMatch(Character::isLetterOrDigit);
     }

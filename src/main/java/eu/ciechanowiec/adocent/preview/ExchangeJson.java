@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.preview;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import lombok.experimental.UtilityClass;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -13,11 +14,12 @@ import tools.jackson.databind.node.ObjectNode;
  * <p>A line the other side wrote and this side can't read means the two sides stopped speaking the
  * same exchange, which no later line can repair, so it stops the reading with a diagnostic naming it.
  */
-record ExchangeJson() {
+@UtilityClass
+final class ExchangeJson {
 
     private static final JsonMapper MAPPER = JsonMapper.shared();
 
-    ObjectNode object() {
+    static ObjectNode object() {
         return MAPPER.createObjectNode();
     }
 
@@ -28,18 +30,18 @@ record ExchangeJson() {
      * @param kind   what kind of answer it is
      * @return the object, holding the two fields every answer carries
      */
-    ObjectNode answer(long update, String kind) {
-        ObjectNode written = this.object();
+    static ObjectNode answer(long update, String kind) {
+        ObjectNode written = object();
         written.put(WorkerAnswer.UPDATE, update);
         written.put(WorkerAnswer.ANSWER, kind);
         return written;
     }
 
-    ArrayNode array() {
+    static ArrayNode array() {
         return MAPPER.createArrayNode();
     }
 
-    String line(JsonNode written) {
+    static String line(JsonNode written) {
         return MAPPER.writeValueAsString(written);
     }
 
@@ -50,7 +52,7 @@ record ExchangeJson() {
      * @return the object the line holds
      * @throws FailedRunException when the line holds no JSON object
      */
-    JsonNode parsed(String line) {
+    static JsonNode parsed(String line) {
         try {
             JsonNode read = MAPPER.readTree(line);
             if (!read.isObject()) {

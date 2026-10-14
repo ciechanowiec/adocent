@@ -142,8 +142,7 @@ record ConvertWorkspace(Path root) {
      */
     ConversionResources resources(String yaml) {
         return new ConversionResources(
-            this.repository(), new ConfiguredConversion(new YamlText(yaml).parsed()),
-            new StagedResources()
+            this.repository(), new ConfiguredConversion(new YamlText(yaml).parsed())
         );
     }
 }

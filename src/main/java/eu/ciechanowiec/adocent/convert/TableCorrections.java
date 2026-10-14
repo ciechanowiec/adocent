@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.convert;
 
 import java.util.List;
+import lombok.experimental.UtilityClass;
 
 /**
  * Everything corrected about the tables of a converted DOCX, in the order it is corrected.
@@ -10,14 +11,15 @@ import java.util.List;
  * around it, and the record of a source is made to recede before the air around a record is evened,
  * because that evening measures the air against the record it now is.
  */
-record TableCorrections() {
+@UtilityClass
+final class TableCorrections {
 
     /**
      * Names everything corrected about the tables, in order.
      *
      * @return the corrections to apply, first to last
      */
-    List<PartTransform> all() {
+    static List<PartTransform> all() {
         return List.of(
             new AlignedTableCaptions(),
             new FittedTableWidths(),

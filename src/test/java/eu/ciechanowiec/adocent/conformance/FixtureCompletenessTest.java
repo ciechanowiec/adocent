@@ -75,12 +75,12 @@ class FixtureCompletenessTest {
     @ParameterizedTest
     @MethodSource("groups")
     void writesNoRuleDirectoryOutsideTheRegistry(String group) {
-        assertEquals(new RegisteredRules().named(group), Set.copyOf(rules(group)));
+        assertEquals(RegisteredRules.named(group), Set.copyOf(rules(group)));
     }
 
     @Test
     void writesNoGroupDirectoryOutsideTheRegistry() {
-        assertEquals(new RegisteredRules().groups(), Set.copyOf(groups()));
+        assertEquals(RegisteredRules.groups(), Set.copyOf(groups()));
     }
 
     /*

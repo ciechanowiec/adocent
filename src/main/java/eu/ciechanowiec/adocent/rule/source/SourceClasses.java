@@ -27,7 +27,7 @@ record SourceClasses(
     SourceClass kind, String label, List<SchemaField> required, List<SchemaField> optional
 ) {
 
-    private static final List<SourceClasses> CATALOG = new SourceRecords().classes();
+    private static final List<SourceClasses> CATALOG = SourceRecords.classes();
 
     /**
      * Copies the fields so that the class stays the class the catalog declares.

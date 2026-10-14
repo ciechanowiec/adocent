@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import lombok.experimental.UtilityClass;
 
 /**
  * Every LanguageTool rule this release exposes, taken across both languages at once.
@@ -17,14 +18,15 @@ import java.util.stream.Stream;
  * rules exist at all. An identifier declared by both languages is one rule there, and this is where
  * the two catalogs are joined into that answer.
  */
-public record LanguageToolRegistry() {
+@UtilityClass
+public final class LanguageToolRegistry {
 
     /**
      * Gives every exposed rule, each identifier once, with the languages that declare it.
      *
      * @return the entries of the registry, in the order the languages declare them
      */
-    public List<LanguageToolEntry> entries() {
+    public static List<LanguageToolEntry> entries() {
         return List.copyOf(
             Arrays.stream(Language.values())
                 .flatMap(LanguageToolRegistry::declared)

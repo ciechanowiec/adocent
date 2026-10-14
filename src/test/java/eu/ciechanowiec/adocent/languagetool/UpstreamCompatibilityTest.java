@@ -33,7 +33,7 @@ class UpstreamCompatibilityTest {
             "AGREEMENT_THEIR_HIS", "DASH_RULE", "DATE_FUTURE_VERB_PAST", "DATE_FUTURE_VERB_PAST_US"
         );
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).check(sentence).stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).check(sentence).stream()
                 .noneMatch(match -> conflicts.contains(match.getRule().getId()))
         );
     }
@@ -43,14 +43,14 @@ class UpstreamCompatibilityTest {
     @SneakyThrows
     void preservesBothPolishThreePeriodPositions(String sentence) {
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.POLISH).check(sentence).stream()
+            LanguageToolEngine.startedFor(Language.POLISH).check(sentence).stream()
                 .noneMatch(match -> "PL_ELLIPSIS".equals(match.getRule().getId()))
         );
     }
 
     @Test
     void neverSelectsTheMachineCalendarTensePredicates() {
-        JLanguageTool engine = new LanguageToolEngine().startedFor(Language.ENGLISH);
+        JLanguageTool engine = LanguageToolEngine.startedFor(Language.ENGLISH);
         Set<String> clocks = Set.of("DATE_FUTURE_VERB_PAST", "DATE_FUTURE_VERB_PAST_US");
         assertTrue(engine.getAllRules().stream().map(Rule::getId).anyMatch(clocks::contains));
         assertFalse(engine.getAllActiveRules().stream().map(Rule::getId).anyMatch(clocks::contains));
@@ -60,11 +60,11 @@ class UpstreamCompatibilityTest {
     void preservesTheOtherEnglishAndPolishDashPatternsWithoutChangingTheirLevel() {
         assertEquals(
             Set.of("DASH_RULE[1]", "DASH_RULE[2]", "DASH_RULE[3]", "DASH_RULE[4]"),
-            new LanguageToolEngine().startedFor(Language.ENGLISH).getAllActiveRules().stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).getAllActiveRules().stream()
                 .filter(rule -> "DASH_RULE".equals(rule.getId())).map(Rule::getFullId).collect(Collectors.toSet())
         );
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.POLISH).getAllActiveRules().stream()
+            LanguageToolEngine.startedFor(Language.POLISH).getAllActiveRules().stream()
                 .anyMatch(rule -> "DASH_RULE".equals(rule.getId()))
         );
     }
@@ -72,7 +72,7 @@ class UpstreamCompatibilityTest {
     @Test
     @SneakyThrows
     void retainsTheByBeGrammarCorrection() {
-        JLanguageTool engine = new LanguageToolEngine().startedFor(Language.ENGLISH);
+        JLanguageTool engine = LanguageToolEngine.startedFor(Language.ENGLISH);
         assertTrue(
             engine.getAllActiveRules().stream().anyMatch(rule -> "BY_PASSIVE_PARTICIPLE_BE".equals(rule.getId()))
         );
@@ -90,7 +90,7 @@ class UpstreamCompatibilityTest {
     @SneakyThrows
     void retainsTenseCorrectionsWithAnExplicitFinishedTimeExpression() {
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).check("She leaves school last year.").stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).check("She leaves school last year.").stream()
                 .anyMatch(match -> "MISSING_PAST_TENSE".equals(match.getRule().getId()))
         );
     }
@@ -104,7 +104,7 @@ class UpstreamCompatibilityTest {
     @SneakyThrows
     void retainsTheNormalLevelPassiveBoundary(String sentence) {
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH).check(sentence).stream()
+            LanguageToolEngine.startedFor(Language.ENGLISH).check(sentence).stream()
                 .noneMatch(
                     match -> match.getRule().getId().startsWith("PASSIVE_VOICE")
                         || "REP_PASSIVE_VOICE".equals(match.getRule().getId())
@@ -116,7 +116,7 @@ class UpstreamCompatibilityTest {
     @SneakyThrows
     void preservesPriorCapabilityWithAnUnknownOperator() {
         assertTrue(
-            new LanguageToolEngine().startedFor(Language.ENGLISH)
+            LanguageToolEngine.startedFor(Language.ENGLISH)
                 .check(
                     "The operator's identity is unknown. The records had been able to be recovered before the repair."
                 ).stream().noneMatch(match -> "ABLE_TO_PASSIVE".equals(match.getRule().getId()))
@@ -126,7 +126,7 @@ class UpstreamCompatibilityTest {
     @Test
     @SneakyThrows
     void retainsExplicitWeekdayDateConsistency() {
-        JLanguageTool engine = new LanguageToolEngine().startedFor(Language.ENGLISH);
+        JLanguageTool engine = LanguageToolEngine.startedFor(Language.ENGLISH);
         assertTrue(
             engine.check("The meeting was held on Monday, 7 October 2014.").stream()
                 .anyMatch(match -> "EN_DATE_WEEKDAY".equals(match.getRule().getId()))

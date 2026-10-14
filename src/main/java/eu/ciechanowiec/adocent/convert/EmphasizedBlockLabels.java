@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.convert;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.MatchResult;
+import lombok.experimental.UtilityClass;
 
 /**
  * The label of a block, set apart from the prose it stands above and named for the correction that
@@ -23,7 +24,8 @@ import java.util.regex.MatchResult;
  * body style instead of the caption style. Figures retain their own style, and the label of an
  * example is deliberately upright, its colour and its box having named it already.
  */
-record EmphasizedBlockLabels() {
+@UtilityClass
+final class EmphasizedBlockLabels {
 
     static final String ANCHOR = "adocentlabel";
 
@@ -41,7 +43,7 @@ record EmphasizedBlockLabels() {
      * @param docbook the intermediate the DOCX writer is to read
      * @return the intermediate, with every such label marked and anchored
      */
-    String applied(String docbook) {
+    static String applied(String docbook) {
         String anchor = anchor(docbook);
         AtomicInteger counted = new AtomicInteger();
         return LABELS.in(docbook, label -> emphasized(label, anchor, counted.incrementAndGet()));

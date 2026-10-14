@@ -62,7 +62,7 @@ record UnifiedOrderedLists() implements PartTransform {
     private static String injected(String xml) {
         int first = xml.indexOf("<w:abstractNum ");
         if (first < 0) {
-            return new NumberingPart().opening(xml, OrderedLevels.definition());
+            return NumberingPart.opening(xml, OrderedLevels.definition());
         }
         return xml.substring(0, first) + OrderedLevels.definition() + xml.substring(first);
     }

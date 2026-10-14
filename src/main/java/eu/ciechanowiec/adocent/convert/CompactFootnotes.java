@@ -77,7 +77,7 @@ record CompactFootnotes() implements PartTransform {
         }
         String stripped = INDENT.matcher(SPACING.matcher(properties.group()).replaceAll(""))
             .replaceAll("");
-        return body.substring(0, properties.start()) + new StyleProperties().closing(stripped) + written
+        return body.substring(0, properties.start()) + StyleProperties.closing(stripped) + written
             + "</w:pPr>" + body.substring(properties.end());
     }
 
