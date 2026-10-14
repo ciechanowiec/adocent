@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -202,9 +203,9 @@ class ReferencedFilesTest {
     private static String refused(Path root, CharSequence text) {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         SafePath document = workspace.written(text);
-        return String.valueOf(
+        return Optional.ofNullable(
             assertThrows(FailedRunException.class, () -> produced(root, document)).getMessage()
-        );
+        ).orElse("");
     }
 
     private static List<String> converted(Path root, CharSequence text) {

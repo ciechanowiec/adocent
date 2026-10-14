@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -127,7 +128,7 @@ class UncontestedRootTest {
         FailedRunException failure = assertThrows(
             FailedRunException.class, () -> new UncontestedRoot(start).verified()
         );
-        return String.valueOf(failure.getMessage());
+        return Optional.ofNullable(failure.getMessage()).orElse("");
     }
 
     @SneakyThrows

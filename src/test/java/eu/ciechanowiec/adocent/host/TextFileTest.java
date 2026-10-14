@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -58,6 +59,6 @@ class TextFileTest {
     }
 
     private static String failure(TextFile file) {
-        return String.valueOf(assertThrows(FailedRunException.class, file::lines).getMessage());
+        return Optional.ofNullable(assertThrows(FailedRunException.class, file::lines).getMessage()).orElse("");
     }
 }

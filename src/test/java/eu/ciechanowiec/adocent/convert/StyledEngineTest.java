@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.SneakyThrows;
@@ -149,7 +150,7 @@ class StyledEngineTest {
         Matcher marked = Pattern.compile("<ol class=\"([^\"]+)\"").matcher(rendered);
         List<String> found = new ArrayList<>();
         while (marked.find()) {
-            found.add(String.valueOf(marked.group(1)));
+            found.add(Optional.ofNullable(marked.group(1)).orElse(""));
         }
         return found.isEmpty() ? List.of(rendered) : List.copyOf(found);
     }

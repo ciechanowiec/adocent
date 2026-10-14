@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
@@ -144,7 +145,7 @@ class GitByteEvidenceTest {
         FailedRunException failure = assertThrows(
             FailedRunException.class, () -> new GitState(new ProjectRepository(root))
         );
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(diagnostic.contains("exit 128"));
         assertTrue(diagnostic.contains(StandardCharsets.UTF_8.newDecoder().replacement()));
     }

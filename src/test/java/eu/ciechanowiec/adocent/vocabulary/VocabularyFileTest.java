@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -49,7 +50,7 @@ class VocabularyFileTest {
         FailedRunException failure = assertThrows(
             FailedRunException.class, new VocabularyFile(unreadable)::terms
         );
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(
             diagnostic.startsWith("The vocabulary file %s cannot be read: ".formatted(unreadable)), diagnostic
         );

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -99,7 +100,7 @@ class IgnoredPathsTest {
         IsolatedAccount.repositoryAt(workspace);
         Files.writeString(workspace.resolve(FILE), WRITTEN.replace(PEM + "\n", ""));
         FailedRunException failure = assertThrows(FailedRunException.class, () -> ignored(workspace).verified());
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(diagnostic.contains("server.pem"), diagnostic);
         assertTrue(diagnostic.contains("Run 'adocent init'"), diagnostic);
     }

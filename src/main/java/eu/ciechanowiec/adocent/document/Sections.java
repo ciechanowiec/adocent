@@ -66,7 +66,7 @@ record Sections(ProseContext context, List<Anchor> anchors) {
     }
 
     private Optional<Anchor> anchorOf(ContentNode node) {
-        String declared = String.valueOf(node.getId());
+        String declared = node.getId();
         return this.anchors().stream().filter(anchor -> anchor.id().equals(declared)).findFirst();
     }
 }

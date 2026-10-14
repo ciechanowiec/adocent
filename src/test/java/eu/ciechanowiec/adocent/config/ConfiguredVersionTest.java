@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.JarVersion;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -77,7 +78,7 @@ class ConfiguredVersionTest {
             FailedRunException.class,
             () -> new ConfiguredVersion(declaring("2.0.0"), RUNNING).validated()
         );
-        String reported = String.valueOf(failure.getMessage());
+        String reported = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(reported.contains("2.0.0"), reported);
         assertTrue(reported.contains(RUNNING), reported);
         assertTrue(reported.contains("version"), reported);
@@ -90,7 +91,7 @@ class ConfiguredVersionTest {
             FailedRunException.class,
             () -> new ConfiguredVersion(new YamlText("rules: {}\n").parsed(), RUNNING).validated()
         );
-        String reported = String.valueOf(failure.getMessage());
+        String reported = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(reported.contains("declares no adocent version"), reported);
         assertTrue(reported.contains(RUNNING), reported);
     }

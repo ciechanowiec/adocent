@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -116,11 +117,11 @@ class PreviewServerTest {
                     .formatted(socket.getPort()).getBytes(StandardCharsets.US_ASCII)
             );
             socket.getOutputStream().flush();
-            String status = String.valueOf(
+            String status = Optional.ofNullable(
                 new BufferedReader(
                     new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII)
                 ).readLine()
-            );
+            ).orElse("");
             assertTrue(status.contains(" 421"), status);
         }
     }

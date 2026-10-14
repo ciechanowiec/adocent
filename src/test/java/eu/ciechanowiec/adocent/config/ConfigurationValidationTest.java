@@ -11,6 +11,7 @@ import eu.ciechanowiec.adocent.host.IsolatedAccount;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -173,7 +174,7 @@ class ConfigurationValidationTest {
         FailedRunException failure = assertThrows(
             FailedRunException.class, () -> new ProjectConfiguration(workspace).validated()
         );
-        String reported = String.valueOf(failure.getMessage());
+        String reported = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(reported.contains("0.0.0"), reported);
         assertFalse(reported.contains("NO_SUCH_RULE_IS_DECLARED"), reported);
     }

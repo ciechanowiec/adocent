@@ -34,7 +34,7 @@ class FindingTest {
         FailedRunException refused = assertThrows(
             FailedRunException.class, () -> Finding.at(LINE, "   ")
         );
-        String diagnostic = String.valueOf(refused.getMessage());
+        String diagnostic = Optional.ofNullable(refused.getMessage()).orElse("");
         assertTrue(diagnostic.contains("blank message"), diagnostic);
     }
 }

@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.facts.Severity;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /*
@@ -83,14 +84,14 @@ class ReportedLintTest {
         FailedRunException failure = assertThrows(
             FailedRunException.class, () -> ReportedLint.of("Linting README.adoc")
         );
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(diagnostic.contains("cannot read"), diagnostic);
     }
 
     @Test
     void stopsTheRunWhenTheAnswerIsJsonOfAnotherShape() {
         FailedRunException failure = assertThrows(FailedRunException.class, () -> ReportedLint.of("[]"));
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(diagnostic.contains("cannot read"), diagnostic);
     }
 
@@ -98,7 +99,7 @@ class ReportedLintTest {
     void stopsTheRunWhenTheFindingsAreNoArray() {
         String single = SPECIFIED.replaceAll("(?s)\"findings\": \\[(.*)]", "\"findings\": $1");
         FailedRunException failure = assertThrows(FailedRunException.class, () -> ReportedLint.of(single));
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(diagnostic.contains("cannot read"), diagnostic);
     }
 
@@ -108,7 +109,7 @@ class ReportedLintTest {
             FailedRunException.class,
             () -> ReportedLint.of(SPECIFIED.replace("\"rule\": \"Prose.Nonwords\",", ""))
         );
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(diagnostic.contains("rule"), diagnostic);
     }
 
@@ -118,7 +119,7 @@ class ReportedLintTest {
             FailedRunException.class,
             () -> ReportedLint.of(SPECIFIED.replace("\"error\"", "\"disaster\""))
         );
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(diagnostic.contains("disaster"), diagnostic);
     }
 }

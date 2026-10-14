@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -33,7 +34,7 @@ class GitProgramTest {
             FailedRunException.class,
             () -> git.required(workspace, FAILURE, List.of("rev-parse", "--verify", "no-such-revision"))
         );
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(diagnostic.startsWith(FAILURE + ": "), diagnostic);
         assertTrue(diagnostic.contains("fatal"), diagnostic);
     }

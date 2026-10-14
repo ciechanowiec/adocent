@@ -128,7 +128,7 @@ record NodeTree(StructuralNode root) {
         return new ParsedItem(
             item,
             Optional.ofNullable(item.getMarker()).orElse(""),
-            String.valueOf(item.getSource()),
+            Optional.ofNullable(item.getSource()).orElse(""),
             item.hasText()
         );
     }

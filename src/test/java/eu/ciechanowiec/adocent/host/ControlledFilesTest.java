@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -29,7 +30,7 @@ class ControlledFilesTest {
         FailedRunException failure = assertThrows(
             FailedRunException.class, () -> new ControlledFiles(workspace).verified()
         );
-        String diagnostic = String.valueOf(failure.getMessage());
+        String diagnostic = Optional.ofNullable(failure.getMessage()).orElse("");
         assertTrue(diagnostic.contains(GUIDELINE));
         assertTrue(diagnostic.contains("Run 'adocent init'"));
     }
