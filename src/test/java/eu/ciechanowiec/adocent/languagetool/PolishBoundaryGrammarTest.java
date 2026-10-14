@@ -53,10 +53,24 @@ class PolishBoundaryGrammarTest {
         strings = {
             "Dwadzieścia jeden z dwustu studentów odrzucono.",
             "Dwadzieścia jeden z dwustu zorbli odrzucono.",
-            "Dwadzieścia jeden z dwustu."
+            "Dwadzieścia jeden z dwustu.",
+            "Trzydzieści jeden z dwustu nowe wnioski odrzucono."
         }
     )
     void retainsNumeralFindingsWithoutACompatibleCompleteCount(String body) {
+        assertEquals(1, this.findings(Language.POLISH, body).size(), body);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "W hotelu lub dworcu można czytać lub pisać.",
+            "Hotel lub na dworcu można czytać lub pisać.",
+            "W hotelu lub na dworcu można czytanie lub pisać.",
+            "W hotelu lub na dworcu można czytać lub pisanie."
+        }
+    )
+    void retainsAlternativeFindingsWithoutTwoPrepositionalObjectsAndTwoActions(String body) {
         assertEquals(1, this.findings(Language.POLISH, body).size(), body);
     }
 
