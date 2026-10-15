@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,8 +25,9 @@ import java.util.stream.Stream;
  *
  * @param catalog  the entries the catalog holds
  * @param language the language of authored claims
+ * @param numerals whether digit-only counts are signals in authored claims
  */
-record ClaimSignals(List<ClaimSignal> catalog, Language language) {
+record ClaimSignals(List<ClaimSignal> catalog, Language language, boolean numerals) {
 
     /**
      * Copies the entries so that the catalog stays the catalog it was built as.
@@ -46,9 +48,7 @@ record ClaimSignals(List<ClaimSignal> catalog, Language language) {
      * @return the catalog of that language, numerals included
      */
     static ClaimSignals inference(Language language) {
-        return new ClaimSignals(
-            Stream.concat(words(language).stream(), Stream.of(ClaimSignal.numerals())).toList(), language
-        );
+        return new ClaimSignals(words(language), language, true);
     }
 
     /**
@@ -58,7 +58,7 @@ record ClaimSignals(List<ClaimSignal> catalog, Language language) {
      * @return the catalog of that language, numerals left out
      */
     static ClaimSignals overreach(Language language) {
-        return new ClaimSignals(words(language), language);
+        return new ClaimSignals(words(language), language, false);
     }
 
     /**
@@ -68,14 +68,12 @@ record ClaimSignals(List<ClaimSignal> catalog, Language language) {
      * @return the first match of each signal, in the order the stretch writes them
      */
     List<SignalMatch> in(CharSequence text) {
-        return this.matches(text, this.language() == Language.POLISH);
-    }
-
-    private List<SignalMatch> matches(CharSequence text, boolean decimalComma) {
+        Stream<SignalMatch> counts = new CountReading(
+            text.toString(), this.language(), this.language() == Language.POLISH
+        ).matches().stream().filter(CountMatch::aggregate)
+            .filter(count -> this.numerals() || count.spelled()).map(CountMatch::signal);
         return List.copyOf(
-            this.catalog()
-                .stream()
-                .flatMap(signal -> signal.in(text, decimalComma))
+            Stream.concat(this.catalog().stream().flatMap(signal -> signal.in(text)), counts)
                 .sorted(Comparator.comparingInt(SignalMatch::offset))
                 .collect(
                     Collectors.toMap(
@@ -98,7 +96,11 @@ record ClaimSignals(List<ClaimSignal> catalog, Language language) {
      * @return the names of the signals it writes
      */
     Set<String> names(CharSequence text) {
-        return this.matches(text, false).stream().map(SignalMatch::name).collect(Collectors.toUnmodifiableSet());
+        Stream<SignalMatch> counts = Arrays.stream(Language.values())
+            .flatMap(quotedLanguage -> new CountReading(text.toString(), quotedLanguage, false).matches().stream())
+            .map(CountMatch::signal);
+        return Stream.concat(this.catalog().stream().flatMap(signal -> signal.in(text)), counts)
+            .map(SignalMatch::name).collect(Collectors.toUnmodifiableSet());
     }
 
     private static List<ClaimSignal> words(Language language) {

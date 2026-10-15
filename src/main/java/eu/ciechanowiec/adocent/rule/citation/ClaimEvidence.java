@@ -66,14 +66,9 @@ record ClaimEvidence(
     }
 
     private Set<String> carried() {
-        return this.signals()
-            .names(
-                this.citations
-                    .stream()
-                    .flatMap(citation -> citation.items().stream())
-                    .map(item -> item.quote().or(item::writtenQuote).orElse(""))
-                    .collect(Collectors.joining(" "))
-            );
+        return this.citations.stream().flatMap(citation -> citation.items().stream())
+            .map(item -> item.quote().or(item::writtenQuote).orElse(""))
+            .flatMap(quote -> this.signals().names(quote).stream()).collect(Collectors.toUnmodifiableSet());
     }
 
     private boolean unquotedImage(CitedFootnote citation) {

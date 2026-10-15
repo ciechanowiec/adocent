@@ -1,0 +1,270 @@
+language,written,expected
+ENGLISH,zero,0
+POLISH,zero,0
+ENGLISH,one,1
+POLISH,jeden,1
+ENGLISH,two,2
+POLISH,dwa,2
+ENGLISH,three,3
+POLISH,trzy,3
+ENGLISH,four,4
+POLISH,cztery,4
+ENGLISH,five,5
+POLISH,pięć,5
+ENGLISH,six,6
+POLISH,sześć,6
+ENGLISH,seven,7
+POLISH,siedem,7
+ENGLISH,eight,8
+POLISH,osiem,8
+ENGLISH,nine,9
+POLISH,dziewięć,9
+ENGLISH,ten,10
+POLISH,dziesięć,10
+ENGLISH,eleven,11
+POLISH,jedenaście,11
+ENGLISH,twelve,12
+POLISH,dwanaście,12
+ENGLISH,thirteen,13
+POLISH,trzynaście,13
+ENGLISH,fourteen,14
+POLISH,czternaście,14
+ENGLISH,fifteen,15
+POLISH,piętnaście,15
+ENGLISH,sixteen,16
+POLISH,szesnaście,16
+ENGLISH,seventeen,17
+POLISH,siedemnaście,17
+ENGLISH,eighteen,18
+POLISH,osiemnaście,18
+ENGLISH,nineteen,19
+POLISH,dziewiętnaście,19
+ENGLISH,twenty,20
+POLISH,dwadzieścia,20
+ENGLISH,twenty-one,21
+POLISH,dwadzieścia jeden,21
+ENGLISH,twenty-two,22
+POLISH,dwadzieścia dwa,22
+ENGLISH,twenty-three,23
+POLISH,dwadzieścia trzy,23
+ENGLISH,twenty-four,24
+POLISH,dwadzieścia cztery,24
+ENGLISH,twenty-five,25
+POLISH,dwadzieścia pięć,25
+ENGLISH,twenty-six,26
+POLISH,dwadzieścia sześć,26
+ENGLISH,twenty-seven,27
+POLISH,dwadzieścia siedem,27
+ENGLISH,twenty-eight,28
+POLISH,dwadzieścia osiem,28
+ENGLISH,twenty-nine,29
+POLISH,dwadzieścia dziewięć,29
+ENGLISH,thirty,30
+POLISH,trzydzieści,30
+ENGLISH,thirty-one,31
+POLISH,trzydzieści jeden,31
+ENGLISH,thirty-two,32
+POLISH,trzydzieści dwa,32
+ENGLISH,thirty-three,33
+POLISH,trzydzieści trzy,33
+ENGLISH,thirty-four,34
+POLISH,trzydzieści cztery,34
+ENGLISH,thirty-five,35
+POLISH,trzydzieści pięć,35
+ENGLISH,thirty-six,36
+POLISH,trzydzieści sześć,36
+ENGLISH,thirty-seven,37
+POLISH,trzydzieści siedem,37
+ENGLISH,thirty-eight,38
+POLISH,trzydzieści osiem,38
+ENGLISH,thirty-nine,39
+POLISH,trzydzieści dziewięć,39
+ENGLISH,forty,40
+POLISH,czterdzieści,40
+ENGLISH,forty-one,41
+POLISH,czterdzieści jeden,41
+ENGLISH,forty-two,42
+POLISH,czterdzieści dwa,42
+ENGLISH,forty-three,43
+POLISH,czterdzieści trzy,43
+ENGLISH,forty-four,44
+POLISH,czterdzieści cztery,44
+ENGLISH,forty-five,45
+POLISH,czterdzieści pięć,45
+ENGLISH,forty-six,46
+POLISH,czterdzieści sześć,46
+ENGLISH,forty-seven,47
+POLISH,czterdzieści siedem,47
+ENGLISH,forty-eight,48
+POLISH,czterdzieści osiem,48
+ENGLISH,forty-nine,49
+POLISH,czterdzieści dziewięć,49
+ENGLISH,fifty,50
+POLISH,pięćdziesiąt,50
+ENGLISH,fifty-one,51
+POLISH,pięćdziesiąt jeden,51
+ENGLISH,fifty-two,52
+POLISH,pięćdziesiąt dwa,52
+ENGLISH,fifty-three,53
+POLISH,pięćdziesiąt trzy,53
+ENGLISH,fifty-four,54
+POLISH,pięćdziesiąt cztery,54
+ENGLISH,fifty-five,55
+POLISH,pięćdziesiąt pięć,55
+ENGLISH,fifty-six,56
+POLISH,pięćdziesiąt sześć,56
+ENGLISH,fifty-seven,57
+POLISH,pięćdziesiąt siedem,57
+ENGLISH,fifty-eight,58
+POLISH,pięćdziesiąt osiem,58
+ENGLISH,fifty-nine,59
+POLISH,pięćdziesiąt dziewięć,59
+ENGLISH,sixty,60
+POLISH,sześćdziesiąt,60
+ENGLISH,sixty-one,61
+POLISH,sześćdziesiąt jeden,61
+ENGLISH,sixty-two,62
+POLISH,sześćdziesiąt dwa,62
+ENGLISH,sixty-three,63
+POLISH,sześćdziesiąt trzy,63
+ENGLISH,sixty-four,64
+POLISH,sześćdziesiąt cztery,64
+ENGLISH,sixty-five,65
+POLISH,sześćdziesiąt pięć,65
+ENGLISH,sixty-six,66
+POLISH,sześćdziesiąt sześć,66
+ENGLISH,sixty-seven,67
+POLISH,sześćdziesiąt siedem,67
+ENGLISH,sixty-eight,68
+POLISH,sześćdziesiąt osiem,68
+ENGLISH,sixty-nine,69
+POLISH,sześćdziesiąt dziewięć,69
+ENGLISH,seventy,70
+POLISH,siedemdziesiąt,70
+ENGLISH,seventy-one,71
+POLISH,siedemdziesiąt jeden,71
+ENGLISH,seventy-two,72
+POLISH,siedemdziesiąt dwa,72
+ENGLISH,seventy-three,73
+POLISH,siedemdziesiąt trzy,73
+ENGLISH,seventy-four,74
+POLISH,siedemdziesiąt cztery,74
+ENGLISH,seventy-five,75
+POLISH,siedemdziesiąt pięć,75
+ENGLISH,seventy-six,76
+POLISH,siedemdziesiąt sześć,76
+ENGLISH,seventy-seven,77
+POLISH,siedemdziesiąt siedem,77
+ENGLISH,seventy-eight,78
+POLISH,siedemdziesiąt osiem,78
+ENGLISH,seventy-nine,79
+POLISH,siedemdziesiąt dziewięć,79
+ENGLISH,eighty,80
+POLISH,osiemdziesiąt,80
+ENGLISH,eighty-one,81
+POLISH,osiemdziesiąt jeden,81
+ENGLISH,eighty-two,82
+POLISH,osiemdziesiąt dwa,82
+ENGLISH,eighty-three,83
+POLISH,osiemdziesiąt trzy,83
+ENGLISH,eighty-four,84
+POLISH,osiemdziesiąt cztery,84
+ENGLISH,eighty-five,85
+POLISH,osiemdziesiąt pięć,85
+ENGLISH,eighty-six,86
+POLISH,osiemdziesiąt sześć,86
+ENGLISH,eighty-seven,87
+POLISH,osiemdziesiąt siedem,87
+ENGLISH,eighty-eight,88
+POLISH,osiemdziesiąt osiem,88
+ENGLISH,eighty-nine,89
+POLISH,osiemdziesiąt dziewięć,89
+ENGLISH,ninety,90
+POLISH,dziewięćdziesiąt,90
+ENGLISH,ninety-one,91
+POLISH,dziewięćdziesiąt jeden,91
+ENGLISH,ninety-two,92
+POLISH,dziewięćdziesiąt dwa,92
+ENGLISH,ninety-three,93
+POLISH,dziewięćdziesiąt trzy,93
+ENGLISH,ninety-four,94
+POLISH,dziewięćdziesiąt cztery,94
+ENGLISH,ninety-five,95
+POLISH,dziewięćdziesiąt pięć,95
+ENGLISH,ninety-six,96
+POLISH,dziewięćdziesiąt sześć,96
+ENGLISH,ninety-seven,97
+POLISH,dziewięćdziesiąt siedem,97
+ENGLISH,ninety-eight,98
+POLISH,dziewięćdziesiąt osiem,98
+ENGLISH,ninety-nine,99
+POLISH,dziewięćdziesiąt dziewięć,99
+ENGLISH,one hundred,100
+POLISH,sto,100
+ENGLISH,two hundred,200
+POLISH,dwieście,200
+ENGLISH,three hundred,300
+POLISH,trzysta,300
+ENGLISH,four hundred,400
+POLISH,czterysta,400
+ENGLISH,five hundred,500
+POLISH,pięćset,500
+ENGLISH,six hundred,600
+POLISH,sześćset,600
+ENGLISH,seven hundred,700
+POLISH,siedemset,700
+ENGLISH,eight hundred,800
+POLISH,osiemset,800
+ENGLISH,nine hundred,900
+POLISH,dziewięćset,900
+ENGLISH,one hundred and twenty-three,123
+POLISH,stu dwudziestu trzech,123
+ENGLISH,one thousand two hundred and thirty-four,1234
+POLISH,tysiąca dwustu trzydziestu czterech,1234
+ENGLISH,two hundred and one thousand three hundred,201300
+POLISH,dwustu jeden tysięcy trzystu,201300
+ENGLISH,two hundred and twenty-one thousand four hundred and two,221402
+POLISH,dwieście dwadzieścia jeden tysięcy czterysta dwa,221402
+ENGLISH,two million three hundred thousand forty-two,2300042
+POLISH,dwa miliony trzysta tysięcy czterdzieści dwa,2300042
+ENGLISH,one billion,1000000000
+POLISH,miliarda,1000000000
+ENGLISH,two trillion,2000000000000
+POLISH,dwóch bilionów,2000000000000
+ENGLISH,dozen,12
+POLISH,tuzina,12
+ENGLISH,two dozen,24
+POLISH,dwóch tuzinów,24
+ENGLISH,two dozen and five,29
+POLISH,dwa tuziny pięć,29
+POLISH,dwóch,2
+POLISH,dwiema,2
+POLISH,trzech,3
+POLISH,trzema,3
+POLISH,trojga,3
+POLISH,czworgiem,4
+POLISH,pięcioma,5
+POLISH,sześciorga,6
+POLISH,jednego,1
+POLISH,zera,0
+POLISH,dwudziestu jeden,21
+POLISH,dziewięciuset osiemdziesięciu siedmiu,987
+ENGLISH,a hundred,100
+ENGLISH,a dozen,12
+ENGLISH,thousand,1000
+POLISH,tysiąc,1000
+ENGLISH,"1,234",1234
+POLISH,1 234,1234
+ENGLISH,1 234,1234
+POLISH,1 234,1234
+ENGLISH,١٢٣,123
+POLISH,00042,42
+ENGLISH,123456789012345678901234567890,123456789012345678901234567890
+ENGLISH,1200 million,1200000000
+POLISH,1200 milionów,1200000000
+ENGLISH,24GB,24
+POLISH,24 GB,24
+ENGLISH,5-second,5
+POLISH,5-sekundowy,5
+ENGLISH,𝟚𝟛,23
+POLISH,𝟚𝟛,23
