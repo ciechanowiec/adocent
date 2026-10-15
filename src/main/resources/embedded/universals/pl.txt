@@ -1,0 +1,4 @@
+każdy|scope:each
+wszystek|scope:all
+wszystko|scope:all
+wszyscy|scope:all

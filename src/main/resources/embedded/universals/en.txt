@@ -1,0 +1,3 @@
+all|scope:all
+each|scope:each
+every|scope:each

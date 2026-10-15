@@ -4,7 +4,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * One language-specific scope word outside the shared quantity and both recognition.
+ * One language-specific scope word outside the shared count and universal recognition.
  *
  * <p>A trailing asterisk declares an inflected stem. Every matched form retains the stem's identity
  * and its own source coordinates. These terms keep their existing language-specific comparison.
