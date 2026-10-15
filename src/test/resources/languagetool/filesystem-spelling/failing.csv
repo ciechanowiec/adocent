@@ -1,0 +1,11 @@
+language,prose,rejected
+POLISH,Zapisano i-węźła.,i-węźła
+ENGLISH,The inodez was saved.,inodez
+POLISH,Zapisano i-węzły oraz qxzvbn.,qxzvbn
+ENGLISH,The inodes and qxzvbn were saved.,qxzvbn
+POLISH,Zapisano https://example.test/node[i-węzły] oraz qxzvbn.,qxzvbn
+ENGLISH,The https://example.test/node[inodes] and qxzvbn were saved.,qxzvbn
+POLISH,Zapisano _i-węzły_ oraz qxzvbn.,qxzvbn
+ENGLISH,The _inodes_ and qxzvbn were saved.,qxzvbn
+POLISH,Zapisano i-węzłyfootnote:[Opis zapisu.] oraz qxzvbn.,qxzvbn
+ENGLISH,The inodesfootnote:[Record description.] and qxzvbn were saved.,qxzvbn

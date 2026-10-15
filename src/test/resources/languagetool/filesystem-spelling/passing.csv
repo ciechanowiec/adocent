@@ -1,0 +1,13 @@
+language,prose
+POLISH,Zapisano i-węzeł.
+ENGLISH,The inode was saved.
+POLISH,Zapisano i-węzły.
+ENGLISH,The inodes were saved.
+POLISH,I-węzły są dostępne.
+ENGLISH,Inodes are available.
+POLISH,Zapisano https://example.test/node[i-węzły].
+ENGLISH,The https://example.test/node[inodes] were saved.
+POLISH,Zapisano _i-węzły_.
+ENGLISH,The _inodes_ were saved.
+POLISH,Zapisano i-węzłyfootnote:[Opis zapisu.].
+ENGLISH,The inodesfootnote:[Record description.] were saved.

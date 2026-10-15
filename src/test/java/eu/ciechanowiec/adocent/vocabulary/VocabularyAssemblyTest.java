@@ -65,6 +65,29 @@ class VocabularyAssemblyTest {
     }
 
     @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "i-węzeł", "i-węzła", "i-węzłowi", "i-węzłem", "i-węźle",
+            "i-węzły", "i-węzłów", "i-węzłom", "i-węzłami", "i-węzłach",
+            "I-węzeł", "I-węzła", "I-węzłowi", "I-węzłem", "I-węźle",
+            "I-węzły", "I-węzłów", "I-węzłom", "I-węzłami", "I-węzłach"
+        }
+    )
+    void acceptsPolishFilesystemInflectionsWithoutFixingTheirCase(String word) {
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.POLISH, Path.of(NAME)).embedded());
+        assertTrue(embedded.accepts(word));
+        assertFalse(embedded.fixes(word));
+        assertFalse(new VocabularyAssembly(Language.ENGLISH, Path.of(NAME)).embedded().contains(word));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"i-węźła", "i-węzełów", "i-węzłamiq", "qxzvbn"})
+    void leavesMalformedFilesystemTermsOutsideTheVocabulary(String word) {
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.POLISH, Path.of(NAME)).embedded());
+        assertFalse(embedded.accepts(word));
+    }
+
+    @ParameterizedTest
     @EnumSource(Language.class)
     void carriesTheMebibyteSymbolWithFixedCaseInEveryLanguage(Language language) {
         Vocabulary embedded = new Vocabulary(new VocabularyAssembly(language, Path.of(NAME)).embedded());

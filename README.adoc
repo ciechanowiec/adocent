@@ -417,6 +417,7 @@ Really Simple Security
 ----
 . The xref:#project-vocabulary[vocabulary file] ignores leading and trailing whitespace, empty lines, comments, and duplicate xref:#vocabulary-entry[entries]. Use one ordinary space between words. Tabs, repeated internal spaces, malformed brackets, and punctuation-only entries are invalid. The file doesn't accept general regular expressions.
 . xref:#project-vocabulary[Project vocabulary] adds terms to the embedded vocabulary and the language's spelling dictionary. A xref:#vocabulary-entry[single-word entry] accepts its spelling and fixes its case when no bracketed first letter is used. A project term also affects the acronym check. Other grammar checks keep their own scope.
+. The embedded Polish vocabulary accepts the file system term `i-węzeł` in its singular and plural forms, including a capital initial letter at the start of a sentence. These entries apply to Polish passages and preserve the spelling checks for surrounding words.
 . [[exact-name]]An exact multiword name in the xref:#project-vocabulary[project vocabulary] has broader protection within that whole phrase. It preserves its prose wording, dates, character choices, and English spelling choices. List case and spelling checks also preserve it. An exact article-and-name phrase can override the English article check. A partial name or a name in another case keeps the ordinary checks.
 
 [[rules-and-exceptions]]
