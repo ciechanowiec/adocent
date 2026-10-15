@@ -37,7 +37,7 @@ public record AcronymOccurrences(ParsedDocument parsed) {
      * @return the expansions at their original offsets
      */
     public List<AcronymExpansion> expansions() {
-        DocumentSource masked = new AuthorWording(this.parsed()).masked();
+        DocumentSource masked = new AuthorWording(this.parsed()).maskedAcrossInlineLanguages();
         Stream<SourceFragment> lines = IntStream.rangeClosed(1, masked.count()).mapToObj(
             line -> new SourceFragment(masked, line, 1, 1, masked.at(line).text().length())
         );

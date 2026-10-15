@@ -46,6 +46,25 @@ public record LanguageMarks(DocumentSource source) {
     private static final int CODE = 1;
 
     /**
+     * Blanks inline language roles and their delimiters while preserving the content and offsets.
+     *
+     * <p>This changes notation alone. The caller must protect quotes, code and other non-authored
+     * content before exposing a span to a check that reads across language boundaries.
+     *
+     * @param text the already protected wording to unmark
+     * @return wording of the same length with each inline language wrapper replaced by spaces
+     */
+    public static String unmarkedInline(String text) {
+        return unmarkedInline(text, SPAN.matcher(text).results().toList());
+    }
+
+    private static String unmarkedInline(String text, List<MatchResult> found) {
+        StringBuilder bare = new StringBuilder(text);
+        found.forEach(match -> MarkedLines.outside(bare, match, MarkedLines.content(match)));
+        return bare.toString();
+    }
+
+    /**
      * Gives the lines inside a block marked with a language role.
      *
      * @return the language code of each such line, by its one-based number
@@ -154,9 +173,7 @@ public record LanguageMarks(DocumentSource source) {
             if (found.isEmpty()) {
                 return blank(text);
             }
-            StringBuilder bare = new StringBuilder(text);
-            found.forEach(match -> outside(bare, match, content(match)));
-            String masked = notated.apply(bare.toString());
+            String masked = notated.apply(unmarkedInline(text, found));
             StringBuilder kept = new StringBuilder(blank(text));
             found.stream()
                 .filter(match -> code.equals(match.group("code")))

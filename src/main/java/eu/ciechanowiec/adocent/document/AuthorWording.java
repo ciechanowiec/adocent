@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -51,20 +50,6 @@ public record AuthorWording(
         Pattern.compile("^\\[(?!\\[).*]\\s*$"),
         Pattern.compile("^\\[\\[" + AnchorIdentifier.TOKEN + "]?\\s*$"),
         Pattern.compile("^(?:_{4,}|--)\\s*$")
-    );
-
-    private static final Pattern CODE = Pattern.compile("`+[^`]+`+");
-
-    private static final List<Pattern> INLINE = List.of(
-        LanguageMarks.SPAN,
-        Pattern.compile("\\b\\p{Alpha}[\\p{Alnum}+_-]*:[^\\s\\[]*\\[[^]]*]"),
-        Pattern.compile("\\b(?:https?|ftp)://\\S+"),
-        Pattern.compile("\\bmailto:\\S+"),
-        Pattern.compile("<<[^>]*>>"),
-        Pattern.compile("&(?:#[0-9]+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);"),
-        Pattern.compile("\\[\\[[^]]*]]"),
-        Pattern.compile("\\+\\+?\\+?[^+\\s][^+]*\\+\\+?\\+?"),
-        Pattern.compile("\\{[\\p{Alnum}_][\\p{Alnum}_-]*}")
     );
 
     /*
@@ -170,7 +155,19 @@ public record AuthorWording(
         Set<Integer> exposed = new LanguageMarks(this.source()).blocks().entrySet().stream()
             .filter(entry -> entry.getValue().equals(language.label()))
             .map(Map.Entry::getKey).collect(Collectors.toUnmodifiableSet());
-        return viewsOf(this, exposed).masked();
+        return viewsOf(this, exposed, false).masked();
+    }
+
+    /**
+     * Exposes inline language wording to document-wide checks of explicit acronym introductions.
+     *
+     * <p>Roles and delimiters become spaces after quotes, citations, code and other notation have
+     * been protected. Native prose owners and source positions remain unchanged.
+     *
+     * @return protected author wording with inline language content visible
+     */
+    public DocumentSource maskedAcrossInlineLanguages() {
+        return viewsOf(this, Set.of(), true).masked();
     }
 
     /**
@@ -211,10 +208,10 @@ public record AuthorWording(
     }
 
     private static Views viewsOf(AuthorWording wording) {
-        return viewsOf(wording, Set.of());
+        return viewsOf(wording, Set.of(), false);
     }
 
-    private static Views viewsOf(AuthorWording wording, Set<Integer> exposed) {
+    private static Views viewsOf(AuthorWording wording, Set<Integer> exposed, boolean inlineLanguages) {
         DocumentSource source = wording.source();
         Set<Integer> silent = wording.excludedIn();
         String[] footnotes = FootnoteMarkup.blanked(source, silent).split("\n", -1);
@@ -224,13 +221,16 @@ public record AuthorWording(
         ).collect(Collectors.toUnmodifiableSet());
         String claims = IntStream.rangeClosed(1, source.count())
             .mapToObj(
-                number -> silent.contains(number) ? blank(footnotes[number - 1]) : notation(footnotes[number - 1])
+                number -> silent.contains(number) ? blank(footnotes[number - 1]) : new InlineNotation(
+                    footnotes[number - 1], false
+                ).masked()
             ).collect(Collectors.joining("\n"));
         DocumentSource masked = new DocumentSource(
             IntStream.rangeClosed(1, source.count())
                 .mapToObj(
                     number -> wording.line(
-                        source.at(number), footnotes[number - 1], silent.contains(number) || quotes.contains(number)
+                        source.at(number), footnotes[number - 1], silent.contains(number) || quotes.contains(number),
+                        inlineLanguages
                     )
                 ).toList()
         );
@@ -261,8 +261,10 @@ public record AuthorWording(
         return Set.copyOf(silent);
     }
 
-    private SourceLine line(SourceLine written, String text, boolean whole) {
-        return new SourceLine(written.path(), written.number(), whole ? blank(text) : this.inline(text));
+    private SourceLine line(SourceLine written, String text, boolean whole, boolean inlineLanguages) {
+        return new SourceLine(
+            written.path(), written.number(), whole ? blank(text) : this.inline(text, inlineLanguages)
+        );
     }
 
     /**
@@ -272,32 +274,13 @@ public record AuthorWording(
      * @return the same-length wording with protected positions blanked
      */
     public String inline(String text) {
+        return this.inline(text, false);
+    }
+
+    private String inline(String text, boolean inlineLanguages) {
         return new TitleWording(this.titles()).masked(
-            text, notation(new QuotationWording(this.quotations()).masked(text))
+            text, new InlineNotation(new QuotationWording(this.quotations()).masked(text), inlineLanguages).masked()
         );
-    }
-
-    /*
-     * Code owns its complete delimiters before a URL or macro inside it can consume the closing
-     * backticks. Reading those damaged delimiters later would pair them with the next code span,
-     * hiding the prose between the spans and exposing the literals they were meant to protect.
-     */
-    private static String notation(String text) {
-        String hidden = new ReferenceNaming(blanked(text, CODE)).blanked();
-        for (Pattern pattern : INLINE) {
-            hidden = blanked(hidden, pattern);
-        }
-        return hidden;
-    }
-
-    private static String blanked(String text, Pattern pattern) {
-        StringBuilder built = new StringBuilder(text);
-        pattern.matcher(text).results().forEach(match -> replace(built, match));
-        return built.toString();
-    }
-
-    private static void replace(StringBuilder built, MatchResult match) {
-        built.replace(match.start(), match.end(), blank(built.substring(match.start(), match.end())));
     }
 
     private static String blank(CharSequence text) {

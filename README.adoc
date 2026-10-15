@@ -375,6 +375,7 @@ The Polish heading is [.lang-pl]#Terminy płatności#.
 Terminy płatności podano w umowie.
 ----
 . A full paragraph marked with the xref:#language-role[language role] `lang-en` or `lang-pl` uses that language for its text checks and settings. An inline span receives spelling and date checks for its marked language. Other marked languages receive no such checks. Document structure, xref:#source-record[source records], and xref:#citation[citations] keep the xref:#document-language[document language].
+. An explicit acronym expansion may cross an inline xref:#language-role[language span]. For example, an English expansion can introduce an acronym used later in Polish prose. The acronym must still be expanded before its use in each top-level section. Code, citations, and source quotations don't introduce acronyms for the author's prose.
 . The xref:#wording-catalog[wording catalog] in the section xref:#localized-wording[] defines exact labels for xref:#source-record[source records], xref:#citation[citations], and automatic rendering text. Ordinary source titles and xref:#quote[quotations] retain their original wording.
 
 [[rule-settings]]
