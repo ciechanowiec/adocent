@@ -1,0 +1,13 @@
+= Numerals
+
+CD, DC, CI, MD. CI/CD.
+
+The team uses the XYZ tool.
+Data reaches the DWH system.
+The team uses the MCC tool.
+Phase IIII ends the work.
+Phase IIV ends the work.
+Phase ICM ends the work.
+Phase XYZ ends the work.
+Phase DWH ends the work.
+Phase MCC/CD ends the work.

@@ -1,0 +1,74 @@
+[
+  {
+    "path": "roman-collisions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'XYZ' is used before the document expands it",
+    "line": 5,
+    "column": 29,
+    "severity": "error"
+  },
+  {
+    "path": "roman-collisions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'DWH' is used before the document expands it",
+    "line": 6,
+    "column": 26,
+    "severity": "error"
+  },
+  {
+    "path": "roman-collisions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'MCC' is used before the document expands it",
+    "line": 7,
+    "column": 29,
+    "severity": "error"
+  },
+  {
+    "path": "roman-collisions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'IIII' is used before the document expands it",
+    "line": 8,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "roman-collisions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'IIV' is used before the document expands it",
+    "line": 9,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "roman-collisions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'ICM' is used before the document expands it",
+    "line": 10,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "roman-collisions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'XYZ' is used before the document expands it",
+    "line": 11,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "roman-collisions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'DWH' is used before the document expands it",
+    "line": 12,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "roman-collisions.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'MCC' is used before the document expands it",
+    "line": 13,
+    "column": 6,
+    "severity": "error"
+  }
+]

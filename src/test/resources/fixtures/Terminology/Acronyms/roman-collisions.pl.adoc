@@ -1,0 +1,13 @@
+= Numerals
+
+CD, DC, CI, MD. CI/CD.
+
+Zespół korzysta z narzędzia XYZ.
+Dane trafiają do systemu DWH.
+Zespół korzysta z narzędzia MCC.
+Faza IIII kończy pracę.
+Faza IIV kończy pracę.
+Faza ICM kończy pracę.
+Faza XYZ kończy pracę.
+Faza DWH kończy pracę.
+Faza MCC/CD kończy pracę.

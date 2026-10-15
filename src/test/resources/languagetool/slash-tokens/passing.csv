@@ -1,0 +1,55 @@
+language,body
+POLISH,Aplikacje trafiają przez CI/CD na cztery środowiska.
+ENGLISH,Applications pass through CI/CD to four environments.
+POLISH,Automatyczne kontrole w CI/CD blokują błędne zmiany.
+ENGLISH,Automated checks in CI/CD block invalid changes.
+POLISH,Testy są gotowe. CI/CD uruchamia je przy każdej zmianie.
+ENGLISH,The tests passed. CI/CD runs them after every change.
+POLISH,Aplikacje trafiają przez TCP/IP na cztery środowiska.
+ENGLISH,Applications pass through TCP/IP to four environments.
+POLISH,Automatyczne kontrole w TCP/IP blokują błędne zmiany.
+ENGLISH,Automated checks in TCP/IP block invalid changes.
+POLISH,Testy są gotowe. TCP/IP uruchamia je przy każdej zmianie.
+ENGLISH,The tests passed. TCP/IP runs them after every change.
+POLISH,Aplikacje trafiają przez I/O na cztery środowiska.
+ENGLISH,Applications pass through I/O to four environments.
+POLISH,Automatyczne kontrole w I/O blokują błędne zmiany.
+ENGLISH,Automated checks in I/O block invalid changes.
+POLISH,Testy są gotowe. I/O uruchamia je przy każdej zmianie.
+ENGLISH,The tests passed. I/O runs them after every change.
+POLISH,Aplikacje trafiają przez UI/UX na cztery środowiska.
+ENGLISH,Applications pass through UI/UX to four environments.
+POLISH,Automatyczne kontrole w UI/UX blokują błędne zmiany.
+ENGLISH,Automated checks in UI/UX block invalid changes.
+POLISH,Testy są gotowe. UI/UX uruchamia je przy każdej zmianie.
+ENGLISH,The tests passed. UI/UX runs them after every change.
+POLISH,Aplikacje trafiają przez B2B/B2C na cztery środowiska.
+ENGLISH,Applications pass through B2B/B2C to four environments.
+POLISH,Automatyczne kontrole w B2B/B2C blokują błędne zmiany.
+ENGLISH,Automated checks in B2B/B2C block invalid changes.
+POLISH,Testy są gotowe. B2B/B2C uruchamia je przy każdej zmianie.
+ENGLISH,The tests passed. B2B/B2C runs them after every change.
+POLISH,Aplikacje trafiają przez 3D/2D na cztery środowiska.
+ENGLISH,Applications pass through 3D/2D to four environments.
+POLISH,Automatyczne kontrole w 3D/2D blokują błędne zmiany.
+ENGLISH,Automated checks in 3D/2D block invalid changes.
+POLISH,Testy są gotowe. 3D/2D uruchamia je przy każdej zmianie.
+ENGLISH,The tests passed. 3D/2D runs them after every change.
+POLISH,Aplikacje trafiają przez TCP/IP/UDP na cztery środowiska.
+ENGLISH,Applications pass through TCP/IP/UDP to four environments.
+POLISH,Automatyczne kontrole w TCP/IP/UDP blokują błędne zmiany.
+ENGLISH,Automated checks in TCP/IP/UDP block invalid changes.
+POLISH,Testy są gotowe. TCP/IP/UDP uruchamia je przy każdej zmianie.
+ENGLISH,The tests passed. TCP/IP/UDP runs them after every change.
+POLISH,Automatyczne kontrole w _CI/CD_ blokują błędne zmiany.
+ENGLISH,Automated checks in _CI/CD_ block invalid changes.
+POLISH,Automatyczne kontrole w https://example.test/pipeline[CI/CD] blokują błędne zmiany.
+ENGLISH,Automated checks in https://example.test/pipeline[CI/CD] block invalid changes.
+POLISH,Automatyczne kontrole w `CI/CD` blokują błędne zmiany.
+ENGLISH,Automated checks in `CI/CD` block invalid changes.
+POLISH,Kontrole w CI/CD i UI/UX blokują błędne zmiany.
+ENGLISH,Checks in CI/CD and UI/UX block invalid changes.
+POLISH,Kontrole w I/O i A/B blokują błędne zmiany.
+ENGLISH,Checks in I/O and A/B block invalid changes.
+POLISH,Kontrole w CI/CD i B2B/B2C blokują błędne zmiany.
+ENGLISH,Checks in CI/CD and B2B/B2C block invalid changes.

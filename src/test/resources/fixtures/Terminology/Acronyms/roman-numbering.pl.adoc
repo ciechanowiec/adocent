@@ -1,0 +1,24 @@
+= Numeracja
+
+Projekt ma cztery fazy: I, II, III i IV.
+W fazie III zespół testuje system.
+Klasyfikację określa załącznik III rozporządzenia.
+Rozdział XIV opisuje procedurę odbioru.
+
+[cols="1,1,1,1",options="header"]
+|===
+| Faza I | Faza II | Faza III | Faza IV
+| Plan | Projekt | Test | Odbiór
+|===
+
+Etap III kończy pracę.
+W etapie III zespół testuje system.
+Do załącznika XIV dodano opis.
+W rozdziale XIV opisano odbiór.
+Część III zawiera wyniki.
+W części III opisano wyniki.
+Tom III zawiera opis.
+W tomie III opisano wyniki.
+Punkt III określa termin.
+W punkcie III określono termin.
+Faza MCC kończy pracę.

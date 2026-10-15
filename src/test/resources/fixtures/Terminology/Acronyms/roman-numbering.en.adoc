@@ -1,0 +1,24 @@
+= Numbering
+
+The project has four phases: I, II, III and IV.
+In phase III the team tests the system.
+Annex III of the regulation defines the classification.
+Chapter XIV describes the acceptance procedure.
+
+[cols="1,1,1,1",options="header"]
+|===
+| Phase I | Phase II | Phase III | Phase IV
+| Plan | Design | Test | Acceptance
+|===
+
+Stage III ends the work.
+In stage III the team tests the system.
+A description was added to annex XIV.
+Chapter XIV describes acceptance.
+Part III contains the results.
+The results appear in part III.
+Volume III contains a description.
+The results appear in volume III.
+Point III sets the deadline.
+The deadline appears in point III.
+Phase MCC ends the work.

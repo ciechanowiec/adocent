@@ -36,11 +36,13 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
         AcronymOccurrences occurrences = new AcronymOccurrences(parsed);
         List<AcronymExpansion> expansions = occurrences.expansions();
         List<Integer> boundaries = new AcronymSections(parsed).offsets();
+        Set<Integer> numbered = new RomanNumbering(parsed).offsets();
         Set<String> familiar = Stream.concat(
             new WordingCorpus(FAMILIAR).entries().stream(), this.vocabulary().accepted().stream()
         ).collect(Collectors.toUnmodifiableSet());
         return occurrences.uses().stream()
-            .filter(use -> !familiar.contains(use.group().replaceFirst("s$", "")) && !familiar.contains(use.group()))
+            .filter(use -> !numbered.contains(use.start()))
+            .filter(use -> unfamiliar(use, familiar))
             .filter(use -> this.vocabulary().outsideName(wording, use.start(), use.end()))
             .filter(use -> !introduced(use, expansions, boundaries))
             .map(
@@ -49,6 +51,10 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
                     Optional.empty()
                 )
             ).toList();
+    }
+
+    private static boolean unfamiliar(MatchResult use, Set<String> familiar) {
+        return !familiar.contains(use.group().replaceFirst("s$", "")) && !familiar.contains(use.group());
     }
 
     private static boolean introduced(

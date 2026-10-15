@@ -1,0 +1,21 @@
+language,body,rule,marked
+POLISH,Automatyczne kontrole w CI/CD blokują błendne zmiany.,MORFOLOGIK_RULE_PL_PL,błendne
+ENGLISH,Automated checks in CI/CD block teh changes.,MORFOLOGIK_RULE_EN_US,teh
+POLISH,Automatyczne kontrole w CI/CD blokują blokują zmiany.,WORD_REPEAT_RULE,blokują blokują
+ENGLISH,Automated checks in CI/CD block block changes.,ENGLISH_WORD_REPEAT_RULE,block block
+POLISH,Automatyczne kontrole w I/O blokują błendne zmiany.,MORFOLOGIK_RULE_PL_PL,błendne
+ENGLISH,Automated checks in I/O block teh changes.,MORFOLOGIK_RULE_EN_US,teh
+POLISH,Automatyczne kontrole w I/O blokują blokują zmiany.,WORD_REPEAT_RULE,blokują blokują
+ENGLISH,Automated checks in I/O block block changes.,ENGLISH_WORD_REPEAT_RULE,block block
+POLISH,Automatyczne kontrole w B2B/B2C blokują błendne zmiany.,MORFOLOGIK_RULE_PL_PL,błendne
+ENGLISH,Automated checks in B2B/B2C block teh changes.,MORFOLOGIK_RULE_EN_US,teh
+POLISH,Automatyczne kontrole w B2B/B2C blokują blokują zmiany.,WORD_REPEAT_RULE,blokują blokują
+ENGLISH,Automated checks in B2B/B2C block block changes.,ENGLISH_WORD_REPEAT_RULE,block block
+POLISH,Automatyczne kontrole w _CI/CD_ blokują błendne zmiany.,MORFOLOGIK_RULE_PL_PL,błendne
+ENGLISH,Automated checks in _CI/CD_ block teh changes.,MORFOLOGIK_RULE_EN_US,teh
+POLISH,Automatyczne kontrole w _CI/CD_ blokują blokują zmiany.,WORD_REPEAT_RULE,blokują blokują
+ENGLISH,Automated checks in _CI/CD_ block block changes.,ENGLISH_WORD_REPEAT_RULE,block block
+POLISH,Automatyczne kontrole w https://example.test/pipeline[CI/CD] blokują błendne zmiany.,MORFOLOGIK_RULE_PL_PL,błendne
+ENGLISH,Automated checks in https://example.test/pipeline[CI/CD] block teh changes.,MORFOLOGIK_RULE_EN_US,teh
+POLISH,Automatyczne kontrole w https://example.test/pipeline[CI/CD] blokują blokują zmiany.,WORD_REPEAT_RULE,blokują blokują
+ENGLISH,Automated checks in https://example.test/pipeline[CI/CD] block block changes.,ENGLISH_WORD_REPEAT_RULE,block block

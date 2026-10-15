@@ -173,8 +173,9 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         String written = checking.readings().written(sentence);
         String worded = checking.readings().worded(sentence);
         ReferenceNaming naming = checking.readings().naming(sentence);
-        String shown = naming.shown();
-        Stream<RuleMatch> authored = matched(engine, sentence, shown).stream()
+        TechnicalTokens technical = new TechnicalTokens(naming.shown());
+        Stream<RuleMatch> authored = matched(engine, sentence, technical.shown()).stream()
+            .filter(technical::keeps)
             .filter(match -> AuthorApostrophes.keeps(worded, match));
         return grammatical(authored, standing)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
@@ -186,6 +187,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> AcronymNameSpelling.keeps(worded, this.vocabulary(), match))
             .filter(match -> objecting(worded, match))
             .filter(match -> this.objected(written, worded, checking.expansions(), match))
+            .map(technical::restored)
             .flatMap(
                 match -> checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())
                     .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, match)))
