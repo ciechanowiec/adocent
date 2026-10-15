@@ -1,0 +1,65 @@
+language,body
+POLISH,Host zapasowy działa.
+ENGLISH,The backup host works.
+POLISH,Pakiety przesłano do hosta zapasowego.
+ENGLISH,The packets were sent to the backup host.
+POLISH,Pakiety przesłano do hosta `edge`.
+ENGLISH,The packets were sent to the host `edge`.
+POLISH,Pakiety przesłano na host zarządzany przez szkołę.
+ENGLISH,The packets were sent to the host managed by the school.
+POLISH,Wybrano hosta zapasowego.
+ENGLISH,The backup host was selected.
+POLISH,Pakiety przesłano ku hostowi zapasowemu.
+ENGLISH,The packets were sent toward the backup host.
+POLISH,Połączenie z hostem zapasowym działa.
+ENGLISH,The connection to the backup host works.
+POLISH,Wynik zapisano na hoście zapasowym.
+ENGLISH,The result was saved on the backup host.
+POLISH,Hosty zapasowe działają.
+ENGLISH,The backup hosts work.
+POLISH,Pakiety przesłano do hostów zapasowych.
+ENGLISH,The packets were sent to the backup hosts.
+POLISH,Wyniki przekazano hostom zapasowym.
+ENGLISH,The results were sent to the backup hosts.
+POLISH,Połączenia z hostami zapasowymi działają.
+ENGLISH,The connections to the backup hosts work.
+POLISH,Wyniki zapisano na hostach zapasowych.
+ENGLISH,The results were saved on the backup hosts.
+POLISH,Subdomena zapasowa działa.
+ENGLISH,The backup subdomain works.
+POLISH,Adres subdomeny zapasowej jest poprawny.
+ENGLISH,The address of the backup subdomain is correct.
+POLISH,Nadano subdomenie zapasowej nową nazwę.
+ENGLISH,The backup subdomain received a new name.
+POLISH,Wybrano subdomenę zapasową.
+ENGLISH,The backup subdomain was selected.
+POLISH,Zarządzanie subdomeną zapasową działa.
+ENGLISH,Management of the backup subdomain works.
+POLISH,Wynik zapisano na subdomenie zapasowej.
+ENGLISH,The result was saved on the backup subdomain.
+POLISH,Lista zawiera subdomeny chronione regułą sieciową.
+ENGLISH,The list contains subdomains protected by a network rule.
+POLISH,Sprawdzono subdomeny chronione regułami sieciowymi.
+ENGLISH,The subdomains protected by network rules were checked.
+POLISH,Adresy subdomen zapasowych są poprawne.
+ENGLISH,The addresses of the backup subdomains are correct.
+POLISH,Nadano subdomenom zapasowym nowe nazwy.
+ENGLISH,The backup subdomains received new names.
+POLISH,Zarządzanie subdomenami zapasowymi działa.
+ENGLISH,Management of the backup subdomains works.
+POLISH,Wyniki zapisano na subdomenach zapasowych.
+ENGLISH,The results were saved on the backup subdomains.
+POLISH,Hosta ozdobna rośnie w ogrodzie.
+ENGLISH,The ornamental hosta grows in the garden.
+POLISH,Liście host są zielone.
+ENGLISH,The leaves of the hostas are green.
+POLISH,Pakiety przesłano do https://example.test/node[hosta] zapasowego.
+ENGLISH,The packets were sent to the backup https://example.test/node[host].
+POLISH,Pakiety przesłano do _hosta_ zapasowego.
+ENGLISH,The packets were sent to the backup _host_.
+POLISH,Pakiety przesłano do hostafootnote:[Opis węzła.] zapasowego.
+ENGLISH,The packets were sent to the backup hostfootnote:[Node description.].
+POLISH,Zapisano wynik. Pakiety przesłano do hosta zapasowego.
+ENGLISH,The result was saved. The packets were sent to the backup host.
+POLISH,Lista zawiera _subdomeny_ chronione regułą sieciową.
+ENGLISH,The list contains _subdomains_ protected by a network rule.

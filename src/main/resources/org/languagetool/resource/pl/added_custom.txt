@@ -1,0 +1,52 @@
+
+# LanguageTool combines this resource with its bundled Polish dictionaries.
+# Keep the leading newline: another copy on the classpath may lack a final newline.
+# Supplement grammatical readings without replacing existing lemmas or accepting spelling.
+# Format: surface form, lemma, part-of-speech tag; fields are separated by whitespace.
+#separatorRegExp=\s+
+# Computing host admits masculine inanimate and animate accusative forms.
+# https://dobryslownik.pl/slowo/host/125129/
+# https://wsjp.pl/haslo/podglad/103130/host/5246659/komputer
+host host subst:sg:nom:m3
+host host subst:sg:acc:m3
+hosta host subst:sg:gen:m3
+hostowi host subst:sg:dat:m3
+hostem host subst:sg:inst:m3
+hoście host subst:sg:loc:m3
+hoście host subst:sg:voc:m3
+hosty host subst:pl:nom:m3
+hostów host subst:pl:gen:m3
+hostom host subst:pl:dat:m3
+hosty host subst:pl:acc:m3
+hostami host subst:pl:inst:m3
+hostach host subst:pl:loc:m3
+hosty host subst:pl:voc:m3
+host host subst:sg:nom:m2
+hosta host subst:sg:gen:m2
+hostowi host subst:sg:dat:m2
+hosta host subst:sg:acc:m2
+hostem host subst:sg:inst:m2
+hoście host subst:sg:loc:m2
+hoście host subst:sg:voc:m2
+hosty host subst:pl:nom:m2
+hostów host subst:pl:gen:m2
+hostom host subst:pl:dat:m2
+hosty host subst:pl:acc:m2
+hostami host subst:pl:inst:m2
+hostach host subst:pl:loc:m2
+hosty host subst:pl:voc:m2
+# Subdomena follows the regular feminine declension of domena.
+subdomena subdomena subst:sg:nom:f
+subdomeny subdomena subst:sg:gen:f
+subdomenie subdomena subst:sg:dat:f
+subdomenę subdomena subst:sg:acc:f
+subdomeną subdomena subst:sg:inst:f
+subdomenie subdomena subst:sg:loc:f
+subdomeno subdomena subst:sg:voc:f
+subdomeny subdomena subst:pl:nom:f
+subdomen subdomena subst:pl:gen:f
+subdomenom subdomena subst:pl:dat:f
+subdomeny subdomena subst:pl:acc:f
+subdomenami subdomena subst:pl:inst:f
+subdomenach subdomena subst:pl:loc:f
+subdomeny subdomena subst:pl:voc:f

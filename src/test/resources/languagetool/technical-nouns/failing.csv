@@ -1,0 +1,39 @@
+language,body,rule,rejected
+POLISH,Pakiety przesłano do hostem zapasowym.,PREP_CASUS,hostem
+ENGLISH,The host are ready.,SINGULAR_AGREEMENT_SENT_START,are
+POLISH,Pakiety przesłano do hostami.,PREP_CASUS,hostami
+ENGLISH,The hosts is ready.,AGREEMENT_SENT_START,is
+POLISH,Pakiety przesłano ku hostem.,PREP_CASUS,hostem
+ENGLISH,This host are ready.,PLURAL_VERB_AFTER_THIS,are
+POLISH,Pakiety przesłano do hosta zapasowej.,SUBST_ADJ_UNIFY,hosta zapasowej
+ENGLISH,This hosts are ready.,THIS_NNS,This
+POLISH,Pakiety przesłano do hostów zapasowymi.,SUBST_ADJ_UNIFY,hostów zapasowymi
+ENGLISH,These hosts is ready.,AGREEMENT_SENT_START,is
+POLISH,Pakiety przesłano na host zarządzana przez szkołę.,SUBST_ADJ_UNIFY,host zarządzana
+ENGLISH,The host are managed by the school.,SINGULAR_AGREEMENT_SENT_START,are
+POLISH,Pakiety przesłano na host zarządzanym przez szkołę.,SUBST_ADJ_UNIFY,host zarządzanym
+ENGLISH,This hosts are managed by the school.,THIS_NNS,This
+POLISH,Pakiety przesłano do subdomeną.,PREP_CASUS,subdomeną
+ENGLISH,The subdomain are ready.,SINGULAR_AGREEMENT_SENT_START,are
+POLISH,Pakiety przesłano do subdomenami.,PREP_CASUS,subdomenami
+ENGLISH,The subdomains is ready.,AGREEMENT_SENT_START,is
+POLISH,Pakiety przesłano ku subdomeną.,PREP_CASUS,subdomeną
+ENGLISH,This subdomain are ready.,PLURAL_VERB_AFTER_THIS,are
+POLISH,Wynik zapisano na subdomenie zapasowym.,SUBST_ADJ_UNIFY,subdomenie zapasowym
+ENGLISH,This subdomains are ready.,THIS_NNS,This
+POLISH,Wybrano subdomenę zapasowego.,SUBST_ADJ_UNIFY,subdomenę zapasowego
+ENGLISH,The subdomain are available.,MASS_AGREEMENT,subdomain are
+POLISH,Wybrano subdomeny zapasową.,SUBST_ADJ_UNIFY,subdomeny zapasową
+ENGLISH,These subdomains is available.,DT_NNS_AGREEMENT,is
+POLISH,To jest małą subdomeną testowym.,ADJ_SUBST_ADJ_UNIFY,małą subdomeną testowym
+ENGLISH,This subdomains are available.,THIS_NNS,This
+POLISH,Hosta ozdobny rośnie w ogrodzie.,SUBST_ADJ_UNIFY,Hosta ozdobny
+ENGLISH,These hostas is green.,AGREEMENT_SENT_START,is
+POLISH,Pakiety przesłano do https://example.test/node[hostem] zapasowym.,PREP_CASUS,hostem
+ENGLISH,The https://example.test/node[host] are ready.,SINGULAR_AGREEMENT_SENT_START,are
+POLISH,Pakiety przesłano do _hostem_ zapasowym.,PREP_CASUS,hostem
+ENGLISH,The _host_ are ready.,SINGULAR_AGREEMENT_SENT_START,are
+POLISH,Pakiety przesłano do hostemfootnote:[Opis węzła.] zapasowym.,PREP_CASUS,hostem
+ENGLISH,The hostfootnote:[Node description.] are ready.,SINGULAR_AGREEMENT_SENT_START,are
+POLISH,Zapisano wynik. Pakiety przesłano do hostem zapasowym.,PREP_CASUS,hostem
+ENGLISH,The result was saved. The host are ready.,SINGULAR_AGREEMENT_SENT_START,are
