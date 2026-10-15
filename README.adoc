@@ -509,6 +509,7 @@ include::src/main/resources/reference/languagetool-policy.json[]
 ----
 ====
 . The en-dash replacement xref:#rule[rule] `LanguageTool.HYPHEN_TO_EN` remains unavailable while xref:#built-in-rule-catalog[`Markup.NoDashes`] is enabled. Other checks also exclude xref:#finding[findings] whose proposed replacements violate the active writing conventions. The xref:#effective-registry[effective registry] and xref:#lint-command[lint] counts reflect rule availability rather than every rule shipped by the upstream engine.
+. The Polish rhyme detector `LanguageTool.RYMY` is optional editorial feedback. To enable it, set `LanguageTool.RYMY: on` under `languages.pl.rules`. Matching sounds can occur in ordinary grammatical forms and technical phrases. Review whether a rewrite improves clarity.
 
 [[suppressions]]
 === Local Suppressions

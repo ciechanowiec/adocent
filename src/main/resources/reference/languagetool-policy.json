@@ -89,6 +89,10 @@
       "reason": "Uses a different readability measure from the configured Readability rules."
     },
     {
+      "id": "RYMY",
+      "reason": "Optional editorial feedback that also flags ordinary Polish grammatical endings and technical phrases."
+    },
+    {
       "id": "SINGULAR_THAT_WHICH_WHO_AGREEMENT",
       "reason": "Misreads ordinary noun phrases as relative clauses."
     },
