@@ -2,3 +2,5 @@ każdy|scope:each
 wszystek|scope:all
 wszystko|scope:all
 wszyscy|scope:all
+żaden|scope:none
+nic|scope:none

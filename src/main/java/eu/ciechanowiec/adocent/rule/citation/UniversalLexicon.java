@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 /**
  * Shared universal identities with dictionary-derived Polish inflections.
  *
- * <p>The closed lexicons distinguish the collective all group from the each/every group.
+ * <p>The closed lexicons distinguish the all, each/every and absence groups.
  * A dictionary reading supplies a lemma, never a report-specific phrase or a project exception.
  *
  * @param language the language whose universal words are recognized

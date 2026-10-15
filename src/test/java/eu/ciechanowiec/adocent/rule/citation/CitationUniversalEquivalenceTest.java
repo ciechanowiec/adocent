@@ -14,6 +14,7 @@ import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvFileSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
@@ -46,7 +47,9 @@ class CitationUniversalEquivalenceTest {
     }
 
     @ParameterizedTest
-    @CsvFileSource(resources = "/citation-universals/equivalent.csv", numLinesToSkip = 1)
+    @CsvFileSource(
+        resources = {"/citation-universals/equivalent.csv", "/citation-absence/equivalent.csv"}, numLinesToSkip = 1
+    )
     void acceptsSharedScopesAndPreservesSourceWording(String english, String polish) {
         String claim = text(this.claimLanguage, english, polish);
         String quote = text(this.quoteLanguage, english, polish);
@@ -57,7 +60,9 @@ class CitationUniversalEquivalenceTest {
     }
 
     @ParameterizedTest
-    @CsvFileSource(resources = "/citation-universals/mismatched.csv", numLinesToSkip = 1)
+    @CsvFileSource(
+        resources = {"/citation-universals/mismatched.csv", "/citation-absence/mismatched.csv"}, numLinesToSkip = 1
+    )
     void retainsUnsupportedUniversalClaims(
         String englishClaim, String polishClaim, String englishQuote, String polishQuote
     ) {
@@ -110,12 +115,27 @@ class CitationUniversalEquivalenceTest {
         assertEquals(expected, new Overreach().findings(this.cited(claim, quote)).size());
     }
 
-    @Test
-    void doesNotReadCodeLabelsAsAuthoredUniversals() {
-        String claim = text(this.claimLanguage, "The label is `each`.", "Etykieta to `każdy`.");
+    @ParameterizedTest
+    @CsvSource({"each,każdy", "none,żaden", "nothing,nic"})
+    void doesNotReadCodeLabelsAsAuthoredUniversals(String english, String polish) {
+        String claim = text(
+            this.claimLanguage, "The label is `%s`.".formatted(english), "Etykieta to `%s`.".formatted(polish)
+        );
         String quote = text(this.quoteLanguage, "The label exists.", "Etykieta istnieje.");
         assertEquals(List.of(), new InferencePrefix().findings(this.cited(claim, quote)));
         assertEquals(List.of(), new Overreach().findings(this.cited(claim, quote)));
+    }
+
+    @Test
+    void preservesAbsenceAcrossNamedFootnoteReuse() {
+        String claim = text(this.claimLanguage, "None of the panels moved.", "Żaden panel się nie poruszył.");
+        String quote = text(this.quoteLanguage, "Nothing moved.", "Nic się nie poruszyło.");
+        ParsedDocument parsed = this.parsed(
+            claim + "footnote:proof[<<record>>, row: \"+" + quote + "+\".]\n\n"
+                + claim + "footnote:proof[]"
+        );
+        assertEquals(List.of(), new InferencePrefix().findings(parsed));
+        assertEquals(List.of(), new Overreach().findings(parsed));
     }
 
     @Test
