@@ -72,9 +72,7 @@ record ClaimSignals(List<ClaimSignal> catalog, Language language, boolean numera
             text.toString(), this.language(), this.language() == Language.POLISH
         ).matches().stream().filter(CountMatch::aggregate)
             .filter(count -> this.numerals() || count.spelled()).map(CountMatch::signal);
-        Stream<SignalMatch> scopes = Stream.concat(
-            this.terms(text), new UniversalReading(text, this.language()).matches()
-        );
+        Stream<SignalMatch> scopes = Stream.concat(this.terms(text), scopes(text, this.language()));
         return List.copyOf(
             Stream.concat(scopes, counts)
                 .sorted(Comparator.comparingInt(SignalMatch::offset))
@@ -102,7 +100,7 @@ record ClaimSignals(List<ClaimSignal> catalog, Language language, boolean numera
         Stream<SignalMatch> shared = Arrays.stream(Language.values()).flatMap(
             quotedLanguage -> Stream.concat(
                 new CountReading(text.toString(), quotedLanguage, false).matches().stream().map(CountMatch::signal),
-                new UniversalReading(text, quotedLanguage).matches()
+                scopes(text, quotedLanguage)
             )
         );
         return Stream.concat(this.terms(text), shared)
@@ -110,9 +108,13 @@ record ClaimSignals(List<ClaimSignal> catalog, Language language, boolean numera
     }
 
     private Stream<SignalMatch> terms(CharSequence text) {
-        Stream<SignalMatch> superlatives = this.language() == Language.POLISH
-            ? new PolishSuperlatives(text).matches() : Stream.empty();
-        return Stream.concat(this.catalog().stream().flatMap(signal -> signal.in(text)), superlatives);
+        return this.catalog().stream().flatMap(signal -> signal.in(text));
+    }
+
+    private static Stream<SignalMatch> scopes(CharSequence text, Language language) {
+        return Stream.concat(
+            new UniversalReading(text, language).matches(), new SuperlativeReading(text, language).matches()
+        );
     }
 
     private static List<ClaimSignal> words(Language language) {

@@ -9,8 +9,6 @@ overall
 sum
 best
 worst
-largest
-smallest
 highest
 lowest
 greatest

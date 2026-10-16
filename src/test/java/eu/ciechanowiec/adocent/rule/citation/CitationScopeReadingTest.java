@@ -63,8 +63,8 @@ class CitationScopeReadingTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "ENGLISH|largest|largest", "POLISH|największy|naj",
-            "ENGLISH|smallest|smallest", "POLISH|najmniejszą|naj",
+            "ENGLISH|largest|rank:size:maximum", "POLISH|największy|rank:size:maximum",
+            "ENGLISH|smallest|rank:size:minimum", "POLISH|najmniejszą|rank:size:minimum",
             "ENGLISH|highest|highest", "POLISH|najwyższych|naj",
             "ENGLISH|lowest|lowest", "POLISH|najniżej|naj",
             "ENGLISH|worst|worst", "POLISH|najgorszym|naj",

@@ -1,0 +1,6 @@
+largest|rank:size:maximum
+biggest|rank:size:maximum
+smallest|rank:size:minimum
+fastest|rank:speed:maximum
+quickest|rank:speed:maximum
+slowest|rank:speed:minimum

@@ -1,0 +1,8 @@
+duży|rank:size:maximum
+wielki|rank:size:maximum
+mały|rank:size:minimum
+szybki|rank:speed:maximum
+szybko|rank:speed:maximum
+wolny|rank:speed:minimum
+wolnie|rank:speed:minimum
+wolno|rank:speed:minimum

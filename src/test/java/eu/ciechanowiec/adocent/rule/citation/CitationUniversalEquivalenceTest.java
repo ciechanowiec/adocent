@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Synthetic universal claims and quotations exercise all four English and Polish language pairs.
+ * Synthetic scope claims and quotations exercise all four English and Polish language pairs.
  */
 @ParameterizedClass
 @MethodSource("languages")
@@ -48,7 +48,10 @@ class CitationUniversalEquivalenceTest {
 
     @ParameterizedTest
     @CsvFileSource(
-        resources = {"/citation-universals/equivalent.csv", "/citation-absence/equivalent.csv"}, numLinesToSkip = 1
+        resources = {
+            "/citation-universals/equivalent.csv", "/citation-absence/equivalent.csv",
+            "/citation-superlatives/equivalent.csv"
+        }, numLinesToSkip = 1
     )
     void acceptsSharedScopesAndPreservesSourceWording(String english, String polish) {
         String claim = text(this.claimLanguage, english, polish);
@@ -61,9 +64,12 @@ class CitationUniversalEquivalenceTest {
 
     @ParameterizedTest
     @CsvFileSource(
-        resources = {"/citation-universals/mismatched.csv", "/citation-absence/mismatched.csv"}, numLinesToSkip = 1
+        resources = {
+            "/citation-universals/mismatched.csv", "/citation-absence/mismatched.csv",
+            "/citation-superlatives/mismatched.csv"
+        }, numLinesToSkip = 1
     )
-    void retainsUnsupportedUniversalClaims(
+    void retainsUnsupportedScopeClaims(
         String englishClaim, String polishClaim, String englishQuote, String polishQuote
     ) {
         String claim = text(this.claimLanguage, englishClaim, polishClaim);
@@ -81,10 +87,29 @@ class CitationUniversalEquivalenceTest {
         assertEquals(List.of(), new Overreach().findings(this.cited(claim, quote)));
     }
 
-    @Test
-    void preservesSharedScopesAcrossNamedFootnoteReuse() {
-        String claim = text(this.claimLanguage, "Inspect every valve first.", "Najpierw sprawdź każdy zawór.");
-        String quote = text(this.quoteLanguage, "Inspect each valve first.", "Najpierw sprawdź każdy zawór.");
+    @ParameterizedTest
+    @CsvFileSource(resources = "/citation-superlatives/synonyms.csv", numLinesToSkip = 1)
+    void acceptsSynonymousRankings(String englishClaim, String polishClaim, String englishQuote, String polishQuote) {
+        String claim = text(this.claimLanguage, englishClaim, polishClaim);
+        String quote = text(this.quoteLanguage, englishQuote, polishQuote);
+        assertEquals(List.of(), new InferencePrefix().findings(this.cited(claim, quote)));
+        assertEquals(List.of(), new Overreach().findings(this.cited(claim, quote)));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Inspect every valve first.|Najpierw sprawdź każdy zawór.|Inspect each valve first.",
+            "The largest panel fits.|Największy panel pasuje.|The biggest panel fits.",
+            "The smallest panel fits.|Najmniejszy panel pasuje.|The smallest panel fits.",
+            "The fastest runner arrived.|Najszybszy biegacz przybył.|The quickest runner arrived.",
+            "The slowest runner arrived.|Najwolniejszy biegacz przybył.|The slowest runner arrived."
+        }
+    )
+    void preservesSharedScopesAcrossNamedFootnoteReuse(String englishClaim, String polish, String englishQuote) {
+        String claim = text(this.claimLanguage, englishClaim, polish);
+        String quote = text(this.quoteLanguage, englishQuote, polish);
         ParsedDocument parsed = this.parsed(
             claim + "footnote:proof[<<record>>, row: \"+" + quote + "+\".]\n\n"
                 + claim + "footnote:proof[]"
@@ -107,6 +132,21 @@ class CitationUniversalEquivalenceTest {
     }
 
     @Test
+    void combinesDifferentRankingsFromAdjacentQuotedItems() {
+        String claim = text(
+            this.claimLanguage, "The largest and smallest panels fit.", "Największy i najmniejszy panel pasują."
+        );
+        String first = text(this.quoteLanguage, "The biggest panel fits.", "Największy panel pasuje.");
+        String second = text(this.quoteLanguage, "The smallest panel fits.", "Najmniejszy panel pasuje.");
+        ParsedDocument parsed = this.parsed(
+            claim + "footnote:proof[<<record>>, row: \"+" + first
+                + "+\"; <<record>>, row: \"+" + second + "+\".]"
+        );
+        assertEquals(List.of(), new InferencePrefix().findings(parsed));
+        assertEquals(List.of(), new Overreach().findings(parsed));
+    }
+
+    @Test
     void preservesOtherLanguageSpecificScopes() {
         String claim = text(this.claimLanguage, "Only the lamp works.", "Tylko lampa działa.");
         String quote = text(this.quoteLanguage, "Only the lamp works.", "Tylko lampa działa.");
@@ -116,7 +156,7 @@ class CitationUniversalEquivalenceTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"each,każdy", "none,żaden", "nothing,nic"})
+    @CsvSource({"each,każdy", "none,żaden", "nothing,nic", "largest,największy", "slowest,najwolniejszy"})
     void doesNotReadCodeLabelsAsAuthoredUniversals(String english, String polish) {
         String claim = text(
             this.claimLanguage, "The label is `%s`.".formatted(english), "Etykieta to `%s`.".formatted(polish)
