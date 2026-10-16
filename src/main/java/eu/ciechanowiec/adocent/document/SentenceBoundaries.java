@@ -26,7 +26,7 @@ import org.languagetool.JLanguageTool;
  * meanings. The private SRX document retains the embedded rule order and language mappings.
  */
 @UtilityClass
-final class SentenceBoundaries {
+public final class SentenceBoundaries {
 
     private static final SrxDocument RULES = rules();
 
@@ -40,7 +40,7 @@ final class SentenceBoundaries {
      * @param language the checking language whose embedded rules apply
      * @return the consecutive source pieces, including their original whitespace
      */
-    static List<String> in(String text, Language language) {
+    public static List<String> in(String text, Language language) {
         SrxTextIterator iterator = new SrxTextIterator(RULES, language.label() + "_two", text);
         List<String> found = new ArrayList<>();
         while (iterator.hasNext()) {

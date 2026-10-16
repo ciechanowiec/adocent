@@ -50,7 +50,7 @@ class CitationUniversalEquivalenceTest {
     @CsvFileSource(
         resources = {
             "/citation-universals/equivalent.csv", "/citation-absence/equivalent.csv",
-            "/citation-superlatives/equivalent.csv"
+            "/citation-superlatives/equivalent.csv", "/citation-ability/equivalent.csv"
         }, numLinesToSkip = 1
     )
     void acceptsSharedScopesAndPreservesSourceWording(String english, String polish) {
@@ -66,7 +66,7 @@ class CitationUniversalEquivalenceTest {
     @CsvFileSource(
         resources = {
             "/citation-universals/mismatched.csv", "/citation-absence/mismatched.csv",
-            "/citation-superlatives/mismatched.csv"
+            "/citation-superlatives/mismatched.csv", "/citation-ability/mismatched.csv"
         }, numLinesToSkip = 1
     )
     void retainsUnsupportedScopeClaims(
@@ -88,8 +88,10 @@ class CitationUniversalEquivalenceTest {
     }
 
     @ParameterizedTest
-    @CsvFileSource(resources = "/citation-superlatives/synonyms.csv", numLinesToSkip = 1)
-    void acceptsSynonymousRankings(String englishClaim, String polishClaim, String englishQuote, String polishQuote) {
+    @CsvFileSource(
+        resources = {"/citation-superlatives/synonyms.csv", "/citation-ability/synonyms.csv"}, numLinesToSkip = 1
+    )
+    void acceptsEquivalentScopes(String englishClaim, String polishClaim, String englishQuote, String polishQuote) {
         String claim = text(this.claimLanguage, englishClaim, polishClaim);
         String quote = text(this.quoteLanguage, englishQuote, polishQuote);
         assertEquals(List.of(), new InferencePrefix().findings(this.cited(claim, quote)));
@@ -104,7 +106,9 @@ class CitationUniversalEquivalenceTest {
             "The largest panel fits.|Największy panel pasuje.|The biggest panel fits.",
             "The smallest panel fits.|Najmniejszy panel pasuje.|The smallest panel fits.",
             "The fastest runner arrived.|Najszybszy biegacz przybył.|The quickest runner arrived.",
-            "The slowest runner arrived.|Najwolniejszy biegacz przybył.|The slowest runner arrived."
+            "The slowest runner arrived.|Najwolniejszy biegacz przybył.|The slowest runner arrived.",
+            "Anyone can open the box.|Każdy może otworzyć pudełko.|The box can be opened by anybody.",
+            "The bell can be rung by anybody.|Każdy może zadzwonić dzwonkiem.|Anyone can ring the bell."
         }
     )
     void preservesSharedScopesAcrossNamedFootnoteReuse(String englishClaim, String polish, String englishQuote) {

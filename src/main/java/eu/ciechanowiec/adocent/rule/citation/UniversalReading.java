@@ -19,9 +19,10 @@ record UniversalReading(CharSequence text, Language language) {
     Stream<SignalMatch> matches() {
         UniversalLexicon lexicon = new UniversalLexicon(this.language());
         AbsenceContext context = new AbsenceContext(this.text().toString());
-        return WORDS.matcher(this.text()).results().flatMap(
+        Stream<SignalMatch> words = WORDS.matcher(this.text()).results().flatMap(
             match -> lexicon.identity(match.group()).stream()
                 .map(identity -> new SignalMatch(identity, match.start(), match.end() - match.start()))
         ).filter(context::keeps);
+        return Stream.concat(words, new AnyoneReading(this.text(), this.language()).matches());
     }
 }
