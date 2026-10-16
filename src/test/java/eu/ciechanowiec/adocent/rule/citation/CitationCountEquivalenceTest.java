@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Path;
@@ -117,6 +118,51 @@ class CitationCountEquivalenceTest {
         );
         assertEquals(List.of(), new InferencePrefix().findings(parsed));
         assertEquals(List.of(), new Overreach().findings(parsed));
+    }
+
+    @Test
+    void excludesMonthDatesWithoutRequiringTheirYearsAsCountEvidence() {
+        String claim = text(
+            this.claimLanguage, "In October 2032 the count was 12.", "W październiku 2032 r. liczba wynosiła 12."
+        );
+        String quote = text(this.quoteLanguage, "The count was 12.", "Liczba wynosiła 12.");
+        ParsedDocument parsed = this.cited(claim, quote);
+        assertEquals(List.of(), new InferencePrefix().findings(parsed));
+        assertEquals(List.of(), new Overreach().findings(parsed));
+    }
+
+    @Test
+    void refusesADateYearAsEvidenceForAQuantity() {
+        String claim = text(this.claimLanguage, "The count was 2032.", "Liczba wynosiła 2032.");
+        String quote = text(
+            this.quoteLanguage, "In October 2032 the count was 12.", "W październiku 2032 r. liczba wynosiła 12."
+        );
+        List<Finding> findings = new InferencePrefix().findings(this.cited(claim, quote));
+        assertEquals(1, findings.size());
+        assertEquals(claim.indexOf("2032") + 1, findings.getFirst().span().startColumn());
+    }
+
+    @Test
+    void reportsUnsupportedQuantitiesFollowingCapitalizedVerbs() {
+        String claim = text(this.claimLanguage, "Collected 2032 samples.", "Zebrano 2032 próbki.");
+        String quote = text(this.quoteLanguage, "Collected 2031 samples.", "Zebrano 2031 próbek.");
+        ParsedDocument parsed = this.cited(claim, quote);
+        List<Finding> findings = new InferencePrefix().findings(parsed);
+        assertEquals(1, findings.size());
+        assertEquals(claim.indexOf("2032") + 1, findings.getFirst().span().startColumn());
+        assertEquals(claim.indexOf("2032") + "2032".length(), findings.getFirst().span().endColumn());
+        assertEquals(List.of(), new Overreach().findings(parsed));
+    }
+
+    @Test
+    void readsQuantityEvidenceAfterCapitalizedVerbsWithoutChangingTheQuote() {
+        String claim = text(this.claimLanguage, "The count was 2032.", "Liczba wynosiła 2032.");
+        String quote = text(this.quoteLanguage, "Collected 2032 samples.", "Zebrano 2032 próbki.");
+        ParsedDocument parsed = this.cited(claim, quote);
+        assertEquals(List.of(), new InferencePrefix().findings(parsed));
+        assertEquals(
+            quote, new CitationReading(parsed).citations().getFirst().items().getFirst().quote().orElseThrow()
+        );
     }
 
     private ParsedDocument cited(String claim, String quote) {
