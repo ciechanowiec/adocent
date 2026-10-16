@@ -1,0 +1,137 @@
+package eu.ciechanowiec.adocent.rule.structure;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.facts.Language;
+import java.nio.file.Path;
+import java.text.Normalizer;
+import java.util.List;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/**
+ * Structural length limits apply to real words in both languages and both accent encodings.
+ */
+@ParameterizedClass
+@CsvSource({"ENGLISH,naïve", "POLISH,właściwości"})
+class StructuralLengthTest {
+
+    private static final int SECTION_CAP = 600;
+
+    private static final int HEADING_CAP = 8;
+
+    private final Language language;
+
+    private final String word;
+
+    @TempDir
+    private Path root;
+
+    StructuralLengthTest(Language language, String word) {
+        this.language = language;
+        this.word = word;
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    void acceptsASectionExactlyAtTheDefaultLimit(Normalizer.Form form) {
+        assertEquals(
+            List.of(),
+            this.workspace().messages(section(this.words(SECTION_CAP, form)), SectionBodyLength::new)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    void reportsASectionOneWordAboveTheDefaultLimit(Normalizer.Form form) {
+        assertEquals(
+            List.of(
+                "Section body holds 601 words before the next heading, exceeding the cap of 600; "
+                    + "split it into subsections"
+            ),
+            this.workspace().messages(section(this.words(SECTION_CAP + 1, form)), SectionBodyLength::new)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    void acceptsAHeadingExactlyAtTheDefaultLimit(Normalizer.Form form) {
+        assertEquals(
+            List.of(), this.workspace().messages("= Test\n\n== " + this.words(HEADING_CAP, form), HeadingLength::new)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    void reportsAHeadingOneWordAboveTheDefaultLimit(Normalizer.Form form) {
+        assertEquals(
+            List.of("Heading holds 9 words, exceeding the cap of 8"),
+            this.workspace().messages("= Test\n\n== " + this.words(HEADING_CAP + 1, form), HeadingLength::new)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    void retainsConfiguredLimitsForBothRules(Normalizer.Form form) {
+        String settings = """
+            rules:
+              Structure.HeadingLength:
+                maxWords: 2
+              Structure.SectionBodyLength:
+                maxWords: 2
+            """;
+        String words = this.words(3, form);
+        assertEquals(
+            List.of("Heading holds 3 words, exceeding the cap of 2"),
+            this.workspace().messages(settings, "= Test\n\n== " + words, HeadingLength::new)
+        );
+        assertEquals(
+            List.of(
+                "Section body holds 3 words before the next heading, exceeding the cap of 2; "
+                    + "split it into subsections"
+            ),
+            this.workspace().messages(settings, section(words), SectionBodyLength::new)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    void excludesCodeTablesFootnotesAndCommentsFromSectionWords(Normalizer.Form form) {
+        String displayed = this.words(SECTION_CAP + 1, form);
+        String body = this.words(SECTION_CAP, form) + "footnote:[" + displayed + "].\n\n"
+            + "----\n" + displayed + "\n----\n\n"
+            + "|===\n|" + displayed + "\n|===\n\n"
+            + "`" + displayed + "`\n\n// " + displayed;
+        assertEquals(List.of(), this.workspace().messages(section(body), SectionBodyLength::new));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    void excludesCodeAndAnchorsFromHeadingWords(Normalizer.Form form) {
+        String heading = this.words(HEADING_CAP, form) + " `" + this.words(HEADING_CAP + 1, form) + "` [[alias]]";
+        assertEquals(List.of(), this.workspace().messages("= Test\n\n== " + heading, HeadingLength::new));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    void countsEachSubsectionBodySeparately(Normalizer.Form form) {
+        String body = this.words(SECTION_CAP, form);
+        String document = section(body) + "\n\n=== Child\n\n" + body;
+        assertEquals(List.of(), this.workspace().messages(document, SectionBodyLength::new));
+    }
+
+    private String words(int count, Normalizer.Form form) {
+        return (Normalizer.normalize(this.word, form) + " ").repeat(count).strip();
+    }
+
+    private StructureWorkspace workspace() {
+        return new StructureWorkspace(this.root, this.language);
+    }
+
+    private static String section(String body) {
+        return "= Test\n\n== Section\n\n" + body;
+    }
+}

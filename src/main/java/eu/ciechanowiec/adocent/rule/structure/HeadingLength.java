@@ -8,7 +8,6 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 /**
  * Rejects a heading holding more words than the configured cap.
@@ -20,8 +19,6 @@ import java.util.regex.Pattern;
  * @param configuration the effective configuration of the run, which carries the cap
  */
 record HeadingLength(EffectiveConfiguration configuration) implements BuiltInCheck {
-
-    private static final Pattern WORD = Pattern.compile("\\p{L}+");
 
     @Override
     public RuleId id() {
@@ -38,7 +35,7 @@ record HeadingLength(EffectiveConfiguration configuration) implements BuiltInChe
     }
 
     private static Optional<Finding> finding(Heading heading, int cap) {
-        long words = WORD.matcher(heading.wording()).results().count();
+        long words = new StructuralWords(heading.wording()).count();
         return Optional.of(words)
             .filter(counted -> counted > cap)
             .map(

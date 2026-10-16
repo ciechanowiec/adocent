@@ -9,7 +9,6 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 /**
  * Rejects a section body holding more words than the configured cap.
@@ -22,8 +21,6 @@ import java.util.regex.Pattern;
  * @param configuration the effective configuration of the run, which carries the cap
  */
 record SectionBodyLength(EffectiveConfiguration configuration) implements BuiltInCheck {
-
-    private static final Pattern WORD = Pattern.compile("[^\\W\\d_]+");
 
     @Override
     public RuleId id() {
@@ -57,7 +54,7 @@ record SectionBodyLength(EffectiveConfiguration configuration) implements BuiltI
     private static long words(SectionBody body, DocumentSource masked) {
         return body.prose().stream()
             .map(line -> masked.at(line.written().number()).text())
-            .mapToLong(text -> WORD.matcher(text).results().count())
+            .mapToLong(text -> new StructuralWords(text).count())
             .sum();
     }
 }

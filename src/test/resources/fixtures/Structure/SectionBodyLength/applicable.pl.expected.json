@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Structure.SectionBodyLength",
-    "message": "Section body holds 738 words before the next heading, exceeding the cap of 600; split it into subsections",
+    "message": "Section body holds 656 words before the next heading, exceeding the cap of 600; split it into subsections",
     "line": 49,
     "column": 1,
     "severity": "error"
