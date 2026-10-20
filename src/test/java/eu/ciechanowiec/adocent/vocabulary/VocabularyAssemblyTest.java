@@ -22,17 +22,19 @@ class VocabularyAssemblyTest {
 
     private static final String NAME = "vocabulary.txt";
 
+    private static final Path FILE = Path.of(NAME);
+
     private static final String META = "?*+\\|(){}.^$[]";
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void carriesTheInternalVocabularyOfEveryLanguage(Language language) {
-        assertTrue(new VocabularyAssembly(language, Path.of(NAME)).embedded().contains("OSGi"));
+        assertTrue(new VocabularyAssembly(language, FILE).embedded().contains("OSGi"));
     }
 
     @Test
     void carriesBothFormsOfTheGeneralNginxArticlePhrase() {
-        Set<String> embedded = new VocabularyAssembly(Language.ENGLISH, Path.of(NAME)).embedded();
+        Set<String> embedded = new VocabularyAssembly(Language.ENGLISH, FILE).embedded();
         assertTrue(embedded.contains("An Nginx"));
         assertTrue(embedded.contains("an Nginx"));
     }
@@ -46,7 +48,7 @@ class VocabularyAssemblyTest {
         }
     )
     void carriesEnglishTechnicalWordsWithoutFixingTheirCase(String word) {
-        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.ENGLISH, Path.of(NAME)).embedded());
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.ENGLISH, FILE).embedded());
         assertTrue(embedded.accepts(word));
         assertFalse(embedded.fixes(word));
     }
@@ -60,7 +62,7 @@ class VocabularyAssemblyTest {
         }
     )
     void leavesEnglishTechnicalWordsOutOfThePolishVocabulary(String word) {
-        Set<String> embedded = new VocabularyAssembly(Language.POLISH, Path.of(NAME)).embedded();
+        Set<String> embedded = new VocabularyAssembly(Language.POLISH, FILE).embedded();
         assertFalse(embedded.contains(word));
     }
 
@@ -74,23 +76,23 @@ class VocabularyAssemblyTest {
         }
     )
     void acceptsPolishFilesystemInflectionsWithoutFixingTheirCase(String word) {
-        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.POLISH, Path.of(NAME)).embedded());
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.POLISH, FILE).embedded());
         assertTrue(embedded.accepts(word));
         assertFalse(embedded.fixes(word));
-        assertFalse(new VocabularyAssembly(Language.ENGLISH, Path.of(NAME)).embedded().contains(word));
+        assertFalse(new VocabularyAssembly(Language.ENGLISH, FILE).embedded().contains(word));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"i-węźła", "i-węzełów", "i-węzłamiq", "qxzvbn"})
     void leavesMalformedFilesystemTermsOutsideTheVocabulary(String word) {
-        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.POLISH, Path.of(NAME)).embedded());
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(Language.POLISH, FILE).embedded());
         assertFalse(embedded.accepts(word));
     }
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void carriesTheMebibyteSymbolWithFixedCaseInEveryLanguage(Language language) {
-        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(language, Path.of(NAME)).embedded());
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(language, FILE).embedded());
         assertTrue(embedded.accepts("MiB"));
         assertTrue(embedded.fixes("MiB"));
         assertFalse(embedded.accepts("miB"));
@@ -99,7 +101,7 @@ class VocabularyAssemblyTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void carriesTheOperatingSystemNameWithItsFixedCaseInEveryLanguage(Language language) {
-        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(language, Path.of(NAME)).embedded());
+        Vocabulary embedded = new Vocabulary(new VocabularyAssembly(language, FILE).embedded());
         assertTrue(embedded.accepts("macOS"));
         assertTrue(embedded.fixes("macOS"));
         assertFalse(embedded.accepts("macos"));
@@ -141,7 +143,7 @@ class VocabularyAssemblyTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void leavesNoTermInTheSyntaxTheFilesWereMigratedFrom(Language language) {
-        Set<String> carried = new VocabularyAssembly(language, Path.of(NAME)).embedded();
+        Set<String> carried = new VocabularyAssembly(language, FILE).embedded();
         assertFalse(carried.isEmpty());
         assertTrue(
             carried.stream()

@@ -70,7 +70,7 @@ record RomanNumbering(ParsedDocument parsed) {
             TOKEN + "(?:(?:\\s*,\\s*(?:" + conjunction + "\\s+)?|\\s+" + conjunction + "\\s+)" + TOKEN + ")+"
         );
         Stream<Integer> labelled = TOKENS.matcher(text).results().filter(RomanNumbering::canonical)
-            .filter(token -> label.matcher(text.substring(0, token.start())).find()).map(MatchResult::start);
+            .map(MatchResult::start).filter(start -> label.matcher(text.substring(0, start)).find());
         Stream<Integer> listed = series.matcher(text).results().flatMap(RomanNumbering::series);
         int opening = new AcronymOccurrences(this.parsed()).offset(fragment.firstLine(), fragment.firstColumn());
         return Stream.concat(labelled, listed).map(offset -> opening + offset);
