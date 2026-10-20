@@ -37,7 +37,10 @@ class ManagementPhrasesTest {
             Arguments.of(new Jargon(), "The project strengthens institutional capacity in the region."),
             Arguments.of(new Cliches(), "We deliver comprehensive solutions for business."),
             Arguments.of(new Cliches(), "Innovation is the foundation of our success."),
-            Arguments.of(new Cliches(), "We build competitive advantage through quality.")
+            Arguments.of(new Cliches(), "We build competitive advantage through quality."),
+            Arguments.of(new Cliches(), "Our startup changes the world for the better."),
+            Arguments.of(new Cliches(), "The team keeps thinking outside the box."),
+            Arguments.of(new Jargon(), "The new feature is a win-win for the team.")
         );
     }
 
@@ -46,7 +49,10 @@ class ManagementPhrasesTest {
             Arguments.of(new Jargon(), "The invoice shows the value added tax."),
             Arguments.of(new Jargon(), "The team set up proactive monitoring of the disks."),
             Arguments.of(new Cliches(), "The engineer found a solution to the leak."),
-            Arguments.of(new Cliches(), "The report compares the capacity of two pumps.")
+            Arguments.of(new Cliches(), "The report compares the capacity of two pumps."),
+            Arguments.of(new Cliches(), "The tenant may not change the way the premises are used."),
+            Arguments.of(new Jargon(), "The operating system takes part of the operational memory."),
+            Arguments.of(new Jargon(), "The bid ended in a narrow win for the team.")
         );
     }
 

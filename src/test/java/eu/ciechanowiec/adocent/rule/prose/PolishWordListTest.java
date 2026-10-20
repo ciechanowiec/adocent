@@ -34,15 +34,24 @@ class PolishWordListTest {
             Arguments.of(new Needless(), "Proces cofa się do tyłu o jeden krok."),
             Arguments.of(new Needless(), "Wdrożenie nastąpi w miesiącu wrześniu."),
             Arguments.of(new Needless(), "Dostęp mają tylko i wyłącznie administratorzy."),
+            Arguments.of(new Needless(), "Okres czasu wypowiedzenia wynosi trzy miesiące."),
+            Arguments.of(new Needless(), "Technik musi podnieść do góry pokrywę licznika."),
+            Arguments.of(new Needless(), "Poziom wody spadł w dół."),
+            Arguments.of(new Needless(), "Pomiary warto ponownie powtórzyć."),
+            Arguments.of(new Needless(), "Odczyty porównano w miesiącu lipcu."),
             Arguments.of(new Formal(), "Uprzejmie informujemy o przerwie w dostawie."),
+            Arguments.of(new Formal(), "Tegoż dnia poziom wody wzrósł."),
             Arguments.of(new Jargon(), "Ogarniemy temat po przerwie."),
             Arguments.of(new Jargon(), "Zadanie jest na tapecie od tygodnia."),
             Arguments.of(new Jargon(), "Zespół koncentruje się na tworzeniu wartości dla klientów."),
             Arguments.of(new Jargon(), "Liczy się doskonałość operacyjna."),
+            Arguments.of(new Jargon(), "Nowa funkcja to quick win zespołu."),
             Arguments.of(new Cliches(), "Nowa wersja to strzał w dziesiątkę."),
             Arguments.of(new Cliches(), "Nowa funkcja to wisienka na torcie."),
             Arguments.of(new Cliches(), "Dostarczamy kompleksowe rozwiązania dla firm."),
             Arguments.of(new Cliches(), "Innowacyjność to fundament naszego sukcesu."),
+            Arguments.of(new Cliches(), "Firma chce zmienić świat na lepsze."),
+            Arguments.of(new Cliches(), "Zespół musi wyjść poza schemat."),
             Arguments.of(new Archaisms(), "Plik jest pusty, albowiem zapis się nie powiódł.")
         );
     }
@@ -53,9 +62,18 @@ class PolishWordListTest {
             Arguments.of(new TooWordy(), "Raport wzmiankuje ten incydent."),
             Arguments.of(new Needless(), "Faktura autentyczna trafia do archiwum w okresie próbnym."),
             Arguments.of(new Needless(), "Współpracownicy razem ustalili termin."),
+            Arguments.of(new Needless(), "Okres wypowiedzenia wynosi trzy miesiące."),
+            Arguments.of(new Needless(), "Wynajmujący może podnieść czynsz raz w roku."),
+            Arguments.of(new Needless(), "Najwyższy opad spadł 14 lipca."),
+            Arguments.of(new Needless(), "Pomiary warto powtórzyć w przyszłym roku."),
+            Arguments.of(new Needless(), "Pracownik porównywał odczyty dwa razy w miesiącu."),
+            Arguments.of(new Needless(), "Najemca zgłasza awarię instalacji wodnej."),
             Arguments.of(new Formal(), "Ta umowa obowiązuje od podpisania."),
             Arguments.of(new Formal(), "Niniejsza umowa obowiązuje od podpisania."),
+            Arguments.of(new Formal(), "Tego dnia poziom wody wzrósł."),
             Arguments.of(new Jargon(), "Temat ogarnia cały zespół, a adres serwera jest stały."),
+            Arguments.of(new Jargon(), "System operacyjny zajmuje część pamięci operacyjnej."),
+            Arguments.of(new Jargon(), "Wynajmujący usuwa awarię, chyba że powstała z winy najemcy."),
             Arguments.of(new Cliches(), "Lista jest posortowana od A do Z."),
             Arguments.of(new Cliches(), "Gmina sadzi drzewa zgodnie z zasadą zrównoważonego rozwoju."),
             Arguments.of(new Jargon(), "Wartość dodana brutto wzrosła o 2 procent."),
@@ -66,7 +84,10 @@ class PolishWordListTest {
             Arguments.of(new Jargon(), "Ankieta objęła klientów w centrum handlowym."),
             Arguments.of(new Jargon(), "Sąsiedzi procesowali się o granicę działki."),
             Arguments.of(new Cliches(), "Na pierwszy rzut oka wynik jest poprawny."),
-            Arguments.of(new Archaisms(), "Plik jest pusty, bowiem zapis się nie powiódł.")
+            Arguments.of(new Cliches(), "Najemca nie może zmienić sposobu używania lokalu."),
+            Arguments.of(new Cliches(), "Pomiary sprawdzą, czy opad był wyjątkowy."),
+            Arguments.of(new Archaisms(), "Plik jest pusty, bowiem zapis się nie powiódł."),
+            Arguments.of(new Archaisms(), "Odpływ zwalnia, bo w korycie zalegają gałęzie.")
         );
     }
 

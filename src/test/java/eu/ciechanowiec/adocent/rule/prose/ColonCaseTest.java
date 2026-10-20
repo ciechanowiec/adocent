@@ -61,6 +61,18 @@ class ColonCaseTest {
         );
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|The full backup starts at 2:00, and the incremental backups at 23:00.",
+            "POLISH|Kopia pełna powstaje o 2:00, a kopie przyrostowe o 23:00."
+        }
+    )
+    void leavesAClockTimeAlone(Language language, String prose, @TempDir Path root) {
+        assertEquals(List.of(), messages(root, prose, new Vocabulary(Set.of()), language));
+    }
+
     @Test
     void retainsCommonWordFindingsBesideDictionaryNames(@TempDir Path root) {
         assertEquals(

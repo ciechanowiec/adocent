@@ -1,0 +1,72 @@
+package eu.ciechanowiec.adocent.rule.prose;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.EnglishText;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+/**
+ * How the wordiness, absolute-adjective, apology, repetition, buried-verb and task-label rules read
+ * ordinary English that shares words with the wording they object to.
+ *
+ * <p>The accepted sentences are the English counterparts of the Polish sentences that share a stem
+ * or a word with an entry: a notice period without "of time", a count after "at least", a need
+ * stated without an apology, a verb after a noun of the same stem, and a light verb or a task named
+ * without the construction the rule reads.
+ */
+class EnglishProseTest {
+
+    @TempDir
+    private Path root;
+
+    static Stream<Arguments> rejected() {
+        return Stream.of(
+            Arguments.of(new TooWordy(), "The lease ends after a period of time."),
+            Arguments.of(new TooWordy(), "The readings were compared in the month of July."),
+            Arguments.of(new Uncomparables(), "This copy is the least complete."),
+            Arguments.of(new Uncomparables(), "The new setting is very unique."),
+            Arguments.of(new Apologizing(), "More research is needed."),
+            Arguments.of(new Repetition(), "The culvert culvert carried the flow."),
+            Arguments.of(new BuriedVerb(), "The analyst performs an analysis of the data."),
+            Arguments.of(new Patronizing(), "Replacing the bulbs is easy - follow the steps.")
+        );
+    }
+
+    static Stream<Arguments> accepted() {
+        return Stream.of(
+            Arguments.of(new TooWordy(), "The notice period is three months."),
+            Arguments.of(new TooWordy(), "The technician compares the readings twice a month."),
+            Arguments.of(new Uncomparables(), "The new culvert needs a cross-section at least one third larger."),
+            Arguments.of(new Uncomparables(), "The most intense rainfall fell on a single day."),
+            Arguments.of(new Uncomparables(), "The full backup covers the whole disk."),
+            Arguments.of(new Apologizing(), "The server needs 8 GB of memory."),
+            Arguments.of(new Apologizing(), "More disk space is needed for the backup."),
+            Arguments.of(new Apologizing(), "The measurements should be repeated next year."),
+            Arguments.of(new Repetition(), "Every test tests one path."),
+            Arguments.of(new BuriedVerb(), "The tenant performs minor repairs."),
+            Arguments.of(new BuriedVerb(), "The analysis took two days."),
+            Arguments.of(new Patronizing(), "The tenant performs minor repairs, such as replacing bulbs.")
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("rejected")
+    void objectsToTheWordingTheRuleReads(BuiltInCheck check, String text) {
+        List<Finding> found = new EnglishText(this.root).checked(check, text);
+        assertEquals(1, found.size(), text);
+    }
+
+    @ParameterizedTest
+    @MethodSource("accepted")
+    void leavesOrdinaryEnglishAlone(BuiltInCheck check, String text) {
+        assertEquals(List.of(), new EnglishText(this.root).checked(check, text), text);
+    }
+}

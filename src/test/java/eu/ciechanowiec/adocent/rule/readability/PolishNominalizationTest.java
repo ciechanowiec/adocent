@@ -38,6 +38,14 @@ class PolishNominalizationTest {
         assertEquals(List.of(), new PolishText(this.root).checked(rule(), sentence));
     }
 
+    @Test
+    void leavesOrdinaryNounsWithTheEndingsOfVerbalNounsUncounted() {
+        String sentence = "Administrator z uprawnieniami pobiera z serwera wydań listę zadań, a najemca oddaje lokal "
+            + "z dwóch pomieszczeń w stanie niepogorszonym i płaci za wywóz odpadów według wskazań liczników, "
+            + "zależnie od poziomu wody.";
+        assertEquals(List.of(), new PolishText(this.root).checked(rule(), sentence));
+    }
+
     private static NominalizationDensity rule() {
         return new NominalizationDensity(
             new EffectiveConfiguration(new YamlText("{}").parsed(), new RuleCatalog(), Language.POLISH)

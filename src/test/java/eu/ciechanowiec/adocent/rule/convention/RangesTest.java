@@ -26,7 +26,9 @@ class RangesTest {
             "from 2026-04-01 to 2026-04-30",
             "between 2026-04-01 and 2026-04-30",
             "from 2026-04-01T09:00 to 2026-04-01T12:00",
-            "from 5 to 10"
+            "from 5 to 10",
+            "from one to three hours",
+            "from June to August 2028"
         }
     )
     void acceptsDateTokensAndRangesWrittenWithWords(String interval, @TempDir Path workspace) {

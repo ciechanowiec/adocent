@@ -85,6 +85,8 @@ class TermFormTest {
                 .formatted(TYPOGRAPHIC_APOSTROPHE),
             "The Supplier Portal stores records. The Supplier Portal's own records persist.",
             "The error log is rotated. Error log entries are kept.",
+            "== Price Lists\n\nThe price list is attached.",
+            "The town designs the new culverts. New culverts carry more water.",
             "== Error Log Retention\n\nThe error log is rotated daily.",
             "The user journey starts at home. User journeys end at checkout. Two user journeys overlap.",
             "The 10 test pages load fast. The test pages are listed.",
@@ -155,7 +157,9 @@ class TermFormTest {
             "Zespół opisał user journey klienta. Każdy user journey ma cel.",
             "Oferta wiążąca jest gotowa. Klient zgadza się z ofertą wiążącą.",
             "Konsola Cloudflare'a działa. Zespół otworzył konsolę Cloudflare'a.",
-            "Oto Portal Dostawcy. Kopia Portalu Dostawcy działa."
+            "Oto Portal Dostawcy. Kopia Portalu Dostawcy działa.",
+            "== Zakończenie najmu\n\nPo zakończeniu najmu najemca oddaje lokal.",
+            "Gmina zamówi projekt nowego przepustu. Nowy przepust będzie większy."
         );
     }
 

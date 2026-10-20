@@ -31,7 +31,10 @@ class PolishTerminologyTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"Pobierz repozytorium z serwera.", "Poziom głośności wynosi 40 dB.", "Plik APK jest gotowy."}
+        strings = {
+            "Pobierz repozytorium z serwera.", "Poziom głośności wynosi 40 dB.", "Plik APK jest gotowy.",
+            "Otwórz plik konfiguracyjny w edytorze tekstu."
+        }
     )
     void acceptsTheFullWord(String text) {
         assertEquals(List.of(), new PolishText(this.root).checked(new Abbreviations(), text), text);

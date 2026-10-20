@@ -45,7 +45,10 @@ class PolishMechanicsTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"Cena dostawy nie zależy od ceny towaru.", "Każda zmiana, każda poprawka trafia do rejestru."}
+        strings = {
+            "Cena dostawy nie zależy od ceny towaru.", "Każda zmiana, każda poprawka trafia do rejestru.",
+            "Obecny przepust przepuścił cały przepływ."
+        }
     )
     void acceptsDistinctWords(String text) {
         assertEquals(0, new PolishText(this.root).checked(new Repetition(), text).size(), text);

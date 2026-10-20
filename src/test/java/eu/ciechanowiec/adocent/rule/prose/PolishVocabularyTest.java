@@ -32,10 +32,13 @@ class PolishVocabularyTest {
             Arguments.of(new OffensiveTerms(), "Zespół nazwał go czarnuchem."),
             Arguments.of(new Nonwords(), "Wczoraj poszłem do biura."),
             Arguments.of(new Nonwords(), "Opis jest przekonywujący."),
+            Arguments.of(new Nonwords(), "Remont trwał półtorej roku."),
             Arguments.of(new Uncomparables(), "To bardzo optymalne ustawienie."),
             Arguments.of(new Uncomparables(), "To najoptymalniejsze ustawienie."),
             Arguments.of(new Uncomparables(), "Kod działa bardziej idealnie niż wcześniej."),
-            Arguments.of(new Apologizing(), "Potrzebne są dalsze badania.")
+            Arguments.of(new Uncomparables(), "Ta kopia jest najmniej kompletna."),
+            Arguments.of(new Apologizing(), "Potrzebne są dalsze badania."),
+            Arguments.of(new Apologizing(), "Wynik wymaga dalszych badań.")
         );
     }
 
@@ -45,9 +48,16 @@ class PolishVocabularyTest {
             Arguments.of(new Cursing(), "Protokół obsługuje dupleks i szyfr cipher."),
             Arguments.of(new OffensiveTerms(), "Ciotka odwiedziła Szwabię."),
             Arguments.of(new Nonwords(), "Wczoraj poszłam do biura, a on wyszedł."),
+            Arguments.of(new Nonwords(), "Czynsz jest płatny do dziesiątego dnia każdego miesiąca."),
+            Arguments.of(new Nonwords(), "Wynajmujący podnosi czynsz raz w roku."),
             Arguments.of(new Uncomparables(), "To bardzo dobre i jedyne ustawienie."),
             Arguments.of(new Uncomparables(), "Kod działa zupełnie inaczej niż wcześniej."),
-            Arguments.of(new Apologizing(), "Badania trwały dwa lata.")
+            Arguments.of(new Uncomparables(), "Przekrój musi być większy o co najmniej jedną trzecią."),
+            Arguments.of(new Uncomparables(), "Najwyższy dobowy opad wyniósł 58 milimetrów."),
+            Arguments.of(new Uncomparables(), "Kopia pełna obejmuje cały dysk."),
+            Arguments.of(new Apologizing(), "Badania trwały dwa lata."),
+            Arguments.of(new Apologizing(), "Serwer potrzebuje 8 GB pamięci."),
+            Arguments.of(new Apologizing(), "Pomiary warto powtórzyć w przyszłym roku.")
         );
     }
 

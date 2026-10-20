@@ -39,7 +39,8 @@ class PolishConventionTest {
     @ValueSource(
         strings = {
             "Opłata wynosi 40 zł.", "Opłata wynosi 40 złotych.", "Opłata wynosi 40 PLN.",
-            "Opłata wynosi $40.", "Kurs dolarowy spadł do 4 zł.", "Konto dolarowe ma saldo 40 USD."
+            "Opłata wynosi $40.", "Kurs dolarowy spadł do 4 zł.", "Konto dolarowe ma saldo 40 USD.",
+            "Czynsz wynosi 4 200 zł miesięcznie."
         }
     )
     void acceptsAnAmountWithOneCurrencyMark(String text) {
@@ -56,7 +57,8 @@ class PolishConventionTest {
     @ValueSource(
         strings = {
             "Wybierz wartość 5-10.", "Pracuję tu od 2-3 lat.", "Kod 5-10 oznacza błąd.",
-            "Wybierz wartość między 5 a 10.", "Termin mija między 2028-08-01 a 2028-08-31."
+            "Wybierz wartość między 5 a 10.", "Termin mija między 2028-08-01 a 2028-08-31.",
+            "Przywracanie trwa od jednej do trzech godzin.", "Pomiary trwały od czerwca do sierpnia 2028 roku."
         }
     )
     void acceptsARangeTheDashAloneCarries(String text) {

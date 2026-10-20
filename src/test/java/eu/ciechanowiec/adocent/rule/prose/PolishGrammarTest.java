@@ -36,10 +36,12 @@ class PolishGrammarTest {
             Arguments.of(new BuriedVerb(), "Kierownik podjął decyzję o wdrożeniu."),
             Arguments.of(new BuriedVerb(), "Przeprowadź weryfikację konfiguracji przed startem."),
             Arguments.of(new BuriedVerb(), "Należy wykonać aktualizację systemu."),
+            Arguments.of(new BuriedVerb(), "Najemca dokonuje wpłaty czynszu."),
             Arguments.of(new Patronizing(), "To zadanie jest proste do wykonania."),
             Arguments.of(new Patronizing(), "Wykonanie tego zadania jest banalne."),
             Arguments.of(new Patronizing(), "Zwrot paczki jest łatwy - wystarczy wykonać prostą procedurę."),
             Arguments.of(new Patronizing(), "Zwracanie paczki jest łatwe - wystarczy wykonać procedurę."),
+            Arguments.of(new Patronizing(), "Wymiana żarówek jest łatwa - wystarczy wykonać procedurę."),
             Arguments.of(new ParentheticalInformation(), "Serwer (który obsługuje zapytania) uruchamia się rano."),
             Arguments.of(new ParentheticalInformation(), "Plik (którego nikt nie otwierał) trafił do archiwum.")
         );
@@ -51,6 +53,9 @@ class PolishGrammarTest {
             Arguments.of(new BuriedVerb(), "Zespół dokonał analizy statystycznej."),
             Arguments.of(new BuriedVerb(), "Przewodnik przeprowadził gości przez muzeum."),
             Arguments.of(new BuriedVerb(), "Analiza danych trwała dwa dni."),
+            Arguments.of(new BuriedVerb(), "Drobne naprawy najemca wykonuje sam."),
+            Arguments.of(new BuriedVerb(), "Najemca zgłasza awarię instalacji wodnej."),
+            Arguments.of(new BuriedVerb(), "Najemca wpłaca czynsz na rachunek bankowy."),
             Arguments.of(new Patronizing(), "Zadanie jest proste."),
             Arguments.of(new Patronizing(), "Algorytm jest prosty do zaimplementowania w każdym języku."),
             Arguments.of(new Patronizing(), "Zwrot paczki jest łatwy."),
@@ -58,6 +63,7 @@ class PolishGrammarTest {
             Arguments.of(new Patronizing(), "Bardzo szybko jest łatwe - wystarczy wykonać procedurę."),
             Arguments.of(new Patronizing(), "Zwrot pieniędzmi jest łatwy - wystarczy wykonać procedurę."),
             Arguments.of(new Patronizing(), "Zwrot online jest łatwy - wystarczy wykonać procedurę."),
+            Arguments.of(new Patronizing(), "Drobne naprawy, takie jak wymiana żarówek, najemca wykonuje sam."),
             Arguments.of(new ParentheticalInformation(), "Produkt krajowy brutto (PKB) wzrósł o 2%."),
             Arguments.of(new ParentheticalInformation(), "Serwer (który obsługuje zapytania)."),
             Arguments.of(new ParentheticalInformation(), "Serwer (którykolwiek z listy) uruchamia się rano.")
