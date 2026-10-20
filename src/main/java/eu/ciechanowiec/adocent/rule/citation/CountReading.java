@@ -35,18 +35,17 @@ record CountReading(String text, Language language, boolean decimalComma) {
 
     private int end(List<CountToken> tokens, int start) {
         int end = start + 1;
-        while (end < tokens.size() && this.connected(tokens, end)) {
-            CountToken next = tokens.get(end);
-            boolean digits = next.kind(CountWord.Kind.DIGITS) && tokens.get(end - 1).kind(CountWord.Kind.DIGITS);
-            if (next.numeric() && !digits) {
-                end++;
-            } else if (this.joined(tokens, end)) {
-                end++;
-            } else {
-                break;
-            }
+        while (end < tokens.size() && this.connected(tokens, end) && this.continued(tokens, end)) {
+            end++;
         }
         return end;
+    }
+
+    private boolean continued(List<CountToken> tokens, int index) {
+        CountToken next = tokens.get(index);
+        boolean digits = next.kind(CountWord.Kind.DIGITS) && tokens.get(index - 1).kind(CountWord.Kind.DIGITS);
+        boolean component = next.numeric() && !digits;
+        return component || this.joined(tokens, index);
     }
 
     private boolean connected(List<CountToken> tokens, int index) {
@@ -66,14 +65,18 @@ record CountReading(String text, Language language, boolean decimalComma) {
         if (prefix.isEmpty() || !this.connected(tokens, index + 1)) {
             return false;
         }
-        int end = index + 1;
-        while (end < tokens.size() && this.connected(tokens, end) && tokens.get(end).numeric()) {
-            end++;
-        }
-        List<CountToken> tail = tokens.subList(index + 1, end);
+        List<CountToken> tail = tokens.subList(index + 1, this.numericEnd(tokens, index + 1));
         List<CountWord> words = tail.stream().flatMap(token -> token.word(Language.ENGLISH).stream()).toList();
         return words.size() == tail.size() && new CountExpression(lowerGroup(words, prefix.getFirst())).value()
             .filter(value -> value.compareTo(prefix.getFirst().value()) < 0).isPresent();
+    }
+
+    private int numericEnd(List<CountToken> tokens, int start) {
+        int end = start;
+        while (end < tokens.size() && this.connected(tokens, end) && tokens.get(end).numeric()) {
+            end++;
+        }
+        return end;
     }
 
     private static List<CountWord> lowerGroup(List<CountWord> words, CountWord previous) {

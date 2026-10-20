@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
 /**
@@ -24,9 +25,9 @@ record CountContext(String text) {
 
     String qualification(int from, int until) {
         String before = BEFORE.matcher(this.text().substring(0, from)).results()
-            .map(match -> match.group()).findFirst().orElse("");
+            .map(MatchResult::group).findFirst().orElse("");
         String after = AFTER.matcher(this.text().substring(until)).results()
-            .map(match -> match.group()).findFirst().orElse("");
+            .map(MatchResult::group).findFirst().orElse("");
         return before + after;
     }
 

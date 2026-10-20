@@ -29,6 +29,8 @@ record CountLexicon(Language language) {
 
     private static final int STANDALONE = 3;
 
+    private static final List<String> FLAGS = List.of("true", "false");
+
     private static final Map<Language, Map<String, CountWord>> WORDS = Map.of(
         Language.ENGLISH, loaded(Language.ENGLISH), Language.POLISH, loaded(Language.POLISH)
     );
@@ -68,7 +70,7 @@ record CountLexicon(Language language) {
             .map(CountLexicon::fields)
             .collect(
                 Collectors.toUnmodifiableMap(
-                    values -> values.getFirst(),
+                    List::getFirst,
                     values -> new CountWord(
                         new BigInteger(values.get(1)), CountWord.Kind.valueOf(values.get(2)),
                         Boolean.parseBoolean(values.get(STANDALONE))
@@ -82,7 +84,7 @@ record CountLexicon(Language language) {
         if (fields.size() != FIELD_COUNT) {
             throw new IllegalStateException("Invalid cardinal lexicon entry: " + line);
         }
-        if (!List.of("true", "false").contains(fields.get(STANDALONE))) {
+        if (!FLAGS.contains(fields.get(STANDALONE))) {
             throw new IllegalStateException("Invalid standalone cardinal flag: " + line);
         }
         return fields;

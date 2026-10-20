@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.document.SentenceBoundaries;
 import eu.ciechanowiec.adocent.facts.Language;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -30,12 +31,15 @@ record AnyoneReading(CharSequence text, Language language) {
         List<SignalMatch> found = new ArrayList<>();
         int offset = 0;
         for (String sentence : SentenceBoundaries.in(this.text().toString(), this.language())) {
-            int start = offset;
-            new AnyoneSentence(sentence).signal().map(
-                signal -> new SignalMatch(signal.name(), start + signal.offset(), signal.length())
-            ).ifPresent(found::add);
+            signal(sentence, offset).ifPresent(found::add);
             offset += sentence.length();
         }
         return found.stream();
+    }
+
+    private static Optional<SignalMatch> signal(String sentence, int start) {
+        return new AnyoneSentence(sentence).signal().map(
+            signal -> new SignalMatch(signal.name(), start + signal.offset(), signal.length())
+        );
     }
 }

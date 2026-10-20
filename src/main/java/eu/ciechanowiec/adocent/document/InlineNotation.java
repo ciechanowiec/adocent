@@ -33,12 +33,16 @@ record InlineNotation(String text, boolean inlineLanguages) {
      */
     String masked() {
         String hidden = new ReferenceNaming(blanked(this.text(), CODE)).blanked();
-        for (Pattern pattern : INLINE) {
-            if (!this.inlineLanguages() || !LanguageMarks.SPAN.equals(pattern)) {
-                hidden = blanked(hidden, pattern);
-            }
+        for (Pattern pattern : this.protectedSyntax()) {
+            hidden = blanked(hidden, pattern);
         }
         return this.inlineLanguages() ? LanguageMarks.unmarkedInline(hidden) : hidden;
+    }
+
+    private List<Pattern> protectedSyntax() {
+        return this.inlineLanguages()
+            ? INLINE.stream().filter(pattern -> !LanguageMarks.SPAN.equals(pattern)).toList()
+            : INLINE;
     }
 
     private static String blanked(String text, Pattern pattern) {

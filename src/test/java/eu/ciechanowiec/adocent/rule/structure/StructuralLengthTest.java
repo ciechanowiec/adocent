@@ -19,6 +19,10 @@ import org.junit.jupiter.params.provider.EnumSource;
 @CsvSource({"ENGLISH,naïve", "POLISH,właściwości"})
 class StructuralLengthTest {
 
+    private static final String COMPOSED = "NFC";
+
+    private static final String DECOMPOSED = "NFD";
+
     private static final int SECTION_CAP = 600;
 
     private static final int HEADING_CAP = 8;
@@ -36,7 +40,7 @@ class StructuralLengthTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void acceptsASectionExactlyAtTheDefaultLimit(Normalizer.Form form) {
         assertEquals(
             List.of(),
@@ -45,7 +49,7 @@ class StructuralLengthTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void reportsASectionOneWordAboveTheDefaultLimit(Normalizer.Form form) {
         assertEquals(
             List.of(
@@ -57,7 +61,7 @@ class StructuralLengthTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void acceptsAHeadingExactlyAtTheDefaultLimit(Normalizer.Form form) {
         assertEquals(
             List.of(), this.workspace().messages("= Test\n\n== " + this.words(HEADING_CAP, form), HeadingLength::new)
@@ -65,7 +69,7 @@ class StructuralLengthTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void reportsAHeadingOneWordAboveTheDefaultLimit(Normalizer.Form form) {
         assertEquals(
             List.of("Heading holds 9 words, exceeding the cap of 8"),
@@ -74,7 +78,7 @@ class StructuralLengthTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void retainsConfiguredLimitsForBothRules(Normalizer.Form form) {
         String settings = """
             rules:
@@ -98,7 +102,7 @@ class StructuralLengthTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void excludesCodeTablesFootnotesAndCommentsFromSectionWords(Normalizer.Form form) {
         String displayed = this.words(SECTION_CAP + 1, form);
         String body = this.words(SECTION_CAP, form) + "footnote:[" + displayed + "].\n\n"
@@ -109,14 +113,14 @@ class StructuralLengthTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void excludesCodeAndAnchorsFromHeadingWords(Normalizer.Form form) {
         String heading = this.words(HEADING_CAP, form) + " `" + this.words(HEADING_CAP + 1, form) + "` [[alias]]";
         assertEquals(List.of(), this.workspace().messages("= Test\n\n== " + heading, HeadingLength::new));
     }
 
     @ParameterizedTest
-    @EnumSource(value = Normalizer.Form.class, names = {"NFC", "NFD"})
+    @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void countsEachSubsectionBodySeparately(Normalizer.Form form) {
         String body = this.words(SECTION_CAP, form);
         String document = section(body) + "\n\n=== Child\n\n" + body;
