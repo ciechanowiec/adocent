@@ -31,7 +31,8 @@ class CardinalReadingTest {
             "ENGLISH|one hundred and two hundred|100,200", "POLISH|sto i dwieście|100,200",
             "ENGLISH|17 23|17,23", "POLISH|17 23|17,23",
             "ENGLISH|one thousand and three hundred and five|1305", "POLISH|tysiąc trzysta pięć|1305",
-            "ENGLISH|one million and two million|1000000,2000000", "POLISH|milion i dwa miliony|1000000,2000000"
+            "ENGLISH|one million and two million|1000000,2000000", "POLISH|milion i dwa miliony|1000000,2000000",
+            "ENGLISH|two hundred and thousand|200,1000", "POLISH|dwieście i tysiąc|200,1000"
         }
     )
     void distinguishesCompoundsFromEnumerations(Language language, String text, String values) {
@@ -63,7 +64,10 @@ class CardinalReadingTest {
             "ENGLISH|two hundred hundred", "POLISH|dwa trzy",
             "ENGLISH|two tysiące", "POLISH|dwa thousand",
             "ENGLISH|minus five", "POLISH|minus pięć",
-            "ENGLISH|three point five", "POLISH|trzy przecinek pięć"
+            "ENGLISH|three point five", "POLISH|trzy przecinek pięć",
+            "ENGLISH|twenty zero", "POLISH|dwadzieścia zero",
+            "ENGLISH|twenty twelve", "POLISH|dwadzieścia dwanaście",
+            "ENGLISH|two hundred 150", "POLISH|dwieście 150"
         }
     )
     void suppliesNoExactValueFromUncertainOrUnsupportedExpressions(Language language, String text) {
