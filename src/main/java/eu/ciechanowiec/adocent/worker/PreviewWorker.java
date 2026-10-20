@@ -25,14 +25,16 @@ import tools.jackson.databind.node.ArrayNode;
  * The copy of adocent inside the runtime image, rendering and linting one document for a preview.
  *
  * <p>Each request names the states the watched files stood in when the host read them. The document
- * is rendered once the files are seen in those states here, and the rendering is answered at once.
+ * is rendered once the files are seen in those states here, and the rendering is answered at once,
+ * together with how its source files differ from the last commit.
  * The same state is then put up for linting, and the lint is answered when it ends.
  *
  * <p>The worker reads requests until its standard input closes, which is how the host ends it, and a
  * host that ended without closing it closes it all the same by ending.
  *
  * @param document the document to render and lint
- * @param account  the account whose Git the lint asks about the ignore guarantee
+ * @param account  the account whose Git the lint asks about the ignore guarantee, and the rendering
+ *                 about what differs from the last commit
  * @param patience how long to wait for the files to reach the states a request names
  * @param answers  where each answer is written, one line at a time
  */
@@ -70,7 +72,11 @@ public record PreviewWorker(SafePath document, HostAccount account, Duration pat
 
     private WorkerAnswer rendered(UpdateRequest request) {
         PreviewRendering rendering = new ConversionRun(this.rules(), this.document()).previewed();
-        return new Rendered(request.update(), rendering.html(), marked(rendering.marks()), rendering.files());
+        List<String> sources = rendering.marks().stream().map(PreviewMark::path).distinct().toList();
+        return new Rendered(
+            request.update(), rendering.html(), marked(rendering.marks()), rendering.files(),
+            changed(new CommittedChanges(this.root(), this.account().git()).of(sources))
+        );
     }
 
     private ProjectRuleSet rules() {
@@ -84,6 +90,12 @@ public record PreviewWorker(SafePath document, HostAccount account, Duration pat
     private static JsonNode marked(List<PreviewMark> marks) {
         ArrayNode written = JsonMapper.shared().createArrayNode();
         marks.forEach(mark -> written.addArray().add(mark.path()).add(mark.line()));
+        return written;
+    }
+
+    private static JsonNode changed(List<SourceChange> changes) {
+        ArrayNode written = JsonMapper.shared().createArrayNode();
+        changes.forEach(change -> change.written(written));
         return written;
     }
 }

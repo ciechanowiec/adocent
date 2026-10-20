@@ -23,10 +23,35 @@
         <aside id="adocent-panel" class="adocent-panel" hidden>
             <header class="adocent-panel-header">
                 <span id="adocent-panel-title" class="adocent-panel-title">Findings</span>
-                <span class="adocent-panel-brand">adocent</span>
+                <button
+                    id="adocent-panel-close"
+                    class="adocent-close"
+                    type="button"
+                    aria-label="Close findings"
+                    title="Close"
+                >
+                    &times;
+                </button>
             </header>
             <ol id="adocent-findings" class="adocent-findings"></ol>
         </aside>
+        <div id="adocent-ruler" class="adocent-ruler" hidden></div>
+        <section id="adocent-diff" class="adocent-diff" aria-labelledby="adocent-diff-title" hidden>
+            <header class="adocent-diff-header">
+                <span id="adocent-diff-title" class="adocent-diff-title">Changed</span>
+                <span id="adocent-diff-where" class="adocent-diff-where"></span>
+                <button
+                    id="adocent-diff-close"
+                    class="adocent-close"
+                    type="button"
+                    aria-label="Close the comparison"
+                    title="Close"
+                >
+                    &times;
+                </button>
+            </header>
+            <div id="adocent-diff-lines" class="adocent-diff-lines"></div>
+        </section>
         <script type="module" src="/_adocent/preview.js"></script>
     </body>
 </html>

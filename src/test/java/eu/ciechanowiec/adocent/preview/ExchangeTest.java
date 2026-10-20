@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.preview;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,10 +39,21 @@ class ExchangeTest {
     @Test
     void carriesARenderingAcrossOneLineUnchanged() {
         JsonNode marks = JsonMapper.shared().readTree("[[\"README.adoc\",3],[\"chapter.adoc\",1]]");
-        Rendered rendered = new Rendered(UPDATE, HTML, marks, List.of("README.adoc", "images/a.png"));
+        JsonNode changes = JsonMapper.shared().readTree(
+            "[{\"path\":\"README.adoc\",\"line\":3,\"count\":1,\"removed\":1,\"was\":[\"Old\"],\"now\":[\"New\"]}]"
+        );
+        Rendered rendered = new Rendered(UPDATE, HTML, marks, List.of("README.adoc", "images/a.png"), changes);
         String line = rendered.line();
         assertEquals(1, line.lines().count(), line);
         assertEquals(rendered, WorkerAnswer.of(line));
+    }
+
+    @Test
+    void readsARenderingAnsweredWithoutChangesAsOneWithNone() {
+        String line = "{\"update\":1,\"answer\":\"rendered\",\"html\":\"<p>x</p>\",\"marks\":[],\"files\":[]}";
+        Rendered rendered = assertInstanceOf(Rendered.class, WorkerAnswer.of(line));
+        assertTrue(rendered.changes().isArray(), rendered.changes().toString());
+        assertTrue(rendered.changes().isEmpty(), rendered.changes().toString());
     }
 
     @Test
@@ -59,7 +71,9 @@ class ExchangeTest {
     @Test
     void keepsNoHoldOnTheFilesARenderingWasMadeWith() {
         List<String> files = new ArrayList<>(List.of("README.adoc"));
-        Rendered rendered = new Rendered(UPDATE, HTML, JsonMapper.shared().createArrayNode(), files);
+        Rendered rendered = new Rendered(
+            UPDATE, HTML, JsonMapper.shared().createArrayNode(), files, JsonMapper.shared().createArrayNode()
+        );
         files.add("chapter.adoc");
         assertEquals(List.of("README.adoc"), rendered.files());
     }

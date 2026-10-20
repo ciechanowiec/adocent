@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.preview;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -65,12 +66,14 @@ public sealed interface WorkerAnswer
     /**
      * The update rendered.
      *
-     * @param update the number of the update
-     * @param html   the rendered page
-     * @param marks  the source location of each marked block, as an array of path and line pairs
-     * @param files  every file the rendering read, relative to the project repository root
+     * @param update  the number of the update
+     * @param html    the rendered page
+     * @param marks   the source location of each marked block, as an array of path and line pairs
+     * @param files   every file the rendering read, relative to the project repository root
+     * @param changes every run of source lines that differs from the last commit, as an array of objects
      */
-    record Rendered(long update, String html, JsonNode marks, List<String> files) implements WorkerAnswer {
+    record Rendered(long update, String html, JsonNode marks, List<String> files, JsonNode changes)
+                   implements WorkerAnswer {
 
         static final String KIND = "rendered";
 
@@ -79,6 +82,8 @@ public sealed interface WorkerAnswer
         private static final String MARKS = "marks";
 
         private static final String FILES = "files";
+
+        private static final String CHANGES = "changes";
 
         /**
          * Copies the files so that the answer states what it was given.
@@ -98,6 +103,7 @@ public sealed interface WorkerAnswer
             written.put(HTML, this.html());
             written.set(MARKS, this.marks());
             this.files().forEach(written.putArray(FILES)::add);
+            written.set(CHANGES, this.changes());
             return ExchangeJson.line(written);
         }
 
@@ -106,7 +112,8 @@ public sealed interface WorkerAnswer
                 update,
                 read.path(HTML).asString(),
                 read.path(MARKS),
-                read.path(FILES).valueStream().map(JsonNode::asString).toList()
+                read.path(FILES).valueStream().map(JsonNode::asString).toList(),
+                read.path(CHANGES).isArray() ? read.path(CHANGES) : JsonMapper.shared().createArrayNode()
             );
         }
     }

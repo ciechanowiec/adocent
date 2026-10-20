@@ -73,6 +73,18 @@ class PreviewWorkerTest {
     }
 
     @Test
+    void answersWithHowTheRenderedSourceDiffersFromTheLastCommit(@TempDir Path workspace) {
+        WorkerProject project = WorkerProject.initialized(workspace, TEXT);
+        try (Served served = Served.by(project)) {
+            served.asked(1);
+            Rendered rendered = assertInstanceOf(Rendered.class, served.answer());
+            JsonNode change = rendered.changes().path(0);
+            assertEquals(WorkerProject.DOCUMENT, change.path("path").asString(), rendered.changes().toString());
+            assertTrue(change.path("now").valueStream().anyMatch(line -> "= Preview Title".equals(line.asString())));
+        }
+    }
+
+    @Test
     @SneakyThrows
     void lintsTheRenderedStateAfterAnsweringWithTheRendering(@TempDir Path workspace) {
         WorkerProject project = WorkerProject.initialized(workspace, TEXT);

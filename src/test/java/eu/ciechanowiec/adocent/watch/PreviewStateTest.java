@@ -18,8 +18,12 @@ class PreviewStateTest {
 
     private static final JsonNode FINDINGS = JsonMapper.shared().readTree("[{\"severity\":\"error\"}]");
 
+    private static final JsonNode CHANGES = JsonMapper.shared().readTree(
+        "[{\"path\":\"README.adoc\",\"line\":3,\"count\":0,\"removed\":2,\"was\":[\"a\",\"b\"],\"now\":[]}]"
+    );
+
     private static final ShownRendering SHOWN = new ShownRendering(
-        2, "/README.html?update=2", "09:05:07", MARKS
+        2, "/README.html?update=2", "09:05:07", MARKS, CHANGES
     );
 
     private static final Duration BRIEFLY = Duration.ofMillis(50);
@@ -39,6 +43,7 @@ class PreviewStateTest {
         JsonNode written = read(PreviewState.initial(DOCUMENT).updateStarted().rendered(SHOWN));
         assertEquals("/README.html?update=2", written.path("rendering").path("url").asString());
         assertEquals(MARKS, written.path("rendering").path("marks"));
+        assertEquals(CHANGES, written.path("rendering").path("changes"));
         assertFalse(written.path("updating").asBoolean());
         assertTrue(written.path("linting").asBoolean());
     }

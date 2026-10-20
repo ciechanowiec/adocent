@@ -81,7 +81,8 @@ final class PreviewDisplay {
         this.tally.succeeded().incrementAndGet();
         LocalTime at = clock();
         ShownRendering shownNow = new ShownRendering(
-            rendered.update(), this.server.renderingUrl(rendered.update()), WatchReport.written(at), rendered.marks()
+            rendered.update(), this.server.renderingUrl(rendered.update()), WatchReport.written(at), rendered.marks(),
+            rendered.changes()
         );
         this.changed(state -> state.rendered(shownNow));
         this.activity.timed(this.report.updated(at, new Elapsed(took), this.console.decoration()));
