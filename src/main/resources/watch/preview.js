@@ -25,6 +25,9 @@ import { subscribed } from './connection.js';
     var LEADING_NUMBER = /^\s*(?:\d+\.)+\s*/;
     var SECTION = /(?:^|\s)sect\d(?:\s|$)/;
     var HEADING_CHILD = ':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6';
+    // A source line that opens the block after it rather than ending the one before it: a blank line,
+    // an anchor or attribute list, a block title, or a line comment.
+    var LEADING = /^\s*$|^\[.*\]$|^\.[^\s.]|^\/\/(?!\/\/)/;
     // Every mark beside the text stands on one rail left of the text column: a stretch of it for
     // lines added or changed since the last commit, a short cut across it where lines were deleted,
     // and a dot on it for the findings of a block, level with the block's first line.
@@ -675,7 +678,7 @@ import { subscribed } from './connection.js';
         element.className = 'adocent-tick adocent-tick-' + (mark.deleted ? 'deleted' : 'changed');
         element.style.top = ((mark.top + win.scrollY) / height * viewport) + 'px';
         if (!mark.deleted) {
-            element.style.height = Math.max((mark.bottom - mark.top) / height * shown, RULER_MIN_PX) + 'px';
+            element.style.height = Math.max((mark.bottom - mark.top) / height * viewport, RULER_MIN_PX) + 'px';
         }
         element.title = mark.deleted ? 'Deleted since the last commit' : 'Changed since the last commit';
         element.addEventListener('click', function () {
@@ -733,8 +736,9 @@ import { subscribed } from './connection.js';
         }, []);
     }
 
-    // The screen span of the blocks holding a run: the block holding its first line and every block
-    // starting within it, each measured by the part a reader takes for it, such as a section heading.
+    // The screen span of the blocks holding a run: the block holding its first line of content and
+    // every block starting within it, each measured by the part a reader takes for it, such as a
+    // section heading.
     function spanOf(doc, change) {
         var last = change.line + change.count - 1;
         var entries = entriesOf(change.path);
@@ -743,7 +747,7 @@ import { subscribed } from './connection.js';
         }).map(function (entry) {
             return entry.index;
         });
-        marks.push(markAt(change.path, change.line));
+        marks.push(markAt(change.path, firstContent(change)));
         var boxes = marks.map(function (mark) {
             var element = mark >= 0 ? doc.querySelector('.adocent-mark-' + mark) : null;
             return element ? targetOf(element).getBoundingClientRect() : null;
@@ -761,6 +765,17 @@ import { subscribed } from './connection.js';
                 return box.bottom;
             }))
         };
+    }
+
+    // The first line of a run that a block shows. Blank lines, anchors, attribute lists, block titles,
+    // and comments open the block after them, so a run starting with them leaves the block before it
+    // untouched. A run of nothing else is held by the block its first line falls in.
+    function firstContent(change) {
+        var lead = 0;
+        while (lead < change.now.length && LEADING.test(change.now[lead])) {
+            lead++;
+        }
+        return lead < change.count ? change.line + lead : change.line;
     }
 
     // Where deleted lines stood: in the gap above the first block starting after them, or below the
