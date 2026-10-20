@@ -6,7 +6,6 @@ import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.Pattern;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -42,17 +41,14 @@ class TechnicalNounGrammarTest {
     void retainsCaseAndAgreementFindingsAtTheirSourceColumns(
         Language language, String body, String rule, String rejected
     ) {
-        List<LanguageToolFinding> findings = this.findings(language, body);
-        assertEquals(1, findings.size(), body + ": " + findings);
-        LanguageToolFinding finding = findings.getFirst();
-        assertEquals(rule, finding.rule().name());
-        int start = Pattern.compile("(?<!\\p{L})" + Pattern.quote(rejected)).matcher(body).results()
-            .findFirst().orElseThrow().start();
-        assertEquals(start + 1, finding.finding().span().startColumn());
-        assertEquals(start + rejected.length(), finding.finding().span().endColumn());
+        this.check().assertSingleAt(language, body, rule, rejected);
     }
 
     private List<LanguageToolFinding> findings(Language language, String body) {
-        return new RuleSetCheck(this.root, "Network", POLISH, ENGLISH).findings(language, body);
+        return this.check().findings(language, body);
+    }
+
+    private RuleSetCheck check() {
+        return new RuleSetCheck(this.root, "Network", POLISH, ENGLISH);
     }
 }

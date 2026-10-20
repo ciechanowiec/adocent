@@ -1,18 +1,16 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
+import static eu.ciechanowiec.adocent.rule.citation.CitationPair.text;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -21,18 +19,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * Synthetic scope claims and quotations exercise all four English and Polish language pairs.
  */
 @ParameterizedClass
-@MethodSource("languages")
+@MethodSource("eu.ciechanowiec.adocent.rule.citation.CitationPair#languages")
 class CitationUniversalEquivalenceTest {
-
-    private static final String SOURCES = """
-
-        [[sources]]
-        == Sources
-
-        . [[record,Record]]_Record_
-        [horizontal.source-fields]
-        Type:: Report
-        """;
 
     private final Language claimLanguage;
 
@@ -54,12 +42,7 @@ class CitationUniversalEquivalenceTest {
         }, numLinesToSkip = 1
     )
     void acceptsSharedScopesAndPreservesSourceWording(String english, String polish) {
-        String claim = text(this.claimLanguage, english, polish);
-        String quote = text(this.quoteLanguage, english, polish);
-        ParsedDocument parsed = this.cited(claim, quote);
-        assertEquals(List.of(), new InferencePrefix().findings(parsed), claim + " / " + quote);
-        assertEquals(List.of(), new Overreach().findings(parsed), claim + " / " + quote);
-        assertTrue(parsed.document().source().text().contains("\"+" + quote + "+\""));
+        this.pair().assertSupported(english, polish);
     }
 
     @ParameterizedTest
@@ -72,11 +55,7 @@ class CitationUniversalEquivalenceTest {
     void retainsUnsupportedScopeClaims(
         String englishClaim, String polishClaim, String englishQuote, String polishQuote
     ) {
-        String claim = text(this.claimLanguage, englishClaim, polishClaim);
-        String quote = text(this.quoteLanguage, englishQuote, polishQuote);
-        ParsedDocument parsed = this.cited(claim, quote);
-        assertEquals(1, new InferencePrefix().findings(parsed).size(), claim + " / " + quote);
-        assertEquals(1, new Overreach().findings(parsed).size(), claim + " / " + quote);
+        this.pair().assertUnsupported(englishClaim, polishClaim, englishQuote, polishQuote);
     }
 
     @Test
@@ -199,21 +178,14 @@ class CitationUniversalEquivalenceTest {
     }
 
     private ParsedDocument cited(String claim, String quote) {
-        return this.parsed(claim + "footnote:proof[<<record>>, row: \"+" + quote + "+\".]");
+        return this.pair().cited(claim, quote);
     }
 
     private ParsedDocument parsed(String body) {
-        return new CitationWorkspace(this.root, this.claimLanguage).parsed("= Lamps\n\n" + body + SOURCES);
+        return this.pair().parsed(body);
     }
 
-    private static String text(Language language, String english, String polish) {
-        return language == Language.ENGLISH ? english : polish;
-    }
-
-    static Stream<Arguments> languages() {
-        return Stream.of(
-            Arguments.of(Language.ENGLISH, Language.ENGLISH), Arguments.of(Language.ENGLISH, Language.POLISH),
-            Arguments.of(Language.POLISH, Language.ENGLISH), Arguments.of(Language.POLISH, Language.POLISH)
-        );
+    private CitationPair pair() {
+        return new CitationPair(this.root, "Lamps", this.claimLanguage, this.quoteLanguage);
     }
 }

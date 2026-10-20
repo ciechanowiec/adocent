@@ -1,5 +1,7 @@
 package eu.ciechanowiec.adocent.languagetool;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -10,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 import lombok.SneakyThrows;
 
 /**
@@ -49,6 +52,25 @@ record RuleSetCheck(Path root, String title, Set<String> polish, Set<String> eng
         return new LanguageToolCheck(parsed, new Vocabulary(Set.of())).raised().stream()
             .filter(finding -> rules.contains(finding.rule().name()))
             .toList();
+    }
+
+    /**
+     * Asserts that the rules raise exactly one finding, on the rejected wording and its columns.
+     *
+     * @param language the language of the document
+     * @param body     the paragraph
+     * @param rule     the rule expected to raise the finding
+     * @param rejected the wording the finding is expected to cover, read from its first occurrence
+     */
+    void assertSingleAt(Language language, String body, String rule, String rejected) {
+        List<LanguageToolFinding> findings = this.findings(language, body);
+        assertEquals(1, findings.size(), body + ": " + findings);
+        LanguageToolFinding finding = findings.getFirst();
+        assertEquals(rule, finding.rule().name());
+        int start = Pattern.compile("(?<!\\p{L})" + Pattern.quote(rejected)).matcher(body).results()
+            .findFirst().orElseThrow().start();
+        assertEquals(start + 1, finding.finding().span().startColumn());
+        assertEquals(start + rejected.length(), finding.finding().span().endColumn());
     }
 
     @Override
