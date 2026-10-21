@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.watch;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.preview.FileDigest;
 import eu.ciechanowiec.adocent.preview.FileStates;
@@ -30,12 +31,22 @@ class WatchedFilesTest {
 
     private static final String VOCABULARY = ".adocent/vocabulary.txt";
 
+    private static final String HEAD = ".git/HEAD";
+
+    private static final String BRANCH = ".git/refs/heads/main";
+
+    private static final String ON_BRANCH = "ref: refs/heads/main\n";
+
+    private static final String FIRST_COMMIT = "1111111111111111111111111111111111111111\n";
+
+    private static final String SECOND_COMMIT = "2222222222222222222222222222222222222222\n";
+
     @Test
     @SneakyThrows
     void watchesTheDocumentAndTheFilesThatDecideHowItIsRendered(@TempDir Path root) {
         Files.writeString(root.resolve(DOCUMENT), TITLE);
         FileStates states = new WatchedFiles(root, DOCUMENT).current();
-        assertEquals(List.of(CONFIGURATION, VOCABULARY, DOCUMENT), List.copyOf(states.states().keySet()));
+        assertEquals(List.of(CONFIGURATION, VOCABULARY, HEAD, DOCUMENT), List.copyOf(states.states().keySet()));
         assertEquals(FileDigest.ABSENT, states.states().get(CONFIGURATION));
     }
 
@@ -125,5 +136,58 @@ class WatchedFilesTest {
     void readsADirectoryStandingWhereAFileWasAsAbsent(@TempDir Path root) {
         Files.createDirectory(root.resolve(DOCUMENT));
         assertEquals(FileDigest.ABSENT, new WatchedFiles(root, DOCUMENT).current().states().get(DOCUMENT));
+    }
+
+    @Test
+    @SneakyThrows
+    void readsANewCommitOfTheBranchAsAnotherState(@TempDir Path root) {
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
+        written(root, HEAD, ON_BRANCH);
+        written(root, BRANCH, FIRST_COMMIT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        FileStates before = watched.current();
+        assertTrue(before.states().containsKey(BRANCH), before.toString());
+        written(root, BRANCH, SECOND_COMMIT);
+        assertNotEquals(before, watched.current());
+    }
+
+    @Test
+    @SneakyThrows
+    void readsTheFirstCommitOfABranchAsAnotherState(@TempDir Path root) {
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
+        written(root, HEAD, ON_BRANCH);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        FileStates before = watched.current();
+        assertEquals(FileDigest.ABSENT, before.states().get(BRANCH));
+        written(root, BRANCH, FIRST_COMMIT);
+        assertNotEquals(before, watched.current());
+    }
+
+    @Test
+    @SneakyThrows
+    void readsAMovedDetachedHeadAsAnotherState(@TempDir Path root) {
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
+        written(root, HEAD, FIRST_COMMIT);
+        WatchedFiles watched = new WatchedFiles(root, DOCUMENT);
+        FileStates before = watched.current();
+        assertEquals(List.of(CONFIGURATION, VOCABULARY, HEAD, DOCUMENT), List.copyOf(before.states().keySet()));
+        written(root, HEAD, SECOND_COMMIT);
+        assertNotEquals(before, watched.current());
+    }
+
+    @Test
+    @SneakyThrows
+    void readsNoBranchFileOutsideTheGitDirectory(@TempDir Path root) {
+        Files.writeString(root.resolve(DOCUMENT), TITLE);
+        written(root, HEAD, "ref: refs/heads/../../../README.adoc\n");
+        FileStates states = new WatchedFiles(root, DOCUMENT).current();
+        assertEquals(List.of(CONFIGURATION, VOCABULARY, HEAD, DOCUMENT), List.copyOf(states.states().keySet()));
+    }
+
+    @SneakyThrows
+    private static void written(Path root, String path, String content) {
+        Path file = root.resolve(path);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, content);
     }
 }
