@@ -25,9 +25,13 @@ import { subscribed } from './connection.js';
     var LEADING_NUMBER = /^\s*(?:\d+\.)+\s*/;
     var SECTION = /(?:^|\s)sect\d(?:\s|$)/;
     var HEADING_CHILD = ':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > h5, :scope > h6';
+    // The text of a list item, without the blocks attached to it, which carry marks of their own.
+    var ITEM_TEXT_CHILD = ':scope > p';
     // A source line that opens the block after it rather than ending the one before it: a blank line,
     // an anchor or attribute list, a block title, or a line comment.
     var LEADING = /^\s*$|^\[.*\]$|^\.[^\s.]|^\/\/(?!\/\/)/;
+    // A leading line belonging to the block after it: an anchor or attribute list, or a block title.
+    var OPENING = /^\[.*\]$|^\.[^\s.]/;
     // Every mark beside the text stands on one rail left of the text column: a stretch of it for
     // lines added or changed since the last commit, a short cut across it where lines were deleted,
     // and a dot on it for the findings of a block, level with the block's first line.
@@ -507,9 +511,10 @@ import { subscribed } from './connection.js';
     }
 
     function targetOf(element) {
-        return SECTION.test(element.getAttribute('class') || '')
-            ? element.querySelector(HEADING_CHILD) || element
-            : element;
+        if (SECTION.test(element.getAttribute('class') || '')) {
+            return element.querySelector(HEADING_CHILD) || element;
+        }
+        return element.tagName === 'LI' ? element.querySelector(ITEM_TEXT_CHILD) || element : element;
     }
 
     function stale() {
@@ -747,7 +752,7 @@ import { subscribed } from './connection.js';
         }).map(function (entry) {
             return entry.index;
         });
-        marks.push(markAt(change.path, firstContent(change)));
+        marks.push(holderOf(change));
         var boxes = marks.map(function (mark) {
             var element = mark >= 0 ? doc.querySelector('.adocent-mark-' + mark) : null;
             return element ? targetOf(element).getBoundingClientRect() : null;
@@ -767,15 +772,24 @@ import { subscribed } from './connection.js';
         };
     }
 
-    // The first line of a run that a block shows. Blank lines, anchors, attribute lists, block titles,
-    // and comments open the block after them, so a run starting with them leaves the block before it
-    // untouched. A run of nothing else is held by the block its first line falls in.
-    function firstContent(change) {
+    // The mark of the block holding a run. Blank lines, anchors, attribute lists, block titles, and
+    // comments open the block after them, so a run starting with them leaves the block before it
+    // untouched, and is held by the block of its first line of content. A run of nothing else is held
+    // by the next block when it names an anchor, attributes, or a title, since those belong to that
+    // block even across lines left as they were, and otherwise by the block its first line falls in.
+    function holderOf(change) {
         var lead = 0;
         while (lead < change.now.length && LEADING.test(change.now[lead])) {
             lead++;
         }
-        return lead < change.count ? change.line + lead : change.line;
+        if (lead < change.count) {
+            return markAt(change.path, change.line + lead);
+        }
+        var entries = entriesOf(change.path);
+        var following = entries[lastAtOrBefore(entries, change.line + change.count - 1) + 1];
+        return following && change.now.some(function (line) {
+            return OPENING.test(line);
+        }) ? following.index : markAt(change.path, change.line);
     }
 
     // Where deleted lines stood: in the gap above the first block starting after them, or below the

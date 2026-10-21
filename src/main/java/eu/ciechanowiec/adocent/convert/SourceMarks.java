@@ -9,16 +9,20 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import org.asciidoctor.ast.Cell;
 import org.asciidoctor.ast.Cursor;
 import org.asciidoctor.ast.Document;
+import org.asciidoctor.ast.Row;
 import org.asciidoctor.ast.StructuralNode;
+import org.asciidoctor.ast.Table;
 import org.asciidoctor.extension.Treeprocessor;
 
 /**
  * The marks a preview rendering carries on its blocks, written before the export preparation runs.
  *
  * <p>Every block the parser located in a file is given a role naming the position of its mark, and
- * the mark records the file and the line the block starts at. Marking comes first, ahead of the
+ * the mark records the file and the line the block starts at. Every cell of a table is marked as
+ * well, so a change to one row is drawn beside that row rather than the whole table. Marking comes first, ahead of the
  * preparation every export makes, because that preparation leaves sections out of the rendering. A
  * finding written in a section left out then still belongs to a mark, and the page reading the marks
  * knows the block it belongs to isn't there rather than pinning the finding on the block before it.
@@ -39,6 +43,12 @@ final class SourceMarks extends Treeprocessor {
      * page showing a preview reads the marks by.
      */
     private static final String ROLE_PREFIX = "adocent-mark-";
+
+    /*
+     * The converter writes no role of a cell, but it writes the horizontal alignment of a cell into
+     * the class of the cell, so a cell carries its mark there.
+     */
+    private static final String CELL_ALIGNMENT = "halign";
 
     private final ProjectRepository repository;
 
@@ -80,7 +90,18 @@ final class SourceMarks extends Treeprocessor {
     }
 
     private static Stream<StructuralNode> flattened(StructuralNode node) {
-        return Stream.concat(Stream.of(node), node.getBlocks().stream().flatMap(SourceMarks::flattened));
+        return Stream.of(Stream.of(node), cells(node), node.getBlocks().stream().flatMap(SourceMarks::flattened))
+            .flatMap(nodes -> nodes);
+    }
+
+    private static Stream<StructuralNode> cells(StructuralNode node) {
+        return node instanceof Table table
+            ? Stream.of(table.getHeader(), table.getBody(), table.getFooter())
+                .flatMap(List::stream)
+                .map(Row::getCells)
+                .flatMap(List::stream)
+                .map(StructuralNode.class::cast)
+            : Stream.empty();
     }
 
     private Optional<Located> located(StructuralNode node, IncludedTail tails) {
@@ -103,7 +124,12 @@ final class SourceMarks extends Treeprocessor {
     private record Located(StructuralNode node, PreviewMark mark) {
 
         PreviewMark stamped(int position) {
-            this.node().addRole(ROLE_PREFIX + position);
+            String role = ROLE_PREFIX + position;
+            if (this.node() instanceof Cell cell) {
+                cell.setAttribute(CELL_ALIGNMENT, cell.getAttribute(CELL_ALIGNMENT) + " " + role, true);
+            } else {
+                this.node().addRole(role);
+            }
             return this.mark();
         }
     }

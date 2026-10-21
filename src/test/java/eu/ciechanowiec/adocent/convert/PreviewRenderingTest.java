@@ -19,6 +19,8 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class PreviewRenderingTest {
 
+    private static final String DOCUMENT_PATH = "document.adoc";
+
     private static final Pattern MARK = Pattern.compile("(?: class=\"adocent-mark-\\d+\"| adocent-mark-\\d+)");
 
     private static final String DOCUMENT = """
@@ -32,6 +34,13 @@ class PreviewRenderingTest {
 
         image::picture.png[A picture]
 
+        [cols="1,1",options="header"]
+        |===
+        |Detail |Value
+        |Name |The name.
+        |Contact |The contact.
+        |===
+
         == About the Document
 
         The private instructions.
@@ -40,7 +49,14 @@ class PreviewRenderingTest {
     /*
      * The line the paragraph of the About section starts at in the document below.
      */
-    private static final int ABOUT_PARAGRAPH = 13;
+    private static final int ABOUT_PARAGRAPH = 20;
+
+    /*
+     * The lines the table of the document below starts at and its last row stands at.
+     */
+    private static final int TABLE = 12;
+
+    private static final int LAST_ROW = 15;
 
     /*
      * The line the second paragraph of the included file starts at.
@@ -108,7 +124,7 @@ class PreviewRenderingTest {
     void namesTheDocumentAndEveryFileItPullsIn(@TempDir Path root) {
         SafePath input = written(root);
         assertEquals(
-            List.of("document.adoc", "parts/included.adoc", "picture.png"),
+            List.of(DOCUMENT_PATH, "parts/included.adoc", "picture.png"),
             this.run(root, input).previewed().files()
         );
     }
@@ -123,6 +139,17 @@ class PreviewRenderingTest {
         assertTrue(rendering.html().contains("paragraph adocent-mark-" + last), rendering.html());
     }
 
+    @Test
+    void marksEveryCellOfATableWithTheLineOfItsRow(@TempDir Path root) {
+        SafePath input = written(root);
+        PreviewRendering rendering = this.run(root, input).previewed();
+        int table = rendering.marks().indexOf(new PreviewMark(DOCUMENT_PATH, TABLE));
+        int cell = rendering.marks().indexOf(new PreviewMark(DOCUMENT_PATH, LAST_ROW));
+        assertTrue(table >= 0 && cell > table, rendering.marks().toString());
+        assertEquals(2, rendering.marks().stream().filter(new PreviewMark(DOCUMENT_PATH, LAST_ROW)::equals).count());
+        assertTrue(rendering.html().contains("halign-left adocent-mark-" + cell + " valign-top"), rendering.html());
+    }
+
     /*
      * Neither a selected part of a file nor a block holding no lines of its own can be traced back
      * from the file alone, so the converter's report stands for both.
@@ -135,8 +162,8 @@ class PreviewRenderingTest {
         workspace.carried("picture.png");
         SafePath input = workspace.written(SELECTING);
         List<PreviewMark> marks = this.run(root, input).previewed().marks();
-        assertTrue(marks.contains(new PreviewMark("document.adoc", TAGGED_DIRECTIVE)), marks.toString());
-        assertTrue(marks.contains(new PreviewMark("document.adoc", PICTURED_DIRECTIVE)), marks.toString());
+        assertTrue(marks.contains(new PreviewMark(DOCUMENT_PATH, TAGGED_DIRECTIVE)), marks.toString());
+        assertTrue(marks.contains(new PreviewMark(DOCUMENT_PATH, PICTURED_DIRECTIVE)), marks.toString());
         assertTrue(marks.contains(new PreviewMark("parts/pictured.adoc", 1)), marks.toString());
     }
 
@@ -144,7 +171,7 @@ class PreviewRenderingTest {
     void keepsTheMarksOfASectionTheExportLeavesOut(@TempDir Path root) {
         SafePath input = written(root);
         PreviewRendering rendering = this.run(root, input).previewed();
-        int position = rendering.marks().indexOf(new PreviewMark("document.adoc", ABOUT_PARAGRAPH));
+        int position = rendering.marks().indexOf(new PreviewMark(DOCUMENT_PATH, ABOUT_PARAGRAPH));
         assertTrue(position >= 0, rendering.marks().toString());
         assertFalse(rendering.html().contains("adocent-mark-" + position + "\""), rendering.html());
         assertFalse(rendering.html().contains("The private instructions."), rendering.html());
