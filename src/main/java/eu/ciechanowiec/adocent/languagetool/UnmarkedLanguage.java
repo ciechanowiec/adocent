@@ -23,7 +23,9 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * look-alikes are dropped, since none of them is it.
  *
  * <p>Only a word written in lowercase, or with a capital first letter, and holding a vowel is read
- * this way. An acronym, a unit symbol, and a single letter keep the objection as a misspelling.
+ * this way. A single letter, and a unit symbol away from a number, keep the objection as a
+ * misspelling. An acronym, and a unit symbol after a number, are no misspelling at all, as {@link
+ * AcronymWord} and {@link UnitSymbol} describe.
  *
  * <p>A word both dictionaries accept is never objected to, so it never reaches this reading. A stem
  * of one language given an ending of the other is accepted by neither dictionary and keeps its

@@ -96,8 +96,8 @@ class UnmarkedLanguageSpellingTest {
             "Badania pokazały, że phisherzy działają szybko.|phisherzy",
             "Kontroler zarządza wieloma workloadami w klastrze.|workloadami",
             "Kontroler zarzadza zadaniami w klastrze.|zarzadza",
-            "Defibrylator AED wisi przy wejściu do budynku.|AED",
-            "Jądro kończy proces po błędzie OOM w kontenerze.|OOM"
+            "Na drzwiach wisi napis WARNING dla gości.|WARNING",
+            "Otwórz kolumnę µm w raporcie.|µm"
         }
     )
     void keepsTheMisspellingForAWordNeitherDictionaryAcceptsInPolishText(String body, String word) {
@@ -113,8 +113,8 @@ class UnmarkedLanguageSpellingTest {
             "The najemcas sign the lease before moving in.|najemcas",
             "Each kontenered process runs on the node.|kontenered",
             "The tenant will recieve the lease by mail.|recieve",
-            "The lamp emits light at 254 nm inside the chamber.|nm",
-            "The form goes to the ZUS office in the city.|ZUS"
+            "The nm value is shown below the chart.|nm",
+            "The door carries the sign OSTRZEŻENIE for guests.|OSTRZEŻENIE"
         }
     )
     void keepsTheMisspellingForAWordNeitherDictionaryAcceptsInEnglishText(String body, String word) {

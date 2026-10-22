@@ -97,7 +97,8 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * nothing but the document it was raised about. The reviewed lexical replacements share these
  * spelling protections. Other rules retain their independent scope. A spelling objection to a word
  * the other language's dictionary accepts asks for a language mark instead, as {@link
- * UnmarkedLanguage} describes.
+ * UnmarkedLanguage} describes. An acronym and a unit symbol after a number are no misspelling, as
+ * {@link AcronymWord} and {@link UnitSymbol} describe.
  *
  * <p>The stretches of prose are read side by side, each with an engine lent for the length of it,
  * because an engine reads one sentence at a time and a document has as many sentences as it has.
@@ -201,6 +202,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(technical::keeps)
             .filter(notation::keeps)
             .filter(match -> SectionName.keeps(naming.shown(), match))
+            .filter(match -> UnitSymbol.keeps(naming.shown(), match))
             .filter(match -> AuthorApostrophes.keeps(worded, match));
         return grammatical(authored, standing)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
@@ -208,6 +210,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .map(match -> located(match, naming))
             .filter(match -> MarkedPunctuation.keeps(written, match))
             .filter(match -> RaisedWord.keeps(written, match))
+            .filter(match -> AcronymWord.keeps(written, match))
             .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
             .filter(match -> FixedCaseName.keeps(worded, this.vocabulary(), match))
             .filter(match -> AcronymNameSpelling.keeps(worded, this.vocabulary(), match))

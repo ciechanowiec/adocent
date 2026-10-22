@@ -41,7 +41,7 @@ class AcronymFormattingCommandTest {
         QualifierRetirementCommandTest.configured(run, "en", changed);
         List<JsonNode> raised = findings(run);
         assertEquals(
-            List.of(SPELLING, SPELLING, ACRONYM, ACRONYM), raised.stream()
+            List.of(ACRONYM, ACRONYM), raised.stream()
                 .map(finding -> finding.get("rule").asString()).sorted().toList()
         );
         assertEquals(

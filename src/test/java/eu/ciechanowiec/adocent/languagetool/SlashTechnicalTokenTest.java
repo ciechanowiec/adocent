@@ -87,9 +87,9 @@ class SlashTechnicalTokenTest {
     }
 
     @Test
-    void retainsTheExistingSpellingPolicyForBareAcronyms() {
+    void retainsTheExistingSpellingPolicyForBareCapitals() {
         assertTrue(
-            this.findings(Language.ENGLISH, "The QUIC protocol carries requests.").stream()
+            this.findings(Language.ENGLISH, "The ZQRTEXY protocol carries requests.").stream()
                 .anyMatch(finding -> "MORFOLOGIK_RULE_EN_US".equals(finding.rule().name()))
         );
     }

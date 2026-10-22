@@ -43,11 +43,11 @@ class AcronymSpellingTest {
     }
 
     @Test
-    void raisesTheFindingForAnAcronymTheDocumentDoesNotExpand(@TempDir Path workspace) {
+    void leavesAnAcronymTheDocumentDoesNotExpandToTheAcronymCheck(@TempDir Path workspace) {
         List<LanguageToolFinding> raised = new LanguageToolCheck(
             parsed(workspace, "= Title%n%nThe QUIC protocol carries requests.%n"), NOTHING
         ).raised();
-        assertTrue(raised.stream().anyMatch(finding -> SPELLING.equals(finding.rule())));
+        assertTrue(raised.stream().noneMatch(finding -> SPELLING.equals(finding.rule())));
     }
 
     @Test
