@@ -3,3 +3,7 @@
 == Configuring the cache eviction policy
 
 The section explains the setting.
+
+== Eviction limits
+
+The section names the limits.

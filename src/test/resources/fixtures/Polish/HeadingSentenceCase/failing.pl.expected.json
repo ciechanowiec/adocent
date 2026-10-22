@@ -6,5 +6,13 @@
     "line": 3,
     "column": 4,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.HeadingSentenceCase",
+    "message": "'Limity Usuwania' is outside sentence case, where a Polish heading capitalizes its first word and its proper names alone",
+    "line": 7,
+    "column": 4,
+    "severity": "error"
   }
 ]

@@ -1806,7 +1806,7 @@
     "severity": "error",
     "summary": "Heading outside title case",
     "rationale": "An English heading is a title, and a title capitalizes the words it is built from; a document that title-cases some headings and not others makes its table of contents look unfinished.",
-    "reference": "README-guideline-writing.adoc#declarative-headings",
+    "reference": "README.adoc#built-in-rules",
     "failingExample": "== Configuring the cache eviction policy"
   },
   {

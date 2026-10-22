@@ -75,7 +75,7 @@ record HeadingTitleCase(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static Finding at(WordedHeading heading) {
         return heading.found(
-            "'%s' is outside title case, where an English heading capitalizes every word of a title"
+            "'%s' is outside title case, where an English heading capitalizes each major word"
                 .formatted(heading.wording().strip())
         );
     }

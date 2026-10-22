@@ -2,8 +2,16 @@
   {
     "path": "failing.en.adoc",
     "rule": "English.HeadingTitleCase",
-    "message": "'Configuring the cache eviction policy' is outside title case, where an English heading capitalizes every word of a title",
+    "message": "'Configuring the cache eviction policy' is outside title case, where an English heading capitalizes each major word",
     "line": 3,
+    "column": 4,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "English.HeadingTitleCase",
+    "message": "'Eviction limits' is outside title case, where an English heading capitalizes each major word",
+    "line": 7,
     "column": 4,
     "severity": "error"
   }

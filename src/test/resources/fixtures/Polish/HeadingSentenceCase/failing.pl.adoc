@@ -3,3 +3,7 @@
 == Konfiguracja Polityki Usuwania Wpisów
 
 Sekcja opisuje to ustawienie.
+
+== Limity Usuwania
+
+Sekcja podaje limity.
