@@ -1,11 +1,14 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.document.AnchorText;
+import eu.ciechanowiec.adocent.document.FormattingMarks;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.ParagraphLocation;
 import eu.ciechanowiec.adocent.facts.Sentence;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The two readings of one sentence a LanguageTool check is decided by.
@@ -24,13 +27,17 @@ import eu.ciechanowiec.adocent.facts.Sentence;
  * <p>A third reading is the sentence as a reader is shown it, which is the sentence as written with
  * the naming of every reference taken out of it and the words a reference showing none of its own
  * stands for read in its stead. Those words come from elsewhere in the document, so the reading holds
- * what the document supplies rather than asking for it a sentence at a time.
+ * what the document supplies rather than asking for it a sentence at a time. The marks that render as
+ * formatting are read over the whole stretch of prose a sentence stands in, because a pair of them may
+ * open in one sentence of a paragraph and close in another.
  *
  * @param sources the sources as they were written
  * @param wording the author-written wording view of those sources
  * @param anchors the words each place of the document supplies to a reference showing none of its own
  */
 record SentenceReadings(SpanText sources, WordedSpan wording, AnchorText anchors) {
+
+    private static final String BREAK = " ";
 
     SentenceReadings within(ParagraphLocation location) {
         return new SentenceReadings(
@@ -66,6 +73,28 @@ record SentenceReadings(SpanText sources, WordedSpan wording, AnchorText anchors
      * @return the reading of the sentence apart from the naming its references are written with
      */
     ReferenceNaming naming(Sentence sentence) {
-        return new ReferenceNaming(this.written(sentence), this.anchors(), true);
+        return this.namings(new CheckedProse(List.of(sentence))).getFirst();
+    }
+
+    /**
+     * Gives every sentence of one stretch of prose as a reader is shown it.
+     *
+     * <p>The sentences are read as one text, joined by the single space a reader reads between
+     * them, so that a pair of formatting marks opening in one sentence and closing in another is
+     * read as the pair it is.
+     *
+     * @param prose the prose to read
+     * @return the reading of each sentence of that prose, in the order the sentences are written
+     */
+    List<ReferenceNaming> namings(CheckedProse prose) {
+        List<String> written = prose.sentences().stream().map(this::written).toList();
+        FormattingMarks marks = FormattingMarks.of(String.join(BREAK, written));
+        List<ReferenceNaming> namings = new ArrayList<>();
+        int from = 0;
+        for (String sentence : written) {
+            namings.add(new ReferenceNaming(sentence, this.anchors(), true, marks.within(from, sentence.length())));
+            from += sentence.length() + BREAK.length();
+        }
+        return List.copyOf(namings);
     }
 }

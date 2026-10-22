@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.languagetool.JLanguageTool;
 import org.languagetool.rules.RuleMatch;
@@ -39,15 +40,24 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  *
  * <p>What is taken out before the engine reads is the naming of a cross-reference and of a link,
  * because a reader is shown the words in the brackets and never the address before them, and the
- * marks that open and close italics, because a reader is shown the slant of the words and never the
- * marks. A rule weighing the article in front of such a reference weighs it against the word the
+ * marks of formatting, because a reader is shown the slant of italic words or the line under an
+ * underlined phrase and never the underscores, roles and hashes they are written with. The marks are
+ * read over the whole paragraph, since italics may open in one of its sentences and close in another.
+ * A character reference is read as the character it codes, a link showing no words as its address,
+ * and a letter written with a separate accent as the one composed letter it renders as. A spelling
+ * objection to a word written with raised or lowered characters, such as a formula, is dropped. A rule weighing the
+ * article in
+ * front of such a reference weighs it against the word the
  * naming opens with unless the naming is gone, and the engine reads a word with a mark glued to it as
  * a word it does not know. Both are taken out rather than blanked, since a run of spaces where
  * characters stood is itself something the engine objects to, and each match is carried back onto the
  * sentence as written before anything reads it.
  *
  * <p>A reference showing no words of its own is not taken out but read as the words the place it
- * names supplies, because that is what a reader is shown of it. A fault lying wholly inside those
+ * names supplies, because that is what a reader is shown of it. A section supplies its heading, which
+ * is a title rather than a phrase of the sentence, so a reference to one is read as a single name
+ * instead of the heading's words: a heading that is a clause would otherwise read as a clause the
+ * sentence joins without a comma. A fault lying wholly inside those
  * words is the fault of the place that supplies them, and it is raised there, where the author wrote
  * them and would have to edit them. Raising it at every reference besides would report one fault as
  * many. A fault reaching out of those words into the sentence around them belongs to the reference
@@ -131,7 +141,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             new SentenceReadings(
                 new SpanText(this.parsed().document().source()),
                 WordedSpan.of(this.parsed()),
-                AnchorText.of(this.parsed().document())
+                AnchorText.of(this.parsed().document(), SectionName.NAME)
             ),
             expansions,
             IgnoredSpellings.of(this.parsed().document().language(), this.vocabulary(), expansions)
@@ -168,28 +178,33 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
      * of the engine that raised it, and the spelling rule is asked about a word through that rule.
      */
     private List<LanguageToolFinding> raised(JLanguageTool engine, Checking checking, CheckedProse prose) {
-        return prose.sentences().stream()
-            .flatMap(sentence -> this.raised(engine, checking, sentence, prose.standing()).stream())
+        List<ReferenceNaming> namings = checking.readings().namings(prose);
+        return IntStream.range(0, namings.size())
+            .mapToObj(at -> new ReadSentence(prose.sentences().get(at), namings.get(at)))
+            .flatMap(read -> this.raised(engine, checking, read, prose.standing()).stream())
             .toList();
     }
 
     private List<LanguageToolFinding> raised(
-        JLanguageTool engine, Checking checking, Sentence sentence, boolean standing
+        JLanguageTool engine, Checking checking, ReadSentence read, boolean standing
     ) {
+        Sentence sentence = read.sentence();
+        ReferenceNaming naming = read.naming();
         String written = checking.readings().written(sentence);
         String worded = checking.readings().worded(sentence);
-        ReferenceNaming naming = checking.readings().naming(sentence);
         PolishNotation notation = PolishNotation.of(naming.shown(), this.parsed().document().language());
         TechnicalTokens technical = new TechnicalTokens(naming.shown());
         Stream<RuleMatch> authored = matched(engine, sentence, technical.shown()).stream()
             .filter(technical::keeps)
             .filter(notation::keeps)
+            .filter(match -> SectionName.keeps(naming.shown(), match))
             .filter(match -> AuthorApostrophes.keeps(worded, match));
         return grammatical(authored, standing)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .filter(match -> MarkedControlLabel.keeps(naming, match))
             .map(match -> located(match, naming))
             .filter(match -> MarkedPunctuation.keeps(written, match))
+            .filter(match -> RaisedWord.keeps(written, match))
             .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
             .filter(match -> FixedCaseName.keeps(worded, this.vocabulary(), match))
             .filter(match -> AcronymNameSpelling.keeps(worded, this.vocabulary(), match))
@@ -396,6 +411,13 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
                 exception
             );
         }
+    }
+
+    /*
+     * One sentence together with the reading of it a reader is shown, which is read over the whole
+     * prose the sentence stands in.
+     */
+    private record ReadSentence(Sentence sentence, ReferenceNaming naming) {
     }
 
     private record Checking(

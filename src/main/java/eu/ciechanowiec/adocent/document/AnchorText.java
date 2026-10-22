@@ -44,6 +44,26 @@ public record AnchorText(Map<String, String> shown) {
     }
 
     /**
+     * Reads the words every place of one document supplies, with every heading read as one name.
+     *
+     * <p>A heading is a title rather than a phrase of the sentence that refers to it, and a grammar
+     * checker reading its words there weighs them as part of that sentence: a heading that is a clause
+     * reads as a clause lacking the comma before it. A reference to a section is read as one name
+     * instead, which is how a reader reads a title quoted in a sentence. Reference text an anchor
+     * declares is still read as the words it is.
+     *
+     * @param document the parsed document to read
+     * @param name     the one name every heading is read as
+     * @return the reading, ready to answer for any identifier that document declares
+     */
+    public static AnchorText of(Document document, String name) {
+        return new AnchorText(
+            Stream.concat(named(document).map(entry -> Map.entry(entry.getKey(), name)), declared(document))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (_, declared) -> declared))
+        );
+    }
+
+    /**
      * Reads the words of no document at all.
      *
      * @return the reading a caller with no document at hand answers every identifier from

@@ -46,8 +46,8 @@ record PairedPunctuation(boolean brackets, boolean quotes, boolean typographic) 
      * @return the paired-punctuation state of the whole prose unit
      */
     static PairedPunctuation of(CheckedProse prose, SentenceReadings readings, Language language) {
-        String shown = prose.sentences().stream()
-            .map(sentence -> PolishNotation.of(readings.naming(sentence).shown(), language).paired())
+        String shown = readings.namings(prose).stream()
+            .map(naming -> PolishNotation.of(naming.shown(), language).paired())
             .collect(Collectors.joining(" "));
         return new PairedPunctuation(brackets(shown), quotes(shown), typographic(shown));
     }

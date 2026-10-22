@@ -1,6 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
-import eu.ciechanowiec.adocent.vocabulary.TermText;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -48,14 +48,24 @@ import java.util.stream.Stream;
  * shown the slant of the words between them and never the marks. Only paired underscores that the
  * vocabulary reads as italics are taken out. An escaped, unmatched or in-word underscore is shown as
  * written, and the words between two marks stay where the author wrote them, so an offset into them
- * carries back to the word rather than to the mark before it.
+ * carries back to the word rather than to the mark before it. The other marks that render as
+ * formatting, which {@link FormattingMarks} names, are taken out the same way. The marks are read
+ * over the paragraph the text stands in where the reader of it supplies them, because a pair of marks
+ * may open in one sentence and close in another.
+ *
+ * <p>Three more things are read for the same reader. A link showing no words of its own shows its
+ * address, so the address stays and only the markup around it goes. A numeric character reference,
+ * such as a coded comma, shows the one character it codes. A letter written with its accent as a
+ * separate combining mark shows one letter, so the two are read as the one composed character they
+ * render as. Each carries back to the whole of what it was written as.
  *
  * @param text     the text to read, which is one line of the sources or one sentence of them
  * @param anchors  the words each place of the document supplies to a reference showing none of its own
- * @param rendered whether the footnote macros and the italic marks of the text are taken out along
- *                 with the naming
+ * @param rendered whether the footnote macros and the formatting marks of the text are taken out
+ *                 along with the naming, and the text is read as a reader is shown it
+ * @param marks    the formatting marks of the text, which are taken out when it is rendered
  */
-public record ReferenceNaming(String text, AnchorText anchors, boolean rendered) {
+public record ReferenceNaming(String text, AnchorText anchors, boolean rendered, FormattingMarks marks) {
 
     /*
      * A link opens wherever no letter or digit runs into it. The underscore of an italic mark is the
@@ -94,6 +104,18 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered)
      */
     public ReferenceNaming(String text, AnchorText anchors) {
         this(text, anchors, false);
+    }
+
+    /**
+     * Reads a text with the formatting marks it holds on its own.
+     *
+     * @param text     the text to read, which is one line of the sources or one sentence of them
+     * @param anchors  the words each place of the document supplies to a reference showing none of its own
+     * @param rendered whether the footnote macros and the formatting marks of the text are taken out
+     *                 along with the naming
+     */
+    public ReferenceNaming(String text, AnchorText anchors, boolean rendered) {
+        this(text, anchors, rendered, rendered ? FormattingMarks.of(text) : FormattingMarks.none());
     }
 
     /**
@@ -189,8 +211,12 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered)
     }
 
     private ShownPiece written(boolean[] naming, int at) {
-        String shown = naming[at] ? "" : String.valueOf(this.text().charAt(at));
-        return new ShownPiece(shown, at, at + 1, false);
+        if (naming[at]) {
+            return new ShownPiece("", at, at + 1, false);
+        }
+        int end = this.rendered() ? RenderedText.composed(this.text(), naming, at) : at + 1;
+        String written = this.text().substring(at, end);
+        return new ShownPiece(Normalizer.normalize(written, Normalizer.Form.NFC), at, end, false);
     }
 
     /*
@@ -199,8 +225,10 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered)
      * is left out here, so that the walk reads it as the naming it is and shows nothing of it.
      */
     private Map<Integer, ShownPiece> replaced() {
-        return Stream.concat(this.supplied(), Stream.concat(this.anchored(), this.footnoted()))
-            .collect(Collectors.toMap(ShownPiece::opening, piece -> piece, (supplied, _) -> supplied));
+        Stream<ShownPiece> pieces = Stream.concat(
+            Stream.concat(this.supplied(), this.coded()), Stream.concat(this.anchored(), this.footnoted())
+        );
+        return pieces.collect(Collectors.toMap(ShownPiece::opening, piece -> piece, (supplied, _) -> supplied));
     }
 
     /*
@@ -215,6 +243,24 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered)
         }
         return FootnoteMarkup.in(this.text()).stream()
             .map(match -> new ShownPiece("", match.start(), match.end(), false));
+    }
+
+    /*
+     * A character reference shows a reader the one character it codes. One written inside the naming
+     * of a reference is part of an address nobody is shown, and stays taken out with the naming.
+     */
+    private Stream<ShownPiece> coded() {
+        if (!this.rendered()) {
+            return Stream.of();
+        }
+        boolean[] naming = this.naming();
+        return RenderedText.coded(this.text())
+            .filter(match -> IntStream.range(match.start(), match.end()).noneMatch(at -> naming[at]))
+            .flatMap(
+                match -> RenderedText.character(match)
+                    .map(shown -> new ShownPiece(shown, match.start(), match.end(), false))
+                    .stream()
+            );
     }
 
     /*
@@ -249,7 +295,10 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered)
     private boolean[] hidden() {
         boolean[] hidden = this.naming();
         if (this.rendered()) {
-            TermText.delimiters(this.text()).forEach(at -> hidden[at] = true);
+            RenderedText.addressed(this.text()).forEach(
+                match -> Arrays.fill(hidden, match.start(1), match.end(1), false)
+            );
+            this.marks().positions().stream().filter(at -> at < hidden.length).forEach(at -> hidden[at] = true);
         }
         return hidden;
     }
