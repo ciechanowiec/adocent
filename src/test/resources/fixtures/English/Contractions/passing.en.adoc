@@ -6,3 +6,11 @@ It is.
 Do you know what it is?
 It's not ready.
 It isn't ready.
+User agents _do not_ strip the prefix.
+Do not enter damaged buildings.
+The controller shall not process data that does not match the purpose.
+The field that is captured holds the generation.
+
+== What is a Pod?
+
+A Pod isn't a process.

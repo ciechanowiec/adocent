@@ -174,6 +174,110 @@ class ContractionsTest {
         );
     }
 
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "User agents _do not_ strip the prefix.",
+            "User agents __do not__ strip the prefix.",
+            "User agents *do not* strip the prefix.",
+            "User agents **do not** strip the prefix.",
+            "The cache _does not expire_ today.",
+            "The value _is not_ cached.",
+            "The value *is not* cached, and it _cannot_ be cached.",
+            "Do not enter damaged buildings.",
+            "Do not open the valve if the gauge is not green.",
+            "* Do not use the wipes on skin.",
+            "Never run the job while it is paused.",
+            "Never assume that the cache is not stale.",
+            "_Do not_ unplug the drive.",
+            "The controller shall not process data that does not match the purpose.",
+            "The operator must ensure that the cache is not stale.",
+            "Processing shall be lawful, and the data are not kept longer than needed.",
+            "Each controller must\nconfirm that it is not in a position to identify the person.",
+            "in a manner that is incompatible with those purposes",
+            "The field that is captured holds the generation.",
+            "A cookie that is as close as possible to the origin.",
+            "The system\nthat is easier to use wins."
+        }
+    )
+    void leavesAWrittenOutFormMeantInFull(String text) {
+        assertEquals(List.of(), this.findings(text), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "= How is the cache refreshed?",
+            "== What is a Pod?",
+            "=== Tissue Changes that Are Not Cancer",
+            "== Processing which does not require identification"
+        }
+    )
+    void leavesHeadingsWrittenOut(String heading) {
+        assertEquals(List.of(), this.headingFindings(heading), heading);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        quoteCharacter = '"',
+        value = {
+            "_The cache does not expire._|'does not' writes out in full what a reader speaks as 'doesn't'",
+            "_The cache does not expire today_|'does not' writes out in full what a reader speaks as 'doesn't'",
+            "The cache _does not expire at noon_.|'does not' writes out in full what a reader speaks as 'doesn't'",
+            "Scientific data [.underline]#do not include# notebooks.|'do not' writes out in full what a reader"
+                + " speaks as 'don't'",
+            "If you are inside, stay and do not run outside.|'do not' writes out in full what a reader speaks as"
+                + " 'don't'",
+            "Does not limit the types of applications.|'Does not' writes out in full what a reader speaks as"
+                + " 'doesn't'",
+            "Do not touch it. The cache is not ready.|'is not' writes out in full what a reader speaks as 'isn't'",
+            "The mustard is not ready.|'is not' writes out in full what a reader speaks as 'isn't'",
+            "See https://example.com/must[the page]. The cache is not ready.|'is not' writes out in full what a"
+                + " reader speaks as 'isn't'",
+            "That is why the cache expires.|'That is' writes out in full what a reader speaks as 'that's'",
+            "The answer is no, that is all.|'that is' writes out in full what a reader speaks as 'that's'",
+            "He said that is fine.|'that is' writes out in full what a reader speaks as 'that's'",
+            "The cache, which is not shared, expires.|'is not' writes out in full what a reader speaks as 'isn't'"
+        }
+    )
+    void stillReportsOrdinaryWrittenOutForms(String text, String message) {
+        assertEquals(List.of(message), this.findings(text).stream().map(Finding::message).toList(), text);
+    }
+
+    @Test
+    void readsTheNegationAfterARelativeThatIs() {
+        String text = "Consent covers the data that is not needed.";
+        List<Finding> findings = this.findings(text);
+        assertEquals(List.of(NEGATIVE), findings.stream().map(Finding::message).toList());
+        assertEquals(text.indexOf("is not") + 1, findings.getFirst().span().startColumn());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Do not stop when it's.|1",
+            "== When it's, the reader waits|1",
+            "The controller shall ask what's.|1"
+        }
+    )
+    void stillReportsAPositiveContractionBeforePunctuation(String text, int count) {
+        assertEquals(count, this.findings(text).size(), text);
+    }
+
+    @SneakyThrows
+    private List<Finding> headingFindings(String heading) {
+        String body = heading.startsWith("= ") ? heading + "\n\nText.\n" : "= Title\n\n" + heading + "\n\nText.\n";
+        Path input = this.root.resolve("README.adoc");
+        Files.writeString(input, body);
+        ProjectRepository repository = new ProjectRepository(this.root);
+        ParsedDocument parsed = new DocumentParse(
+            repository, repository.required(input), Language.ENGLISH
+        ).parsed();
+        return new Contractions().findings(parsed);
+    }
+
     @SneakyThrows
     private List<Finding> findings(String body) {
         Path input = this.root.resolve("README.adoc");

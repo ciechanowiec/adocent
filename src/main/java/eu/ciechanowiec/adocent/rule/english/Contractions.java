@@ -36,7 +36,13 @@ import java.util.stream.Stream;
  *
  * <p>An object pronoun cannot contract with the predicate after its subject. When that reading
  * removes an {@code it is} candidate, matching resumes inside the skipped pair so that
- * {@code the file under it is not ready} still receives the repair {@code isn't}.
+ * {@code the file under it is not ready} still receives the repair {@code isn't}. A relative
+ * {@code that is} after its noun is skipped the same way, so {@code data that is not needed} still
+ * receives {@code isn't}.
+ *
+ * <p>An expanded form stays unreported where the full form is meant: under emphasis of its own, in
+ * a prohibition or a requirement, in a heading, and in that relative clause. {@link WrittenOut}
+ * reads those places. A positive contraction before punctuation is reported in all of them.
  */
 record Contractions() implements BuiltInCheck {
 
@@ -80,14 +86,18 @@ record Contractions() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         DocumentSource masked = new AuthorWording(parsed).masked();
-        ObjectIt objects = ObjectIt.of(parsed.document().source().text(), masked.text());
+        Reading reading = new Reading(
+            ObjectIt.of(parsed.document().source().text(), masked.text()), WrittenOut.of(parsed, masked)
+        );
         List<Finding> found = new ArrayList<>();
         int offset = 0;
+        int position = 1;
         for (SourceLine line : masked.lines()) {
             if (!line.text().isBlank()) {
-                found.addAll(on(worded(line), objects, offset).toList());
+                found.addAll(on(new Place(worded(line), position, offset), reading).toList());
             }
             offset += line.text().length() + 1;
+            position += 1;
         }
         return List.copyOf(found);
     }
@@ -96,27 +106,39 @@ record Contractions() implements BuiltInCheck {
         return new WordedLine(new SourceLine(line.path(), line.number(), new TermText(line.text()).unmarked()));
     }
 
-    private static Stream<Finding> on(WordedLine line, ObjectIt objects, int offset) {
-        return Stream.concat(expanded(line, objects, offset), contracted(line))
+    private static Stream<Finding> on(Place place, Reading reading) {
+        return Stream.concat(expanded(place, reading), contracted(place.line()))
             .sorted(Comparator.comparingInt(finding -> finding.span().startColumn()));
     }
 
-    private static Stream<Finding> expanded(WordedLine line, ObjectIt objects, int offset) {
+    private static Stream<Finding> expanded(Place place, Reading reading) {
+        WordedLine line = place.line();
         List<Finding> findings = new ArrayList<>();
         Matcher matches = EXPANDED.matcher(line.wording());
         while (matches.find()) {
             MatchResult match = matches.toMatchResult();
-            if (governedPronoun(line, match, objects, offset)) {
+            if (pairedElsewhere(place, match, reading)) {
                 matches.region(match.start() + 1, line.wording().length());
-            } else if (objected(line, match)) {
+            } else if (
+                objected(line, match)
+                    && !reading.kept().kept(place.position(), line.masked(), place.offset(), match)
+            ) {
                 findings.add(expandedFinding(line, match));
             }
         }
         return findings.stream();
     }
 
-    private static boolean governedPronoun(WordedLine line, MatchResult match, ObjectIt objects, int offset) {
-        return PRONOUN_COPULA.equalsIgnoreCase(line.matched(match)) && objects.at(offset + match.start());
+    /*
+     * A pronoun governed by the phrase before it and a relative pronoun after its noun both belong
+     * to that phrase rather than contracting with the verb, so matching resumes inside the skipped
+     * pair: the verb may still contract with the negation that follows it.
+     */
+    private static boolean pairedElsewhere(Place place, MatchResult match, Reading reading) {
+        String matched = place.line().matched(match);
+        int start = place.offset() + match.start();
+        boolean governed = PRONOUN_COPULA.equalsIgnoreCase(matched) && reading.objects().at(start);
+        return governed || reading.kept().relative(matched, start);
     }
 
     private static Finding expandedFinding(WordedLine line, MatchResult match) {
@@ -173,6 +195,12 @@ record Contractions() implements BuiltInCheck {
 
     private static boolean boundary(String wording, int after) {
         return after < wording.length() && BOUNDARIES.indexOf(wording.charAt(after)) >= 0;
+    }
+
+    private record Place(WordedLine line, int position, int offset) {
+    }
+
+    private record Reading(ObjectIt objects, WrittenOut kept) {
     }
 
     private record Form(String expanded, Pattern expandedPattern, String contracted) {
