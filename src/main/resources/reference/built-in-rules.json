@@ -609,6 +609,17 @@
     "failingExample": "The vendor calls it a \u201clease\u201d rather than a loan."
   },
   {
+    "id": "Markup.CodedComma",
+    "group": "Markup",
+    "name": "CodedComma",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Comma written as a character reference",
+    "rationale": "Asciidoctor renders a typed comma in link and cross-reference text, so the code only hides the comma from the checks that read the wording.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "Check if you should file xref:form[Form 14039&#44; Identity Theft Affidavit]."
+  },
+  {
     "id": "Markup.ItalicsInsideWord",
     "group": "Markup",
     "name": "ItalicsInsideWord",

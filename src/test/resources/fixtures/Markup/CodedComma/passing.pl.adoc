@@ -1,0 +1,12 @@
+= Dokument
+
+Sprawdź, czy musisz złożyć xref:wniosek[Wniosek 14039, oświadczenie o kradzieży].
+
+Zapis &#42; oznacza gwiazdkę, a &#35; oznacza krzyżyk.
+
+Kod `&#44;` oznacza przecinek.
+
+[[wniosek]]
+== Wniosek
+
+Wniosek składa się raz.

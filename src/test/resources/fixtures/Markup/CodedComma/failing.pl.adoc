@@ -1,0 +1,10 @@
+= Dokument
+
+Sprawdź, czy musisz złożyć xref:wniosek[Wniosek 14039&#44; oświadczenie o kradzieży].
+
+Przeczytaj https://example.org/poradnik[Kradzież tożsamości&#x2C; publikacja 5027^] najpierw.
+
+[[wniosek]]
+== Wniosek
+
+Wniosek składa się raz.

@@ -1,0 +1,7 @@
+= Title
+
+A coded comma in prose&#44; outside any link, is reported too.
+
+----
+A listing keeps &#44; as written.
+----

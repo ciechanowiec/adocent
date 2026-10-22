@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.CodedComma
+Przeczytaj https://example.org/poradnik[Kradzież tożsamości&#44; publikacja 5027^] najpierw.

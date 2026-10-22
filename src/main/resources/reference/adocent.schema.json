@@ -438,6 +438,7 @@
         "Markup.OneSentencePerLine",
         "Markup.NoDashes",
         "Markup.NoCurlyQuotes",
+        "Markup.CodedComma",
         "Markup.ItalicsInsideWord",
         "Markup.NoUnicodeEllipsis",
         "Markup.RenderDiagnostics",

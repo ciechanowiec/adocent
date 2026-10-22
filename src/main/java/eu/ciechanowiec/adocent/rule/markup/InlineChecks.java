@@ -22,6 +22,7 @@ record InlineChecks(Vocabulary vocabulary) {
         return List.of(
             new InlineFormatting(),
             new ItalicsInsideWord(),
+            new CodedComma(),
             new CodeInItalics(),
             new AsteriskInCode(),
             new HashInCode(),

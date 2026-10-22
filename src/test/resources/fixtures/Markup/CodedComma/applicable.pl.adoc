@@ -1,0 +1,7 @@
+= Dokument
+
+Kodowany przecinek w tekście&#44; poza odsyłaczem, też jest zgłaszany.
+
+----
+Listing zachowuje &#44; dosłownie.
+----

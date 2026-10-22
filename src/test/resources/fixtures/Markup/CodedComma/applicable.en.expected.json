@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.CodedComma",
+    "message": "Comma written as the character reference '&#44;', which hides it from the checks; type the comma",
+    "line": 3,
+    "column": 23,
+    "severity": "error"
+  }
+]

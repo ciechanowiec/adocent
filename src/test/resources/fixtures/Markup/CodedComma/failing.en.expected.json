@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.CodedComma",
+    "message": "Comma written as the character reference '&#44;', which hides it from the checks; type the comma",
+    "line": 3,
+    "column": 46,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.CodedComma",
+    "message": "Comma written as the character reference '&#x2C;', which hides it from the checks; type the comma",
+    "line": 5,
+    "column": 46,
+    "severity": "error"
+  }
+]
