@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.WeakeningWords",
+    "message": "'very' weakens the claim without stating its limits; state the claim directly or give its limits",
+    "line": 9,
+    "column": 22,
+    "severity": "error"
+  }
+]

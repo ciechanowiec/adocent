@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.WeakeningWords
+Ultraviolet light is very harmful to living cells.

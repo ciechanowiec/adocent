@@ -151,6 +151,7 @@ The excerpt states the rent and payment dates. The terms for ending the lease ar
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// adocent-disable-next-line Prose.WeakeningWords
 The seedlings grew fairly well and were generally quite healthy.
 
 (The supplied trial record shows that 27 of 30 seedlings survived for six weeks and that their average height increased from 4 cm to 11 cm.)
@@ -1571,7 +1572,7 @@ The proposed route connects the railway station, hospital, and town center. Buse
 ==== No Redundant Qualifiers
 
 // The qualifiers and pleonasms are mentioned as examples of wording to remove.
-// adocent-disable-next-line Readability.ConcreteVocabulary, Prose.TooWordy
+// adocent-disable-next-line Readability.ConcreteVocabulary, Prose.TooWordy, Prose.WeakeningWords
 Qualifiers that don't narrow the claim are omitted: _very_, _really_, _actually_, _literally_, _quite_, _truly_, etc. Pleonasms are omitted: _end result_, _final outcome_, _advance planning_, _future plans_, _added bonus_, _past history_, etc. The shorter form has the same meaning.
 
 [.bad-example]

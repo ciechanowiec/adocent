@@ -29,7 +29,6 @@ class QualifierRetirementCommandTest {
             "The sensor has a dynamic range of ten volts.",
             "The tank is completely filled with water.",
             "It's probable that the coin will land on its marked face.",
-            "The sample is actually smaller than the diagram shows.",
             "The town in which we live in fear needs help."
         }
     )

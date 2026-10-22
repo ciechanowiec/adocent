@@ -22,7 +22,8 @@ final class AntiFluffChecks {
             new Patronizing(),
             new EditingCommentary(),
             new TooWordy(),
-            new Cliches()
+            new Cliches(),
+            new WeakeningWords()
         );
     }
 }

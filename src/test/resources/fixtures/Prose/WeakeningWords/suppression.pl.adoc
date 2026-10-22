@@ -1,0 +1,7 @@
+= Dokument
+
+// adocent-disable Prose.WeakeningWords
+Promieniowanie jest bardzo szkodliwe dla komórek.
+
+Plik cookie naprawdę nie powinien wyciec.
+// adocent-enable Prose.WeakeningWords

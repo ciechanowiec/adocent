@@ -154,7 +154,7 @@ Fragment podaje czynsz i terminy płatności. Nie zawiera warunków rozwiązania
 .{bad-icon} Zły przykład
 ====
 // Ogólnikowe określenia zamiast pomiarów są celowym błędem w tym przykładzie.
-// adocent-disable-next-line Readability.ConcreteVocabulary
+// adocent-disable-next-line Readability.ConcreteVocabulary, Prose.WeakeningWords
 Siewki rosły dość dobrze i były ogólnie całkiem zdrowe.
 
 (Dostarczony zapis próby pokazuje, że 27 z 30 siewek przetrwało sześć tygodni, a ich średnia wysokość wzrosła z 4 cm do 11 cm).
@@ -169,6 +169,7 @@ Dwadzieścia siedem z 30 siewek przetrwało sześć tygodni. Ich średnia wysoko
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
+// adocent-disable-next-line Prose.WeakeningWords
 Naprawy powinny kosztować dość mało i prawdopodobnie wkrótce się zakończą.
 
 (Dostarczona korespondencja potwierdza oględziny dachu przez wykonawcę, ale nie zawiera ceny ani terminu zakończenia).
@@ -1597,7 +1598,7 @@ Proponowana trasa łączy dworzec kolejowy, szpital i centrum miasta. Autobusy k
 ==== Zakaz zbędnych określeń
 
 // Określenia i pleonazmy wymieniono jako przykłady sformułowań do usunięcia.
-// adocent-disable-next-line LanguageTool.EFEKT_KONCOWY, Prose.TooWordy, Readability.ConcreteVocabulary
+// adocent-disable-next-line LanguageTool.EFEKT_KONCOWY, Prose.TooWordy, Readability.ConcreteVocabulary, Prose.WeakeningWords
 Pomija się określenia, które nie zawężają twierdzenia: _bardzo_, _naprawdę_, _właściwie_, _dosłownie_, _całkiem_, _istotnie_ i podobne. Pomija się pleonazmy: _końcowy rezultat_, _ostateczny wynik końcowy_, _planowanie z wyprzedzeniem_, _plany na przyszłość_, _dodatkowy bonus_, _historia z przeszłości_ i podobne. Krótsza forma ma to samo znaczenie.
 
 [.bad-example]

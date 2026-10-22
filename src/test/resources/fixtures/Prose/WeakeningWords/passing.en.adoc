@@ -1,0 +1,7 @@
+= Title
+
+The log keeps quite a few entries.
+
+The very first run creates the file.
+
+Install Really Simple Security on the site.

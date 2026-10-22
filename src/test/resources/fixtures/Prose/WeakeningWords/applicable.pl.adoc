@@ -1,0 +1,9 @@
+= Dokument
+
+Poniższy przykład jest tekstem do wyświetlenia, a nie prozą:
+
+----
+Promieniowanie jest bardzo szkodliwe dla komórek.
+----
+
+Promieniowanie jest bardzo szkodliwe dla komórek.

@@ -1,0 +1,7 @@
+= Dokument
+
+Etykieta daje dość kontekstu, by rozpoznać źródło.
+
+Użytkownicy mają dość czekania na odpowiedź.
+
+Zainstaluj wtyczkę Bardzo Prosty Formularz na stronie.

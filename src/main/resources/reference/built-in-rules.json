@@ -730,6 +730,17 @@
     "failingExample": "a very unique identifier"
   },
   {
+    "id": "Prose.WeakeningWords",
+    "group": "Prose",
+    "name": "WeakeningWords",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Vague word that weakens a claim",
+    "rationale": "An intensifier before an adjective or adverb, or an emphasizing word, changes how strongly a claim reads without saying how far it holds. The sentence states the claim directly or gives its limits.",
+    "reference": "README-guideline-writing.adoc#no-redundant-qualifiers",
+    "failingExample": "The new filter is very effective."
+  },
+  {
     "id": "Prose.Hyperbole",
     "group": "Prose",
     "name": "Hyperbole",

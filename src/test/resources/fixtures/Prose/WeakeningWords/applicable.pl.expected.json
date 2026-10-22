@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.WeakeningWords",
+    "message": "'bardzo' weakens the claim without stating its limits; state the claim directly or give its limits",
+    "line": 9,
+    "column": 21,
+    "severity": "error"
+  }
+]
