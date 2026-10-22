@@ -17,7 +17,12 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Rejects bold inside body text.
+ * Rejects bold inside body text, and the underline, line-through and overline roles anywhere.
+ *
+ * <p>The guideline gives inline marks three roles: monospace, italics and bold. A role that draws a
+ * line under, through or over its words is none of them, so a phrase written with one is written in
+ * plain text, or in italics when a word carries emphasis. A role naming a language, such as
+ * {@code lang-pl}, says what language its words are in rather than how they look, and is left alone.
  *
  * <p>A native ordered item's own-line header may own attached body content. Ordinary table text
  * and unowned bold spans supply no such header. Each expanded occurrence keeps its own owner.
@@ -36,6 +41,12 @@ record InlineFormatting() implements BuiltInCheck {
 
     private static final Pattern IN_BODY = Pattern.compile("(?<![\\w*])\\*([^*\\s][^*]*?)\\*(?![\\w*])");
 
+    private static final Pattern LINED = Pattern.compile(
+        "\\[(?:[^]\\[\\s]*\\.)?(?<role>underline|line-through|overline)(?:\\.[^]\\[\\s]*)?]#"
+    );
+
+    private static final String ROLE = "role";
+
     @Override
     public RuleId id() {
         return MarkupReading.rule("InlineFormatting");
@@ -48,7 +59,7 @@ record InlineFormatting() implements BuiltInCheck {
         List<ParagraphHeader> headers = new ParagraphHeaders(parsed).all();
         Set<Integer> headings = parsed.facts().headings().stream()
             .map(ParsedHeading::position).collect(Collectors.toUnmodifiableSet());
-        return IntStream.range(0, lines.size()).filter(
+        Stream<Finding> bold = IntStream.range(0, lines.size()).filter(
             index -> !excluded.contains(index + 1) && !headings.contains(index + 1)
         ).boxed().flatMap(
             index -> on(lines.get(index))
@@ -56,7 +67,24 @@ record InlineFormatting() implements BuiltInCheck {
                     finding -> headers.stream().filter(header -> header.position() == index + 1)
                         .noneMatch(header -> header.span().startColumn() == finding.span().startColumn())
                 )
-        ).toList();
+        );
+        Stream<Finding> lined = IntStream.range(0, lines.size())
+            .filter(index -> !excluded.contains(index + 1))
+            .boxed()
+            .flatMap(index -> lined(lines.get(index)));
+        return Stream.concat(bold, lined).toList();
+    }
+
+    private static Stream<Finding> lined(MarkupLine line) {
+        String read = MarkupLine.blanked(line.codeMasked(), PASSTHROUGH);
+        return LINED.matcher(read).results().map(
+            found -> new Finding(
+                line.at(found.start() + 1),
+                "Formatting role '" + found.group(ROLE) + "', which is none of the three inline roles of "
+                    + "monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+                Optional.empty()
+            )
+        );
     }
 
     private static Stream<Finding> on(MarkupLine line) {

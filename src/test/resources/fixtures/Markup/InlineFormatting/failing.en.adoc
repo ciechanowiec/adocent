@@ -1,3 +1,9 @@
 = Title
 
 The pool is *never* resized while a lease is held.
+
+Pool data [.underline]#do not include# the lease log.
+
+The old limit [.line-through]##applies## no longer, and [.overline]#each# lease ends.
+
+The [.lead.underline]#first# lease is the longest.

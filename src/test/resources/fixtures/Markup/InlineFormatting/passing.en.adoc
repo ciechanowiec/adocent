@@ -4,3 +4,9 @@ The pool is never resized while a lease is held.
 
 * The pool holds ten connections.
 * Each lease is returned when the handler closes.
+
+The Polish heading is [.lang-pl]#Terminy płatności#, and the pool is _never_ resized.
+
+Write `+[.underline]#words#+` to underline words, or name the [.underline] role in prose.
+
+The [.underlined]#lease# role is a custom role.

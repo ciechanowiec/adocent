@@ -6,5 +6,37 @@
     "line": 3,
     "column": 14,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.InlineFormatting",
+    "message": "Formatting role 'underline', which is none of the three inline roles of monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+    "line": 5,
+    "column": 11,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.InlineFormatting",
+    "message": "Formatting role 'line-through', which is none of the three inline roles of monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+    "line": 7,
+    "column": 13,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.InlineFormatting",
+    "message": "Formatting role 'overline', which is none of the three inline roles of monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+    "line": 7,
+    "column": 54,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.InlineFormatting",
+    "message": "Formatting role 'underline', which is none of the three inline roles of monospace, italics and bold; write plain text, or italics for a word that carries emphasis",
+    "line": 9,
+    "column": 1,
+    "severity": "error"
   }
 ]

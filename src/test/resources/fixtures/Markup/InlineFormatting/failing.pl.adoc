@@ -1,3 +1,9 @@
 = Dokument
 
 Rozmiar puli *nigdy* nie zmienia się podczas dzierżawy.
+
+Dane puli [.underline]#nie obejmują# dziennika dzierżaw.
+
+Stary limit [.line-through]##obowiązuje## już nie, a [.overline]#każda# dzierżawa wygasa.
+
+[.lead.underline]#Pierwsza# dzierżawa trwa najdłużej.

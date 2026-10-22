@@ -416,8 +416,8 @@
     "name": "InlineFormatting",
     "languages": "any",
     "severity": "error",
-    "summary": "Bold outside a heading and outside a paragraph header",
-    "rationale": "Bold in the middle of a sentence tells the reader which part of the sentence matters, and a sentence that needs telling is a sentence to rewrite.",
+    "summary": "Bold outside a heading and outside a paragraph header, or an underline, line-through or overline role",
+    "rationale": "Bold in the middle of a sentence tells the reader which part of the sentence matters, and a sentence that needs telling is a sentence to rewrite. A line under, through or over words is none of the three roles inline marks have, so such words are plain text, or italics when a word carries emphasis.",
     "reference": "README-guideline-writing.adoc#inline-formatting-semantics",
     "failingExample": "The pool is *never* resized while a lease is held."
   },

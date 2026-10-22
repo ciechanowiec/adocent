@@ -4,3 +4,9 @@ Rozmiar puli nie zmienia się podczas dzierżawy.
 
 * Pula zawiera dziesięć połączeń.
 * Każda dzierżawa wraca po zamknięciu procedury.
+
+Angielski nagłówek to [.lang-en]#Payment terms#, a pula _nigdy_ się nie zmienia.
+
+Zapis `+[.underline]#słowa#+` podkreśla słowa, a rolę [.underline] można nazwać w tekście.
+
+Rola [.underlined]#dzierżawy# jest rolą własną.
