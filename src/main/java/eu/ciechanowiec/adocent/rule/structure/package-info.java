@@ -9,8 +9,10 @@
  *
  * <p>Every rule of the group is one class, and the catalog resource rather than the class says what
  * the rule is called, which languages it applies to and how severe it is. Nothing outside this
- * package names any of the classes: the group hands out its checks together, and the numbers a rule
- * measures against are read from the effective configuration.
+ * package names any of the rule classes: the group hands out its checks together, and the numbers a rule
+ * measures against are read from the effective configuration. The ends of list items are handed out
+ * as well, with what the fragment-list rule makes of them, so that a rule about punctuation can leave
+ * an item's end to it.
  */
 @NullMarked
 package eu.ciechanowiec.adocent.rule.structure;
