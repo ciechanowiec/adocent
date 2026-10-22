@@ -1,0 +1,7 @@
+= Dokument
+
+Pies biegnie do furtki. Kot siedzi na macie.
+
+Dokumentacja infrastruktury przedstawia konfigurację wdrożeniową oraz instrumentację monitorowania. Platforma orkiestracyjna koordynuje skonteneryzowane obciążenia rozproszonego środowiska.
+
+Serwer przekazuje wszystkie żądania wybranej usłudze.

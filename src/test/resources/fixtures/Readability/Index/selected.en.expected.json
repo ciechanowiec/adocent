@@ -1,0 +1,10 @@
+[
+  {
+    "path": "selected.en.adoc",
+    "rule": "Readability.Index",
+    "message": "The readability index of the document is 57.0, exceeding the cap of 45; this paragraph is among those that raise it most, so shorten its sentences or choose shorter words",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  }
+]

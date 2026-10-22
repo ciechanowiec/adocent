@@ -45,7 +45,7 @@ public record ProseMeasure(int words, int sentences, double index) {
         List<String> words = readings.stream()
             .flatMap(reading -> words(reading).stream())
             .toList();
-        double index = words.isEmpty() || sentences == 0 ? 0 : index(words, sentences);
+        double index = words.isEmpty() || sentences == 0 ? 0 : index(words.size(), lengthy(words), sentences);
         return new ProseMeasure(words.size(), sentences, index);
     }
 
@@ -79,7 +79,14 @@ public record ProseMeasure(int words, int sentences, double index) {
             ).toList();
     }
 
-    private static List<String> words(Collection<Sentence> sentences, WordedSpan wording) {
+    /**
+     * Gives the author-written words of some sentences.
+     *
+     * @param sentences the sentences to read
+     * @param wording   the author-written wording of the paragraph the sentences are written in
+     * @return the words, in the order they are written
+     */
+    static List<String> words(Collection<Sentence> sentences, WordedSpan wording) {
         return sentences.stream()
             .map(sentence -> new ProseWords(wording.wording(sentence.span())))
             .map(ProseWords::all)
@@ -87,10 +94,27 @@ public record ProseMeasure(int words, int sentences, double index) {
             .toList();
     }
 
-    private static double index(List<String> words, int sentences) {
-        long lengthy = words.stream()
+    /**
+     * Counts the words running longer than six letters.
+     *
+     * @param words the words to count among
+     * @return how many of them run longer than six letters
+     */
+    static long lengthy(Collection<String> words) {
+        return words.stream()
             .filter(word -> word.codePointCount(0, word.length()) > LONG_WORD)
             .count();
-        return (double) words.size() / sentences + (double) lengthy * PERCENT / words.size();
+    }
+
+    /**
+     * Takes the readability index of counted prose.
+     *
+     * @param words     how many words the prose writes, at least one
+     * @param lengthy   how many of those words run longer than six letters
+     * @param sentences how many sentences the prose holds, at least one
+     * @return the readability index
+     */
+    static double index(long words, long lengthy, long sentences) {
+        return (double) words / sentences + (double) lengthy * PERCENT / words;
     }
 }

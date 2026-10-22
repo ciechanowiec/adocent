@@ -2,8 +2,8 @@
   {
     "path": "failing.en.adoc",
     "rule": "Readability.Index",
-    "message": "The readability index of the document is 86.7, exceeding the cap of 45; shorten the sentences or choose shorter words",
-    "line": 1,
+    "message": "The readability index of the document is 86.7, exceeding the cap of 45; this paragraph is among those that raise it most, so shorten its sentences or choose shorter words",
+    "line": 3,
     "column": 1,
     "severity": "error"
   }

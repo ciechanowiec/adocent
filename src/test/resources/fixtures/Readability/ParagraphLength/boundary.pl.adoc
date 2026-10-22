@@ -1,0 +1,5 @@
+= Dokument
+
+Serwer odbiera żądanie z gniazda i zapisuje jego identyfikator w dzienniku, a następnie przekazuje rekord do procesu roboczego, który otwiera plik i kopiuje wszystkie wiersze do tabeli, po czym zamyka plik i przekazuje wynik operatorowi przed kolejnym uruchomieniem zegara systemowego.
+
+Serwer odbiera żądanie z gniazda i zapisuje jego identyfikator w dzienniku, a następnie przekazuje rekord do procesu roboczego, który otwiera plik i kopiuje wszystkie wiersze do tabeli, po czym zamyka plik i przekazuje wynik operatorowi przed kolejnym uruchomieniem zegara systemowego.

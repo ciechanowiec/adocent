@@ -1,0 +1,7 @@
+= Title
+
+The dog ran to the gate. The cat sat on the mat.
+
+The infrastructure documentation describes the deployment configuration alongside the monitoring instrumentation. The orchestration platform coordinates containerised workloads throughout the distributed environment.
+
+The gateway forwards every request to the service.
