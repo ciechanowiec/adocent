@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.document.ClauseShape;
+import eu.ciechanowiec.adocent.document.FootnoteMarkup;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ListGroup;
@@ -14,15 +15,35 @@ import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
  * Formatting and sentence-block checks for actual native fragment-list groups.
  *
+ * <p>A group whose items all read as sentences, each opening with a capital and closing with
+ * sentence punctuation, is not a set of fragments with defects in each item. After a colon-ended
+ * introduction the one defect is that introduction, so the group gets one finding there. Without
+ * any introduction, directly under a heading, such a group is numbered prose and gets none.
+ *
+ * <p>An opening capital is kept rather than reported when the document writes the same word with a
+ * capital within a sentence elsewhere, or when the item opens with link text, since both mark a name.
+ *
  * @param vocabulary exact project names and spellings
  */
 record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
+
+    private static final Pattern SENTENCE_END = Pattern.compile("[.?!](?:`?[\"'\\x{201D}\\x{2019}])?$");
+
+    private static final Pattern FIRST_LETTER = Pattern.compile("\\p{L}");
+
+    private static final Pattern LINK = Pattern.compile("^(?:[a-z][a-z+.-]*://|mailto:|link:|xref:|<<)");
+
+    private static final Pattern WITHIN = Pattern.compile(
+        "[\\p{Ll}\\p{N},;](?:[ \\t]+|[ \\t]*\\n[ \\t]*)(\\p{Lu}[\\p{Ll}\\p{M}'\\x{2019}-]+)(?![\\p{L}\\p{M}])"
+    );
 
     @Override
     public RuleId id() {
@@ -34,9 +55,47 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         Document document = parsed.document();
         ListWording wording = new ListWording(parsed);
         ClauseShape shape = new ClauseShape(document.language());
-        CapitalizedWord capital = new CapitalizedWord(document.language(), this.vocabulary());
+        Opening opening = new Opening(new CapitalizedWord(document.language(), this.vocabulary()), named(document));
         return new ListRuns(parsed).all().stream().filter(group -> candidate(group, wording, shape))
-            .flatMap(group -> inGroup(group, wording, capital)).distinct().toList();
+            .filter(group -> !prose(group))
+            .flatMap(
+                group -> sentences(group, wording) ? introduction(group) : inGroup(group, wording, opening)
+            ).distinct().toList();
+    }
+
+    private static Set<String> named(Document document) {
+        return document.sentences().stream().flatMap(sentence -> WITHIN.matcher(sentence.text()).results())
+            .map(match -> match.group(1)).collect(Collectors.toUnmodifiableSet());
+    }
+
+    private static List<Paragraph> headers(ListGroup group) {
+        return group.items().stream().flatMap(item -> item.item().header().stream()).toList();
+    }
+
+    private static boolean ended(Paragraph item) {
+        return SENTENCE_END.matcher(FootnoteMarkup.blanked(item.text()).strip()).find();
+    }
+
+    private static boolean prose(ListGroup group) {
+        List<Paragraph> items = headers(group);
+        return group.parent().isEmpty() && group.introduction().isEmpty() && !items.isEmpty()
+            && items.stream().allMatch(GenuineList::ended);
+    }
+
+    private static boolean sentences(ListGroup group, ListWording wording) {
+        List<Paragraph> items = headers(group);
+        return introduced(group, wording) && !items.isEmpty() && items.stream().allMatch(
+            item -> ended(item) && FIRST_LETTER.matcher(wording.of(item)).results().findFirst()
+                .filter(letter -> Character.isUpperCase(letter.group().codePointAt(0))).isPresent()
+        );
+    }
+
+    private static Stream<Finding> introduction(ListGroup group) {
+        return group.introduction().stream().map(
+            paragraph -> Finding.at(
+                paragraph, "Genuine list: end the introduction with a period, or rewrite the items as fragments"
+            )
+        );
     }
 
     static boolean introduced(ListGroup group, ListWording wording) {
@@ -53,7 +112,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         return !items.isEmpty() && form;
     }
 
-    private static Stream<Finding> inGroup(ListGroup group, ListWording wording, CapitalizedWord capital) {
+    private static Stream<Finding> inGroup(ListGroup group, ListWording wording, Opening opening) {
         return IntStream.range(0, group.items().size()).mapToObj(
             index -> {
                 ListMember member = group.items().get(index);
@@ -64,7 +123,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
                                 ? Optional.of("introduce the fragment list with a sentence or phrase ending in a colon")
                                 : Optional.<String>empty(),
                             issue(member, index == group.items().size() - 1, wording),
-                            capital.ordinary(wording.initial(item)).map(
+                            opening.ordinary(item, wording).map(
                                 word -> "write the common opening word '" + word + "' in lowercase"
                             )
                         ).flatMap(Optional::stream).toList()
@@ -108,5 +167,19 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
     private static boolean validEnding(String text, String ending, ListMember member, ListWording wording) {
         boolean nested = text.endsWith(":") && wording.nested(member);
         return text.endsWith(ending) || nested;
+    }
+
+    /**
+     * The opening word of an item, read as common only when nothing in the document marks it as a name.
+     *
+     * @param capital the dictionary reading of an initial capital
+     * @param named   the capitalized words the document writes within a sentence
+     */
+    private record Opening(CapitalizedWord capital, Set<String> named) {
+
+        Optional<String> ordinary(Paragraph item, ListWording wording) {
+            return LINK.matcher(item.text().strip()).find() ? Optional.empty()
+                : this.capital().ordinary(wording.initial(item)).filter(word -> !this.named().contains(word));
+        }
     }
 }

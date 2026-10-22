@@ -1,0 +1,190 @@
+package eu.ciechanowiec.adocent.rule.structure;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/**
+ * Sentence items, numbered paragraphs under a heading, and opening words the document writes as names.
+ */
+class GenuineListSentenceTest {
+
+    private static final int INTRODUCTION_LINE = 5;
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | Some habits help:%n%n. Walk every day.%n. Sleep at a regular time.
+            ENGLISH | Some habits help:%n%n. Walk every day. It lifts the mood.%n. Sleep at a regular time.
+            ENGLISH | Ask the clerk:%n%n. Is the card ready?%n. Call me when it arrives!
+            ENGLISH | The clerk adds:%n%n. Keep the card.%n. The law says, "`Carry it.`"
+            ENGLISH | The steps include:%n%n. `kubectl` Runs the command.%n. The cluster applies it.
+            POLISH | Pomagają te nawyki:%n%n. Spaceruj codziennie.%n. Śpij o stałej porze.
+            POLISH | Pomagają te nawyki:%n%n. Spaceruj codziennie. To poprawia nastrój.%n. Śpij o stałej porze.
+            POLISH | Zapytaj urzędnika:%n%n. Czy karta jest gotowa?%n. Zadzwoń, gdy przyjdzie!
+            POLISH | Urzędnik dodaje:%n%n. Zachowaj kartę.%n. Ustawa mówi: "`Noś ją przy sobie.`"
+            POLISH | Kroki obejmują:%n%n. `kubectl` Uruchamia polecenie.%n. Klaster je stosuje.
+            """
+    )
+    void reportsSentenceItemsOnceAtTheirIntroduction(Language language, String body, @TempDir Path root) {
+        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
+        assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
+        assertEquals(
+            "Genuine list: end the introduction with a period, or rewrite the items as fragments",
+            found.getFirst().message()
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | . Other things may help:%n.. Walk every day.%n.. Sleep at a regular time.
+            POLISH | . Pomóc mogą też inne rzeczy:%n.. Spaceruj codziennie.%n.. Śpij o stałej porze.
+            """
+    )
+    void reportsANestedSentenceGroupAtItsParentItem(Language language, String body, @TempDir Path root) {
+        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
+        assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
+        assertTrue(found.getFirst().message().contains("end the introduction with a period"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | Some habits help:%n%n. walk every day.%n. Sleep at a regular time.
+            ENGLISH | Some habits help:%n%n. Walk every day,%n. Sleep at a regular time.
+            ENGLISH | Some habits help:%n%n. Walk every day%n. Sleep at a regular time.
+            POLISH | Pomagają te nawyki:%n%n. spaceruj codziennie.%n. Śpij o stałej porze.
+            POLISH | Pomagają te nawyki:%n%n. Spaceruj codziennie,%n. Śpij o stałej porze.
+            POLISH | Pomagają te nawyki:%n%n. Spaceruj codziennie%n. Śpij o stałej porze.
+            """
+    )
+    void keepsItemFindingsWhenAnyItemIsNoSentence(Language language, String body, @TempDir Path root) {
+        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
+        assertFalse(found.isEmpty());
+        assertTrue(found.stream().allMatch(finding -> finding.span().startLine() > INTRODUCTION_LINE));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | . The law requires a card.%n%n. It also says, "`Carry the card at all times.`"%n%n. Is it valid?
+            ENGLISH | . Materials.%n. Lunch!
+            ENGLISH | . A card is required.%n. The rules are in the code at https://example.com/code[section 5^].
+            POLISH | . Ustawa wymaga karty.%n%n. Mówi też: "`Noś kartę przy sobie.`"%n%n. Czy jest ważna?
+            POLISH | . Materiały.%n. Obiad!
+            POLISH | . Karta jest wymagana.%n. Zasady są w kodeksie, https://example.com/code[art. 5^].
+            """
+    )
+    void readsSentenceParagraphsUnderAHeadingAsProse(Language language, String body, @TempDir Path root) {
+        assertEquals(List.of(), rule().findings(parsed(root, body.formatted(), language)));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | . you are a pensioner,%n. you are a student.
+            ENGLISH | . Materials.%n. Lunch
+            ENGLISH | . Materials;%n. Lunch.
+            POLISH | . jesteś emerytem,%n. jesteś studentem.
+            POLISH | . Materiały.%n. Obiad
+            POLISH | . Materiały;%n. Obiad.
+            """
+    )
+    void keepsUnintroducedRunsWithListEndingsAsLists(Language language, String body, @TempDir Path root) {
+        assertFalse(rule().findings(parsed(root, body.formatted(), language)).isEmpty());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | Each record goes to the Registry system.%n%nThe stores include:%n%n. Registry,%n. archives.
+            ENGLISH | The stores include:%n%n. Registry,%n. archives.%n%nEach record goes to the Registry, then on.
+            ENGLISH | The stores include:%n%n. https://example.com/registry[Registry^],%n. archives.
+            ENGLISH | The stores include:%n%n. link:https://example.com/registry[Registry^],%n. archives.
+            ENGLISH | The stores include:%n%n. `Registry`,%n. archives.
+            POLISH | Każdy wpis trafia do systemu Rejestr.%n%nMagazyny obejmują:%n%n. Rejestr,%n. archiwa.
+            POLISH | Magazyny obejmują:%n%n. Rejestr,%n. archiwa.%n%nKażdy wpis trafia do systemu Rejestr, potem dalej.
+            POLISH | Magazyny obejmują:%n%n. https://example.com/rejestr[Rejestr^],%n. archiwa.
+            POLISH | Magazyny obejmują:%n%n. link:https://example.com/rejestr[Rejestr^],%n. archiwa.
+            POLISH | Magazyny obejmują:%n%n. `Rejestr`,%n. archiwa.
+            """
+    )
+    void keepsTheCapitalOfAWordTheDocumentWritesAsAName(Language language, String body, @TempDir Path root) {
+        assertEquals(List.of(), rule().findings(parsed(root, body.formatted(), language)));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | Registry keeps each record.%n%nThe stores include:%n%n. Registry,%n. archives.
+            ENGLISH | === Use the Registry%n%nThe stores include:%n%n. Registry,%n. archives.
+            ENGLISH | Each record goes to the Registries.%n%nThe stores include:%n%n. Registry,%n. archives.
+            POLISH | Rejestr przechowuje każdy wpis.%n%nMagazyny obejmują:%n%n. Rejestr,%n. archiwa.
+            POLISH | === Korzystanie z Rejestr%n%nMagazyny obejmują:%n%n. Rejestr,%n. archiwa.
+            POLISH | Każdy wpis trafia do Rejestru.%n%nMagazyny obejmują:%n%n. Rejestr,%n. archiwa.
+            """
+    )
+    void reportsACapitalTheDocumentNeverWritesWithinASentence(
+        Language language, String body, @TempDir Path root
+    ) {
+        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
+        assertEquals(1, found.size());
+        assertTrue(found.getFirst().message().contains("in lowercase"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | The stores include:%n%n. https://example.com/registry[Registry^]%n. archives.
+            ENGLISH | Each record goes to the Registry system.%n%nThe stores include:%n%n. Registry%n. archives.
+            POLISH | Magazyny obejmują:%n%n. https://example.com/rejestr[Rejestr^]%n. archiwa.
+            POLISH | Każdy wpis trafia do systemu Rejestr.%n%nMagazyny obejmują:%n%n. Rejestr%n. archiwa.
+            """
+    )
+    void keepsTheCommaAdviceForANamedOpening(Language language, String body, @TempDir Path root) {
+        assertEquals(
+            List.of("Genuine list: end this nonfinal fragment with ','"),
+            rule().findings(parsed(root, body.formatted(), language)).stream().map(Finding::message).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | Registry | The stores include:%n%n. Registry,%n. archives.
+            POLISH | Rejestr | Magazyny obejmują:%n%n. Rejestr,%n. archiwa.
+            """
+    )
+    void keepsTheCapitalOfAVocabularyName(Language language, String name, String body, @TempDir Path root) {
+        GenuineList named = new GenuineList(new Vocabulary(Set.of(name)));
+        assertEquals(List.of(), named.findings(parsed(root, body.formatted(), language)));
+    }
+
+    private static GenuineList rule() {
+        return new GenuineList(new Vocabulary(Set.of()));
+    }
+
+    @SneakyThrows
+    private static ParsedDocument parsed(Path root, String body, Language language) {
+        Path file = root.resolve("document.adoc");
+        Files.writeString(file, "= Title\n\n== Section\n\n" + body + "\n");
+        ProjectRepository repository = new ProjectRepository(root);
+        return new DocumentParse(repository, repository.required(file), language).parsed();
+    }
+}
