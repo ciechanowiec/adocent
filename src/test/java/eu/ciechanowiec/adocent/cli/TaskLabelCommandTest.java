@@ -19,6 +19,11 @@ class TaskLabelCommandTest {
 
     private static final String INCLUDED = "bibliography/entry.adoc";
 
+    /*
+     * A raw no-break space draws its own markup finding beside the one about the wording.
+     */
+    private static final int NO_BREAK = 0xA0;
+
     @ParameterizedTest
     @ValueSource(
         strings = {
@@ -49,10 +54,12 @@ class TaskLabelCommandTest {
     )
     void rejectsTheCompleteEaseAssertionAtItsPhysicalSource(String sentence, String label, @TempDir Path root) {
         List<JsonNode> findings = CitationFormCommandTest.findings(prepared(root, sentence), ENGLISH);
-        assertEquals(List.of("Prose.Patronizing"), findings.stream().map(row -> row.get("rule").asString()).toList());
-        assertEquals(INCLUDED, findings.getFirst().get("path").asString());
-        assertEquals(sentence.indexOf(label) + 1, findings.getFirst().get("column").asInt());
-        assertEquals("error", findings.getFirst().get("severity").asString());
+        List<String> expected = sentence.indexOf(NO_BREAK) < 0 ? List.of("Prose.Patronizing")
+            : List.of("Markup.NoBreakSpace", "Prose.Patronizing");
+        assertEquals(expected, findings.stream().map(row -> row.get("rule").asString()).toList());
+        assertEquals(INCLUDED, findings.getLast().get("path").asString());
+        assertEquals(sentence.indexOf(label) + 1, findings.getLast().get("column").asInt());
+        assertEquals("error", findings.getLast().get("severity").asString());
     }
 
     @Test

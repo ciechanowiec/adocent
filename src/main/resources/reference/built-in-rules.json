@@ -653,6 +653,17 @@
     "failingExample": "The pool grows, the leases pile up\u2026 and the handler blocks."
   },
   {
+    "id": "Markup.NoBreakSpace",
+    "group": "Markup",
+    "name": "NoBreakSpace",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Raw no-break space or narrow no-break space",
+    "rationale": "A typed no-break space looks like an ordinary space in the source, so it joins two sentences or two words without a trace, while the {nbsp} attribute shows where a line must not break.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "The pool holds ten connections.\u00a0The handler blocks."
+  },
+  {
     "id": "Markup.RenderDiagnostics",
     "group": "Markup",
     "name": "RenderDiagnostics",

@@ -1,0 +1,15 @@
+= Title
+
+== Pool Size
+
+ The pool holds ten connections.
+
+The handler blocks. 
+
+----
+pool.size( 10)
+----
+
+|===
+| Size | 10 kg
+|===

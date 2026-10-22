@@ -1,0 +1,34 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 3,
+    "column": 27,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw narrow no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 5,
+    "column": 21,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 7,
+    "column": 9,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 9,
+    "column": 28,
+    "severity": "error"
+  }
+]

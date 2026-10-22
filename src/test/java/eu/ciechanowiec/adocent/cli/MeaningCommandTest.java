@@ -21,10 +21,18 @@ class MeaningCommandTest {
 
     private static final String INCLUDED = "bibliography/entry.adoc";
 
+    /*
+     * A raw no-break space is reported by its own markup rule and by no rule that reads the meaning.
+     */
+    private static final int NO_BREAK = 0xA0;
+
     @ParameterizedTest
     @MethodSource("permitted")
     void acceptsTheMeaningBearingWording(String language, String sentence, @TempDir Path root) {
-        assertEquals(List.of(), findings(root, language, sentence));
+        List<String> expected = sentence.indexOf(NO_BREAK) < 0 ? List.of() : List.of("Markup.NoBreakSpace");
+        assertEquals(
+            expected, findings(root, language, sentence).stream().map(row -> row.get("rule").asString()).toList()
+        );
     }
 
     private static Stream<Arguments> permitted() {

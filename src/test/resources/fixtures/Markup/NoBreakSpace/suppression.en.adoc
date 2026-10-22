@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.NoBreakSpace
+The pool holds ten connections. The handler blocks.

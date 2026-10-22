@@ -1,0 +1,42 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 3,
+    "column": 8,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 7,
+    "column": 20,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 10,
+    "column": 11,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw no-break space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 14,
+    "column": 12,
+    "severity": "error"
+  }
+]

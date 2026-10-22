@@ -1,0 +1,9 @@
+= Dokument
+
+Pula ma dziesięć połączeń. Procedura blokuje się.
+
+Kabel ma grubość 200{nbsp}nm.
+
+Spacja nierozdzielająca trzyma 10&#160;kg w jednym wierszu.
+
+Atrybut `{nbsp}` zapisuje spację nierozdzielającą.

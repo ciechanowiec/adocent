@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.NoBreakSpace
+Pula ma dziesięć połączeń. Procedura blokuje się.

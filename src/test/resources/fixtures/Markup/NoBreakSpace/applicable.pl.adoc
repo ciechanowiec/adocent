@@ -1,0 +1,15 @@
+= Dokument
+
+== Rozmiar puli
+
+ Pula ma dziesięć połączeń.
+
+Procedura blokuje się. 
+
+----
+pool.size( 10)
+----
+
+|===
+| Rozmiar | 10 kg
+|===

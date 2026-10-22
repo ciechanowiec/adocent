@@ -442,6 +442,7 @@
         "Markup.CodedComma",
         "Markup.ItalicsInsideWord",
         "Markup.NoUnicodeEllipsis",
+        "Markup.NoBreakSpace",
         "Markup.RenderDiagnostics",
         "Markup.UnrenderedFootnote",
         "Prose.Patronizing",
