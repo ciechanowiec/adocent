@@ -100,6 +100,22 @@ public final class LanguageToolEngines {
     }
 
     /**
+     * Reads with an engine of one language once its engines are warmed, warming them first when
+     * nothing warmed them ahead, so that threads reading side by side with a language no run warmed
+     * load it once rather than each on its own.
+     *
+     * @param <T>      what the reading answers with
+     * @param language the language the engine reads
+     * @param reading  what is read with the engine
+     * @return what the reading answered with
+     * @throws FailedRunException when the engine cannot read the sentence it is warmed with
+     */
+    public static <T> T warmedWith(Language language, Function<? super JLanguageTool, T> reading) {
+        warming(language).awaited();
+        return with(language, reading);
+    }
+
+    /**
      * Starts warming the engines of one language on a thread of its own, unless the language is
      * being or has been warmed.
      *

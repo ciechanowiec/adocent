@@ -13,6 +13,7 @@ import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -94,7 +95,9 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * accepts, an all-lowercase spelling and a multiword name, is applied after the engine reads the
  * sentence, on the finding, where the exact comparison is made, and a finding dropped there reaches
  * nothing but the document it was raised about. The reviewed lexical replacements share these
- * spelling protections. Other rules retain their independent scope.
+ * spelling protections. Other rules retain their independent scope. A spelling objection to a word
+ * the other language's dictionary accepts asks for a language mark instead, as {@link
+ * UnmarkedLanguage} describes.
  *
  * <p>The stretches of prose are read side by side, each with an engine lent for the length of it,
  * because an engine reads one sentence at a time and a document has as many sentences as it has.
@@ -213,7 +216,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .map(technical::restored)
             .flatMap(
                 match -> checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())
-                    .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, match)))
+                    .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, worded, match)))
                     .stream()
             ).toList();
     }
@@ -369,12 +372,16 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         );
     }
 
-    private static Finding finding(Sentence sentence, RuleMatch match) {
-        return new Finding(
-            span(sentence, match),
-            message(match).replace(OPENED, QUOTED).replace(CLOSED, QUOTED),
-            match.getSuggestedReplacements().stream().findFirst()
-        );
+    private static Finding finding(Sentence sentence, String worded, RuleMatch match) {
+        return UnmarkedLanguage.message(covered(worded, match).strip(), match)
+            .map(said -> new Finding(span(sentence, match), said, Optional.empty()))
+            .orElseGet(
+                () -> new Finding(
+                    span(sentence, match),
+                    message(match).replace(OPENED, QUOTED).replace(CLOSED, QUOTED),
+                    match.getSuggestedReplacements().stream().findFirst()
+                )
+            );
     }
 
     private static String message(RuleMatch match) {
