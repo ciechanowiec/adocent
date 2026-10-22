@@ -6,19 +6,38 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.Bilingual;
 import java.util.List;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 
 /**
  * Rejects a phrase a shorter equivalent of the same meaning replaces.
  *
  * <p>A long phrase and its short equivalent make the same claim, so the length is paid for nothing.
  * Every word a reader passes over is a word they had to read first.
+ *
+ * <p>Wording that belongs to a name is not the author's to shorten. A match whose every word is
+ * capitalized and that follows a capitalized word, such as the "Assistance" of "Tuition Assistance
+ * Top-Up", is read as part of that name, and so is one that opens a capitalized run inside a
+ * sentence. A word that closes a sentence starts no run, and a sentence that opens with the match
+ * keeps it ordinary prose even before a name, as in "Utilize Docker".
  */
 record TooWordy() implements BuiltInCheck {
+
+    private static final Pattern LOWER_WORD = Pattern.compile("(?<![\\p{L}\\p{N}])\\p{Ll}");
+
+    private static final Pattern NAME_BEFORE = Pattern.compile(
+        "(?<![\\p{L}\\p{N}])\\p{Lu}[\\p{L}\\p{N}'\\u2019-]*[\\p{L}\\p{N}] $"
+    );
+
+    private static final Pattern WITHIN_SENTENCE = Pattern.compile("[\\p{L}\\p{N},] $");
+
+    private static final Pattern NAME_AFTER = Pattern.compile("^ \\p{Lu}");
 
     private static final Bilingual<TokenSweep> SWEEP = Bilingual.of(
         language -> new TokenSweep(
             ProseCorpus.words(ProseCorpus.of("too-wordy", language)),
-            "Wordy phrase '%s', which a shorter equivalent states"
+            "Wordy phrase '%s', which a shorter equivalent states",
+            (line, match) -> !named(line.unmarked(), match)
         )
     );
 
@@ -30,5 +49,13 @@ record TooWordy() implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         return SWEEP.in(parsed).found(parsed);
+    }
+
+    private static boolean named(String text, MatchResult match) {
+        String before = text.substring(0, match.start());
+        boolean capitalized = !LOWER_WORD.matcher(match.group()).find();
+        boolean opensName = WITHIN_SENTENCE.matcher(before).find()
+            && NAME_AFTER.matcher(text.substring(match.end())).find();
+        return capitalized && (NAME_BEFORE.matcher(before).find() || opensName);
     }
 }

@@ -505,6 +505,8 @@
   "Prose.TooWordy/list",
   "Prose.TooWordy/literal",
   "Prose.TooWordy/multiple",
+  "Prose.TooWordy/name-after-sentence-end",
+  "Prose.TooWordy/proper-name",
   "Prose.TooWordy/quotation",
   "Prose.TooWordy/suppression",
   "Prose.TooWordy/table",

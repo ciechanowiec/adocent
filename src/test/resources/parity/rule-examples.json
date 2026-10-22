@@ -978,6 +978,18 @@
     "pl": "<error>W dniu dzisiejszym</error> zapisujemy pliki.\n\nZapis przerwano <error>z powodu faktu, że</error> zabrakło miejsca."
   },
   {
+    "rule": "Prose.TooWordy",
+    "scenario": "proper-name",
+    "en": "Apply through the Tuition Assistance Program.",
+    "pl": "Wnioski przyjmuje Fundacja Rezultat Końcowy."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "name-after-sentence-end",
+    "en": "The form goes to the Registry. <error>Assistance</error> Desk staff reply within a day.",
+    "pl": "Wniosek rozpatruje Rada. <error>Rezultat Końcowy</error> Sp. z o.o. czeka na decyzję."
+  },
+  {
     "rule": "Prose.Cliches",
     "scenario": "defect-1",
     "en": "We are <error>back to square one</error>.",
