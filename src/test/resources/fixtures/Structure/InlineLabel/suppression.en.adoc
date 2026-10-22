@@ -1,0 +1,6 @@
+= Title
+
+== Payments
+
+// adocent-disable-next-line Structure.InlineLabel
+. Dividend Payments. A fund pays out the income it earns.

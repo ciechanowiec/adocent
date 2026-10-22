@@ -115,6 +115,17 @@
     "failingExample": "The steps are:\n. The first step\n. The second step"
   },
   {
+    "id": "Structure.InlineLabel",
+    "group": "Structure",
+    "name": "InlineLabel",
+    "languages": "any",
+    "severity": "error",
+    "summary": "List item opening with a label written inline before its text",
+    "rationale": "A label run into the text of an item, in italics, in bold or in capitalized words, names the topic in a form the reader can't scan for. A paragraph header in sentence case stands alone on the item's line, and a note becomes an admonition block.",
+    "reference": "README-guideline-writing.adoc#paragraph-header",
+    "failingExample": ". Dividend Payments. A fund pays out the income it earns."
+  },
+  {
     "id": "Structure.ContinuationContent",
     "group": "Structure",
     "name": "ContinuationContent",

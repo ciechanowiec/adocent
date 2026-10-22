@@ -1,0 +1,11 @@
+= Title
+
+== Payments
+
+Dividend Payments. A fund pays out the income it earns.
+
+----
+. Dividend Payments. A fund pays out the income it earns.
+----
+
+* Liquidity: Investors sell their shares on any business day.

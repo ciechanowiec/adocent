@@ -394,6 +394,7 @@
         "Structure.TableHeaders",
         "Structure.OrphanContinuation",
         "Structure.GluedListItem",
+        "Structure.InlineLabel",
         "Structure.ContinuationContent",
         "Structure.SectionBodyLength",
         "Structure.HeadingLength",

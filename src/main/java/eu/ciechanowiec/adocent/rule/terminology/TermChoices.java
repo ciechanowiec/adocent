@@ -13,12 +13,17 @@ import java.util.stream.Stream;
  * The form a document chose for each of its multi-word terms.
  *
  * <p>The first occurrence of a term chooses its form. For case, only an occurrence whose every word
- * is cased by choice can choose, because a word at the start of a sentence or in a heading shows the
- * case of its position rather than of the term. For diacritics, the first occurrence the dictionary
+ * is cased by choice can choose, because a word at the start of a sentence, in a heading or in a
+ * bold label opening a list item shows the case of its position rather than of the term. Among
+ * those occurrences, the case the document writes most often in the middle of a sentence, outside
+ * a label of capitalized words opening a list item, is the choice,
+ * and the earliest of equally frequent cases wins, so one capitalized occurrence ahead of several
+ * lowercase ones is the occurrence reported. For diacritics, the first occurrence the dictionary
  * knows every word of chooses, because the misspelled form is never the choice.
  *
  * @param first   the first occurrence of each term
- * @param cased   the first occurrence of each term with every word cased by choice
+ * @param cased   the first occurrence of each term in its most frequent case, among occurrences with
+ *                every word cased by choice
  * @param ordered the first named occurrence of each set of words, in any order
  * @param spelled the first occurrence of each spelling without diacritics
  * @param polish  whether the document is Polish
@@ -66,7 +71,7 @@ record TermChoices(
         BinaryOperator<TermSpan> earlier = (chosen, _) -> chosen;
         return new TermChoices(
             chosen(spans.stream(), TermSpan::key, earlier),
-            chosen(spans.stream().filter(TermSpan::cased), TermSpan::key, earlier),
+            frequent(spans.stream().filter(TermSpan::cased).toList()),
             chosen(spans.stream().filter(TermSpan::named), TermSpan::orderKey, earlier),
             chosen(spans.stream(), TermSpan::foldKey, TermChoices::spelledRight),
             language == Language.POLISH
@@ -134,6 +139,29 @@ record TermChoices(
 
     private static TermSpan spelledRight(TermSpan chosen, TermSpan later) {
         return chosen.known() || !later.known() ? chosen : later;
+    }
+
+    /*
+     * The occurrences of one term are counted by the case of their words, and the term takes the
+     * earliest occurrence of the case counted most often. An occurrence in a label opening a list
+     * item is written in the case of a title, so it is not counted, although it can still be the
+     * occurrence reported.
+     */
+    private static Map<String, TermSpan> frequent(List<TermSpan> cased) {
+        Map<String, Long> counts = cased.stream()
+            .filter(span -> !span.labeled())
+            .collect(Collectors.groupingBy(TermChoices::casing, Collectors.counting()));
+        BinaryOperator<TermSpan> commoner = (chosen, later) -> count(counts, later) > count(counts, chosen)
+            ? later : chosen;
+        return chosen(cased.stream(), TermSpan::key, commoner);
+    }
+
+    private static long count(Map<String, Long> counts, TermSpan span) {
+        return counts.getOrDefault(casing(span), 0L);
+    }
+
+    private static String casing(TermSpan span) {
+        return span.key() + "|" + span.words().stream().map(TermWord::shape).collect(Collectors.joining());
     }
 
     private static Map<String, TermSpan> chosen(

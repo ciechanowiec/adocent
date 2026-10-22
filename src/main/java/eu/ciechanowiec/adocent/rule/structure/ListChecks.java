@@ -26,6 +26,7 @@ record ListChecks(Vocabulary vocabulary) {
             new TableHeaders(),
             new OrphanContinuation(),
             new GluedListItem(),
+            new InlineLabel(),
             new ContinuationContent()
         );
     }

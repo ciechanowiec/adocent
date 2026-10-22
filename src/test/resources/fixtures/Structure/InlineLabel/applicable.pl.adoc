@@ -1,0 +1,11 @@
+= Dokument
+
+== Płatności
+
+Wypłata Dywidendy. Fundusz wypłaca dochód, który uzyskał.
+
+----
+. Wypłata Dywidendy. Fundusz wypłaca dochód, który uzyskał.
+----
+
+* Płynność: Inwestor sprzedaje udziały w każdy dzień roboczy.

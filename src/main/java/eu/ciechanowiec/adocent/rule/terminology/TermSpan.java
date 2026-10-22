@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -24,6 +25,14 @@ import java.util.stream.IntStream;
  * @param embedded whether the occurrence is part of a longer capitalized name, whose case it follows
  */
 record TermSpan(SourceLine line, List<TermWord> words, boolean embedded) {
+
+    private static final String CAPITALIZED = "\\p{Lu}[\\p{L}\\p{N}'\\u2019-]*";
+
+    private static final Pattern LABEL_BEFORE = Pattern.compile(
+        "^\\s*(?:\\.+|\\*+|-)\\s+(?:" + CAPITALIZED + "\\s+){0,5}$"
+    );
+
+    private static final Pattern LABEL_AFTER = Pattern.compile("^(?:\\s+" + CAPITALIZED + "){0,5}[:.](?:\\s|$)");
 
     TermSpan {
         words = List.copyOf(words);
@@ -86,6 +95,21 @@ record TermSpan(SourceLine line, List<TermWord> words, boolean embedded) {
      */
     boolean cased() {
         return !this.embedded() && this.words().stream().noneMatch(TermWord::neutral);
+    }
+
+    /**
+     * Tells whether the occurrence stands in a label of capitalized words that opens a list item
+     * and ends with a colon or a period, as "Research Projects" does in {@code . Intramural Research
+     * Projects: Plans ...}. Such a label is written in the case of a title rather than of a
+     * sentence, so it says nothing about the case the document writes the term in.
+     *
+     * @return whether the occurrence is part of such a label
+     */
+    boolean labeled() {
+        String text = this.line().text();
+        String before = text.substring(0, this.words().getFirst().start());
+        String after = text.substring(this.words().getLast().end());
+        return LABEL_BEFORE.matcher(before).matches() && LABEL_AFTER.matcher(after).find();
     }
 
     /**

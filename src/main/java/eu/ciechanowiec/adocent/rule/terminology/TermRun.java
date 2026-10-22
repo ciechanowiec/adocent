@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.terminology;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
@@ -26,6 +27,24 @@ record TermRun(SourceLine line, List<TermWord> words) {
     private static final Pattern NAME_BEFORE = Pattern.compile("\\p{Lu}[\\p{L}\\p{N}]* " + JOINING + " $");
 
     private static final Pattern NAME_AFTER = Pattern.compile("^ " + JOINING + " \\p{Lu}");
+
+    /*
+     * The short words a longer name keeps in lowercase between its capitalized words, in English and
+     * in Polish, as in "the Preservation of the Ozone Layer" or "Urząd do Spraw Kombatantów i Osób
+     * Represjonowanych".
+     */
+    private static final String LINKING
+        = "(?:of|for|and|the|de|des|du|la|le|di|da|del|della|von|van|der|i|oraz|do|dla)";
+
+    private static final Pattern RUN_BEFORE = Pattern.compile(
+        "(\\p{Lu}[\\p{L}\\p{N}]*)(?: " + LINKING + ")+ $"
+    );
+
+    private static final Pattern RUN_AFTER = Pattern.compile("^(?: " + LINKING + ")+ \\p{Lu}");
+
+    private static final String SKIPPED = " \t*_\"'([-=#+";
+
+    private static final String OPENING = ".!?:|";
 
     TermRun {
         words = List.copyOf(words);
@@ -76,13 +95,37 @@ record TermRun(SourceLine line, List<TermWord> words) {
      * A stretch next to another capitalized word is part of a longer name, as "Cloud Storage" is part
      * of "Google Cloud Storage", so its case is the case of that name rather than of the stretch. A
      * name also continues across a short joining word, as "UCI Request" does in "UCI Request for
-     * Proposal".
+     * Proposal", and across a sequence of the short words a name keeps in lowercase, provided the
+     * capitalized word on the other side stands in the middle of a sentence, where its capital is the
+     * author's choice.
      */
     private boolean embedded(int first, int length) {
         int after = first + length;
         boolean before = first > 0 && this.words().get(first - 1).naming();
         boolean following = after < this.words().size() && this.words().get(after).naming();
-        return before || following || this.joinedName(first, after - 1);
+        return before || following || this.joinedName(first, after - 1) || this.linkedName(first, after - 1);
+    }
+
+    private boolean linkedName(int first, int last) {
+        String text = this.line().text();
+        TermWord opening = this.words().get(first);
+        TermWord closing = this.words().get(last);
+        Matcher preceding = RUN_BEFORE.matcher(text.substring(0, opening.start()));
+        boolean preceded = opening.capitalized() && preceding.find() && !opens(text, preceding.start(1));
+        boolean followed = closing.capitalized() && RUN_AFTER.matcher(text.substring(closing.end())).find();
+        return preceded || followed;
+    }
+
+    /*
+     * Whether the word starting at the given column opens its line, a sentence, a list item or a
+     * table cell, where its capital belongs to the position rather than to a name.
+     */
+    private static boolean opens(String text, int start) {
+        int before = start - 1;
+        while (before >= 0 && SKIPPED.indexOf(text.charAt(before)) >= 0) {
+            before--;
+        }
+        return before < 0 || OPENING.indexOf(text.charAt(before)) >= 0;
     }
 
     private boolean joinedName(int first, int last) {

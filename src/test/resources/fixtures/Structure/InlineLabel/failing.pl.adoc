@@ -1,0 +1,7 @@
+= Dokument
+
+== Płatności
+
+. Wypłata Dywidendy. Fundusz wypłaca dochód, który uzyskał.
+. _Zmiana rozmiaru:_ Podzasób zmienia limity kontenera.
+. Uwaga: Opłata dotyczy każdego przelewu.

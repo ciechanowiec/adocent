@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Structure.InlineLabel",
+    "message": "List item opens with the inline label 'Liquidity:'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "line": 11,
+    "column": 3,
+    "severity": "error"
+  }
+]

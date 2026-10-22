@@ -1,0 +1,6 @@
+= Dokument
+
+== Płatności
+
+// adocent-disable-next-line Structure.InlineLabel
+. Wypłata Dywidendy. Fundusz wypłaca dochód, który uzyskał.

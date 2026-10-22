@@ -468,6 +468,36 @@
     "pl": "Wynik to <error>p = 0,00</error>.\n\nRaport podaje <error>P=0,000</error>."
   },
   {
+    "rule": "Structure.InlineLabel",
+    "scenario": "plain-label",
+    "en": ". <error>Dividend Payments.</error> A fund pays out the income it earns.",
+    "pl": ". <error>Wypłata Dywidendy.</error> Fundusz wypłaca dochód, który uzyskał."
+  },
+  {
+    "rule": "Structure.InlineLabel",
+    "scenario": "italic-label",
+    "en": ". <error>_Resizing:_</error> The subresource changes the container limits.",
+    "pl": ". <error>_Zmiana rozmiaru:_</error> Podzasób zmienia limity kontenera."
+  },
+  {
+    "rule": "Structure.InlineLabel",
+    "scenario": "note-label",
+    "en": ". <error>Note:</error> The fee applies to every transfer.",
+    "pl": ". <error>Uwaga:</error> Opłata dotyczy każdego przelewu."
+  },
+  {
+    "rule": "Structure.InlineLabel",
+    "scenario": "paragraph-header",
+    "en": ". *Dividend payments*\n+\nA fund pays out the income it earns.",
+    "pl": ". *Wypłata dywidendy*\n+\nFundusz wypłaca dochód, który uzyskał."
+  },
+  {
+    "rule": "Structure.InlineLabel",
+    "scenario": "answer-word",
+    "en": ". Yes. The fund pays out the income it earns.",
+    "pl": ". Tak. Fundusz wypłaca dochód, który uzyskał."
+  },
+  {
     "rule": "Terminology.RASSyndrome",
     "scenario": "defect-1",
     "en": "Enter the <error>PIN number</error>.",
@@ -2827,8 +2857,8 @@
   {
     "rule": "Terminology.TermForm",
     "scenario": "multiple-findings",
-    "en": "The Error Log is stored. Operators read the <error>error log</error>. The <error>error log</error> is rotated.",
-    "pl": "Zespół sprawdza Dziennik Błędów. Operator otwiera <error>dziennik błędów</error>. Redaktor czyta <error>dziennik błędów</error>."
+    "en": "The <error>Error Log</error> is stored. Operators read the error log. Staff rotate the error log. Editors check the error log. The <error>Error Log</error> is archived.",
+    "pl": "Zespół sprawdza <error>Dziennik Błędów</error>. Operator otwiera dziennik błędów. Redaktor czyta dziennik błędów. Audytor kopiuje dziennik błędów. Kierownik zamyka <error>Dziennik Błędów</error>."
   },
   {
     "rule": "Terminology.TermForm",
@@ -2855,6 +2885,18 @@
     "pl": "Zespół otwiera Centralny Dziennik Błędów. Operator czyta dziennik błędów. Redaktor sprawdza <error>Dziennik Błędów</error>.",
     "enVocabulary": "Central Error Log\n",
     "plVocabulary": "Centralny Dziennik Błędów\n"
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "most-frequent-case",
+    "en": "The <error>Price List</error> is attached. Customers read the price list. The price list changes yearly.",
+    "pl": "Strony podpisały <error>Umowę Ramową</error>. Klient zna umowę ramową. Płatność wynika z umowy ramowej."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "name-run",
+    "en": "The ozone layer thins in spring. Delegates met at the Conference for the Protection of the Ozone Layer.",
+    "pl": "Wniosek dotyczy osoby represjonowanej. Decyzję wydaje Urząd do Spraw Kombatantów i Osób Represjonowanych."
   },
   {
     "enRule": "English.ConsistentSpelling",

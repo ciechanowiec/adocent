@@ -1,0 +1,7 @@
+= Title
+
+== Payments
+
+. Dividend Payments. A fund pays out the income it earns.
+. _Resizing:_ The subresource changes the container limits.
+. Note: The fee applies to every transfer.

@@ -1,0 +1,125 @@
+package eu.ciechanowiec.adocent.rule.structure;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Rejects a list item that opens with a label written inline, ahead of its text on the same line.
+ *
+ * <p>A label is an italic or bold phrase of up to sixty characters ended by a colon or a period, as
+ * in {@code _Resizing:_ The subresource ...}, or one to six capitalized words ended by a colon or a
+ * period, as in {@code Dividend Payments. A fund ...}. The topic of a numbered paragraph is named by
+ * a bold paragraph header in sentence case standing alone on the line of the item, with the text
+ * below it, and a note is written as an admonition block. A bold paragraph header alone on its line
+ * is therefore no label, nor is an answer word such as {@code Yes} opening an item, nor a word whose
+ * period belongs to an abbreviation, as in {@code Dr. Smith}.
+ */
+record InlineLabel() implements BuiltInCheck {
+
+    private static final Pattern MARKER = Pattern.compile(
+        "^[ \\t]*(?:\\.+|\\*+|-|\\d+\\.|[a-zA-Z]\\.|[IVXivx]+\\))[ \\t]+"
+    );
+
+    private static final Pattern FORMATTED = Pattern.compile(
+        "(?<label>(__?|\\*\\*?)([^_*\\s][^_*]{0,59}?)(?:[:.]\\2|\\2[:.]))[ \\t]+\\S"
+    );
+
+    private static final String WORD = "\\p{Lu}[\\p{L}\\p{N}'\\u2019-]*";
+
+    private static final Pattern PLAIN = Pattern.compile(
+        "(?<label>(" + WORD + "(?:[ \\t]+(?:" + WORD + "|\\(\\p{Lu}[\\p{L}\\p{N}]*\\))){0,5})([:.]))[ \\t]+(?<next>\\S)"
+    );
+
+    private static final Set<String> ANSWERS = Set.of("yes", "no", "tak", "nie");
+
+    private static final Set<String> NOTES = Set.of("note", "uwaga");
+
+    private static final String PERIOD = ".";
+
+    @Override
+    public RuleId id() {
+        return StructureReading.rule("InlineLabel");
+    }
+
+    @Override
+    public List<Finding> findings(ParsedDocument parsed) {
+        ClosingAbbreviation abbreviation = new ClosingAbbreviation(parsed.document().language());
+        return new StructureReading(parsed).lines().stream()
+            .filter(StructureLine::markup)
+            .filter(line -> new ListMarker(line).written().isPresent())
+            .flatMap(line -> label(line, abbreviation).stream())
+            .toList();
+    }
+
+    private static Optional<Finding> label(StructureLine line, ClosingAbbreviation abbreviation) {
+        String text = line.written().text();
+        Matcher marker = MARKER.matcher(text);
+        return Optional.of(marker)
+            .filter(Matcher::find)
+            .flatMap(
+                found -> formatted(line, text, found.end()).or(() -> plain(line, text, found.end(), abbreviation))
+            );
+    }
+
+    private static Optional<Finding> formatted(StructureLine line, String text, int start) {
+        Matcher formatted = FORMATTED.matcher(text).region(start, text.length());
+        return Optional.of(formatted)
+            .filter(Matcher::lookingAt)
+            .map(found -> finding(line, found, found.group(3)));
+    }
+
+    private static Optional<Finding> plain(
+        StructureLine line, String text, int start, ClosingAbbreviation abbreviation
+    ) {
+        Matcher plain = PLAIN.matcher(text).region(start, text.length());
+        return Optional.of(plain)
+            .filter(Matcher::lookingAt)
+            .filter(found -> labeling(found, abbreviation))
+            .map(found -> finding(line, found, found.group(2)));
+    }
+
+    /*
+     * An answer word opening an item, or a word whose period belongs to an abbreviation, stands where
+     * a label would without being one. A period followed by a number is the period of an abbreviation
+     * that numbers what it names, as in "Ust. 1" or "Fig. 2".
+     */
+    private static boolean labeling(Matcher found, ClosingAbbreviation abbreviation) {
+        String words = found.group(2);
+        boolean answer = ANSWERS.contains(words.toLowerCase(Locale.ROOT));
+        boolean numbered = Character.isDigit(found.group("next").codePointAt(0));
+        boolean abbreviated = PERIOD.equals(found.group(3)) && (numbered || shortened(words, abbreviation));
+        return !answer && !abbreviated;
+    }
+
+    /*
+     * An abbreviation opening a sentence is capitalized, as "Ust." is, while the dictionary knows it
+     * in lowercase, so both cases are asked about.
+     */
+    private static boolean shortened(String words, ClosingAbbreviation abbreviation) {
+        return abbreviation.closes(words + PERIOD) || abbreviation.closes(words.toLowerCase(Locale.ROOT) + PERIOD);
+    }
+
+    /*
+     * The label is reported from its first character to the colon or period and the closing markup
+     * that end it, which is everything before the space that separates it from the text of the item.
+     */
+    private static Finding finding(StructureLine line, Matcher found, String words) {
+        String written = found.group("label");
+        boolean note = NOTES.contains(words.strip().toLowerCase(Locale.ROOT));
+        String message = note
+            ? "List item opens with the inline label '%s'; write the note as an AsciiDoc NOTE: block instead"
+            : "List item opens with the inline label '%s'; write it as a bold paragraph header in sentence case "
+                + "on its own line, with the text of the item below it";
+        return new Finding(
+            line.span(found.start("label") + 1, found.end("label")), message.formatted(written), Optional.empty()
+        );
+    }
+}

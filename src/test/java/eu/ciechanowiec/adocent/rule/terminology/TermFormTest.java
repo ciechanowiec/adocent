@@ -69,7 +69,19 @@ class TermFormTest {
                 "The full-page cache's size changes. The full page cache stores data.", List.of("full page cache")
             ),
             Arguments.of("The API Gateway routes calls. The api gateway logs calls.", List.of("api gateway")),
-            Arguments.of("Error log entries are kept. The Error Log is rotated.", List.of("Error log"))
+            Arguments.of("Error log entries are kept. The Error Log is rotated.", List.of("Error log")),
+            Arguments.of(
+                "The Price List is attached. Customers read the price list. The price list changes yearly.",
+                List.of("Price List")
+            ),
+            Arguments.of(
+                ". Daily Error Log: The file is kept.\n. Weekly Error Log: The file is renamed.\n\n"
+                    + "Operators read the error log.",
+                List.of("Error Log", "Error Log")
+            ),
+            Arguments.of(
+                "The error log is rotated. Rotation of the Error Log runs nightly.", List.of("Error Log")
+            )
         );
     }
 
@@ -115,7 +127,8 @@ class TermFormTest {
             "[[retention]]\n== Retention\n\nThe error log is rotated.",
             "|===\n|Error Log |Days\n\n|rotated |30\n|===\n\nThe error log is rotated.",
             "Run it now.",
-            "The Error Log is rotated. The Error Log is archived."
+            "The Error Log is rotated. The Error Log is archived.",
+            "The ozone layer thins in spring. Delegates met at the Conference for the Protection of the Ozone Layer."
         );
     }
 
@@ -144,6 +157,18 @@ class TermFormTest {
             Arguments.of(
                 "Administrator otworzył konsolę Cloudflare'a. Zespół używa Konsoli Cloudflare'a.",
                 List.of("Konsoli Cloudflare'a")
+            ),
+            Arguments.of(
+                "Strony podpisały Umowę Ramową. Klient zna umowę ramową. Płatność wynika z umowy ramowej.",
+                List.of("Umowę Ramową")
+            ),
+            Arguments.of(
+                ". Dzienny Dziennik Błędów: Plik jest zachowany.\n"
+                    + ". Tygodniowy Dziennik Błędów: Plik jest kopiowany.\n\nOperator czyta dziennik błędów.",
+                List.of("Dziennik Błędów", "Dziennik Błędów")
+            ),
+            Arguments.of(
+                "Zespół sprawdza dziennik błędów. Rotacja i Dziennik Błędów działają nocą.", List.of("Dziennik Błędów")
             )
         );
     }
@@ -159,7 +184,8 @@ class TermFormTest {
             "Konsola Cloudflare'a działa. Zespół otworzył konsolę Cloudflare'a.",
             "Oto Portal Dostawcy. Kopia Portalu Dostawcy działa.",
             "== Zakończenie najmu\n\nPo zakończeniu najmu najemca oddaje lokal.",
-            "Gmina zamówi projekt nowego przepustu. Nowy przepust będzie większy."
+            "Gmina zamówi projekt nowego przepustu. Nowy przepust będzie większy.",
+            "Wniosek dotyczy osoby represjonowanej. Decyzję wydaje Urząd do Spraw Kombatantów i Osób Represjonowanych."
         );
     }
 

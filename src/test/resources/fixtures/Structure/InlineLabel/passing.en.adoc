@@ -1,0 +1,10 @@
+= Title
+
+== Payments
+
+. *Dividend payments*
++
+A fund pays out the income it earns.
+. Yes. The fund pays out the income it earns.
+. Dr. Smith reviews the fund every year.
+. The fund pays out the income it earns.

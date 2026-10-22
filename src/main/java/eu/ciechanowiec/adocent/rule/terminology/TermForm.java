@@ -24,12 +24,12 @@ import java.util.stream.IntStream;
  *
  * <p>Two occurrences are the same term when their words have the same dictionary forms in the same
  * order, so inflection, plural and the articles around a term never make it another term. The form
- * the first occurrence chose is then the form of the term: the case of every word whose case the
- * language leaves to the author, the hyphen or space between two words, the diacritics of a Polish
- * word and, for a name, the order a Polish name
- * puts its words in. Every later occurrence written otherwise is reported once, at the longest
- * occurrence its run writes. Complete names declared in the project vocabulary retain their exact
- * spelling.
+ * the first occurrence chose is then the form of the term: the hyphen or space between two words,
+ * the diacritics of a Polish word and, for a name, the order a Polish name puts its words in. The
+ * case of every word whose case the language leaves to the author is the case the document writes
+ * most often in the middle of a sentence. Every other occurrence written otherwise is reported
+ * once, at the longest occurrence its run writes. Complete names declared in the project vocabulary
+ * retain their exact spelling.
  *
  * @param vocabulary the project's exact declared names
  */

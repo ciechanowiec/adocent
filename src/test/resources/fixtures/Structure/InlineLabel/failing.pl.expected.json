@@ -1,0 +1,26 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.InlineLabel",
+    "message": "List item opens with the inline label 'Wypłata Dywidendy.'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "line": 5,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.InlineLabel",
+    "message": "List item opens with the inline label '_Zmiana rozmiaru:_'; write it as a bold paragraph header in sentence case on its own line, with the text of the item below it",
+    "line": 6,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.InlineLabel",
+    "message": "List item opens with the inline label 'Uwaga:'; write the note as an AsciiDoc NOTE: block instead",
+    "line": 7,
+    "column": 3,
+    "severity": "error"
+  }
+]
