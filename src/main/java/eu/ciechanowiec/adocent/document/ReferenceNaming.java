@@ -57,8 +57,13 @@ import java.util.stream.Stream;
  */
 public record ReferenceNaming(String text, AnchorText anchors, boolean rendered) {
 
+    /*
+     * A link opens wherever no letter or digit runs into it. The underscore of an italic mark is the
+     * one word character that may stand right before one, and a renderer still reads a link there,
+     * so a word boundary alone would leave the address of a link in italics standing as prose.
+     */
     private static final List<Pattern> REFERENCES = List.of(
-        Pattern.compile("\\b(?:link|https?|ftp):[^\\s\\[]*\\[([^]]*?)\\^?]"),
+        Pattern.compile("(?<![A-Za-z0-9])(?:link|https?|ftp):[^\\s\\[]*\\[([^]]*?)\\^?]"),
         Pattern.compile("<<[^>,]*,([^>]*)>>"),
         Pattern.compile("(?<!\\[)\\[\\[[^],]+,([^]]*)]]")
     );
