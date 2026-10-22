@@ -28,10 +28,13 @@ import { subscribed } from './connection.js';
     // The text of a list item, without the blocks attached to it, which carry marks of their own.
     var ITEM_TEXT_CHILD = ':scope > p';
     // A source line that opens the block after it rather than ending the one before it: a blank line,
-    // an anchor or attribute list, a block title, or a line comment.
-    var LEADING = /^\s*$|^\[.*\]$|^\.[^\s.]|^\/\/(?!\/\/)/;
-    // A leading line belonging to the block after it: an anchor or attribute list, or a block title.
-    var OPENING = /^\[.*\]$|^\.[^\s.]/;
+    // an anchor or attribute list, a block title, a line comment, or a conditional directive opening
+    // the lines it includes or excludes. Held by the block before, such a directive lands on whatever
+    // precedes it, often a passthrough block that occupies no space, and its mark is lost.
+    var LEADING = /^\s*$|^\[.*\]$|^\.[^\s.]|^\/\/(?!\/\/)|^if(?:n?def|eval)::/;
+    // A leading line belonging to the block after it: an anchor or attribute list, a block title, or
+    // a conditional directive.
+    var OPENING = /^\[.*\]$|^\.[^\s.]|^if(?:n?def|eval)::/;
     // Every mark beside the text stands on one rail left of the text column: a stretch of it for
     // lines added or changed since the last commit, a short cut across it where lines were deleted,
     // and a dot on it for the findings of a block, level with the block's first line.
