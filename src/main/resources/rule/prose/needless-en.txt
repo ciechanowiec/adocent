@@ -1,4 +1,3 @@
-(?:cell phone|cell-phone)=cellphone
 (?:cliquey|cliquy)=cliquish
 (?:pygmean|pygmaen)=pygmy
 (?:retributional|retributionary)=retributive

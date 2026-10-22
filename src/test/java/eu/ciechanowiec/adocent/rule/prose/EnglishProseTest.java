@@ -14,8 +14,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * How the wordiness, absolute-adjective, apology, repetition, buried-verb and task-label rules read
- * ordinary English that shares words with the wording they object to.
+ * How the wordiness, needless-variant, absolute-adjective, apology, repetition, buried-verb and
+ * task-label rules read ordinary English that shares words with the wording they object to.
  *
  * <p>The accepted sentences are the English counterparts of the Polish sentences that share a stem
  * or a word with an entry: a notice period without "of time", a count after "at least", a need
@@ -36,6 +36,7 @@ class EnglishProseTest {
             Arguments.of(new TooWordy(), "Ask the Tuition office for assistance."),
             Arguments.of(new TooWordy(), "The form goes to the Registry. Assistance Desk staff reply within a day."),
             Arguments.of(new TooWordy(), "Utilize Docker for the builds."),
+            Arguments.of(new Needless(), "The decision is revokable."),
             Arguments.of(new Uncomparables(), "This copy is the least complete."),
             Arguments.of(new Uncomparables(), "The new setting is very unique."),
             Arguments.of(new Apologizing(), "More research is needed."),
@@ -56,6 +57,8 @@ class EnglishProseTest {
             Arguments.of(new TooWordy(), "The Tuition Assistance Top-Up covers the rest of the fee."),
             Arguments.of(new TooWordy(), "Apply through the Victim Assistance Program."),
             Arguments.of(new TooWordy(), "Staff at the Assistance Center answer calls."),
+            Arguments.of(new Needless(), "Alerts arrive as cell phone text messages."),
+            Arguments.of(new Needless(), "Keep the cell-phone charger in the bag."),
             Arguments.of(new Uncomparables(), "The new culvert needs a cross-section at least one third larger."),
             Arguments.of(new Uncomparables(), "The most intense rainfall fell on a single day."),
             Arguments.of(new Uncomparables(), "The full backup covers the whole disk."),

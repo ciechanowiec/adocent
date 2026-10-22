@@ -54,10 +54,16 @@ public record WordSwap(Pattern wording, String due, List<Pattern> replacements) 
     /**
      * Says whether some wording found in a document is this entry.
      *
-     * @param found the wording a corpus objected to
+     * <p>The entry is matched against the found wording where it stands in its line rather than
+     * against a copy of it, so an entry that objects to a word only before some other wording can
+     * still look at what follows the word it reports.
+     *
+     * @param text  the source wording
+     * @param from  the first character of the found wording
+     * @param until one past its last character
      * @return whether this entry is the one that matched it
      */
-    public boolean covers(CharSequence found) {
-        return this.wording().matcher(found).matches();
+    public boolean covers(CharSequence text, int from, int until) {
+        return this.wording().matcher(text).region(from, until).useTransparentBounds(true).matches();
     }
 }

@@ -93,6 +93,17 @@ class SwappedWordingTest {
     }
 
     @Test
+    void reportsAnEntryThatLooksPastTheWordingItReportsOnlyWhereTheContextFollows() {
+        List<WordSwap> swaps = List.of(new WordSwap(Pattern.compile("halt(?= the (?:pump|valve))"), "stop"));
+        List<Finding> findings = this.findings("Halt the line, then halt the pump.", swaps);
+        assertEquals(List.of(MESSAGE.formatted("halt", "stop")), findings.stream().map(Finding::message).toList());
+        assertEquals("Halt the line, then ".length() + 1, findings.getFirst().span().startColumn());
+        assertEquals("Halt the line, then halt".length(), findings.getFirst().span().endColumn());
+        assertEquals(List.of(), this.findings("Halt the line and halt the flow.", swaps));
+        assertEquals(List.of(), this.findings("The halt is short.", swaps));
+    }
+
+    @Test
     void failsWhenAMatchedExpressionHasNoOwningEntry() {
         SwappedWording wording = new SwappedWording(Pattern.compile("absent"), List.of(), MESSAGE);
         ParsedDocument parsed = this.parsed("The absent entry.");

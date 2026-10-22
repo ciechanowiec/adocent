@@ -26,7 +26,7 @@ import java.util.stream.Stream;
  */
 public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String message) {
 
-    private static final String SWAP = "=";
+    private static final Pattern SWAP = Pattern.compile("(?<!\\(\\?)(?<!\\(\\?<)=");
 
     private static final int SIDES = 2;
 
@@ -74,23 +74,22 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
             .matcher(line.wording())
             .results()
             .filter(
-                match -> this.swap(line.matched(match))
+                match -> this.swap(line, match)
                     .outsideReplacement(line.wording(), match.start(), match.end())
             ).map(match -> line.found(match, this.said(line, match)));
     }
 
     private String said(WordedLine line, MatchResult match) {
-        String found = line.matched(match);
-        return this.message().formatted(found, this.swap(found).due());
+        return this.message().formatted(line.matched(match), this.swap(line, match).due());
     }
 
-    private WordSwap swap(String found) {
+    private WordSwap swap(WordedLine line, MatchResult match) {
         return this.swaps()
             .stream()
-            .filter(swap -> swap.covers(found))
+            .filter(swap -> swap.covers(line.wording(), match.start(), match.end()))
             .findFirst()
             .orElseThrow(
-                () -> new FailedRunException("No entry of the corpus is %s".formatted(found))
+                () -> new FailedRunException("No entry of the corpus is %s".formatted(line.matched(match)))
             );
     }
 
@@ -100,15 +99,17 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
      */
     private static WordSwap swap(String entry, WordingCase regard) {
         return new WordSwap(
-            Pattern.compile(regard.flagged(sought(entry))), entry.split(SWAP, SIDES)[1]
+            Pattern.compile(regard.flagged(sought(entry))), SWAP.split(entry, SIDES)[1]
         );
     }
 
     /*
      * The wording an entry objects to stands in front of the first separator, and the wording due
      * in its place stands behind it, so a replacement that itself carries a separator stays whole.
+     * The sign that opens a lookaround, such as the one that lets an entry object to a word only
+     * before certain other words, belongs to the expression and separates nothing.
      */
     private static String sought(String entry) {
-        return entry.split(SWAP, SIDES)[0];
+        return SWAP.split(entry, SIDES)[0];
     }
 }

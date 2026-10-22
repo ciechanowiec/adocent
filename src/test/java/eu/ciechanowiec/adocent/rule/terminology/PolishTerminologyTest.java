@@ -16,7 +16,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  *
  * <p>A Polish document is read with Polish clippings and with the spellings of names that no
  * language changes. The English entries that prescribe an English word, such as the one for
- * {@code e-mail}, stay out of a Polish document.
+ * {@code e-mail}, stay out of a Polish document, and so do the English entries for software verbs:
+ * the Polish verbs of the same scenarios, in software and in everyday prose, are left alone.
  */
 class PolishTerminologyTest {
 
@@ -50,6 +51,21 @@ class PolishTerminologyTest {
     @ParameterizedTest
     @ValueSource(strings = {"Wyślij e-mail do zespołu.", "Kliknij przycisk OK."})
     void leavesPolishSpellingAlone(String text) {
+        WordList rule = new WordList(new Vocabulary(Set.of()));
+        assertEquals(List.of(), new PolishText(this.root).checked(rule, text), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Woda nie zabija zarazków, jeśli nie jest gorąca.", "Mydło i woda zabijają zarazki na dłoniach.",
+            "Sąd może rozwiązać umowę.", "Kosz ma bezdotykową pokrywę.", "Nie dotykaj twarzy.",
+            "Dane osobowe są przetwarzane zgodnie z prawem.", "Alerty przychodzą na telefon komórkowy.",
+            "Aby zatrzymać serwer, zakończ proces.", "Dotknij ekranu, aby kontynuować.",
+            "Polecenie kill the process zatrzymuje serwer.", "Napis touch the screen pojawia się na ekranie."
+        }
+    )
+    void leavesTheVerbsOfTheEnglishSoftwareEntriesAlone(String text) {
         WordList rule = new WordList(new Vocabulary(Set.of()));
         assertEquals(List.of(), new PolishText(this.root).checked(rule, text), text);
     }

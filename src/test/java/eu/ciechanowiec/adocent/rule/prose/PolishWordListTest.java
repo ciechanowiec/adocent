@@ -79,6 +79,8 @@ class PolishWordListTest {
             Arguments.of(new Needless(), "Pomiary warto powtórzyć w przyszłym roku."),
             Arguments.of(new Needless(), "Pracownik porównywał odczyty dwa razy w miesiącu."),
             Arguments.of(new Needless(), "Najemca zgłasza awarię instalacji wodnej."),
+            Arguments.of(new Needless(), "Alerty przychodzą na telefon komórkowy."),
+            Arguments.of(new Needless(), "Ładowarka do komórki leży w torbie."),
             Arguments.of(new Formal(), "Ta umowa obowiązuje od podpisania."),
             Arguments.of(new Formal(), "Niniejsza umowa obowiązuje od podpisania."),
             Arguments.of(new Formal(), "Tego dnia poziom wody wzrósł."),
