@@ -55,12 +55,12 @@ public final class DrawioEvidence {
 
     List<Finding> findings(ParsedDocument parsed, String rule) {
         return parsed.facts().structure().references().visuals().stream()
-            .flatMap(visual -> visual.asset().stream().flatMap(target -> this.findings(parsed, visual, target, rule)))
+            .flatMap(visual -> local(visual).flatMap(target -> this.findings(parsed, visual, target, rule)))
             .toList();
     }
 
     private Stream<Finding> findings(ParsedDocument parsed, NativeVisual visual, String target, String rule) {
-        local(target);
+        resolved(target);
         String suffix = target.toLowerCase(Locale.ROOT);
         if (!suffix.endsWith(PNG) && !suffix.endsWith(SVG)) {
             return Stream.empty();
@@ -80,8 +80,12 @@ public final class DrawioEvidence {
             .map(issue -> new Finding(visual.origin().span(), issue.message(relative), Optional.empty()));
     }
 
-    private static void local(String target) {
-        if (REMOTE.matcher(target).find() || target.contains(UNRESOLVED)) {
+    private static Stream<String> local(NativeVisual visual) {
+        return visual.asset().stream().filter(target -> !REMOTE.matcher(target).find());
+    }
+
+    private static void resolved(String target) {
+        if (target.contains(UNRESOLVED)) {
             throw new FailedRunException("Draw.io assessment needs a resolved local image path: " + target);
         }
     }

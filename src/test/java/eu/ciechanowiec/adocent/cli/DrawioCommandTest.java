@@ -136,7 +136,53 @@ class DrawioCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"missing", "symlink", "outside", "remote", "unresolved"})
+    @ValueSource(strings = {"en", "pl"})
+    void leavesRemoteImagesOutsideDiagramAssessment(String language) {
+        CommandRun run = this.prepared(language);
+        run.document(
+            INCLUDED, """
+                image::https://example.invalid/graph.svg[Diagram]
+
+                image::http://example.invalid/graph.drawio.png[Diagram]
+
+                image:://example.invalid/graph.svg[Diagram]
+
+                image::data:image/svg+xml;base64,PHN2Zy8+[Diagram]
+                """
+        );
+        Outcome outcome = run.perform(LINT, document(language), JSON);
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
+        assertEquals(List.of(), drawio(outcome));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    void keepsOtherImageChecksOnRemoteImages(String language) {
+        CommandRun run = this.prepared(language);
+        run.document(INCLUDED, "image::https://example.invalid/pool.png[]\n");
+        assertEquals(List.of("Markup.AltText"), markup(run.perform(LINT, document(language), JSON)));
+        String introduction = "en".equals(language)
+            ? "The following figure shows the gate."
+            : "Poniższy rysunek przedstawia bramę.";
+        run.document(INCLUDED, introduction + "\n\nimage::https://example.invalid/gate.svg[Map]\n");
+        assertEquals(List.of("Markup.FigureCaption"), markup(run.perform(LINT, document(language), JSON)));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    @SneakyThrows
+    void assessesLocalImagesWhoseNamesResembleAddresses(String language) {
+        CommandRun run = this.prepared(language);
+        Files.move(this.workspace.resolve(ASSET), this.workspace.resolve(ASSET.replace("graph", "https-graph")));
+        run.document(
+            document(language), ATTRIBUTES.replace("graph.svg", "https-graph.svg") + "include::" + INCLUDED + "[]\n"
+        );
+        List<JsonNode> findings = drawio(run.perform(LINT, document(language), JSON));
+        assertEquals(List.of(REFERENCE), findings.stream().map(node -> node.required("rule").asString()).toList());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"missing", "symlink", "outside", "unresolved"})
     @SneakyThrows
     void reportsAnIncompleteAssessmentForUnreadableOrUnsafeImagePaths(String scenario) {
         CommandRun run = this.prepared("en");
@@ -150,7 +196,6 @@ class DrawioCommandTest {
             case "outside" -> run.document(
                 document("en"), "image::" + this.workspace.resolveSibling("outside.svg") + "[Diagram]\n"
             );
-            case "remote" -> run.document(document("en"), "image::https://example.invalid/graph.svg[Diagram]\n");
             case "unresolved" -> run.document(document("en"), "image::{undefined}/graph.svg[Diagram]\n");
             case null, default -> throw new IllegalArgumentException(scenario);
         }
@@ -178,6 +223,13 @@ class DrawioCommandTest {
         JsonNode findings = JsonMapper.shared().readTree(outcome.output()).required("findings");
         return StreamSupport.stream(findings.spliterator(), false)
             .filter(node -> node.required("rule").asString().startsWith("Diagram.Drawio")).toList();
+    }
+
+    private static List<String> markup(Outcome outcome) {
+        assertEquals(ExitCode.ERROR_FINDINGS, outcome.code(), outcome.diagnostics());
+        JsonNode findings = JsonMapper.shared().readTree(outcome.output()).required("findings");
+        return StreamSupport.stream(findings.spliterator(), false).map(node -> node.required("rule").asString())
+            .filter(rule -> rule.startsWith("Markup.")).toList();
     }
 
     private static String document(String language) {
