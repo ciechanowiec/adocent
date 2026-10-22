@@ -35,13 +35,14 @@ record RomanNumbering(ParsedDocument parsed) {
     private static final Pattern TOKENS = Pattern.compile(TOKEN);
 
     private static final Pattern ENGLISH_LABEL = Pattern.compile(
-        "(?iu)(?<![\\p{L}\\p{N}_-])(?:phases?|stages?|annex(?:es)?|chapters?|parts?|volumes?|points?)\\s+$"
+        "(?iu)(?<![\\p{L}\\p{N}_-])(?:phases?|stages?|annex(?:es)?|chapters?|parts?|sections?|volumes?|points?)\\s+$"
     );
 
     private static final Pattern POLISH_LABEL = Pattern.compile(
         "(?iu)(?<![\\p{L}\\p{N}_-])(?:faz(?:a|y|ie|ę|ą|om|ami|ach)?"
             + "|etap(?:u|owi|em|ie|y|ów|om|ami|ach)?|załącznik(?:a|owi|iem|u|i|ów|om|ami|ach)?"
-            + "|rozdział(?:u|owi|em|y|ów|om|ami|ach)?|rozdziale|częś(?:ć|ci|cią|ciom|ciami|ciach)"
+            + "|rozdział(?:u|owi|em|y|ów|om|ami|ach)?|rozdziale|sekcj(?:a|i|ę|ą|e|om|ami|ach)"
+            + "|częś(?:ć|ci|cią|ciom|ciami|ciach)"
             + "|tom(?:u|owi|em|ie|y|ów|om|ami|ach)?|punkt(?:u|owi|em|y|ów|om|ami|ach)?|punkcie)\\s+$"
     );
 

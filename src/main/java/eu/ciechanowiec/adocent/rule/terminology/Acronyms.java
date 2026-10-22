@@ -7,23 +7,45 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
+import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * Requires an unfamiliar acronym's introduction before its use in each top-level section.
  *
+ * <p>A hyphenated acronym such as {@code OGIF-BR} is read whole when its whole form is introduced, and
+ * otherwise by its parts. An all-capital word that the dictionary of the document's language knows is
+ * ordinary wording written in capitals, not an acronym, when it has five letters, stands beside another
+ * such word, or alone fills a bold label that opens its line. A shorter word such as {@code CARE}
+ * elsewhere remains an acronym the document expands.
+ *
  * @param vocabulary the project-declared familiar terms
  */
 record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final String FAMILIAR = "terminology/acronyms";
+
+    private static final Pattern HYPHENATED
+        = Pattern.compile("(?<![\\p{L}\\p{N}_-])\\p{Lu}{2,5}-\\p{Lu}{1,4}(?![\\p{L}\\p{N}_-])");
+
+    private static final int LONG_WORD = 5;
+
+    private static final Pattern RUN_BEFORE = Pattern.compile("(?:^|[^\\p{L}\\p{N}_])(\\p{Lu}{2,})[ \t\\p{N}]*[ \t]$");
+
+    private static final Pattern RUN_AFTER = Pattern.compile("^[ \t][ \t\\p{N}]*(\\p{Lu}{2,})(?![\\p{L}\\p{N}_])");
+
+    private static final Pattern LABEL_BEFORE = Pattern.compile("^[ \t]*(?:[.*-]+[ \t]+)?\\*{1,2}$");
+
+    private static final Pattern LABEL_AFTER = Pattern.compile("^[:.!]?\\*{1,2}(?:\\s|$)");
 
     @Override
     public RuleId id() {
@@ -37,11 +59,16 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
         List<AcronymExpansion> expansions = occurrences.expansions();
         List<Integer> boundaries = new AcronymSections(parsed).offsets();
         Set<Integer> numbered = new RomanNumbering(parsed).offsets();
+        List<MatchResult> whole = HYPHENATED.matcher(wording).results()
+            .filter(hyphenated -> introduced(hyphenated, expansions, boundaries)).toList();
+        WordReadings readings = new WordReadings(parsed.document().language());
         Set<String> familiar = Stream.concat(
             new WordingCorpus(FAMILIAR).entries().stream(), this.vocabulary().accepted().stream()
         ).collect(Collectors.toUnmodifiableSet());
         return occurrences.uses().stream()
             .filter(use -> !numbered.contains(use.start()))
+            .filter(use -> whole.stream().noneMatch(hyphenated -> hyphenated.start() == use.start()))
+            .filter(use -> !capitalized(wording, use, readings))
             .filter(use -> unfamiliar(use, familiar))
             .filter(use -> this.vocabulary().outsideName(wording, use.start(), use.end()))
             .filter(use -> !introduced(use, expansions, boundaries))
@@ -51,6 +78,19 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
                     Optional.empty()
                 )
             ).toList();
+    }
+
+    private static boolean capitalized(String wording, MatchResult use, WordReadings readings) {
+        int opening = wording.lastIndexOf('\n', use.start() - 1) + 1;
+        int closing = wording.indexOf('\n', use.end());
+        String before = wording.substring(opening, use.start());
+        String after = wording.substring(use.end(), closing < 0 ? wording.length() : closing);
+        boolean longWord = use.group().length() >= LONG_WORD;
+        boolean run = Stream.of(RUN_BEFORE.matcher(before), RUN_AFTER.matcher(after)).filter(Matcher::find)
+            .anyMatch(neighbor -> !readings.of(neighbor.group(1)).isEmpty());
+        boolean label = LABEL_BEFORE.matcher(before).find() && LABEL_AFTER.matcher(after).find();
+        boolean placed = longWord || run || label;
+        return placed && !readings.of(use.group()).isEmpty();
     }
 
     private static boolean unfamiliar(MatchResult use, Set<String> familiar) {

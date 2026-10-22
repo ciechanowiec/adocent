@@ -102,6 +102,27 @@ class RomanNumeralAcronymTest {
         assertEquals(body.indexOf("XYZ") + 1, findings.getFirst().span().startColumn());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"== %s III. Scope", "%s VII.", "%s XIV and %s VIII."})
+    void acceptsNumeralsAfterASectionLabel(String template) {
+        assertEquals(List.of(), this.findings(template.replace("%s", this.section())));
+    }
+
+    @Test
+    void acceptsANumeralAfterAnInflectedPolishSectionLabel() {
+        assertEquals(List.of(), this.findings(this.language == Language.POLISH ? "W sekcji III." : "In section III."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"== %s XYZ. Scope", "%s IIII.", "%s-III."})
+    void retainsNonNumeralsAndJoinedTokensAfterASectionLabel(String template) {
+        assertEquals(1, this.findings(template.replace("%s", this.section())).size());
+    }
+
+    private String section() {
+        return this.language == Language.POLISH ? "Sekcja" : "Section";
+    }
+
     private String phase() {
         return this.language == Language.POLISH ? "Faza" : "Phase";
     }
