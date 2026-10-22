@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.RelativeTime
+The pool is currently closed.

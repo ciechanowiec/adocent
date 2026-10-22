@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.Optional;
 import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 
 /**
  * One source line, read as a prose rule reads it.
@@ -31,6 +32,14 @@ record ProseLine(SourceLine written, String wording) {
      * Group zero of a match is the whole of it, which is what a rule reports when it names no group.
      */
     private static final int WHOLE = 0;
+
+    /*
+     * An AsciiDoc quotation in double or single curved quotes, a straight double quotation, and a
+     * quotation in typographic marks as English and Polish print them.
+     */
+    private static final Pattern QUOTED = Pattern.compile(
+        "\"`[^\\n]*?`\"|'`[^\\n]*?`'|\"[^\"\\n]*\"|\\u201E[^\\u201D\\n]*\\u201D|\\u201C[^\\u201D\\n]*\\u201D"
+    );
 
     /**
      * Gives the wording with the delimiters of every valid italic span blanked.
@@ -83,6 +92,20 @@ record ProseLine(SourceLine written, String wording) {
         return this.wording()
             .substring(match.start(), match.end())
             .contentEquals(this.written().text().substring(match.start(), match.end()));
+    }
+
+    /**
+     * Tells whether a match stands inside a quotation the line writes.
+     *
+     * <p>A word inside a quotation is the wording of someone else, which the author of the document
+     * cannot repair there.
+     *
+     * @param match the match to read
+     * @return whether a quotation of the line as written encloses the match
+     */
+    boolean quoted(MatchResult match) {
+        return QUOTED.matcher(this.written().text()).results()
+            .anyMatch(quotation -> quotation.start() < match.start() && match.end() < quotation.end());
     }
 
     /**

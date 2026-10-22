@@ -461,6 +461,7 @@
         "Prose.Archaisms",
         "Prose.Formal",
         "Prose.Slang",
+        "Prose.RelativeTime",
         "Prose.GenderedPronoun",
         "Prose.GenderedTerms",
         "Prose.OffensiveTerms",

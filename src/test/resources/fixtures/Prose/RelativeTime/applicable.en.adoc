@@ -1,0 +1,11 @@
+= Title
+
+The example below is text on display rather than prose:
+
+----
+The pool is currently closed.
+----
+
+If you're currently swimming, leave the pool.
+
+The pool was recently repaired.

@@ -862,6 +862,17 @@
     "failingExample": "tl;dr the pool is warm"
   },
   {
+    "id": "Prose.RelativeTime",
+    "group": "Prose",
+    "name": "RelativeTime",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Time word whose meaning depends on the day of writing",
+    "rationale": "A fact said to hold currently or recently holds on the day of writing, and a later reader can't tell whether it still does.",
+    "reference": "README-guideline-writing.adoc#dates-and-times",
+    "failingExample": "The pool is currently closed."
+  },
+  {
     "id": "Prose.GenderedPronoun",
     "group": "Prose",
     "name": "GenderedPronoun",

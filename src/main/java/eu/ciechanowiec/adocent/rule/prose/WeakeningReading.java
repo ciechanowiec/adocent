@@ -44,14 +44,6 @@ record WeakeningReading(
      */
     private static final Pattern OPENING = Pattern.compile("(?:^|[.!?:])[\\s\"'`(*_\\u201E\\u201C]*$");
 
-    /*
-     * An AsciiDoc quotation in double or single curved quotes, a straight double quotation, and a
-     * quotation in typographic marks as English and Polish print them.
-     */
-    private static final Pattern QUOTED = Pattern.compile(
-        "\"`[^\\n]*?`\"|'`[^\\n]*?`'|\"[^\"\\n]*\"|\\u201E[^\\u201D\\n]*\\u201D|\\u201C[^\\u201D\\n]*\\u201D"
-    );
-
     private static final String DEFINITE
         = "(?:^|[^\\p{L}])(?:the|this|these|those|my|your|his|its|our|their)" + MARKS + "\\s+" + MARKS + "$";
 
@@ -106,7 +98,7 @@ record WeakeningReading(
     Stream<Finding> found(ProseLine line) {
         String text = line.unmarked();
         return this.word().matcher(text).results()
-            .filter(match -> !quoted(line, match))
+            .filter(match -> !line.quoted(match))
             .filter(match -> !named(text, match))
             .filter(match -> !this.cancelled(text, match))
             .filter(match -> this.reported(line, text, match))
@@ -149,11 +141,6 @@ record WeakeningReading(
     private static boolean named(String text, MatchResult match) {
         return Character.isUpperCase(match.group().codePointAt(0))
             && !OPENING.matcher(text.substring(0, match.start())).find();
-    }
-
-    private static boolean quoted(ProseLine line, MatchResult match) {
-        return QUOTED.matcher(line.written().text()).results()
-            .anyMatch(quotation -> quotation.start() < match.start() && match.end() < quotation.end());
     }
 
     private static String lower(MatchResult match) {

@@ -1,0 +1,10 @@
+= Dokument
+
+[source,text]
+----
+Basen jest obecnie zamknięty.
+----
+
+Jeśli obecnie pływasz, wyjdź z basenu.
+
+Basen niedawno wyremontowano.

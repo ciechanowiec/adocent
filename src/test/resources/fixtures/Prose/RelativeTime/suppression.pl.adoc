@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.RelativeTime
+Basen jest obecnie zamknięty.
+// adocent-enable Prose.RelativeTime

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.RelativeTime",
+    "message": "'currently' holds only on the day of writing; give the date it refers to",
+    "line": 3,
+    "column": 13,
+    "severity": "error"
+  }
+]

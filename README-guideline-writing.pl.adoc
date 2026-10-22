@@ -1381,13 +1381,13 @@ Bieżące warunki i powtarzalne procesy opisuje się w czasie teraźniejszym, na
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
-Zespół zebrał próbki wczoraj i mierzy je dziś rano. (Obie czynności zakończono przed napisaniem raportu).
+Zespół zebrał próbki 3 marca 2028 i mierzy je 4 marca 2028. (Obie czynności zakończono przed napisaniem raportu).
 ====
 
 [.good-example]
 .{good-icon} Dobry przykład
 ====
-Zespół zebrał próbki wczoraj i zmierzył je dziś rano.
+Zespół zebrał próbki 3 marca 2028 i zmierzył je 4 marca 2028.
 ====
 
 [[osoba-gramatyczna]]

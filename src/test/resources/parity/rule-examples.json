@@ -1614,6 +1614,114 @@
     "pl": "<error>Nwm</error>, czy zapis się powiódł.\n\n<error>Wgl</error> nie widzę raportu."
   },
   {
+    "rule": "Prose.RelativeTime",
+    "scenario": "defect-1",
+    "en": "The pool is <error>currently</error> closed.",
+    "pl": "Basen jest <error>obecnie</error> zamknięty."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "defect-2",
+    "en": "The fee rose <error>recently</error>.",
+    "pl": "Opłata <error>niedawno</error> wzrosła."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "defect-3",
+    "en": "<error>In the future</error>, the list may grow.",
+    "pl": "<error>W przyszłości</error> lista może się wydłużyć."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "defect-4",
+    "en": "The tool is supported <error>for now</error>.",
+    "pl": "<error>Dzisiaj</error> narzędzie jest obsługiwane."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "accepted-1",
+    "en": "The pool has been closed since 3 March 2028.",
+    "pl": "Basen jest zamknięty od 3 marca 2028."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "accepted-2",
+    "en": "`The pool is currently closed.`",
+    "pl": "`Basen jest obecnie zamknięty.`"
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "accepted-3",
+    "en": "The pool is closed in the current season.",
+    "pl": "Basen jest zamknięty w bieżącym sezonie."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "reader-address",
+    "en": "If you are currently swimming, leave the pool.",
+    "pl": "Jeśli obecnie pływasz, wyjdź z basenu."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "reader-address-reach",
+    "en": "You open the gate and the pool is <error>currently</error> closed.",
+    "pl": "Otwierasz bramę, a cały basen jest <error>obecnie</error> zamknięty."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "future-tense",
+    "en": "The plan is described in the future tense.",
+    "pl": "Plan opisano w czasie przyszłym."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "inline-quotation",
+    "en": "The sign says \"`The pool is currently closed.`\"",
+    "pl": "Tablica głosi: \"`Basen jest obecnie zamknięty`\"."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nThe pool is currently closed.\n----",
+    "pl": "[source,text]\n----\nBasen jest obecnie zamknięty.\n----"
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nThe pool is currently closed.\n____",
+    "pl": "[quote]\n____\nBasen jest obecnie zamknięty.\n____"
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "heading-outside-body-scope",
+    "en": "== The pool is currently closed",
+    "pl": "== Basen jest obecnie zamknięty"
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "list",
+    "en": ". The pool is <error>currently</error> closed.",
+    "pl": ". Basen jest <error>obecnie</error> zamknięty."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "table",
+    "en": "|===\n|The pool is <error>currently</error> closed.\n|===",
+    "pl": "|===\n|Basen jest <error>obecnie</error> zamknięty.\n|==="
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.RelativeTime\nThe pool is currently closed.",
+    "pl": "// adocent-disable-next-line Prose.RelativeTime\nBasen jest obecnie zamknięty."
+  },
+  {
+    "rule": "Prose.RelativeTime",
+    "scenario": "multiple",
+    "en": "The pool is <error>currently</error> closed.\n\nThe fee rose <error>recently</error>.",
+    "pl": "Basen jest <error>obecnie</error> zamknięty.\n\nOpłata <error>niedawno</error> wzrosła."
+  },
+  {
     "rule": "Prose.OffensiveTerms",
     "scenario": "defect-1",
     "en": "The draft carries the phrase <error>gay agenda</error>.",

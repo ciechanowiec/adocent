@@ -27,7 +27,8 @@ final class PrecisionChecks {
             new Needless(),
             new Archaisms(),
             new Formal(),
-            new Slang()
+            new Slang(),
+            new RelativeTime()
         );
     }
 }

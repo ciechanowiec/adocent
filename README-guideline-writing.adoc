@@ -1357,13 +1357,13 @@ Current conditions and recurring processes are described in the present tense, f
 [.bad-example]
 .{bad-icon} Bad example
 ====
-The team collected the samples yesterday and measures them this morning. (Both activities were completed before the report was written.)
+The team collected the samples on 3 March 2028 and measures them on 4 March 2028. (Both activities were completed before the report was written.)
 ====
 
 [.good-example]
 .{good-icon} Good example
 ====
-The team collected the samples yesterday and measured them this morning.
+The team collected the samples on 3 March 2028 and measured them on 4 March 2028.
 ====
 
 [[person]]

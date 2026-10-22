@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Prose.RelativeTime",
+    "message": "'niedawno' holds only on the day of writing; give the date it refers to",
+    "line": 10,
+    "column": 7,
+    "severity": "error"
+  }
+]
