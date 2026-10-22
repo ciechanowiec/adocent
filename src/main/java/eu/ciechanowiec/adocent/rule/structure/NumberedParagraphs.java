@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -26,6 +27,9 @@ import java.util.stream.Stream;
 record NumberedParagraphs() implements BuiltInCheck {
 
     private static final Pattern END = Pattern.compile("[.!?][\"')\\]_*]*\\s*$");
+
+    private static final String MESSAGE
+        = "Numbered prose uses normal sentence capitalization and ends with sentence punctuation";
 
     private static final Pattern FIRST_LETTER = Pattern.compile("\\p{L}");
 
@@ -63,7 +67,16 @@ record NumberedParagraphs() implements BuiltInCheck {
                         ).stream()
                     )
             );
-        return Stream.concat(bodies(parsed, fragments, wording), forms).distinct().toList();
+        UnendedParagraph unended = new UnendedParagraph(wording, new ClosingAbbreviation(document.language()));
+        Stream<Finding> ends = new ListRuns(parsed).all().stream().filter(ListGroup::ordered).flatMap(
+            group -> IntStream.range(0, group.items().size()).filter(index -> unended.unended(group, index))
+                .mapToObj(index -> group.items().get(index)).flatMap(
+                    member -> member.item().header().stream().filter(
+                        paragraph -> !fragments.contains(new ItemPlace(member.position(), paragraph.span()))
+                    )
+                ).map(paragraph -> Finding.at(paragraph, MESSAGE))
+        );
+        return Stream.concat(Stream.concat(bodies(parsed, fragments, wording), forms), ends).distinct().toList();
     }
 
     private static Stream<Finding> bodies(ParsedDocument parsed, Set<ItemPlace> fragments, ListWording wording) {
@@ -110,7 +123,7 @@ record NumberedParagraphs() implements BuiltInCheck {
         return capital && ended ? Optional.empty() : Optional.of(
             Finding.at(
                 paragraph,
-                "Numbered prose uses normal sentence capitalization and ends with sentence punctuation"
+                MESSAGE
             )
         );
     }

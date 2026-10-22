@@ -106,9 +106,23 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         return group.introduction().filter(paragraph -> wording.of(paragraph).strip().endsWith(":")).isPresent();
     }
 
+    /*
+     * A sub-paragraph that is only a link, under a paragraph ending with a colon, names one entry of
+     * a reading list. Such an introduction is often a bold or italic label, whose colon sits inside
+     * the closing mark.
+     */
+    private static boolean links(ListGroup group, ListWording wording) {
+        List<Paragraph> items = headers(group);
+        return group.parent().flatMap(parent -> parent.item().header())
+            .filter(parent -> ListWording.colonEnded(wording.of(parent))).isPresent()
+            && !items.isEmpty() && items.stream().allMatch(
+                item -> ListWording.linkOnly(FootnoteMarkup.blanked(item.text()).strip())
+            );
+    }
+
     static boolean candidate(ListGroup group, ListWording wording, ClauseShape shape) {
         List<Paragraph> items = group.items().stream().flatMap(item -> item.item().header().stream()).toList();
-        boolean form = introduced(group, wording)
+        boolean form = introduced(group, wording) || links(group, wording)
             || items.stream().limit(Math.max(0, items.size() - 1)).anyMatch(
                 item -> wording.of(item).strip().endsWith(",")
             )
@@ -123,7 +137,7 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
                 return member.item().header().flatMap(
                     item -> combined(
                         item, Stream.of(
-                            index == 0 && !introduced(group, wording)
+                            index == 0 && !introduced(group, wording) && !links(group, wording)
                                 ? Optional.of("introduce the fragment list with a sentence or phrase ending in a colon")
                                 : Optional.<String>empty(),
                             issue(member, index == group.items().size() - 1, wording),

@@ -21,6 +21,12 @@ record ListWording(ParsedDocument parsed) {
 
     private static final Pattern QUOTED = Pattern.compile("\"[^\"\\n]*\"|\\x{201C}[^\\x{201D}\\n]*\\x{201D}");
 
+    private static final Pattern LINK = Pattern.compile(
+        "^(?:(?:https?|ftp|mailto|link|xref):[^\\s\\[]+\\[[^\\]\\n]*]|<<[^>\\n]+>>)[,.;]?$"
+    );
+
+    private static final Pattern CLOSING_MARKUP = Pattern.compile("[*_]+$");
+
     private static final Set<String> PRESENTATIONS = Set.of("table", "image", "listing", "literal");
 
     /**
@@ -31,6 +37,26 @@ record ListWording(ParsedDocument parsed) {
      */
     static boolean introducesBlock(ListMember member) {
         return member.blockKinds().stream().findFirst().filter(PRESENTATIONS::contains).isPresent();
+    }
+
+    /**
+     * Recognizes wording that is only one link or cross-reference, with at most a closing mark.
+     *
+     * @param raw the source text of an item, stripped
+     * @return whether the link is the item's whole wording
+     */
+    static boolean linkOnly(String raw) {
+        return LINK.matcher(raw).matches();
+    }
+
+    /**
+     * Recognizes wording that ends with a colon, also inside a closing bold or italic mark.
+     *
+     * @param wording the author wording of an item or introduction
+     * @return whether the wording ends with a colon
+     */
+    static boolean colonEnded(String wording) {
+        return CLOSING_MARKUP.matcher(wording.strip()).replaceFirst("").endsWith(":");
     }
 
     /**
