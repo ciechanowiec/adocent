@@ -72,6 +72,10 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * when the complete paragraph, heading, or label leaves the punctuation unpaired. The engine still
  * reads one sentence at a time, which preserves the exact source location of a genuine finding.
  *
+ * <p>The closing parenthesis of a Polish point reference such as {@code lit. f)} has no mate, and a
+ * Polish alternative ending such as {@code (-aś)} is left to the convention check that objects to it,
+ * so neither is objected to here. Both are described by {@link PolishNotation}.
+ *
  * <p>The single-word spellings the vocabulary accepts in a written case, and the acronyms this
  * document expands, are told to the engine before it reads, because the spelling rule writes out
  * its suggestions for every word it does not know, which is the greater part of what checking a
@@ -149,7 +153,9 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             checking.catalog(), prose.location().map(checking.readings()::within).orElse(checking.readings()),
             checking.expansions(), checking.ignored()
         );
-        PairedPunctuation punctuation = PairedPunctuation.of(prose, scoped.readings());
+        PairedPunctuation punctuation = PairedPunctuation.of(
+            prose, scoped.readings(), this.parsed().document().language()
+        );
         return LanguageToolEngines.with(scoped.ignored(), engine -> this.raised(engine, scoped, prose))
             .stream()
             .filter(punctuation::keeps)
@@ -173,9 +179,11 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         String written = checking.readings().written(sentence);
         String worded = checking.readings().worded(sentence);
         ReferenceNaming naming = checking.readings().naming(sentence);
+        PolishNotation notation = PolishNotation.of(naming.shown(), this.parsed().document().language());
         TechnicalTokens technical = new TechnicalTokens(naming.shown());
         Stream<RuleMatch> authored = matched(engine, sentence, technical.shown()).stream()
             .filter(technical::keeps)
+            .filter(notation::keeps)
             .filter(match -> AuthorApostrophes.keeps(worded, match));
         return grammatical(authored, standing)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))

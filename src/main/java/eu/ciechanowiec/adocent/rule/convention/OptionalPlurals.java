@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.OptionalEnding;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import java.util.List;
@@ -23,6 +24,11 @@ import java.util.stream.Stream;
  * a letter in parentheses also marks an open grammatical gender, as in {@code Pan(i)}, or an index,
  * as in {@code max(i)}. A Polish ending is therefore objected to only when the dictionary reads the
  * word before it as a singular noun and the word with the ending as the plural of the same noun.
+ *
+ * <p>A Polish ending that opens with a hyphen, as in {@code kontenera(-ów)} or
+ * {@code pracowałeś(-aś)}, is an ending whatever it inflects: no index or open gender is written that
+ * way. It is objected to as it stands, the gender alternative with the plural one, because both ask
+ * the reader to build a second word and pick one of the two.
  */
 record OptionalPlurals() implements BuiltInCheck {
 
@@ -57,13 +63,20 @@ record OptionalPlurals() implements BuiltInCheck {
     ) {
         WordedLine line = new WordedLine(source.at(position));
         boolean polish = language == Language.POLISH;
-        return (polish ? POLISH : ENGLISH).matcher(line.wording()).results()
+        Stream<Finding> plurals = (polish ? POLISH : ENGLISH).matcher(line.wording()).results()
             .filter(match -> !polish || plural(match))
             .map(
                 match -> line.found(
                     match, "'%s' writes the plural ending in parentheses".formatted(line.matched(match))
                 )
-            ).filter(finding -> !notation.contains(new FunctionNotation(position, finding.span())));
+            );
+        Stream<Finding> endings = polish ? OptionalEnding.polish(line.wording()).stream().map(
+            match -> line.found(
+                match, "'%s' writes an alternative ending in parentheses".formatted(line.matched(match))
+            )
+        ) : Stream.empty();
+        return Stream.concat(plurals, endings)
+            .filter(finding -> !notation.contains(new FunctionNotation(position, finding.span())));
     }
 
     private static boolean plural(MatchResult match) {

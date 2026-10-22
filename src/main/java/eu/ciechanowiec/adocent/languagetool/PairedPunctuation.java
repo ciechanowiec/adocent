@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -11,6 +12,9 @@ import java.util.stream.IntStream;
  * piece of prose adocent can place exactly in the sources. A parenthesis or quotation may contain
  * several sentences all the same. In that case each sentence shows LanguageTool only one side of a
  * pair that the paragraph as a whole completes, so the sentence-local finding is left out here.
+ *
+ * <p>The parenthesis closing a Polish point reference, as in {@code lit. f)}, has no mate and is
+ * not counted, as the grammar check does not read it either.
  *
  * <p>Polish judges brackets and quotation marks with one rule, so its finding is left out only where
  * every kind of pair that rule reads is complete, the Polish low and high quotation marks included.
@@ -38,11 +42,12 @@ record PairedPunctuation(boolean brackets, boolean quotes, boolean typographic) 
      *
      * @param prose    the prose whose sentences belong together
      * @param readings the reader-visible form of each sentence
+     * @param language the language of the document, which decides whether point references are read
      * @return the paired-punctuation state of the whole prose unit
      */
-    static PairedPunctuation of(CheckedProse prose, SentenceReadings readings) {
+    static PairedPunctuation of(CheckedProse prose, SentenceReadings readings, Language language) {
         String shown = prose.sentences().stream()
-            .map(sentence -> readings.naming(sentence).shown())
+            .map(sentence -> PolishNotation.of(readings.naming(sentence).shown(), language).paired())
             .collect(Collectors.joining(" "));
         return new PairedPunctuation(brackets(shown), quotes(shown), typographic(shown));
     }

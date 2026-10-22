@@ -11,7 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * How the currency, range and plural conventions read a Polish document.
+ * How the currency, range and optional ending conventions read a Polish document.
  *
  * <p>Each rule is shown objecting to the Polish forms it reads and leaving alone the correct Polish
  * that shares their spelling, such as {@code od} saying since when, the gender marker in
@@ -83,6 +83,34 @@ class PolishConventionTest {
         }
     )
     void acceptsParenthesesThatMarkNoPlural(String text) {
+        assertEquals(List.of(), new PolishText(this.root).checked(new OptionalPlurals(), text), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Jeśli pracowałeś(-aś) za granicą, dołącz zaświadczenie.", "Lista kontenera(-ów) jest pusta.",
+            "Zapisz plik(-i) na dysku.", "Czy wybrałeś(-łaś) już termin?"
+        }
+    )
+    void objectsToAnAlternativeEndingInParentheses(String text) {
+        List<Finding> found = new PolishText(this.root).checked(new OptionalPlurals(), text);
+        assertEquals(1, found.size(), text);
+        String word = text.substring(0, text.indexOf(')') + 1);
+        assertEquals(
+            "'%s' writes an alternative ending in parentheses".formatted(word.substring(word.lastIndexOf(' ') + 1)),
+            found.getFirst().message()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Lista kontenerów jest pusta.", "Lista kontenera (zob. niżej) jest pusta.",
+            "Lista kontenera (-ów) jest pusta.", "Wartość x(-1) jest ujemna."
+        }
+    )
+    void acceptsAParenthesisThatHoldsNoAlternativeEnding(String text) {
         assertEquals(List.of(), new PolishText(this.root).checked(new OptionalPlurals(), text), text);
     }
 }

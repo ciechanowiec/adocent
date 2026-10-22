@@ -3205,6 +3205,30 @@
     "pl": "Od 2026-04-01 do 2026-04-30 wartości mieszczą się <error>pomiędzy 5-10</error>."
   },
   {
+    "rule": "Convention.OptionalPlurals",
+    "scenario": "defect-1",
+    "en": "Restart the <error>container(s)</error> now.",
+    "pl": "Lista <error>kontenera(-ów)</error> jest pusta."
+  },
+  {
+    "rule": "Convention.OptionalPlurals",
+    "scenario": "defect-2",
+    "en": "Ask the <error>reviewer(s)</error> to approve it.",
+    "pl": "Jeśli <error>pracowałeś(-aś)</error> za granicą, dołącz zaświadczenie."
+  },
+  {
+    "rule": "Convention.OptionalPlurals",
+    "scenario": "accepted-1",
+    "en": "Restart the container (see below) now.",
+    "pl": "Lista kontenera (zob. niżej) jest pusta."
+  },
+  {
+    "rule": "Convention.OptionalPlurals",
+    "scenario": "accepted-2",
+    "en": "Restart the containers now.",
+    "pl": "Lista kontenerów jest pusta."
+  },
+  {
     "rule": "Prose.ColonCase",
     "scenario": "all-capitals",
     "en": "The field is named: HTTP handles it.",

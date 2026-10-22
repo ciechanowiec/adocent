@@ -1164,8 +1164,8 @@
     "name": "OptionalPlurals",
     "languages": "any",
     "severity": "error",
-    "summary": "Parenthesized plural ending",
-    "rationale": "A plural ending in parentheses asks the reader to read the sentence twice and to pick the reading, so the sentence states the number it means.",
+    "summary": "Ending in parentheses",
+    "rationale": "An ending in parentheses asks the reader to read the sentence twice and to pick the reading, so the sentence states the form it means.",
     "reference": "README-guideline-writing.adoc#no-hedging",
     "failingExample": "The operator restarts the node(s) by hand."
   },
