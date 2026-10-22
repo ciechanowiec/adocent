@@ -92,6 +92,41 @@ class ColonCaseTest {
         );
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Note: Among all adults, few answered.|Among",
+            "ENGLISH|The rule is strict: Every request carries a token.|Every",
+            "ENGLISH|One question remains: Does the service restart?|Does",
+            "POLISH|Uwaga: Wśród dorosłych odpowiedziało niewielu.|Wśród",
+            "POLISH|Reguła jest ścisła: Każde żądanie niesie token.|Każde",
+            "POLISH|Zostaje jedno pytanie: Czy usługa się uruchomi?|Czy"
+        }
+    )
+    void objectsToACapitalBeforeAFullSentence(Language language, String prose, String word, @TempDir Path root) {
+        assertEquals(
+            List.of("'%s' is a common word capitalized directly after a colon".formatted(word)),
+            messages(root, prose, new Vocabulary(Set.of()), language)
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Note: among all adults, few answered.",
+            "ENGLISH|The rule is strict: every request carries a token.",
+            "ENGLISH|NOTE: Among all adults, few answered.",
+            "POLISH|Uwaga: wśród dorosłych odpowiedziało niewielu.",
+            "POLISH|Reguła jest ścisła: każde żądanie niesie token.",
+            "POLISH|NOTE: Wśród dorosłych odpowiedziało niewielu."
+        }
+    )
+    void acceptsALowercaseFullSentenceAfterAColon(Language language, String prose, @TempDir Path root) {
+        assertEquals(List.of(), messages(root, prose, new Vocabulary(Set.of()), language));
+    }
+
     @Test
     void leavesAWordTheVocabularyFixesTheCaseOfAlone(@TempDir Path root) {
         assertEquals(

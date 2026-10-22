@@ -913,7 +913,7 @@
     "severity": "error",
     "summary": "Capitalized common word directly after a colon",
     "rationale": "A capital after a colon reads as a proper name, so a reader stops to look for a defined term and finds none.",
-    "reference": "README-guideline-writing.adoc#capitalization-of-defined-terms",
+    "reference": "README.adoc#built-in-rules",
     "failingExample": "one field: Value stands after the colon"
   },
   {
