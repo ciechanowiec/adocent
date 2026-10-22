@@ -26,6 +26,8 @@ class GenuineListSentenceTest {
 
     private static final int INTRODUCTION_LINE = 5;
 
+    private static final int FIRST_ITEM_LINE = 7;
+
     @ParameterizedTest
     @CsvSource(
         delimiter = '|', textBlock = """
@@ -34,11 +36,13 @@ class GenuineListSentenceTest {
             ENGLISH | Ask the clerk:%n%n. Is the card ready?%n. Call me when it arrives!
             ENGLISH | The clerk adds:%n%n. Keep the card.%n. The law says, "`Carry it.`"
             ENGLISH | The steps include:%n%n. `kubectl` Runs the command.%n. The cluster applies it.
+            ENGLISH | Some habits help:%n%n. Walk with Dr. Smith every day.%n. Sleep at a regular time, e.g. at ten.
             POLISH | Pomagają te nawyki:%n%n. Spaceruj codziennie.%n. Śpij o stałej porze.
             POLISH | Pomagają te nawyki:%n%n. Spaceruj codziennie. To poprawia nastrój.%n. Śpij o stałej porze.
             POLISH | Zapytaj urzędnika:%n%n. Czy karta jest gotowa?%n. Zadzwoń, gdy przyjdzie!
             POLISH | Urzędnik dodaje:%n%n. Zachowaj kartę.%n. Ustawa mówi: "`Noś ją przy sobie.`"
             POLISH | Kroki obejmują:%n%n. `kubectl` Uruchamia polecenie.%n. Klaster je stosuje.
+            POLISH | Pomagają te nawyki:%n%n. Spaceruj z dr. Nowakiem itd. codziennie.%n. Śpij o stałej porze, np. o 22.
             """
     )
     void reportsSentenceItemsOnceAtTheirIntroduction(Language language, String body, @TempDir Path root) {
@@ -174,6 +178,28 @@ class GenuineListSentenceTest {
     void keepsTheCapitalOfAVocabularyName(Language language, String name, String body, @TempDir Path root) {
         GenuineList named = new GenuineList(new Vocabulary(Set.of(name)));
         assertEquals(List.of(), named.findings(parsed(root, body.formatted(), language)));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | The peaks include:%n%n. Fuji, 3 776 m a.s.l.%n. Etna, 3 340 m a.s.l.
+            ENGLISH | The suppliers include:%n%n. Quorin Inc.%n. Velmora Inc.
+            ENGLISH | The kit includes:%n%n. Paper, pens, etc.%n. Folders, clips, etc.
+            ENGLISH | The suppliers include:%n%n. Quorin Inc.%n. Velmora Corporation.
+            POLISH | Szczyty obejmują:%n%n. Fudżi, 3 776 m n.p.m.%n. Etna, 3 340 m n.p.m.
+            POLISH | Dostawcy obejmują:%n%n. Quorin sp. z o.o.%n. Velmora sp. z o.o.
+            POLISH | Zestaw obejmuje:%n%n. Papier, długopisy itd.%n. Teczki, spinacze itp.
+            POLISH | Dostawcy obejmują:%n%n. Quorin sp. z o.o.%n. Velmora Korporacja.
+            """
+    )
+    void keepsItemFindingsWhenAFinalPeriodBelongsToAnAbbreviation(
+        Language language, String body, @TempDir Path root
+    ) {
+        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
+        assertTrue(found.stream().allMatch(finding -> finding.span().startLine() > INTRODUCTION_LINE));
+        assertEquals(FIRST_ITEM_LINE, found.getFirst().span().startLine());
+        assertTrue(found.getFirst().message().startsWith("Genuine list: end this nonfinal fragment with ','"));
     }
 
     private static GenuineList rule() {

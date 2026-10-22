@@ -26,7 +26,8 @@ import java.util.stream.Stream;
  * <p>A group whose items all read as sentences, each opening with a capital and closing with
  * sentence punctuation, is not a set of fragments with defects in each item. After a colon-ended
  * introduction the one defect is that introduction, so the group gets one finding there. Without
- * any introduction, directly under a heading, such a group is numbered prose and gets none.
+ * any introduction, directly under a heading, such a group is numbered prose and gets none. A
+ * final period that belongs to an abbreviation closes no sentence.
  *
  * <p>An opening capital is kept rather than reported when the document writes the same word with a
  * capital within a sentence elsewhere, or when the item opens with link text, since both mark a name.
@@ -56,10 +57,12 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         ListWording wording = new ListWording(parsed);
         ClauseShape shape = new ClauseShape(document.language());
         Opening opening = new Opening(new CapitalizedWord(document.language(), this.vocabulary()), named(document));
+        ClosingAbbreviation abbreviation = new ClosingAbbreviation(document.language());
         return new ListRuns(parsed).all().stream().filter(group -> candidate(group, wording, shape))
-            .filter(group -> !prose(group))
+            .filter(group -> !prose(group, abbreviation))
             .flatMap(
-                group -> sentences(group, wording) ? introduction(group) : inGroup(group, wording, opening)
+                group -> sentences(group, wording, abbreviation) ? introduction(group)
+                    : inGroup(group, wording, opening)
             ).distinct().toList();
     }
 
@@ -72,20 +75,21 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         return group.items().stream().flatMap(item -> item.item().header().stream()).toList();
     }
 
-    private static boolean ended(Paragraph item) {
-        return SENTENCE_END.matcher(FootnoteMarkup.blanked(item.text()).strip()).find();
+    private static boolean ended(Paragraph item, ClosingAbbreviation abbreviation) {
+        String text = FootnoteMarkup.blanked(item.text()).strip();
+        return SENTENCE_END.matcher(text).find() && !(text.endsWith(".") && abbreviation.closes(text));
     }
 
-    private static boolean prose(ListGroup group) {
+    private static boolean prose(ListGroup group, ClosingAbbreviation abbreviation) {
         List<Paragraph> items = headers(group);
         return group.parent().isEmpty() && group.introduction().isEmpty() && !items.isEmpty()
-            && items.stream().allMatch(GenuineList::ended);
+            && items.stream().allMatch(item -> ended(item, abbreviation));
     }
 
-    private static boolean sentences(ListGroup group, ListWording wording) {
+    private static boolean sentences(ListGroup group, ListWording wording, ClosingAbbreviation abbreviation) {
         List<Paragraph> items = headers(group);
         return introduced(group, wording) && !items.isEmpty() && items.stream().allMatch(
-            item -> ended(item) && FIRST_LETTER.matcher(wording.of(item)).results().findFirst()
+            item -> ended(item, abbreviation) && FIRST_LETTER.matcher(wording.of(item)).results().findFirst()
                 .filter(letter -> Character.isUpperCase(letter.group().codePointAt(0))).isPresent()
         );
     }
