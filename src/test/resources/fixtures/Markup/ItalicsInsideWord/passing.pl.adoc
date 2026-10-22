@@ -1,0 +1,11 @@
+= Dokument
+
+Szczepionkę otrzymują dzieci __po ukończeniu dziewiątego roku__.
+
+Termin __pula połączeń__footnote:[Pula utrzymuje otwarte połączenia.] jest zdefiniowany niżej.
+
+Energia __h__ν fotonu zależy od jego częstotliwości.
+
+Angielskie słowo [.lang-en]##pool##s jest formą mnogą.
+
+Zmienna `snake__case__name` i adres link:https://example.org/a__b__c[strona^] zostają.

@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Markup.ItalicsInsideWord
+The pool keeps t__en connections__ open.

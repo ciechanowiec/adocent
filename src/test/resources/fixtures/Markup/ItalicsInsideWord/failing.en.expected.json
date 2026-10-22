@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.ItalicsInsideWord",
+    "message": "Unconstrained italics opening directly after a letter, which slants the rest of the word and leaves its first letters upright; move the mark before the word or remove it",
+    "line": 3,
+    "column": 37,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.ItalicsInsideWord",
+    "message": "Unconstrained italics opening directly after a letter, which slants the rest of the word and leaves its first letters upright; move the mark before the word or remove it",
+    "line": 5,
+    "column": 17,
+    "severity": "error"
+  }
+]

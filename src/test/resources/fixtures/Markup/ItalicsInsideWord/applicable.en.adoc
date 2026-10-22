@@ -1,0 +1,7 @@
+= Title
+
+An unpaired mark such as file__name is not italics.
+
+An escaped mark such as file\__name__ is shown as written.
+
+The pool keeps t__en connections__ open.

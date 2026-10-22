@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.ItalicsInsideWord
+Pula utrzymuje d__ziesięć połączeń__ otwartych.

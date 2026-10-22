@@ -1,0 +1,7 @@
+= Dokument
+
+Niesparowany znak, taki jak plik__nazwa, nie jest kursywą.
+
+Poprzedzony ukośnikiem znak, taki jak plik\__nazwa__, jest pokazany dosłownie.
+
+Pula utrzymuje d__ziesięć połączeń__ otwartych.

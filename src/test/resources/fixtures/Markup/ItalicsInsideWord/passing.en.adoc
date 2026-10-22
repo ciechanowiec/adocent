@@ -1,0 +1,11 @@
+= Title
+
+The vaccine is offered to children __after their ninth birthday__.
+
+The term __connection pool__footnote:[The pool holds open connections.] is defined below.
+
+The energy __h__ν of a photon depends on its frequency.
+
+The Polish word [.lang-pl]##pula##ch is a plural form.
+
+The variable `snake__case__name` and the path link:https://example.org/a__b__c[the page^] stay.

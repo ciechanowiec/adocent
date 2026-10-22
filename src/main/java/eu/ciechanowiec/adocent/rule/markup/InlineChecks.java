@@ -21,6 +21,7 @@ record InlineChecks(Vocabulary vocabulary) {
     List<BuiltInCheck> all() {
         return List.of(
             new InlineFormatting(),
+            new ItalicsInsideWord(),
             new CodeInItalics(),
             new AsteriskInCode(),
             new HashInCode(),

@@ -609,6 +609,17 @@
     "failingExample": "The vendor calls it a \u201clease\u201d rather than a loan."
   },
   {
+    "id": "Markup.ItalicsInsideWord",
+    "group": "Markup",
+    "name": "ItalicsInsideWord",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Unconstrained italics opening directly after a letter",
+    "rationale": "A doubled underscore opens italics wherever it stands, so one written after a letter slants the rest of the word and leaves its first letters upright.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "The pool keeps t__en connections__ open."
+  },
+  {
     "id": "Markup.NoUnicodeEllipsis",
     "group": "Markup",
     "name": "NoUnicodeEllipsis",
