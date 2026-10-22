@@ -110,14 +110,14 @@ class ParenthesesCommandTest {
     @CsvSource(
         delimiter = '|',
         value = {
-            "The annual membership (EUR 60) includes entry to exhibitions.|24",
-            "Parentheses denote a negative balance. The account reports (EUR 60).|61"
+            "The annual membership (CHF 60) includes entry to exhibitions.|24",
+            "Parentheses denote a negative balance. The account reports (CHF 60).|61"
         }
     )
     void retainsTheSeparateExpansionDutyForTheCurrencyToken(String sentence, int column) {
         List<JsonNode> findings = findings(prepared(sentence));
         assertEquals(List.of("Terminology.Acronyms"), rules(findings));
-        assertFinding(findings.getFirst(), sentence, "EUR", "'EUR' is used before the document expands it");
+        assertFinding(findings.getFirst(), sentence, "CHF", "'CHF' is used before the document expands it");
         assertEquals(column, findings.getFirst().get("column").asInt());
     }
 
