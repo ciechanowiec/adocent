@@ -878,8 +878,8 @@
     "name": "ParentheticalInformation",
     "languages": "any",
     "severity": "error",
-    "summary": "Ordinary supplemental relative clause enclosed in parentheses",
-    "rationale": "A complete ordinary who/which aside belongs in a separate sentence if it matters, or is omitted if unnecessary. Its importance is not inferred from punctuation.",
+    "summary": "Relative clause, example, or other name enclosed in parentheses",
+    "rationale": "A complete ordinary who/which clause in parentheses, or an aside that opens with a marker of examples or of another name, such as e.g. or also called, belongs in a separate sentence if it matters, or is omitted if unnecessary. Its importance is not inferred from punctuation. A unit conversion, a range, or an acronym in parentheses opens with no marker and is not reported.",
     "reference": "README-guideline-writing.adoc#avoid-parentheses",
     "failingExample": "The library (which holds the archive) lends the books."
   },

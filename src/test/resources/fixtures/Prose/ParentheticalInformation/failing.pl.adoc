@@ -1,3 +1,9 @@
 = Dokument
 
 Biblioteka (która przechowuje archiwum) wypożycza książki.
+
+Wniosek można złożyć zdalnie (np. przez internet).
+
+Klinika leczy katar sienny (inaczej pyłkowicę) wiosną.
+
+Przywróć plik z archiwum (lub z kopii zapasowej) przed południem.
