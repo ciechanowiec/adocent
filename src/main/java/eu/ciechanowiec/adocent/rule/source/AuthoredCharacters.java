@@ -20,6 +20,8 @@ import java.util.stream.IntStream;
 /**
  * Authored source characters, including ordinary notes, reference labels and known source descriptions.
  *
+ * <p>An ordinary note keeps the exact title of a work it cites, as {@link CitedTitles} recognizes it.
+ *
  * @param parsed the document whose original character positions are retained
  */
 public record AuthoredCharacters(ParsedDocument parsed) {
@@ -27,7 +29,7 @@ public record AuthoredCharacters(ParsedDocument parsed) {
     /**
      * Restores only authored contexts to the common position-preserving wording view.
      *
-     * @return the sources with syntax, quotations, exact titles and data still protected
+     * @return the sources with syntax, quotations, exact and cited titles and data still protected
      */
     public DocumentSource source() {
         AuthorWording author = new AuthorWording(this.parsed());
@@ -47,7 +49,7 @@ public record AuthoredCharacters(ParsedDocument parsed) {
             .forEach(
                 note -> text.replace(
                     note.bodyStart(), note.bodyStart() + note.body().length(),
-                    author.inline(note.body())
+                    new CitedTitles(note.body()).masked(author.inline(note.body()))
                 )
             );
         String[] lines = this.withoutTitles(text.toString()).split("\n", -1);
