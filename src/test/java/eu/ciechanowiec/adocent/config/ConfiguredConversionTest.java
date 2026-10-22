@@ -2,15 +2,21 @@ package eu.ciechanowiec.adocent.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.JarVersion;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
 class ConfiguredConversionTest {
+
+    private static final String PROFILE = "external";
 
     @ParameterizedTest
     @CsvSource({"'', FLOATING", "'convert: {}', FLOATING", "floating, FLOATING", "end, END"})
@@ -46,5 +52,124 @@ class ConfiguredConversionTest {
             "version: " + new JarVersion().reported() + "\nconvert:\n  includeAbout: " + value
         ).parsed();
         assertThrows(FailedRunException.class, () -> new ConfigurationSchema().validated(configuration));
+    }
+
+    @Test
+    void readsTheProfilesInTheOrderTheConfigurationFileDeclaresThem() {
+        JsonNode configuration = validated(
+            """
+                convert:
+                  profiles:
+                    external:
+                      attributes:
+                        external: ""
+                        revdate: October 2026
+                    a1-draft:
+                      attributes: {}
+                """
+        );
+        assertEquals(
+            List.of(
+                new ConversionProfile(PROFILE, Map.of(PROFILE, "", "revdate", "October 2026")),
+                new ConversionProfile("a1-draft", Map.of())
+            ),
+            new ConfiguredConversion(configuration).profiles()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "convert: {}", "convert:\n  profiles: {}"})
+    void readsNoProfileWhereTheConfigurationFileDeclaresNone(String yaml) {
+        assertEquals(List.of(), new ConfiguredConversion(validated(yaml)).profiles());
+    }
+
+    @Test
+    void namesEveryOutputOfAProfileWithAHyphenAndTheName() {
+        assertEquals("-external", new ConversionProfile(PROFILE, Map.of()).suffix());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "External", "\"a b\"", "\"../x\"", "-x", "x-", "a--b", "a.b", "a_b", "\"\"", "\"a/b\"",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+    )
+    void refusesAProfileNameThatIsNotSafeInAFileName(String name) {
+        FailedRunException refused = assertThrows(
+            FailedRunException.class,
+            () -> validated("convert:\n  profiles:\n    " + name + ":\n      attributes: {}\n")
+        );
+        assertTrue(String.valueOf(refused.getMessage()).contains("/convert/profiles"), refused.getMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"x", "x1", "2026", "a-b-c", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+    )
+    void acceptsAProfileNameOfLowercaseLettersAndDigitsJoinedByHyphens(String name) {
+        assertEquals(
+            List.of(name),
+            new ConfiguredConversion(validated("convert:\n  profiles:\n    " + name + ":\n      attributes: {}\n"))
+                .profiles().stream().map(ConversionProfile::name).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"1.0", "1", "true", "null", "[]", "{}", "on@", "\"draft@\""})
+    void refusesAnAttributeValueThatIsNoStringOrEndsWithTheSoftSetMark(String value) {
+        assertThrows(
+            FailedRunException.class,
+            () -> validated(profiled("revnumber: " + value))
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"\"1.0\"", "on", "\"\"", "\"a@b\"", "\"@\\\\ \""})
+    void acceptsAnyStringValueNotEndingWithTheSoftSetMark(String value) {
+        assertEquals(1, new ConfiguredConversion(validated(profiled("revnumber: " + value))).profiles().size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "pdf-theme", "pdf-themesdir", "pdf-fontsdir", "adocent-footnotes", "adocent-anything", "\"a b\"",
+            "\"-x\"", "\"x!\"", "\"x@\"", "\"\""
+        }
+    )
+    void refusesAnAttributeNameTheConversionOwnsOrThatNamesNoAttribute(String name) {
+        assertThrows(FailedRunException.class, () -> validated(profiled(name + ": \"\"")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"revdate", "external", "toc-title", "_hidden", "pdf-page-size", "x1"})
+    void acceptsAnAttributeNameTheConversionLeavesToTheDocument(String name) {
+        assertEquals(
+            Map.of(name, ""),
+            new ConfiguredConversion(validated(profiled(name + ": \"\""))).profiles().getFirst().attributes()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "{}", "{theme: book.yml}", "{attributes: {}, theme: book.yml}", "{attributes: []}", "[]", "\"\""
+        }
+    )
+    void refusesAProfileHoldingAnythingButItsAttributes(String profile) {
+        assertThrows(
+            FailedRunException.class,
+            () -> validated("convert:\n  profiles:\n    external: " + profile + "\n")
+        );
+    }
+
+    private static String profiled(String attribute) {
+        return "convert:\n  profiles:\n    external:\n      attributes:\n        " + attribute + "\n";
+    }
+
+    private static JsonNode validated(String yaml) {
+        JsonNode configuration = new YamlText("version: " + new JarVersion().reported() + "\n" + yaml).parsed();
+        new ConfigurationSchema().validated(configuration);
+        return configuration;
     }
 }

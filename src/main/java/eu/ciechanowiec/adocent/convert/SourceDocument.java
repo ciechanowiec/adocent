@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.io.File;
+import java.util.Map;
 
 /**
  * The document a conversion reads, in the shape the conversion tools ask for it.
@@ -13,13 +14,30 @@ import java.io.File;
  * document sits in. Handing over the file the person named therefore keeps the includes, the images
  * and the built-in attributes of a document reading exactly as they read outside adocent.
  *
- * @param path     the document to convert
- * @param language the resolved document language
+ * <p>A conversion profile hands its attributes to every tool alongside the file, so each of them
+ * reads the conditionals of the document the way the profile decides them.
+ *
+ * @param path       the document to convert
+ * @param language   the resolved document language
+ * @param attributes the attributes of the conversion profile, none without a profile
  */
-record SourceDocument(SafePath path, Language language) {
+record SourceDocument(SafePath path, Language language, Map<String, String> attributes) {
 
     SourceDocument(SafePath path) {
         this(path, new DocumentLanguage(path.value(), Language.ENGLISH).chosen());
+    }
+
+    SourceDocument(SafePath path, Language language) {
+        this(path, language, Map.of());
+    }
+
+    /**
+     * Gives the attributes every rendering route starts from.
+     *
+     * @return the localized labels and the attributes of the conversion profile
+     */
+    RenderingWording wording() {
+        return new RenderingWording(this.language(), this.attributes());
     }
 
     /**

@@ -88,11 +88,66 @@
               "description": "The `referenceDocument` path selects a DOCX reference document in place of the default `embedded/conversion/reference.docx`. adocent then applies its DOCX transformations. These transformations address Word styles by name."
             }
           }
+        },
+        "profiles": {
+          "description": "The `profiles` mapping declares conversion profiles by name. Without this mapping, conversion writes the requested formats only without a profile.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/profileName"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/profile"
+          }
         }
       }
     }
   },
   "$defs": {
+    "profileName": {
+      "description": "A profile name consists of lowercase letters and digits, optionally in groups joined by single hyphens, and holds at most 64 characters. The name becomes part of each profile output's filename.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "profile": {
+      "description": "A profile holds only the document attributes it sets.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attributes"
+      ],
+      "properties": {
+        "attributes": {
+          "description": "The `attributes` mapping sets each named document attribute for the profile's outputs. An attribute name starts with a letter, digit, or underscore and continues with letters, digits, underscores, or hyphens. Conversion owns `pdf-theme`, `pdf-themesdir`, `pdf-fontsdir`, and every attribute whose name begins with `adocent-`, so a profile can't set them.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_-]*$",
+            "not": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pdf-theme",
+                    "pdf-themesdir",
+                    "pdf-fontsdir"
+                  ]
+                },
+                {
+                  "pattern": "^adocent-"
+                }
+              ]
+            }
+          },
+          "additionalProperties": {
+            "description": "An attribute value is a string. A value can't end with `@`, because that suffix would let a document declaration replace the value.",
+            "type": "string",
+            "not": {
+              "pattern": "@$"
+            }
+          }
+        }
+      }
+    },
     "repositoryPath": {
       "description": "A repository path is a nonempty string interpreted relative to the repository root. adocent checks that the resolved path remains inside the Git repository. The schema only rejects a string that begins with `/`.",
       "type": "string",

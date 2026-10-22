@@ -12,7 +12,7 @@ import java.util.stream.Stream;
  * conversion wrote it, beside the size that says it holds a document rather than an empty shell.
  *
  * @param document the document the conversion was asked about
- * @param produced the files the conversion wrote, ordered by output format
+ * @param produced the files the conversion wrote, ordered by conversion profile and then by output format
  * @param elapsed  how long the run took
  */
 public record ConversionReport(String document, List<ProducedFile> produced, Elapsed elapsed) {
@@ -23,7 +23,7 @@ public record ConversionReport(String document, List<ProducedFile> produced, Ela
 
     private static final String NOTHING = "";
 
-    private static final String FORMAT = "output format";
+    private static final String FILE = "output file";
 
     /**
      * Copies the files so that a report states the files it was written from.
@@ -67,7 +67,7 @@ public record ConversionReport(String document, List<ProducedFile> produced, Ela
 
     private Stream<String> summary(Decoration decoration) {
         String stated = "Converted %s into %s".formatted(
-            this.document(), new Counted(this.produced().size(), FORMAT).written()
+            this.document(), new Counted(this.produced().size(), FILE).written()
         );
         return Stream.of(
             decoration.succeeded() + decoration.green(stated),

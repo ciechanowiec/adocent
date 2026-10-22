@@ -73,7 +73,7 @@ record PdfConversion(SourceDocument document, Treeprocessor preparation, Convers
     }
 
     private Attributes attributes(String manifest) {
-        return new RenderingWording(this.document().language()).builder()
+        return this.document().wording().builder()
             .attribute("adocent-footnotes", this.resources().configured().footnotes().value())
             .attribute("adocent-footnote-layout", manifest)
             .attribute("producer", "")

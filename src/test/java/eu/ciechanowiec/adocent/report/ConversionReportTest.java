@@ -46,17 +46,17 @@ class ConversionReportTest {
     }
 
     @Test
-    void countsTheFormatsInTheSummary() {
+    void countsTheFilesInTheSummary() {
         List<String> lines = written(List.of(HTML, PDF, DOCX));
         String summary = lines.get(lines.size() - 2);
         assertTrue(summary.contains("Converted " + DOCUMENT), summary);
-        assertTrue(summary.contains("3 output formats"), summary);
+        assertTrue(summary.contains("3 output files"), summary);
     }
 
     @Test
-    void namesOneFormatInTheSingular() {
+    void namesOneFileInTheSingular() {
         List<String> lines = written(List.of(HTML));
-        assertTrue(lines.get(lines.size() - 2).contains("1 output format,".replace(",", "")));
+        assertTrue(lines.get(lines.size() - 2).contains("1 output file,".replace(",", "")));
     }
 
     @Test

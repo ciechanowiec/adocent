@@ -73,9 +73,24 @@ public enum OutputFormat {
      * @return the filename this format writes beside that document
      */
     public String filename(Path document) {
+        return this.filename(document, "");
+    }
+
+    /**
+     * Names the file this format writes for a document under a conversion profile.
+     *
+     * <p>The suffix of the profile follows the name the format writes without a profile, so a
+     * document written as {@code README.pl.adoc} under the {@code external} profile writes
+     * {@code README.pl-external.pdf}.
+     *
+     * @param document the path of the document being converted
+     * @param suffix   what the name carries after the name of the document, empty without a profile
+     * @return the filename this format writes beside that document
+     */
+    public String filename(Path document, String suffix) {
         String name = document.getFileName().toString();
-        return "%s.%s".formatted(
-            name.substring(0, name.length() - SOURCE_SUFFIX.length()), this.label()
+        return "%s%s.%s".formatted(
+            name.substring(0, name.length() - SOURCE_SUFFIX.length()), suffix, this.label()
         );
     }
 }

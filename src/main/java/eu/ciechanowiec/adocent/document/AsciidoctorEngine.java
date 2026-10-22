@@ -12,12 +12,14 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.BiFunction;
+import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import lombok.SneakyThrows;
 import org.asciidoctor.Asciidoctor;
 import org.asciidoctor.Attributes;
+import org.asciidoctor.AttributesBuilder;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.StructuralNode;
@@ -149,6 +151,43 @@ public record AsciidoctorEngine(Asciidoctor engine) {
                 Options.builder().sourcemap(true).safe(SafeMode.SAFE)
                     .attributes(Attributes.builder().attribute("adocent-include-answer", answer).build()).build()
             );
+        } finally {
+            group.unregister();
+        }
+    }
+
+    /**
+     * Parses sources with attributes set ahead of them, telling which of their lines the parse keeps.
+     *
+     * <p>A line is kept when the conditionals around it hold, decided the way the parse decides them:
+     * against the attributes handed over here, which the sources cannot set again, and against those
+     * the sources set before the conditional. The preprocessor recording the lines is registered for
+     * the length of the parse and taken off again after it, however the parse turns out, and it
+     * records only for a parse carrying somewhere to record to, so any other parse meanwhile is read
+     * as it always is. What the parse complains about is not collected, since the parse is read only
+     * for which lines it kept.
+     *
+     * @param text       the sources to parse
+     * @param attributes the attributes set ahead of the sources
+     * @param reached    what is told the one-based number of every line the parse keeps, possibly
+     *                   more than once for the same line
+     */
+    void reached(String text, Map<String, String> attributes, LongConsumer reached) {
+        AttributesBuilder set = Attributes.builder();
+        attributes.forEach(set::attribute);
+        Options options = Options.builder().sourcemap(true).safe(SafeMode.SAFE)
+            .attributes(set.attribute("adocent-line-reach", reached).build()).build();
+        whileHolding(this.calls().readLock(), () -> this.traced(text, options));
+    }
+
+    @SneakyThrows
+    private void traced(String text, Options options) {
+        ExtensionGroup group = this.engine.createGroup()
+            .loadRubyClass(new ByteArrayInputStream(new CarriedResource("/embedded/reading/line-reach.rb").bytes()))
+            .rubyPreprocessor("AdocentLineReach");
+        group.register();
+        try {
+            this.engine.load(text, options);
         } finally {
             group.unregister();
         }

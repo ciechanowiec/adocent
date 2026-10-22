@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.asciidoctor.Asciidoctor;
+import org.asciidoctor.Attributes;
+import org.asciidoctor.AttributesBuilder;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.asciidoctor.ast.ContentNode;
@@ -28,10 +30,12 @@ import org.asciidoctor.log.LogRecord;
  * later. The complaints are collected by handing the shared engine a handler for the length of the
  * parse, because a complaint belongs in the report a run writes and not on the error stream beside it.
  *
- * @param source the expanded sources to parse
- * @param input  the document the sources were read from, relative to the project repository root
+ * @param source     the expanded sources to parse
+ * @param input      the document the sources were read from, relative to the project repository root
+ * @param attributes the attributes set ahead of the sources, each outranking a declaration of the
+ *                   same attribute in them
  */
-record MarkupParse(DocumentSource source, Path input) {
+record MarkupParse(DocumentSource source, Path input, Map<String, String> attributes) {
 
     /*
      * What a complaint of each severity is reported as. A severity the table does not name is one
@@ -45,6 +49,10 @@ record MarkupParse(DocumentSource source, Path input) {
         "FATAL", Severity.ERROR
     );
 
+    MarkupParse(DocumentSource source, Path input) {
+        this(source, input, Map.of());
+    }
+
     /**
      * Parses the sources and collects what the parse complained about.
      *
@@ -52,12 +60,18 @@ record MarkupParse(DocumentSource source, Path input) {
      */
     ParsedMarkup performed() {
         Collection<LogRecord> records = new ArrayList<>();
-        StructuralNode root = new AsciidoctorEngine().loaded(this.source().text(), options(), records);
+        StructuralNode root = new AsciidoctorEngine().loaded(this.source().text(), this.options(), records);
         return new ParsedMarkup(root, named(root), this.complaints(records));
     }
 
-    private static Options options() {
-        return Options.builder().sourcemap(true).safe(SafeMode.SAFE).build();
+    /*
+     * An attribute handed over without a trailing at sign is one the document cannot set again, which
+     * is what lets a conversion profile decide the conditionals of a document that declares otherwise.
+     */
+    private Options options() {
+        AttributesBuilder set = Attributes.builder();
+        this.attributes().forEach(set::attribute);
+        return Options.builder().sourcemap(true).safe(SafeMode.SAFE).attributes(set.build()).build();
     }
 
     private static Map<String, String> named(ContentNode root) {

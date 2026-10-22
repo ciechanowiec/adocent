@@ -25,14 +25,20 @@ import java.nio.file.StandardCopyOption;
  * @param repository the project repository the written paths have to stay inside
  * @param document   the document being converted
  * @param format     the output format this file holds
+ * @param suffix     what the name carries after the name of the document, empty without a
+ *                   conversion profile
  */
-record OutputFile(ProjectRepository repository, SafePath document, OutputFormat format) {
+record OutputFile(ProjectRepository repository, SafePath document, OutputFormat format, String suffix) {
 
     private static final String SCRATCH_SUFFIX = ".part";
 
+    OutputFile(ProjectRepository repository, SafePath document, OutputFormat format) {
+        this(repository, document, format, "");
+    }
+
     Path path() {
         Path input = this.document().value();
-        return this.verified(input.resolveSibling(this.format().filename(input)));
+        return this.verified(input.resolveSibling(this.format().filename(input, this.suffix())));
     }
 
     void replacedBy(Rendering rendering) {

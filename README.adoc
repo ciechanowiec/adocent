@@ -327,6 +327,7 @@ include::src/main/resources/reference/rules-output.schema.json[]
 . The xref:#configuration-file[configuration] uses one YAML document without aliases or custom tags. The xref:#configuration-schema[schema] rejects unknown keys and unsupported value shapes. YAML values `on` and `off` are strings in this configuration, so they don't need quotation marks.
 . [[configured-version]]The `version` value must exactly match the version reported by xref:#version-report[`adocent --version`]. xref:#initialization[`init`] doesn't change an existing xref:#configuration-file[configuration file]. After upgrading, edit the version explicitly and check the document again.
 . [[configuration-resolution]]xref:#configuration-file[Configuration] selects each value from the matching xref:#language-override[language override], then the top-level setting, then the built-in default. Each xref:#required-document-fragment[required document fragment] is selected as one full value. Fragments from different levels aren't concatenated.
+. The `convert.profiles` mapping declares named attribute sets that export variants of a document. The section xref:#conversion-profiles[] explains these variants.
 . The xref:#configuration-schema[configuration schema] gives the full key reference, accepted values, and constraints:
 +
 .Configuration schema
@@ -711,7 +712,7 @@ include::src/main/resources/reference/source-formats.json[]
 [[export-behavior]]
 === Export Behavior
 
-. [[output-format]]An output format is the HTML, PDF, or DOCX form selected for export. xref:#convert-command[`convert`] writes each requested format beside its `.adoc` input. Only the final suffix is replaced, so `report.pl.adoc` becomes `report.pl.pdf`. Repeating a format option doesn't create a second output.
+. [[output-format]]An output format is the HTML, PDF, or DOCX form selected for export. xref:#convert-command[`convert`] writes each requested format beside its `.adoc` input. Only the final suffix is replaced, so `report.pl.adoc` becomes `report.pl.pdf`. Repeating a format option doesn't create a second output. Each xref:#conversion-profiles[conversion profile], a named attribute set, adds one more output for each format.
 . Each completed xref:#output-format[output format] replaces its previous file atomically. If one format fails, its previous output remains unchanged. Outputs from formats that already finished remain in place.
 . Exports retain the xref:#document-language[resolved document language] and the configured document content. By default, exports omit the xref:#about-section[About section] identified by the effective `document.about` heading. The source section remains present for xref:#lint-command[linting].
 . Ordered lists retain seven numbering levels across the xref:#output-format[output formats]. PDF and DOCX include the fonts needed by the supplied styles. Office applications can differ in font and numbering support, so inspect the application intended for delivery.
@@ -734,6 +735,36 @@ convert:
 . [[conversion-resources]]Custom PDF themes and font directories, and a custom DOCX reference document, must be stored inside the xref:#writing-project[writing project]. The xref:#configuration-schema[schema] gives their xref:#configuration-file[configuration] keys. Use a `.yml` suffix for a PDF theme and check every affected output after changing a style.
 . Set xref:#conversion-resources[PDF theme] and font choices in the xref:#configuration-file[project settings]. Source declarations of `pdf-theme`, `pdf-themesdir`, or `pdf-fontsdir` are rejected because xref:#convert-command[conversion] owns those attributes.
 . xref:#adocent[The application] applies its document formatting after loading a xref:#conversion-resources[custom theme] or reference document. A custom resource therefore doesn't replace every layout decision. Check xref:#source-record[source records], lists, code, captions, and footnotes in the result.
+
+[[conversion-profiles]]
+=== Conversion Profiles
+
+. A [[conversion-profile]]_conversion profile_ is a named set of document attributes, declared under `convert.profiles`, that produces a variant of the exported document. A typical variant is a shorter version for an external audience. The profile's attributes select content through the AsciiDoc conditionals `ifdef`, `ifndef`, and `ifeval`, and they supply attribute values such as `revdate`.
+. For example, declare an `external` profile in the xref:#configuration-file[configuration file]:
++
+[source,yaml]
+----
+convert:
+  profiles:
+    external:
+      attributes:
+        external: ""
+        revdate: October 2026
+----
+. In the document, enclose the content that the external version omits:
++
+[source,asciidoc]
+----
+\ifndef::external[]
+Internal prices apply until the end of the quarter.
+\endif::[]
+----
+. The xref:#convert-command[`convert`] command first writes the requested xref:#output-format[output formats] without a profile. It then writes each requested format once for every profile, in the order of declaration. No command option selects or skips a profile.
+. A [[profile-output]]_profile output_'s filename adds a hyphen and the profile name before the format suffix. For example, `report.pl.adoc` and the `external` profile produce `report.pl-external.pdf` beside `report.pl.pdf`.
+. A profile attribute takes precedence over every declaration of the same attribute in the document header or body, including an unset such as `:external!:`. The profile above therefore replaces a declared `revdate`. An empty string, written `""`, sets the attribute without a value, as `:external:` does in the document.
+. Each attribute value is a string, so quote a YAML number or Boolean value, such as `"1.0"` or `"true"`. The xref:#configuration-schema[schema] gives the full constraints on profile names, attribute names, and values.
+. The xref:#lint-command[`lint`] command checks the document once without a profile. For each profile, it also reports a cross-reference that the profile keeps but whose target the profile's conditionals remove. A reference that already points nowhere without a profile produces only the ordinary finding. Each such xref:#finding[finding] names the profile and belongs to the xref:#built-in-rule-catalog[`Markup.XrefTargets`] rule, so that rule's settings and xref:#suppression[suppressions] apply to it.
+. The xref:#preview[preview] renders the document without a profile. Its findings panel includes the findings for each profile.
 
 [[troubleshooting]]
 == Troubleshooting

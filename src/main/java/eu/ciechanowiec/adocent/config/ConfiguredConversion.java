@@ -5,7 +5,9 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import tools.jackson.databind.JsonNode;
 
@@ -58,6 +60,25 @@ public record ConfiguredConversion(JsonNode configuration) {
     }
 
     /**
+     * Gives the conversion profiles after schema validation.
+     *
+     * @return every declared profile, in the order the configuration file declares them, or none
+     *         when the configuration file declares no profile
+     */
+    public List<ConversionProfile> profiles() {
+        return Optional.ofNullable(this.configuration().get(ENTRY))
+            .map(entry -> entry.get("profiles"))
+            .map(ConfiguredConversion::profiled)
+            .orElse(List.of());
+    }
+
+    private static List<ConversionProfile> profiled(JsonNode profiles) {
+        return profiles.properties().stream()
+            .map(profile -> declared(profile.getKey(), profile.getValue().get("attributes")))
+            .toList();
+    }
+
+    /**
      * Gives the PDF theme the project supplies.
      *
      * @return the configured theme path, relative to the project repository, or empty when the
@@ -100,6 +121,14 @@ public record ConfiguredConversion(JsonNode configuration) {
         Path root = repository.root();
         Stream.of(THEME, FONTS, REFERENCE).forEach(
             keys -> this.written(keys).ifPresent(written -> repository.required(root.resolve(written)))
+        );
+    }
+
+    private static ConversionProfile declared(String name, JsonNode attributes) {
+        return new ConversionProfile(
+            name,
+            attributes.properties().stream()
+                .collect(Collectors.toMap(Map.Entry::getKey, attribute -> attribute.getValue().asString()))
         );
     }
 

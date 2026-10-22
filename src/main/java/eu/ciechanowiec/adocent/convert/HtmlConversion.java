@@ -45,7 +45,7 @@ record HtmlConversion(SourceDocument document, Treeprocessor preparation) implem
             .safe(SafeMode.UNSAFE)
             .sourcemap(true)
             .standalone(true)
-            .attributes(new RenderingWording(this.document().language()).builder().build())
+            .attributes(this.document().wording().builder().build())
             .baseDir(this.document().directory())
             .toFile(target.toFile())
             .build();

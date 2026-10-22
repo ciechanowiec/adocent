@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import java.nio.file.Path;
+import java.util.Map;
 
 /**
  * The reading of one input file into the document model.
@@ -15,11 +16,30 @@ import java.nio.file.Path;
  * runs over the expanded sources exactly once. Everything downstream reads the model that comes back,
  * so the document is never parsed a second time and never read two ways.
  *
+ * <p>A conversion profile reads the document with its attributes set, so the conditionals of the
+ * document decide what the model holds the way they decide what the profile's outputs hold. Every
+ * other reading sets none.
+ *
  * @param repository the project repository every path is confined to
  * @param input      the input file, already verified against the repository
  * @param fallback   the language a file whose name does not name one is read in
+ * @param attributes the attributes the parse sets ahead of the document, each outranking a
+ *                   declaration of the same attribute in it
  */
-public record DocumentParse(ProjectRepository repository, SafePath input, Language fallback) {
+public record DocumentParse(
+    ProjectRepository repository, SafePath input, Language fallback, Map<String, String> attributes
+) {
+
+    /**
+     * Reads the input file with no attribute set ahead of the document.
+     *
+     * @param repository the project repository every path is confined to
+     * @param input      the input file, already verified against the repository
+     * @param fallback   the language a file whose name does not name one is read in
+     */
+    public DocumentParse(ProjectRepository repository, SafePath input, Language fallback) {
+        this(repository, input, fallback, Map.of());
+    }
 
     /**
      * Reads the input file, and everything it includes, into the model.
@@ -41,7 +61,7 @@ public record DocumentParse(ProjectRepository repository, SafePath input, Langua
         Path relative = this.repository().root().relativize(written);
         ParsedDocument document = new DocumentModel(
             expansion,
-            new MarkupParse(expansion.source(), relative).performed(),
+            new MarkupParse(expansion.source(), relative, this.attributes()).performed(),
             new DocumentLanguage(written, this.fallback()).chosen(),
             relative
         ).built();

@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * One conversion run over one document.
@@ -24,6 +25,11 @@ import java.util.List;
  * so a run naming the same formats always writes them in the same order. A format that fails stops the
  * run there, which leaves the output file of that format as it was and leaves the formats already
  * produced standing.
+ *
+ * <p>The document is converted first without any conversion profile and then once under each profile
+ * the configuration file declares, in the order it declares them. Each profile reads the document
+ * afresh with its attributes set, because the conditionals those attributes decide shape the model
+ * the export is prepared from as much as the page it is rendered to.
  *
  * @param rules  the rules and configuration of the project repository
  * @param input  the document to convert
@@ -42,19 +48,26 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
     }
 
     /**
-     * Produces every requested format.
+     * Produces every requested format without a conversion profile and under each declared profile.
      *
-     * @param formats the formats to produce
+     * @param formats the formats to produce, each of them once for every profile as well
      * @throws FailedRunException when the document pulls in something outside the project repository,
      *                            when a configured resource cannot be used, or when a converter
      *                            cannot finish
      */
     public void produced(Collection<OutputFormat> formats) {
-        ParsedDocument parsed = this.parsed();
+        this.produced(formats, Map.of(), "");
+        new ConfiguredConversion(this.rules().configuration()).profiles().forEach(
+            profile -> this.produced(formats, profile.attributes(), profile.suffix())
+        );
+    }
+
+    private void produced(Collection<OutputFormat> formats, Map<String, String> attributes, String suffix) {
+        ParsedDocument parsed = this.parsed(attributes);
         new LocalReferences(this.rules().repository(), this.input(), parsed.document()).verified();
-        Renderings renderings = this.renderings(parsed);
+        Renderings renderings = this.renderings(parsed, attributes);
         ordered(formats).forEach(
-            format -> new OutputFile(this.rules().repository(), this.input(), format)
+            format -> new OutputFile(this.rules().repository(), this.input(), format, suffix)
                 .replacedBy(renderings.of(format))
         );
     }
@@ -73,26 +86,31 @@ public record ConversionRun(ProjectRuleSet rules, SafePath input, PandocCommand 
      *                            cannot finish
      */
     public PreviewRendering previewed() {
-        ParsedDocument parsed = this.parsed();
-        return new PreviewConversion(this.rules().repository(), this.input(), parsed, this.renderings(parsed))
-            .rendered();
+        ParsedDocument parsed = this.parsed(Map.of());
+        return new PreviewConversion(
+            this.rules().repository(), this.input(), parsed, this.renderings(parsed, Map.of())
+        ).rendered();
     }
 
-    private Renderings renderings(ParsedDocument parsed) {
+    private Renderings renderings(ParsedDocument parsed, Map<String, String> attributes) {
         ConversionResources resources = new ConversionResources(
             this.rules().repository(),
             new ConfiguredConversion(this.rules().configuration())
         );
         return new Renderings(
-            new SourceDocument(this.input(), parsed.document().language()), parsed, this.pandoc(), resources
+            new SourceDocument(this.input(), parsed.document().language(), attributes),
+            parsed,
+            this.pandoc(),
+            resources
         );
     }
 
-    private ParsedDocument parsed() {
+    private ParsedDocument parsed(Map<String, String> attributes) {
         return new DocumentParse(
             this.rules().repository(),
             this.input(),
-            new ConfiguredLanguage(this.rules().configuration()).fallback()
+            new ConfiguredLanguage(this.rules().configuration()).fallback(),
+            attributes
         ).parsed();
     }
 

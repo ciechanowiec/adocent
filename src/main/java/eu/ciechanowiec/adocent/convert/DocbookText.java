@@ -40,7 +40,7 @@ record DocbookText(SourceDocument document, Treeprocessor preparation) {
             .safe(SafeMode.UNSAFE)
             .sourcemap(true)
             .standalone(true)
-            .attributes(new RenderingWording(this.document().language()).builder().build())
+            .attributes(this.document().wording().builder().build())
             .baseDir(this.document().directory())
             .toFile(false)
             .build();

@@ -1,9 +1,13 @@
 package eu.ciechanowiec.adocent.cli;
 
+import eu.ciechanowiec.adocent.config.ConfigurationFile;
+import eu.ciechanowiec.adocent.config.ConfiguredConversion;
+import eu.ciechanowiec.adocent.config.ConversionProfile;
 import eu.ciechanowiec.adocent.container.ContainerCommand;
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.host.ShownPath;
 import eu.ciechanowiec.adocent.report.ConversionReport;
@@ -101,12 +105,24 @@ public record ConvertRequest(SafePath document, Set<OutputFormat> formats, Shown
         return "Converting %s into %s".formatted(this.name(), this.labels());
     }
 
+    /*
+     * The files without a conversion profile come first and those of each profile follow in the order
+     * the configuration file declares the profiles, which is the order the run wrote them in. A
+     * conversion that finished read the configuration file successfully, so reading it again here
+     * names the same profiles.
+     */
     private List<ProducedFile> written() {
         Path input = this.document().value();
-        return this.ordered()
-            .map(format -> input.resolveSibling(format.filename(input)))
+        return Stream.concat(Stream.of(""), this.suffixes())
+            .flatMap(suffix -> this.ordered().map(format -> input.resolveSibling(format.filename(input, suffix))))
             .map(file -> new ProducedFile(this.shown().of(file), sized(file)))
             .toList();
+    }
+
+    private Stream<String> suffixes() {
+        ProjectRepository repository = ProjectRepository.requiredAt(this.document().value());
+        return new ConfiguredConversion(new ConfigurationFile(repository).parsed()).profiles().stream()
+            .map(ConversionProfile::suffix);
     }
 
     /*

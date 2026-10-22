@@ -13,9 +13,15 @@ import org.asciidoctor.AttributesBuilder;
 /**
  * Localized automatic labels passed to every rendering route as overridable defaults.
  *
+ * <p>The attributes of a conversion profile follow the labels and are handed over without a trailing
+ * at sign, so each of them outranks both the label of the same name and a declaration of the same
+ * attribute in the document. A profile changing the revision date of a document that declares one is
+ * therefore read as the profile says.
+ *
  * @param language the resolved document language
+ * @param profile  the attributes of the conversion profile, none without a profile
  */
-record RenderingWording(Language language) {
+record RenderingWording(Language language, Map<String, String> profile) {
 
     private static final Map<String, FixedWording> LABELS = Map.ofEntries(
         Map.entry("appendix-caption", RenderLabel.RENDER_APPENDIX_CAPTION),
@@ -37,6 +43,10 @@ record RenderingWording(Language language) {
         Map.entry("warning-caption", RenderLabel.RENDER_WARNING_CAPTION)
     );
 
+    RenderingWording(Language language) {
+        this(language, Map.of());
+    }
+
     AttributesBuilder builder() {
         Stream<Map.Entry<String, Object>> labels = LABELS.entrySet().stream().map(
             entry -> Map.entry(entry.getKey(), WordingCatalog.carried().text(entry.getValue(), this.language()) + "@")
@@ -54,6 +64,7 @@ record RenderingWording(Language language) {
         );
         AttributesBuilder builder = Attributes.builder();
         Stream.concat(labels, structural).forEach(entry -> builder.attribute(entry.getKey(), entry.getValue()));
+        this.profile().forEach(builder::attribute);
         return builder;
     }
 }
