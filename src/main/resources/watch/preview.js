@@ -678,16 +678,18 @@ import { subscribed } from './connection.js';
 
     function tick(mark, win, height) {
         var viewport = win.innerHeight;
+        // Keep document coordinates from the measurement, before another click changes the scroll position.
+        var top = mark.top + win.scrollY;
+        var middle = top + (mark.deleted ? 0 : mark.bottom - mark.top) / 2;
         var element = document.createElement('button');
         element.type = 'button';
         element.className = 'adocent-tick adocent-tick-' + (mark.deleted ? 'deleted' : 'changed');
-        element.style.top = ((mark.top + win.scrollY) / height * viewport) + 'px';
+        element.style.top = (top / height * viewport) + 'px';
         if (!mark.deleted) {
             element.style.height = Math.max((mark.bottom - mark.top) / height * viewport, RULER_MIN_PX) + 'px';
         }
         element.title = mark.deleted ? 'Deleted since the last commit' : 'Changed since the last commit';
         element.addEventListener('click', function () {
-            var middle = (mark.top + (mark.deleted ? 0 : mark.bottom - mark.top) / 2) + win.scrollY;
             win.scrollTo(win.scrollX, middle - viewport / 2);
         });
         return element;
