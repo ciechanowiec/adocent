@@ -1098,7 +1098,7 @@
     "name": "TermForm",
     "languages": "any",
     "severity": "error",
-    "summary": "One multiword term written in different forms in one document",
+    "summary": "One term or word written in different forms in one document",
     "rationale": "A reader who meets the same words capitalized, hyphenated or spelled another way has to decide whether the document means the same thing, and nothing in the text tells them it does.",
     "reference": "README-guideline-writing.adoc#strict-nomenclature",
     "failingExample": "The Error Log is rotated daily. Operators check the error log after a restart."

@@ -59,13 +59,24 @@ record TermLine(String wording, String written, boolean dictated) {
      * @return the runs of at least two term words, in the order the line writes them
      */
     List<List<TermWord>> runs(TermReading reading) {
-        String text = QUOTED.matcher(this.wording()).replaceAll(quote -> " ".repeat(quote.group().length()));
+        String text = unquoted(this.wording());
         Stream<MatchResult> marked = Stream.concat(
             LINK_TEXT.matcher(this.written()).results(), PARAGRAPH_HEADER.matcher(text).results()
         );
         List<MatchResult> labels = Stream.concat(marked, SEGMENT.matcher(text).results().filter(TermLine::titled))
             .toList();
         return new TermCut(this, text, reading, labels).runs();
+    }
+
+    /**
+     * Blanks the wording inside quotation marks and italics, which quotes or mentions words rather
+     * than using them.
+     *
+     * @param wording a line of author wording
+     * @return the same line, position for position, with those spans blanked
+     */
+    static String unquoted(String wording) {
+        return QUOTED.matcher(wording).replaceAll(quote -> " ".repeat(quote.group().length()));
     }
 
     /*

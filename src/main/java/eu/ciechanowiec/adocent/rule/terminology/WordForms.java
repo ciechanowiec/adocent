@@ -1,0 +1,251 @@
+package eu.ciechanowiec.adocent.rule.terminology;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BinaryOperator;
+import java.util.function.Function;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * Single words and two-word spellings one document writes in more than one form.
+ *
+ * <p>Two forms are one word when they differ only in how its parts are joined, closed as in
+ * "filesystem", hyphenated as in "file-system" or open as in "file system", or in an accent that is
+ * not a letter of the document's alphabet. English has no such letters, so every accent counts, while
+ * Polish keeps ą, ć, ę, ł, ń, ó, ś, ź and ż, so "ze" and "że" remain two words. Case is never compared
+ * here: a capital belongs to the comparison of terms. The form the document writes most often is the
+ * form of the word, the earliest winning a tie, and every occurrence of another form is reported.
+ *
+ * <p>English hyphenates a compound that modifies the word after it and writes the same words open
+ * elsewhere, as in "short-term loans" and "in the short term". A hyphenated English form followed
+ * directly by another word is therefore never compared with the open form, unless its first part is
+ * an adverb ending in -ly, which English never hyphenates. Polish hyphenates a compound the same way
+ * wherever it stands. An open form counts only when both its words can name or describe, or when an
+ * -ly adverb opens it, so "may be" never pairs with "maybe" nor "not able" with "notable". A hyphenated form opened by
+ * a function word, such as "re-sign", names another word
+ * than its closed form. A word inside a domain name, an abbreviation or an apostrophe form, and a word
+ * joined to digits, is not read at all, and neither is a capitalized form inside a longer name.
+ *
+ * @param reading the reading of words in the document's language
+ */
+record WordForms(TermReading reading) {
+
+    private static final String PART = "\\p{L}[\\p{L}\\p{M}]*";
+
+    private static final Pattern CHAIN = Pattern.compile(
+        "(?<![\\p{L}\\p{M}\\p{N}_'\\u2019@/\\\\.-])" + PART + "(?:-" + PART + ")*"
+            + "(?![\\p{L}\\p{M}\\p{N}_'\\u2019@/\\\\-]|\\.[\\p{L}\\p{N}])"
+    );
+
+    private static final Pattern FOLLOWED = Pattern.compile("^ +[*_]*\\p{L}");
+
+    private static final String HYPHEN = "-";
+
+    private static final String SPACE = " ";
+
+    private static final String ADVERB = "ly";
+
+    private static final String POLISH_LETTERS = "ąćęłńóśźż";
+
+    /**
+     * Finds the occurrences written in another form than the document's form of the word.
+     *
+     * @param lines the lines of author wording to read, in document order, without headings
+     * @return a finding at every such occurrence
+     */
+    List<Finding> findings(List<SourceLine> lines) {
+        List<Written> written = lines.stream().flatMap(line -> this.written(line).stream()).toList();
+        return this.grouped(written).stream()
+            .map(group -> group.stream().filter(this::readable).toList())
+            .filter(WordForms::varied)
+            .flatMap(group -> group.stream().flatMap(form -> departure(form, group).stream()))
+            .toList();
+    }
+
+    private List<Written> written(SourceLine line) {
+        String text = TermLine.unquoted(line.text());
+        List<MatchResult> chains = CHAIN.matcher(text).results().toList();
+        List<Written> forms = new ArrayList<>();
+        for (int index = 0; index < chains.size(); index++) {
+            MatchResult chain = chains.get(index);
+            int parts = chain.group().split(HYPHEN, -1).length;
+            if (parts < 3 && !inName(text, chains, index, index)) {
+                forms.add(this.joined(line, text, chain, parts));
+            }
+            boolean paired = index + 1 < chains.size() && parts == 1;
+            boolean open = paired && opens(text, chain, chains.get(index + 1));
+            if (open && !inName(text, chains, index, index + 1)) {
+                forms.add(new Written(line, chain.start(), chains.get(index + 1).end(), Joining.OPEN, false));
+            }
+        }
+        return forms;
+    }
+
+    /*
+     * A capitalized form next to another capitalized word within a sentence is part of a longer name,
+     * as "E-mail" is part of "the E-mail Club", and a name keeps the spelling it was given.
+     */
+    private static boolean inName(String text, List<MatchResult> chains, int first, int last) {
+        boolean capitalized = Character.isUpperCase(chains.get(first).group().codePointAt(0));
+        boolean before = first > 0 && adjacent(text, chains.get(first - 1), chains.get(first))
+            && capital(chains.get(first - 1)) && !TermRun.opens(text, chains.get(first - 1).start());
+        boolean after = last + 1 < chains.size() && adjacent(text, chains.get(last), chains.get(last + 1))
+            && capital(chains.get(last + 1));
+        boolean neighbored = before || after;
+        return capitalized && neighbored;
+    }
+
+    private static boolean adjacent(String text, MatchResult first, MatchResult second) {
+        return SPACE.equals(text.substring(first.end(), second.start()));
+    }
+
+    private static boolean capital(MatchResult chain) {
+        return Character.isUpperCase(chain.group().codePointAt(0));
+    }
+
+    private Written joined(SourceLine line, String text, MatchResult chain, int parts) {
+        boolean hyphenated = parts == 2;
+        String first = chain.group().split(HYPHEN, -1)[0];
+        boolean followed = hyphenated && FOLLOWED.matcher(text.substring(chain.end())).find();
+        boolean modifying = followed && this.english() && !this.adverb(first);
+        Joining joining = hyphenated ? Joining.HYPHENATED : Joining.CLOSED;
+        return new Written(line, chain.start(), chain.end(), joining, modifying);
+    }
+
+    private static boolean opens(String text, MatchResult first, MatchResult second) {
+        return !second.group().contains(HYPHEN) && adjacent(text, first, second);
+    }
+
+    private Collection<List<Written>> grouped(List<Written> written) {
+        Map<String, List<Written>> groups = written.stream()
+            .collect(Collectors.groupingBy(this::key, LinkedHashMap::new, Collectors.toList()));
+        return groups.values().stream().filter(WordForms::varied).toList();
+    }
+
+    private static boolean varied(List<Written> group) {
+        return group.stream().map(Written::form).distinct().count() > 1;
+    }
+
+    private boolean readable(Written form) {
+        List<String> parts = form.parts();
+        return switch (form.joining()) {
+            case CLOSED -> true;
+            case HYPHENATED -> !this.reading().functionWord(parts.getFirst());
+            case OPEN -> this.openReadable(parts.getFirst(), parts.getLast());
+        };
+    }
+
+    private boolean openReadable(String first, String second) {
+        boolean naming = this.nominal(first) && this.nominal(second);
+        boolean modified = this.adverb(first) && !this.reading().functionWord(second);
+        return naming || modified;
+    }
+
+    private boolean nominal(String word) {
+        return this.reading().lemma(word).isPresent();
+    }
+
+    private boolean adverb(String word) {
+        String lowered = word.toLowerCase(Locale.ROOT);
+        return this.english() && lowered.length() > ADVERB.length() + 1 && lowered.endsWith(ADVERB);
+    }
+
+    private boolean english() {
+        return this.reading().language() == Language.ENGLISH;
+    }
+
+    /*
+     * Each occurrence is weighed against the forms it can be compared with: an open form never meets a
+     * hyphenated modifier, and the reverse.
+     */
+    private static Optional<Finding> departure(Written form, List<Written> group) {
+        List<Written> comparable = group.stream().filter(other -> comparable(form, other)).toList();
+        Map<String, Long> counts = comparable.stream()
+            .collect(Collectors.groupingBy(Written::form, Collectors.counting()));
+        Map<String, Written> firsts = comparable.stream()
+            .collect(Collectors.toMap(Written::form, Function.identity(), (earlier, _) -> earlier, LinkedHashMap::new));
+        BinaryOperator<Written> commoner = (earlier, later) -> counts.getOrDefault(later.form(), 0L)
+            > counts.getOrDefault(earlier.form(), 0L) ? later : earlier;
+        Written chosen = firsts.values().stream().reduce(commoner).orElse(form);
+        return Optional.of(chosen)
+            .filter(choice -> !choice.form().equals(form.form()))
+            .map(choice -> form.found(choice));
+    }
+
+    private static boolean comparable(Written form, Written other) {
+        boolean same = form.form().equals(other.form());
+        boolean modifierFirst = form.modifying() && other.joining() == Joining.OPEN;
+        boolean modifierSecond = other.modifying() && form.joining() == Joining.OPEN;
+        return same || !(modifierFirst || modifierSecond);
+    }
+
+    private String key(Written form) {
+        String closed = form.form().replace(HYPHEN, "").replace(SPACE, "");
+        return this.english() ? folded(closed) : polishFolded(closed);
+    }
+
+    private static String polishFolded(String text) {
+        return text.codePoints()
+            .mapToObj(Character::toString)
+            .map(letter -> POLISH_LETTERS.contains(letter) ? letter : folded(letter))
+            .collect(Collectors.joining());
+    }
+
+    private static String folded(String text) {
+        return Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+    }
+
+    /**
+     * How the parts of a written form are joined.
+     */
+    private enum Joining {
+
+        CLOSED,
+        HYPHENATED,
+        OPEN
+    }
+
+    /**
+     * One occurrence of a form.
+     *
+     * @param line      the line the form is written on, masked down to author wording
+     * @param start     the zero-based column the form starts at
+     * @param end       the zero-based column after the form
+     * @param joining   how the parts of the form are joined
+     * @param modifying whether the form is hyphenated and followed directly by the word it modifies
+     */
+    private record Written(SourceLine line, int start, int end, Joining joining, boolean modifying) {
+
+        private String written() {
+            return this.line().text().substring(this.start(), this.end());
+        }
+
+        private String form() {
+            return this.written().toLowerCase(Locale.ROOT);
+        }
+
+        private List<String> parts() {
+            return List.of(this.written().split("[ -]"));
+        }
+
+        private Finding found(Written chosen) {
+            SourceSpan span = new SourceSpan(
+                this.line().path(), this.line().number(), this.start() + 1, this.line().number(), this.end()
+            );
+            String message = "'%s' conflicts with the document's form '%s'".formatted(this.written(), chosen.written());
+            return new Finding(span, message, Optional.empty());
+        }
+    }
+}

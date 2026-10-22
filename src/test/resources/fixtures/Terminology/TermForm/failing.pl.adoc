@@ -3,3 +3,5 @@
 Zespół sprawdza Dziennik Błędów. Operator otwiera dziennik błędów.
 
 System ma architekturę klient-serwer. Zespół opisał architekturę klient serwer.
+
+Paricutin powstał w 1943 roku. Turyści oglądają Paricutín z daleka.

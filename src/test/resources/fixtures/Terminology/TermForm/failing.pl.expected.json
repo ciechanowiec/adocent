@@ -14,5 +14,13 @@
     "line": 5,
     "column": 53,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Terminology.TermForm",
+    "message": "'Paricutín' conflicts with the document's form 'Paricutin'",
+    "line": 7,
+    "column": 49,
+    "severity": "error"
   }
 ]

@@ -14,5 +14,13 @@
     "line": 5,
     "column": 71,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Terminology.TermForm",
+    "message": "'file system' conflicts with the document's form 'filesystem'",
+    "line": 7,
+    "column": 52,
+    "severity": "error"
   }
 ]

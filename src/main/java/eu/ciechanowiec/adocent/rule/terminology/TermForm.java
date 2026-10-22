@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
@@ -18,9 +19,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
- * Objects to one multi-word term written in different forms in one document.
+ * Objects to one multi-word term or one word written in different forms in one document.
  *
  * <p>Two occurrences are the same term when their words have the same dictionary forms in the same
  * order, so inflection, plural and the articles around a term never make it another term. The form
@@ -28,8 +30,13 @@ import java.util.stream.IntStream;
  * the diacritics of a Polish word and, for a name, the order a Polish name puts its words in. The
  * case of every word whose case the language leaves to the author is the case the document writes
  * most often in the middle of a sentence. Every other occurrence written otherwise is reported
- * once, at the longest occurrence its run writes. Complete names declared in the project vocabulary
- * retain their exact spelling.
+ * once, at the longest occurrence its run writes.
+ *
+ * <p>A single word or a two-word spelling written in two forms that differ only in how the word is
+ * joined or in a foreign accent is one word as well, outside headings, and the form the document
+ * writes more often is its form, as {@link WordForms} reads it. Where a term already reports an
+ * occurrence, that finding stands alone. Complete names declared in the project vocabulary retain
+ * their exact spelling.
  *
  * @param vocabulary the project's exact declared names
  */
@@ -57,15 +64,31 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         Language language = parsed.document().language();
-        List<TermRun> runs = this.runs(parsed, new TermReading(language));
+        TermReading reading = new TermReading(language);
+        List<WordedLine> lines = lines(parsed);
+        List<TermRun> runs = runs(parsed, lines, reading);
         List<TermRun> based = language == Language.POLISH ? based(runs) : runs;
         List<List<TermSpan>> spans = based.stream().map(TermRun::spans).toList();
         TermChoices choices = TermChoices.of(spans.stream().flatMap(List::stream).toList(), language);
-        NamedWording names = new NamedWording(parsed.document(), this.vocabulary());
-        return spans.stream()
+        List<Finding> terms = spans.stream()
             .flatMap(run -> run.stream().flatMap(span -> departure(span, choices).stream()).limit(1))
+            .toList();
+        List<SourceLine> worded = lines.stream()
+            .map(WordedLine::masked)
+            .filter(line -> !DICTATED.matcher(line.text().strip()).matches())
+            .toList();
+        List<Finding> words = new WordForms(reading).findings(worded).stream()
+            .filter(word -> terms.stream().noneMatch(term -> overlap(term.span(), word.span())))
+            .toList();
+        NamedWording names = new NamedWording(parsed.document(), this.vocabulary());
+        return Stream.concat(terms.stream(), words.stream())
             .filter(finding -> names.outside(finding.span()))
             .toList();
+    }
+
+    private static boolean overlap(SourceSpan first, SourceSpan second) {
+        boolean sameLine = first.path().equals(second.path()) && first.startLine() == second.startLine();
+        return sameLine && first.startColumn() <= second.endColumn() && second.startColumn() <= first.endColumn();
     }
 
     private static Optional<Finding> departure(TermSpan span, TermChoices choices) {
@@ -76,11 +99,14 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
         );
     }
 
-    private List<TermRun> runs(ParsedDocument parsed, TermReading reading) {
+    private static List<WordedLine> lines(ParsedDocument parsed) {
         Set<String> examples = examples(parsed.document().source().lines());
-        List<WordedLine> lines = new Wording(parsed).lines().stream()
+        return new Wording(parsed).lines().stream()
             .filter(line -> !examples.contains(place(line.masked())))
             .toList();
+    }
+
+    private static List<TermRun> runs(ParsedDocument parsed, List<WordedLine> lines, TermReading reading) {
         Map<String, String> written = parsed.document().source().lines().stream()
             .collect(Collectors.toMap(TermForm::place, SourceLine::text, (first, _) -> first));
         return IntStream.range(0, lines.size())

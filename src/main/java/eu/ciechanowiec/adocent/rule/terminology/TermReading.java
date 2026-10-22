@@ -78,6 +78,17 @@ record TermReading(Language language) {
         return readings.isEmpty() ? TermSense.UNKNOWN : known;
     }
 
+    /**
+     * Tells whether the dictionary reads a word as a function word in any of its readings.
+     *
+     * @param word the word as written
+     * @return whether some reading is a determiner, a preposition, a modal verb or another function
+     *         word
+     */
+    boolean functionWord(String word) {
+        return new WordReadings(this.language()).of(word).stream().anyMatch(this::functional);
+    }
+
     private Optional<String> named(String word, List<AnalyzedToken> readings) {
         boolean capitalized = Character.isUpperCase(word.codePointAt(0));
         return Optional.of(word.toLowerCase(Locale.ROOT))

@@ -3019,6 +3019,42 @@
     "pl": "Wniosek dotyczy osoby represjonowanej. Decyzję wydaje Urząd do Spraw Kombatantów i Osób Represjonowanych."
   },
   {
+    "rule": "Terminology.TermForm",
+    "scenario": "joined-word",
+    "en": "The filesystem holds data. Operators mount the <error>file system</error>. Staff copy the filesystem.",
+    "pl": "Zespół testuje mikroserwis. Kolejny <error>mikro-serwis</error> działa. Stary mikroserwis stoi."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "foreign-accent",
+    "en": "Paricutin formed in 1943. The <error>Paricutín</error> volcano is in Mexico. Paricutin stopped in 1952.",
+    "pl": "Wulkan Paricutin powstał w 1943 roku. Erupcja wulkanu <error>Paricutín</error> trwała dziewięć lat. Paricutin leży w Meksyku."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "word-case-cannot-differ",
+    "en": "The Bank publishes fees. The bank lists them.",
+    "pl": "Bank Polski wydał raport. Każdy bank publikuje dane."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "domain-name-cannot-choose",
+    "en": "See https://file-system.example[file-system.example^]. The filesystem is mounted.",
+    "pl": "Zobacz https://mikro-serwis.pl[mikro-serwis.pl^]. Zespół testuje mikroserwis."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "function-word-pair",
+    "en": "Staff may be asked twice. Maybe the form is lost.",
+    "pl": "Zespół wysłał raport na to konto. Sojusz NATO wydał raport."
+  },
+  {
+    "rule": "Terminology.TermForm",
+    "scenario": "hyphenated-modifier",
+    "en": "Short-term loans cost more. In the short term, rates rise.",
+    "pl": "Aplikacja open-source działa szybko. Kod jest dostępny jako <error>open source</error>."
+  },
+  {
     "enRule": "English.ConsistentSpelling",
     "plRule": "Polish.ConsistentSpelling",
     "scenario": "name-cannot-choose",

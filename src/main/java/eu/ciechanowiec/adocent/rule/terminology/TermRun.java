@@ -116,11 +116,15 @@ record TermRun(SourceLine line, List<TermWord> words) {
         return preceded || followed;
     }
 
-    /*
-     * Whether the word starting at the given column opens its line, a sentence, a list item or a
-     * table cell, where its capital belongs to the position rather than to a name.
+    /**
+     * Tells whether the word starting at the given column opens its line, a sentence, a list item or
+     * a table cell, where its capital belongs to the position rather than to a name.
+     *
+     * @param text  the line
+     * @param start the zero-based column the word starts at
+     * @return whether the word opens its line, sentence, list item or cell
      */
-    private static boolean opens(String text, int start) {
+    static boolean opens(String text, int start) {
         int before = start - 1;
         while (before >= 0 && SKIPPED.indexOf(text.charAt(before)) >= 0) {
             before--;
