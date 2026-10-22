@@ -17,16 +17,23 @@ import org.junit.jupiter.params.provider.ValueSource;
  * <p>English does not require Polish case endings or the same clause commas. Paired English
  * failures retain number agreement, relative-verb agreement, comma spacing and repeated-word checks
  * within the corresponding constructions instead of imposing Polish punctuation on English prose.
+ *
+ * <p>A repeated {@code lub} or {@code oraz} opening members of different kinds joins two separate
+ * pairs and takes no comma, while a series of three members keeps its finding. An English counterpart
+ * of a doubled conjunction stays reported as a repeated word. A number with one letter closed by a
+ * period designates an inserted article in Polish and an article or paragraph in English. Neither is
+ * reported, while a wrong ordinal ending stays reported in both languages.
  */
 class PolishBoundaryGrammarTest {
 
     private static final Set<String> POLISH = Set.of(
         "NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU", "BRAK_PRZECINKA_GDY", "ROWNIE_JAK",
-        "ZDANIE_PODRZEDNE_Z_KTORY_LUB_JAKI", "BRAK_PRZECINKA_ANI"
+        "ZDANIE_PODRZEDNE_Z_KTORY_LUB_JAKI", "BRAK_PRZECINKA_ANI", "LICZEBNIKI"
     );
 
     private static final Set<String> ENGLISH = Set.of(
-        "CD_NN", "COMMA_PARENTHESIS_WHITESPACE", "PLURAL_THAT_WHICH_WHO_AGREEMENT", "ENGLISH_WORD_REPEAT_RULE"
+        "CD_NN", "COMMA_PARENTHESIS_WHITESPACE", "PLURAL_THAT_WHICH_WHO_AGREEMENT", "ENGLISH_WORD_REPEAT_RULE",
+        "ORDINAL_NUMBER_SUFFIX"
     );
 
     @TempDir
@@ -64,10 +71,10 @@ class PolishBoundaryGrammarTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "W hotelu lub dworcu można czytać lub pisać.",
-            "Hotel lub na dworcu można czytać lub pisać.",
-            "W hotelu lub na dworcu można czytanie lub pisać.",
-            "W hotelu lub na dworcu można czytać lub pisanie."
+            "W hotelu albo dworcu można czytać albo pisać.",
+            "Hotel albo na dworcu można czytać albo pisać.",
+            "W hotelu albo na dworcu można czytanie albo pisać.",
+            "W hotelu albo na dworcu można czytać albo pisanie."
         }
     )
     void retainsAlternativeFindingsWithoutTwoPrepositionalObjectsAndTwoActions(String body) {

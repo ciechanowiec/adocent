@@ -243,6 +243,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(GroupedGenitiveNumber::keeps)
             .filter(HyphenatedSubject::keeps)
             .filter(IdentifyingNumber::keeps)
+            .filter(InsertedDesignation::keeps)
             .filter(InstrumentalPhrase::keeps)
             .filter(IntroducedConjunction::keeps)
             .filter(LaterNounPhrase::keeps)
@@ -265,6 +266,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(RelativeOne::keeps)
             .filter(SeparateAlternatives::keeps)
             .filter(SeparateNegation::keeps)
+            .filter(SeparatePairs::keeps)
             .filter(TerminalPlural::keeps);
     }
 

@@ -37,6 +37,14 @@
       "reason": "Conflicts with Prose.OxfordComma."
     },
     {
+      "id": "ADJ_SUBST_ADJ_UNIFY",
+      "reason": "Pairs words across phrase boundaries."
+    },
+    {
+      "id": "ALL_OF_THE",
+      "reason": "Objects to all of the, which is standard English."
+    },
+    {
       "id": "ARROWS",
       "reason": "Replaces literal ASCII arrows with typographic arrows."
     },
@@ -55,6 +63,10 @@
     {
       "id": "COMMA_BEFORE_AND",
       "reason": "Misreads coordinated objects as separate clauses."
+    },
+    {
+      "id": "COMMA_COMPOUND_SENTENCE",
+      "reason": "Misreads joined conditions as joined clauses."
     },
     {
       "id": "COMMA_WHICH",
@@ -81,6 +93,10 @@
       "reason": "Conflicts with Markup.NoDashes."
     },
     {
+      "id": "PREP_CASUS",
+      "reason": "Misreads fixed phrases and w tym constructions."
+    },
+    {
       "id": "READABILITY_RULE_DIFFICULT",
       "reason": "Uses a different readability measure from the configured Readability rules."
     },
@@ -95,6 +111,10 @@
     {
       "id": "SINGULAR_THAT_WHICH_WHO_AGREEMENT",
       "reason": "Misreads ordinary noun phrases as relative clauses."
+    },
+    {
+      "id": "TOILET",
+      "reason": "Gives regional-sensitivity advice that does not apply to plain prose."
     },
     {
       "id": "USELESS_THAT",

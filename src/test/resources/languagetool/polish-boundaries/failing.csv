@@ -43,3 +43,21 @@ POLISH,Można czytać albo pisać albo rysować.,BRAK_PRZECINKA_ANI,24
 ENGLISH,I can read or or write or draw.,ENGLISH_WORD_REPEAT_RULE,12
 POLISH,"Zmień etykietę, tak aby paczka wyglądała jak każda działa.",ROWNIE_JAK,41
 ENGLISH,"Change the label so that the parcel looks good,as each one works.",COMMA_PARENTHESIS_WHITESPACE,47
+POLISH,Można czytać lub szybko pisać lub rysować.,BRAK_PRZECINKA_ANI,30
+ENGLISH,I can read or quickly write or or draw.,ENGLISH_WORD_REPEAT_RULE,29
+POLISH,Można zapisać pliki lub nowe katalogi lub stare archiwa.,BRAK_PRZECINKA_ANI,38
+ENGLISH,I can save files or new folders or or old archives.,ENGLISH_WORD_REPEAT_RULE,33
+POLISH,W hotelu lub dworcu lub w domu można pisać.,BRAK_PRZECINKA_ANI,20
+ENGLISH,In a hotel or station or or at home I can write.,ENGLISH_WORD_REPEAT_RULE,23
+POLISH,Program kopiuje oraz porządkuje oraz usuwa pliki.,BRAK_PRZECINKA_ANI,32
+ENGLISH,The program copies and sorts or or deletes files.,ENGLISH_WORD_REPEAT_RULE,30
+POLISH,Klient może zwrócić towar albo zażądać naprawy w sklepie albo w serwisie.,BRAK_PRZECINKA_ANI,57
+ENGLISH,The client may return the goods or request a repair in the shop or or at the service centre.,ENGLISH_WORD_REPEAT_RULE,65
+POLISH,To już 5-ty raz.,LICZEBNIKI,8
+ENGLISH,This is the 5nd time.,ORDINAL_NUMBER_SUFFIX,13
+POLISH,Opis znajduje się w 3-cim rozdziale.,LICZEBNIKI,21
+ENGLISH,The description is in the 3st chapter.,ORDINAL_NUMBER_SUFFIX,27
+POLISH,Rozdział 2a omawia zwroty.,LICZEBNIKI,10
+ENGLISH,The 2st chapter covers refunds.,ORDINAL_NUMBER_SUFFIX,5
+POLISH,"Zmieniono art. 32a, który dotyczy zwrotów.",LICZEBNIKI,16
+ENGLISH,"The 32th article, which concerns refunds, was amended.",ORDINAL_NUMBER_SUFFIX,5

@@ -2405,7 +2405,6 @@ W `+[[raport-roczny,Raport roczny Muzeum Nadbrzeżnego za 2026]]+` element `rapo
 
 (Obie kotwice zawierają tylko identyfikatory).
 ====
-// adocent-disable-next-line LanguageTool.PREP_CASUS
 . [[format-identyfikatora-kotwicy]]Identyfikator kotwicy jest nazwą małymi literami w formacie [.lang-en]_kebab-case_, w języku dokumentu, i nazywa treść, a nie jej położenie. Litery ze znakami diakrytycznymi zastępuje się podstawowymi literami ASCII, na przykład `terminy-platnosci` dla _Terminy płatności_. Jawny identyfikator pozostaje niezmieniony po zmianie tytułu. Identyfikator automatyczny powstaje z tekstu nagłówka, więc zmiana nagłówka po cichu psuje każde xref:#odwolanie[odwołanie], które do niego prowadzi.
 +
 [.bad-example]
