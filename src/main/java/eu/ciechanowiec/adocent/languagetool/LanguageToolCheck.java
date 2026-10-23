@@ -98,7 +98,8 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * spelling protections. Other rules retain their independent scope. A spelling objection to a word
  * the other language's dictionary accepts asks for a language mark instead, as {@link
  * UnmarkedLanguage} describes. An acronym and a unit symbol after a number are no misspelling, as
- * {@link AcronymWord} and {@link UnitSymbol} describe. A misspelling inside a quotation in AsciiDoc
+ * {@link AcronymWord} and {@link UnitSymbol} describe, and neither is a Polish prefix standing for the
+ * ending of the next compound, as {@link SuspendedPrefix} describes. A misspelling inside a quotation in AsciiDoc
  * quotation marks is the author's and is kept, unless a source the document cites holds the
  * quotation exactly.
  *
@@ -207,6 +208,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(notation::keeps)
             .filter(match -> SectionName.keeps(naming.shown(), match))
             .filter(match -> UnitSymbol.keeps(naming.shown(), match))
+            .filter(match -> SuspendedPrefix.keeps(naming.shown(), match))
             .filter(match -> AuthorApostrophes.keeps(worded, match));
         return grammatical(authored, standing)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
