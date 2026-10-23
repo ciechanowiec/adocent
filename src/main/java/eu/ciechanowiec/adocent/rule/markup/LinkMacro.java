@@ -43,6 +43,8 @@ record LinkMacro(ProseRun run, MatchResult macro) {
 
     private static final String FRAGMENT = "#";
 
+    private static final List<String> PASSTHROUGHS = List.of("+++", "++", "+");
+
     private static final String REFERENCE = "{";
 
     private static final String NAMED = "=";
@@ -163,9 +165,25 @@ record LinkMacro(ProseRun run, MatchResult macro) {
         return text;
     }
 
+    /*
+     * A macro target may be written inside an inline passthrough, as in link:++#notes++[notes], so
+     * that its characters reach the output untouched. The passthrough marks are not part of the
+     * target the reader follows.
+     */
     private String target() {
         String whole = this.macro().group();
         String named = whole.substring(0, whole.indexOf(OPENING));
-        return named.startsWith(MACRO) ? named.substring(MACRO.length()) : named;
+        return named.startsWith(MACRO) ? unpassed(named.substring(MACRO.length())) : named;
+    }
+
+    private static String unpassed(String target) {
+        for (String mark : PASSTHROUGHS) {
+            boolean wrapped = target.length() > 2 * mark.length() && target.startsWith(mark)
+                && target.endsWith(mark);
+            if (wrapped) {
+                return target.substring(mark.length(), target.length() - mark.length());
+            }
+        }
+        return target;
     }
 }

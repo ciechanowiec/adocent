@@ -1,3 +1,5 @@
 = Dokument
 
 Dostawca opisuje https://example.com/limits[limit połączeń].
+Archiwum przechowuje link:++https://example.com/raport--2024++[pełny raport].
+Zespół stosuje link:++plany/dostawy.html++[plan dostaw].

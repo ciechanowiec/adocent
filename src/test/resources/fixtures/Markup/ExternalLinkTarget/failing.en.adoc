@@ -1,3 +1,5 @@
 = Title
 
 The vendor documents https://example.com/limits[the connection limit].
+The archive keeps link:++https://example.com/report--2024++[the full report].
+The team follows link:++plans/delivery.html++[the delivery plan].

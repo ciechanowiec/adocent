@@ -5,3 +5,5 @@ The vendor also documents link:https://example.com/leases[the lease limit^].
 The team follows link:plans/delivery.html[the delivery plan for each
 site^].
 The team reports link:#results[the delivery results].
+The table lists link:++#xtable4-payment--methods++[each payment method].
+The notes explain link:+#notes+[the survey weights].
