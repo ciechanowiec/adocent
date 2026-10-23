@@ -1,0 +1,5 @@
+= Example
+
+In the case of electronic payments, print the receipt.
+
+Depending on the region, other deadlines apply.

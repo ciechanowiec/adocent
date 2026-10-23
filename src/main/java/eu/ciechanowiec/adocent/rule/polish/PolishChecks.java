@@ -32,7 +32,8 @@ public record PolishChecks(Vocabulary vocabulary) {
             new BadWords(),
             new Substitutions(),
             new ConsistentSpelling(this.vocabulary()),
-            new SubjectVerbAgreement()
+            new SubjectVerbAgreement(),
+            new OpeningPhraseComma()
         );
     }
 

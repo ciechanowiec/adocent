@@ -1,0 +1,4 @@
+= Przykład
+
+// adocent-disable-next-line Polish.OpeningPhraseComma
+W przypadku płatności elektronicznych, wydrukuj dowód opłaty.

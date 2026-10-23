@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class RuleCatalogTest {
 
-    private static final int BUILT_IN_RULES = 173;
+    private static final int BUILT_IN_RULES = 174;
 
     private static final int WARNING_RULES = 5;
 
@@ -34,7 +34,7 @@ class RuleCatalogTest {
     @CsvSource(
         {
             "Structure, 23", "Markup, 38", "Prose, 30", "Terminology, 9", "Convention, 16",
-            "Readability, 7", "Diagram, 16", "Citation, 8", "Source, 15", "English, 5", "Polish, 6"
+            "Readability, 7", "Diagram, 16", "Citation, 8", "Source, 15", "English, 5", "Polish, 7"
         }
     )
     void carriesTheCountTheSpecificationGivesForEachGroup(String group, int expected) {

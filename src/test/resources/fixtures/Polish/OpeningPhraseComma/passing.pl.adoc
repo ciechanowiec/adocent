@@ -1,0 +1,11 @@
+= Przykład
+
+W przypadku płatności elektronicznych wydrukuj dowód opłaty.
+
+W przypadku, gdy płatność się nie powiedzie, powtórz ją.
+
+Dzięki temu, że serwer działa szybciej, klienci czekają krócej.
+
+Ze względu na wprowadzoną reformę, która obniżyła podatki, dochody spadły.
+
+W przypadku spółek, czyli podmiotów prawa handlowego, obowiązuje inny termin.

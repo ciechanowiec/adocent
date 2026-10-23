@@ -554,6 +554,7 @@
         "Polish.ConsistentSpelling",
         "Polish.Substitutions",
         "Polish.SubjectVerbAgreement",
+        "Polish.OpeningPhraseComma",
         "Source.Wording",
         "Citation.Wording",
         "Diagram.TitleLanguage"

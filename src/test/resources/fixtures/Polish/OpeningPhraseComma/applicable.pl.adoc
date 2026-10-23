@@ -1,0 +1,6 @@
+= Przykład
+
+[source,text]
+----
+W przypadku płatności elektronicznych, wydrukuj dowód opłaty.
+----

@@ -1951,5 +1951,16 @@
     "rationale": "A nominative noun with an unambiguous grammatical number takes a copula of the same number. The check covers a plural subject with jest, optional nie, and one dictionary adjective. Ambiguous nouns and more complex clauses require other grammar checks or author review.",
     "reference": "README-guideline-writing.adoc#natural-phrasing",
     "failingExample": "Raporty jest gotowe."
+  },
+  {
+    "id": "Polish.OpeningPhraseComma",
+    "group": "Polish",
+    "name": "OpeningPhraseComma",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Comma after a Polish opening phrase that has no verb",
+    "rationale": "Polish separates clauses with commas, so a phrase such as W przypadku or Dzięki that opens a sentence without a verb joins its clause without one. A comma that opens a subordinate clause, an inserted clause, or an apposition stays.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "W przypadku płatności elektronicznych, wydrukuj dowód opłaty."
   }
 ]

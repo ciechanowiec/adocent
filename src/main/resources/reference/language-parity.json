@@ -117,5 +117,10 @@
       "LanguageTool.AGREEMENT_SENT_START"
     ],
     "reason": "English subject and verb number agreement is supplied by LanguageTool. The Polish built-in check covers complete unambiguous noun-copula-adjective clauses; ambiguous and more complex clauses remain outside this narrow check."
+  },
+  {
+    "rule": "Polish.OpeningPhraseComma",
+    "counterparts": [],
+    "reason": "Polish punctuation rejects a comma after an opening phrase that has no verb. English often puts a comma after an opening phrase, so an English counterpart would report acceptable punctuation."
   }
 ]

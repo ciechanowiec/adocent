@@ -1,0 +1,8 @@
+= Przykład
+
+W przypadku płatności elektronicznych, wydrukuj dowód opłaty.
+
+Dzięki temu rozwiązaniu, klienci szybciej otrzymują odpowiedź.
+
+. Zapłać za wniosek.
+. W razie awarii zasilania, uruchom generator.

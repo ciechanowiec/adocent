@@ -1,0 +1,26 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.OpeningPhraseComma",
+    "message": "Comma after the opening phrase 'W przypadku płatności elektronicznych', which has no verb and takes no comma",
+    "line": 3,
+    "column": 38,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.OpeningPhraseComma",
+    "message": "Comma after the opening phrase 'Dzięki temu rozwiązaniu', which has no verb and takes no comma",
+    "line": 5,
+    "column": 24,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.OpeningPhraseComma",
+    "message": "Comma after the opening phrase 'W razie awarii zasilania', which has no verb and takes no comma",
+    "line": 8,
+    "column": 27,
+    "severity": "error"
+  }
+]

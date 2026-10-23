@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class ConfigurationSchemaTest {
 
-    private static final int BUILT_IN_RULES = 173;
+    private static final int BUILT_IN_RULES = 174;
 
     /*
      * The schema requires the version key, so a fixture about anything else declares one. Without it
