@@ -6,5 +6,13 @@
     "line": 3,
     "column": 21,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.Units",
+    "message": "'5s' writes no non-breaking space between the number and the unit",
+    "line": 5,
+    "column": 19,
+    "severity": "error"
   }
 ]

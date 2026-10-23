@@ -1,3 +1,5 @@
 = Dokument
 
 Archiwum ma rozmiar 512MB.
+
+Żądanie wygasa po 5s.

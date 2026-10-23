@@ -19,6 +19,10 @@ import org.junit.jupiter.params.provider.ValueSource;
  *
  * <p>An ending in parentheses directly behind a word is objected to, the counterpart of a Polish
  * {@code kontenera(-ów)}, and a parenthesis holding a remark is left alone.
+ *
+ * <p>A unit written hard against its number is objected to, and a word that only begins like one is
+ * left alone: the decade {@code 1970s}, the ordinal {@code 21st} and a word the writer ran into the
+ * number. The Polish counterparts hold the same units and the Polish ways of naming a century.
  */
 class EnglishConventionTest {
 
@@ -73,5 +77,31 @@ class EnglishConventionTest {
     )
     void acceptsAParenthesisThatHoldsNoEnding(String text) {
         assertEquals(List.of(), new EnglishText(this.root).checked(new OptionalPlurals(), text), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "The request times out after 5s.", "The archive is 512MB after compression.",
+            "Polling runs every 250ms, then stops.", "The lease lasts 30min.", "The job retries after 12h.",
+            "The token expires after 21s.", "The timeout is 3600s.", "Wait 10s before retrying.",
+            "Keep the logs for 7d (one week)."
+        }
+    )
+    void objectsToAUnitAgainstItsNumber(String text) {
+        List<Finding> found = new EnglishText(this.root).checked(new Units(), text);
+        assertEquals(1, found.size(), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Ozone fell steadily since the late 1970s.", "Recovery is expected in the 21st century.",
+            "The 2nd attempt succeeded.", "The 1st and 31st runs failed.", "Mills spread in the 1800s and 2000s.",
+            "The request times out after 5{nbsp}s.", "The request times out after 21 s.", "Wait 5minutes first."
+        }
+    )
+    void acceptsANumberWithoutAUnitAgainstIt(String text) {
+        assertEquals(List.of(), new EnglishText(this.root).checked(new Units(), text), text);
     }
 }

@@ -13,11 +13,17 @@ import java.util.regex.Pattern;
  *
  * <p>The units are matched case for case, because the case of a unit symbol is part of the symbol:
  * a megabyte and a millibit are told apart by nothing else.
+ *
+ * <p>A unit ends its word, so letters that go on after it make the word something else, such as the
+ * ordinal {@code 21st}. A year from 1000 to 2090 that ends in zero and takes an {@code s}, such as
+ * {@code 1970s}, names a decade or a century rather than a count of seconds.
  */
 record Units() implements BuiltInCheck {
 
     private static final BannedWording SWEEP = new BannedWording(
-        Pattern.compile("\\b\\d+(?:B|kB|MB|GB|TB)|\\b\\d+(?:ns|ms|s|min|h|d)"),
+        Pattern.compile(
+            "\\b\\d+(?:B|kB|MB|GB|TB)(?!\\p{L})|\\b(?!(?:1\\d\\d|20\\d)0s\\b)\\d+(?:ns|ms|s|min|h|d)(?!\\p{L})"
+        ),
         "'%s' writes no non-breaking space between the number and the unit"
     );
 

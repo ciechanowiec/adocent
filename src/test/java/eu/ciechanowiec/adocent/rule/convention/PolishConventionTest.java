@@ -16,6 +16,9 @@ import org.junit.jupiter.params.provider.ValueSource;
  * <p>Each rule is shown objecting to the Polish forms it reads and leaving alone the correct Polish
  * that shares their spelling, such as {@code od} saying since when, the gender marker in
  * {@code Pan(i)} and the adjective {@code dolarowy}.
+ *
+ * <p>The unit convention objects to the same units written hard against a number as in English, and
+ * leaves alone the Polish ways of naming a decade or a century, which put no letter after the digits.
  */
 class PolishConventionTest {
 
@@ -114,5 +117,31 @@ class PolishConventionTest {
     )
     void acceptsAParenthesisThatHoldsNoAlternativeEnding(String text) {
         assertEquals(List.of(), new PolishText(this.root).checked(new OptionalPlurals(), text), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Żądanie wygasa po 5s.", "Archiwum ma rozmiar 512MB po kompresji.",
+            "Odpytywanie trwa 250ms, potem się kończy.", "Dzierżawa trwa 30min.", "Zadanie ponawia próbę po 12h.",
+            "Token wygasa po 21s.", "Limit czasu wynosi 3600s.", "Odczekaj 10s przed ponowieniem.",
+            "Przechowuj logi przez 7d (tydzień)."
+        }
+    )
+    void objectsToAUnitAgainstItsNumber(String text) {
+        List<Finding> found = new PolishText(this.root).checked(new Units(), text);
+        assertEquals(1, found.size(), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Ozon ubywa od końca lat 70.", "Odbudowa nastąpi w XXI wieku.", "Odbudowa nastąpi w 21. wieku.",
+            "Druga próba z 2. serii się powiodła.", "Młyny powstawały w XIX wieku i w roku 2000.",
+            "Żądanie wygasa po 5{nbsp}s.", "Żądanie wygasa po 21 s.", "Odczekaj najpierw 5minut."
+        }
+    )
+    void acceptsANumberWithoutAUnitAgainstIt(String text) {
+        assertEquals(List.of(), new PolishText(this.root).checked(new Units(), text), text);
     }
 }
