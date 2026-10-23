@@ -1,0 +1,10 @@
+ENGLISH,See https://example.org/guide[the guide. Part two] for details.,It helps.
+POLISH,Zobacz https://example.org/poradnik[poradnik. Część druga] po szczegóły.,To pomaga.
+ENGLISH,See link:https://example.org/faq[What do we know? Much^] first.,It helps.
+POLISH,Zobacz link:https://example.org/faq[Co wiemy? Sporo^] najpierw.,To pomaga.
+ENGLISH,See xref:#guide[the guide. Part two] first.,It helps.
+POLISH,Zobacz xref:#poradnik[poradnik. Część druga] najpierw.,To pomaga.
+ENGLISH,"See <<guide,the guide. Part two>> first.",It helps.
+POLISH,"Zobacz <<poradnik,poradnik. Część druga>> najpierw.",To pomaga.
+ENGLISH,Read https://example.org/faq[Is it safe?],Then go.
+POLISH,Przeczytaj https://example.org/faq[Czy to bezpieczne?],Potem idź.

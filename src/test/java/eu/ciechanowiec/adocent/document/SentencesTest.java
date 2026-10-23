@@ -79,6 +79,40 @@ class SentencesTest {
         assertEquals(second.length(), found.getLast().span().endColumn());
     }
 
+    /*
+     * A reference renders as one run of words, so the punctuation inside the words it shows ends no
+     * sentence, while a sentence ending on the bracket that closes a link still ends there.
+     */
+    @ParameterizedTest
+    @CsvFileSource(resources = "/sentence-boundaries/references.csv")
+    void endsNoSentenceInsideAReferenceButEndsOneAfterIt(
+        Language language, String first, String second, @TempDir Path workspace
+    ) {
+        String written = first + " " + second;
+        DocumentSource source = new Fixtures(workspace).sources(written);
+        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language);
+        assertEquals(List.of(first, second), found.stream().map(Sentence::text).toList());
+        assertEquals(first.length(), found.getFirst().span().endColumn());
+        assertEquals(first.length() + 2, found.getLast().span().startColumn());
+    }
+
+    /*
+     * The words of a link may end in a question mark followed by a space and the caret asking for a
+     * new window. Ending a sentence after the question mark would leave the link unclosed in it.
+     */
+    @ParameterizedTest
+    @CsvFileSource(resources = "/sentence-boundaries/linked.csv")
+    void keepsALinkEndingInPunctuationBeforeItsCaretInOneSentence(
+        Language language, String written, @TempDir Path workspace
+    ) {
+        DocumentSource source = new Fixtures(workspace).sources(written);
+        assertEquals(
+            List.of(written),
+            sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language).stream()
+                .map(Sentence::text).toList()
+        );
+    }
+
     @ParameterizedTest
     @CsvFileSource(resources = "/sentence-boundaries/abbreviations.csv")
     void preservesGenuineAndAmbiguousAbbreviationRules(

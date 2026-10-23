@@ -27,6 +27,11 @@ import java.util.Optional;
  * {@code `Structure.NumberingDepth`}, belongs to an identifier rather than ending a sentence, yet the
  * segmenter would end one there before the capital letter that follows it.
  *
+ * <p>A boundary the segmenter reads inside a link or a cross-reference is passed over, because the
+ * reference renders as one run of words. The words a link shows may end in a question mark followed
+ * by the caret asking for a new window, and a sentence ending between the two would hand each half of
+ * the link to the rules as though it were not a reference.
+ *
  * <p>Every sentence is measured against the source text rather than the filled-in copy of it, which
  * is what keeps the span of a sentence pointing at the wording its author wrote.
  *
@@ -48,13 +53,14 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
     List<Sentence> all() {
         String raw = this.fragment().raw();
         String segmented = new ReferenceCode(FootnoteMarkup.blanked(raw)).masked();
+        boolean[] referenced = ReferenceNaming.interior(segmented);
         List<Sentence> found = new ArrayList<>();
         int start = 0;
         int cursor = 0;
         for (String piece : SentenceBoundaries.in(segmented, this.language())) {
             cursor += piece.length();
             int end = FootnoteMarkup.attachedEnd(raw, cursor);
-            if (end > start) {
+            if (end > start && (end >= raw.length() || !referenced[end])) {
                 this.sentence(raw, start, end).ifPresent(found::add);
                 start = end;
             }

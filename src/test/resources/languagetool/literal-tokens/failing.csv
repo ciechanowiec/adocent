@@ -1,0 +1,9 @@
+language,body,rule,rejected
+POLISH,. https://example.org/faq/co-wiemy/[Co wiemy o szczepionkachh? ^],MORFOLOGIK_RULE_PL_PL,szczepionkachh
+ENGLISH,. https://example.org/faq/what-we-know/[What do we know about vaccinez? ^],MORFOLOGIK_RULE_EN_US,vaccinez
+POLISH,Zobacz https://pl.wikipedia.org/wiki/Odra_(choroba) terazz.,MORFOLOGIK_RULE_PL_PL,terazz
+ENGLISH,See https://en.wikipedia.org/wiki/Measles_(disease) noww.,MORFOLOGIK_RULE_EN_US,noww
+POLISH,Strona pl.wikipedia.org/wiki/Odra_(choroba) jest dobraa.,MORFOLOGIK_RULE_PL_PL,dobraa
+ENGLISH,The page en.wikipedia.org/wiki/Measles_(disease) is goodd.,MORFOLOGIK_RULE_EN_US,goodd
+POLISH,Wpis https://example.org/szukaj/[Co wiemy jest dobraa.,MORFOLOGIK_RULE_PL_PL,dobraa
+ENGLISH,The entry https://example.org/search/[What we know is goodd.,MORFOLOGIK_RULE_EN_US,goodd

@@ -414,7 +414,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
 
     private static List<RuleMatch> matched(JLanguageTool engine, Sentence sentence, String shown) {
         try {
-            return engine.check(shown);
+            return engine.check(new LiteralTokens(shown).shown(engine));
         } catch (IOException exception) {
             throw new FailedRunException(
                 "LanguageTool cannot read the sentence at line %d of %s".formatted(

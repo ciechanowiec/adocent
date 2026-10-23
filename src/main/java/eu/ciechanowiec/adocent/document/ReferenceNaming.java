@@ -119,6 +119,30 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered,
     }
 
     /**
+     * Marks every place of a text that falls inside a reference, past the character it opens on.
+     *
+     * <p>A reference renders as one run of words, so no sentence of the text ends inside one. A
+     * question mark at the end of the words a link shows is followed by the caret asking for a new
+     * window, and a boundary read between the two would leave each half of the link a sentence that
+     * no longer reads as a reference.
+     *
+     * @param text the text to read
+     * @return for each offset of the text, whether a boundary there would divide a reference
+     */
+    static boolean[] interior(String text) {
+        boolean[] interior = new boolean[text.length()];
+        REFERENCES.forEach(
+            pattern -> pattern.matcher(text).results().forEach(
+                match -> Arrays.fill(interior, match.start() + 1, match.end(), true)
+            )
+        );
+        new CrossReferences(text).all().forEach(
+            reference -> Arrays.fill(interior, reference.start() + 1, reference.end(), true)
+        );
+        return interior;
+    }
+
+    /**
      * Gives the text with the naming blanked out, of the same length as the text it was read from.
      *
      * @return the text, showing of every reference only the words it shows a reader
