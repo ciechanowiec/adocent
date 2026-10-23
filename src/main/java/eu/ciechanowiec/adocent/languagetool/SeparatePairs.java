@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -7,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedToken;
 import org.languagetool.AnalyzedTokenReadings;
@@ -26,7 +28,10 @@ import org.languagetool.rules.RuleMatch;
  * two share neither, they belong to different series, and the finding is left out. A preposition opens
  * a member that may stand beside a noun whose preposition is understood. An adjective followed by a
  * noun of its case opens that noun, and an adverb or a particle may open the word after it as well. A
- * word the dictionary does not know may be of any kind, so the finding stands. The paired
+ * word the dictionary does not know may be of any kind, so the finding stands. A conjunction directly
+ * after a pair of two single nouns of one case joins a member holding that pair, and when a later
+ * conjunction follows such a pair as well, the series of those members keeps its finding, as in {@code
+ * do szkoły lub placówki lub powrotem ze szkoły lub placówki lub}. The paired
  * {@code albo}, {@code ani} and {@code czy} keep the finding, because each of them can open both
  * members of one pair.
  */
@@ -67,6 +72,8 @@ final class SeparatePairs {
 
     private static final int TWO_CONJUNCTIONS = 2;
 
+    private static final int NESTED = 3;
+
     /**
      * Keeps a match unless the two conjunctions open members of different kinds.
      *
@@ -88,7 +95,35 @@ final class SeparatePairs {
             .count() == TWO_CONJUNCTIONS;
         Set<String> opened = member(MarkedTokens.after(match, first));
         Set<String> closed = member(MarkedTokens.after(match, pattern.getLast()));
-        return CONJUNCTIONS.contains(conjunction) && paired && !compatible(opened, closed);
+        return CONJUNCTIONS.contains(conjunction) && paired && !compatible(opened, closed)
+            && !outerSeries(match, pattern);
+    }
+
+    /*
+     * A conjunction that directly follows a pair of two single nouns of one case, as in "do szkoły lub
+     * placówki lub powrotem", joins a member holding that pair. When a later conjunction of the
+     * sentence follows such a pair as well, the outer conjunction repeats across a series of members,
+     * each holding its own pair, and the comma is due.
+     */
+    private static boolean outerSeries(RuleMatch match, List<AnalyzedTokenReadings> pattern) {
+        List<AnalyzedTokenReadings> tokens = new ArrayList<>(MarkedTokens.before(match, pattern.getFirst()));
+        tokens.addAll(pattern);
+        int closing = tokens.size() - 1;
+        tokens.addAll(MarkedTokens.after(match, pattern.getLast()));
+        String conjunction = pattern.getFirst().getToken();
+        return pattern.size() == NESTED && closesPair(tokens, closing, conjunction)
+            && IntStream.range(closing + 1, tokens.size()).anyMatch(later -> closesPair(tokens, later, conjunction));
+    }
+
+    private static boolean closesPair(List<AnalyzedTokenReadings> tokens, int at, String conjunction) {
+        boolean placed = at >= NESTED && conjunction.equalsIgnoreCase(tokens.get(at).getToken())
+            && conjunction.equalsIgnoreCase(tokens.get(at - 2).getToken());
+        return placed && sameCase(tokens.get(at - NESTED), tokens.get(at - 1));
+    }
+
+    private static boolean sameCase(AnalyzedTokenReadings first, AnalyzedTokenReadings second) {
+        Set<String> cases = kinds(second);
+        return kinds(first).stream().filter(kind -> kind.startsWith(NOUN)).anyMatch(cases::contains);
     }
 
     /*

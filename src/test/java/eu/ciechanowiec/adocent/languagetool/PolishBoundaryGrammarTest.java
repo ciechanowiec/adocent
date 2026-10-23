@@ -9,6 +9,7 @@ import java.util.Set;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -19,7 +20,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * within the corresponding constructions instead of imposing Polish punctuation on English prose.
  *
  * <p>A repeated {@code lub} or {@code oraz} opening members of different kinds joins two separate
- * pairs and takes no comma, while a series of three members keeps its finding. An English counterpart
+ * pairs and takes no comma, while a series of three members keeps its finding, as does a series whose
+ * members each end with a pair of nouns. An English counterpart
  * of a doubled conjunction stays reported as a repeated word. A number with one letter closed by a
  * period or following a legal unit designates an inserted article in Polish and an article or paragraph
  * in English. Neither is reported, while a wrong ordinal ending stays reported in both languages, also
@@ -80,6 +82,32 @@ class PolishBoundaryGrammarTest {
     )
     void retainsAlternativeFindingsWithoutTwoPrepositionalObjectsAndTwoActions(String body) {
         assertEquals(1, this.findings(Language.POLISH, body).size(), body);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "POLISH|Utrudnienie w dotarciu do szkoły lub placówki lub powrotem ze szkoły lub placówki lub w"
+                + " organizacji zajęć.|[46, 82]",
+            "ENGLISH|The disruption concerns reaching the school or facility or or returning from the school or"
+                + " facility or organizing classes.|[57]",
+            "POLISH|Utrudnienie w dotarciu do szkoły lub placówki lub powrotem ze szkoły lub placówki lub"
+                + " organizacji zajęć.|[46, 82]",
+            "POLISH|Utrudnienie w dotarciu do szkoły lub placówki lub powrotem do domu.|[]",
+            "ENGLISH|The disruption concerns reaching the school or facility or returning home.|[]",
+            "POLISH|Utrudnienie w dotarciu do szkoły lub placówki lub powrotem ze szkoły lub placówki.|[]",
+            "ENGLISH|The disruption concerns reaching the school or facility or returning from the school or"
+                + " facility.|[]",
+            "POLISH|Zakup książek lub zeszytów lub długopisów.|[27]",
+            "POLISH|Utrudnienie w dotarciu do szkoły oraz placówki oraz powrotem ze szkoły oraz placówki"
+                + " oraz w organizacji zajęć.|[47, 85]"
+        }
+    )
+    void retainsTheOuterConjunctionOfASeriesOfPairs(Language language, String body, String columns) {
+        List<Integer> written = this.findings(language, body).stream()
+            .map(finding -> finding.finding().span().startColumn()).toList();
+        assertEquals(columns, written.toString(), body);
     }
 
     private List<LanguageToolFinding> findings(Language language, String body) {
