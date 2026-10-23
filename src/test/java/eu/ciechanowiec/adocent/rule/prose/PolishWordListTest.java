@@ -104,6 +104,71 @@ class PolishWordListTest {
         );
     }
 
+    static Stream<String> repeatingInEveryForm() {
+        return Stream.of(
+            "Wózek cofnął się do tyłu o metr.",
+            "Cofnij się do tyłu o krok.",
+            "Pojazd cofający się do tyłu włącza sygnał.",
+            "Kurier wrócił z powrotem do magazynu.",
+            "Wróć z powrotem do menu.",
+            "Pracownicy wracający z powrotem z urlopu zgłaszają się do działu.",
+            "Zespół kontynuował dalej testy.",
+            "Kontynuuj dalej instalację.",
+            "Prace kontynuowane dalej przez zespół trwają rok.",
+            "Zespół nadal kontynuował testy.",
+            "Nadal kontynuuj instalację.",
+            "Prace nadal kontynuowane przez zespół trwają rok.",
+            "Technik ponownie powtórzył pomiar.",
+            "Ponownie powtórz pomiar.",
+            "Ponownie powtórzony pomiar dał ten sam wynik.",
+            "Zespoły współpracowały razem przez rok.",
+            "Współpracujcie razem nad raportem.",
+            "Działy współpracujące razem dzielą budżet.",
+            "Uważaj, aby nie spaść w dół.",
+            "Nie spadnij w dół ze schodów.",
+            "Kamienie spadające w dół blokują drogę.",
+            "Operator podniósł do góry ramię dźwigu.",
+            "Podnieś do góry pokrywę.",
+            "Pokrywa podniesiona do góry odsłania złącze.",
+            "Operator podnosi do góry ramię dźwigu.",
+            "Wiatr uniósł do góry liście.",
+            "Unieś do góry ramię.",
+            "Liczba cząstek unoszonych do góry rośnie.",
+            "Ciepłe powietrze unosi się do góry."
+        );
+    }
+
+    static Stream<String> sharingAWordWithARepetition() {
+        return Stream.of(
+            "Wózek cofnął się o metr.",
+            "Kurier wrócił do magazynu.",
+            "Wróć do menu.",
+            "Kontynuuj, dalej opisano kolejne kroki.",
+            "Technik powtórzył pomiar.",
+            "Zespoły współpracowały przez rok.",
+            "Kamienie spadające z hałdy blokują drogę.",
+            "Operator podniósł ramię dźwigu.",
+            "Podnieś pokrywę.",
+            "Podnieś skrzynię do górnej półki.",
+            "Limit można podnieść do 64 GB.",
+            "Wiatr uniósł liście.",
+            "Liczba cząstek unoszonych przez prąd rośnie.",
+            "Unieś ramię do górnej pozycji."
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("repeatingInEveryForm")
+    void objectsToAPhraseThatSaysOneThingTwiceInEveryFormOfItsVerb(String text) {
+        assertEquals(1, new PolishText(this.root).checked(new Needless(), text).size(), text);
+    }
+
+    @ParameterizedTest
+    @MethodSource("sharingAWordWithARepetition")
+    void leavesAloneTheVerbWithoutTheWordThatRepeatsIt(String text) {
+        assertEquals(List.of(), new PolishText(this.root).checked(new Needless(), text), text);
+    }
+
     @ParameterizedTest
     @MethodSource("rejected")
     void objectsToTheWordingOfItsCorpus(BuiltInCheck check, String text) {

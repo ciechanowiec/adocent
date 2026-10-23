@@ -72,6 +72,40 @@ class EnglishProseTest {
         );
     }
 
+    static Stream<String> repeatingInEveryForm() {
+        return Stream.of(
+            "They raised up the banner.",
+            "Raise up the lid before you plug in the cable.",
+            "The crane raises up the beam.",
+            "Raising up the lid exposes the port.",
+            "The crowd rose up from the seats.",
+            "The crowd ROSE UP from the seats."
+        );
+    }
+
+    static Stream<String> sharingAWordWithARepetition() {
+        return Stream.of(
+            "They raised the banner.",
+            "The limit can be raised up to 64 GB.",
+            "Prices rose up to 5 percent.",
+            "The rose upholstery fades in the sun.",
+            "Raise the lid and look up.",
+            "Raise the crate to the upper shelf."
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("repeatingInEveryForm")
+    void objectsToAPhraseThatSaysOneThingTwiceInEveryFormOfItsVerb(String text) {
+        assertEquals(1, new EnglishText(this.root).checked(new Needless(), text).size(), text);
+    }
+
+    @ParameterizedTest
+    @MethodSource("sharingAWordWithARepetition")
+    void leavesAloneTheVerbWithoutTheWordThatRepeatsIt(String text) {
+        assertEquals(List.of(), new EnglishText(this.root).checked(new Needless(), text), text);
+    }
+
     @ParameterizedTest
     @MethodSource("rejected")
     void objectsToTheWordingTheRuleReads(BuiltInCheck check, String text) {
