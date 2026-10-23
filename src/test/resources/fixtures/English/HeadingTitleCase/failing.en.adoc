@@ -7,3 +7,7 @@ The section explains the setting.
 == Eviction limits
 
 The section names the limits.
+
+== Volcanoes beyond Earth
+
+The probe circles Earth every day.

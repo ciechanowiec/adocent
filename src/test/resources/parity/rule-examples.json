@@ -3018,6 +3018,34 @@
     "pl": "== Zasady usuwania wpisów"
   },
   {
+    "enRule": "English.HeadingTitleCase",
+    "plRule": "Polish.HeadingSentenceCase",
+    "scenario": "declined-name",
+    "en": "The probe circles Earth every day.\n\n== Volcanoes Beyond Earth",
+    "pl": "Sonda krąży wokół Ziemi co dobę.\n\n== Wulkany poza Ziemią"
+  },
+  {
+    "enRule": "English.HeadingTitleCase",
+    "plRule": "Polish.HeadingSentenceCase",
+    "scenario": "declined-name-neighbour",
+    "en": "The probe circles Earth every day.\n\n== <error>Volcanoes beyond Earth</error>",
+    "pl": "Sonda krąży wokół Ziemi co dobę.\n\n== <error>Wulkany Poza Ziemią</error>"
+  },
+  {
+    "enRule": "English.HeadingTitleCase",
+    "plRule": "Polish.HeadingSentenceCase",
+    "scenario": "question-series",
+    "en": "== How Many Doses Are Needed? Who Pays for the Vaccine",
+    "pl": "== Ile dawek trzeba podać? Kto płaci za szczepienie"
+  },
+  {
+    "enRule": "English.HeadingTitleCase",
+    "plRule": "Polish.HeadingSentenceCase",
+    "scenario": "question-series-capital",
+    "en": "== <error>How Many Doses Are Needed? Who pays for the Vaccine</error>",
+    "pl": "== <error>Ile dawek trzeba podać? Kto Płaci za szczepienie</error>"
+  },
+  {
     "enRule": "English.InterrogativeHeadings",
     "plRule": "Polish.InterrogativeHeadings",
     "scenario": "question-heading",

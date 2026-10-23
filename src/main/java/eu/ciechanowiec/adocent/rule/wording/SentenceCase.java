@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.regex.MatchResult;
+import java.util.stream.Stream;
 
 /**
  * The later words of a heading or paragraph header written in sentence case.
@@ -25,12 +26,26 @@ import java.util.regex.MatchResult;
  * Acronyms, identifiers, code and declared names never reach this judgement,
  * because the reading of the heading's case already leaves them out.
  *
+ * <p>A language that declines its names may also accept another form of a name. A heading word then
+ * keeps its capital when it opens with the same letters as a single word the prose capitalizes by
+ * choice or the vocabulary declares with a capital, as {@code Ziemią} shares its opening with
+ * {@code Ziemi}. A form recognized this way vouches for itself alone and not for the words beside it,
+ * so a capital that stands next to it is still judged.
+ *
  * @param capital the dictionary readings of capitalized words in the document's language
  * @param chosen  the words the document's prose capitalizes by choice
+ * @param stem    the number of opening letters another form of a name has to share, or zero when only
+ *                the exact spelling counts
  */
-public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen) {
+public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen, int stem) {
 
     private static final String NONE = "";
+
+    private static final String SPACE = " ";
+
+    private static final int EXACT = 0;
+
+    private static final int DECLINED = 4;
 
     /**
      * Prepares the judgement for one document.
@@ -41,7 +56,21 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen) {
      */
     public static SentenceCase of(ParsedDocument parsed, Vocabulary vocabulary) {
         return new SentenceCase(
-            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.of(parsed)
+            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.of(parsed), EXACT
+        );
+    }
+
+    /**
+     * Prepares the judgement for one document whose language declines its names.
+     *
+     * @param parsed     the document whose headings are judged
+     * @param vocabulary the vocabulary the document declares its own terms in
+     * @return the judgement, which also accepts another form of a name the prose or the vocabulary
+     *         capitalizes
+     */
+    public static SentenceCase declined(ParsedDocument parsed, Vocabulary vocabulary) {
+        return new SentenceCase(
+            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.of(parsed), DECLINED
         );
     }
 
@@ -53,10 +82,22 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen) {
      * @return whether no later word carries a capital that neither the dictionary nor the document explains
      */
     public boolean lowered(HeadingCase casing, String written) {
+        return this.lowered(casing, casing.laterIndices(written));
+    }
+
+    /**
+     * Says whether every given word of a heading that has to be in lowercase is.
+     *
+     * @param casing the words of the heading that establish its case
+     * @param later  the positions, among the ordinary words, of the words to judge
+     * @return whether none of those words carries a capital that neither the dictionary nor the document
+     *         explains
+     */
+    public boolean lowered(HeadingCase casing, List<Integer> later) {
         List<MatchResult> occurrences = casing.occurrences();
         List<MatchResult> names = this.chosen().occurrences(casing.wording());
         List<String> words = casing.ordinary();
-        return casing.laterIndices(written).stream()
+        return later.stream()
             .noneMatch(index -> !covered(occurrences.get(index), names) && this.misplaced(words, index));
     }
 
@@ -70,8 +111,15 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen) {
     }
 
     private boolean explained(List<String> words, int index) {
-        return this.named(words.get(index)) || this.named(neighbour(words, index - 1))
-            || this.named(neighbour(words, index + 1));
+        return this.named(words.get(index)) || this.kindred(words.get(index))
+            || this.named(neighbour(words, index - 1)) || this.named(neighbour(words, index + 1));
+    }
+
+    private boolean kindred(String word) {
+        return this.stem() > EXACT && word.length() >= this.stem()
+            && Stream.concat(this.chosen().words().stream(), this.capital().vocabulary().accepted().stream())
+                .filter(name -> !name.contains(SPACE) && name.length() >= this.stem())
+                .anyMatch(name -> name.regionMatches(0, word, 0, this.stem()));
     }
 
     private boolean named(String word) {

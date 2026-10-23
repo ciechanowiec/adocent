@@ -25,6 +25,12 @@ import java.util.List;
  * capitalizes by choice, a word beside either of those, an unknown word and an exact declared name
  * keep their own case.
  *
+ * <p>Polish declines its names, so a heading often writes a name in another form than the prose:
+ * {@code Wulkany poza Ziemią} after {@code wokół Ziemi}. A word sharing its first four
+ * letters with a single word the prose capitalizes by choice or the vocabulary declares keeps its
+ * capital as well. A heading of several questions or exclamations opens each of them with a capital,
+ * so the first word after a question mark or an exclamation mark may keep its capital too.
+ *
  * @param vocabulary the vocabulary the document declares its own terms in
  */
 record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
@@ -36,7 +42,7 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        SentenceCase sentence = SentenceCase.of(parsed, this.vocabulary());
+        SentenceCase sentence = SentenceCase.declined(parsed, this.vocabulary());
         return new Wording(parsed).headings().stream()
             .filter(heading -> !this.sentenced(heading, sentence))
             .map(HeadingSentenceCase::at)
@@ -50,8 +56,12 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
     private boolean sentenced(WordedHeading heading, SentenceCase sentence) {
         HeadingTitle title = HeadingTitle.of(heading);
         HeadingCase casing = new HeadingCase(title.wording(), List.of(), this.vocabulary());
+        List<Integer> reopened = casing.reopenedIndices();
+        List<Integer> later = casing.laterIndices(title.written()).stream()
+            .filter(index -> !reopened.contains(index))
+            .toList();
         return casing.opening(title.written()).map(HeadingCase::capitalized).orElse(true)
-            && sentence.lowered(casing, title.written());
+            && sentence.lowered(casing, later);
     }
 
     private static Finding at(WordedHeading heading) {

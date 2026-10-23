@@ -7,3 +7,7 @@ Sekcja opisuje to ustawienie.
 == Limity Usuwania
 
 Sekcja podaje limity.
+
+== Wulkany Poza Ziemią
+
+Sonda krąży wokół Ziemi co dobę.

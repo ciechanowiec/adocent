@@ -21,7 +21,8 @@ import org.junit.jupiter.params.provider.CsvSource;
  *
  * <p>The dictionary reads {@code Reguły} and {@code Zasady} as surnames as well as ordinary nouns, so
  * a name reading alone keeps no capital. A word known only as a name and a spelling the document's
- * prose capitalizes by choice keep theirs.
+ * prose capitalizes by choice keep theirs. Another form of such a name keeps its capital too, and so
+ * does the first word after a question mark or an exclamation mark inside the heading.
  */
 class HeadingSentenceCaseTest {
 
@@ -46,11 +47,70 @@ class HeadingSentenceCaseTest {
         assertEquals(expected, raised(root, prose + "\n\n== " + heading + "\n\nSerwer zapisuje plik.").size());
     }
 
-    @SneakyThrows
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Wulkany poza Ziemią|Sonda okrąża Ziemię co dobę.|0",
+            "Wulkany poza Ziemią|Sonda krąży wokół Ziemi co dobę.|0",
+            "Wulkany poza Ziemią|Klient opłaca fakturę.|1",
+            "Wulkany poza Ziemią|Ziemia krąży wokół Słońca.|1",
+            "Wulkany poza Ziemią|Sonda mija Ziel co dobę.|1",
+            "Wulkany Poza Ziemią|Sonda okrąża Ziemię co dobę.|1",
+            "Wulkany poza Ziemią i Księżycem|Sonda okrąża Ziemię co dobę.|1"
+        }
+    )
+    void keepsAnotherFormOfANameTheProseCapitalizes(String heading, String prose, int expected, @TempDir Path root) {
+        assertEquals(expected, raised(root, prose + "\n\n== " + heading + "\n\nSerwer zapisuje plik.").size());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Pomiary w zlewni potoku Wilczego|Wilczy|0",
+            "Pomiary w zlewni potoku Wilczego|Wilczego|0",
+            "Pomiary w zlewni potoku Wilczego|wilczy|1",
+            "Pomiary w zlewni potoku Wilczego|Wil|1",
+            "Pomiary w zlewni potoku Wilczego|Dolny Wilczy|1",
+            "Pomiary w Zlewni potoku Wilczego|Wilczy|1"
+        }
+    )
+    void keepsAnotherFormOfANameTheVocabularyDeclares(
+        String heading, String declared, int expected, @TempDir Path root
+    ) {
+        HeadingSentenceCase casing = new HeadingSentenceCase(new Vocabulary(Set.of(declared)));
+        assertEquals(expected, raised(casing, root, "== " + heading + "\n\nSerwer zapisuje plik.").size());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Ile dawek trzeba podać? Kto płaci za szczepienie|0",
+            "Termin mija w piątek! Kto płaci za szczepienie|0",
+            "Czy szczepienie boli? Ile dawek trzeba podać? Kto płaci|0",
+            "Ile dawek trzeba podać? \"Kto płaci\" za szczepienie|0",
+            "Ile dawek trzeba podać? kto płaci za szczepienie|0",
+            "Ile dawek trzeba podać? Kto Płaci za szczepienie|1",
+            "Ile dawek trzeba podać. Kto płaci za szczepienie|1",
+            "Ile dawek trzeba podać, Kto płaci za szczepienie|1",
+            "Ile Dawek trzeba podać? Kto płaci za szczepienie|1"
+        }
+    )
+    void opensEachQuestionOrExclamationWithACapital(String heading, int expected, @TempDir Path root) {
+        assertEquals(expected, raised(root, "== " + heading + "\n\nSerwer zapisuje plik.").size());
+    }
+
     private static List<Finding> raised(Path root, String body) {
+        return raised(CASING, root, body);
+    }
+
+    @SneakyThrows
+    private static List<Finding> raised(HeadingSentenceCase casing, Path root, String body) {
         Path file = root.resolve("dokument.adoc");
         Files.writeString(file, "= Tytuł dokumentu\n\n" + body + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return CASING.findings(new DocumentParse(repository, repository.required(file), Language.POLISH).parsed());
+        return casing.findings(new DocumentParse(repository, repository.required(file), Language.POLISH).parsed());
     }
 }

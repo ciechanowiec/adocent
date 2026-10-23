@@ -14,5 +14,13 @@
     "line": 7,
     "column": 4,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.HeadingSentenceCase",
+    "message": "'Wulkany Poza Ziemią' is outside sentence case, where a Polish heading capitalizes its first word and its proper names alone",
+    "line": 11,
+    "column": 4,
+    "severity": "error"
   }
 ]

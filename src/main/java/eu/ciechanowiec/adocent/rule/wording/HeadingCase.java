@@ -31,6 +31,8 @@ public record HeadingCase(String wording, List<String> excepted, Vocabulary voca
 
     private static final Pattern WORD = Pattern.compile("\\p{L}[\\p{L}'-]*");
 
+    private static final Pattern ENDED = Pattern.compile("[?!][\\s\"'(\\[*_]*$");
+
     /**
      * Copies the exceptions so that the reading stays the reading the rule declared.
      */
@@ -85,6 +87,20 @@ public record HeadingCase(String wording, List<String> excepted, Vocabulary voca
         List<MatchResult> words = this.words().toList();
         return IntStream.range(0, words.size())
             .filter(index -> !initial(written, words.get(index).start()))
+            .boxed()
+            .toList();
+    }
+
+    /**
+     * Gives the positions, among the ordinary words, of the words opening a sentence after a question
+     * mark or an exclamation mark inside the heading.
+     *
+     * @return those positions in {@link #ordinary()}, in ascending order
+     */
+    public List<Integer> reopenedIndices() {
+        List<MatchResult> words = this.words().toList();
+        return IntStream.range(0, words.size())
+            .filter(index -> ENDED.matcher(this.wording().substring(0, words.get(index).start())).find())
             .boxed()
             .toList();
     }

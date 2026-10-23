@@ -7,3 +7,11 @@ Sekcja opisuje to ustawienie.
 == Rozmiary bufora, jego wpisów i magazynu
 
 Sekcja podaje rozmiary.
+
+== Wulkany poza Ziemią
+
+Sonda krąży wokół Ziemi co dobę.
+
+== Ile dawek trzeba podać? Kto płaci za szczepienie
+
+Sekcja odpowiada na oba pytania.

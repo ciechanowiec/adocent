@@ -11,3 +11,11 @@ The section explains the check.
 == Sizes of a Cache, Its Entries, and the Store
 
 The section lists the sizes.
+
+== Volcanoes Beyond Earth
+
+The probe circles Earth every day.
+
+== How Many Doses Are Needed? Who Pays for the Vaccine
+
+The section answers both questions.
