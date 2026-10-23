@@ -1,0 +1,26 @@
+[
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.ScriptBoundary",
+    "message": "Raised or lowered digits joined to the next word, which renders the number and the word as one; type a space after the closing mark, as in '21^00^ w'",
+    "line": 3,
+    "column": 24,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.ScriptBoundary",
+    "message": "Raised or lowered digits joined to the next word, which renders the number and the word as one; type a space after the closing mark, as in '21^00^ w'",
+    "line": 5,
+    "column": 23,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.ScriptBoundary",
+    "message": "Raised or lowered digits joined to the next word, which renders the number and the word as one; type a space after the closing mark, as in '21^00^ w'",
+    "line": 7,
+    "column": 20,
+    "severity": "error"
+  }
+]

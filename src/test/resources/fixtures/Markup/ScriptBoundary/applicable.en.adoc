@@ -1,0 +1,9 @@
+= Title
+
+The office closes at 21^00^, and the guard leaves at 22^00^-ish.
+
+An escaped mark such as 21\^00^on is shown as written.
+
+The code 21^0a^b and the value 21^00^1 hold no word after the digits.
+
+The office opens at 7^30^am.

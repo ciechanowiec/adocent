@@ -642,6 +642,17 @@
     "failingExample": "The pool keeps t__en connections__ open."
   },
   {
+    "id": "Markup.ScriptBoundary",
+    "group": "Markup",
+    "name": "ScriptBoundary",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Superscript or subscript digits after a number joined directly to a following letter",
+    "rationale": "Raised or lowered digits after a number belong to that number, so a letter typed directly after the closing mark joins the next word to the number and drops the space between them.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "The office closes at 21^00^on Fridays."
+  },
+  {
     "id": "Markup.NoUnicodeEllipsis",
     "group": "Markup",
     "name": "NoUnicodeEllipsis",

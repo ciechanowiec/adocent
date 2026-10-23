@@ -1,0 +1,19 @@
+= Dokument
+
+Woda to H~2~O, a ślad podaje się w kg CO~2~e.
+
+Pokój ma 20 m^2^, a na 2^gim^ piętrze stoi x^n^ biurek.
+
+Pula utrzymuje połączenia^1^, a podręcznik L^A^T~E~X je objaśnia.
+
+Licznik osiągnął 10^6^ jednostek, a biuro zamyka się o godzinie 21^00^.
+
+Dosłowny zapis `21^00^w` zostaje bez zmian.
+
+----
+zamyka o 21^00^w piątki
+----
+
+....
+zamyka o 21^00^w piątki
+....

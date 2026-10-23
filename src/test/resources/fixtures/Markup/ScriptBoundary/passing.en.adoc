@@ -1,0 +1,19 @@
+= Title
+
+Water is H~2~O, and the footprint is given in kg CO~2~e.
+
+The room measures 20 m^2^, and the 2^nd^ floor holds x^n^ desks.
+
+The pool holds connections^1^, and the L^A^T~E~X manual explains them.
+
+The count reached 10^6^ units, and the office closes at 21^00^.
+
+The literal `21^00^on` stays as written.
+
+----
+closes at 21^00^on Fridays
+----
+
+....
+closes at 21^00^on Fridays
+....

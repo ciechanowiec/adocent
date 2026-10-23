@@ -441,6 +441,7 @@
         "Markup.NoCurlyQuotes",
         "Markup.CodedComma",
         "Markup.ItalicsInsideWord",
+        "Markup.ScriptBoundary",
         "Markup.NoUnicodeEllipsis",
         "Markup.NoBreakSpace",
         "Markup.RenderDiagnostics",

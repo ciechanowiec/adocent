@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Markup.ScriptBoundary
+Biuro zamyka się o godzinie 21^00^w piątki.

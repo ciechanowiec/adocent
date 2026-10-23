@@ -1,0 +1,9 @@
+= Dokument
+
+Biuro zamyka się o godzinie 21^00^, a strażnik wychodzi o 22^00^-ej.
+
+Poprzedzony ukośnikiem znak, taki jak 21\^00^w, jest pokazany dosłownie.
+
+Kod 21^0a^b i wartość 21^00^1 nie mają słowa po cyfrach.
+
+Biuro otwiera się o godzinie 7^30^rano.

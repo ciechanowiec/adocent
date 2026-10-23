@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.ScriptBoundary",
+    "message": "Raised or lowered digits joined to the next word, which renders the number and the word as one; type a space after the closing mark, as in '21^00^ w'",
+    "line": 9,
+    "column": 31,
+    "severity": "error"
+  }
+]
