@@ -2,9 +2,25 @@
   {
     "path": "failing.en.adoc",
     "rule": "Prose.Exclamation",
-    "message": "Exclamation point in body text, where the sentence carries its own weight",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
     "line": 3,
     "column": 24,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.Exclamation",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.Exclamation",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
+    "line": 7,
+    "column": 32,
     "severity": "error"
   }
 ]

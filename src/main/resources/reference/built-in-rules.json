@@ -384,7 +384,7 @@
     "languages": "any",
     "severity": "error",
     "summary": "Citation footnote without a final period, or ordinary footnote without final sentence punctuation",
-    "rationale": "A citation ends its source record with a period. Ordinary footnotes preserve the punctuation of statements, questions, and exclamations.",
+    "rationale": "A citation ends its source record with a period. Ordinary footnotes preserve the punctuation of statements, questions, and quoted exclamations.",
     "reference": "README-guideline-writing.adoc#footnote-punctuation",
     "failingExample": "The pool is sized by hand.footnote:[The default is thirty connections]"
   },
@@ -934,8 +934,8 @@
     "languages": "any",
     "severity": "error",
     "summary": "Exclamation point in body text",
-    "rationale": "An exclamation point asks the reader to supply emphasis the sentence did not earn.",
-    "reference": "README-guideline-writing.adoc#natural-phrasing",
+    "rationale": "An exclamation point asks the reader to supply emphasis the sentence did not earn. A warning that needs attention belongs in an admonition block, whose label, such as WARNING: or NOTE:, sets it apart.",
+    "reference": "README.adoc#built-in-rules",
     "failingExample": "The pool is empty!"
   },
   {

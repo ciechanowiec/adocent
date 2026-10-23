@@ -2637,7 +2637,7 @@ Muzeum otwiera się o 10:00.footnote:godziny-otwarcia[<<informacje-dla-zwiedzaja
 [[interpunkcja-przypisow]]
 === Kropki w przypisach źródłowych, interpunkcja zdań w pozostałych
 
-xref:#przypis-zrodlowy[Przypis źródłowy] kończy się kropką po ostatniej pozycji źródła. Zwykły przypis kończy się znakiem wymaganym przez ostatnie zdanie: kropką, znakiem zapytania lub wykrzyknikiem. Ponowne użycie przypisu w postaci `+footnote:id[]+` nie dodaje tekstu, więc wewnątrz nawiasów nie dodaje się interpunkcji.
+xref:#przypis-zrodlowy[Przypis źródłowy] kończy się kropką po ostatniej pozycji źródła. Zwykły przypis kończy się znakiem wymaganym przez ostatnie zdanie: kropką lub znakiem zapytania. Wykrzyknikiem kończy się tylko wtedy, gdy ten znak zamyka cytat. Ponowne użycie przypisu w postaci `+footnote:id[]+` nie dodaje tekstu, więc wewnątrz nawiasów nie dodaje się interpunkcji.
 
 [.bad-example]
 .{bad-icon} Zły przykład

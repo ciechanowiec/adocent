@@ -1,3 +1,7 @@
 = Dokument
 
 Zamknij drzwi!
+
+Pamiętaj! Spóźniona wpłata nalicza karę.
+
+WARNING: Spóźniona wpłata nalicza karę!

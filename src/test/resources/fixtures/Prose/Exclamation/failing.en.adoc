@@ -1,3 +1,7 @@
 = Title
 
 The pool drains in one second!
+
+Remember! A late payment adds a fine.
+
+WARNING: A late payment adds a fine!

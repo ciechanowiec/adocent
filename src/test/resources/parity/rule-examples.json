@@ -1956,6 +1956,36 @@
     "pl": "Zamknij <error>drzwi!</error>\n\nZapisz <error>raport!</error>"
   },
   {
+    "rule": "Prose.Exclamation",
+    "scenario": "warning-label",
+    "en": "<error>Remember!</error> A late payment adds a fine.",
+    "pl": "<error>Pamiętaj!</error> Spóźniona wpłata nalicza karę."
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "emphasized-warning-label",
+    "en": "_<error>Caution!</error>_ The floor is wet.",
+    "pl": "_<error>Uwaga!</error>_ Podłoga jest mokra."
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "admonition",
+    "en": "WARNING: A late payment adds a fine.",
+    "pl": "WARNING: Spóźniona wpłata nalicza karę."
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "admonition-exclamation",
+    "en": "WARNING: A late payment adds a <error>fine!</error>",
+    "pl": "WARNING: Spóźniona wpłata nalicza <error>karę!</error>"
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "inline-quotation",
+    "en": "The sign on the gate reads \"`Stop!`\" in red letters.",
+    "pl": "Napis na bramie brzmi \"`Stop!`\" i jest czerwony."
+  },
+  {
     "rule": "Prose.Hyperbole",
     "scenario": "defect-1",
     "en": "It <error>works!!</error>",

@@ -2,7 +2,7 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Prose.Exclamation",
-    "message": "Exclamation point in body text, where the sentence carries its own weight",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
     "line": 8,
     "column": 9,
     "severity": "error"

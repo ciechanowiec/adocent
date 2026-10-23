@@ -21,7 +21,8 @@ record Exclamation() implements BuiltInCheck {
 
     private static final TokenSweep SWEEP = new TokenSweep(
         Pattern.compile(SHOUT),
-        "Exclamation point in body text, where the sentence carries its own weight"
+        "Exclamation point in body text; end the sentence with a period, and set a warning in an "
+            + "admonition block such as WARNING: or NOTE:"
     );
 
     @Override

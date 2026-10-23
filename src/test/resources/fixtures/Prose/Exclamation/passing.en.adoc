@@ -1,3 +1,7 @@
 = Title
 
 The pool drains in one second.
+
+WARNING: A late payment adds a fine.
+
+The sign on the gate reads "`Stop!`" in red letters.

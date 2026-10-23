@@ -1,3 +1,7 @@
 = Dokument
 
 Zamknij drzwi.
+
+WARNING: Spóźniona wpłata nalicza karę.
+
+Napis na bramie brzmi "`Stop!`" i jest czerwony.
