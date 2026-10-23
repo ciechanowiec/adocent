@@ -38,7 +38,7 @@ public record TerminologyChecks(Vocabulary vocabulary) {
      */
     public List<BuiltInCheck> all() {
         return List.of(
-            new Abbreviations(),
+            new Abbreviations(this.vocabulary()),
             new Acronyms(this.vocabulary()),
             new WordList(this.vocabulary()),
             new Diacritical(),

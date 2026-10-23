@@ -423,6 +423,7 @@ Really Simple Security
 . xref:#project-vocabulary[Project vocabulary] adds terms to the embedded vocabulary and the language's spelling dictionary. A xref:#vocabulary-entry[single-word entry] accepts its spelling and fixes its case when no bracketed first letter is used. A project term also affects the acronym check. A declared word with a period inside, such as `Ops.Hub`, isn't read as two sentences without a space between them. Other grammar checks keep their own scope.
 . The embedded Polish vocabulary accepts the file system term `i-węzeł` in its singular and plural forms, including a capital initial letter at the start of a sentence. These entries apply to Polish passages and preserve the spelling checks for surrounding words.
 . [[exact-name]]An exact multiword name in the xref:#project-vocabulary[project vocabulary] has broader protection within that whole phrase. It preserves its prose wording, dates, character choices, and English spelling choices. List case and spelling checks also preserve it. An exact article-and-name phrase can override the English article check. A partial name or a name in another case keeps the ordinary checks.
+. A shortened word inside an xref:#exact-name[exact multiword name], such as `init` in `init container`, isn't reported. Neither is one inside the name with an ending on its last word, as in `init containers`.
 
 [[rules-and-exceptions]]
 == Rules and Exceptions

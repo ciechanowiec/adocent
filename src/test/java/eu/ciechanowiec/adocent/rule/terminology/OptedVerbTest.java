@@ -7,9 +7,11 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.PolishText;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -58,7 +60,10 @@ class OptedVerbTest {
 
     @Test
     void stillReportsAPolishClipping(@TempDir Path root) {
-        assertEquals(1, new PolishText(root).checked(new Abbreviations(), "Pobierz kod z repo projektu.").size());
+        assertEquals(
+            1, new PolishText(root).checked(new Abbreviations(new Vocabulary(Set.of())), "Pobierz kod z repo projektu.")
+                .size()
+        );
     }
 
     @SneakyThrows
@@ -66,7 +71,7 @@ class OptedVerbTest {
         Path file = root.resolve("document.adoc");
         Files.writeString(file, "= Title\n\n" + sentence + "\n");
         ProjectRepository repository = new ProjectRepository(root);
-        return new Abbreviations().findings(
+        return new Abbreviations(new Vocabulary(Set.of())).findings(
             new DocumentParse(repository, repository.required(file), Language.ENGLISH).parsed()
         );
     }

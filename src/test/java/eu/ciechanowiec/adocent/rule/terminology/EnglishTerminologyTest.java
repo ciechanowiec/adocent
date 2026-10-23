@@ -30,7 +30,9 @@ class EnglishTerminologyTest {
     @ParameterizedTest
     @ValueSource(strings = {"Change the config before the start.", "Open the conf file.", "Edit the cfg first."})
     void objectsToAClippedWord(String text) {
-        assertEquals(1, new EnglishText(this.root).checked(new Abbreviations(), text).size(), text);
+        assertEquals(
+            1, new EnglishText(this.root).checked(new Abbreviations(new Vocabulary(Set.of())), text).size(), text
+        );
     }
 
     @ParameterizedTest
@@ -41,7 +43,33 @@ class EnglishTerminologyTest {
         }
     )
     void acceptsTheFullWord(String text) {
-        assertEquals(List.of(), new EnglishText(this.root).checked(new Abbreviations(), text), text);
+        assertEquals(
+            List.of(), new EnglishText(this.root).checked(new Abbreviations(new Vocabulary(Set.of())), text), text
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Start the init container first.", "The init containers run before the app.",
+            "Each pod lists its init containers in order."
+        }
+    )
+    void acceptsAClippingInsideADeclaredTerm(String text) {
+        Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("init container")));
+        assertEquals(List.of(), new EnglishText(this.root).checked(rule, text), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Run init before the start.", "The init step runs first.", "Init container logs are kept.",
+            "Start the init-container first."
+        }
+    )
+    void objectsToAClippingOutsideADeclaredTerm(String text) {
+        Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("init container")));
+        assertEquals(1, new EnglishText(this.root).checked(rule, text).size(), text);
     }
 
     @ParameterizedTest

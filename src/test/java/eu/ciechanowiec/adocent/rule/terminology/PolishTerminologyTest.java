@@ -27,7 +27,9 @@ class PolishTerminologyTest {
     @ParameterizedTest
     @ValueSource(strings = {"Pobierz repo z serwera.", "Otwórz apkę na telefonie.", "Zmień konfig przed startem."})
     void objectsToAClippedWord(String text) {
-        assertEquals(1, new PolishText(this.root).checked(new Abbreviations(), text).size(), text);
+        assertEquals(
+            1, new PolishText(this.root).checked(new Abbreviations(new Vocabulary(Set.of())), text).size(), text
+        );
     }
 
     @ParameterizedTest
@@ -38,7 +40,32 @@ class PolishTerminologyTest {
         }
     )
     void acceptsTheFullWord(String text) {
-        assertEquals(List.of(), new PolishText(this.root).checked(new Abbreviations(), text), text);
+        assertEquals(
+            List.of(), new PolishText(this.root).checked(new Abbreviations(new Vocabulary(Set.of())), text), text
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Podejdź do info kiosku.", "Dwa info kioski stoją w holu.", "Godziny otwarcia sprawdzisz w info kiosku."
+        }
+    )
+    void acceptsAClippingInsideADeclaredTerm(String text) {
+        Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("info kiosk")));
+        assertEquals(List.of(), new PolishText(this.root).checked(rule, text), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Podaj info przy kasie.", "To info jest nieaktualne.", "Info kiosk stoi przy wejściu.",
+            "Podejdź do info-kiosku."
+        }
+    )
+    void objectsToAClippingOutsideADeclaredTerm(String text) {
+        Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("info kiosk")));
+        assertEquals(1, new PolishText(this.root).checked(rule, text).size(), text);
     }
 
     @ParameterizedTest
