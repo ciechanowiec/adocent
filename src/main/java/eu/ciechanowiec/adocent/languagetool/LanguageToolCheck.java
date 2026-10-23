@@ -277,6 +277,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(NamedEnumeration::keeps)
             .filter(match -> NominalHead.keeps(match, standing))
             .filter(NumberedStage::keeps)
+            .filter(ParallelQuestion::keeps)
             .filter(PluralSubject::keeps)
             .filter(PolishAgreement::keeps)
             .filter(PossessiveIts::keeps)

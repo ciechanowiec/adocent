@@ -1,0 +1,9 @@
+language,body,rule,column
+ENGLISH,"Do you know, what to do?",NO_COMMA_BEFORE_INDIRECT_QUESTION,12
+POLISH,Nie wiem co robić.,WIEDZIEC_CO,5
+ENGLISH,"I want to know, what to do.",NO_COMMA_BEFORE_INDIRECT_QUESTION,15
+POLISH,Chcę wiedzieć co zrobić.,WIEDZIEC_CO,6
+ENGLISH,"Decide what to ask, what the form says.",NO_COMMA_BEFORE_INDIRECT_QUESTION,19
+POLISH,"Wiem, o co zapytać, ale nie wiem co robić.",WIEDZIEC_CO,29
+ENGLISH,"Tell me what you know, what to do.",NO_COMMA_BEFORE_INDIRECT_QUESTION,22
+POLISH,"Powiedz, co wiesz, bo nie wiem co robić.",WIEDZIEC_CO,27
