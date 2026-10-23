@@ -2,19 +2,14 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Finding;
-import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.rule.EnglishText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
-import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -150,13 +145,13 @@ class WordFormsTest {
     @ParameterizedTest
     @MethodSource("english")
     void reportsEveryOtherFormOfAnEnglishWord(String body, List<String> reported) {
-        assertEquals(reported, reported(RULE.findings(this.parsed(body))), body);
+        assertEquals(reported, reported(new EnglishText(this.root).checked(RULE, body)), body);
     }
 
     @ParameterizedTest
     @MethodSource("englishAccepted")
     void acceptsEnglishFormsThatGrammarAndMarkupExplain(String body) {
-        assertEquals(List.of(), RULE.findings(this.parsed(body)), body);
+        assertEquals(List.of(), new EnglishText(this.root).checked(RULE, body), body);
     }
 
     @ParameterizedTest
@@ -176,13 +171,5 @@ class WordFormsTest {
             .map(Finding::message)
             .map(message -> message.substring(1, message.indexOf("' conflicts")))
             .toList();
-    }
-
-    @SneakyThrows
-    private ParsedDocument parsed(String body) {
-        Path input = this.root.resolve("document.adoc");
-        Files.writeString(input, "= Words\n\n" + body + "\n");
-        ProjectRepository repository = new ProjectRepository(this.root);
-        return new DocumentParse(repository, repository.required(input), Language.ENGLISH).parsed();
     }
 }

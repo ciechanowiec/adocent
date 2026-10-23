@@ -2,16 +2,9 @@ package eu.ciechanowiec.adocent.languagetool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.RuleId;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
-import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Set;
-import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -89,22 +82,8 @@ class UnitSymbolTest {
         assertEquals(List.of(word), this.flagged(Language.POLISH, body));
     }
 
-    @SneakyThrows
     private List<String> flagged(Language language, String body) {
-        Path file = this.root.resolve("document.adoc");
-        String text = (language == Language.POLISH ? "= Dokument" : "= Document") + "\n\n" + body + "\n";
-        Files.writeString(file, text);
-        ProjectRepository repository = new ProjectRepository(this.root);
-        RuleId spelling = RuleId.of(
-            "LanguageTool", language == Language.POLISH ? "MORFOLOGIK_RULE_PL_PL" : "MORFOLOGIK_RULE_EN_US"
-        );
-        String line = text.lines().toList().get(2);
-        return new LanguageToolCheck(
-            new DocumentParse(repository, repository.required(file), language).parsed(), new Vocabulary(Set.of())
-        ).raised().stream()
-            .filter(finding -> spelling.equals(finding.rule()))
-            .map(LanguageToolFinding::finding)
-            .map(finding -> line.substring(finding.span().startColumn() - 1, finding.span().endColumn()))
+        return new SpellingFindings(this.root, language).raised(body).stream().map(SpellingFindings.Spelled::word)
             .toList();
     }
 }
