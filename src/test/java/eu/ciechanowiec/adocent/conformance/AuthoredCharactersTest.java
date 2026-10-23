@@ -14,6 +14,7 @@ import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,8 @@ class AuthoredCharactersTest {
     private static final String ELLIPSIS_RULE = "NoUnicodeEllipsis";
 
     private static final int ELLIPSIS = 0x2026;
+
+    private static final int SINGLE_LOW = 0x201A;
 
     private static final String SOURCES = """
 
@@ -57,6 +60,23 @@ class AuthoredCharactersTest {
         assertEquals(1, found.size());
         assertEquals(3, found.getFirst().span().startLine());
         assertEquals(6, found.getFirst().span().startColumn());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Leases, loans%s or grants.", "Dzierżawy, pożyczki%s lub granty.", "Tension%s worry."})
+    void suggestsTheCommaThatALowSingleMarkAfterAWordStandsFor(String line, @TempDir Path root) {
+        ParsedDocument document = document(root, line.formatted(Character.toString(SINGLE_LOW)) + SOURCES);
+        List<Finding> found = character("NoCurlyQuotes", NOTHING).findings(document);
+        assertEquals(1, found.size());
+        assertEquals(Optional.of(","), found.getFirst().replacement());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"It reads %syes' here.", "Brzmi %stak' tutaj.", "Code A%sB here.", "Loans%s"})
+    void suggestsTheStraightMarkForALowSingleMarkThatNoWordAndSpaceSurround(String line, @TempDir Path root) {
+        ParsedDocument document = document(root, line.formatted(Character.toString(SINGLE_LOW)) + SOURCES);
+        List<Finding> found = character("NoCurlyQuotes", NOTHING).findings(document);
+        assertEquals(Optional.of("'"), found.getFirst().replacement());
     }
 
     @ParameterizedTest

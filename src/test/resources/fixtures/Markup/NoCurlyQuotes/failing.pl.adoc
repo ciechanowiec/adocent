@@ -1,3 +1,9 @@
 = Dokument
 
 Dostawca nazywa to “dzierżawą”, a nie pożyczką.
+
+Pula obejmuje dzierżawy, pożyczki‚ lub granty.
+
+Odpowiedź brzmi ‚tak' w każdym wierszu.
+
+Kod brzmi A‚B w dzienniku.

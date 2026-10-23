@@ -1,12 +1,15 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Rejects a curly quotation mark.
@@ -15,6 +18,11 @@ import java.util.Map;
  * that closes it, and nothing in the source shows that anything is wrong. The straight mark carries
  * no direction to get backwards, is typed from the keyboard, and is what the renderer curls for the
  * page anyway when curling is wanted.
+ *
+ * <p>The low single mark looks like a comma, and one written right after a word and before a space
+ * stands where a comma is due, such as the last separator of a series. Such a mark is reported as the
+ * mistyped comma it is rather than as a quotation mark to straighten. A low mark that opens a
+ * quotation follows a space rather than a word.
  *
  * @param vocabulary the exact declared names whose characters are preserved
  */
@@ -51,6 +59,8 @@ record NoCurlyQuotes(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final String STRAIGHT = "\"";
 
+    private static final String COMMA = ",";
+
     private static final BannedCharacters QUOTES = new BannedCharacters(
         Map.ofEntries(
             Map.entry(Character.toString(LOW), STRAIGHT),
@@ -77,6 +87,30 @@ record NoCurlyQuotes(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return QUOTES.found(parsed, this.vocabulary());
+        DocumentSource source = parsed.document().source();
+        return QUOTES.found(parsed, this.vocabulary())
+            .stream()
+            .map(finding -> comma(finding, source))
+            .toList();
+    }
+
+    private static Finding comma(Finding finding, DocumentSource source) {
+        SourceSpan span = finding.span();
+        boolean located = span.startLine() >= 1 && span.startLine() <= source.count() && span.startColumn() > 1;
+        if (!located) {
+            return finding;
+        }
+        String text = source.at(span.startLine()).text();
+        int index = span.startColumn() - 1;
+        boolean mistyped = index + 1 < text.length() && text.codePointAt(index) == SINGLE_LOW
+            && Character.isLetter(text.charAt(index - 1)) && text.charAt(index + 1) == ' ';
+        return mistyped
+            ? new Finding(
+                span,
+                ("Low single quotation mark '%s' after a word and before a space, where the comma it "
+                    + "resembles is due").formatted(Character.toString(SINGLE_LOW)),
+                Optional.of(COMMA)
+            )
+            : finding;
     }
 }

@@ -1,3 +1,9 @@
 = Title
 
 The vendor calls it a “lease” rather than a loan.
+
+The pool holds leases, loans‚ or grants.
+
+The answer reads ‚yes' in every row.
+
+The code reads A‚B in the log.

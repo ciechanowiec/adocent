@@ -14,5 +14,29 @@
     "line": 3,
     "column": 30,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "Low single quotation mark '‚' after a word and before a space, where the comma it resembles is due",
+    "line": 5,
+    "column": 34,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "Curly quotation mark '‚' where the straight mark this document writes every quotation with is due",
+    "line": 7,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.NoCurlyQuotes",
+    "message": "Curly quotation mark '‚' where the straight mark this document writes every quotation with is due",
+    "line": 9,
+    "column": 12,
+    "severity": "error"
   }
 ]
