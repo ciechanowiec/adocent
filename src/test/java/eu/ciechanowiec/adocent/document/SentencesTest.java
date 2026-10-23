@@ -81,28 +81,13 @@ class SentencesTest {
 
     /*
      * A reference renders as one run of words, so the punctuation inside the words it shows ends no
-     * sentence, while a sentence ending on the bracket that closes a link still ends there.
-     */
-    @ParameterizedTest
-    @CsvFileSource(resources = "/sentence-boundaries/references.csv")
-    void endsNoSentenceInsideAReferenceButEndsOneAfterIt(
-        Language language, String first, String second, @TempDir Path workspace
-    ) {
-        String written = first + " " + second;
-        DocumentSource source = new Fixtures(workspace).sources(written);
-        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language);
-        assertEquals(List.of(first, second), found.stream().map(Sentence::text).toList());
-        assertEquals(first.length(), found.getFirst().span().endColumn());
-        assertEquals(first.length() + 2, found.getLast().span().startColumn());
-    }
-
-    /*
-     * A reader sees no mark of emphasis or bold, so a mark opening words at an abbreviation keeps the
+     * sentence, while a sentence ending on the bracket that closes a link still ends there. A reader
+     * sees no mark of emphasis or bold either, so a mark opening words at an abbreviation keeps the
      * abbreviation whole, and a sentence still ends before a mark that opens the next one.
      */
     @ParameterizedTest
-    @CsvFileSource(resources = "/sentence-boundaries/emphasized.csv")
-    void endsSentencesWhereTheEmphasizedWordsEndThem(
+    @CsvFileSource(resources = {"/sentence-boundaries/references.csv", "/sentence-boundaries/emphasized.csv"})
+    void endsNoSentenceInsideAReferenceOrAtAnEmphasizedAbbreviation(
         Language language, String first, String second, @TempDir Path workspace
     ) {
         String written = first + " " + second;
