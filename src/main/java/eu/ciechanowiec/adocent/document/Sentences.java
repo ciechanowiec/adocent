@@ -60,12 +60,16 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         for (String piece : SentenceBoundaries.in(segmented, this.language())) {
             cursor += piece.length();
             int end = FootnoteMarkup.attachedEnd(raw, cursor);
-            if (end > start && (end >= raw.length() || !referenced[end])) {
+            if (end > start && outside(raw, referenced, end)) {
                 this.sentence(raw, start, end).ifPresent(found::add);
                 start = end;
             }
         }
         return List.copyOf(found);
+    }
+
+    private static boolean outside(CharSequence raw, boolean[] referenced, int end) {
+        return end >= raw.length() || !referenced[end];
     }
 
     private Optional<Sentence> sentence(String raw, int start, int end) {

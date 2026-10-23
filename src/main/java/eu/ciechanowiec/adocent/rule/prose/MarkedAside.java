@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
@@ -61,17 +62,25 @@ record MarkedAside(String text, Language language) {
     }
 
     private Optional<Aside> closed(int start) {
+        return this.closing(start).stream().mapToObj(end -> new Aside(start, end)).findFirst();
+    }
+
+    private OptionalInt closing(int start) {
         int depth = 0;
         for (int index = start; index < this.text().length(); index++) {
-            depth += switch (this.text().charAt(index)) {
-                case '(' -> 1;
-                case ')' -> -1;
-                default -> 0;
-            };
+            depth += nesting(this.text().charAt(index));
             if (depth == 0) {
-                return Optional.of(new Aside(start, index + 1));
+                return OptionalInt.of(index + 1);
             }
         }
-        return Optional.empty();
+        return OptionalInt.empty();
+    }
+
+    private static int nesting(char read) {
+        return switch (read) {
+            case '(' -> 1;
+            case ')' -> -1;
+            default -> 0;
+        };
     }
 }

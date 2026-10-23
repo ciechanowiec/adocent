@@ -77,22 +77,29 @@ public record MacroBody(String text, int start) {
      */
     private OptionalInt truncating(int index) {
         int close = index + 1;
-        while (close < this.text().length() && this.text().charAt(close) != CLOSING) {
+        while (this.unclosed(close)) {
             if (this.text().startsWith(ESCAPED_CLOSING, close)) {
                 return OptionalInt.empty();
             }
             close = this.past(close);
         }
-        boolean closed = close < this.text().length();
-        return closed && this.laterClose(close + 1) ? OptionalInt.of(index) : OptionalInt.empty();
+        return this.closedTwice(close) ? OptionalInt.of(index) : OptionalInt.empty();
+    }
+
+    private boolean closedTwice(int close) {
+        return close < this.text().length() && this.laterClose(close + 1);
     }
 
     private boolean laterClose(int from) {
         int index = from;
-        while (index < this.text().length() && this.text().charAt(index) != CLOSING) {
+        while (this.unclosed(index)) {
             index = this.past(index);
         }
         return index < this.text().length();
+    }
+
+    private boolean unclosed(int index) {
+        return index < this.text().length() && this.text().charAt(index) != CLOSING;
     }
 
     private boolean opensNothing(int index) {

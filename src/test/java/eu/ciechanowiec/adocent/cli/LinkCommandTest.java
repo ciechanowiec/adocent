@@ -83,13 +83,14 @@ class LinkCommandTest {
         boolean polish = "pl".equals(language);
         String claim = polish ? "Brama jest otwarta." : "The gate is open.";
         String sentence = polish ? " Zgłoś się na ~ lub w centrum." : " The gate guide is at ~ or at the office.";
+        List<String> hosts = polish ? List.of("wojsko-polskie.pl", "wojsko.pl") : List.of(
+            "gate-guide.org", "gates.org"
+        );
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
         for (Map.Entry<String, List<String>> link : STYLED.entrySet()) {
-            String written = polish
-                ? link.getKey().formatted("wojsko-polskie.pl", "wojsko.pl")
-                : link.getKey().formatted("gate-guide.org", "gates.org");
+            String written = link.getKey().formatted(hosts.getFirst(), hosts.getLast());
             String line = sentence.replace("~", written);
             int closing = original.indexOf('\n', original.indexOf(claim));
             Files.writeString(input, original.substring(0, closing) + line + original.substring(closing));

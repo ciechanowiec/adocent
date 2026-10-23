@@ -74,13 +74,17 @@ record Semicolons(Vocabulary vocabulary) implements BuiltInCheck {
         WordedLine line, MatchResult match, List<ListItemEnds.End> ends, Pattern itemEnd
     ) {
         boolean closing = itemEnd.matcher(line.wording().substring(match.end())).matches();
-        Optional<ListItemEnds.End> end = closing ? ends.stream().filter(
-            candidate -> candidate.span().path().equals(line.masked().path())
-                && candidate.span().endLine() == line.masked().number()
-        ).findFirst() : Optional.empty();
+        Optional<ListItemEnds.End> end = closing ? ending(line, ends) : Optional.empty();
         if (end.isEmpty()) {
             return Optional.of(MESSAGE);
         }
         return end.filter(item -> !item.reported()).map(item -> item.last() ? LAST_ITEM : ITEM);
+    }
+
+    private static Optional<ListItemEnds.End> ending(WordedLine line, List<ListItemEnds.End> ends) {
+        return ends.stream().filter(
+            candidate -> candidate.span().path().equals(line.masked().path())
+                && candidate.span().endLine() == line.masked().number()
+        ).findFirst();
     }
 }

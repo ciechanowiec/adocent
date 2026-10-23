@@ -154,13 +154,24 @@ public record QuotationWording(Set<String> evidence) {
     static String closed(String protectedText) {
         StringBuilder closed = new StringBuilder(protectedText);
         for (int at = 0; at < closed.length(); at++) {
-            char mark = closed.charAt(at);
-            if (mark == OPENING || mark == CLOSING) {
-                closed.setCharAt(at, BLANK);
-                closed.setCharAt(mark == OPENING ? at - 1 : at + 1, BLANK);
-            }
+            blankMark(closed, at);
         }
         return closed.toString();
+    }
+
+    /*
+     * An open quotation mark stands where a backtick of an AsciiDoc quotation mark was, so it is
+     * blanked together with the quote character beside it: before an opening mark, after a closing one.
+     */
+    private static void blankMark(StringBuilder text, int at) {
+        char mark = text.charAt(at);
+        if (mark == OPENING) {
+            text.setCharAt(at, BLANK);
+            text.setCharAt(at - 1, BLANK);
+        } else if (mark == CLOSING) {
+            text.setCharAt(at, BLANK);
+            text.setCharAt(at + 1, BLANK);
+        }
     }
 
     private record Cited(DocumentSource source, List<BibliographyEntry> bibliography) {

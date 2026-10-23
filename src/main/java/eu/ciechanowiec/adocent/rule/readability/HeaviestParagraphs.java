@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Paragraph;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -40,21 +41,22 @@ record HeaviestParagraphs<T extends Tally<T>>(List<Paragraph> paragraphs, List<T
     List<Paragraph> above(T whole, int cap) {
         Set<Integer> taken = new HashSet<>();
         T rest = whole;
-        while (!rest.empty() && new RoundedMean(rest.value()).above(cap)) {
-            T left = rest;
-            List<Integer> candidates = IntStream.range(0, this.tallies().size())
-                .filter(position -> !taken.contains(position) && !this.tallies().get(position).empty())
-                .boxed()
-                .toList();
-            if (candidates.isEmpty()) {
-                break;
-            }
-            int heaviest = candidates.stream()
-                .min(Comparator.comparingDouble(position -> left.without(this.tallies().get(position)).value()))
-                .orElseThrow();
-            taken.add(heaviest);
-            rest = rest.without(this.tallies().get(heaviest));
+        Optional<Integer> heaviest = this.heaviest(rest, taken, cap);
+        while (heaviest.isPresent()) {
+            taken.add(heaviest.get());
+            rest = rest.without(this.tallies().get(heaviest.get()));
+            heaviest = this.heaviest(rest, taken, cap);
         }
         return taken.stream().sorted().map(this.paragraphs()::get).toList();
+    }
+
+    private Optional<Integer> heaviest(T rest, Set<Integer> taken, int cap) {
+        if (rest.empty() || !new RoundedMean(rest.value()).above(cap)) {
+            return Optional.empty();
+        }
+        return IntStream.range(0, this.tallies().size())
+            .filter(position -> !taken.contains(position) && !this.tallies().get(position).empty())
+            .boxed()
+            .min(Comparator.comparingDouble(position -> rest.without(this.tallies().get(position)).value()));
     }
 }

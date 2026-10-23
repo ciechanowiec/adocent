@@ -126,7 +126,7 @@ record OpeningPhraseComma() implements BuiltInCheck {
 
     private static Set<String> cases(String word) {
         return READINGS.of(word).stream().flatMap(token -> Optional.ofNullable(token.getPOSTag()).stream())
-            .filter(tag -> DECLINED.stream().anyMatch(tag::startsWith)).map(tag -> FIELDS.split(tag))
+            .filter(tag -> DECLINED.stream().anyMatch(tag::startsWith)).map(FIELDS::split)
             .filter(fields -> fields.length > CASE).flatMap(fields -> CASES.splitAsStream(fields[CASE]))
             .collect(Collectors.toUnmodifiableSet());
     }

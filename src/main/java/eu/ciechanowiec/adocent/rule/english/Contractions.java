@@ -119,14 +119,17 @@ record Contractions() implements BuiltInCheck {
             MatchResult match = matches.toMatchResult();
             if (pairedElsewhere(place, match, reading)) {
                 matches.region(match.start() + 1, line.wording().length());
-            } else if (
-                objected(line, match)
-                    && !reading.kept().kept(place.position(), line.masked(), place.offset(), match)
-            ) {
+            } else if (reported(place, match, reading)) {
                 findings.add(expandedFinding(line, match));
             }
         }
         return findings.stream();
+    }
+
+    private static boolean reported(Place place, MatchResult match, Reading reading) {
+        WordedLine line = place.line();
+        return objected(line, match)
+            && !reading.kept().kept(place.position(), line.masked(), place.offset(), match);
     }
 
     /*

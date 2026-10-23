@@ -126,14 +126,22 @@ final class SeparatePairs {
 
     private static Set<String> kinds(List<String> fields) {
         String kind = fields.getFirst();
-        if (NOUNS.contains(kind) || ADJECTIVES.contains(kind)) {
-            String family = NOUNS.contains(kind) ? NOUN : ADJECTIVE;
-            return fields.size() > CASE
-                ? VALUES.splitAsStream(fields.get(CASE)).map(value -> family + value)
-                    .collect(Collectors.toUnmodifiableSet())
-                : Set.of(ANY);
+        String undeclined = VERBS.contains(kind) ? VERB : kind;
+        return family(kind).map(family -> declined(family, fields)).orElseGet(() -> Set.of(undeclined));
+    }
+
+    private static Optional<String> family(String kind) {
+        if (NOUNS.contains(kind)) {
+            return Optional.of(NOUN);
         }
-        return Set.of(VERBS.contains(kind) ? VERB : kind);
+        return ADJECTIVES.contains(kind) ? Optional.of(ADJECTIVE) : Optional.empty();
+    }
+
+    private static Set<String> declined(String family, List<String> fields) {
+        return fields.size() > CASE
+            ? VALUES.splitAsStream(fields.get(CASE)).map(value -> family + value)
+                .collect(Collectors.toUnmodifiableSet())
+            : Set.of(ANY);
     }
 
     private static List<String> tags(AnalyzedTokenReadings token) {

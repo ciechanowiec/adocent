@@ -84,13 +84,18 @@ record WordForms(TermReading reading) {
             if (parts < 3 && !inName(text, chains, index, index)) {
                 forms.add(this.joined(line, text, chain, parts));
             }
-            boolean paired = index + 1 < chains.size() && parts == 1;
-            boolean open = paired && opens(text, chain, chains.get(index + 1));
-            if (open && !inName(text, chains, index, index + 1)) {
-                forms.add(new Written(line, chain.start(), chains.get(index + 1).end(), Joining.OPEN, false));
-            }
+            open(line, text, chains, index).ifPresent(forms::add);
         }
         return forms;
+    }
+
+    private static Optional<Written> open(SourceLine line, String text, List<MatchResult> chains, int index) {
+        MatchResult chain = chains.get(index);
+        boolean paired = index + 1 < chains.size() && !chain.group().contains(HYPHEN);
+        boolean opened = paired && opens(text, chain, chains.get(index + 1));
+        return opened && !inName(text, chains, index, index + 1)
+            ? Optional.of(new Written(line, chain.start(), chains.get(index + 1).end(), Joining.OPEN, false))
+            : Optional.empty();
     }
 
     /*
@@ -181,7 +186,7 @@ record WordForms(TermReading reading) {
         Written chosen = firsts.values().stream().reduce(commoner).orElse(form);
         return Optional.of(chosen)
             .filter(choice -> !choice.form().equals(form.form()))
-            .map(choice -> form.found(choice));
+            .map(form::found);
     }
 
     private static boolean comparable(Written form, Written other) {
