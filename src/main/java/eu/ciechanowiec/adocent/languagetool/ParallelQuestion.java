@@ -45,8 +45,9 @@ final class ParallelQuestion {
             return false;
         }
         List<AnalyzedTokenReadings> before = MarkedTokens.before(match, pattern.getFirst()).reversed();
-        return before.size() > 1 && TO.equals(lower(before.getFirst()))
-            && OBJECT_WORD.matcher(lower(before.get(1))).matches() && TO.equals(lower(pattern.getLast()));
+        boolean infinitive = before.size() > 1 && TO.equals(lower(before.getFirst()));
+        boolean answered = infinitive && OBJECT_WORD.matcher(lower(before.get(1))).matches();
+        return answered && TO.equals(lower(pattern.getLast()));
     }
 
     private static String lower(AnalyzedTokenReadings token) {
