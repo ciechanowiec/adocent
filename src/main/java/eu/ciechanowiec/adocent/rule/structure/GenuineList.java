@@ -25,7 +25,8 @@ import java.util.stream.Stream;
  *
  * <p>A group whose items all read as sentences, each opening with a capital and closing with
  * sentence punctuation, is not a set of fragments with defects in each item. After a colon-ended
- * introduction the one defect is that introduction, so the group gets one finding there. Without
+ * introduction the one defect is that introduction, so the group gets one finding there. Its repair
+ * is fragments alone when the items complete the sentence of the introduction. Without
  * any introduction, directly under a heading, such a group is numbered prose and gets none. A
  * final period that belongs to an abbreviation closes no sentence.
  *
@@ -58,10 +59,11 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         ClauseShape shape = new ClauseShape(document.language());
         Opening opening = new Opening(new CapitalizedWord(document.language(), this.vocabulary()), named(document));
         ClosingAbbreviation abbreviation = new ClosingAbbreviation(document.language());
+        ContinuedIntroduction continued = new ContinuedIntroduction(document.language());
         return new ListRuns(parsed).all().stream().filter(group -> candidate(group, wording, shape))
             .filter(group -> !prose(group, abbreviation))
             .flatMap(
-                group -> sentences(group, wording, abbreviation) ? introduction(group)
+                group -> sentences(group, wording, abbreviation) ? introduction(group, wording, continued)
                     : inGroup(group, wording, opening)
             ).distinct().toList();
     }
@@ -94,10 +96,19 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
         );
     }
 
-    private static Stream<Finding> introduction(ListGroup group) {
+    /*
+     * Items that complete the sentence of their introduction would be left as fragments by a period
+     * ending it, so only the rewriting of the items repairs them.
+     */
+    private static Stream<Finding> introduction(
+        ListGroup group, ListWording wording, ContinuedIntroduction continued
+    ) {
+        String item = headers(group).stream().findFirst().map(wording::of).orElse("");
         return group.introduction().stream().map(
             paragraph -> Finding.at(
-                paragraph, "Genuine list: end the introduction with a period, or rewrite the items as fragments"
+                paragraph, continued.continues(wording.of(paragraph), item)
+                    ? "Genuine list: rewrite the items as fragments that complete the introduction"
+                    : "Genuine list: end the introduction with a period, or rewrite the items as fragments"
             )
         );
     }

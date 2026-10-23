@@ -20,3 +20,31 @@ Some habits help:
 
 . Walk every day.
 . Sleep at a regular time.
+
+== Optional Steps
+
+You may also:
+
+. Call the office.
+. Write to the clerk.
+
+== Exceptions
+
+Do not apply if:
+
+. You already applied.
+. The office closed your case.
+
+== Service Limits
+
+The service:
+
+. Does not store passwords.
+. Keeps no logs.
+
+== Plain Steps
+
+Steps:
+
+. Open the file.
+. Save the copy.

@@ -21,6 +21,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Sentence items, numbered paragraphs under a heading, and opening words the document writes as names.
+ *
+ * <p>Items that complete the sentence of their introduction, after a subordinator, {@code to}, a modal
+ * verb or a subject their verbs continue, are asked for as fragments in both languages. An
+ * introduction that is complete keeps the choice of a period.
  */
 class GenuineListSentenceTest {
 
@@ -46,6 +50,53 @@ class GenuineListSentenceTest {
             """
     )
     void reportsSentenceItemsOnceAtTheirIntroduction(Language language, String body, @TempDir Path root) {
+        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
+        assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
+        assertEquals(
+            "Genuine list: end the introduction with a period, or rewrite the items as fragments",
+            found.getFirst().message()
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | You may also:%n%n. Call the office.%n. Write to the clerk.
+            ENGLISH | You can still:%n%n. Change the form.%n. Cancel the request.
+            ENGLISH | Do not apply if:%n%n. You already applied.%n. The office closed your case.
+            ENGLISH | Apply only when:%n%n. The office asks you.%n. The deadline has passed.
+            ENGLISH | You need to:%n%n. Sign the form.%n. Send it back.
+            ENGLISH | The service:%n%n. Does not store passwords.%n. Keeps no logs.
+            POLISH | Możesz również:%n%n. Zadzwonić do urzędu.%n. Napisać do urzędnika.
+            POLISH | Możesz nadal:%n%n. Zmienić formularz.%n. Anulować wniosek.
+            POLISH | Nie składaj wniosku, jeśli:%n%n. Wniosek został już złożony.%n. Urząd zamknął sprawę.
+            POLISH | Złóż wniosek tylko wtedy, gdy:%n%n. Urząd o to poprosi.%n. Termin minął.
+            POLISH | Należy:%n%n. Podpisać formularz.%n. Odesłać go.
+            POLISH | Usługa:%n%n. Nie przechowuje haseł.%n. Nie zapisuje dzienników.
+            """
+    )
+    void asksForFragmentsWhenTheItemsCompleteTheIntroduction(Language language, String body, @TempDir Path root) {
+        List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
+        assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
+        assertEquals(
+            "Genuine list: rewrite the items as fragments that complete the introduction", found.getFirst().message()
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            ENGLISH | Steps:%n%n. Open the file.%n. Save the copy.
+            ENGLISH | The clerk may help:%n%n. Call the office.%n. Write to the clerk.
+            ENGLISH | The service:%n%n. Passwords are not stored.%n. No logs are kept.
+            ENGLISH | Ask the clerk:%n%n. Is the card ready?%n. Does it need a stamp?
+            POLISH | Kroki:%n%n. Otwórz plik.%n. Zapisz kopię.
+            POLISH | Urzędnik może pomóc:%n%n. Zadzwoń do urzędu.%n. Napisz do urzędnika.
+            POLISH | Usługa:%n%n. Hasła nie są przechowywane.%n. Dzienniki nie są zapisywane.
+            POLISH | Zapytaj urzędnika:%n%n. Jest gotowa karta?%n. Potrzebuje pieczątki?
+            """
+    )
+    void offersAPeriodWhenTheIntroductionIsComplete(Language language, String body, @TempDir Path root) {
         List<Finding> found = rule().findings(parsed(root, body.formatted(), language));
         assertEquals(List.of(INTRODUCTION_LINE), found.stream().map(finding -> finding.span().startLine()).toList());
         assertEquals(

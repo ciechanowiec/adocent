@@ -20,3 +20,31 @@ Pomagają te nawyki:
 
 . Spaceruj codziennie.
 . Śpij o stałej porze.
+
+== Kroki dodatkowe
+
+Możesz również:
+
+. Zadzwonić do urzędu.
+. Napisać do urzędnika.
+
+== Wyjątki
+
+Nie składaj wniosku, jeśli:
+
+. Wniosek został już złożony.
+. Urząd zamknął sprawę.
+
+== Ograniczenia usługi
+
+Usługa:
+
+. Nie przechowuje haseł.
+. Nie zapisuje dzienników.
+
+== Proste kroki
+
+Kroki:
+
+. Otwórz plik.
+. Zapisz kopię.

@@ -30,5 +30,37 @@
     "line": 19,
     "column": 1,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Structure.GenuineList",
+    "message": "Genuine list: rewrite the items as fragments that complete the introduction",
+    "line": 26,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Structure.GenuineList",
+    "message": "Genuine list: rewrite the items as fragments that complete the introduction",
+    "line": 33,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Structure.GenuineList",
+    "message": "Genuine list: rewrite the items as fragments that complete the introduction",
+    "line": 40,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Structure.GenuineList",
+    "message": "Genuine list: end the introduction with a period, or rewrite the items as fragments",
+    "line": 47,
+    "column": 1,
+    "severity": "error"
   }
 ]
