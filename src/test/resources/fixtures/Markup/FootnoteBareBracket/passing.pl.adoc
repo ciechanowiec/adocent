@@ -13,3 +13,7 @@ Rozmiar puli ustala operator.footnote:[The default is thirty
 Rozmiar puli ustala operator.footnote:[See the table [3
 
 Rozmiar puli ustala operator.footnote:[The size field reads [ten in every row.]
+
+Rozmiar puli ustala operator.footnote:[Przewodnik puli. [zarchiwizowane z link:https://example.com/pula[tego adresu^] (2024-05-01)\].]
+
+Rozmiar puli ustala operator.footnote:[Zob. [tabelę w xref:#pool[sekcji puli]\] z wartościami domyślnymi.] Kolejkę też ustala operator.footnote:[Zob. tabelę kolejki.]

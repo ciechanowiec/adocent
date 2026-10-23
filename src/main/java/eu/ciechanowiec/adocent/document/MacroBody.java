@@ -23,6 +23,8 @@ public record MacroBody(String text, int start) {
 
     private static final char ESCAPE = '\\';
 
+    private static final String ESCAPED_CLOSING = "\\]";
+
     /**
      * Gives where the macro body ends.
      *
@@ -68,10 +70,21 @@ public record MacroBody(String text, int start) {
         return this.text().charAt(index) == OPENING && this.opensNothing(index);
     }
 
+    /*
+     * The bracket closing a literal opening bracket is looked for past any macro nested between the
+     * two, such as a link whose own text closes with a bracket. An escaped closing bracket is the
+     * literal close the author meant, and it truncates nothing.
+     */
     private OptionalInt truncating(int index) {
-        int close = this.text().indexOf(CLOSING, index);
-        boolean unescaped = close > 0 && this.text().charAt(close - 1) != ESCAPE;
-        return unescaped && this.laterClose(close + 1) ? OptionalInt.of(index) : OptionalInt.empty();
+        int close = index + 1;
+        while (close < this.text().length() && this.text().charAt(close) != CLOSING) {
+            if (this.text().startsWith(ESCAPED_CLOSING, close)) {
+                return OptionalInt.empty();
+            }
+            close = this.past(close);
+        }
+        boolean closed = close < this.text().length();
+        return closed && this.laterClose(close + 1) ? OptionalInt.of(index) : OptionalInt.empty();
     }
 
     private boolean laterClose(int from) {

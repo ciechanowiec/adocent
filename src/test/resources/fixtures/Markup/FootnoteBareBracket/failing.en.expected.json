@@ -6,5 +6,13 @@
     "line": 3,
     "column": 51,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.FootnoteBareBracket",
+    "message": "Bracket left unescaped inside a footnote body, so Asciidoctor ends the footnote at the closing bracket that follows and spills the rest onto the page",
+    "line": 5,
+    "column": 49,
+    "severity": "error"
   }
 ]

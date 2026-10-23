@@ -13,3 +13,7 @@ The pool is sized by hand.footnote:[The default is thirty
 The pool is sized by hand.footnote:[See the table [3
 
 The pool is sized by hand.footnote:[The size field reads [ten in every row.]
+
+The pool is sized by hand.footnote:[Pool guide. [archived from link:https://example.com/pool[this address^] (2024-05-01)\].]
+
+The pool is sized by hand.footnote:[See [the table in xref:#pool[the pool section]\] for the defaults.] The queue is sized too.footnote:[See the queue table.]
