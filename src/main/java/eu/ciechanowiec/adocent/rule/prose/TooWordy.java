@@ -20,6 +20,9 @@ import java.util.regex.Pattern;
  * Top-Up", is read as part of that name, and so is one that opens a capitalized run inside a
  * sentence. A word that closes a sentence starts no run, and a sentence that opens with the match
  * keeps it ordinary prose even before a name, as in "Utilize Docker".
+ *
+ * <p>A quotation in the author's own words is read too, since the author chose its words. A
+ * quotation a cited source holds exactly is not.
  */
 record TooWordy() implements BuiltInCheck {
 
@@ -48,7 +51,7 @@ record TooWordy() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed);
+        return SWEEP.in(parsed).foundWithQuotations(parsed);
     }
 
     private static boolean named(String text, MatchResult match) {

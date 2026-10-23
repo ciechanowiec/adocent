@@ -242,7 +242,7 @@ Na koniec miesiąca 18 ze 120 faktur pozostaje niezapłaconych. Ich łączna war
 
 . Pełne daty w tekście zawierają dzień, pełną nazwę miesiąca w języku dokumentu i czterocyfrowy rok. Przykłady to [.lang-en]_31 August 2028_ i _31 sierpnia 2028_. Nazwy miesięcy podlegają pisowni i gramatyce danego języka. Dzień nie ma zera na początku ani przyrostka liczebnika porządkowego. Nagłówki, podpisy, tabele i pola w xref:#wykaz-zrodel[wykazie źródeł] stosują ten sam format. Datę znaną tylko z dokładnością do miesiąca lub roku zapisuje się na przykład jako [.lang-en]_August 2028_, _sierpień 2028_ lub _2028_.
 . Cytaty, dokładne tytuły źródeł, identyfikatory i dane przeznaczone do odczytu maszynowego zachowują oryginalny lub wymagany format daty, w tym daty ISO tam, gdzie mają zastosowanie.
-. Godziny zawierają przesunięcie względem UTC lub nazwę strefy czasowej, gdy czytelnicy mogą znajdować się w różnych strefach lub gdy strefa nie wynika jasno z kontekstu. Czas trwania zapisuje się w formacie ISO 8601, na przykład `P30D`, lub z wyraźną jednostką, na przykład _30 dni kalendarzowych_. Unika się określeń względnych, takich jak _wczoraj_, _w przyszłym tygodniu_ czy _III kwartał_, chyba że punktem odniesienia jest podana data obowiązywania dokumentu.
+. Godziny zawierają przesunięcie względem UTC lub nazwę strefy czasowej, gdy czytelnicy mogą znajdować się w różnych strefach lub gdy strefa nie wynika jasno z kontekstu. Czas trwania zapisuje się w formacie ISO 8601, na przykład `P30D`, lub z wyraźną jednostką, na przykład _30 dni kalendarzowych_. Unika się określeń względnych, takich jak _wczoraj_, _w przyszłym tygodniu_ czy _trzeci kwartał_, chyba że punktem odniesienia jest podana data obowiązywania dokumentu.
 
 [.bad-example]
 .{bad-icon} Zły przykład

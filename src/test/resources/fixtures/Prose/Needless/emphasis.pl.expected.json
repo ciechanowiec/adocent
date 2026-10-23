@@ -1,0 +1,50 @@
+[
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Needless",
+    "message": "'okres czasu' is the longer variant of 'okres'",
+    "line": 3,
+    "column": 18,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Needless",
+    "message": "'okres czasu' is the longer variant of 'okres'",
+    "line": 5,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Needless",
+    "message": "'okres czasu' is the longer variant of 'okres'",
+    "line": 7,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Needless",
+    "message": "'okres czasu' is the longer variant of 'okres'",
+    "line": 9,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Needless",
+    "message": "'okresem czasu' is the longer variant of 'okres'",
+    "line": 11,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Needless",
+    "message": "'okresem czasu' is the longer variant of 'okres'",
+    "line": 13,
+    "column": 19,
+    "severity": "error"
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.Needless",
+    "message": "'abolishment' is the longer variant of 'abolition'",
+    "line": 3,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.Needless",
+    "message": "'abolishment' is the longer variant of 'abolition'",
+    "line": 5,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.Needless",
+    "message": "'abolishment' is the longer variant of 'abolition'",
+    "line": 7,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.Needless",
+    "message": "'abolishment' is the longer variant of 'abolition'",
+    "line": 9,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.Needless",
+    "message": "'abolishment' is the longer variant of 'abolition'",
+    "line": 11,
+    "column": 27,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.Needless",
+    "message": "'abolishment' is the longer variant of 'abolition'",
+    "line": 13,
+    "column": 27,
+    "severity": "error"
+  }
+]

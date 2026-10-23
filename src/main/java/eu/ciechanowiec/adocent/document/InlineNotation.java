@@ -9,8 +9,9 @@ import java.util.regex.Pattern;
  *
  * @param text            the wording after citation and quotation protection
  * @param inlineLanguages whether inline language wrappers expose their protected content
+ * @param quotations      whether the text carries quotations {@link QuotationWording} opened
  */
-record InlineNotation(String text, boolean inlineLanguages) {
+record InlineNotation(String text, boolean inlineLanguages, boolean quotations) {
 
     private static final Pattern CODE = Pattern.compile("`+[^`]+`+");
 
@@ -26,6 +27,16 @@ record InlineNotation(String text, boolean inlineLanguages) {
         Pattern.compile("\\{[\\p{Alnum}_][\\p{Alnum}_-]*}")
     );
 
+    /**
+     * Protects inline notation in wording whose quotations stay blanked with it.
+     *
+     * @param text            the wording after citation and quotation protection
+     * @param inlineLanguages whether inline language wrappers expose their protected content
+     */
+    InlineNotation(String text, boolean inlineLanguages) {
+        this(text, inlineLanguages, false);
+    }
+
     /*
      * Code owns its complete delimiters before a URL or macro inside it can consume the closing
      * backticks. Reading those damaged delimiters later would pair them with the next code span,
@@ -36,7 +47,8 @@ record InlineNotation(String text, boolean inlineLanguages) {
         for (Pattern pattern : this.protectedSyntax()) {
             hidden = blanked(hidden, pattern);
         }
-        return this.inlineLanguages() ? LanguageMarks.unmarkedInline(hidden) : hidden;
+        String shown = this.quotations() ? QuotationWording.closed(hidden) : hidden;
+        return this.inlineLanguages() ? LanguageMarks.unmarkedInline(shown) : shown;
     }
 
     private List<Pattern> protectedSyntax() {

@@ -990,6 +990,36 @@
     "pl": "Wniosek rozpatruje Rada. <error>Rezultat Końcowy</error> Sp. z o.o. czeka na decyzję."
   },
   {
+    "rule": "Prose.TooWordy",
+    "scenario": "italic",
+    "en": "There are _<error>a number of</error>_ files.",
+    "pl": "_<error>W dniu dzisiejszym</error>_ zapisujemy pliki."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "bold",
+    "en": "There are *<error>a number of</error>* files.",
+    "pl": "*<error>W dniu dzisiejszym</error>* zapisujemy pliki."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "highlight",
+    "en": "There are #<error>a number of</error># files.",
+    "pl": "#<error>W dniu dzisiejszym</error># zapisujemy pliki."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "inline-quotation",
+    "en": "The memo says \"`there are <error>a number of</error> files`\".",
+    "pl": "Notatka mówi \"`<error>w dniu dzisiejszym</error> zapisujemy pliki`\"."
+  },
+  {
+    "rule": "Prose.TooWordy",
+    "scenario": "cited-inline-quotation",
+    "en": "[quote]\n____\nThere are a number of files.\n____\n\nThe memo repeats \"`There are a number of files`\".",
+    "pl": "[quote]\n____\nW dniu dzisiejszym zapisujemy pliki.\n____\n\nNotatka powtarza \"`W dniu dzisiejszym zapisujemy pliki`\"."
+  },
+  {
     "rule": "Prose.Cliches",
     "scenario": "defect-1",
     "en": "We are <error>back to square one</error>.",
@@ -1378,6 +1408,36 @@
     "scenario": "multiple",
     "en": "The <error>abolishment</error> of the queue leaves one pool.\n\nThe decision is <error>revokable</error>.",
     "pl": "Operator <error>cofa się do tyłu</error>.\n\nTo <error>fakt autentyczny</error>."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "italic",
+    "en": "The _<error>abolishment</error>_ of the queue leaves one pool.",
+    "pl": "Operator _<error>cofa się do tyłu</error>_."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "bold",
+    "en": "The *<error>abolishment</error>* of the queue leaves one pool.",
+    "pl": "Operator *<error>cofa się do tyłu</error>*."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "highlight",
+    "en": "The #<error>abolishment</error># of the queue leaves one pool.",
+    "pl": "Operator #<error>cofa się do tyłu</error>#."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "inline-quotation",
+    "en": "The memo calls it \"`the <error>abolishment</error> of the queue`\".",
+    "pl": "Notatka mówi \"`operator <error>cofa się do tyłu</error>`\"."
+  },
+  {
+    "rule": "Prose.Needless",
+    "scenario": "cited-inline-quotation",
+    "en": "[quote]\n____\nThe abolishment of the queue leaves one pool.\n____\n\nThe memo repeats \"`The abolishment of the queue leaves one pool`\".",
+    "pl": "[quote]\n____\nOperator cofa się do tyłu.\n____\n\nNotatka powtarza \"`Operator cofa się do tyłu`\"."
   },
   {
     "rule": "Prose.Archaisms",
@@ -1986,6 +2046,24 @@
     "pl": "Napis na bramie brzmi \"`Stop!`\" i jest czerwony."
   },
   {
+    "rule": "Prose.Exclamation",
+    "scenario": "bold-warning-label",
+    "en": "*<error>Remember!</error>* A late payment adds a fine.",
+    "pl": "*<error>Uwaga!</error>* Spóźniona wpłata nalicza karę."
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "highlighted-warning-label",
+    "en": "#<error>Remember!</error># A late payment adds a fine.",
+    "pl": "#<error>Uwaga!</error># Spóźniona wpłata nalicza karę."
+  },
+  {
+    "rule": "Prose.Exclamation",
+    "scenario": "bold-label-period",
+    "en": "*Remember.* A late payment adds a fine.",
+    "pl": "*Uwaga.* Spóźniona wpłata nalicza karę."
+  },
+  {
     "rule": "Prose.Hyperbole",
     "scenario": "defect-1",
     "en": "It <error>works!!</error>",
@@ -2374,6 +2452,30 @@
     "scenario": "multiple",
     "en": "The <error>e-mail</error> address is current.\n\nThe <error>WiFi</error> network is available.",
     "pl": "Sieć <error>WiFi</error> jest dostępna.\n\nProtokół <error>Oauth</error> jest dostępny."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "italic",
+    "en": "The _<error>e-mail</error>_ address is current.",
+    "pl": "Sieć _<error>WiFi</error>_ jest dostępna."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "bold",
+    "en": "The *<error>e-mail</error>* address is current.",
+    "pl": "Sieć *<error>WiFi</error>* jest dostępna."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "highlight",
+    "en": "The #<error>e-mail</error># address is current.",
+    "pl": "Sieć #<error>WiFi</error># jest dostępna."
+  },
+  {
+    "rule": "Terminology.WordList",
+    "scenario": "inline-quotation",
+    "en": "The memo says \"`the e-mail address is current`\".",
+    "pl": "Notatka mówi \"`sieć WiFi jest dostępna`\"."
   },
   {
     "rule": "Prose.Semicolons",

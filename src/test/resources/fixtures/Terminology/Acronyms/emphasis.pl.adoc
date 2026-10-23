@@ -1,0 +1,15 @@
+= Dokument
+
+Szczyt NATO zaczyna się w poniedziałek.
+
+Szczyt _NATO_ zaczyna się we wtorek.
+
+Szczyt *NATO* zaczyna się w środę.
+
+Szczyt #NATO# zaczyna się w czwartek.
+
+Notatka mówi "`szczyt NATO zaczyna się`" w piątek.
+
+_WAŻNE_ zamknij drzwi przed burzą.
+
+Ustawienie NATO_LIMIT ogranicza kolejkę.

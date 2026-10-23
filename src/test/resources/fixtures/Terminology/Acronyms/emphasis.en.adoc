@@ -1,0 +1,15 @@
+= Title
+
+The NATO summit opens on Monday.
+
+The _NATO_ summit opens on Tuesday.
+
+The *NATO* summit opens on Wednesday.
+
+The #NATO# summit opens on Thursday.
+
+The note says "`the NATO summit opens`" on Friday.
+
+_COVER_ the drain before the storm.
+
+The NATO_LIMIT setting caps the queue.

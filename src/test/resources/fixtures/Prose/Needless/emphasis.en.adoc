@@ -1,0 +1,24 @@
+= Title
+
+The abolishment of the fee helps every family.
+
+The _abolishment_ of the fee helps every family.
+
+The *abolishment* of the fee helps every family.
+
+The #abolishment# of the fee helps every family.
+
+The notice calls it "`the abolishment of the fee`" on its first page.
+
+The notice calls it '`the abolishment of the fee`' on its first page.
+
+[quote]
+____
+The abolishment of the fee starts in May.
+____
+
+The board repeats "`The abolishment of the fee starts in May`" in its summary.
+
+The notice calls it the abolition of the fee on its first page.
+
+The form names the `abolishment` field.

@@ -38,6 +38,18 @@ record ProseReading(ParsedDocument parsed) {
     }
 
     /**
+     * Gives every line the document writes body prose on, with the author's own quotations kept.
+     *
+     * <p>A rule judging a word or a phrase wherever the author wrote it reads these lines, so a
+     * phrase it objects to is objected to inside a quotation in the author's own words as well.
+     *
+     * @return the lines, each masked down to its body prose and the author's own quotations
+     */
+    List<ProseLine> quotingLines() {
+        return this.lines().stream().map(ProseLine::quotations).toList();
+    }
+
+    /**
      * Gives every paragraph of body prose the document writes.
      *
      * @return the paragraphs, in the order the document writes them

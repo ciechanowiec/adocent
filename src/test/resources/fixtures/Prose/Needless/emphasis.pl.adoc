@@ -1,0 +1,24 @@
+= Dokument
+
+Wniosek obejmuje okres czasu od maja do lipca.
+
+Wniosek obejmuje _okres czasu_ od maja do lipca.
+
+Wniosek obejmuje *okres czasu* od maja do lipca.
+
+Wniosek obejmuje #okres czasu# od maja do lipca.
+
+Pismo nazywa go "`okresem czasu od maja`" na pierwszej stronie.
+
+Pismo nazywa go '`okresem czasu od maja`' na pierwszej stronie.
+
+[quote]
+____
+Okres czasu liczy się od maja.
+____
+
+Zarząd powtarza "`Okres czasu liczy się od maja`" w podsumowaniu.
+
+Wniosek obejmuje okres od maja do lipca.
+
+Formularz nazywa pole `okres czasu`.

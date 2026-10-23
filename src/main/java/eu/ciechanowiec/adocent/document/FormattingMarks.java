@@ -26,6 +26,12 @@ import java.util.stream.Stream;
  * caret or a tilde pair glued to a letter or digit raises or lowers the characters between them, as
  * in a written logo. An escaped mark is a character a reader is shown, and is not given.
  *
+ * <p>Bold and highlight marks are not given, because a bold label opening a paragraph is read as a
+ * label apart from the sentence after it, and a grammar checker shown its words without the marks
+ * would read the label and the sentence as one. The checks of single words and phrases read a word
+ * the same however it is emphasized, so {@link #unemphasized(String)} takes out the marks of bold
+ * and highlight as well.
+ *
  * @param positions the zero-based offsets of every formatting mark, in ascending order
  */
 public record FormattingMarks(List<Integer> positions) {
@@ -38,6 +44,22 @@ public record FormattingMarks(List<Integer> positions) {
 
     private static final Pattern UNCONSTRAINED_ROLE = Pattern.compile(
         "(?<![\\\\\\[])(\\[[^]\\[\\s]+]##)(?=\\S).+?(##)"
+    );
+
+    private static final Pattern CONSTRAINED_HIGHLIGHT = Pattern.compile(
+        "(?<![\\p{L}\\p{M}\\p{N};:}\\\\\\]#])(#)[^#\\s](?:[^#\\n]*[^#\\s\\\\])?(#)(?![\\p{L}\\p{M}\\p{N}#])"
+    );
+
+    private static final Pattern UNCONSTRAINED_HIGHLIGHT = Pattern.compile(
+        "(?<![\\\\\\]#])(##)(?=[^#\\s]).+?(?<=[^#\\s])(##)"
+    );
+
+    private static final Pattern CONSTRAINED_BOLD = Pattern.compile(
+        "(?<![\\p{L}\\p{M}\\p{N};:}\\\\*])(\\*)[^*\\s](?:[^*\\n]*[^*\\s\\\\])?(\\*)(?![\\p{L}\\p{M}\\p{N}*])"
+    );
+
+    private static final Pattern UNCONSTRAINED_BOLD = Pattern.compile(
+        "(?<![\\\\*])(\\*\\*)(?=[^*\\s]).+?(?<=[^*\\s])(\\*\\*)"
     );
 
     private static final Pattern RAISED = Pattern.compile(
@@ -74,6 +96,32 @@ public record FormattingMarks(List<Integer> positions) {
     }
 
     /**
+     * Gives a stretch of prose with every mark of emphasis read as a space.
+     *
+     * <p>The marks of italics, bold, highlight and roles are blanked, so a word is read the same
+     * whether it is written plain or emphasized, and every character keeps its column. An escaped,
+     * unmatched or inner mark stays, because it is a character the reader is shown.
+     *
+     * @param text the prose, which is one line of the sources
+     * @return the prose of the same length, with each mark of emphasis read as a space
+     */
+    public static String unemphasized(String text) {
+        StringBuilder plain = new StringBuilder(text);
+        IntStream.concat(
+            TermText.delimiters(text),
+            IntStream.concat(
+                Stream.of(CONSTRAINED_ROLE, UNCONSTRAINED_ROLE).flatMap(pattern -> pattern.matcher(text).results())
+                    .flatMapToInt(FormattingMarks::groups),
+                IntStream.concat(
+                    paired(text, UNCONSTRAINED_HIGHLIGHT, CONSTRAINED_HIGHLIGHT),
+                    paired(text, UNCONSTRAINED_BOLD, CONSTRAINED_BOLD)
+                )
+            )
+        ).forEach(at -> plain.setCharAt(at, BLANK));
+        return plain.toString();
+    }
+
+    /**
      * Finds every pair of marks that raises or lowers the characters between them inside a word.
      *
      * @param text the prose to read
@@ -107,6 +155,21 @@ public record FormattingMarks(List<Integer> positions) {
     public FormattingMarks within(int from, int length) {
         return new FormattingMarks(
             this.positions().stream().filter(at -> at >= from && at < from + length).map(at -> at - from).toList()
+        );
+    }
+
+    /*
+     * A doubled mark opens and closes its span wherever it stands, and a single one only at a word
+     * boundary. The doubled pairs are read first and blanked, so a single mark is never read as one
+     * half of a doubled pair.
+     */
+    private static IntStream paired(String text, Pattern doubled, Pattern single) {
+        List<MatchResult> unconstrained = doubled.matcher(text).results().toList();
+        StringBuilder rest = new StringBuilder(text);
+        unconstrained.stream().flatMapToInt(FormattingMarks::groups).forEach(at -> rest.setCharAt(at, BLANK));
+        return IntStream.concat(
+            unconstrained.stream().flatMapToInt(FormattingMarks::groups),
+            single.matcher(rest).results().flatMapToInt(FormattingMarks::groups)
         );
     }
 

@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
+import eu.ciechanowiec.adocent.vocabulary.TermText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
@@ -54,7 +55,7 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        String wording = new AuthorWording(parsed).text();
+        String wording = new TermText(new AuthorWording(parsed).text()).unmarked();
         AcronymOccurrences occurrences = new AcronymOccurrences(parsed);
         List<AcronymExpansion> expansions = occurrences.expansions();
         List<Integer> boundaries = new AcronymSections(parsed).offsets();

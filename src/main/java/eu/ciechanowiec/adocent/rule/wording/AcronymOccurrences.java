@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -25,10 +26,13 @@ public record AcronymOccurrences(ParsedDocument parsed) {
     /**
      * Gives the mechanically recognized acronym candidates in occurrence order.
      *
+     * <p>The underscores of italics are read as spaces, so an acronym written in italics is a
+     * candidate like any other, while one joined to an identifier by an underscore is not.
+     *
      * @return the candidates at their original offsets
      */
     public List<MatchResult> uses() {
-        return USED.matcher(this.wording()).results().toList();
+        return USED.matcher(new TermText(this.wording()).unmarked()).results().toList();
     }
 
     /**

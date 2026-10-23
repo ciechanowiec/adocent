@@ -12,6 +12,9 @@ import java.util.List;
  *
  * <p>Two spellings of one word make a reader wonder whether two things were meant. Settling on the
  * shorter standard form removes the question and shortens the sentence at the same time.
+ *
+ * <p>A quotation in the author's own words is read too, since the author chose its words. A
+ * quotation a cited source holds exactly is not.
  */
 record Needless() implements BuiltInCheck {
 
@@ -29,6 +32,6 @@ record Needless() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.in(parsed).found(parsed);
+        return SWEEP.in(parsed).foundWithQuotations(parsed);
     }
 }

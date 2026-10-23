@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -19,6 +20,23 @@ import java.util.stream.Stream;
 public record QuotationWording(Set<String> evidence) {
 
     private static final Pattern INLINE = Pattern.compile("\"([^\"\n]+)\"");
+
+    private static final Pattern CURVED = Pattern.compile("([\"'])`([^\n]+?)`\\1");
+
+    private static final int QUOTED = 2;
+
+    private static final int MARK = 2;
+
+    private static final char BLANK = ' ';
+
+    /*
+     * Signs that stand for the backtick of an open quotation mark until inline notation is protected.
+     * Neither is a character a document writes, and neither is whitespace, so a pattern reading a
+     * span of notation reads through them as it read through the backtick.
+     */
+    private static final char OPENING = (char) 1;
+
+    private static final char CLOSING = (char) 2;
 
     /*
      * The citation originals and the quotation-block lines of a document, each read once while the
@@ -100,6 +118,49 @@ public record QuotationWording(Set<String> evidence) {
             match -> this.evidence().stream().anyMatch(original -> original.contains(match.group(1)))
                 ? " ".repeat(match.group().length()) : Matcher.quoteReplacement(match.group())
         );
+    }
+
+    /**
+     * Opens every quotation in AsciiDoc quotation marks the author wrote in their own words.
+     *
+     * <p>The backtick of each quotation mark is replaced by a sign that no inline notation reads, so
+     * it is not taken for one of a monospaced span, while a monospaced span or a passthrough holding
+     * the whole quotation still protects it. {@link #closed(String)} blanks the quotation marks once
+     * that notation has been protected. A quotation an available original contains exactly is
+     * blanked whole, quotation marks included.
+     *
+     * @param written the inline wording, after {@link #masked(String)}
+     * @return the same-length text with the author's own quotations marked open
+     */
+    String opened(String written) {
+        StringBuilder opened = new StringBuilder(written);
+        for (MatchResult quotation : CURVED.matcher(written).results().toList()) {
+            if (this.evidence().stream().anyMatch(original -> original.contains(quotation.group(QUOTED)))) {
+                opened.replace(quotation.start(), quotation.end(), " ".repeat(quotation.end() - quotation.start()));
+            } else {
+                opened.setCharAt(quotation.start() + 1, OPENING);
+                opened.setCharAt(quotation.end() - MARK, CLOSING);
+            }
+        }
+        return opened.toString();
+    }
+
+    /**
+     * Blanks the quotation marks {@link #opened(String)} left open after inline notation was protected.
+     *
+     * @param protectedText the opened wording, with its inline notation blanked
+     * @return the same-length wording with every open quotation mark blanked
+     */
+    static String closed(String protectedText) {
+        StringBuilder closed = new StringBuilder(protectedText);
+        for (int at = 0; at < closed.length(); at++) {
+            char mark = closed.charAt(at);
+            if (mark == OPENING || mark == CLOSING) {
+                closed.setCharAt(at, BLANK);
+                closed.setCharAt(mark == OPENING ? at - 1 : at + 1, BLANK);
+            }
+        }
+        return closed.toString();
     }
 
     private record Cited(DocumentSource source, List<BibliographyEntry> bibliography) {

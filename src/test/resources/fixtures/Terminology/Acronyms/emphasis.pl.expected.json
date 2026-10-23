@@ -1,0 +1,34 @@
+[
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'NATO' is used before the document expands it",
+    "line": 3,
+    "column": 8,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'NATO' is used before the document expands it",
+    "line": 5,
+    "column": 9,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'NATO' is used before the document expands it",
+    "line": 7,
+    "column": 9,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'NATO' is used before the document expands it",
+    "line": 9,
+    "column": 9,
+    "severity": "error"
+  }
+]

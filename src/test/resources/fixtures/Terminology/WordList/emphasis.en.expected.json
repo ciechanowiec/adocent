@@ -1,0 +1,34 @@
+[
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Terminology.WordList",
+    "message": "'e-mail' is outside the spelling the word list fixes, which is 'email'",
+    "line": 3,
+    "column": 24,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Terminology.WordList",
+    "message": "'e-mail' is outside the spelling the word list fixes, which is 'email'",
+    "line": 5,
+    "column": 25,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Terminology.WordList",
+    "message": "'e-mail' is outside the spelling the word list fixes, which is 'email'",
+    "line": 7,
+    "column": 25,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Terminology.WordList",
+    "message": "'e-mail' is outside the spelling the word list fixes, which is 'email'",
+    "line": 9,
+    "column": 25,
+    "severity": "error"
+  }
+]

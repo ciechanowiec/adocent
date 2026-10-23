@@ -1,0 +1,50 @@
+[
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.TooWordy",
+    "message": "Wordy phrase 'a number of', which a shorter equivalent states",
+    "line": 3,
+    "column": 18,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.TooWordy",
+    "message": "Wordy phrase 'a number of', which a shorter equivalent states",
+    "line": 5,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.TooWordy",
+    "message": "Wordy phrase 'a number of', which a shorter equivalent states",
+    "line": 7,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.TooWordy",
+    "message": "Wordy phrase 'a number of', which a shorter equivalent states",
+    "line": 9,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.TooWordy",
+    "message": "Wordy phrase 'a number of', which a shorter equivalent states",
+    "line": 11,
+    "column": 36,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Prose.TooWordy",
+    "message": "Wordy phrase 'a number of', which a shorter equivalent states",
+    "line": 13,
+    "column": 36,
+    "severity": "error"
+  }
+]

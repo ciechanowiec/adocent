@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
+import eu.ciechanowiec.adocent.document.FormattingMarks;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
@@ -69,27 +70,30 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
         return List.copyOf(this.swaps);
     }
 
+    /*
+     * The marks of italics, bold and highlight are read as spaces, so an entry is recognized however
+     * the word it objects to is emphasized, and the columns it is reported at stay the written ones.
+     */
     private Stream<Finding> on(WordedLine line) {
+        String plain = FormattingMarks.unemphasized(line.wording());
         return this.pattern()
-            .matcher(line.wording())
+            .matcher(plain)
             .results()
-            .filter(
-                match -> this.swap(line, match)
-                    .outsideReplacement(line.wording(), match.start(), match.end())
-            ).map(match -> line.found(match, this.said(line, match)));
+            .filter(match -> this.swap(plain, match).outsideReplacement(plain, match.start(), match.end()))
+            .map(match -> line.found(match, this.said(line, plain, match)));
     }
 
-    private String said(WordedLine line, MatchResult match) {
-        return this.message().formatted(line.matched(match), this.swap(line, match).due());
+    private String said(WordedLine line, String plain, MatchResult match) {
+        return this.message().formatted(line.matched(match), this.swap(plain, match).due());
     }
 
-    private WordSwap swap(WordedLine line, MatchResult match) {
+    private WordSwap swap(String plain, MatchResult match) {
         return this.swaps()
             .stream()
-            .filter(swap -> swap.covers(line.wording(), match.start(), match.end()))
+            .filter(swap -> swap.covers(plain, match.start(), match.end()))
             .findFirst()
             .orElseThrow(
-                () -> new FailedRunException("No entry of the corpus is %s".formatted(line.matched(match)))
+                () -> new FailedRunException("No entry of the corpus is %s".formatted(match.group()))
             );
     }
 

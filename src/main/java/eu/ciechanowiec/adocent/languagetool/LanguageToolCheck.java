@@ -98,7 +98,9 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * spelling protections. Other rules retain their independent scope. A spelling objection to a word
  * the other language's dictionary accepts asks for a language mark instead, as {@link
  * UnmarkedLanguage} describes. An acronym and a unit symbol after a number are no misspelling, as
- * {@link AcronymWord} and {@link UnitSymbol} describe.
+ * {@link AcronymWord} and {@link UnitSymbol} describe. A misspelling inside a quotation in AsciiDoc
+ * quotation marks is the author's and is kept, unless a source the document cites holds the
+ * quotation exactly.
  *
  * <p>The stretches of prose are read side by side, each with an engine lent for the length of it,
  * because an engine reads one sentence at a time and a document has as many sentences as it has.
@@ -145,6 +147,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             new SentenceReadings(
                 new SpanText(this.parsed().document().source()),
                 WordedSpan.of(this.parsed()),
+                WordedSpan.quoting(this.parsed()),
                 AnchorText.of(this.parsed().document(), SectionName.NAME)
             ),
             expansions,
@@ -196,6 +199,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         ReferenceNaming naming = read.naming();
         String written = checking.readings().written(sentence);
         String worded = checking.readings().worded(sentence);
+        String quoted = checking.readings().quoted(sentence);
         PolishNotation notation = PolishNotation.of(naming.shown(), this.parsed().document().language());
         TechnicalTokens technical = new TechnicalTokens(naming.shown());
         Stream<RuleMatch> authored = matched(engine, sentence, technical.shown()).stream()
@@ -214,14 +218,27 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> AcceptedNamePhrase.keeps(worded, this.vocabulary(), match))
             .filter(match -> FixedCaseName.keeps(worded, this.vocabulary(), match))
             .filter(match -> AcronymNameSpelling.keeps(worded, this.vocabulary(), match))
-            .filter(match -> objecting(worded, match))
-            .filter(match -> this.objected(written, worded, checking.expansions(), match))
+            .filter(match -> objecting(judged(worded, quoted, match), match))
+            .filter(match -> this.objected(written, judged(worded, quoted, match), checking.expansions(), match))
             .map(technical::restored)
-            .flatMap(
-                match -> checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())
-                    .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, worded, match)))
-                    .stream()
-            ).toList();
+            .flatMap(match -> declared(checking, sentence, judged(worded, quoted, match), match).stream())
+            .toList();
+    }
+
+    private static Optional<LanguageToolFinding> declared(
+        Checking checking, Sentence sentence, String worded, RuleMatch match
+    ) {
+        return checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())
+            .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, worded, match)));
+    }
+
+    /*
+     * The spelling rule judges a word wherever the author chose it, so it decides by the wording
+     * with the author's own quotations kept. Every other rule keeps to the wording view, which
+     * leaves a quotation out of the grammar of the sentence around it.
+     */
+    private static String judged(String worded, String quoted, RuleMatch match) {
+        return match.getRule() instanceof SpellingCheckRule ? quoted : worded;
     }
 
     /*

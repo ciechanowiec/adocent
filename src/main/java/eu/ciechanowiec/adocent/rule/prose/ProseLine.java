@@ -1,9 +1,9 @@
 package eu.ciechanowiec.adocent.rule.prose;
 
+import eu.ciechanowiec.adocent.document.FormattingMarks;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
-import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -23,10 +23,16 @@ import java.util.regex.Pattern;
  * the words around the defect to recognize it, such as the one about a series missing its final
  * comma, would otherwise underline the whole series instead of the place the comma is due.
  *
+ * <p>A quotation the author writes in AsciiDoc quotation marks is blanked from the wording, as a
+ * monospaced span is, yet the words inside it are the author's own unless a source the document
+ * cites holds them. The line therefore carries a second reading in which those words stand, for the
+ * rules that judge a word or a phrase wherever the author wrote it.
+ *
  * @param written the line as the document writes it
  * @param wording the body prose of the line, with everything else blanked out
+ * @param quoting the body prose of the line with the author's own quotations kept as well
  */
-record ProseLine(SourceLine written, String wording) {
+record ProseLine(SourceLine written, String wording, String quoting) {
 
     /*
      * Group zero of a match is the whole of it, which is what a rule reports when it names no group.
@@ -42,17 +48,37 @@ record ProseLine(SourceLine written, String wording) {
     );
 
     /**
-     * Gives the wording with the delimiters of every valid italic span blanked.
+     * Reads a line whose quotations, if it has any, are all blanked from its wording.
+     *
+     * @param written the line as the document writes it
+     * @param wording the body prose of the line, with everything else blanked out
+     */
+    ProseLine(SourceLine written, String wording) {
+        this(written, wording, wording);
+    }
+
+    /**
+     * Gives the wording with the delimiters of every valid italic, bold and highlighted span blanked.
      *
      * <p>A corpus tells a word from the middle of an identifier by an underscore beside it, yet the
-     * underscore that opens or closes italics is markup rather than part of the word it touches.
-     * Blanking those delimiters keeps every column, so italics give a phrase no exemption, while an
-     * escaped, unmatched or inner underscore still joins the word it stands in.
+     * underscore that opens or closes italics is markup rather than part of the word it touches, and
+     * so are the asterisks of bold and the hashes of highlight. Blanking those delimiters keeps every
+     * column, so emphasis gives a phrase no exemption, while an escaped, unmatched or inner mark
+     * still joins the word it stands in.
      *
-     * @return the wording, with each valid italic delimiter read as a space
+     * @return the wording, with each valid delimiter of emphasis read as a space
      */
     String unmarked() {
-        return new TermText(this.wording()).unmarked();
+        return FormattingMarks.unemphasized(this.wording());
+    }
+
+    /**
+     * Gives this line as read with the author's own quotations kept in its wording.
+     *
+     * @return the line whose wording is the quoting reading
+     */
+    ProseLine quotations() {
+        return new ProseLine(this.written(), this.quoting(), this.quoting());
     }
 
     /**

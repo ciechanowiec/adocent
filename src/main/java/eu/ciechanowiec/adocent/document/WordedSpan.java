@@ -33,6 +33,16 @@ public record WordedSpan(SpanText masked) {
     }
 
     /**
+     * Reads the wording of one document with the author's own quotations kept in it.
+     *
+     * @param parsed the parsed document to read the wording of, with its native facts
+     * @return the reading, ready to give the wording of any span of that document
+     */
+    public static WordedSpan quoting(ParsedDocument parsed) {
+        return new WordedSpan(new SpanText(new AuthorWording(parsed).maskedWithQuotations()));
+    }
+
+    /**
      * Reads wording only from this occurrence of a native paragraph.
      *
      * @param location the paragraph's complete native source extent

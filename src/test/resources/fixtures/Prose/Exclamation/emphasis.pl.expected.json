@@ -1,0 +1,42 @@
+[
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Exclamation",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Exclamation",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
+    "line": 5,
+    "column": 2,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Exclamation",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
+    "line": 7,
+    "column": 2,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Exclamation",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
+    "line": 9,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Exclamation",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
+    "line": 11,
+    "column": 2,
+    "severity": "error"
+  }
+]

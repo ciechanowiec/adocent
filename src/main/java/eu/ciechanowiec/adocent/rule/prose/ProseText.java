@@ -71,21 +71,24 @@ record ProseText(ParsedDocument parsed) {
         Document document = parsed.document();
         List<Paragraph> paragraphs = paragraphsOf(document);
         List<SourceSpan> spans = paragraphs.stream().map(Paragraph::span).toList();
-        Map<ProseAddress, SourceLine> masked = maskedIn(parsed);
+        AuthorWording wording = new AuthorWording(parsed);
+        Map<ProseAddress, SourceLine> masked = byAddress(wording.masked());
+        Map<ProseAddress, SourceLine> quoting = byAddress(wording.maskedWithQuotations());
         Map<ProseAddress, List<SourceSpan>> regions = regionsOf(spans);
-        return new Prose(linesOf(document.source(), masked, regions), paragraphs);
+        return new Prose(linesOf(document.source(), masked, quoting, regions), paragraphs);
     }
 
     private static List<ProseLine> linesOf(
         DocumentSource source,
         Map<ProseAddress, SourceLine> masked,
+        Map<ProseAddress, SourceLine> quoting,
         Map<ProseAddress, List<SourceSpan>> regions
     ) {
         return source
             .lines()
             .stream()
-            .map(line -> new ProseLine(line, prose(masked, regions, line)))
-            .filter(line -> !line.wording().isBlank())
+            .map(line -> new ProseLine(line, prose(masked, regions, line), prose(quoting, regions, line)))
+            .filter(line -> !line.wording().isBlank() || !line.quoting().isBlank())
             .toList();
     }
 
@@ -106,9 +109,8 @@ record ProseText(ParsedDocument parsed) {
             .orElse("");
     }
 
-    private static Map<ProseAddress, SourceLine> maskedIn(ParsedDocument parsed) {
-        return new AuthorWording(parsed)
-            .masked()
+    private static Map<ProseAddress, SourceLine> byAddress(DocumentSource masked) {
+        return masked
             .lines()
             .stream()
             .collect(

@@ -1,0 +1,15 @@
+= Dokument
+
+Sieć WiFi jest dostępna w holu.
+
+Sieć _WiFi_ jest dostępna w holu.
+
+Sieć *WiFi* jest dostępna w holu.
+
+Sieć #WiFi# jest dostępna w holu.
+
+Napis mówi "`sieć WiFi jest dostępna`" przy wejściu.
+
+Sieć Wi-Fi jest dostępna w holu.
+
+Formularz wypełnia pole WiFi_name.

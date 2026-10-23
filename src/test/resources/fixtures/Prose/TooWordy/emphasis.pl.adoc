@@ -1,0 +1,24 @@
+= Dokument
+
+Biuro wyśle list w późniejszym terminie.
+
+Biuro wyśle list _w późniejszym terminie_.
+
+Biuro wyśle list *w późniejszym terminie*.
+
+Biuro wyśle list #w późniejszym terminie#.
+
+Pismo mówi "`biuro wyśle list w późniejszym terminie`" na pierwszej stronie.
+
+Pismo mówi '`biuro wyśle list w późniejszym terminie`' na pierwszej stronie.
+
+[quote]
+____
+Biuro wyśle list w późniejszym terminie.
+____
+
+Zarząd powtarza "`Biuro wyśle list w późniejszym terminie`" w podsumowaniu.
+
+Biuro wyśle list później.
+
+Formularz nazywa pole `w późniejszym terminie`.

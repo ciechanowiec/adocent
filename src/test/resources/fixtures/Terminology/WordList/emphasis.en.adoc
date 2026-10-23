@@ -1,0 +1,15 @@
+= Title
+
+Write to the office by e-mail.
+
+Write to the office by _e-mail_.
+
+Write to the office by *e-mail*.
+
+Write to the office by #e-mail#.
+
+The notice says "`write to the office by e-mail`" on its first page.
+
+Write to the office by email.
+
+The form fills the e-mail_address field.

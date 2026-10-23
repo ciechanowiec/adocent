@@ -31,18 +31,34 @@ import java.util.List;
  * formatting are read over the whole stretch of prose a sentence stands in, because a pair of them may
  * open in one sentence of a paragraph and close in another.
  *
+ * <p>A fourth reading is the wording with the author's own quotations kept in it, which the spelling
+ * rule decides by. A quotation in AsciiDoc quotation marks is blanked from the wording view, yet a
+ * misspelling inside it is the author's unless a source the document cites holds the quotation.
+ *
  * @param sources the sources as they were written
  * @param wording the author-written wording view of those sources
+ * @param quoting the same view with the author's own quotations kept
  * @param anchors the words each place of the document supplies to a reference showing none of its own
  */
-record SentenceReadings(SpanText sources, WordedSpan wording, AnchorText anchors) {
+record SentenceReadings(SpanText sources, WordedSpan wording, WordedSpan quoting, AnchorText anchors) {
 
     private static final String BREAK = " ";
+
+    /**
+     * Reads a document whose quotations, if it has any, are all blanked from its wording.
+     *
+     * @param sources the sources as they were written
+     * @param wording the author-written wording view of those sources
+     * @param anchors the words each place of the document supplies to a reference showing none of its own
+     */
+    SentenceReadings(SpanText sources, WordedSpan wording, AnchorText anchors) {
+        this(sources, wording, wording, anchors);
+    }
 
     SentenceReadings within(ParagraphLocation location) {
         return new SentenceReadings(
             this.sources().within(location.position(), location.lineCount()),
-            this.wording().within(location), this.anchors()
+            this.wording().within(location), this.quoting().within(location), this.anchors()
         );
     }
 
@@ -64,6 +80,17 @@ record SentenceReadings(SpanText sources, WordedSpan wording, AnchorText anchors
      */
     String worded(Sentence sentence) {
         return this.wording().wording(sentence.span());
+    }
+
+    /**
+     * Gives the sentence with everything that is not author-written wording blanked out, except the
+     * author's own quotations.
+     *
+     * @param sentence the sentence to read
+     * @return the wording of the sentence with its quotations kept, of the same length as its written text
+     */
+    String quoted(Sentence sentence) {
+        return this.quoting().wording(sentence.span());
     }
 
     /**

@@ -1,0 +1,15 @@
+= Dokument
+
+Uwaga! Spóźniona wpłata nalicza karę.
+
+_Uwaga!_ Spóźniona wpłata nalicza karę.
+
+*Uwaga!* Spóźniona wpłata nalicza karę.
+
+**Uwaga!** Spóźniona wpłata nalicza karę.
+
+#Uwaga!# Spóźniona wpłata nalicza karę.
+
+Napis na bramie brzmi "`Uwaga!`" i jest czerwony.
+
+*Uwaga.* Spóźniona wpłata nalicza karę.

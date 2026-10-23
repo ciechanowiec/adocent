@@ -1,0 +1,24 @@
+= Title
+
+The office sends a number of letters each week.
+
+The office sends _a number of_ letters each week.
+
+The office sends *a number of* letters each week.
+
+The office sends #a number of# letters each week.
+
+The notice says "`the office sends a number of letters`" on its first page.
+
+The notice says '`the office sends a number of letters`' on its first page.
+
+[quote]
+____
+The office sends a number of letters each week.
+____
+
+The board repeats "`The office sends a number of letters`" in its summary.
+
+The office sends several letters each week.
+
+The form names the `a number of` field.

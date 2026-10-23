@@ -68,6 +68,16 @@ record SwapSweep(Pattern pattern, List<String> replacements, String message) {
         return new ProseReading(parsed).lines().stream().flatMap(this::on).toList();
     }
 
+    /**
+     * Finds every stretch of body prose the corpus objects to, the author's own quotations included.
+     *
+     * @param parsed the document to read
+     * @return one finding for each match, at the columns the match covers
+     */
+    List<Finding> foundWithQuotations(ParsedDocument parsed) {
+        return new ProseReading(parsed).quotingLines().stream().flatMap(this::on).toList();
+    }
+
     @Override
     public List<String> replacements() {
         return List.copyOf(this.replacements);

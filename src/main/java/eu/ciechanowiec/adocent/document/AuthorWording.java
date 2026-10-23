@@ -155,7 +155,21 @@ public record AuthorWording(
         Set<Integer> exposed = new LanguageMarks(this.source()).blocks().entrySet().stream()
             .filter(entry -> entry.getValue().equals(language.label()))
             .map(Map.Entry::getKey).collect(Collectors.toUnmodifiableSet());
-        return viewsOf(this, exposed, false).masked();
+        return viewsOf(this, exposed, false, false).masked();
+    }
+
+    /**
+     * Keeps the author's own quotations in the wording, for the checks of single words and phrases.
+     *
+     * <p>A quotation in AsciiDoc quotation marks is otherwise blanked, because its backticks read as
+     * the marks of a monospaced span. Here only those quotation marks are blanked, and the words
+     * between them are protected like any other wording. A quotation a source the document cites
+     * holds exactly stays blanked, because its words are not the author's to change.
+     *
+     * @return the protected author wording with the author's own quotations visible
+     */
+    public DocumentSource maskedWithQuotations() {
+        return viewsOf(this, Set.of(), false, true).masked();
     }
 
     /**
@@ -167,7 +181,7 @@ public record AuthorWording(
      * @return protected author wording with inline language content visible
      */
     public DocumentSource maskedAcrossInlineLanguages() {
-        return viewsOf(this, Set.of(), true).masked();
+        return viewsOf(this, Set.of(), true, false).masked();
     }
 
     /**
@@ -208,10 +222,12 @@ public record AuthorWording(
     }
 
     private static Views viewsOf(AuthorWording wording) {
-        return viewsOf(wording, Set.of(), false);
+        return viewsOf(wording, Set.of(), false, false);
     }
 
-    private static Views viewsOf(AuthorWording wording, Set<Integer> exposed, boolean inlineLanguages) {
+    private static Views viewsOf(
+        AuthorWording wording, Set<Integer> exposed, boolean inlineLanguages, boolean quotations
+    ) {
         DocumentSource source = wording.source();
         Set<Integer> silent = wording.excludedIn();
         String[] footnotes = FootnoteMarkup.blanked(source, silent).split("\n", -1);
@@ -230,7 +246,7 @@ public record AuthorWording(
                 .mapToObj(
                     number -> wording.line(
                         source.at(number), footnotes[number - 1], silent.contains(number) || quotes.contains(number),
-                        inlineLanguages
+                        new Exposure(inlineLanguages, quotations)
                     )
                 ).toList()
         );
@@ -261,9 +277,9 @@ public record AuthorWording(
         return Set.copyOf(silent);
     }
 
-    private SourceLine line(SourceLine written, String text, boolean whole, boolean inlineLanguages) {
+    private SourceLine line(SourceLine written, String text, boolean whole, Exposure exposure) {
         return new SourceLine(
-            written.path(), written.number(), whole ? blank(text) : this.inline(text, inlineLanguages)
+            written.path(), written.number(), whole ? blank(text) : this.inline(text, exposure)
         );
     }
 
@@ -274,12 +290,15 @@ public record AuthorWording(
      * @return the same-length wording with protected positions blanked
      */
     public String inline(String text) {
-        return this.inline(text, false);
+        return this.inline(text, new Exposure(false, false));
     }
 
-    private String inline(String text, boolean inlineLanguages) {
+    private String inline(String text, Exposure exposure) {
+        QuotationWording quoted = new QuotationWording(this.quotations());
+        String excerpted = quoted.masked(text);
+        String shown = exposure.quotations() ? quoted.opened(excerpted) : excerpted;
         return new TitleWording(this.titles()).masked(
-            text, new InlineNotation(new QuotationWording(this.quotations()).masked(text), inlineLanguages).masked()
+            text, new InlineNotation(shown, exposure.inlineLanguages(), exposure.quotations()).masked()
         );
     }
 
@@ -288,5 +307,12 @@ public record AuthorWording(
     }
 
     private record Views(DocumentSource masked, Set<Integer> excluded, String claims) {
+    }
+
+    /*
+     * What a view shows besides the wording every view shows: the content of inline language spans,
+     * and the author's own quotations in AsciiDoc quotation marks.
+     */
+    private record Exposure(boolean inlineLanguages, boolean quotations) {
     }
 }
