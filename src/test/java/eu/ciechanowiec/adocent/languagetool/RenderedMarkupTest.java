@@ -211,8 +211,9 @@ class RenderedMarkupTest {
 
     private static String shown(Path root, String language, String source) {
         ParsedDocument parsed = parsed(root, language, source);
+        WordedSpan wording = WordedSpan.of(parsed);
         SentenceReadings readings = new SentenceReadings(
-            new SpanText(parsed.document().source()), WordedSpan.of(parsed),
+            new SpanText(parsed.document().source()), wording, wording,
             AnchorText.of(parsed.document(), SectionName.NAME)
         );
         return parsed.document().body().paragraphs().stream()

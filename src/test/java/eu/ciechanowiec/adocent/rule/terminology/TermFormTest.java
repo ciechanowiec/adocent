@@ -70,8 +70,11 @@ class TermFormTest {
                 List.of("Price List")
             ),
             Arguments.of(
-                ". Daily Error Log: The file is kept.\n. Weekly Error Log: The file is renamed.\n\n"
-                    + "Operators read the error log.",
+                """
+                    . Daily Error Log: The file is kept.
+                    . Weekly Error Log: The file is renamed.
+
+                    Operators read the error log.""",
                 List.of("Error Log", "Error Log")
             ),
             Arguments.of(
@@ -158,8 +161,11 @@ class TermFormTest {
                 List.of("Umowę Ramową")
             ),
             Arguments.of(
-                ". Dzienny Dziennik Błędów: Plik jest zachowany.\n"
-                    + ". Tygodniowy Dziennik Błędów: Plik jest kopiowany.\n\nOperator czyta dziennik błędów.",
+                """
+                    . Dzienny Dziennik Błędów: Plik jest zachowany.
+                    . Tygodniowy Dziennik Błędów: Plik jest kopiowany.
+
+                    Operator czyta dziennik błędów.""",
                 List.of("Dziennik Błędów", "Dziennik Błędów")
             ),
             Arguments.of(

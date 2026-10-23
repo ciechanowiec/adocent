@@ -67,7 +67,7 @@ record NumberedParagraphs() implements BuiltInCheck {
                         ).stream()
                     )
             );
-        UnendedParagraph unended = new UnendedParagraph(wording, new ClosingAbbreviation(document.language()));
+        UnendedParagraph unended = new UnendedParagraph(wording, document.language());
         Stream<Finding> ends = new ListRuns(parsed).all().stream().filter(ListGroup::ordered).flatMap(
             group -> IntStream.range(0, group.items().size()).filter(index -> unended.unended(group, index))
                 .mapToObj(index -> group.items().get(index)).flatMap(

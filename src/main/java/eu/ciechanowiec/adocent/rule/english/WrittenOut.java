@@ -43,7 +43,7 @@ import java.util.stream.Stream;
  * @param solemn   the spans of the prohibitions and requirements the prose writes
  */
 record WrittenOut(
-    String unmarked, List<Bounds> emphases, Set<Integer> headings, List<SourceSpan> solemn
+    String unmarked, List<EmphasisBounds> emphases, Set<Integer> headings, List<SourceSpan> solemn
 ) {
 
     private static final WordReadings READINGS = new WordReadings(Language.ENGLISH);
@@ -89,9 +89,11 @@ record WrittenOut(
     static WrittenOut of(ParsedDocument parsed, DocumentSource masked) {
         String written = masked.text();
         TermText text = new TermText(written);
-        Stream<Bounds> italic = text.italics().stream().map(span -> new Bounds(span.start(), span.end()));
-        Stream<Bounds> bold = BOLD.matcher(written).results().map(WrittenOut::content);
-        List<Bounds> emphases = Stream.concat(italic, bold)
+        Stream<EmphasisBounds> italic = text.italics().stream().map(
+            span -> new EmphasisBounds(span.start(), span.end())
+        );
+        Stream<EmphasisBounds> bold = BOLD.matcher(written).results().map(WrittenOut::content);
+        List<EmphasisBounds> emphases = Stream.concat(italic, bold)
             .filter(bounds -> STRESS.matcher(text.unmarked().substring(bounds.start(), bounds.end())).matches())
             .toList();
         Set<Integer> headings = parsed.facts().headings().stream()
@@ -179,18 +181,9 @@ record WrittenOut(
             && tags.stream().noneMatch(tag -> tag.startsWith("VBD") || tag.startsWith("VBN") || tag.startsWith("MD"));
     }
 
-    private static Bounds content(MatchResult bold) {
+    private static EmphasisBounds content(MatchResult bold) {
         int group = bold.start(1) >= 0 ? 1 : 2;
-        return new Bounds(bold.start(group), bold.end(group));
-    }
-
-    /**
-     * The zero-based, end-exclusive bounds of emphasized content.
-     *
-     * @param start the first content character
-     * @param end   one past the last content character
-     */
-    record Bounds(int start, int end) {
+        return new EmphasisBounds(bold.start(group), bold.end(group));
     }
 
     private record Line(Path path, int number) {

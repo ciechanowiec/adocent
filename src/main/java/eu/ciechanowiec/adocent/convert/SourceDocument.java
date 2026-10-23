@@ -23,6 +23,13 @@ import java.util.Map;
  */
 record SourceDocument(SafePath path, Language language, Map<String, String> attributes) {
 
+    /**
+     * Keeps an unchangeable copy of the attributes.
+     */
+    SourceDocument {
+        attributes = Map.copyOf(attributes);
+    }
+
     SourceDocument(SafePath path) {
         this(path, new DocumentLanguage(path.value(), Language.ENGLISH).chosen());
     }

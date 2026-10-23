@@ -77,8 +77,9 @@ class PrepositionalToTest {
     void preservesTheCompleteSentenceShownToLanguageTool(String noun, @TempDir Path root) {
         ParsedDocument parsed = parsed(root, "Admission is limited to " + noun + " with reservations.");
         Sentence sentence = parsed.document().body().paragraphs().getFirst().sentences().getFirst();
+        WordedSpan wording = WordedSpan.of(parsed);
         SentenceReadings readings = new SentenceReadings(
-            new SpanText(parsed.document().source()), WordedSpan.of(parsed), AnchorText.of(parsed.document())
+            new SpanText(parsed.document().source()), wording, wording, AnchorText.of(parsed.document())
         );
         assertEquals(NOUN_SENTENCE, readings.naming(sentence).shown());
     }

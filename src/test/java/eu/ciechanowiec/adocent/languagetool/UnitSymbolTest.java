@@ -83,7 +83,7 @@ class UnitSymbolTest {
     }
 
     private List<String> flagged(Language language, String body) {
-        return new SpellingFindings(this.root, language).raised(body).stream().map(SpellingFindings.Spelled::word)
+        return new SpellingFindings(this.root, language).raised(body).stream().map(SpelledWord::word)
             .toList();
     }
 }

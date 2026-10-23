@@ -62,6 +62,6 @@ class ProseLineTest {
     }
 
     private static ProseLine line() {
-        return new ProseLine(new SourceLine(Path.of("document.adoc"), 3, TEXT), TEXT);
+        return new ProseLine(new SourceLine(Path.of("document.adoc"), 3, TEXT), TEXT, TEXT);
     }
 }

@@ -49,6 +49,13 @@ record MarkupParse(DocumentSource source, Path input, Map<String, String> attrib
         "FATAL", Severity.ERROR
     );
 
+    /**
+     * Keeps an unchangeable copy of the attributes.
+     */
+    MarkupParse {
+        attributes = Map.copyOf(attributes);
+    }
+
     MarkupParse(DocumentSource source, Path input) {
         this(source, input, Map.of());
     }

@@ -34,9 +34,9 @@ public record QuotationWording(Set<String> evidence) {
      * Neither is a character a document writes, and neither is whitespace, so a pattern reading a
      * span of notation reads through them as it read through the backtick.
      */
-    private static final char OPENING = (char) 1;
+    private static final char OPENING = 1;
 
-    private static final char CLOSING = (char) 2;
+    private static final char CLOSING = 2;
 
     /*
      * The citation originals and the quotation-block lines of a document, each read once while the

@@ -42,7 +42,7 @@ record RelativeTime() implements BuiltInCheck {
         language -> new TokenSweep(
             ProseCorpus.words(ProseCorpus.of("relative-time", language)),
             "'%s' holds only on the day of writing; give the date it refers to",
-            (line, match) -> !line.quoted(match) && !addressed(line, match, address(language))
+            (line, match) -> line.unquoted(match) && !addressed(line, match, address(language))
         )
     );
 

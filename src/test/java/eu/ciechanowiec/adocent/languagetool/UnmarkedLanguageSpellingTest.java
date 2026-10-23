@@ -122,7 +122,7 @@ class UnmarkedLanguageSpellingTest {
 
     private record Said(String word, String message, Optional<String> replacement) {
 
-        static Said of(SpellingFindings.Spelled spelled) {
+        static Said of(SpelledWord spelled) {
             Finding finding = spelled.finding();
             return new Said(spelled.word(), finding.message(), finding.replacement());
         }

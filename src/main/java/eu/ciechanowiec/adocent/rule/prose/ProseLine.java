@@ -48,16 +48,6 @@ record ProseLine(SourceLine written, String wording, String quoting) {
     );
 
     /**
-     * Reads a line whose quotations, if it has any, are all blanked from its wording.
-     *
-     * @param written the line as the document writes it
-     * @param wording the body prose of the line, with everything else blanked out
-     */
-    ProseLine(SourceLine written, String wording) {
-        this(written, wording, wording);
-    }
-
-    /**
      * Gives the wording with the delimiters of every valid italic, bold and highlighted span blanked.
      *
      * <p>A corpus tells a word from the middle of an identifier by an underscore beside it, yet the
@@ -121,17 +111,17 @@ record ProseLine(SourceLine written, String wording, String quoting) {
     }
 
     /**
-     * Tells whether a match stands inside a quotation the line writes.
+     * Tells whether a match stands outside every quotation the line writes.
      *
      * <p>A word inside a quotation is the wording of someone else, which the author of the document
      * cannot repair there.
      *
      * @param match the match to read
-     * @return whether a quotation of the line as written encloses the match
+     * @return whether no quotation of the line as written encloses the match
      */
-    boolean quoted(MatchResult match) {
+    boolean unquoted(MatchResult match) {
         return QUOTED.matcher(this.written().text()).results()
-            .anyMatch(quotation -> quotation.start() < match.start() && match.end() < quotation.end());
+            .noneMatch(quotation -> quotation.start() < match.start() && match.end() < quotation.end());
     }
 
     /**

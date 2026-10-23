@@ -29,7 +29,7 @@ final class UnitSymbol {
         "d", "Hz", "kHz", "MHz", "GHz", "B", "kB", "MB", "GB", "TB"
     );
 
-    private static final Pattern MEASURED = Pattern.compile("\\p{Nd}(?: |\\x{A0}|\\{nbsp\\})$");
+    private static final Pattern MEASURED = Pattern.compile("\\p{Nd}(?: |\\x{A0}|\\{nbsp})$");
 
     /**
      * Keeps a match unless it is a spelling objection to a unit symbol after a number.

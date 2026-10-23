@@ -77,47 +77,28 @@ record WordForms(TermReading reading) {
     private List<Written> written(SourceLine line) {
         String text = TermLine.unquoted(line.text());
         List<MatchResult> chains = CHAIN.matcher(text).results().toList();
+        ChainedName names = new ChainedName(text, chains);
         List<Written> forms = new ArrayList<>();
         for (int index = 0; index < chains.size(); index++) {
             MatchResult chain = chains.get(index);
             int parts = chain.group().split(HYPHEN, -1).length;
-            if (parts < 3 && !inName(text, chains, index, index)) {
+            if (parts < 3 && names.outside(index, index)) {
                 forms.add(this.joined(line, text, chain, parts));
             }
-            open(line, text, chains, index).ifPresent(forms::add);
+            open(line, names, index).ifPresent(forms::add);
         }
         return forms;
     }
 
-    private static Optional<Written> open(SourceLine line, String text, List<MatchResult> chains, int index) {
+    private static Optional<Written> open(SourceLine line, ChainedName names, int index) {
+        String text = names.text();
+        List<MatchResult> chains = names.chains();
         MatchResult chain = chains.get(index);
         boolean paired = index + 1 < chains.size() && !chain.group().contains(HYPHEN);
         boolean opened = paired && opens(text, chain, chains.get(index + 1));
-        return opened && !inName(text, chains, index, index + 1)
+        return opened && names.outside(index, index + 1)
             ? Optional.of(new Written(line, chain.start(), chains.get(index + 1).end(), Joining.OPEN, false))
             : Optional.empty();
-    }
-
-    /*
-     * A capitalized form next to another capitalized word within a sentence is part of a longer name,
-     * as "E-mail" is part of "the E-mail Club", and a name keeps the spelling it was given.
-     */
-    private static boolean inName(String text, List<MatchResult> chains, int first, int last) {
-        boolean capitalized = Character.isUpperCase(chains.get(first).group().codePointAt(0));
-        boolean before = first > 0 && adjacent(text, chains.get(first - 1), chains.get(first))
-            && capital(chains.get(first - 1)) && !TermRun.opens(text, chains.get(first - 1).start());
-        boolean after = last + 1 < chains.size() && adjacent(text, chains.get(last), chains.get(last + 1))
-            && capital(chains.get(last + 1));
-        boolean neighbored = before || after;
-        return capitalized && neighbored;
-    }
-
-    private static boolean adjacent(String text, MatchResult first, MatchResult second) {
-        return SPACE.equals(text.substring(first.end(), second.start()));
-    }
-
-    private static boolean capital(MatchResult chain) {
-        return Character.isUpperCase(chain.group().codePointAt(0));
     }
 
     private Written joined(SourceLine line, String text, MatchResult chain, int parts) {
@@ -130,7 +111,7 @@ record WordForms(TermReading reading) {
     }
 
     private static boolean opens(String text, MatchResult first, MatchResult second) {
-        return !second.group().contains(HYPHEN) && adjacent(text, first, second);
+        return !second.group().contains(HYPHEN) && ChainedName.adjacent(text, first, second);
     }
 
     private Collection<List<Written>> grouped(List<Written> written) {
@@ -147,14 +128,14 @@ record WordForms(TermReading reading) {
         List<String> parts = form.parts();
         return switch (form.joining()) {
             case CLOSED -> true;
-            case HYPHENATED -> !this.reading().functionWord(parts.getFirst());
+            case HYPHENATED -> this.reading().contentWord(parts.getFirst());
             case OPEN -> this.openReadable(parts.getFirst(), parts.getLast());
         };
     }
 
     private boolean openReadable(String first, String second) {
         boolean naming = this.nominal(first) && this.nominal(second);
-        boolean modified = this.adverb(first) && !this.reading().functionWord(second);
+        boolean modified = this.adverb(first) && this.reading().contentWord(second);
         return naming || modified;
     }
 

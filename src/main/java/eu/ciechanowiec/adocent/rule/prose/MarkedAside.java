@@ -25,18 +25,16 @@ import java.util.regex.Pattern;
  */
 record MarkedAside(String text, Language language) {
 
-    private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS;
-
     private static final Pattern ENGLISH = Pattern.compile(
         "(?<![\\p{L}\\p{N}])\\((?:e\\.g\\.|i\\.e\\.|for example\\b|for instance\\b|such as\\b|also called\\b"
             + "|also known as\\b|or\\s|called\\s|including\\s)",
-        FLAGS
+        Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
     );
 
     private static final Pattern POLISH = Pattern.compile(
         "(?<![\\p{L}\\p{N}])\\((?:np\\.|tj\\.|czyli\\b|m\\.in\\.|tzw\\.|zwany\\b|inaczej\\b|lub\\s"
             + "|na przykład\\b|w tym\\s+(?<following>\\p{L}+))",
-        FLAGS
+        Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
     );
 
     private static final Pattern LOCATIVE = Pattern.compile("(?:subst|adj):sg:(?:\\p{L}+\\.)*loc\\b.*");

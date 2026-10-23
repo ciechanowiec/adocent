@@ -142,11 +142,13 @@ record OxfordComma() implements BuiltInCheck {
         List<String> parts = Arrays.asList(before.split(COMMA, -1));
         List<String> middle = new ArrayList<>();
         boolean found = false;
+        boolean searching = open;
         int index = parts.size() - 1;
-        while (open && !found && index > 0 && between(parts.get(index))) {
+        while (searching && index > 0 && between(parts.get(index))) {
             middle.addFirst(parts.get(index).strip());
             boolean first = opener(parts.get(index - 1));
             found = first && reported(middle, match.group(FINAL));
+            searching = !found;
             index -= 1;
         }
         return found;

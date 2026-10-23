@@ -82,8 +82,8 @@ record GenuineList(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static boolean prose(ListGroup group, ClosingAbbreviation abbreviation) {
         List<Paragraph> items = headers(group);
-        return group.parent().isEmpty() && group.introduction().isEmpty() && !items.isEmpty()
-            && items.stream().allMatch(item -> ended(item, abbreviation));
+        boolean top = group.parent().isEmpty() && group.introduction().isEmpty();
+        return top && !items.isEmpty() && items.stream().allMatch(item -> ended(item, abbreviation));
     }
 
     private static boolean sentences(ListGroup group, ListWording wording, ClosingAbbreviation abbreviation) {

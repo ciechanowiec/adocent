@@ -41,8 +41,9 @@ class EnglishRuleInputTest {
     void upstreamMatchesTheUnchangedReaderText(String prose, String pattern, String marked, @TempDir Path root) {
         ParsedDocument parsed = parsed(root, prose);
         Sentence sentence = parsed.document().body().paragraphs().getFirst().sentences().getFirst();
+        WordedSpan wording = WordedSpan.of(parsed);
         SentenceReadings readings = new SentenceReadings(
-            new SpanText(parsed.document().source()), WordedSpan.of(parsed), AnchorText.of(parsed.document())
+            new SpanText(parsed.document().source()), wording, wording, AnchorText.of(parsed.document())
         );
         String shown = readings.naming(sentence).shown();
         assertEquals(prose, shown);

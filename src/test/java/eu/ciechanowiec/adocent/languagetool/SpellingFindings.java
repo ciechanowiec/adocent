@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
-import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
@@ -32,7 +31,7 @@ record SpellingFindings(Path root, Language language) {
      * @return the findings of the speller, in the order LanguageTool raises them
      */
     @SneakyThrows
-    List<Spelled> raised(String body) {
+    List<SpelledWord> raised(String body) {
         Path file = this.root().resolve("document.adoc");
         boolean polish = this.language() == Language.POLISH;
         String text = (polish ? "= Dokument" : "= Document") + "\n\n" + body + "\n";
@@ -46,20 +45,7 @@ record SpellingFindings(Path root, Language language) {
         ).raised().stream()
             .filter(finding -> spelling.equals(finding.rule()))
             .map(LanguageToolFinding::finding)
-            .map(finding -> Spelled.of(line, finding))
+            .map(finding -> SpelledWord.of(line, finding))
             .toList();
-    }
-
-    /**
-     * One spelling finding and the word of the line it is raised on.
-     *
-     * @param word    the source text the finding spans
-     * @param finding the finding itself
-     */
-    record Spelled(String word, Finding finding) {
-
-        private static Spelled of(String line, Finding finding) {
-            return new Spelled(line.substring(finding.span().startColumn() - 1, finding.span().endColumn()), finding);
-        }
     }
 }

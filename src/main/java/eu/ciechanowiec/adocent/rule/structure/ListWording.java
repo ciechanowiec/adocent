@@ -22,7 +22,7 @@ record ListWording(ParsedDocument parsed) {
     private static final Pattern QUOTED = Pattern.compile("\"[^\"\\n]*\"|\\x{201C}[^\\x{201D}\\n]*\\x{201D}");
 
     private static final Pattern LINK = Pattern.compile(
-        "^(?:(?:https?|ftp|mailto|link|xref):[^\\s\\[]+\\[[^\\]\\n]*]|<<[^>\\n]+>>)[,.;]?$"
+        "^(?:(?:https?|ftp|mailto|link|xref):[^\\s\\[]+\\[[^]\\n]*]|<<[^>\\n]+>>)[,.;]?$"
     );
 
     private static final Pattern CLOSING_MARKUP = Pattern.compile("[*_]+$");

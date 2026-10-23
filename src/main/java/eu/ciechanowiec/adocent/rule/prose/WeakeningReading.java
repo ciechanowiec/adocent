@@ -98,7 +98,7 @@ record WeakeningReading(
     Stream<Finding> found(ProseLine line) {
         String text = line.unmarked();
         return this.word().matcher(text).results()
-            .filter(match -> !line.quoted(match))
+            .filter(line::unquoted)
             .filter(match -> !named(text, match))
             .filter(match -> !this.cancelled(text, match))
             .filter(match -> this.reported(line, text, match))

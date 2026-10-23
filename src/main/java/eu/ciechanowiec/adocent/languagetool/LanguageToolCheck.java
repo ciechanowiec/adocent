@@ -11,7 +11,6 @@ import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -203,7 +202,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         String quoted = checking.readings().quoted(sentence);
         PolishNotation notation = PolishNotation.of(naming.shown(), this.parsed().document().language());
         TechnicalTokens technical = new TechnicalTokens(naming.shown());
-        Stream<RuleMatch> authored = matched(engine, sentence, technical.shown()).stream()
+        Stream<RuleMatch> authored = EngineQueries.matched(engine, sentence, technical.shown()).stream()
             .filter(technical::keeps)
             .filter(notation::keeps)
             .filter(match -> SectionName.keeps(naming.shown(), match))
@@ -371,21 +370,11 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         return WRITTEN_TERM.matcher(authored)
             .results()
             .map(MatchResult::group)
-            .anyMatch(found -> this.unaccepted(found, expansions) && misspelled(spelling, found));
+            .anyMatch(found -> this.unaccepted(found, expansions) && EngineQueries.misspelled(spelling, found));
     }
 
     private boolean unaccepted(String term, AcronymExpansions expansions) {
         return !this.vocabulary().accepts(term) && !expansions.contains(term);
-    }
-
-    private static boolean misspelled(SpellingCheckRule spelling, String term) {
-        try {
-            return spelling.isMisspelled(term);
-        } catch (IOException exception) {
-            throw new FailedRunException(
-                "LanguageTool cannot check the spelling of %s".formatted(term), exception
-            );
-        }
     }
 
     private static String covered(String written, RuleMatch match) {
@@ -429,19 +418,6 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
                 whole.startColumn() + match.getFromPos(), whole.endLine(), ended
             )
             : whole;
-    }
-
-    private static List<RuleMatch> matched(JLanguageTool engine, Sentence sentence, String shown) {
-        try {
-            return engine.check(new LiteralTokens(shown).shown(engine));
-        } catch (IOException exception) {
-            throw new FailedRunException(
-                "LanguageTool cannot read the sentence at line %d of %s".formatted(
-                    sentence.span().startLine(), sentence.span().path()
-                ),
-                exception
-            );
-        }
     }
 
     /*

@@ -105,11 +105,12 @@ final class SeparatePairs {
             kinds.addAll(member(rest));
         }
         Set<String> following = rest.stream().findFirst().map(SeparatePairs::kinds).orElse(Set.of());
-        kinds.stream().filter(kind -> kind.startsWith(ADJECTIVE))
-            .map(kind -> NOUN + kind.substring(ADJECTIVE.length()))
-            .filter(following::contains)
-            .toList()
-            .forEach(kinds::add);
+        kinds.addAll(
+            kinds.stream().filter(kind -> kind.startsWith(ADJECTIVE))
+                .map(kind -> NOUN + kind.substring(ADJECTIVE.length()))
+                .filter(following::contains)
+                .toList()
+        );
         return kinds;
     }
 

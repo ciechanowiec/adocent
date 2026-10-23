@@ -44,17 +44,6 @@ record SentenceReadings(SpanText sources, WordedSpan wording, WordedSpan quoting
 
     private static final String BREAK = " ";
 
-    /**
-     * Reads a document whose quotations, if it has any, are all blanked from its wording.
-     *
-     * @param sources the sources as they were written
-     * @param wording the author-written wording view of those sources
-     * @param anchors the words each place of the document supplies to a reference showing none of its own
-     */
-    SentenceReadings(SpanText sources, WordedSpan wording, AnchorText anchors) {
-        this(sources, wording, wording, anchors);
-    }
-
     SentenceReadings within(ParagraphLocation location) {
         return new SentenceReadings(
             this.sources().within(location.position(), location.lineCount()),

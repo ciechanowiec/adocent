@@ -43,6 +43,13 @@ record RenderingWording(Language language, Map<String, String> profile) {
         Map.entry("warning-caption", RenderLabel.RENDER_WARNING_CAPTION)
     );
 
+    /**
+     * Keeps an unchangeable copy of the profile attributes.
+     */
+    RenderingWording {
+        profile = Map.copyOf(profile);
+    }
+
     RenderingWording(Language language) {
         this(language, Map.of());
     }

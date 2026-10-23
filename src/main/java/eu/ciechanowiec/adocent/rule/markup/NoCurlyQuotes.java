@@ -102,9 +102,7 @@ record NoCurlyQuotes(Vocabulary vocabulary) implements BuiltInCheck {
         }
         String text = source.at(span.startLine()).text();
         int index = span.startColumn() - 1;
-        boolean mistyped = index + 1 < text.length() && text.codePointAt(index) == SINGLE_LOW
-            && Character.isLetter(text.charAt(index - 1)) && text.charAt(index + 1) == ' ';
-        return mistyped
+        return mistyped(text, index)
             ? new Finding(
                 span,
                 ("Low single quotation mark '%s' after a word and before a space, where the comma it "
@@ -112,5 +110,10 @@ record NoCurlyQuotes(Vocabulary vocabulary) implements BuiltInCheck {
                 Optional.of(COMMA)
             )
             : finding;
+    }
+
+    private static boolean mistyped(String text, int index) {
+        boolean spaced = index + 1 < text.length() && text.charAt(index + 1) == ' ';
+        return spaced && text.codePointAt(index) == SINGLE_LOW && Character.isLetter(text.charAt(index - 1));
     }
 }

@@ -238,7 +238,7 @@ public record AuthorWording(
         String claims = IntStream.rangeClosed(1, source.count())
             .mapToObj(
                 number -> silent.contains(number) ? blank(footnotes[number - 1]) : new InlineNotation(
-                    footnotes[number - 1], false
+                    footnotes[number - 1], false, false
                 ).masked()
             ).collect(Collectors.joining("\n"));
         DocumentSource masked = new DocumentSource(

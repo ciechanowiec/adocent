@@ -31,6 +31,13 @@ public record DocumentParse(
 ) {
 
     /**
+     * Keeps an unchangeable copy of the attributes.
+     */
+    public DocumentParse {
+        attributes = Map.copyOf(attributes);
+    }
+
+    /**
      * Reads the input file with no attribute set ahead of the document.
      *
      * @param repository the project repository every path is confined to

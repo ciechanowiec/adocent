@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import eu.ciechanowiec.adocent.document.FootnoteMarkup;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ListGroup;
 import eu.ciechanowiec.adocent.facts.ListMember;
 import eu.ciechanowiec.adocent.facts.Paragraph;
@@ -49,6 +50,16 @@ record UnendedParagraph(ListWording wording, ClosingAbbreviation abbreviation) {
     private static final int MINIMUM_WORDS = 4;
 
     private static final Set<String> CONJUNCTIONS = Set.of("and", "or", "lub", "oraz", "albo", "i");
+
+    /**
+     * Reads the items with the abbreviations of the document language.
+     *
+     * @param wording  the author wording of the items
+     * @param language the document language, whose abbreviations close no sentence with their period
+     */
+    UnendedParagraph(ListWording wording, Language language) {
+        this(wording, new ClosingAbbreviation(language));
+    }
 
     /**
      * Says whether the item at the given index of a numbered list ends without sentence punctuation.

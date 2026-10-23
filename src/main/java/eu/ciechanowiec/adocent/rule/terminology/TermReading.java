@@ -79,14 +79,14 @@ record TermReading(Language language) {
     }
 
     /**
-     * Tells whether the dictionary reads a word as a function word in any of its readings.
+     * Tells whether the dictionary reads a word as a function word in none of its readings.
      *
      * @param word the word as written
-     * @return whether some reading is a determiner, a preposition, a modal verb or another function
+     * @return whether no reading is a determiner, a preposition, a modal verb or another function
      *         word
      */
-    boolean functionWord(String word) {
-        return new WordReadings(this.language()).of(word).stream().anyMatch(this::functional);
+    boolean contentWord(String word) {
+        return new WordReadings(this.language()).of(word).stream().noneMatch(this::functional);
     }
 
     private Optional<String> named(String word, List<AnalyzedToken> readings) {

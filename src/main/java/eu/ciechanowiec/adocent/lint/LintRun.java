@@ -1,23 +1,17 @@
 package eu.ciechanowiec.adocent.lint;
 
-import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.ConfiguredLanguage;
-import eu.ciechanowiec.adocent.config.ConversionProfile;
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
 import eu.ciechanowiec.adocent.config.RuleNames;
 import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.document.DocumentLanguage;
 import eu.ciechanowiec.adocent.document.DocumentParse;
-import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
-import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolEngines;
-import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.rule.ProjectRuleSet;
-import eu.ciechanowiec.adocent.rule.markup.ProfileXrefTargets;
 import eu.ciechanowiec.adocent.rule.source.Gathered;
 import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -79,28 +73,9 @@ public record LintRun(ProjectRuleSet rules, SafePath input) {
             vocabulary
         ).result();
         List<RaisedFinding> raised = Stream.concat(
-            result.findings().stream(), this.profiled(parsed, selection).stream()
+            result.findings().stream(), new ProfileFindings(this.rules(), parsed, selection).raised().stream()
         ).toList();
         return new LintResult(this.surviving(parsed, raised), result.context());
-    }
-
-    private List<RaisedFinding> profiled(ParsedDocument parsed, RuleSelection selection) {
-        RuleId rule = ProfileXrefTargets.id();
-        return selection.configuration().catalog().rule(rule)
-            .filter(declared -> selection.contains(declared.id()))
-            .map(declared -> this.profiled(parsed, declared))
-            .orElseGet(List::of);
-    }
-
-    private List<RaisedFinding> profiled(ParsedDocument parsed, BuiltInRule declared) {
-        return new ConfiguredConversion(this.rules().configuration()).profiles().stream()
-            .flatMap(profile -> profiled(parsed, profile).stream())
-            .map(finding -> new RaisedFinding(declared.id(), finding, declared.severity()))
-            .toList();
-    }
-
-    private static List<Finding> profiled(ParsedDocument parsed, ConversionProfile profile) {
-        return new ProfileXrefTargets(profile.name(), profile.attributes()).findings(parsed);
     }
 
     private List<RaisedFinding> surviving(ParsedDocument parsed, List<RaisedFinding> raised) {

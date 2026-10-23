@@ -111,25 +111,26 @@ record TermRun(SourceLine line, List<TermWord> words) {
         TermWord opening = this.words().get(first);
         TermWord closing = this.words().get(last);
         Matcher preceding = RUN_BEFORE.matcher(text.substring(0, opening.start()));
-        boolean preceded = opening.capitalized() && preceding.find() && !opens(text, preceding.start(1));
+        boolean preceded = opening.capitalized() && preceding.find() && continues(text, preceding.start(1));
         boolean followed = closing.capitalized() && RUN_AFTER.matcher(text.substring(closing.end())).find();
         return preceded || followed;
     }
 
     /**
-     * Tells whether the word starting at the given column opens its line, a sentence, a list item or
-     * a table cell, where its capital belongs to the position rather than to a name.
+     * Tells whether the word starting at the given column opens neither its line, a sentence, a list
+     * item nor a table cell. At such an opening its capital belongs to the position rather than to a
+     * name.
      *
      * @param text  the line
      * @param start the zero-based column the word starts at
-     * @return whether the word opens its line, sentence, list item or cell
+     * @return whether the word continues the line, sentence, list item or cell it stands in
      */
-    static boolean opens(String text, int start) {
+    static boolean continues(String text, int start) {
         int before = start - 1;
         while (before >= 0 && SKIPPED.indexOf(text.charAt(before)) >= 0) {
             before--;
         }
-        return before < 0 || OPENING.indexOf(text.charAt(before)) >= 0;
+        return before >= 0 && OPENING.indexOf(text.charAt(before)) < 0;
     }
 
     private boolean joinedName(int first, int last) {
