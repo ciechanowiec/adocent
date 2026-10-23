@@ -8,3 +8,7 @@ Pierwsza część kończy się.  xref:#part-one[Część 1] zaczyna się dalej.
 == Część pierwsza
 
 Część zaczyna się.
+
+Zespoły dołączają do centrum.Następnej wiosny odchodzą.
+
+Zespoły dołączają do Ops.Hubs każdej wiosny.

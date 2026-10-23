@@ -13,3 +13,5 @@ The supplied wording stays at xref:#supplied[].
 
 [[supplied,One ends.  Two begins]]
 The supplied wording belongs here.
+
+Teams join Ops.Hub each spring, and Ops.Hub keeps their records.

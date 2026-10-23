@@ -8,3 +8,7 @@ The first part ends.  xref:#part-one[Part 1] starts next.
 == Part one
 
 The part begins.
+
+Teams join the hub.Next season, they leave.
+
+Teams join Ops.Hubs each spring.

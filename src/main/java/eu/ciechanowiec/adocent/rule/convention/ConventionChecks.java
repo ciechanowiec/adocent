@@ -28,7 +28,7 @@ public record ConventionChecks(Vocabulary vocabulary) {
      * @return the rules, each ready to read a document
      */
     public List<BuiltInCheck> all() {
-        return Stream.of(new DateChecks(this.vocabulary()).all(), NotationChecks.all())
+        return Stream.of(new DateChecks(this.vocabulary()).all(), NotationChecks.all(this.vocabulary()))
             .flatMap(List::stream)
             .toList();
     }

@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.MatchResult;
@@ -23,8 +24,14 @@ import java.util.stream.Stream;
  * <p>The letters are matched as lowercase and uppercase letters of any alphabet rather than the
  * twenty-six of the English one. The rule applies to a document in either language, so it has to
  * recognize the end of a sentence written in either alphabet.
+ *
+ * <p>A period, a question mark or an exclamation mark with no space after it may also be part of one
+ * word, such as a name written {@code Cyber.Mil}. A word the project vocabulary declares whole is that
+ * name and separates no sentences.
+ *
+ * @param vocabulary the project's declared spellings
  */
-record SentenceSpacing() implements BuiltInCheck {
+record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final Pattern INVALID
         = Pattern.compile("\\p{Ll}[.?!] {2,}\\p{Lu}|\\p{Ll}[.?!]\\p{Lu}");
@@ -41,7 +48,7 @@ record SentenceSpacing() implements BuiltInCheck {
         List<SourceLine> worded = new AuthorWording(parsed).masked().lines();
         AnchorText anchors = AnchorText.of(document);
         return IntStream.range(0, written.size())
-            .mapToObj(index -> new ReadLine(written.get(index), worded.get(index), anchors))
+            .mapToObj(index -> new ReadLine(written.get(index), worded.get(index), anchors, this.vocabulary()))
             .flatMap(ReadLine::findings)
             .toList();
     }
@@ -53,11 +60,12 @@ record SentenceSpacing() implements BuiltInCheck {
      * a run of spaces to the rule. A match is then carried back to the source and kept only when the
      * author-wording view says it covers prose rather than markup or verbatim content.
      *
-     * @param written the line exactly as the author wrote it
-     * @param worded  the line with non-wording blanked out
-     * @param anchors the words supplied by references with no explicit text
+     * @param written    the line exactly as the author wrote it
+     * @param worded     the line with non-wording blanked out
+     * @param anchors    the words supplied by references with no explicit text
+     * @param vocabulary the project's declared spellings
      */
-    private record ReadLine(SourceLine written, SourceLine worded, AnchorText anchors) {
+    private record ReadLine(SourceLine written, SourceLine worded, AnchorText anchors, Vocabulary vocabulary) {
 
         private Stream<Finding> findings() {
             ReferenceNaming naming = new ReferenceNaming(this.written().text(), this.anchors());
@@ -66,6 +74,7 @@ record SentenceSpacing() implements BuiltInCheck {
                 .results()
                 .filter(match -> !naming.inserted(match.start(), match.end()))
                 .filter(match -> this.objecting(naming, match))
+                .filter(match -> this.undeclared(naming, match))
                 .map(match -> this.found(naming, shown, match));
         }
 
@@ -74,6 +83,14 @@ record SentenceSpacing() implements BuiltInCheck {
             int from = Math.min(naming.at(match.start()), length);
             int to = Math.min(naming.past(match.end()), length);
             return !this.worded().text().substring(from, to).isBlank();
+        }
+
+        private boolean undeclared(ReferenceNaming naming, MatchResult match) {
+            int length = this.written().text().length();
+            int from = Math.min(naming.at(match.start()), length);
+            int to = Math.min(naming.past(match.end()), length);
+            boolean joined = !match.group().contains(" ");
+            return !joined || this.vocabulary().outsideSpelling(this.written().text(), from, to);
         }
 
         private Finding found(ReferenceNaming naming, String shown, MatchResult match) {

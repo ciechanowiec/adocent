@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import lombok.experimental.UtilityClass;
 
@@ -19,9 +20,10 @@ final class NotationChecks {
     /**
      * Gives the rules of this batch.
      *
+     * @param vocabulary the project's declared spellings
      * @return the rules, each ready to read a document
      */
-    static List<BuiltInCheck> all() {
+    static List<BuiltInCheck> all(Vocabulary vocabulary) {
         return List.of(
             new Units(),
             new Currency(),
@@ -29,7 +31,7 @@ final class NotationChecks {
             new OptionalPlurals(),
             new AcronymPeriods(),
             new QuotePunctuation(),
-            new SentenceSpacing(),
+            new SentenceSpacing(vocabulary),
             new DecimalPlaces(),
             new Arithmetic()
         );

@@ -14,5 +14,21 @@
     "line": 5,
     "column": 25,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.SentenceSpacing",
+    "message": "'m.N' separates two sentences by something other than one space",
+    "line": 12,
+    "column": 28,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Convention.SentenceSpacing",
+    "message": "'s.H' separates two sentences by something other than one space",
+    "line": 14,
+    "column": 24,
+    "severity": "error"
   }
 ]
