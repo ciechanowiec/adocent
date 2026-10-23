@@ -21,8 +21,9 @@ import org.junit.jupiter.params.provider.ValueSource;
  * <p>A repeated {@code lub} or {@code oraz} opening members of different kinds joins two separate
  * pairs and takes no comma, while a series of three members keeps its finding. An English counterpart
  * of a doubled conjunction stays reported as a repeated word. A number with one letter closed by a
- * period designates an inserted article in Polish and an article or paragraph in English. Neither is
- * reported, while a wrong ordinal ending stays reported in both languages.
+ * period or following a legal unit designates an inserted article in Polish and an article or paragraph
+ * in English. Neither is reported, while a wrong ordinal ending stays reported in both languages, also
+ * after a unit that designates another number.
  */
 class PolishBoundaryGrammarTest {
 
