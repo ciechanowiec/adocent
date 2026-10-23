@@ -47,11 +47,9 @@ record BadWords() implements BuiltInCheck {
     }
 
     private static boolean total(SourceSpan span, DocumentSource source) {
-        String text = source.at(span.startLine()).text();
-        boolean located = span.startLine() == span.endLine() && span.endColumn() <= text.length();
-        return located && TOTAL.equals(
-            text.substring(span.startColumn() - 1, span.endColumn()).toLowerCase(Locale.ROOT)
-        )
-            && AMOUNT.matcher(text.substring(span.endColumn())).matches();
+        return source.written(span).filter(
+            text -> TOTAL.equals(text.substring(span.startColumn() - 1, span.endColumn()).toLowerCase(Locale.ROOT))
+                && AMOUNT.matcher(text.substring(span.endColumn())).matches()
+        ).isPresent();
     }
 }

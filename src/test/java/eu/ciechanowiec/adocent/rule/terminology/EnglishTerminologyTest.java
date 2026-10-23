@@ -2,11 +2,15 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.rule.EnglishText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -64,12 +68,30 @@ class EnglishTerminologyTest {
     @ValueSource(
         strings = {
             "Run init before the start.", "The init step runs first.", "Init container logs are kept.",
-            "Start the init-container first."
+            "Start the init-container first.", "The init step starts the init containers.",
+            "The init containers run before init ends."
         }
     )
     void objectsToAClippingOutsideADeclaredTerm(String text) {
         Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("init container")));
         assertEquals(1, new EnglishText(this.root).checked(rule, text).size(), text);
+    }
+
+    /*
+     * A file included into the document is read at the lines it was written at, so the term protects
+     * its clipping there exactly as in the document itself.
+     */
+    @Test
+    @SneakyThrows
+    void readsADeclaredTermInAnIncludedFile() {
+        Files.writeString(
+            this.root.resolve("part.adoc"), "The init containers run before the app.\n\nThe init step runs first.\n"
+        );
+        Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("init container")));
+        List<Finding> found = new EnglishText(this.root).checked(rule, "The guide opens here.\n\ninclude::part.adoc[]");
+        assertEquals(1, found.size());
+        assertEquals(Path.of("part.adoc"), found.getFirst().span().path().getFileName());
+        assertEquals(3, found.getFirst().span().startLine());
     }
 
     @ParameterizedTest

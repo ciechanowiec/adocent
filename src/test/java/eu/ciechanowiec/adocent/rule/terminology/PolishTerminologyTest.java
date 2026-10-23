@@ -2,11 +2,15 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -60,12 +64,31 @@ class PolishTerminologyTest {
     @ValueSource(
         strings = {
             "Podaj info przy kasie.", "To info jest nieaktualne.", "Info kiosk stoi przy wejściu.",
-            "Podejdź do info-kiosku."
+            "Podejdź do info-kiosku.", "Podaj info przy info kiosku.", "Przy info kiosku podaj info."
         }
     )
     void objectsToAClippingOutsideADeclaredTerm(String text) {
         Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("info kiosk")));
         assertEquals(1, new PolishText(this.root).checked(rule, text).size(), text);
+    }
+
+    /*
+     * A file included into the document is read at the lines it was written at, so the term protects
+     * its clipping there exactly as in the document itself.
+     */
+    @Test
+    @SneakyThrows
+    void readsADeclaredTermInAnIncludedFile() {
+        Files.writeString(
+            this.root.resolve("part.adoc"), "Dwa info kioski stoją w holu.\n\nTo info jest nieaktualne.\n"
+        );
+        Abbreviations rule = new Abbreviations(new Vocabulary(Set.of("info kiosk")));
+        List<Finding> found = new PolishText(this.root).checked(
+            rule, "Przewodnik zaczyna się tutaj.\n\ninclude::part.adoc[]"
+        );
+        assertEquals(1, found.size());
+        assertEquals(Path.of("part.adoc"), found.getFirst().span().path().getFileName());
+        assertEquals(3, found.getFirst().span().startLine());
     }
 
     @ParameterizedTest

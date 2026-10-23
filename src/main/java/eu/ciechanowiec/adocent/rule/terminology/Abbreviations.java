@@ -52,11 +52,12 @@ record Abbreviations(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     private static boolean termed(SourceSpan span, DocumentSource source, List<Pattern> terms) {
-        String text = source.at(span.startLine()).text();
         int from = span.startColumn() - 1;
         int until = span.endColumn();
-        return span.startLine() == span.endLine() && terms.stream()
-            .flatMap(term -> term.matcher(text).results())
-            .anyMatch(term -> term.start() <= from && until <= term.end());
+        return source.written(span).filter(
+            text -> terms.stream()
+                .flatMap(term -> term.matcher(text).results())
+                .anyMatch(term -> term.start() <= from && until <= term.end())
+        ).isPresent();
     }
 }

@@ -96,13 +96,9 @@ record NoCurlyQuotes(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static Finding comma(Finding finding, DocumentSource source) {
         SourceSpan span = finding.span();
-        boolean located = span.startLine() >= 1 && span.startLine() <= source.count() && span.startColumn() > 1;
-        if (!located) {
-            return finding;
-        }
-        String text = source.at(span.startLine()).text();
         int index = span.startColumn() - 1;
-        return mistyped(text, index)
+        boolean mistyped = index > 0 && source.written(span).filter(text -> mistyped(text, index)).isPresent();
+        return mistyped
             ? new Finding(
                 span,
                 ("Low single quotation mark '%s' after a word and before a space, where the comma it "

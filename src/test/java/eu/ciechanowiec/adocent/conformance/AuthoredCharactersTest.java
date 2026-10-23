@@ -72,6 +72,18 @@ class AuthoredCharactersTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"Leases, loans%s or grants.", "Dzierżawy, pożyczki%s lub granty."})
+    @SneakyThrows
+    void suggestsTheCommaThatALowSingleMarkAfterAWordStandsForInAnIncludedFile(String line, @TempDir Path root) {
+        Files.writeString(root.resolve("part.adoc"), line.formatted(Character.toString(SINGLE_LOW)) + "\n");
+        ParsedDocument document = document(root, "The notes open here.\n\ninclude::part.adoc[]\n" + SOURCES);
+        List<Finding> found = character("NoCurlyQuotes", NOTHING).findings(document);
+        assertEquals(1, found.size());
+        assertEquals(Path.of("part.adoc"), found.getFirst().span().path().getFileName());
+        assertEquals(Optional.of(","), found.getFirst().replacement());
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"It reads %syes' here.", "Brzmi %stak' tutaj.", "Code A%sB here.", "Loans%s"})
     void suggestsTheStraightMarkForALowSingleMarkThatNoWordAndSpaceSurround(String line, @TempDir Path root) {
         ParsedDocument document = document(root, line.formatted(Character.toString(SINGLE_LOW)) + SOURCES);

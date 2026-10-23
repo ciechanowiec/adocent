@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.facts;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -61,6 +62,25 @@ public record DocumentSource(List<SourceLine> lines) {
             );
         }
         return read.get(number - 1);
+    }
+
+    /**
+     * Finds the text of the line a one-line span lies on.
+     *
+     * <p>A span names the file and the line it was written at rather than a line of the expanded
+     * sources, so the line is found by that file and line number. A file included twice gives the
+     * same text at each place.
+     *
+     * @param span the span to read
+     * @return the text of that line, or nothing when the span runs over several lines, reaches past
+     *         the end of its line or names a line these sources do not hold
+     */
+    public Optional<String> written(SourceSpan span) {
+        return this.lines().stream()
+            .filter(line -> line.path().equals(span.path()) && line.number() == span.startLine())
+            .map(SourceLine::text)
+            .filter(text -> span.startLine() == span.endLine() && span.endColumn() <= text.length())
+            .findFirst();
     }
 
     /**
