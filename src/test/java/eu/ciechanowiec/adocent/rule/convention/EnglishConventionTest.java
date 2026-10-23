@@ -26,14 +26,22 @@ class EnglishConventionTest {
     private Path root;
 
     @ParameterizedTest
-    @ValueSource(strings = {"The fee is $40 dollars.", "The fee is $40 USD.", "The fee is $5 US dollars."})
+    @ValueSource(
+        strings = {
+            "The fee is $40 dollars.", "The fee is $40 USD.", "The fee is $5 US dollars.",
+            "The rent is $4,200 dollars.", "The grant is $1,250,000 USD.", "The rent is $4,200 US dollars."
+        }
+    )
     void objectsToASymbolAndANameInOneAmount(String text) {
         assertEquals(1, new EnglishText(this.root).checked(new Currency(), text).size(), text);
     }
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"The fee is $40.", "The fee is 40 dollars.", "The rent is $4,200 monthly.", "The fee is 40 USD."}
+        strings = {
+            "The fee is $40.", "The fee is 40 dollars.", "The rent is $4,200 monthly.", "The fee is 40 USD.",
+            "The rent is $4,200.", "The rent is 4,200 dollars.", "The rent is $4,200, paid in dollars."
+        }
     )
     void acceptsAnAmountWithOneCurrencyMark(String text) {
         assertEquals(List.of(), new EnglishText(this.root).checked(new Currency(), text), text);

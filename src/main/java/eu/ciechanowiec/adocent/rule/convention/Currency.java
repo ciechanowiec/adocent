@@ -12,6 +12,8 @@ import java.util.regex.Pattern;
 /**
  * Objects to an amount that writes both the currency symbol and the name of the currency.
  *
+ * <p>An English amount may group its digits with commas, as in {@code $4,200 dollars}.
+ *
  * <p>A Polish amount is read with the forms Polish writes it in: a grouped or decimal-comma number,
  * the symbol {@code zł} or {@code $} on either side of it, and the currency name in any case, such
  * as {@code złotych} or {@code dolarów}. The adjective {@code dolarowy} names no currency of an
@@ -23,7 +25,7 @@ record Currency() implements BuiltInCheck {
         = "'%s' writes the currency symbol and the name of the currency in one amount";
 
     private static final BannedWording ENGLISH = new BannedWording(
-        Pattern.compile("(?i)\\$\\d* ?(?:dollars|usd|us dollars)"), MESSAGE
+        Pattern.compile("(?i)\\$(?:\\d{1,3}(?:,\\d{3})+|\\d*) ?(?:dollars|usd|us dollars)"), MESSAGE
     );
 
     private static final String AMOUNT = "\\d+(?:[ \\u00A0]\\d{3})*(?:,\\d+)?";

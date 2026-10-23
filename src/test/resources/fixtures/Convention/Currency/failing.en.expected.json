@@ -6,5 +6,13 @@
     "line": 3,
     "column": 19,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.Currency",
+    "message": "'$4,200 dollars' writes the currency symbol and the name of the currency in one amount",
+    "line": 5,
+    "column": 13,
+    "severity": "error"
   }
 ]
