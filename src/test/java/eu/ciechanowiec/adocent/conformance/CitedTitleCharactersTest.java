@@ -79,6 +79,31 @@ class CitedTitleCharactersTest {
         );
     }
 
+    /*
+     * A plain cited title before or after a linked one in the same note, so the link covers
+     * neither of them.
+     */
+    static Stream<Arguments> titlesBesideALinkedTitle() {
+        return Stream.of(
+            Arguments.of(
+                Language.ENGLISH,
+                "Fraud grew.footnote:[_Annual ~ Review_, https://example.org/case[_Growth ~ Fraud_^], 2024.]"
+            ),
+            Arguments.of(
+                Language.POLISH,
+                "Oszustw przybyło.footnote:[_Przegląd ~ roczny_, https://example.org/case[_Wzrost ~ oszustwa_^], 2024.]"
+            ),
+            Arguments.of(
+                Language.ENGLISH,
+                "Fraud grew.footnote:[https://example.org/case[_Growth ~ Fraud_^], _Annual ~ Review_, 2024.]"
+            ),
+            Arguments.of(
+                Language.POLISH,
+                "Oszustw przybyło.footnote:[https://example.org/case[_Wzrost ~ oszustwa_^], _Przegląd ~ roczny_, 2024.]"
+            )
+        );
+    }
+
     static Stream<Arguments> checkedWording() {
         return Stream.of(
             Arguments.of(
@@ -128,7 +153,7 @@ class CitedTitleCharactersTest {
     }
 
     @ParameterizedTest
-    @MethodSource("skippedTitles")
+    @MethodSource({"skippedTitles", "titlesBesideALinkedTitle"})
     void skipsTheExactTitleOfAWorkCitedInAnOrdinaryNote(Language language, String body, @TempDir Path root) {
         ParsedDocument document = document(root, language, body.replace(PLACEHOLDER, DASH.charAt(0)));
         assertEquals(List.of(), check(markup(), "NoDashes").findings(document));

@@ -5,8 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.rule.EnglishText;
 import eu.ciechanowiec.adocent.rule.PolishText;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,7 +24,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * an article, inside a quotation, inside code, as part of a name, before a monospaced span, a degree
  * word the absolute adjective check reports, and a longer word that only contains a listed one. The
  * English the very first and not quite, and the Polish dość before a gerund and tak naprawdę, are the
- * native cases of each language.
+ * native cases of each language. A degree word beside the phrase the absolute adjective check
+ * reports, on another line, or at the same place of an included file is still reported.
  */
 class WeakeningWordsTest {
 
@@ -106,6 +110,74 @@ class WeakeningWordsTest {
     )
     void leavesOtherPolishWordingAlone(String sentence) {
         assertEquals(List.of(), new PolishText(this.root).checked(new WeakeningWords(), sentence), sentence);
+    }
+
+    /*
+     * Only the degree word inside the phrase the absolute adjective check reports is left to that
+     * check: one before or after the phrase on the same line, one on another line, and one at the
+     * same place of an included file are still reported. A tilde marks a line break.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Quite large files make the setting very unique.|Quite",
+            "The new setting is very unique, and the old one is quite large.|quite",
+            "The new setting is very unique.~The disk fills quite quickly.|quite"
+        }
+    )
+    void reportsAnEnglishWordBesideAnAbsoluteAdjectiveFinding(String written, String word) {
+        String body = written.replace('~', '\n');
+        List<Finding> found = new EnglishText(this.root).checked(new WeakeningWords(), body);
+        assertEquals(1, found.size(), body);
+        assertLine(found.getFirst(), body, word);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Dość duże pliki dają bardzo optymalne ustawienie.|Dość",
+            "To bardzo optymalne ustawienie, a plik jest dość duży.|dość",
+            "To bardzo optymalne ustawienie.~Aktualizacja jest dość duża dla telefonu.|dość"
+        }
+    )
+    void reportsAPolishWordBesideAnAbsoluteAdjectiveFinding(String written, String word) {
+        String body = written.replace('~', '\n');
+        List<Finding> found = new PolishText(this.root).checked(new WeakeningWords(), body);
+        assertEquals(1, found.size(), body);
+        assertLine(found.getFirst(), body, word);
+    }
+
+    @Test
+    @SneakyThrows
+    void reportsAnEnglishWordOfAnIncludedFileAtThePlaceOfAnAbsoluteAdjectiveFinding() {
+        Files.writeString(this.root.resolve("part.adoc"), "The part follows.\n\nThe new setting is very harmful.\n");
+        List<Finding> found = new EnglishText(this.root).checked(
+            new WeakeningWords(), "The new setting is very unique.\n\ninclude::part.adoc[]"
+        );
+        assertEquals(1, found.size());
+        assertEquals(Path.of("part.adoc"), found.getFirst().span().path().getFileName());
+        assertEquals(3, found.getFirst().span().startLine());
+    }
+
+    @Test
+    @SneakyThrows
+    void reportsAPolishWordOfAnIncludedFileAtThePlaceOfAnAbsoluteAdjectiveFinding() {
+        Files.writeString(this.root.resolve("czesc.adoc"), "Część jest dalej.\n\nTo bardzo szkodliwe ustawienie.\n");
+        List<Finding> found = new PolishText(this.root).checked(
+            new WeakeningWords(), "To bardzo optymalne ustawienie.\n\ninclude::czesc.adoc[]"
+        );
+        assertEquals(1, found.size());
+        assertEquals(Path.of("czesc.adoc"), found.getFirst().span().path().getFileName());
+        assertEquals(3, found.getFirst().span().startLine());
+    }
+
+    private static void assertLine(Finding finding, String body, String word) {
+        List<String> lines = body.lines().toList();
+        int line = lines.indexOf(lines.stream().filter(text -> text.contains(word)).findFirst().orElseThrow());
+        assertEquals(line + 3, finding.span().startLine(), body);
+        assertSpan(finding, lines.get(line), word);
     }
 
     private static void assertSpan(Finding finding, String sentence, String word) {
