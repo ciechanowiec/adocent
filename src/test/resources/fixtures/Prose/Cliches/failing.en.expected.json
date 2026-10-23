@@ -6,5 +6,13 @@
     "line": 3,
     "column": 18,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.Cliches",
+    "message": "Cliche 'tried and true' carries no information of its own",
+    "line": 5,
+    "column": 17,
+    "severity": "error"
   }
 ]
