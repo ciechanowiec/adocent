@@ -1,3 +1,11 @@
 = Tytuł
 
 Tak naprawdę ten parametr w zasadzie nie ma znaczenia.
+
+W sumie ten parametr nie ma znaczenia.
+
+Pula ma w sumie około czterdziestu połączeń.
+
+Zespół uznał w sumie, że ma 3 serwery.
+
+Pula ma w sumie bardzo dobre 3 wyniki.

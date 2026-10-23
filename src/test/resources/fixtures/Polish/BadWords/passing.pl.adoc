@@ -1,3 +1,9 @@
 = Tytuł
 
 Ten parametr nie ma znaczenia dla wydajności bufora.
+
+Zespół wydał w sumie 120 tys. zł na serwery.
+
+Pula ma w sumie około 40 połączeń.
+
+W sumie 12 osób zgłosiło ten błąd.
