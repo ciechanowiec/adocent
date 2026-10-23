@@ -1,8 +1,11 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -27,6 +30,12 @@ import java.util.stream.Stream;
  * each component. Only an exact occurrence of that complete name preserves all its capitals in a
  * heading. Partial names and extra adjacent words remain subject to ordinary case checks.
  *
+ * <p>A reading for paragraph headers also takes a capital directly after the word that opens a sentence
+ * when that word is an article, a determiner or a preposition, as {@code Defense} in {@code The Defense
+ * Department approves the transfer}. Its position dictates the opening capital and nothing else, and
+ * such a word does not start a stretch written in title case the way {@code Cache} starts
+ * {@code Cache Invalidation Rules apply}.
+ *
  * @param words the exact single-word and multiword names the document capitalizes by choice
  */
 public record ChosenCapitals(Set<String> words) {
@@ -37,6 +46,23 @@ public record ChosenCapitals(Set<String> words) {
 
     private static final Pattern SET_APART = Pattern.compile(
         "\"[^\"]*\"|__.+?__|(?<![\\p{L}\\p{N}_])_[^_]+_(?![\\p{L}\\p{N}_])|^\\s*(?:\\.+\\s+)?\\*[^*]+\\*"
+    );
+
+    private static final Pattern OPENING = Pattern.compile(
+        "\\s*(?:(?:[.*\\-]+|\\d+\\.)\\s+)?|.*[.!?][\"')\\]]*\\s+"
+    );
+
+    private static final Map<Language, Set<String>> OPENERS = Map.of(
+        Language.ENGLISH,
+        Set.of(
+            "a", "an", "the", "this", "that", "these", "those", "our", "your", "their", "its", "his", "her",
+            "each", "every", "any", "all", "some", "in", "on", "at", "for", "from", "by", "with", "under"
+        ),
+        Language.POLISH,
+        Set.of(
+            "w", "we", "na", "do", "z", "ze", "od", "o", "po", "przy", "dla", "przez", "pod", "nad", "ten",
+            "ta", "to", "te", "ci", "każdy", "każda", "każde"
+        )
     );
 
     private static final String SPACE = " ";
@@ -55,12 +81,27 @@ public record ChosenCapitals(Set<String> words) {
      * @return the capitals the prose chose
      */
     public static ChosenCapitals of(ParsedDocument parsed) {
+        return read(parsed, Set.of());
+    }
+
+    /**
+     * Reads the words a document's prose capitalizes by choice, counting a capital after the article,
+     * determiner or preposition that opens a sentence as chosen.
+     *
+     * @param parsed the document to read
+     * @return the capitals the prose chose
+     */
+    public static ChosenCapitals opened(ParsedDocument parsed) {
+        return read(parsed, OPENERS.getOrDefault(parsed.document().language(), Set.of()));
+    }
+
+    private static ChosenCapitals read(ParsedDocument parsed, Set<String> openers) {
         return new ChosenCapitals(
             new Wording(parsed).lines().stream()
                 .map(WordedLine::wording)
                 .filter(wording -> !DICTATED.matcher(wording).matches())
                 .map(wording -> SET_APART.matcher(wording).replaceAll(found -> SPACE.repeat(found.group().length())))
-                .flatMap(ChosenCapitals::chosen)
+                .flatMap(wording -> chosen(wording, openers))
                 .collect(Collectors.toUnmodifiableSet())
         );
     }
@@ -92,11 +133,22 @@ public record ChosenCapitals(Set<String> words) {
             .toList();
     }
 
-    private static Stream<String> chosen(String wording) {
+    private static Stream<String> chosen(String wording, Set<String> openers) {
         List<MatchResult> found = WORD.matcher(wording).results().toList();
         return IntStream.range(1, found.size())
-            .filter(index -> byChoice(wording, found.get(index - 1), found.get(index)))
+            .filter(index -> chosenAt(wording, found.get(index - 1), found.get(index), openers))
             .mapToObj(index -> complete(wording, found, index));
+    }
+
+    private static boolean chosenAt(String wording, MatchResult before, MatchResult word, Set<String> openers) {
+        return byChoice(wording, before, word) || afterOpener(wording, before, word, openers);
+    }
+
+    private static boolean afterOpener(String wording, MatchResult before, MatchResult word, Set<String> openers) {
+        boolean joined = SPACE.equals(wording.substring(before.end(), word.start()));
+        boolean opener = capital(before.group()) && openers.contains(before.group().toLowerCase(Locale.ROOT));
+        boolean opening = OPENING.matcher(wording.substring(0, before.start())).matches();
+        return joined && opener && opening && capital(word.group());
     }
 
     private static String complete(String wording, List<MatchResult> words, int first) {

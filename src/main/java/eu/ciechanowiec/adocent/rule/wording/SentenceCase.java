@@ -52,11 +52,12 @@ public record SentenceCase(CapitalizedWord capital, ChosenCapitals chosen, int s
      *
      * @param parsed     the document whose headings are judged
      * @param vocabulary the vocabulary the document declares its own terms in
-     * @return the judgement, with the capitals the document's prose chose
+     * @return the judgement, with the capitals the document's prose chose, a capital after the
+     *         article, determiner or preposition that opens a sentence included
      */
     public static SentenceCase of(ParsedDocument parsed, Vocabulary vocabulary) {
         return new SentenceCase(
-            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.of(parsed), EXACT
+            new CapitalizedWord(parsed.document().language(), vocabulary), ChosenCapitals.opened(parsed), EXACT
         );
     }
 

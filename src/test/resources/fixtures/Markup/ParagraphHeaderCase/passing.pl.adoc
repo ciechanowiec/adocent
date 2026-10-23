@@ -11,3 +11,11 @@ Pula ogranicza liczbę dzierżaw.
 . *Zasady unieważniania pamięci*
 +
 Pamięć zachowuje wpis do zmiany rekordu źródłowego.
+
+. *Dotacje z Funduszu Mieszkaniowego*
++
+Z Funduszu Mieszkaniowego pochodzi każda dotacja.
+
+. *Wnioski do Biura Przewozów*
++
+Każdy pasażer składa wniosek. Do Biura Przewozów trafia każdy wniosek.

@@ -11,3 +11,11 @@ Pula ogranicza liczbę dzierżaw.
 . *Zasady unieważniania pamięci.*
 +
 Pamięć zachowuje wpis do zmiany rekordu źródłowego.
+
+. *Dotacje z Funduszu Mieszkaniowego*
++
+Z funduszu mieszkaniowego pochodzi każda dotacja.
+
+. *Zasady Unieważniania pamięci*
++
+Zasady Unieważniania pamięci obejmują każdy wpis.

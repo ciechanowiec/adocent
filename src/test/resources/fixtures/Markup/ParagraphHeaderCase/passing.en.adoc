@@ -11,3 +11,11 @@ The pool caps the leases it hands out.
 . *Cache invalidation rules*
 +
 The cache keeps an entry until the source record changes.
+
+. *Grants from the Housing Board*
++
+The Housing Board approves each grant.
+
+. *Forms for the Transit Office*
++
+Each rider files a form. The Transit Office reviews it.

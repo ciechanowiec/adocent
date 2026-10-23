@@ -11,3 +11,11 @@ The pool caps the leases it hands out.
 . *Cache invalidation rules.*
 +
 The cache keeps an entry until the source record changes.
+
+. *Grants from the Housing Board*
++
+The housing board approves each grant.
+
+. *Cache Invalidation rules*
++
+Cache Invalidation rules apply to every entry.
