@@ -6,5 +6,37 @@
     "line": 3,
     "column": 33,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.OxfordComma",
+    "message": "Series before 'and' is missing the comma that separates its last two items",
+    "line": 5,
+    "column": 25,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.OxfordComma",
+    "message": "Series before 'and' is missing the comma that separates its last two items",
+    "line": 7,
+    "column": 54,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.OxfordComma",
+    "message": "Series before 'and' is missing the comma that separates its last two items",
+    "line": 9,
+    "column": 29,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.OxfordComma",
+    "message": "Series before 'or' is missing the comma that separates its last two items",
+    "line": 11,
+    "column": 35,
+    "severity": "error"
   }
 ]

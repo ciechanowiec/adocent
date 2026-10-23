@@ -1,3 +1,25 @@
 = Title
 
 The pool holds sockets, buffers, and timers.
+
+After the upgrade, first stop the service and rebuild the cache.
+
+The box holds a level, nuts and bolts or a hammer.
+
+Restart the job when it stalls, if the disk fills or when memory runs out.
+
+Restart the job, when it stalls, if the disk fills or when memory runs out.
+
+Pack light items, for example a torch, a radio and spare batteries.
+
+Pack a torch, a radio and a blanket before the storm arrives.
+
+Pack a torch, a radio, and a blanket.
+
+A semicolon between two items, also within a list, still asks for a period or a new word.
+
+As shown, `Run it now.` Then, `a` and `b` aren't reported.
+
+As noted, a review comment or a cross-reference names item 2.3 directly.
+
+For example, a review comment or a cross-reference works.

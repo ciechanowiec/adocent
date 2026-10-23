@@ -1,3 +1,11 @@
 = Title
 
 The pool holds sockets, buffers and timers.
+
+Pack a torch, a blanket and a radio.
+
+The kit holds dry food, clean water, spare batteries and a first aid manual.
+
+Set `pool.size`, `pool.max` and `queue.depth`.
+
+Send the form by mail, fax, email or in person.

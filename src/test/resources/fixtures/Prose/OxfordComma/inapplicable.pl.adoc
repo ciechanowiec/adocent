@@ -1,3 +1,7 @@
 = Tytul
 
 Pula trzyma sockets, buffers and timers.
+
+Spakuj latarkę, ciepły koc i małe radio.
+
+Zestaw obejmuje a torch, a blanket and a radio.
