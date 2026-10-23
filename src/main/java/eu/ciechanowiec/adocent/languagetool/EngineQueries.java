@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.util.List;
+import java.util.function.Supplier;
 import lombok.experimental.UtilityClass;
 import org.languagetool.JLanguageTool;
 import org.languagetool.rules.RuleMatch;
@@ -28,16 +29,7 @@ final class EngineQueries {
      * @throws FailedRunException when the engine cannot read the sentence
      */
     static List<RuleMatch> matched(JLanguageTool engine, Sentence sentence, String shown) {
-        try {
-            return engine.check(new LiteralTokens(shown).shown(engine));
-        } catch (IOException exception) {
-            throw new FailedRunException(
-                "LanguageTool cannot read the sentence at line %d of %s".formatted(
-                    sentence.span().startLine(), sentence.span().path()
-                ),
-                exception
-            );
-        }
+        return answered(() -> engine.check(new LiteralTokens(shown).shown(engine)), () -> unread(sentence));
     }
 
     /**
@@ -49,12 +41,45 @@ final class EngineQueries {
      * @throws FailedRunException when the spelling rule cannot read its dictionary
      */
     static boolean misspelled(SpellingCheckRule spelling, String term) {
+        return answered(() -> spelling.isMisspelled(term), () -> unchecked(term));
+    }
+
+    /**
+     * Puts one question to the engine, and stops the run when the engine cannot answer it.
+     *
+     * @param <T>     the kind of answer
+     * @param query   the question
+     * @param failure what the run reports when the engine cannot answer
+     * @return the answer of the engine
+     * @throws FailedRunException when the engine cannot read a file the answer needs
+     */
+    static <T> T answered(EngineQuery<T> query, Supplier<String> failure) {
         try {
-            return spelling.isMisspelled(term);
+            return query.answer();
         } catch (IOException exception) {
-            throw new FailedRunException(
-                "LanguageTool cannot check the spelling of %s".formatted(term), exception
-            );
+            throw new FailedRunException(failure.get(), exception);
         }
+    }
+
+    /**
+     * Says which sentence the engine could not read.
+     *
+     * @param sentence the sentence
+     * @return the report of the failure
+     */
+    static String unread(Sentence sentence) {
+        return "LanguageTool cannot read the sentence at line %d of %s".formatted(
+            sentence.span().startLine(), sentence.span().path()
+        );
+    }
+
+    /**
+     * Says which word the spelling rule could not check.
+     *
+     * @param term the word as written
+     * @return the report of the failure
+     */
+    static String unchecked(String term) {
+        return "LanguageTool cannot check the spelling of %s".formatted(term);
     }
 }

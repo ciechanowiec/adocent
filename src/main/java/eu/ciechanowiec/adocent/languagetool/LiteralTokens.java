@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
+import java.util.List;
 import java.util.regex.Pattern;
 import org.languagetool.JLanguageTool;
 
@@ -33,8 +34,21 @@ record LiteralTokens(String text) {
      * @return the sentence, of the same length, as the engine reads it
      */
     String shown(JLanguageTool engine) {
+        return this.shown(engine.getLanguage().getWordTokenizer().tokenize(this.text()));
+    }
+
+    /**
+     * Gives the sentence with every syntax character of a whole token replaced, from its tokens.
+     *
+     * <p>Tokens that do not add up to the sentence give no offsets to keep, so the sentence is then
+     * handed over as written.
+     *
+     * @param tokens the tokens the tokenizer split the sentence into, in order
+     * @return the sentence, of the same length, as the engine reads it
+     */
+    String shown(List<String> tokens) {
         StringBuilder shown = new StringBuilder(this.text().length());
-        engine.getLanguage().getWordTokenizer().tokenize(this.text()).forEach(
+        tokens.forEach(
             token -> shown.append(
                 token.length() > 1 ? SYNTAX.matcher(token).replaceAll(String.valueOf(LITERAL)) : token
             )

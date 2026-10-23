@@ -55,6 +55,34 @@ class LiteralTokensTest {
         assertEquals(shown, new LiteralTokens(text).shown(LanguageToolEngine.startedFor(language)));
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Zobacz https://example.org/Odra_(odra) teraz.|Zobacz https://example.org/Odra_(odra)",
+            "See https://example.org/Flu_(flu) now.|See https://example.org/Flu_(flu)",
+            "Zobacz https://example.org/Odra_(odra).|Zobacz https://example.org/Odra_(odra).~",
+            "See https://example.org/Flu_(flu).|See https://example.org/Flu_(flu).~"
+        }
+    )
+    void handsOverTheSentenceAsWrittenWhenItsTokensDoNotAddUpToIt(String text, String joined) {
+        List<String> tokens = List.of(joined.split("(?<= )|(?= )"));
+        assertEquals(text, new LiteralTokens(text).shown(tokens));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Zobacz https://example.org/Odra_(odra) teraz.|Zobacz https://example.org/Odra__odra_ teraz.",
+            "See https://example.org/Flu_(flu) now.|See https://example.org/Flu__flu_ now."
+        }
+    )
+    void replacesTheSyntaxOfTokensThatAddUpToTheSentence(String text, String shown) {
+        List<String> tokens = List.of(text.split("(?<= )|(?= )"));
+        assertEquals(shown, new LiteralTokens(text).shown(tokens));
+    }
+
     private RuleSetCheck check() {
         return new RuleSetCheck(this.root, "Address", POLISH, ENGLISH);
     }
