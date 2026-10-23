@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.Sentence;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * The splitting of one stretch of body prose into the sentences it is made of.
@@ -27,6 +28,10 @@ import java.util.Optional;
  * {@code `Structure.NumberingDepth`}, belongs to an identifier rather than ending a sentence, yet the
  * segmenter would end one there before the capital letter that follows it.
  *
+ * <p>A mark opening italics, bold, highlight or a role is blanked as well, because a reader is shown
+ * none of them. A mark glued to an abbreviation, as in {@code _art. 5a_}, would otherwise hide the
+ * abbreviation from the segmenter, which would end a sentence at its full stop.
+ *
  * <p>A boundary the segmenter reads inside a link or a cross-reference is passed over, because the
  * reference renders as one run of words. The words a link shows may end in a question mark followed
  * by the caret asking for a new window, and a sentence ending between the two would hand each half of
@@ -41,6 +46,8 @@ import java.util.Optional;
  */
 record Sentences(SourceFragment fragment, AttributeText attributes, Language language) {
 
+    private static final String OPENERS = " \t\n([{\"'";
+
     Sentences(SourceFragment fragment, ProseContext context) {
         this(fragment, context.attributes(), context.language());
     }
@@ -52,8 +59,9 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
      */
     List<Sentence> all() {
         String raw = this.fragment().raw();
-        String segmented = new ReferenceCode(FootnoteMarkup.blanked(raw)).masked();
-        boolean[] referenced = ReferenceNaming.interior(segmented);
+        String masked = new ReferenceCode(FootnoteMarkup.blanked(raw)).masked();
+        boolean[] referenced = ReferenceNaming.interior(masked);
+        String segmented = opened(masked);
         List<Sentence> found = new ArrayList<>();
         int start = 0;
         int cursor = 0;
@@ -66,6 +74,42 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
             }
         }
         return List.copyOf(found);
+    }
+
+    /*
+     * Only a mark opening emphasized words is blanked. A closing mark stays, so punctuation closing
+     * emphasized words, as in _Why?_, or *Stop!* at the gate, ends no sentence it did not end before.
+     */
+    private static String opened(String masked) {
+        String blanked = FormattingMarks.unemphasized(masked);
+        StringBuilder opened = new StringBuilder(masked);
+        IntStream.range(0, masked.length())
+            .filter(at -> masked.charAt(at) != blanked.charAt(at) && opens(masked, blanked, at))
+            .forEach(at -> opened.setCharAt(at, ' '));
+        return opened.toString();
+    }
+
+    private static boolean opens(String masked, String blanked, int at) {
+        int before = runStart(masked, blanked, at);
+        int after = runEnd(masked, blanked, at);
+        boolean glued = after < masked.length() && Character.isLetterOrDigit(masked.charAt(after));
+        return glued && (before == 0 || OPENERS.indexOf(masked.charAt(before - 1)) >= 0);
+    }
+
+    private static int runStart(String masked, String blanked, int at) {
+        int start = at;
+        while (start > 0 && masked.charAt(start - 1) != blanked.charAt(start - 1)) {
+            start -= 1;
+        }
+        return start;
+    }
+
+    private static int runEnd(String masked, String blanked, int at) {
+        int end = at;
+        while (end < masked.length() && masked.charAt(end) != blanked.charAt(end)) {
+            end += 1;
+        }
+        return end;
     }
 
     private static boolean outside(CharSequence raw, boolean[] referenced, int end) {

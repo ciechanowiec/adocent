@@ -97,6 +97,40 @@ class SentencesTest {
     }
 
     /*
+     * A reader sees no mark of emphasis or bold, so a mark opening words at an abbreviation keeps the
+     * abbreviation whole, and a sentence still ends before a mark that opens the next one.
+     */
+    @ParameterizedTest
+    @CsvFileSource(resources = "/sentence-boundaries/emphasized.csv")
+    void endsSentencesWhereTheEmphasizedWordsEndThem(
+        Language language, String first, String second, @TempDir Path workspace
+    ) {
+        String written = first + " " + second;
+        DocumentSource source = new Fixtures(workspace).sources(written);
+        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language);
+        assertEquals(List.of(first, second), found.stream().map(Sentence::text).toList());
+        assertEquals(first.length(), found.getFirst().span().endColumn());
+        assertEquals(first.length() + 2, found.getLast().span().startColumn());
+    }
+
+    /*
+     * A closing mark stays where it is written, so punctuation closing emphasized words before a
+     * comma or a lowercase word ends no sentence.
+     */
+    @ParameterizedTest
+    @CsvFileSource(resources = "/sentence-boundaries/emphasized-whole.csv")
+    void continuesASentenceAfterPunctuationClosingEmphasis(
+        Language language, String written, @TempDir Path workspace
+    ) {
+        DocumentSource source = new Fixtures(workspace).sources(written);
+        assertEquals(
+            List.of(written),
+            sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language).stream()
+                .map(Sentence::text).toList()
+        );
+    }
+
+    /*
      * The words of a link may end in a question mark followed by a space and the caret asking for a
      * new window. Ending a sentence after the question mark would leave the link unclosed in it.
      */
