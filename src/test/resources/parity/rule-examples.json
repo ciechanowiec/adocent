@@ -3004,6 +3004,20 @@
     "pl": "To jest źródło danych."
   },
   {
+    "enRule": "English.AmericanSpelling",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "standard-unit-orthography",
+    "en": "The rope is 5 <error>metres</error> long.",
+    "pl": "Lina ma 5 <error>metrow</error> długości."
+  },
+  {
+    "enRule": "English.AmericanSpelling",
+    "plRule": "LanguageTool.MORFOLOGIK_RULE_PL_PL",
+    "scenario": "accepted-unit-orthography",
+    "en": "The rope is 5 meters long.",
+    "pl": "Lina ma 5 metrów długości."
+  },
+  {
     "enRule": "English.HeadingTitleCase",
     "plRule": "Polish.HeadingSentenceCase",
     "scenario": "heading-case",

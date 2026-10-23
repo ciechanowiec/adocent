@@ -14,6 +14,7 @@ import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -65,6 +66,14 @@ class DeclaredSpellingTest {
         );
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"Northern Metre Gauge Trust", "Riverside Theatre Company", "Coastal Fibre Works"})
+    void protectsMeasureSpellingsInsideADeclaredNameAndReportsThemOutsideIt(String name) {
+        Vocabulary named = new Vocabulary(Set.of(name));
+        assertEquals(0, americanSpelling(this.parsed("The " + name + " reviews the report."), named));
+        assertEquals(1, americanSpelling(this.parsed("The " + name.toLowerCase(Locale.ROOT) + " is open."), named));
+    }
+
     @Test
     void retainsOrdinaryBritishSpellingBesideTheProtectedName() {
         String text = "The _Regional Colour Council (RCC)_ reviews the colour chart.";
@@ -77,6 +86,12 @@ class DeclaredSpellingTest {
                 .filter(check -> "AmericanSpelling".equals(check.id().name()))
                 .mapToLong(check -> check.findings(parsed).size()).sum()
         );
+    }
+
+    private static long americanSpelling(ParsedDocument parsed, Vocabulary vocabulary) {
+        return new EnglishChecks(vocabulary).all().stream()
+            .filter(check -> "AmericanSpelling".equals(check.id().name()))
+            .mapToLong(check -> check.findings(parsed).size()).sum();
     }
 
     private List<LanguageToolFinding> spelling(String prose, Vocabulary vocabulary) {

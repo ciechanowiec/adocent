@@ -2,6 +2,10 @@ colour(?:s|ed|ing|ful|fully|less)?
 labour(?:s|ed|ing|er|ers)?
 centre(?:s|d)?
 centring
+(?:kilo|centi|milli)?metre(?:s)?
+(?:milli)?litre(?:s)?
+fibre(?:s)?
+theatre(?:s)?
 (?:\w{2,})nis(?:e|ed|ing|er|ers|ation|ations)
 (?:cancel|channel|counsel|dial|equal|fuel|refuel|funnel|initial|jewel|label|level|libel|marshal|marvel|model|panel|parcel|pencil|quarrel|revel|rival|shovel|signal|spiral|total|travel|tunnel|unravel)(?:led|ling|ler|lers|lor|lors)
 marvellous

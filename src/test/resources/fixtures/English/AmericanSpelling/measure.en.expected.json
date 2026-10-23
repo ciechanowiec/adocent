@@ -1,0 +1,130 @@
+[
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'kilometres' is British spelling, where the document spells the word the American way",
+    "line": 3,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'metres' is British spelling, where the document spells the word the American way",
+    "line": 3,
+    "column": 39,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'millimetres' is British spelling, where the document spells the word the American way",
+    "line": 3,
+    "column": 68,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'litres' is British spelling, where the document spells the word the American way",
+    "line": 4,
+    "column": 20,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'millilitres' is British spelling, where the document spells the word the American way",
+    "line": 4,
+    "column": 40,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'centimetres' is British spelling, where the document spells the word the American way",
+    "line": 4,
+    "column": 71,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'metre' is British spelling, where the document spells the word the American way",
+    "line": 5,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'fibre' is British spelling, where the document spells the word the American way",
+    "line": 5,
+    "column": 14,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'theatre' is British spelling, where the document spells the word the American way",
+    "line": 5,
+    "column": 32,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'fibres' is British spelling, where the document spells the word the American way",
+    "line": 5,
+    "column": 55,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'theatres' is British spelling, where the document spells the word the American way",
+    "line": 5,
+    "column": 73,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'kilometre' is British spelling, where the document spells the word the American way",
+    "line": 6,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'Litre' is British spelling, where the document spells the word the American way",
+    "line": 6,
+    "column": 38,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'centimetre' is British spelling, where the document spells the word the American way",
+    "line": 6,
+    "column": 60,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'millilitre' is British spelling, where the document spells the word the American way",
+    "line": 6,
+    "column": 72,
+    "severity": "error"
+  },
+  {
+    "path": "measure.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'millimetre' is British spelling, where the document spells the word the American way",
+    "line": 6,
+    "column": 87,
+    "severity": "error"
+  }
+]
