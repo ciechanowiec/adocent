@@ -1,3 +1,7 @@
 = Dokument
 
 _`commit`_ jest podpisany kluczem wydania.
+
+Ustaw atrybut __`Secure`__ w ciasteczku `++__++Host-`.
+
+Przedrostek +__+ i hak _`init`_ działają najpierw.

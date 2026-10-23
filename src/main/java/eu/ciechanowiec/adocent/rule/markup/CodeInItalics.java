@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.rule.markup;
 
+import eu.ciechanowiec.adocent.document.AnchorDeclarations;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
@@ -17,6 +18,10 @@ import java.util.stream.Stream;
  * and italicizing it on top of that marks it twice for one reason. The two markings also fight each
  * other on the page: a slanted monospaced face is harder to read than the upright one, which is the
  * face the reader was given the monospacing for.
+ *
+ * <p>Passthrough text is blanked before the italic marks are paired. Asciidoctor prints
+ * {@code ++__++}, {@code +__+} and {@code pass:[__]} exactly as typed, so underscores written there
+ * are characters on the page rather than marks, even where two such spans stand on one line.
  */
 record CodeInItalics() implements BuiltInCheck {
 
@@ -43,7 +48,7 @@ record CodeInItalics() implements BuiltInCheck {
     }
 
     private static Stream<Finding> on(MarkupLine line) {
-        String text = line.text();
+        String text = AnchorDeclarations.withoutPassthrough(line.text());
         return Stream.concat(
             UNCONSTRAINED.matcher(text).results(), CONSTRAINED.matcher(text).results()
         ).flatMap(CodeInItalics::column)

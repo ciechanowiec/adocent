@@ -1,3 +1,11 @@
 = Dokument
 
 `commit` jest podpisany kluczem wydania.
+
+Ciasteczka o nazwach `++__++Secure-` i `++__++Host-` wymagają atrybutu `Secure`.
+
+Przedrostek +__+ oznacza nazwy `private`, a przedrostek +__+ nazwy `internal`.
+
+Przedrostek pass:[__] poprzedza `init`, a przyrostek pass:[__] następuje po `exit`.
+
+Zapis _++`commit`++_ pokazuje grawisy tak, jak je wpisano.

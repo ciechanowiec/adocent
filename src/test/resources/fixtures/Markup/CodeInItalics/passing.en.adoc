@@ -1,3 +1,11 @@
 = Title
 
 The `commit` is signed with the release key.
+
+Cookies named `++__++Secure-` and `++__++Host-` need the `Secure` attribute.
+
+The prefix +__+ marks `private` names, and +__+ marks `internal` ones.
+
+The pass:[__] prefix precedes `init`, and the pass:[__] suffix follows `exit`.
+
+The _++`commit`++_ notation shows the backticks as typed.

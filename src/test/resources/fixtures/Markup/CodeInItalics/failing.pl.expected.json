@@ -6,5 +6,21 @@
     "line": 3,
     "column": 2,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.CodeInItalics",
+    "message": "Monospaced span wrapped in italics, which marks one fragment twice and slants the upright face the monospacing was chosen for",
+    "line": 5,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.CodeInItalics",
+    "message": "Monospaced span wrapped in italics, which marks one fragment twice and slants the upright face the monospacing was chosen for",
+    "line": 7,
+    "column": 25,
+    "severity": "error"
   }
 ]

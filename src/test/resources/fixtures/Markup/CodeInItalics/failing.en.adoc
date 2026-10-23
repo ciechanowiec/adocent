@@ -1,3 +1,7 @@
 = Title
 
 The _`commit`_ is signed with the release key.
+
+Set the __`Secure`__ attribute on the `++__++Host-` cookie.
+
+The +__+ prefix and the _`init`_ hook run first.
