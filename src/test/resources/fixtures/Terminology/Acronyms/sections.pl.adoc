@@ -1,0 +1,17 @@
+= Sekcje
+
+Raport mierzy produkt krajowy brutto (PKB).
+
+== Wzrost
+
+PKB rósł w każdym kwartale.
+
+Produkt krajowy brutto (PKB) spadł raz.
+
+== Prognoza
+
+PKB wyznacza prognozę.
+
+Prognoza korzysta z modelu XYZ.
+
+Extended Yield Zone (XYZ) nazywa model.

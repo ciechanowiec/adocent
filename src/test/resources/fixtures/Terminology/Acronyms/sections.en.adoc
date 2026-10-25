@@ -1,0 +1,17 @@
+= Sections
+
+The report measures gross national income (GNI).
+
+== Growth
+
+GNI rose in every quarter.
+
+Gross national income (GNI) fell once.
+
+== Outlook
+
+GNI shapes the forecast.
+
+The forecast uses the XYZ model.
+
+Extended Yield Zone (XYZ) names the model.

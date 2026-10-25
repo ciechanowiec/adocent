@@ -95,6 +95,18 @@ public record AcronymOccurrences(ParsedDocument parsed) {
             .spanOf(match.start(), match.end());
     }
 
+    /**
+     * Gives the source location of one expanded offset.
+     *
+     * @param offset the expanded character offset
+     * @return the source location of that character
+     */
+    public SourceSpan span(int offset) {
+        DocumentSource source = this.document().source();
+        return new SourceFragment(source, 1, 1, source.count(), source.at(source.count()).text().length())
+            .spanOf(offset, offset + 1);
+    }
+
     private Document document() {
         return this.parsed().document();
     }

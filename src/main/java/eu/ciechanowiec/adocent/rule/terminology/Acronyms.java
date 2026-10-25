@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
@@ -11,6 +12,7 @@ import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -80,12 +82,33 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
             .filter(use -> unfamiliar(use, familiar))
             .filter(use -> this.vocabulary().outsideName(wording, use.start(), use.end()))
             .filter(use -> !introduced(use, expansions, boundaries))
+            .map(use -> new Finding(occurrences.span(use), message(use, expansions, occurrences), Optional.empty()))
+            .toList();
+    }
+
+    /*
+     * An expansion written before the use but outside its top-level section is named, so the writer
+     * repeats it instead of searching for one that is missing.
+     */
+    private static String message(MatchResult use, List<AcronymExpansion> expansions, AcronymOccurrences occurrences) {
+        SourceSpan here = occurrences.span(use);
+        return expansions.stream().filter(expansion -> same(expansion, use) && expansion.offset() <= use.start())
+            .max(Comparator.comparingInt(AcronymExpansion::first))
+            .map(expansion -> occurrences.span(expansion.first()))
             .map(
-                use -> new Finding(
-                    occurrences.span(use), "'%s' is used before the document expands it".formatted(use.group()),
-                    Optional.empty()
-                )
-            ).toList();
+                there -> "'%s' is spelled out %s, in another section; ".formatted(use.group(), place(there, here))
+                    + "spell it out again at its first use in this section"
+            ).orElseGet(() -> "'%s' is used before the document expands it".formatted(use.group()));
+    }
+
+    private static String place(SourceSpan there, SourceSpan here) {
+        return there.path().equals(here.path())
+            ? "at line %d".formatted(there.startLine())
+            : "at line %d of %s".formatted(there.startLine(), there.path());
+    }
+
+    private static boolean same(AcronymExpansion expansion, MatchResult use) {
+        return expansion.term().replaceFirst("s$", "").equals(use.group().replaceFirst("s$", ""));
     }
 
     /*
@@ -119,8 +142,7 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
         int boundary = boundaries.stream().filter(offset -> offset <= use.start())
             .mapToInt(Integer::intValue).max().orElse(0);
         return expansions.stream().anyMatch(
-            expansion -> expansion.term().replaceFirst("s$", "").equals(use.group().replaceFirst("s$", ""))
-                && boundary <= expansion.first() && expansion.offset() <= use.start()
+            expansion -> same(expansion, use) && boundary <= expansion.first() && expansion.offset() <= use.start()
         );
     }
 }

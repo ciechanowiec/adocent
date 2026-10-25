@@ -89,6 +89,15 @@ class AcronymCommandTest {
         );
         assertEquals(INCLUDED, findings.getFirst().get("path").asString());
         assertEquals(1, findings.getFirst().get("column").asInt());
+        int expanded = 1 + Math.toIntExact(
+            original.replace(about, body).lines().takeWhile(line -> !line.contains(introduction)).count()
+        );
+        assertEquals(
+            "'%s' is spelled out at line %d, in another section; ".formatted(
+                wording(language, "GNI", "PKB"), expanded
+            ) + "spell it out again at its first use in this section",
+            findings.getFirst().get("message").asString()
+        );
     }
 
     @ParameterizedTest
