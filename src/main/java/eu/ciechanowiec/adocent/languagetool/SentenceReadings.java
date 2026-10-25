@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.SpanText;
 import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.ParagraphLocation;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +45,19 @@ import java.util.List;
 record SentenceReadings(SpanText sources, WordedSpan wording, WordedSpan quoting, AnchorText anchors) {
 
     private static final String BREAK = " ";
+
+    /**
+     * Reads the four readings off a parsed document.
+     *
+     * @param parsed the parsed document whose sentences are read
+     * @return the readings of every sentence of the document
+     */
+    static SentenceReadings of(ParsedDocument parsed) {
+        return new SentenceReadings(
+            new SpanText(parsed.document().source()), WordedSpan.withoutQuotations(parsed), WordedSpan.quoting(parsed),
+            AnchorText.of(parsed.document(), SectionName.NAME)
+        );
+    }
 
     SentenceReadings within(ParagraphLocation location) {
         return new SentenceReadings(

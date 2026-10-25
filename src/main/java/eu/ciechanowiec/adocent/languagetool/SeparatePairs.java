@@ -95,8 +95,8 @@ final class SeparatePairs {
             .count() == TWO_CONJUNCTIONS;
         Set<String> opened = member(MarkedTokens.after(match, first));
         Set<String> closed = member(MarkedTokens.after(match, pattern.getLast()));
-        return CONJUNCTIONS.contains(conjunction) && paired && !compatible(opened, closed)
-            && !outerSeries(match, pattern);
+        boolean repeated = CONJUNCTIONS.contains(conjunction) && paired;
+        return repeated && !compatible(opened, closed) && !outerSeries(match, pattern);
     }
 
     /*

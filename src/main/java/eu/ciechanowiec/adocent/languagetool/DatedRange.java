@@ -42,10 +42,8 @@ final class DatedRange {
 
     private static boolean dated(RuleMatch match) {
         List<AnalyzedTokenReadings> marked = MarkedTokens.of(match);
-        if (marked.isEmpty() || !FROM.equalsIgnoreCase(marked.getFirst().getToken())) {
-            return false;
-        }
-        return DATE.matcher(written(MarkedTokens.after(match, marked.getFirst()))).lookingAt();
+        return !marked.isEmpty() && FROM.equalsIgnoreCase(marked.getFirst().getToken())
+            && DATE.matcher(written(MarkedTokens.after(match, marked.getFirst()))).lookingAt();
     }
 
     /*

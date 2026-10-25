@@ -10,10 +10,10 @@ import java.util.stream.Stream;
  *
  * <p>The group is closed: the rules named here are the markup rules adocent has, and a run reads a
  * document with all of them or with the subset the configuration leaves enabled. They are assembled
- * in five batches, one for anchors and references, one for footnotes, one for inline marks, one for
- * links and images, and one for whole blocks and banned characters, so that no one type has to name
- * twenty-nine others. No markup rule reads a numeric setting, so none of them is given the
- * configuration to read one from.
+ * in six batches, one for anchors and references, one for footnotes, one for inline marks, one for
+ * marks inside or around code, one for links and images, and one for whole blocks and banned
+ * characters, so that no one type has to name twenty-nine others. No markup rule reads a numeric
+ * setting, so none of them is given the configuration to read one from.
  *
  * @param vocabulary the names whose spelling and case the document declares
  */
@@ -29,6 +29,7 @@ public record MarkupChecks(Vocabulary vocabulary) {
             new AnchorChecks(this.vocabulary()).all(),
             FootnoteChecks.all(),
             new InlineChecks(this.vocabulary()).all(),
+            CodeMarkChecks.all(),
             LinkChecks.all(),
             new BlockChecks(this.vocabulary()).all()
         ).flatMap(List::stream)

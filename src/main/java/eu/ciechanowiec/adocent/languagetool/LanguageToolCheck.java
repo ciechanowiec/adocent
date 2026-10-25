@@ -1,9 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import eu.ciechanowiec.adocent.document.AnchorText;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
-import eu.ciechanowiec.adocent.document.SpanText;
-import eu.ciechanowiec.adocent.document.WordedSpan;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Sentence;
@@ -148,12 +145,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
         AcronymExpansions expansions = AcronymExpansions.of(this.parsed());
         Checking checking = new Checking(
             new LanguageToolCatalog(this.parsed().document().language()),
-            new SentenceReadings(
-                new SpanText(this.parsed().document().source()),
-                WordedSpan.withoutQuotations(this.parsed()),
-                WordedSpan.quoting(this.parsed()),
-                AnchorText.of(this.parsed().document(), SectionName.NAME)
-            ),
+            SentenceReadings.of(this.parsed()),
             expansions,
             IgnoredSpellings.of(this.parsed().document().language(), this.vocabulary(), expansions)
         );

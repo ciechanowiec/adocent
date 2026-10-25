@@ -132,7 +132,7 @@ final class UnmarkedLanguage {
             String alternatives = String.join("|", Stream.of(labels).map(Pattern::quote).toList());
             return new Label(
                 name, code, Pattern.compile(
-                    "(?<![\\p{L}])(?:" + alternatives + ")[^\\p{L}\\p{N}]*$",
+                    "(?<!\\p{L})(?:" + alternatives + ")[^\\p{L}\\p{N}]*$",
                     Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
                 )
             );

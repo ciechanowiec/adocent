@@ -43,8 +43,15 @@ final class SingularSubjectVerb {
             return false;
         }
         List<AnalyzedTokenReadings> before = MarkedTokens.before(match, marked.getFirst());
+        return before.size() >= 3 && relativeClause(before);
+    }
+
+    /*
+     * The three tokens before the match are a singular noun, a verb, and a relative pronoun.
+     */
+    private static boolean relativeClause(List<AnalyzedTokenReadings> before) {
         int size = before.size();
-        return size >= 3 && relative(before.get(size - 1)) && before.get(size - 2).hasPosTag(VERB)
+        return relative(before.get(size - 1)) && before.get(size - 2).hasPosTag(VERB)
             && singularNoun(before.get(size - 3));
     }
 

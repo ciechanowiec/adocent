@@ -38,7 +38,14 @@ final class NominalEnd {
             return false;
         }
         List<AnalyzedTokenReadings> after = MarkedTokens.after(match, marked.getLast());
-        return !after.isEmpty() && finite(after.getFirst()) && (after.size() == 1 || !finite(after.get(1)));
+        return !after.isEmpty() && finite(after.getFirst()) && alone(after);
+    }
+
+    /*
+     * The finite verb after the match is the last token, or the token after it is no finite verb.
+     */
+    private static boolean alone(List<AnalyzedTokenReadings> after) {
+        return after.size() == 1 || !finite(after.get(1));
     }
 
     private static boolean finite(AnalyzedTokenReadings token) {

@@ -32,7 +32,7 @@ record ReferenceParagraphs(
      * may hold beside its cross-references, as a table of contents ends with a link to a later page.
      */
     private static final Pattern LINK = Pattern.compile(
-        "(?:link:[^\\s\\[]*|(?:https?|ftp|mailto):[^\\s\\[]*)\\[[^\\]]*\\]|https?://[^\\s\\[]+"
+        "(?:link:[^\\s\\[]*|(?:https?|ftp|mailto):[^\\s\\[]*)\\[[^]]*]|https?://[^\\s\\[]+"
     );
 
     private static final Set<String> NAVIGATION_BLOCKS = Set.of("olist", "ulist", "paragraph");

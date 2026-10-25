@@ -78,10 +78,16 @@ record ParagraphLineBreak() implements BuiltInCheck {
         List<Sentence> sentences = paragraph.sentences();
         return sentences.size() >= RUN
             && paragraph.location().lineCount() == sentences.size()
-            && sentences.stream().allMatch(
-                sentence -> sentence.span().path().equals(paragraph.span().path()) && singleLine(sentence)
-            )
-            && sentences.stream().map(sentence -> sentence.span().startLine()).distinct().count() == sentences.size();
+            && lineEach(paragraph, sentences);
+    }
+
+    /*
+     * Each sentence stands on a line of its own in the paragraph's own file.
+     */
+    private static boolean lineEach(Paragraph paragraph, List<Sentence> sentences) {
+        return sentences.stream().allMatch(
+            sentence -> sentence.span().path().equals(paragraph.span().path()) && singleLine(sentence)
+        ) && sentences.stream().map(sentence -> sentence.span().startLine()).distinct().count() == sentences.size();
     }
 
     private static boolean singleLine(Sentence sentence) {

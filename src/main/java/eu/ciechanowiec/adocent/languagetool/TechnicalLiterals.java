@@ -94,6 +94,6 @@ record TechnicalLiterals(String written, List<TechnicalToken> tokens) {
      * @param match the match
      * @param said  the message replacing the match's own, if any
      */
-    record Spelled(RuleMatch match, Optional<String> said) {
+    public record Spelled(RuleMatch match, Optional<String> said) {
     }
 }

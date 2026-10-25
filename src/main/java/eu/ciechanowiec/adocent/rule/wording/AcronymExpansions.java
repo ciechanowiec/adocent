@@ -84,7 +84,7 @@ public record AcronymExpansions(Set<String> terms) {
     );
 
     private static final Pattern ROLE = Pattern.compile(
-        "\\[\\.[\\w-]+\\]#(?=[^#\\s])" + "|(?<=\\[\\.[\\w-]{1,40}\\]#[^#]{1,80})#"
+        "\\[\\.[\\w-]+]#(?=[^#\\s])" + "|(?<=\\[\\.[\\w-]{1,40}]#[^#]{1,80})#"
     );
 
     private static final String VOWELS = "aąeęioóuy";

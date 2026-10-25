@@ -55,9 +55,7 @@ record EmptyLeadIn() implements BuiltInCheck {
      */
     private static boolean opening(String text, MatchResult match) {
         String before = text.substring(0, match.start());
-        if (!OPENING.matcher(before).find()) {
-            return false;
-        }
-        return Character.isLowerCase(match.group().codePointAt(0)) || !before.strip().endsWith(",");
+        return OPENING.matcher(before).find()
+            && (Character.isLowerCase(match.group().codePointAt(0)) || !before.strip().endsWith(","));
     }
 }

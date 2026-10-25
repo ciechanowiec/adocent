@@ -149,7 +149,7 @@ class SourceLayoutTest {
         }
     )
     void rejectsEachNativeBlocksSharedMargin(String body, @TempDir Path root) {
-        Document document = parsed(root, body, Language.ENGLISH);
+        Document document = parsed(root, body);
         assertEquals(1, MARGIN.findings(document).size(), document.body().blocks().toString());
     }
 
@@ -164,15 +164,14 @@ class SourceLayoutTest {
         }
     )
     void preservesRelativeIndentationAndInnerDelimiters(String body, @TempDir Path root) {
-        assertEquals(List.of(), MARGIN.findings(parsed(root, body, Language.ENGLISH)));
+        assertEquals(List.of(), MARGIN.findings(parsed(root, body)));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"----", "-----"})
     void retainsDelimiterLikeContentAndItsOriginalLocation(String delimiter, @TempDir Path root) {
         Document document = parsed(
-            root, "[source,text]\n" + delimiter + "\n    ----\n    command\n" + delimiter,
-            Language.ENGLISH
+            root, "[source,text]\n" + delimiter + "\n    ----\n    command\n" + delimiter
         );
         assertEquals(List.of("    ----", "    command"), document.body().blocks().getFirst().lines());
         assertEquals(
@@ -183,14 +182,14 @@ class SourceLayoutTest {
 
     @Test
     void leavesIndentationThatTheCellParserReadsAsOrdinaryProse(@TempDir Path root) {
-        Document document = parsed(root, "[cols=\"a\"]\n|===\na|    first\n    second\n|===", Language.ENGLISH);
+        Document document = parsed(root, "[cols=\"a\"]\n|===\na|    first\n    second\n|===");
         assertEquals(List.of(), document.body().blocks());
         assertEquals(List.of(), MARGIN.findings(document));
     }
 
     @Test
     void retainsTheDiagnosticForAnEmptyUnterminatedBlock(@TempDir Path root) {
-        Document document = parsed(root, "[source,text]\n----", Language.ENGLISH);
+        Document document = parsed(root, "[source,text]\n----");
         assertTrue(MARGIN.findings(document).isEmpty());
         assertTrue(
             document.reading().diagnostics().stream().anyMatch(
@@ -201,14 +200,14 @@ class SourceLayoutTest {
 
     @Test
     void preservesOriginalIndentationInTheBlockModel(@TempDir Path root) {
-        Document document = parsed(root, "    first\n      second", Language.ENGLISH);
+        Document document = parsed(root, "    first\n      second");
         assertEquals(List.of("    first", "      second"), document.body().blocks().getFirst().lines());
         assertTrue(MARGIN.findings(document).getFirst().message().contains("4 shared"));
     }
 
     @SneakyThrows
-    private static Document parsed(Path root, String body, Language language) {
-        return parse(root, body, language).model();
+    private static Document parsed(Path root, String body) {
+        return parse(root, body, Language.ENGLISH).model();
     }
 
     @SneakyThrows
