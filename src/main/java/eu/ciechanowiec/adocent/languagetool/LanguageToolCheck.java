@@ -146,7 +146,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             new LanguageToolCatalog(this.parsed().document().language()),
             new SentenceReadings(
                 new SpanText(this.parsed().document().source()),
-                WordedSpan.of(this.parsed()),
+                WordedSpan.withoutQuotations(this.parsed()),
                 WordedSpan.quoting(this.parsed()),
                 AnchorText.of(this.parsed().document(), SectionName.NAME)
             ),

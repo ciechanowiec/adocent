@@ -9,9 +9,9 @@ import java.util.regex.Pattern;
  *
  * @param text            the wording after citation and quotation protection
  * @param inlineLanguages whether inline language wrappers expose their protected content
- * @param quotations      whether the text carries quotations {@link QuotationWording} opened
+ * @param quotations      how the quotations {@link QuotationWording} opened or marked are read
  */
-record InlineNotation(String text, boolean inlineLanguages, boolean quotations) {
+record InlineNotation(String text, boolean inlineLanguages, QuotationWording.QuotedReading quotations) {
 
     private static final Pattern CODE = Pattern.compile("`+[^`]+`+");
 
@@ -37,7 +37,7 @@ record InlineNotation(String text, boolean inlineLanguages, boolean quotations) 
         for (Pattern pattern : this.protectedSyntax()) {
             hidden = blanked(hidden, pattern);
         }
-        String shown = this.quotations() ? QuotationWording.closed(hidden) : hidden;
+        String shown = QuotationWording.read(hidden, this.quotations());
         return this.inlineLanguages() ? LanguageMarks.unmarkedInline(shown) : shown;
     }
 

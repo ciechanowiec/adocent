@@ -13,3 +13,5 @@ Notatka mówi "`szczyt NATO zaczyna się`" w piątek.
 _WAŻNE_ zamknij drzwi przed burzą.
 
 Ustawienie NATO_LIMIT ogranicza kolejkę.
+
+Poradnik Patients`' Guide o NATO trafia do `archiwum` w sobotę.

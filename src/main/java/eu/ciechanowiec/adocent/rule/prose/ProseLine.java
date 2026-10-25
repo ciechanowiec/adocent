@@ -23,14 +23,14 @@ import java.util.regex.Pattern;
  * the words around the defect to recognize it, such as the one about a series missing its final
  * comma, would otherwise underline the whole series instead of the place the comma is due.
  *
- * <p>A quotation the author writes in AsciiDoc quotation marks is blanked from the wording, as a
- * monospaced span is, yet the words inside it are the author's own unless a source the document
- * cites holds them. The line therefore carries a second reading in which those words stand, for the
- * rules that judge a word or a phrase wherever the author wrote it.
+ * <p>A quotation the author writes in AsciiDoc quotation marks stands in the wording with its quote
+ * characters as punctuation, unless a source the document cites holds its words. The line also
+ * carries a second reading in which the quotation marks are blanked whole, for the rules that judge a
+ * word or a phrase wherever the author wrote it.
  *
  * @param written the line as the document writes it
  * @param wording the body prose of the line, with everything else blanked out
- * @param quoting the body prose of the line with the author's own quotations kept as well
+ * @param quoting the body prose of the line with the author's own quotations kept without their marks
  */
 record ProseLine(SourceLine written, String wording, String quoting) {
 

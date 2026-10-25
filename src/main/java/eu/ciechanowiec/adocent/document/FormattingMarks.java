@@ -20,11 +20,13 @@ import java.util.stream.Stream;
  * marks may open in one sentence and close in another, and italics opened at the start of a
  * paragraph and closed at its end leave each sentence holding one mark of the pair alone.
  *
- * <p>Four kinds of mark are given. A double underscore opens and closes italics wherever it stands,
+ * <p>Five kinds of mark are given. A double underscore opens and closes italics wherever it stands,
  * even inside a word. A single underscore does so only at a word boundary, as {@link TermText} reads
  * it. A role span such as {@code [.underline]#words#} shows its words and none of its markup. A
  * caret or a tilde pair glued to a letter or digit raises or lowers the characters between them, as
- * in a written logo. An escaped mark is a character a reader is shown, and is not given.
+ * in a written logo. The backtick of an AsciiDoc quotation mark or apostrophe curls the quote
+ * character beside it, as {@link QuotationWording} reads it. An escaped mark is a character a reader
+ * is shown, and is not given.
  *
  * <p>Bold and highlight marks are not given, because a bold label opening a paragraph is read as a
  * label apart from the sentence after it, and a grammar checker shown its words without the marks
@@ -90,8 +92,10 @@ public record FormattingMarks(List<Integer> positions) {
         IntStream roles = Stream.of(CONSTRAINED_ROLE, UNCONSTRAINED_ROLE, RAISED)
             .flatMap(pattern -> pattern.matcher(text).results())
             .flatMapToInt(FormattingMarks::groups);
+        IntStream quotations = QuotationWording.backticks(text);
         return new FormattingMarks(
-            IntStream.concat(doubledMarks, IntStream.concat(singleMarks, roles)).distinct().sorted().boxed().toList()
+            Stream.of(doubledMarks, singleMarks, roles, quotations).flatMapToInt(marks -> marks)
+                .distinct().sorted().boxed().toList()
         );
     }
 

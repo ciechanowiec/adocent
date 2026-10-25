@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import eu.ciechanowiec.adocent.document.QuotationWording.QuotedReading;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
@@ -29,6 +30,12 @@ import java.util.stream.Stream;
  * it was meant to skip. A cross-reference and a link
  * are the one exception a reader makes: the words
  * they show are read, and only the naming behind those words is blanked.
+ *
+ * <p>A quotation in AsciiDoc quotation marks, such as {@code "`word`"}, is wording, and its quote
+ * characters are punctuation, so only the backticks of its quotation marks are blanked, unless a
+ * source the document cites holds the quotation, whose words are then blanked. An AsciiDoc apostrophe,
+ * as in {@code patients`'}, reads as one apostrophe right after its word. Neither backtick opens a
+ * monospaced span.
  *
  * <p>Blanking replaces every excluded character with a space rather than removing it, so the masked
  * sources are line for line and column for column the sources they were masked from. A rule may
@@ -155,21 +162,36 @@ public record AuthorWording(
         Set<Integer> exposed = new LanguageMarks(this.source()).blocks().entrySet().stream()
             .filter(entry -> entry.getValue().equals(language.label()))
             .map(Map.Entry::getKey).collect(Collectors.toUnmodifiableSet());
-        return viewsOf(this, exposed, false, false).masked();
+        return viewsOf(this, exposed, false, QuotedReading.PUNCTUATED).masked();
     }
 
     /**
-     * Keeps the author's own quotations in the wording, for the checks of single words and phrases.
+     * Keeps the author's own quotations in the wording without their quotation marks, for the checks
+     * of single words and phrases.
      *
-     * <p>A quotation in AsciiDoc quotation marks is otherwise blanked, because its backticks read as
-     * the marks of a monospaced span. Here only those quotation marks are blanked, and the words
-     * between them are protected like any other wording. A quotation a source the document cites
-     * holds exactly stays blanked, because its words are not the author's to change.
+     * <p>The other views read the quote characters of a quotation in AsciiDoc quotation marks as
+     * punctuation. Here the quotation marks are blanked whole, and the words between them are
+     * protected like any other wording. A quotation a source the document cites holds exactly stays
+     * blanked, because its words are not the author's to change.
      *
      * @return the protected author wording with the author's own quotations visible
      */
     public DocumentSource maskedWithQuotations() {
-        return viewsOf(this, Set.of(), false, true).masked();
+        return viewsOf(this, Set.of(), false, QuotedReading.OPENED).masked();
+    }
+
+    /**
+     * Leaves the quotations in AsciiDoc quotation marks out of the wording, for the checks of the
+     * grammar of the sentence around them.
+     *
+     * <p>A quotation is wording, yet the grammar of the sentence quoting it is not the grammar of the
+     * quotation, and a quotation of someone else keeps the punctuation its source wrote. Here the words
+     * of every quotation are blanked, while its quote characters stay as punctuation.
+     *
+     * @return the protected author wording with every quotation in AsciiDoc quotation marks blanked
+     */
+    public DocumentSource maskedWithoutQuotations() {
+        return viewsOf(this, Set.of(), false, QuotedReading.MUTED).masked();
     }
 
     /**
@@ -181,7 +203,7 @@ public record AuthorWording(
      * @return protected author wording with inline language content visible
      */
     public DocumentSource maskedAcrossInlineLanguages() {
-        return viewsOf(this, Set.of(), true, false).masked();
+        return viewsOf(this, Set.of(), true, QuotedReading.PUNCTUATED).masked();
     }
 
     /**
@@ -222,11 +244,11 @@ public record AuthorWording(
     }
 
     private static Views viewsOf(AuthorWording wording) {
-        return viewsOf(wording, Set.of(), false, false);
+        return viewsOf(wording, Set.of(), false, QuotedReading.PUNCTUATED);
     }
 
     private static Views viewsOf(
-        AuthorWording wording, Set<Integer> exposed, boolean inlineLanguages, boolean quotations
+        AuthorWording wording, Set<Integer> exposed, boolean inlineLanguages, QuotedReading quotations
     ) {
         DocumentSource source = wording.source();
         Set<Integer> silent = wording.excludedIn();
@@ -238,7 +260,7 @@ public record AuthorWording(
         String claims = IntStream.rangeClosed(1, source.count())
             .mapToObj(
                 number -> silent.contains(number) ? blank(footnotes[number - 1]) : new InlineNotation(
-                    footnotes[number - 1], false, false
+                    footnotes[number - 1], false, QuotedReading.PUNCTUATED
                 ).masked()
             ).collect(Collectors.joining("\n"));
         DocumentSource masked = new DocumentSource(
@@ -290,13 +312,15 @@ public record AuthorWording(
      * @return the same-length wording with protected positions blanked
      */
     public String inline(String text) {
-        return this.inline(text, new Exposure(false, false));
+        return this.inline(text, new Exposure(false, QuotedReading.PUNCTUATED));
     }
 
     private String inline(String text, Exposure exposure) {
         QuotationWording quoted = new QuotationWording(this.quotations());
         String excerpted = quoted.masked(text);
-        String shown = exposure.quotations() ? quoted.opened(excerpted) : excerpted;
+        String shown = exposure.quotations() == QuotedReading.OPENED ? quoted.opened(excerpted) : quoted.marked(
+            excerpted
+        );
         return new TitleWording(this.titles()).masked(
             text, new InlineNotation(shown, exposure.inlineLanguages(), exposure.quotations()).masked()
         );
@@ -311,8 +335,8 @@ public record AuthorWording(
 
     /*
      * What a view shows besides the wording every view shows: the content of inline language spans,
-     * and the author's own quotations in AsciiDoc quotation marks.
+     * and how it reads the quotations in AsciiDoc quotation marks.
      */
-    private record Exposure(boolean inlineLanguages, boolean quotations) {
+    private record Exposure(boolean inlineLanguages, QuotedReading quotations) {
     }
 }

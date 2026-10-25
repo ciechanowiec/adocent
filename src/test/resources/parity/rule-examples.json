@@ -2042,8 +2042,8 @@
   {
     "rule": "Prose.Exclamation",
     "scenario": "inline-quotation",
-    "en": "The sign on the gate reads \"`Stop!`\" in red letters.",
-    "pl": "Napis na bramie brzmi \"`Stop!`\" i jest czerwony."
+    "en": "The sign on the gate reads \"`<error>Stop!</error>`\" in red letters.",
+    "pl": "Napis na bramie brzmi \"`<error>Stop!</error>`\" i jest czerwony."
   },
   {
     "rule": "Prose.Exclamation",
@@ -2474,8 +2474,8 @@
   {
     "rule": "Terminology.WordList",
     "scenario": "inline-quotation",
-    "en": "The memo says \"`the e-mail address is current`\".",
-    "pl": "Notatka mówi \"`sieć WiFi jest dostępna`\"."
+    "en": "The memo says \"`the <error>e-mail</error> address is current`\".",
+    "pl": "Notatka mówi \"`sieć <error>WiFi</error> jest dostępna`\"."
   },
   {
     "rule": "Prose.Semicolons",

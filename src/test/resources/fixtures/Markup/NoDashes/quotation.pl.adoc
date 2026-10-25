@@ -1,0 +1,5 @@
+= Dokument
+
+Kolumna "`Razem (2010–2024)`" sumuje wszystkie lata.
+
+Kolumna "`Razem (2010-2024)`" wymienia te same lata.

@@ -30,5 +30,13 @@
     "line": 9,
     "column": 25,
     "severity": "error"
+  },
+  {
+    "path": "emphasis.en.adoc",
+    "rule": "Terminology.WordList",
+    "message": "'e-mail' is outside the spelling the word list fixes, which is 'email'",
+    "line": 11,
+    "column": 42,
+    "severity": "error"
   }
 ]

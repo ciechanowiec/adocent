@@ -10,6 +10,7 @@ import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -22,6 +23,12 @@ public record QuotationWording(Set<String> evidence) {
     private static final Pattern INLINE = Pattern.compile("\"([^\"\n]+)\"");
 
     private static final Pattern CURVED = Pattern.compile("([\"'])`([^\n]+?)`\\1");
+
+    /*
+     * The AsciiDoc apostrophe after a letter or a digit, as in patients`' views. A backtick there
+     * opens no monospaced span, because a span opens only away from a word.
+     */
+    private static final Pattern APOSTROPHE = Pattern.compile("(?<=[\\p{L}\\p{N}])`(?=')");
 
     private static final int QUOTED = 2;
 
@@ -37,6 +44,10 @@ public record QuotationWording(Set<String> evidence) {
     private static final char OPENING = 1;
 
     private static final char CLOSING = 2;
+
+    private static final char APOSTROPHE_MARK = 3;
+
+    private static final char QUOTE = '\'';
 
     /*
      * The citation originals and the quotation-block lines of a document, each read once while the
@@ -108,6 +119,24 @@ public record QuotationWording(Set<String> evidence) {
     }
 
     /**
+     * Finds the backticks of every AsciiDoc quotation mark and apostrophe.
+     *
+     * <p>Each renders together with the quote character beside it as one curved quotation mark or
+     * apostrophe, so the backtick is a mark of formatting rather than a character a reader is shown.
+     *
+     * @param text the prose to read
+     * @return the zero-based offsets of the backticks, in ascending order
+     */
+    static IntStream backticks(String text) {
+        IntStream quoted = CURVED.matcher(text).results()
+            .flatMapToInt(quotation -> IntStream.of(quotation.start() + 1, quotation.end() - MARK));
+        StringBuilder rest = new StringBuilder(text);
+        CURVED.matcher(text).results()
+            .forEach(quotation -> rest.setCharAt(quotation.end() - MARK, OPENING));
+        return IntStream.concat(quoted, APOSTROPHE.matcher(rest).results().mapToInt(MatchResult::start)).sorted();
+    }
+
+    /**
      * Blanks a single-line straight-quoted excerpt only when an available original contains it exactly.
      *
      * @param written the original inline wording
@@ -125,53 +154,110 @@ public record QuotationWording(Set<String> evidence) {
      *
      * <p>The backtick of each quotation mark is replaced by a sign that no inline notation reads, so
      * it is not taken for one of a monospaced span, while a monospaced span or a passthrough holding
-     * the whole quotation still protects it. {@link #closed(String)} blanks the quotation marks once
+     * the whole quotation still protects it. {@link #read(String, QuotedReading)} reads the quotation marks once
      * that notation has been protected. A quotation an available original contains exactly is
-     * blanked whole, quotation marks included.
+     * blanked whole, quotation marks included. The backtick of an AsciiDoc apostrophe is replaced the
+     * same way.
      *
      * @param written the inline wording, after {@link #masked(String)}
      * @return the same-length text with the author's own quotations marked open
      */
     String opened(String written) {
+        return this.opened(written, 0);
+    }
+
+    /**
+     * Opens every quotation in AsciiDoc quotation marks as {@link #opened(String)} does, keeping the
+     * quotation marks of a quotation an available original contains exactly.
+     *
+     * <p>This is the reading of every view but the one keeping quotations without their marks: the
+     * quote characters around any quotation are punctuation. {@link
+     * #read(String, QuotedReading)} reads the marks once inline notation has been protected.
+     *
+     * @param written the inline wording, after {@link #masked(String)}
+     * @return the same-length text with the author's own quotations marked open
+     */
+    String marked(String written) {
+        return this.opened(written, 1);
+    }
+
+    private String opened(String written, int kept) {
         StringBuilder opened = new StringBuilder(written);
         for (MatchResult quotation : CURVED.matcher(written).results().toList()) {
             if (this.evidence().stream().anyMatch(original -> original.contains(quotation.group(QUOTED)))) {
-                opened.replace(quotation.start(), quotation.end(), " ".repeat(quotation.end() - quotation.start()));
+                opened.replace(
+                    quotation.start() + kept, quotation.end() - kept,
+                    " ".repeat(quotation.end() - quotation.start() - 2 * kept)
+                );
             } else {
                 opened.setCharAt(quotation.start() + 1, OPENING);
                 opened.setCharAt(quotation.end() - MARK, CLOSING);
             }
         }
+        APOSTROPHE.matcher(opened).results().toList()
+            .forEach(apostrophe -> opened.setCharAt(apostrophe.start(), APOSTROPHE_MARK));
         return opened.toString();
     }
 
     /**
-     * Blanks the quotation marks {@link #opened(String)} left open after inline notation was protected.
+     * Reads the quotation marks {@link #opened(String)} or {@link #marked(String)} left open, once
+     * inline notation has been protected.
      *
-     * @param protectedText the opened wording, with its inline notation blanked
-     * @return the same-length wording with every open quotation mark blanked
+     * @param protectedText the opened or marked wording, with its inline notation blanked
+     * @param reading       how the quotations and their quotation marks are read
+     * @return the same-length wording with every open quotation mark and apostrophe read
      */
-    static String closed(String protectedText) {
-        StringBuilder closed = new StringBuilder(protectedText);
-        for (int at = 0; at < closed.length(); at++) {
-            blankMark(closed, at);
+    static String read(String protectedText, QuotedReading reading) {
+        StringBuilder read = new StringBuilder(protectedText);
+        boolean inside = false;
+        for (int at = 0; at < read.length(); at++) {
+            char mark = read.charAt(at);
+            if (mark == OPENING || mark == CLOSING) {
+                read.setCharAt(at, BLANK);
+                blankQuote(read, reading, mark == OPENING ? at - 1 : at + 1);
+                inside = mark == OPENING && reading == QuotedReading.MUTED;
+            } else if (inside && mark != '\n') {
+                read.setCharAt(at, BLANK);
+            } else if (mark == APOSTROPHE_MARK) {
+                read.setCharAt(at, QUOTE);
+                read.setCharAt(at + 1, BLANK);
+            }
         }
-        return closed.toString();
+        return read.toString();
     }
 
-    /*
-     * An open quotation mark stands where a backtick of an AsciiDoc quotation mark was, so it is
-     * blanked together with the quote character beside it: before an opening mark, after a closing one.
-     */
-    private static void blankMark(StringBuilder text, int at) {
-        char mark = text.charAt(at);
-        if (mark == OPENING) {
-            text.setCharAt(at, BLANK);
-            text.setCharAt(at - 1, BLANK);
-        } else if (mark == CLOSING) {
-            text.setCharAt(at, BLANK);
-            text.setCharAt(at + 1, BLANK);
+    private static void blankQuote(StringBuilder read, QuotedReading reading, int at) {
+        if (reading == QuotedReading.OPENED) {
+            read.setCharAt(at, BLANK);
         }
+    }
+
+    /**
+     * How a view of the wording reads a quotation in AsciiDoc quotation marks.
+     *
+     * <p>Every reading blanks the backtick of a quotation mark and reads an AsciiDoc apostrophe as
+     * one apostrophe right after the word it belongs to, with the place of its quote character left
+     * blank. The readings differ in what they show of the quotation itself.
+     */
+    enum QuotedReading {
+
+        /**
+         * The words of the quotation are wording, and its quote characters stay where they are
+         * written as punctuation, so a rule reading a quotation mark beside a comma or a period
+         * still reads it there.
+         */
+        PUNCTUATED,
+
+        /**
+         * The words of the quotation are wording, and its quotation marks are blanked whole.
+         */
+        OPENED,
+
+        /**
+         * The words of the quotation are blanked, and its quote characters stay as punctuation, so
+         * a rule judging the grammar of the sentence around the quotation leaves the quotation out.
+         */
+        MUTED
     }
 
     private record Cited(DocumentSource source, List<BibliographyEntry> bibliography) {

@@ -32,11 +32,12 @@ import java.util.List;
  * open in one sentence of a paragraph and close in another.
  *
  * <p>A fourth reading is the wording with the author's own quotations kept in it, which the spelling
- * rule decides by. A quotation in AsciiDoc quotation marks is blanked from the wording view, yet a
- * misspelling inside it is the author's unless a source the document cites holds the quotation.
+ * rule decides by. A quotation in AsciiDoc quotation marks is blanked from the wording view these
+ * rules read, because the grammar of the sentence quoting it is not the grammar of the quotation, yet
+ * a misspelling inside it is the author's unless a source the document cites holds the quotation.
  *
  * @param sources the sources as they were written
- * @param wording the author-written wording view of those sources
+ * @param wording the author-written wording view of those sources, with its quotations left out
  * @param quoting the same view with the author's own quotations kept
  * @param anchors the words each place of the document supplies to a reference showing none of its own
  */

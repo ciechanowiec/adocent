@@ -27,8 +27,8 @@ import org.junit.jupiter.params.provider.CsvSource;
  * superscript or subscript inside a word are taken out, a character reference is read as the
  * character it codes, a link with empty brackets as its address, a letter with a separate accent as
  * one composed letter, and a reference to a section as one name. An attribute reference for a
- * character and a replacement are read as what they render, and a link closes at its own bracket
- * after a role span in its words. The words inside the
+ * character and a replacement are read as what they render, the backtick of a quotation mark or an
+ * apostrophe is taken out, and a link closes at its own bracket after a role span in its words. The words inside the
  * markup are
  * still checked, and a finding is still placed at the column the author wrote it at.
  */
@@ -73,6 +73,8 @@ class RenderedMarkupTest {
             pl|Prawa (C) 2024, ISBN:{nbsp}978 i A{empty}B... obowiązują.|Prawa \u00A9 2024, ISBN: 978 i AB\u2026 obowiązują.
             en|Notify https://example.org[the [.abbr]#Acas# office^] today.|Notify the Acas office today.
             pl|Powiadom https://example.org[biuro [.abbr]#Acas#^] dziś.|Powiadom biuro Acas dziś.
+            en|The patients`' views are "`white`" in `code`.|The patients' views are "white" in `code`.
+            pl|Poradnik Patients`' Guide jest '`biały`' w `kodzie`.|Poradnik Patients' Guide jest 'biały' w `kodzie`.
             """
     )
     void showsTheWordsBetweenTheMarks(String language, String source, String shown, @TempDir Path root) {
@@ -133,6 +135,8 @@ class RenderedMarkupTest {
             pl|Zobacz https://example.org/f[Raprty&#44; listy^] dziś.|Raprty
             en|Notify https://example.org[the [.abbr]#NATO# offise^] today.|offise
             pl|Powiadom https://example.org[biuro [.abbr]#NATO# urzendu^] dziś.|urzendu
+            en|The patients`' views are recieved in `code`.|recieved
+            pl|Raport NATO`' jest otrzymny w `kodzie`.|otrzymny
             """
     )
     void stillChecksTheWordsInsideTheMarkup(String language, String source, String word, @TempDir Path root) {

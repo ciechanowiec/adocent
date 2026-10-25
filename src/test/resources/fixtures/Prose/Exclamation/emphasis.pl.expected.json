@@ -38,5 +38,13 @@
     "line": 11,
     "column": 2,
     "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Prose.Exclamation",
+    "message": "Exclamation point in body text; end the sentence with a period, and set a warning in an admonition block such as WARNING: or NOTE:",
+    "line": 13,
+    "column": 25,
+    "severity": "error"
   }
 ]

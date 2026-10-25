@@ -30,5 +30,13 @@
     "line": 9,
     "column": 7,
     "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Terminology.WordList",
+    "message": "'WiFi' is outside the spelling the word list fixes, which is 'Wi-Fi'",
+    "line": 11,
+    "column": 19,
+    "severity": "error"
   }
 ]

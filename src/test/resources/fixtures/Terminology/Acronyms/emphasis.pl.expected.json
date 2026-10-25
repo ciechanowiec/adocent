@@ -30,5 +30,21 @@
     "line": 9,
     "column": 9,
     "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'NATO' is used before the document expands it",
+    "line": 11,
+    "column": 23,
+    "severity": "error"
+  },
+  {
+    "path": "emphasis.pl.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'NATO' is used before the document expands it",
+    "line": 17,
+    "column": 29,
+    "severity": "error"
   }
 ]

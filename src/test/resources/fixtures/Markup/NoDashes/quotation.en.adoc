@@ -1,0 +1,5 @@
+= Title
+
+The column "`Total (2010–2024)`" sums every year.
+
+The column "`Total (2010-2024)`" lists the same years.

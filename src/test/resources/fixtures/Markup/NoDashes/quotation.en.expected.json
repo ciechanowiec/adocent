@@ -1,0 +1,10 @@
+[
+  {
+    "path": "quotation.en.adoc",
+    "rule": "Markup.NoDashes",
+    "message": "Dash '–' where the hyphen this document writes every dash with is due",
+    "line": 3,
+    "column": 25,
+    "severity": "error"
+  }
+]
