@@ -30,14 +30,20 @@ record SpellingFindings(Path root, Language language) {
      * @param body the line written under the title
      * @return the findings of the speller, in the order LanguageTool raises them
      */
-    @SneakyThrows
     List<SpelledWord> raised(String body) {
+        return this.raised(
+            body, this.language() == Language.POLISH ? "MORFOLOGIK_RULE_PL_PL" : "MORFOLOGIK_RULE_EN_US"
+        );
+    }
+
+    @SneakyThrows
+    List<SpelledWord> raised(String body, String rule) {
         Path file = this.root().resolve("document.adoc");
         boolean polish = this.language() == Language.POLISH;
         String text = (polish ? "= Dokument" : "= Document") + "\n\n" + body + "\n";
         Files.writeString(file, text);
         ProjectRepository repository = new ProjectRepository(this.root());
-        RuleId spelling = RuleId.of("LanguageTool", polish ? "MORFOLOGIK_RULE_PL_PL" : "MORFOLOGIK_RULE_EN_US");
+        RuleId spelling = RuleId.of("LanguageTool", rule);
         String line = text.lines().toList().get(2);
         return new LanguageToolCheck(
             new DocumentParse(repository, repository.required(file), this.language()).parsed(),

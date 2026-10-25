@@ -15,6 +15,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class UnitSymbolTest {
 
+    private static final String MIXED_CASE = "NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER";
+
     @TempDir
     private Path root;
 
@@ -28,7 +30,13 @@ class UnitSymbolTest {
             // A no-break space stands before the unit.
             "The lamp emits light at 254 nm inside the chamber.",
             "The filter passes light (about 310 nm) to the sensor.",
-            "The lamp emits light at 254 https://example.test/nanometre[nm] inside the chamber."
+            "The lamp emits light at 254 https://example.test/nanometre[nm] inside the chamber.",
+            "The air holds 25 µg of dust in each cubic meter.",
+            "The sample holds 3 μg of lead in each kilogram.",
+            "The sheet withstands 130 GPa before it breaks.",
+            "The pipe holds 5 MPa and the tire holds 220 kPa.",
+            "The film conducts 5300 W/mK of heat.",
+            "The cells measure 2 μm across."
         }
     )
     void raisesNothingForAUnitAfterANumberInEnglishText(String body) {
@@ -45,7 +53,13 @@ class UnitSymbolTest {
             // A no-break space stands before the unit.
             "Filtr zatrzymuje cząstki o średnicy 5 µm i większe.",
             "Filtr zatrzymuje pył (około 10 µm) przed czujnikiem.",
-            "Filtr zatrzymuje cząstki o średnicy 5 https://example.test/mikrometr[µm] i większe."
+            "Filtr zatrzymuje cząstki o średnicy 5 https://example.test/mikrometr[µm] i większe.",
+            "Powietrze zawiera 25 µg pyłu w metrze sześciennym.",
+            "Próbka zawiera 3 μg ołowiu w kilogramie.",
+            "Arkusz wytrzymuje 130 GPa przed pęknięciem.",
+            "Rura wytrzymuje 5 MPa, a opona 220 kPa.",
+            "Warstwa przewodzi ciepło 5300 W/mK bez strat.",
+            "Komórki mają 2 μm średnicy."
         }
     )
     void raisesNothingForAUnitAfterANumberInPolishText(String body) {
@@ -60,7 +74,8 @@ class UnitSymbolTest {
             "The lamp emits light at two nm inside the chamber.|nm",
             "Open the kB column in the report.|kB",
             "The lamp emits light at 254 nmm inside the chamber.|nmm",
-            "Read about the https://example.test/nanometre[nm] symbol first.|nm"
+            "Read about the https://example.test/nanometre[nm] symbol first.|nm",
+            "The µg column lists the dust.|µg"
         }
     )
     void keepsTheFindingAwayFromANumberInEnglishText(String body, String word) {
@@ -75,11 +90,32 @@ class UnitSymbolTest {
             "Filtr zatrzymuje cząstki o średnicy pięć µm i większe.|µm",
             "Otwórz kolumnę h w raporcie.|h",
             "Filtr zatrzymuje cząstki o średnicy 5 µmm i większe.|µmm",
-            "Przeczytaj o symbolu https://example.test/mikrometr[µm] najpierw.|µm"
+            "Przeczytaj o symbolu https://example.test/mikrometr[µm] najpierw.|µm",
+            "Kolumna µg podaje ilość pyłu.|µg",
+            "Stężenie wynosi 40 µg/m3 w zimie.|m3"
         }
     )
     void keepsTheFindingAwayFromANumberInPolishText(String body, String word) {
         assertEquals(List.of(word), this.flagged(Language.POLISH, body));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Arkusz wytrzymuje 130 GPa przed pęknięciem.|-",
+            "Warstwa przewodzi ciepło 5300 W/mK bez strat.|-",
+            "Warstwa przewodzi ciepło 5300 https://example.test/wat[W/mK^] bez strat.|-",
+            "Jednostka GPa opisuje ciśnienie.|GPa",
+            "Wartość W/mK podano niżej.|mK"
+        }
+    )
+    void readsAMixedCaseUnitAfterANumberAsNotationInPolishText(String body, String word) {
+        List<String> expected = "-".equals(word) ? List.of() : List.of(word);
+        assertEquals(
+            expected, new SpellingFindings(this.root, Language.POLISH).raised(body, MIXED_CASE).stream()
+                .map(SpelledWord::word).toList()
+        );
     }
 
     private List<String> flagged(Language language, String body) {
