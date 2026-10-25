@@ -45,7 +45,14 @@ final class DatedRange {
         if (marked.isEmpty() || !FROM.equalsIgnoreCase(marked.getFirst().getToken())) {
             return false;
         }
-        List<AnalyzedTokenReadings> after = MarkedTokens.after(match, marked.getFirst());
+        return DATE.matcher(written(MarkedTokens.after(match, marked.getFirst()))).lookingAt();
+    }
+
+    /*
+     * The tokens after from are joined up to the first space, so a date written without spaces reads
+     * as one piece.
+     */
+    private static String written(List<AnalyzedTokenReadings> after) {
         StringBuilder written = new StringBuilder();
         for (AnalyzedTokenReadings token : after.subList(0, Math.min(DATE_TOKENS, after.size()))) {
             if (!written.isEmpty() && token.isWhitespaceBefore()) {
@@ -53,6 +60,6 @@ final class DatedRange {
             }
             written.append(token.getToken());
         }
-        return DATE.matcher(written).lookingAt();
+        return written.toString();
     }
 }

@@ -49,6 +49,8 @@ public record QuotationWording(Set<String> evidence) {
 
     private static final char QUOTE = '\'';
 
+    private static final char LINE_END = '\n';
+
     /*
      * The citation originals and the quotation-block lines of a document, each read once while the
      * document is recent. Reading either costs a pass over the whole document, and every author
@@ -219,17 +221,35 @@ public record QuotationWording(Set<String> evidence) {
     private static boolean readAt(StringBuilder read, QuotedReading reading, int at, boolean inside) {
         char mark = read.charAt(at);
         if (mark == OPENING || mark == CLOSING) {
-            read.setCharAt(at, BLANK);
-            blankQuote(read, reading, mark == OPENING ? at - 1 : at + 1);
-            return mark == OPENING && reading == QuotedReading.MUTED;
+            return readMark(read, reading, at);
         }
-        if (inside && mark != '\n') {
+        readWithin(read, at, inside);
+        return inside;
+    }
+
+    /*
+     * The backtick of a quotation mark is blanked, and so is its quote character when the reading
+     * opens the quotation. A muted reading blanks everything up to the closing mark.
+     */
+    private static boolean readMark(StringBuilder read, QuotedReading reading, int at) {
+        boolean opening = read.charAt(at) == OPENING;
+        read.setCharAt(at, BLANK);
+        blankQuote(read, reading, opening ? at - 1 : at + 1);
+        return opening && reading == QuotedReading.MUTED;
+    }
+
+    /*
+     * A muted quotation is blanked up to its closing mark, though its line ends stay, and an
+     * apostrophe outside it reads as one quote character after its word.
+     */
+    private static void readWithin(StringBuilder read, int at, boolean inside) {
+        char mark = read.charAt(at);
+        if (inside && mark != LINE_END) {
             read.setCharAt(at, BLANK);
         } else if (mark == APOSTROPHE_MARK) {
             read.setCharAt(at, QUOTE);
             read.setCharAt(at + 1, BLANK);
         }
-        return inside;
     }
 
     private static void blankQuote(StringBuilder read, QuotedReading reading, int at) {

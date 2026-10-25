@@ -49,10 +49,10 @@ final class SingularSubjectVerb {
     }
 
     private static boolean relative(AnalyzedTokenReadings token) {
-        return RELATIVE.stream().anyMatch(tag -> token.hasPosTag(tag));
+        return RELATIVE.stream().anyMatch(token::hasPosTag);
     }
 
     private static boolean singularNoun(AnalyzedTokenReadings token) {
-        return token.hasPosTagStartingWith(SINGULAR) && PLURAL.stream().noneMatch(tag -> token.hasPosTag(tag));
+        return token.hasPosTagStartingWith(SINGULAR) && PLURAL.stream().noneMatch(token::hasPosTag);
     }
 }

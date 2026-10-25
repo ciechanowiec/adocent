@@ -42,6 +42,6 @@ final class NominalEnd {
     }
 
     private static boolean finite(AnalyzedTokenReadings token) {
-        return FINITE.stream().anyMatch(tag -> token.hasPosTagStartingWith(tag));
+        return FINITE.stream().anyMatch(token::hasPosTagStartingWith);
     }
 }

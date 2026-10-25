@@ -2,6 +2,7 @@ package eu.ciechanowiec.adocent.rule.terminology;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Paragraph;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
@@ -84,7 +85,7 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
             new WordingCorpus(FAMILIAR).entries().stream(), this.vocabulary().accepted().stream()
         ).collect(Collectors.toUnmodifiableSet());
         Set<SourceSpan> openings = parsed.document().body().paragraphs().stream()
-            .map(paragraph -> paragraph.span()).map(Acronyms::point).collect(Collectors.toUnmodifiableSet());
+            .map(Paragraph::span).map(Acronyms::point).collect(Collectors.toUnmodifiableSet());
         return occurrences.uses().stream()
             .filter(use -> !admonition(wording, use, occurrences, openings))
             .filter(use -> lettered(wording, use, numbered))

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.structure;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
@@ -82,7 +83,7 @@ class HeadingNumberTest {
         List<Finding> found = this.findings(language, heading);
         assertEquals(1, found.size(), heading);
         assertEquals(start, found.getFirst().span().startColumn());
-        assertEquals(true, found.getFirst().message().contains("\"" + label + "\""));
+        assertTrue(found.getFirst().message().contains("\"" + label + "\""));
         assertEquals(Optional.empty(), found.getFirst().replacement());
     }
 
