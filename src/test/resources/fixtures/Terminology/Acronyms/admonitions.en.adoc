@@ -1,0 +1,12 @@
+= Title
+
+NOTE: The pool holds ten connections.
+
+TIP: The handler returns each lease.
+
+[NOTE]
+The queue drains every night.
+
+SLA: The pool holds ten connections.
+
+Each NOTE: label opens a box.

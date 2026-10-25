@@ -57,6 +57,14 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
         "^\\.(?:gov|uk|com|org|net|edu|mil|pl|eu)(?![\\p{L}\\p{N}_])", Pattern.CASE_INSENSITIVE
     );
 
+    /*
+     * The label of an admonition paragraph, such as NOTE: before its text, is markup that renders the
+     * same box as a delimited admonition block, not an acronym of the prose.
+     */
+    private static final Pattern ADMONITION = Pattern.compile("NOTE|TIP|IMPORTANT|WARNING|CAUTION");
+
+    private static final Pattern LABEL_COLON = Pattern.compile("^:[ \t]+");
+
     @Override
     public RuleId id() {
         return TerminologyChecks.rule("Acronyms");
@@ -75,7 +83,10 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
         Set<String> familiar = Stream.concat(
             new WordingCorpus(FAMILIAR).entries().stream(), this.vocabulary().accepted().stream()
         ).collect(Collectors.toUnmodifiableSet());
+        Set<SourceSpan> openings = parsed.document().body().paragraphs().stream()
+            .map(paragraph -> paragraph.span()).map(Acronyms::point).collect(Collectors.toUnmodifiableSet());
         return occurrences.uses().stream()
+            .filter(use -> !admonition(wording, use, occurrences, openings))
             .filter(use -> lettered(wording, use, numbered))
             .filter(use -> whole.stream().noneMatch(hyphenated -> hyphenated.start() == use.start()))
             .filter(use -> !capitalized(wording, use, readings))
@@ -109,6 +120,22 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static boolean same(AcronymExpansion expansion, MatchResult use) {
         return expansion.term().replaceFirst("s$", "").equals(use.group().replaceFirst("s$", ""));
+    }
+
+    private static boolean admonition(
+        String wording, MatchResult use, AcronymOccurrences occurrences, Set<SourceSpan> openings
+    ) {
+        Matcher colon = LABEL_COLON.matcher(wording.substring(use.end()));
+        if (!ADMONITION.matcher(use.group()).matches() || !colon.find()) {
+            return false;
+        }
+        SourceSpan label = occurrences.span(use);
+        int text = label.startColumn() + use.group().length() + colon.end();
+        return openings.contains(new SourceSpan(label.path(), label.startLine(), text, label.startLine(), text));
+    }
+
+    private static SourceSpan point(SourceSpan span) {
+        return new SourceSpan(span.path(), span.startLine(), span.startColumn(), span.startLine(), span.startColumn());
     }
 
     /*

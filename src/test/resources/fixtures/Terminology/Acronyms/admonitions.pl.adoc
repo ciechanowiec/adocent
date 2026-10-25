@@ -1,0 +1,12 @@
+= Dokument
+
+NOTE: Pula zawiera dziesięć połączeń.
+
+TIP: Procedura zwraca każdą dzierżawę.
+
+[NOTE]
+Kolejka opróżnia się co noc.
+
+SLA: Pula zawiera dziesięć połączeń.
+
+Każda etykieta NOTE: otwiera ramkę.

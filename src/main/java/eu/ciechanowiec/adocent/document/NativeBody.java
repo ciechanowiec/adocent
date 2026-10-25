@@ -60,8 +60,16 @@ record NativeBody(StructuralNode node, ProseContext context, Set<Integer> metada
                 .isPresent();
     }
 
+    /*
+     * An admonition written as a paragraph, such as NOTE: followed by its text, renders the same box
+     * as the delimited block, so like that block it holds no body paragraph of its section.
+     */
+    private boolean aside() {
+        return this.quoted() || "admonition".equals(this.node().getContext());
+    }
+
     private BodyBlock block() {
-        return new BodyBlock(this.node().getContext(), this.quoted() ? List.of() : this.direct().toList());
+        return new BodyBlock(this.node().getContext(), this.aside() ? List.of() : this.direct().toList());
     }
 
     private Stream<BodyParagraph> direct() {
