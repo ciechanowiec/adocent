@@ -1,8 +1,6 @@
 package eu.ciechanowiec.adocent.languagetool;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 import lombok.experimental.UtilityClass;
@@ -12,18 +10,22 @@ import org.languagetool.rules.RuleMatch;
 /**
  * Coordinated singular nouns that modify one plural head.
  *
- * <p>LanguageTool's {@code MANY_NN} rule can stop at the first singular modifier in wording such as
- * {@code several redirect and error counts}. The quantifier governs the plural head {@code counts}.
- * {@code redirect} and {@code error} state which counts they are. A conjunction followed by one or
- * more nominal modifiers and a plural head proves that structure. The tagger reads the plural noun
- * {@code counts} only as the verb {@code VBZ}. The finite verb directly after it proves that the
- * first apparent verb is instead the plural noun homograph. A singular head or no conjunction leaves
- * the upstream agreement finding intact.
+ * <p>LanguageTool's {@code MANY_NN} and {@code MANY_NN_U} rules can stop at the first singular
+ * modifier in wording such as {@code several redirect and error counts} or {@code many small
+ * software, hardware, and consulting firms}. The quantifier governs the plural head {@code counts}
+ * or {@code firms}, and the nouns before it state which counts or firms they are, even when one of
+ * them is uncountable. A conjunction followed by one or more nominal modifiers and a plural head
+ * proves that structure, and a series may place further modifiers, separated by commas, before the
+ * conjunction. The tagger reads the plural noun {@code counts} only as the verb {@code VBZ}. The
+ * finite verb directly after it proves that the first apparent verb is instead the plural noun
+ * homograph. A singular head or no conjunction leaves the upstream agreement finding intact.
  */
 @UtilityClass
 final class CoordinatedNounModifiers {
 
-    private static final String RULE = "MANY_NN";
+    private static final Set<String> RULES = Set.of("MANY_NN", "MANY_NN_U");
+
+    private static final String COMMA = ",";
 
     private static final Set<String> COORDINATION = Set.of("and", "or", "&");
 
@@ -40,20 +42,25 @@ final class CoordinatedNounModifiers {
      * @return whether the match remains a finding
      */
     static boolean keeps(RuleMatch match) {
-        return !RULE.equals(match.getRule().getId())
+        return !RULES.contains(match.getRule().getId())
             || !coordinatedPluralHead(tokensAfter(match));
     }
 
     private static List<AnalyzedTokenReadings> tokensAfter(RuleMatch match) {
-        return Optional.ofNullable(match.getSentence())
-            .stream()
-            .flatMap(sentence -> Arrays.stream(sentence.getTokensWithoutWhitespace()))
-            .filter(token -> token.getStartPos() >= match.getToPos())
-            .toList();
+        List<AnalyzedTokenReadings> marked = MarkedTokens.of(match);
+        return marked.isEmpty() ? List.of() : MarkedTokens.after(match, marked.getLast());
     }
 
+    /*
+     * Commas and further modifiers of the series may stand between the match and the conjunction.
+     */
     private static boolean coordinatedPluralHead(List<AnalyzedTokenReadings> tokens) {
-        return coordination(tokens.getFirst()) && pluralHeadAfterCoordination(tokens);
+        int conjunction = IntStream.range(0, tokens.size())
+            .filter(index -> !COMMA.equals(tokens.get(index).getToken()) && !singularModifier(tokens.get(index)))
+            .findFirst()
+            .orElse(tokens.size());
+        return conjunction < tokens.size() && coordination(tokens.get(conjunction))
+            && pluralHeadAfterCoordination(tokens.subList(conjunction, tokens.size()));
     }
 
     /*

@@ -263,6 +263,13 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
      * these matches are carried back onto the author's markup.
      */
     private static Stream<RuleMatch> grammatical(Stream<RuleMatch> matches, boolean standing) {
+        return laterGrammatical(earlierGrammatical(matches), standing);
+    }
+
+    /*
+     * The filters are split alphabetically only to keep each chain readable.
+     */
+    private static Stream<RuleMatch> earlierGrammatical(Stream<RuleMatch> matches) {
         return matches
             .filter(ApplicationCollocation::keeps)
             .filter(AttributiveParticiple::keeps)
@@ -289,10 +296,15 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(InstrumentalPhrase::keeps)
             .filter(IntroducedConjunction::keeps)
             .filter(LaterNounPhrase::keeps)
-            .filter(MainClause::keeps)
+            .filter(MainClause::keeps);
+    }
+
+    private static Stream<RuleMatch> laterGrammatical(Stream<RuleMatch> matches, boolean standing) {
+        return matches
             .filter(ModalInversion::keeps)
             .filter(ModifiedOther::keeps)
             .filter(NamedEnumeration::keeps)
+            .filter(NominalEnd::keeps)
             .filter(match -> NominalHead.keeps(match, standing))
             .filter(NumberedStage::keeps)
             .filter(ParallelQuestion::keeps)
@@ -310,6 +322,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(SeparateAlternatives::keeps)
             .filter(SeparateNegation::keeps)
             .filter(SeparatePairs::keeps)
+            .filter(SingularSubjectVerb::keeps)
             .filter(TerminalPlural::keeps);
     }
 
