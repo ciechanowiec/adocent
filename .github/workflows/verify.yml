@@ -29,6 +29,20 @@ jobs:
           java-version-file: '.java-version'
           cache: 'maven'
 
+      - name: 'Install Maven 3.10.0'
+        # Airness requires Maven 3.10.0 or later, and the runner image ships an earlier one.
+        run: |
+          set -eu
+          archive="$RUNNER_TEMP/apache-maven-3.10.0-bin.tar.gz"
+          curl --fail --silent --show-error --location \
+            'https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.tar.gz' \
+            --output "$archive"
+          printf '%s  %s\n' \
+            '908b1501bfb420bf7c8affb855534a9c407fd6099367bfb9f2f2dcb8e9799102bffb84518cde74c679bd76870247c6528683abdd620581bffa90f95d92d175aa' \
+            "$archive" | sha512sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/apache-maven-3.10.0/bin" >> "$GITHUB_PATH"
+
       - name: 'Run Extended verification'
         # GitHub-hosted Ubuntu runners supply Docker for the Airness Gitleaks and Qodana checks.
         run: mvn --batch-mode --no-transfer-progress clean verify -Pextended
