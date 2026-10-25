@@ -5,3 +5,5 @@ Biblioteka przechowuje archiwum i wypożycza książki.
 Osusz ręce czystym ręcznikiem. Dobrze sprawdza się ręcznik papierowy.
 
 Badanie trwało trzy lata (2019-2021) na wysokości około 35 kilometrów (115 000 stóp).
+
+Przeczytaj https://example.com/poradnik[poradnik (np. jego pierwszą część)^] przed południem.

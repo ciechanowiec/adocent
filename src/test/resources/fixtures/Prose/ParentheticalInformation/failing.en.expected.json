@@ -30,5 +30,13 @@
     "line": 9,
     "column": 35,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.ParentheticalInformation",
+    "message": "Write the ordinary parenthetical information as a separate sentence if it matters, or omit it if unnecessary",
+    "line": 11,
+    "column": 55,
+    "severity": "error"
   }
 ]

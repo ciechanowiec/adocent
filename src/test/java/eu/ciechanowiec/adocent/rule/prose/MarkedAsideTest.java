@@ -21,6 +21,11 @@ import org.junit.jupiter.params.provider.ValueSource;
  * in the parentheses, a word that only begins with a marker, a function application, or a marked
  * aside the sentence never closes. A Polish "w tym" before a singular locative means "in this"
  * rather than "including" and opens no aside.
+ *
+ * <p>A sentence that also holds a link, a monospaced span or a quotation keeps its marked aside, and
+ * so does an aside that holds one itself. A marker the author did not write, inside the text of a
+ * link, a monospaced span or a quotation, opens no aside, and a relative clause is read only in a
+ * sentence without such passages.
  */
 class MarkedAsideTest {
 
@@ -137,6 +142,73 @@ class MarkedAsideTest {
         }
     )
     void leavesOtherPolishParenthesesAlone(String sentence) {
+        assertEquals(List.of(), new PolishText(this.root).checked(new ParentheticalInformation(), sentence));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Bones, https://example.com/vessels[lymph vessels^] and tissue (such as tendons) grow.|(such as tendons)",
+            "Run `make` with a target (for example, the tests) first.|(for example, the tests)",
+            "The \"`draft`\" stage (also called the outline) takes a week.|(also called the outline)",
+            "Keep the token (also known as https://example.com/key[the key^]) safe.|"
+                + "(also known as https://example.com/key[the key^])",
+            "Run a command (such as `sh`) to build.|(such as `sh`)",
+            "Apply for relief (also known as \"`interim relief`\") before the hearing.|"
+                + "(also known as \"`interim relief`\")"
+        }
+    )
+    void reportsAnEnglishAsideBesideProtectedText(String sentence, String aside) {
+        List<Finding> found = new EnglishText(this.root).checked(new ParentheticalInformation(), sentence);
+        assertEquals(1, found.size(), sentence);
+        assertSpan(found.getFirst(), sentence, aside);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Kości, https://example.com/naczynia[naczynia chłonne^] i tkanki (np. ścięgna) rosną.|(np. ścięgna)",
+            "Uruchom `make` z celem (na przykład z testami) najpierw.|(na przykład z testami)",
+            "Etap \"`szkic`\" (inaczej konspekt) trwa tydzień.|(inaczej konspekt)",
+            "Przechowuj token (tzw. https://example.com/klucz[klucz^]) bezpiecznie.|"
+                + "(tzw. https://example.com/klucz[klucz^])",
+            "Uruchom polecenie (np. `sh`), aby zbudować projekt.|(np. `sh`)",
+            "Złóż wniosek (tzw. \"`zabezpieczenie`\") przed rozprawą.|(tzw. \"`zabezpieczenie`\")"
+        }
+    )
+    void reportsAPolishAsideBesideProtectedText(String sentence, String aside) {
+        List<Finding> found = new PolishText(this.root).checked(new ParentheticalInformation(), sentence);
+        assertEquals(1, found.size(), sentence);
+        assertSpan(found.getFirst(), sentence, aside);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Read https://example.com/guide[the guide (for example, its first part)^] before noon.",
+            "Set `size (e.g. 10)` in the file.",
+            "The form asks \"`Did you (or your family) receive help?`\" twice.",
+            "The library (which holds the archive) lends https://example.com/books[the books^].",
+            "Read https://example.com/guide[the guide^] (it is short) before noon."
+        }
+    )
+    void leavesEnglishWordingTheAuthorDidNotWriteAlone(String sentence) {
+        assertEquals(List.of(), new EnglishText(this.root).checked(new ParentheticalInformation(), sentence));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Przeczytaj https://example.com/poradnik[poradnik (np. jego pierwszą część)^] przed południem.",
+            "Ustaw `size (np. 10)` w pliku.",
+            "Ankieta pyta \"`Czy Pan (lub ktoś z rodziny) otrzymał pomoc?`\" dwa razy.",
+            "Biblioteka (która przechowuje archiwum) wypożycza https://example.com/ksiazki[książki^].",
+            "Przeczytaj https://example.com/poradnik[poradnik^] (jest krótki) przed południem."
+        }
+    )
+    void leavesPolishWordingTheAuthorDidNotWriteAlone(String sentence) {
         assertEquals(List.of(), new PolishText(this.root).checked(new ParentheticalInformation(), sentence));
     }
 

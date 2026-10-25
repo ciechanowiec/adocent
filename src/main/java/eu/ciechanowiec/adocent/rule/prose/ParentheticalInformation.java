@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
+import eu.ciechanowiec.adocent.rule.wording.WordedSentence;
 import java.util.Comparator;
 import java.util.List;
 import java.util.regex.MatchResult;
@@ -18,6 +19,12 @@ import java.util.stream.Stream;
  * opens with a marker of an example, a restatement or another name. The guideline offers separate
  * sentences or omission according to importance. Recognizing the ordinary aside does not decide
  * which alternative retains the author's necessary information.
+ *
+ * <p>A relative clause is read from the structure of the whole sentence, so it is read only in a
+ * sentence that holds no protected passage. A marked aside needs only its opening parenthesis and its
+ * marker, so it is read in any sentence whose author wrote both: a link, a monospaced span or a
+ * quotation elsewhere in the sentence, or inside the aside, leaves it an aside. A marker inside the
+ * text of a link or inside a quotation is not the author's own wording and opens no aside.
  */
 record ParentheticalInformation() implements BuiltInCheck {
 
@@ -28,9 +35,10 @@ record ParentheticalInformation() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return AuthoredSentence.of(parsed).stream().flatMap(
-            sentence -> asides(sentence, parsed.document().language()).stream().map(
-                aside -> sentence.found(
+        Language language = parsed.document().language();
+        return AuthoredSentence.worded(parsed).stream().flatMap(
+            worded -> asides(worded, language).stream().map(
+                aside -> worded.sentence().found(
                     aside.start(), aside.end(),
                     "Write the ordinary parenthetical information as a separate sentence if it matters, "
                         + "or omit it if unnecessary"
@@ -39,13 +47,26 @@ record ParentheticalInformation() implements BuiltInCheck {
         ).toList();
     }
 
-    private static List<Aside> asides(AuthoredSentence sentence, Language language) {
+    private static List<Aside> asides(WordedSentence worded, Language language) {
+        String text = worded.sentence().text();
+        if (!worded.authored()) {
+            return new MarkedAside(worded.wording(), language).information().stream()
+                .filter(aside -> !linked(text, aside.start())).toList();
+        }
         List<MatchResult> relative = language == Language.POLISH
-            ? new PolishAside(sentence.text()).information()
-            : new RelativeAside(sentence.text()).information().stream().toList();
+            ? new PolishAside(text).information()
+            : new RelativeAside(text).information().stream().toList();
         return Stream.concat(
             relative.stream().map(match -> new Aside(match.start("aside"), match.end("aside"))),
-            new MarkedAside(sentence.text(), language).information().stream()
+            new MarkedAside(text, language).information().stream()
         ).sorted(Comparator.comparingInt(Aside::start)).toList();
+    }
+
+    /*
+     * The text of a link stays in the wording, so a marker inside it is told by the bracket the link
+     * opens before it and has not closed yet.
+     */
+    private static boolean linked(String text, int start) {
+        return text.lastIndexOf('[', start) > text.lastIndexOf(']', start);
     }
 }

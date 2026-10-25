@@ -16,6 +16,9 @@ import org.languagetool.Languages;
 /**
  * A complete native sentence whose original wording contains no protected passage.
  *
+ * <p>A rule that also reads sentences holding a protected passage reads them through
+ * {@link #worded(ParsedDocument)}, which locates them the same way.
+ *
  * <p>The original sentence decides its extent. Removing protected text must not join the remaining
  * words into another assertion. The sentences are split the way the document language splits them. The expanded
  * fragment keeps each include occurrence and places a
@@ -34,12 +37,24 @@ public record AuthoredSentence(SourceFragment source, String text, int offset) {
      * @return complete original sentences in source order
      */
     public static List<AuthoredSentence> of(ParsedDocument parsed) {
-        Document document = parsed.document();
         DocumentSource masked = new AuthorWording(parsed).masked();
-        return parsed.facts().structure().references().paragraphs().stream()
-            .flatMap(
-                body -> in(fragment(document.source(), body), fragment(masked, body), document.language()).stream()
-            ).toList();
+        return read(parsed, masked, masked).stream()
+            .filter(WordedSentence::authored).map(WordedSentence::sentence).toList();
+    }
+
+    /**
+     * Reads every sentence of each native body occurrence beside the wording its author wrote in it.
+     *
+     * <p>A sentence that holds a protected passage, such as a link, a monospaced span or a quotation,
+     * is read too. Its wording blanks that passage, and the words of every quotation in AsciiDoc
+     * quotation marks, column for column, so a rule can tell which of its words the author wrote.
+     *
+     * @param parsed the document to read
+     * @return every complete original sentence in source order, with its wording
+     */
+    public static List<WordedSentence> worded(ParsedDocument parsed) {
+        AuthorWording wording = new AuthorWording(parsed);
+        return read(parsed, wording.masked(), wording.maskedWithoutQuotations());
     }
 
     /**
@@ -60,18 +75,38 @@ public record AuthoredSentence(SourceFragment source, String text, int offset) {
         );
     }
 
-    private static List<AuthoredSentence> in(SourceFragment written, SourceFragment masked, Language language) {
-        List<AuthoredSentence> sentences = new ArrayList<>();
-        String wording = masked.raw();
+    /*
+     * The masked view decides whether a sentence is authored, and the worded view gives the wording a
+     * rule reads in it. Both are the sources column for column, so one offset locates a sentence in all
+     * three.
+     */
+    private static List<WordedSentence> read(ParsedDocument parsed, DocumentSource masked, DocumentSource worded) {
+        Document document = parsed.document();
+        return parsed.facts().structure().references().paragraphs().stream().flatMap(
+            body -> in(
+                fragment(document.source(), body), fragment(masked, body).raw(), fragment(worded, body).raw(),
+                document.language()
+            ).stream()
+        ).toList();
+    }
+
+    private static List<WordedSentence> in(
+        SourceFragment written, String masked, String worded, Language language
+    ) {
+        List<WordedSentence> sentences = new ArrayList<>();
         int start = 0;
         for (
             String sentence : Languages.getLanguageForShortCode(language.label()).getSentenceTokenizer().tokenize(
                 written.raw()
             )
         ) {
-            if (sentence.equals(wording.substring(start, start + sentence.length()))) {
-                sentences.add(new AuthoredSentence(written, sentence, start));
-            }
+            int end = start + sentence.length();
+            sentences.add(
+                new WordedSentence(
+                    new AuthoredSentence(written, sentence, start), worded.substring(start, end),
+                    sentence.equals(masked.substring(start, end))
+                )
+            );
             start += sentence.length();
         }
         return List.copyOf(sentences);
