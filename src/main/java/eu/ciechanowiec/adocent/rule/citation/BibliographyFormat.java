@@ -57,8 +57,8 @@ record BibliographyFormat() implements BuiltInCheck {
     private static Finding refused(DocumentElement line) {
         return Finding.at(
             line,
-            ("The bibliography is marked with the \"%s\" anchor and its entries anchor as "
-                + "\"[[id,Reference Label]]\", rather than with the native AsciiDoc bibliography")
+            ("The bibliography uses the native AsciiDoc form; write it as a list under the \"%s\" anchor "
+                + "with entries anchored as \"[[id,Reference Label]]\"")
                 .formatted(SourcesSection.ANCHOR)
         );
     }

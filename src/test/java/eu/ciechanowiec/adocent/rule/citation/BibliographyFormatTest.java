@@ -47,7 +47,7 @@ class BibliographyFormatTest {
         By:: email
         """;
 
-    private static final String NATIVE = "The bibliography is marked with the";
+    private static final String NATIVE = "The bibliography uses the native AsciiDoc form";
 
     private static final String DETACHED = "The bibliography anchor is detached from its section heading";
 
