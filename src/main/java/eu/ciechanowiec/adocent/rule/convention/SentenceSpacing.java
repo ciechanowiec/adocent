@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.convention;
 import eu.ciechanowiec.adocent.document.AnchorText;
 import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
+import eu.ciechanowiec.adocent.document.TechnicalToken;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
@@ -27,7 +28,9 @@ import java.util.stream.Stream;
  *
  * <p>A period, a question mark or an exclamation mark with no space after it may also be part of one
  * word, such as a name written {@code Cyber.Mil}. A word the project vocabulary declares whole is that
- * name and separates no sentences.
+ * name and separates no sentences. So does a period inside a name joined at least twice by periods,
+ * underscores, slashes or backslashes, such as {@code Client.Tests.Core}, and the period of an
+ * abbreviation such as {@code Dz.U.}, as {@link TechnicalToken} describes.
  *
  * @param vocabulary the project's declared spellings
  */
@@ -75,6 +78,7 @@ record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
                 .filter(match -> !naming.inserted(match.start(), match.end()))
                 .filter(match -> this.objecting(naming, match))
                 .filter(match -> this.undeclared(naming, match))
+                .filter(match -> !joining(shown, match))
                 .map(match -> this.found(naming, shown, match));
         }
 
@@ -91,6 +95,14 @@ record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
             int to = Math.min(naming.past(match.end()), length);
             boolean joined = !match.group().contains(" ");
             return !joined || this.vocabulary().outsideSpelling(this.written().text(), from, to);
+        }
+
+        /*
+         * A period with no space after it inside a name joined at least twice, such as
+         * Tests.Core\E2E, or in an abbreviation such as Dz.U., ends no sentence.
+         */
+        private static boolean joining(String shown, MatchResult match) {
+            return !match.group().contains(" ") && TechnicalToken.joining(shown, match.end() - 1);
         }
 
         private Finding found(ReferenceNaming naming, String shown, MatchResult match) {

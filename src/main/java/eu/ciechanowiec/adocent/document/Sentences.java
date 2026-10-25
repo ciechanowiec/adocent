@@ -37,6 +37,10 @@ import java.util.stream.IntStream;
  * by the caret asking for a new window, and a sentence ending between the two would hand each half of
  * the link to the rules as though it were not a reference.
  *
+ * <p>A boundary read at a period inside a name joined at least twice, such as
+ * {@code Acme.Billing.Tests\Invoices}, is passed over as well, because the name is one technical
+ * literal, as {@link TechnicalToken} describes.
+ *
  * <p>Every sentence is measured against the source text rather than the filled-in copy of it, which
  * is what keeps the span of a sentence pointing at the wording its author wrote.
  *
@@ -61,6 +65,7 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         String raw = this.fragment().raw();
         String masked = new ReferenceCode(FootnoteMarkup.blanked(raw)).masked();
         boolean[] referenced = ReferenceNaming.interior(masked);
+        boolean[] named = TechnicalToken.interior(masked);
         String segmented = opened(masked);
         List<Sentence> found = new ArrayList<>();
         int start = 0;
@@ -68,7 +73,7 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         for (String piece : SentenceBoundaries.in(segmented, this.language())) {
             cursor += piece.length();
             int end = FootnoteMarkup.attachedEnd(raw, cursor);
-            if (end > start && outside(raw, referenced, end)) {
+            if (end > start && outside(raw, referenced, end) && outside(raw, named, end)) {
                 this.sentence(raw, start, end).ifPresent(found::add);
                 start = end;
             }

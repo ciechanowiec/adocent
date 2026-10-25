@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.host.FailedRunException;
+import eu.ciechanowiec.adocent.languagetool.TechnicalLiterals.Spelled;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -100,7 +101,9 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * {@link AcronymWord} and {@link UnitSymbol} describe, and neither is a Polish prefix standing for the
  * ending of the next compound, as {@link SuspendedPrefix} describes. A misspelling inside a quotation in AsciiDoc
  * quotation marks is the author's and is kept, unless a source the document cites holds the
- * quotation exactly.
+ * quotation exactly. The spelling objections inside a file name, a path, an option or an identifier
+ * written as prose are reported once, over the whole name, with the advice to set it in monospace,
+ * as {@link TechnicalLiterals} describes.
  *
  * <p>The stretches of prose are read side by side, each with an engine lent for the length of it,
  * because an engine reads one sentence at a time and a document has as many sentences as it has.
@@ -209,10 +212,12 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> UnitSymbol.keeps(naming.shown(), match))
             .filter(match -> SuspendedPrefix.keeps(naming.shown(), match))
             .filter(match -> AuthorApostrophes.keeps(worded, match));
-        return grammatical(authored, standing)
+        TechnicalLiterals literals = new TechnicalLiterals(written);
+        List<RuleMatch> kept = grammatical(authored, standing)
             .filter(match -> !naming.inserted(match.getFromPos(), match.getToPos()))
             .filter(match -> MarkedControlLabel.keeps(naming, match))
             .map(match -> located(match, naming))
+            .filter(literals::keeps)
             .filter(match -> MarkedPunctuation.keeps(written, match))
             .filter(match -> RaisedWord.keeps(written, match))
             .filter(match -> AcronymWord.keeps(written, match))
@@ -222,15 +227,24 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
             .filter(match -> objecting(judged(worded, quoted, match), match))
             .filter(match -> this.objected(written, judged(worded, quoted, match), checking.expansions(), match))
             .map(technical::restored)
-            .flatMap(match -> declared(checking, sentence, judged(worded, quoted, match), match).stream())
+            .toList();
+        return literals.spelled(kept).stream()
+            .flatMap(spelled -> declared(checking, sentence, judged(worded, quoted, spelled.match()), spelled).stream())
             .toList();
     }
 
     private static Optional<LanguageToolFinding> declared(
-        Checking checking, Sentence sentence, String worded, RuleMatch match
+        Checking checking, Sentence sentence, String worded, Spelled spelled
     ) {
+        RuleMatch match = spelled.match();
         return checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())
-            .map(rule -> new LanguageToolFinding(rule.id(), finding(sentence, worded, match)));
+            .map(
+                rule -> new LanguageToolFinding(
+                    rule.id(), spelled.said()
+                        .map(said -> new Finding(span(sentence, match), said, Optional.empty()))
+                        .orElseGet(() -> finding(sentence, worded, match))
+                )
+            );
     }
 
     /*

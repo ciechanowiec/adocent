@@ -15,3 +15,7 @@ The supplied wording stays at xref:#supplied[].
 The supplied wording belongs here.
 
 Zespoły dołączają do Ops.Hub każdej wiosny, a Ops.Hub przechowuje ich dane.
+
+Uruchom Acme.Billing.Tests.Core\E2E\InvoiceTests.cs przed każdym wydaniem.
+
+Zobacz Dz.U. z 2014 r. poz. 1741.

@@ -30,5 +30,13 @@
     "line": 14,
     "column": 14,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Convention.SentenceSpacing",
+    "message": "'s.A' separates two sentences by something other than one space",
+    "line": 16,
+    "column": 12,
+    "severity": "error"
   }
 ]
