@@ -13,3 +13,7 @@ pool.size( 10)
 |===
 | Size | 10 kg
 |===
+
+----
+pool.size(​10)
+----

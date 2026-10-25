@@ -614,8 +614,8 @@
     "name": "NoDashes",
     "languages": "any",
     "severity": "error",
-    "summary": "Em dash or en dash",
-    "rationale": "Both dashes are typed as a hyphen and render as one, so the document writes the dash every author already has on their keyboard.",
+    "summary": "Em dash, en dash, figure dash or minus sign",
+    "rationale": "Each of these dashes is typed as a hyphen and renders as one, so the document writes the dash every author already has on their keyboard.",
     "reference": "README.adoc#lint-coverage",
     "failingExample": "The pool \u2014 sized by hand \u2014 holds ten connections."
   },
@@ -680,8 +680,8 @@
     "name": "NoBreakSpace",
     "languages": "any",
     "severity": "error",
-    "summary": "Raw no-break space or narrow no-break space",
-    "rationale": "A typed no-break space looks like an ordinary space in the source, so it joins two sentences or two words without a trace, while the {nbsp} attribute shows where a line must not break.",
+    "summary": "Raw no-break, narrow no-break, thin or figure space, zero-width character, byte order mark inside the text, or soft hyphen",
+    "rationale": "A typed no-break space looks like an ordinary space in the source, and a zero-width character or a soft hyphen looks like nothing at all, so each joins or splits sentences and words without a trace, while the {nbsp} attribute shows where a line must not break.",
     "reference": "README.adoc#built-in-rules",
     "failingExample": "The pool holds ten connections.\u00a0The handler blocks."
   },

@@ -1,3 +1,7 @@
 = Dokument
 
 Pula zawiera dziesięć połączeń - one for each handler.
+
+Temperatura wynosi -15 stopni.
+
+Odpoczywaj przez 4-8 tygodni.

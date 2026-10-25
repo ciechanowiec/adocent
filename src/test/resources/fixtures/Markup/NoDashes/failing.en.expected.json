@@ -6,5 +6,21 @@
     "line": 3,
     "column": 32,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.NoDashes",
+    "message": "Dash '‒' where the hyphen this document writes every dash with is due",
+    "line": 5,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.NoDashes",
+    "message": "Dash '−' where the hyphen this document writes every dash with is due",
+    "line": 7,
+    "column": 11,
+    "severity": "error"
   }
 ]

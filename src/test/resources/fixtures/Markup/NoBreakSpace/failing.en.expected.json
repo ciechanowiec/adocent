@@ -30,5 +30,53 @@
     "line": 9,
     "column": 20,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw zero-width space, which the source doesn't show; delete it",
+    "line": 11,
+    "column": 20,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw soft hyphen, which the source doesn't show; delete it",
+    "line": 13,
+    "column": 15,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw thin space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 15,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw figure space, which the source doesn't show; type an ordinary space, or write '{nbsp}' where the line must not break, as in '200{nbsp}nm'",
+    "line": 17,
+    "column": 13,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw word joiner, which the source doesn't show; delete it",
+    "line": 19,
+    "column": 12,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw zero-width joiner, which the source doesn't show; delete it",
+    "line": 21,
+    "column": 5,
+    "severity": "error"
   }
 ]

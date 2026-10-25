@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Rejects en and em dashes, Unicode hyphens and nonbreaking hyphens.
+ * Rejects en and em dashes, figure dashes, minus signs, Unicode hyphens and nonbreaking hyphens.
  *
- * <p>Both are typed as a hyphen and both render as one, so the document writes one dash character
+ * <p>Each of them is typed as a hyphen and renders as one, so the document writes one dash character
  * and every author reaches it from the keyboard they already have. A dash pasted in from a word
  * processor also survives a round trip through a terminal, a diff and a patch far less reliably than
  * the hyphen it was meant to be.
@@ -32,12 +32,21 @@ record NoDashes(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final int NONBREAKING_HYPHEN = 0x2011;
 
+    /*
+     * The figure dash and the minus sign look like a hyphen or an en dash, so a writer can't tell
+     * from the source which of them a range or a negative number carries.
+     */
+    private static final int FIGURE_DASH = 0x2012;
+
+    private static final int MINUS = 0x2212;
+
     private static final String HYPHEN = "-";
 
     private static final BannedCharacters DASHES = new BannedCharacters(
         Map.of(
             Character.toString(EM), HYPHEN, Character.toString(EN), HYPHEN,
-            Character.toString(UNICODE_HYPHEN), HYPHEN, Character.toString(NONBREAKING_HYPHEN), HYPHEN
+            Character.toString(UNICODE_HYPHEN), HYPHEN, Character.toString(NONBREAKING_HYPHEN), HYPHEN,
+            Character.toString(FIGURE_DASH), HYPHEN, Character.toString(MINUS), HYPHEN
         ),
         "Dash '%s' where the hyphen this document writes every dash with is due"
     );

@@ -38,5 +38,13 @@
     "line": 14,
     "column": 15,
     "severity": "error"
+  },
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Markup.NoBreakSpace",
+    "message": "Raw zero-width space, which the source doesn't show; delete it",
+    "line": 18,
+    "column": 11,
+    "severity": "error"
   }
 ]
