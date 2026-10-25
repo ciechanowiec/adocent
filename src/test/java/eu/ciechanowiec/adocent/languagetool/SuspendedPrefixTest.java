@@ -20,11 +20,12 @@ import org.junit.jupiter.params.provider.ValueSource;
  * How the spelling check reads a prefix whose hyphen stands for the ending of the next compound.
  *
  * <p>In Polish, {@code chloro- i fluoropochodnych} writes the ending of {@code chloropochodnych}
- * once, and the prefix is no misspelling. The prefix needs a hyphen, the conjunction {@code i},
- * {@code lub} or {@code oraz}, an accepted compound after it, and an accepted word when it takes an
- * ending of that compound. A prefix that is a word of its own, such as {@code jedno-} in Polish or
- * {@code pre-} in English, is accepted in both languages. A misspelled prefix or compound keeps its
- * finding in both languages.
+ * once, as {@code chloro- and fluorocarbons} writes the ending of {@code chlorocarbons} in English,
+ * and the prefix is no misspelling. The prefix needs a hyphen, the conjunction {@code i}, {@code lub}
+ * or {@code oraz} in Polish and {@code and} or {@code or} in English, an accepted compound after it,
+ * and an accepted word when it takes an ending of that compound. A prefix that is a word of its own,
+ * such as {@code jedno-} in Polish or {@code pre-} in English, is accepted in both languages. A
+ * misspelled prefix or compound keeps its finding in both languages.
  */
 class SuspendedPrefixTest {
 
@@ -52,7 +53,15 @@ class SuspendedPrefixTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Records of pre- and postwar trade survive.", "Choose single- or double-sided print."})
+    @ValueSource(
+        strings = {
+            "Labs measured chloro- and fluorocarbons in the air.",
+            "Choose chloro- or fluorocarbons for the study.",
+            "Labs measured link:https://example.org[chloro]- and link:https://example.org[fluorocarbons] in the air.",
+            "Records of pre- and postwar trade survive.",
+            "Choose single- or double-sided print."
+        }
+    )
     void acceptsAnEnglishPrefixStandingForASharedEnding(String prose) {
         assertEquals(0, this.spelling(prose, Language.ENGLISH, ENGLISH_SPELLING), prose);
     }
@@ -76,6 +85,11 @@ class SuspendedPrefixTest {
     @CsvSource(
         delimiter = '|',
         value = {
+            "Labs measured chlro- and fluorocarbons in the air.|1",
+            "Labs measured chloro- and fluorocarbbons in the air.|2",
+            "Labs measured chloro- but fluorocarbons in the air.|1",
+            "Labs measured chloro and fluorocarbons in the air.|1",
+            "Labs measured chloro- and oxygen in the air.|1",
             "Records of pree- and postwar trade survive.|1", "Records of pre- and postwaar trade survive.|1",
             "Choose sinngle- or double-sided print.|1"
         }

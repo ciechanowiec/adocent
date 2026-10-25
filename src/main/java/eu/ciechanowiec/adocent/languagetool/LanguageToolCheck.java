@@ -99,7 +99,7 @@ import org.languagetool.rules.spelling.SpellingCheckRule;
  * the other language's dictionary accepts asks for a language mark instead, as {@link
  * UnmarkedLanguage} describes. An acronym and a unit symbol after a number are no misspelling, as
  * {@link AcronymWord} and {@link UnitSymbol} describe, nor is a classification code such as
- * {@code B05.0}, as {@link ClassificationCode} describes, and neither is a Polish prefix standing for the
+ * {@code B05.0}, as {@link ClassificationCode} describes, and neither is a prefix standing for the
  * ending of the next compound, as {@link SuspendedPrefix} describes. A misspelling inside a quotation in AsciiDoc
  * quotation marks is the author's and is kept, unless a source the document cites holds the
  * quotation exactly. The spelling objections inside a file name, a path, an option or an identifier
