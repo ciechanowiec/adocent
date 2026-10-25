@@ -11,6 +11,7 @@ import eu.ciechanowiec.adocent.rule.wording.WordedHeading;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Objects to a Polish heading written outside sentence case.
@@ -29,7 +30,12 @@ import java.util.List;
  * {@code Wulkany poza Ziemią} after {@code wokół Ziemi}. A word sharing its first four
  * letters with a single word the prose capitalizes by choice or the vocabulary declares keeps its
  * capital as well. A heading of several questions or exclamations opens each of them with a capital,
- * so the first word after a question mark or an exclamation mark may keep its capital too.
+ * so the first word after a question mark or an exclamation mark may keep its capital too. So may the
+ * word directly after an opening quotation mark, which opens a quoted name, as {@code Rodzina} does in
+ * {@code Kto może skorzystać z programu "Rodzina 800+"}.
+ *
+ * <p>A number typed before the title, as in {@code 2.1. Uwierzytelnianie tokenem}, is not its first
+ * word, so the word after it is.
  *
  * @param vocabulary the vocabulary the document declares its own terms in
  */
@@ -56,7 +62,8 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
     private boolean sentenced(WordedHeading heading, SentenceCase sentence) {
         HeadingTitle title = HeadingTitle.of(heading);
         HeadingCase casing = new HeadingCase(title.wording(), List.of(), this.vocabulary());
-        List<Integer> reopened = casing.reopenedIndices();
+        List<Integer> reopened = Stream.concat(casing.reopenedIndices().stream(), casing.quotedIndices().stream())
+            .toList();
         List<Integer> later = casing.laterIndices(title.written()).stream()
             .filter(index -> !reopened.contains(index))
             .toList();

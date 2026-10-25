@@ -34,6 +34,10 @@ public record HeadingCase(String wording, List<String> excepted, Vocabulary voca
 
     private static final Pattern ENDED = Pattern.compile("[?!][\\s\"'(\\[*_]*$");
 
+    private static final Pattern QUOTED = Pattern.compile(
+        "(?:^|[\\s(\\[])(?:\"[`\\s]?|'[`\\s]|\\u201E|\\u201C|\\u00AB)[*_]*$"
+    );
+
     /**
      * Copies the exceptions so that the reading stays the reading the rule declared.
      */
@@ -102,6 +106,20 @@ public record HeadingCase(String wording, List<String> excepted, Vocabulary voca
         List<MatchResult> words = this.words().toList();
         return IntStream.range(0, words.size())
             .filter(index -> ENDED.matcher(this.wording().substring(0, words.get(index).start())).find())
+            .boxed()
+            .toList();
+    }
+
+    /**
+     * Gives the positions, among the ordinary words, of the words directly after an opening quotation
+     * mark, which open a quoted name, as {@code Rodzina} in {@code program "Rodzina 800+"} does.
+     *
+     * @return those positions in {@link #ordinary()}, in ascending order
+     */
+    public List<Integer> quotedIndices() {
+        List<MatchResult> words = this.words().toList();
+        return IntStream.range(0, words.size())
+            .filter(index -> QUOTED.matcher(this.wording().substring(0, words.get(index).start())).find())
             .boxed()
             .toList();
     }

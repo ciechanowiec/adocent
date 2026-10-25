@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -22,9 +23,16 @@ import org.junit.jupiter.params.provider.CsvSource;
  * <p>The dictionary reads {@code Reguły} and {@code Zasady} as surnames as well as ordinary nouns, so
  * a name reading alone keeps no capital. A word known only as a name and a spelling the document's
  * prose capitalizes by choice keep theirs. Another form of such a name keeps its capital too, and so
- * does the first word after a question mark or an exclamation mark inside the heading.
+ * does the first word after a question mark or an exclamation mark inside the heading, and the word
+ * opening a quoted name. A number typed before the title is not its first word.
  */
 class HeadingSentenceCaseTest {
+
+    private static final String BODY = "\n\nSerwer zapisuje plik.";
+
+    private static final char LOW_QUOTE = 0x201E;
+
+    private static final char RIGHT_QUOTE = 0x201D;
 
     private static final HeadingSentenceCase CASING = new HeadingSentenceCase(new Vocabulary(Set.of()));
 
@@ -44,7 +52,7 @@ class HeadingSentenceCaseTest {
     void readsLaterWordsAgainstTheDictionaryAndTheProse(
         String heading, String prose, int expected, @TempDir Path root
     ) {
-        assertEquals(expected, raised(root, prose + "\n\n== " + heading + "\n\nSerwer zapisuje plik.").size());
+        assertEquals(expected, raised(root, prose + "\n\n== " + heading + BODY).size());
     }
 
     @ParameterizedTest
@@ -61,7 +69,7 @@ class HeadingSentenceCaseTest {
         }
     )
     void keepsAnotherFormOfANameTheProseCapitalizes(String heading, String prose, int expected, @TempDir Path root) {
-        assertEquals(expected, raised(root, prose + "\n\n== " + heading + "\n\nSerwer zapisuje plik.").size());
+        assertEquals(expected, raised(root, prose + "\n\n== " + heading + BODY).size());
     }
 
     @ParameterizedTest
@@ -80,7 +88,7 @@ class HeadingSentenceCaseTest {
         String heading, String declared, int expected, @TempDir Path root
     ) {
         HeadingSentenceCase casing = new HeadingSentenceCase(new Vocabulary(Set.of(declared)));
-        assertEquals(expected, raised(casing, root, "== " + heading + "\n\nSerwer zapisuje plik.").size());
+        assertEquals(expected, raised(casing, root, "== " + heading + BODY).size());
     }
 
     @ParameterizedTest
@@ -99,7 +107,46 @@ class HeadingSentenceCaseTest {
         }
     )
     void opensEachQuestionOrExclamationWithACapital(String heading, int expected, @TempDir Path root) {
-        assertEquals(expected, raised(root, "== " + heading + "\n\nSerwer zapisuje plik.").size());
+        assertEquals(expected, raised(root, "== " + heading + BODY).size());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "1. Uzyskanie tokena dostępowego|0",
+            "2.1. Uwierzytelnianie tokenem|0",
+            "2.1 Uwierzytelnianie tokenem|0",
+            "18. urodziny klienta|0",
+            "1. Uzyskanie Tokena Dostępowego|1",
+            "2.1. Uwierzytelnianie Tokenem|1",
+            "5 Kroków do wdrożenia|1"
+        }
+    )
+    void readsTheWordAfterATypedNumberAsTheFirstWord(String heading, int expected, @TempDir Path root) {
+        assertEquals(expected, raised(root, "== " + heading + BODY).size());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Kto może skorzystać z programu \"Rodzina na swoim\"|0",
+            "Kto może skorzystać z programu \"`Rodzina na swoim`\"|0",
+            "Kto może skorzystać z programu \"rodzina na swoim\"|0",
+            "Kto może skorzystać z programu \"Rodzina Na Swoim\"|1",
+            "Kto Może skorzystać z programu \"Rodzina na swoim\"|1",
+            "Kto może skorzystać z programu Rodzina na swoim|1"
+        }
+    )
+    void keepsTheCapitalOpeningAQuotedName(String heading, int expected, @TempDir Path root) {
+        assertEquals(expected, raised(root, "== " + heading + BODY).size());
+    }
+
+    @Test
+    void keepsTheCapitalOpeningANameInTypographicQuotes(@TempDir Path root) {
+        String heading = "Kto może skorzystać z programu %sRodzina na swoim%s".formatted(LOW_QUOTE, RIGHT_QUOTE);
+        assertEquals(0, raised(root, "== " + heading + BODY).size());
     }
 
     private static List<Finding> raised(Path root, String body) {

@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -21,9 +22,16 @@ import org.junit.jupiter.params.provider.CsvSource;
  * questions the heading asks.
  *
  * <p>These scenarios match the Polish heading case ones: a name the prose capitalizes, a name the
- * vocabulary declares and a heading of several questions or exclamations.
+ * vocabulary declares, a heading of several questions or exclamations, a typed number before the title
+ * and a quoted name.
  */
 class HeadingTitleCaseTest {
+
+    private static final String BODY = "\n\nThe server writes a file.";
+
+    private static final char LEFT_QUOTE = 0x201C;
+
+    private static final char RIGHT_QUOTE = 0x201D;
 
     private static final HeadingTitleCase CASING = new HeadingTitleCase(new Vocabulary(Set.of()));
 
@@ -44,7 +52,7 @@ class HeadingTitleCaseTest {
         String heading, String prose, int expected, @TempDir Path root
     ) {
         assertEquals(
-            expected, raised(CASING, root, prose + "\n\n== " + heading + "\n\nThe server writes a file.").size()
+            expected, raised(CASING, root, prose + "\n\n== " + heading + BODY).size()
         );
     }
 
@@ -62,7 +70,7 @@ class HeadingTitleCaseTest {
     )
     void keepsTheCaseOfANameTheVocabularyDeclares(String heading, String declared, int expected, @TempDir Path root) {
         HeadingTitleCase casing = new HeadingTitleCase(new Vocabulary(Set.of(declared)));
-        assertEquals(expected, raised(casing, root, "== " + heading + "\n\nThe server writes a file.").size());
+        assertEquals(expected, raised(casing, root, "== " + heading + BODY).size());
     }
 
     @ParameterizedTest
@@ -81,7 +89,30 @@ class HeadingTitleCaseTest {
         }
     )
     void capitalizesEachQuestionOrExclamationLikeTheRest(String heading, int expected, @TempDir Path root) {
-        assertEquals(expected, raised(CASING, root, "== " + heading + "\n\nThe server writes a file.").size());
+        assertEquals(expected, raised(CASING, root, "== " + heading + BODY).size());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "1. Obtaining the Access Token|0",
+            "2.1. Authenticating With a Token|0",
+            "2.1 Authenticating With a Token|0",
+            "Who Can Join the \"Family Home\" Program|0",
+            "1. Obtaining the access token|1",
+            "2.1. Authenticating with a token|1",
+            "Who can Join the \"Family Home\" Program|1"
+        }
+    )
+    void judgesTitleCaseAfterATypedNumberAndAroundAQuotedName(String heading, int expected, @TempDir Path root) {
+        assertEquals(expected, raised(CASING, root, "== " + heading + BODY).size());
+    }
+
+    @Test
+    void keepsTheCapitalOpeningANameInTypographicQuotes(@TempDir Path root) {
+        String heading = "Who Can Join the %sFamily Home%s Program".formatted(LEFT_QUOTE, RIGHT_QUOTE);
+        assertEquals(0, raised(CASING, root, "== " + heading + BODY).size());
     }
 
     @SneakyThrows
