@@ -39,6 +39,9 @@ import java.util.stream.Stream;
  * and it reads nothing a built-in rule writes. The order the rules are asked in reaches nothing
  * that is reported, because the run sorts its findings by where they were raised.
  *
+ * <p>A finding that repeats the problem a finding of another rule reports on the same words is
+ * dropped, as {@link CoveredFindings} describes, so that one problem draws one finding.
+ *
  * <p>The gate of a built-in rule is asked beside the rule itself, because what a built-in rule
  * declares is an entry of the catalog rather than a descriptor the class carries.
  *
@@ -77,8 +80,9 @@ public record RuleExecution(
         Gathered<List<RaisedFinding>> words = Gathered.started(
             () -> readings.parallelStream().flatMap(reading -> reading.raised().stream()).toList(), UNCHECKED
         );
-        List<RaisedFinding> found = Stream.of(ahead.raised(), words.joined(), deferred.raised())
-            .flatMap(List::stream).toList();
+        List<RaisedFinding> found = CoveredFindings.kept(
+            Stream.of(ahead.raised(), words.joined(), deferred.raised()).flatMap(List::stream).toList()
+        );
         Set<RuleId> identifiers = Stream.concat(
             this.selection().identifiers().stream(),
             readings.stream().flatMap(reading -> reading.selection().identifiers().stream())

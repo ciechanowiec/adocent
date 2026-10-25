@@ -242,7 +242,7 @@ At month-end, 18 of the 120 invoices remain unpaid. Their total value is EUR 8,4
 .{bad-icon} Bad example
 ====
 // The numeric date and inconsistent time form are deliberate faults.
-// adocent-disable-next-line Convention.DateFormat, Convention.Clock, Convention.DateCase, Convention.DateSpacing
+// adocent-disable-next-line Convention.DateFormat, Convention.Clock
 The public hearing begins on 2026-05-19 at 5pm.
 
 (The supplied notice identifies the timezone as Europe/Warsaw.)
@@ -1110,7 +1110,7 @@ Author-written English uses American spelling. Verbatim quotations, technical id
 .{bad-icon} Bad example
 ====
 // British spellings are the fault demonstrated by this bad example.
-// adocent-disable-next-line English.AmericanSpelling, LanguageTool.MORFOLOGIK_RULE_EN_US, English.ConsistentSpelling
+// adocent-disable-next-line English.AmericanSpelling, English.ConsistentSpelling
 The colour of the label was recognised by the team travelling to the theatre.
 ====
 

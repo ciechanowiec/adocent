@@ -1127,7 +1127,7 @@ Angielski tekst autora stosuje pisownię amerykańską. Dosłowne cytaty, identy
 ====
 // Pisownia brytyjska jest błędem ilustrowanym przez ten zły przykład.
 [.lang-en]
-// adocent-disable-next-line English.AmericanSpelling, LanguageTool.MORFOLOGIK_RULE_EN_US, English.ConsistentSpelling
+// adocent-disable-next-line English.AmericanSpelling, English.ConsistentSpelling
 The colour of the label was recognised by the team travelling to the theatre.
 ====
 

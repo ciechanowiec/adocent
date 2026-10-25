@@ -128,5 +128,39 @@
       "id": "USELESS_THAT",
       "reason": "Can remove a relative pronoun required by its clause."
     }
+  ],
+  "coveredByBuiltIn": [
+    {
+      "rule": "English.AmericanSpelling",
+      "ids": ["MORFOLOGIK_RULE_EN_US"],
+      "reason": "Both report a British spelling."
+    },
+    {
+      "rule": "Prose.TooWordy",
+      "ids": [
+        "ARE_ABLE_TO",
+        "IN_A_X_MANNER",
+        "IN_OR_WITH_REGARDS_TO_OF",
+        "WHETHER",
+        "WITH_THE_EXCEPTION_OF",
+        "W_CHWILI_OBECNEJ"
+      ],
+      "reason": "Both report a wordy phrase."
+    },
+    {
+      "rule": "Prose.Repetition",
+      "ids": ["BEZOKOLICZNIKI", "ENGLISH_WORD_REPEAT_RULE", "WORD_REPEAT_RULE"],
+      "reason": "Both report a word written twice in a row."
+    },
+    {
+      "rule": "Terminology.Diacritical",
+      "ids": ["CAFE_DIACRITIC"],
+      "reason": "Both report a word written without its diacritics."
+    },
+    {
+      "rule": "Terminology.WordList",
+      "ids": ["WIFI"],
+      "reason": "Both report a term outside its fixed spelling."
+    }
   ]
 }
