@@ -558,6 +558,7 @@
         "Polish.Substitutions",
         "Polish.SubjectVerbAgreement",
         "Polish.OpeningPhraseComma",
+        "Polish.OrdinalPeriod",
         "Source.Wording",
         "Citation.Wording",
         "Diagram.TitleLanguage"

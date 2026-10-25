@@ -1,0 +1,34 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.OrdinalPeriod",
+    "message": "'18 roku życia' writes an ordinal number without its period; write '18. roku życia'",
+    "line": 3,
+    "column": 39,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.OrdinalPeriod",
+    "message": "'14 dniu' writes an ordinal number without its period; write '14. dniu'",
+    "line": 5,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.OrdinalPeriod",
+    "message": "'2 tygodniu' writes an ordinal number without its period; write '2. tygodniu'",
+    "line": 7,
+    "column": 18,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.OrdinalPeriod",
+    "message": "'3 miesiącu' writes an ordinal number without its period; write '3. miesiącu'",
+    "line": 8,
+    "column": 19,
+    "severity": "error"
+  }
+]

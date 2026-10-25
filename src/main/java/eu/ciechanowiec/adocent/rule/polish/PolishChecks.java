@@ -33,7 +33,8 @@ public record PolishChecks(Vocabulary vocabulary) {
             new Substitutions(),
             new ConsistentSpelling(this.vocabulary()),
             new SubjectVerbAgreement(),
-            new OpeningPhraseComma()
+            new OpeningPhraseComma(),
+            new OrdinalPeriod()
         );
     }
 

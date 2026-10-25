@@ -1995,5 +1995,16 @@
     "rationale": "Polish separates clauses with commas, so a phrase such as W przypadku or Dzięki that opens a sentence without a verb joins its clause without one. A comma that opens a subordinate clause, an inserted clause, or an apposition stays.",
     "reference": "README.adoc#built-in-rules",
     "failingExample": "W przypadku płatności elektronicznych, wydrukuj dowód opłaty."
+  },
+  {
+    "id": "Polish.OrdinalPeriod",
+    "group": "Polish",
+    "name": "OrdinalPeriod",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Ordinal number written in digits without its period before roku życia, dniu, tygodniu or miesiącu",
+    "rationale": "Polish marks an ordinal number written in digits with a period, so 18 roku życia reads as a cardinal number with the wrong form of the noun until the period shows the order.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "Świadczenie przysługuje do ukończenia 18 roku życia."
   }
 ]

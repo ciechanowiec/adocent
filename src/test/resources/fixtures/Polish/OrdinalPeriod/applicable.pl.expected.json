@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Polish.OrdinalPeriod",
+    "message": "'18 roku życia' writes an ordinal number without its period; write '18. roku życia'",
+    "line": 9,
+    "column": 39,
+    "severity": "error"
+  }
+]

@@ -122,5 +122,10 @@
     "rule": "Polish.OpeningPhraseComma",
     "counterparts": [],
     "reason": "Polish punctuation rejects a comma after an opening phrase that has no verb. English often puts a comma after an opening phrase, so an English counterpart would report acceptable punctuation."
+  },
+  {
+    "rule": "Polish.OrdinalPeriod",
+    "counterparts": [],
+    "reason": "Polish marks an ordinal number written in digits with a period. English writes the ordinal with a suffix, as in 18th, so the missing period has no English form."
   }
 ]

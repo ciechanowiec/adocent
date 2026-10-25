@@ -1,0 +1,9 @@
+= Dokument
+
+Poniżej podano dosłowny przykład:
+
+----
+do ukończenia 18 roku życia
+----
+
+Świadczenie przysługuje do ukończenia 18 roku życia.

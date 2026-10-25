@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Polish.OrdinalPeriod
+Świadczenie przysługuje do ukończenia 18 roku życia.
