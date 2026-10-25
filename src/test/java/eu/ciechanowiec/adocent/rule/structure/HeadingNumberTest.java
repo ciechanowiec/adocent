@@ -1,0 +1,157 @@
+package eu.ciechanowiec.adocent.rule.structure;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/**
+ * A section heading opening with a typed number or letter, read alike in both languages.
+ */
+class HeadingNumberTest {
+
+    private static final HeadingNumber RULE = new HeadingNumber();
+
+    @TempDir
+    private Path root;
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|== 1. Configuring the Pool|1.|4-6",
+            "ENGLISH|=== 2.1. Pool Size|2.1.|5-9",
+            "ENGLISH|== 2.1 Overview|2.1|4-7",
+            "ENGLISH|== 1) Drop|1)|4-6",
+            "ENGLISH|== a) Scope|a)|4-6",
+            "ENGLISH|== A. Introduction|A.|4-6",
+            "ENGLISH|== IV. Results|IV.|4-7",
+            "ENGLISH|== iv) Details|iv)|4-7",
+            "ENGLISH|== (1) Scope|(1)|4-7",
+            "ENGLISH|== (a) Range|(a)|4-7",
+            "ENGLISH|== 10. Summary|10.|4-7",
+            "ENGLISH|== 2.0 Release Notes|2.0|4-7",
+            "ENGLISH|== J. Smith's Method|J.|4-6",
+            "POLISH|=== 1. Uzyskanie auth challenge|1.|5-7",
+            "POLISH|=== 2.1. Uwierzytelnianie tokenem|2.1.|5-9",
+            "POLISH|== 2.1 Przegląd|2.1|4-7",
+            "POLISH|== 1) Upadek|1)|4-6",
+            "POLISH|== a) Zakres|a)|4-6",
+            "POLISH|== A. Wprowadzenie|A.|4-6",
+            "POLISH|== IV. Konfiguracja|IV.|4-7",
+            "POLISH|== iv) Szczegóły|iv)|4-7",
+            "POLISH|== (1) Zakres|(1)|4-7",
+            "POLISH|== (a) Przedział|(a)|4-7",
+            "POLISH|== 3. Pułk Strzelców Podhalańskich|3.|4-6",
+            "POLISH|== 2.1.  Dwie spacje|2.1.|4-9",
+            "ENGLISH|== *1. Overview*|1.|5-7",
+            "POLISH|== *1. Przegląd*|1.|5-7"
+        }
+    )
+    void reportsTheTypedLabelWithItsRemoval(Language language, String heading, String label, String columns) {
+        List<Finding> found = this.findings(language, heading);
+        assertEquals(1, found.size(), heading);
+        Finding finding = found.getFirst();
+        assertEquals(
+            "Heading opens with the typed label \"%s\", where adocent numbers sections automatically".formatted(label),
+            finding.message()
+        );
+        assertEquals(columns, finding.span().startColumn() + "-" + finding.span().endColumn());
+        assertEquals(Optional.of(""), finding.replacement());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|== *1.* Overview|1.|5",
+            "ENGLISH|== _a)_ Scope|a)|5",
+            "POLISH|== *1.* Przegląd|1.|5",
+            "POLISH|== _a)_ Zakres|a)|5"
+        }
+    )
+    void readsALabelThroughEmphasisWithoutARepair(Language language, String heading, String label, int start) {
+        List<Finding> found = this.findings(language, heading);
+        assertEquals(1, found.size(), heading);
+        assertEquals(start, found.getFirst().span().startColumn());
+        assertEquals(true, found.getFirst().message().contains("\"" + label + "\""));
+        assertEquals(Optional.empty(), found.getFirst().replacement());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|== 2024 in Review",
+            "ENGLISH|== 5G Networks",
+            "ENGLISH|== 3D Printing",
+            "ENGLISH|== A Guide to Caching",
+            "ENGLISH|== II World War Memorials",
+            "ENGLISH|== 1.5 GHz Processors",
+            "ENGLISH|== I/O Scheduling",
+            "ENGLISH|== X-ray Imaging",
+            "ENGLISH|== OK. Let's Start Simple",
+            "ENGLISH|== U.S. Policy",
+            "ENGLISH|== 10.07.2025 Update",
+            "ENGLISH|== 1 Background",
+            "ENGLISH|== `1.` Literal",
+            "ENGLISH|=== 1.",
+            "POLISH|== 2024 w liczbach",
+            "POLISH|== 5G w Polsce",
+            "POLISH|== 800+ dla rodzin",
+            "POLISH|== II wojna światowa",
+            "POLISH|== 18. urodziny",
+            "POLISH|== 2. połowa XX wieku",
+            "POLISH|== 2,5 mln odbiorców",
+            "POLISH|== 2.5 mln odbiorców",
+            "POLISH|== 10.07.2025 Aktualizacja",
+            "POLISH|== Rozdział 1: Przepisy ogólne",
+            "POLISH|== § 1.",
+            "POLISH|== Art. 27.",
+            "POLISH|=== 2.1."
+        }
+    )
+    void leavesWordingAndUnlabelledNumbers(Language language, String heading) {
+        assertEquals(List.of(), this.findings(language, heading), heading);
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|= 1. Document Title\\n\\nText.\\n\\n[discrete]\\n== 1. Aside\\n\\nText.",
+            "POLISH|= 1. Tytuł dokumentu\\n\\nTekst.\\n\\n[discrete]\\n== 1. Dygresja\\n\\nTekst."
+        }
+    )
+    void leavesTheTitleAndDiscreteHeadingsUnnumbered(Language language, String document) {
+        assertEquals(
+            List.of(),
+            new StructureWorkspace(this.root, language).raised(document.replace("\\n", "\n") + "\n", RULE)
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {"ENGLISH|=== 1.", "POLISH|=== § 1.", "POLISH|=== 2.1."}
+    )
+    void leavesALabelWithoutWordingToTheHeadingPunctuationRule(Language language, String heading) {
+        String document = "= Notes\n\n== Part\n\n" + heading + "\n\nText.\n";
+        StructureWorkspace workspace = new StructureWorkspace(this.root, language);
+        assertEquals(List.of(), workspace.raised(document, RULE));
+        assertEquals(1, workspace.raised(document, new HeadingPunctuation(new Vocabulary(Set.of()))).size());
+    }
+
+    private List<Finding> findings(Language language, String heading) {
+        String document = "= Notes\n\n" + (heading.startsWith("===") ? "== Part\n\n" : "") + heading + "\n\nText.\n";
+        return RULE.findings(new StructureWorkspace(this.root, language).parsed(document));
+    }
+}

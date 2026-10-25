@@ -1,0 +1,9 @@
+= Title
+
+The example below is markup on display rather than a heading:
+
+----
+== 1. Configuring the Pool
+----
+
+== 1. Configuring the Pool

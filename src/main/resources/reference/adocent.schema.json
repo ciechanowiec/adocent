@@ -399,6 +399,7 @@
         "Structure.SectionBodyLength",
         "Structure.HeadingLength",
         "Structure.HeadingPunctuation",
+        "Structure.HeadingNumber",
         "Structure.DeclarativeHeading",
         "Structure.DuplicateHeading",
         "Structure.AbstractPosition",

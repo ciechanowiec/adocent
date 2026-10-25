@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.ConfiguredSetting;
+import eu.ciechanowiec.adocent.rule.wording.HeadingLabel;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +16,7 @@ import java.util.Optional;
  * <p>Only the wording of the heading is counted. A cross-reference, a monospaced span or an anchor
  * written into a heading contributes markup rather than words a reader reads, so the count is taken
  * from the author-written wording view and the finding is reported where that view puts the wording.
+ * A typed label such as {@code 2.1.} is reported by the heading-number rule and is not counted.
  *
  * @param configuration the effective configuration of the run, which carries the cap
  */
@@ -35,7 +37,9 @@ record HeadingLength(EffectiveConfiguration configuration) implements BuiltInChe
     }
 
     private static Optional<Finding> finding(Heading heading, int cap) {
-        long words = new StructuralWords(heading.wording()).count();
+        String wording = heading.wording();
+        int title = HeadingLabel.of(wording).map(HeadingLabel::end).orElse(0);
+        long words = new StructuralWords(wording.substring(title)).count();
         return Optional.of(words)
             .filter(counted -> counted > cap)
             .map(

@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Structure.HeadingNumber",
+    "message": "Heading opens with the typed label \"1.\", where adocent numbers sections automatically",
+    "line": 9,
+    "column": 4,
+    "severity": "error"
+  }
+]

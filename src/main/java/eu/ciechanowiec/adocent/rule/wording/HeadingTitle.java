@@ -7,9 +7,9 @@ import java.util.regex.Pattern;
  * The title whose capitalization a heading declares, after an optional item label or typed number.
  *
  * <p>The label and its optional status symbol identify the item rather than opening its title. So
- * does a number typed before a capitalized word, such as {@code 1.} or {@code 2.1} in
- * {@code 2.1. Uwierzytelnianie tokenem}, whose first word is the word after the number. A single
- * number without a period, as in {@code 5 kroków}, and an ordinal before a lowercase word, as in
+ * does a typed {@link HeadingLabel}, such as {@code 2.1.} in {@code 2.1. Uwierzytelnianie tokenem},
+ * {@code a)} or {@code IV.}, whose first word is the word after the label. A single number without
+ * label punctuation, as in {@code 5 kroków}, and an ordinal before a lowercase word, as in
  * {@code 18. urodziny}, remain part of the title.
  * Both readings lose the same prefix, so code and names retain their positions within the title.
  * Findings still belong to the original heading, which keeps their source columns unchanged.
@@ -22,11 +22,9 @@ public record HeadingTitle(String written, String wording) {
 
     private static final String IDENTIFIER = "(?=[\\p{L}\\p{Nd}_-]*\\p{Nd})\\p{L}[\\p{L}\\p{Nd}_-]*";
 
-    private static final String NUMBER = "\\p{Nd}+(?:(?:\\.\\p{Nd}+)*\\.|(?:\\.\\p{Nd}+)+)\\h+(?=\\p{Lu})";
-
     private static final Pattern PREFIX = Pattern.compile(
         "^\\h*(?:(?:[\\p{S}\\p{M}\\x{200D}]+\\h+)?(?:"
-            + IDENTIFIER + "|`" + IDENTIFIER + "`|``" + IDENTIFIER + "``):\\h+|" + NUMBER + ")"
+            + IDENTIFIER + "|`" + IDENTIFIER + "`|``" + IDENTIFIER + "``):\\h+)"
     );
 
     /**
@@ -38,7 +36,8 @@ public record HeadingTitle(String written, String wording) {
     public static HeadingTitle of(WordedHeading heading) {
         String written = heading.written().text().substring(heading.column() - 1);
         Matcher prefix = PREFIX.matcher(written);
-        int start = prefix.find() ? prefix.end() : 0;
-        return new HeadingTitle(written.substring(start), heading.wording().substring(start));
+        String wording = heading.wording();
+        int start = prefix.find() ? prefix.end() : HeadingLabel.of(wording).map(HeadingLabel::end).orElse(0);
+        return new HeadingTitle(written.substring(start), wording.substring(start));
     }
 }

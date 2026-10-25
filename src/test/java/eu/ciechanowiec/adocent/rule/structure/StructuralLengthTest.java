@@ -121,6 +121,21 @@ class StructuralLengthTest {
 
     @ParameterizedTest
     @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
+    void excludesATypedLabelFromHeadingWords(Normalizer.Form form) {
+        for (String label : List.of("IV. ", "a) ", "(b) ", "2.1. ")) {
+            assertEquals(
+                List.of(),
+                this.workspace().messages("= Test\n\n== " + label + this.words(HEADING_CAP, form), HeadingLength::new)
+            );
+        }
+        assertEquals(
+            List.of("Heading holds 9 words, exceeding the cap of 8"),
+            this.workspace().messages("= Test\n\n== IV. " + this.words(HEADING_CAP + 1, form), HeadingLength::new)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Normalizer.Form.class, names = {COMPOSED, DECOMPOSED})
     void countsEachSubsectionBodySeparately(Normalizer.Form form) {
         String body = this.words(SECTION_CAP, form);
         String document = section(body) + "\n\n=== Child\n\n" + body;

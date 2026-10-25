@@ -180,6 +180,17 @@
     "failingExample": "== Connection Pooling."
   },
   {
+    "id": "Structure.HeadingNumber",
+    "group": "Structure",
+    "name": "HeadingNumber",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Heading opening with a typed number or letter",
+    "rationale": "adocent documents number their sections automatically, so a number typed into a heading is printed beside the generated one and the two can disagree.",
+    "reference": "README.adoc#built-in-rules",
+    "failingExample": "=== 1. Configuring the connection pool"
+  },
+  {
     "id": "Structure.DeclarativeHeading",
     "group": "Structure",
     "name": "DeclarativeHeading",

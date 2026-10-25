@@ -1,0 +1,31 @@
+= Dokument
+
+== 1. Konfiguracja puli
+
+=== 2.1. Rozmiar puli
+
+== 2.1 Przegląd
+
+== 1) Upadek
+
+== a) Zakres
+
+== A. Wprowadzenie
+
+== IV. Wyniki
+
+== iv) Szczegóły
+
+== (1) Zakres
+
+== (a) Przedział
+
+=== Poziom trzeci
+
+==== Poziom czwarty
+
+===== Poziom piąty
+
+====== 3. Głęboki krok
+
+== *1.* Przegląd
