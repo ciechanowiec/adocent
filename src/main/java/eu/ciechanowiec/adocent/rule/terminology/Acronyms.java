@@ -27,7 +27,8 @@ import java.util.stream.Stream;
  * otherwise by its parts. An all-capital word that the dictionary of the document's language knows is
  * ordinary wording written in capitals, not an acronym, when it has five letters, stands beside another
  * such word, or alone fills a bold label that opens its line. A shorter word such as {@code CARE}
- * elsewhere remains an acronym the document expands.
+ * elsewhere remains an acronym the document expands. A Roman numeral written only with I, V and X, and
+ * capitals joined by a dot to a web domain label, as in {@code GOV.UK}, are not acronyms.
  *
  * @param vocabulary the project-declared familiar terms
  */
@@ -48,6 +49,12 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final Pattern LABEL_AFTER = Pattern.compile("^[:.!]?\\*{1,2}(?:\\s|$)");
 
+    private static final Pattern NUMERAL = Pattern.compile("X{0,3}(?:IX|IV|V?I{0,3})");
+
+    private static final Pattern DOMAIN = Pattern.compile(
+        "^\\.(?:gov|uk|com|org|net|edu|mil|pl|eu)(?![\\p{L}\\p{N}_])", Pattern.CASE_INSENSITIVE
+    );
+
     @Override
     public RuleId id() {
         return TerminologyChecks.rule("Acronyms");
@@ -67,7 +74,7 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
             new WordingCorpus(FAMILIAR).entries().stream(), this.vocabulary().accepted().stream()
         ).collect(Collectors.toUnmodifiableSet());
         return occurrences.uses().stream()
-            .filter(use -> !numbered.contains(use.start()))
+            .filter(use -> lettered(wording, use, numbered))
             .filter(use -> whole.stream().noneMatch(hyphenated -> hyphenated.start() == use.start()))
             .filter(use -> !capitalized(wording, use, readings))
             .filter(use -> unfamiliar(use, familiar))
@@ -79,6 +86,14 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
                     Optional.empty()
                 )
             ).toList();
+    }
+
+    /*
+     * A numeral, numbering or a web address is written in capitals without standing for words.
+     */
+    private static boolean lettered(String wording, MatchResult use, Set<Integer> numbered) {
+        boolean numeral = numbered.contains(use.start()) || NUMERAL.matcher(use.group()).matches();
+        return !numeral && !DOMAIN.matcher(wording.substring(use.end())).find();
     }
 
     private static boolean capitalized(String wording, MatchResult use, WordReadings readings) {

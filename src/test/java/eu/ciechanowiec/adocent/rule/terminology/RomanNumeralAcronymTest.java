@@ -48,8 +48,20 @@ class RomanNumeralAcronymTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"III", "XIV", "MCC", "XYZ", "DWH"})
+    @ValueSource(strings = {"MCC", "CDI", "DVI", "XXL", "XYZ", "DWH"})
     void requiresAnExpansionOutsideNumbering(String token) {
+        assertEquals(1, this.findings(token + ".").size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"III", "XIV", "XVI", "XXI", "XXX", "VIII", "XXXIX"})
+    void acceptsNumeralsOfIvAndXOutsideNumbering(String numeral) {
+        assertEquals(List.of(), this.findings(numeral + "."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"IIII", "IIV", "XXXX", "IXI", "IIIs"})
+    void retainsInvalidNumeralsOfIvAndXOutsideNumbering(String token) {
         assertEquals(1, this.findings(token + ".").size());
     }
 
@@ -77,12 +89,12 @@ class RomanNumeralAcronymTest {
     @ParameterizedTest
     @ValueSource(strings = {"\n\n", "\n\n* ", "\n\n== "})
     void doesNotBorrowALabelFromAnotherProseOwner(String separator) {
-        assertEquals(1, this.findings(this.phase() + separator + "III").size());
+        assertEquals(1, this.findings(this.phase() + separator + "MCC").size());
     }
 
     @Test
     void doesNotBorrowALabelFromAnotherTableCell() {
-        assertEquals(1, this.findings("[cols=\"1,1\"]\n|===\n|" + this.phase() + " |III\n|===").size());
+        assertEquals(1, this.findings("[cols=\"1,1\"]\n|===\n|" + this.phase() + " |MCC\n|===").size());
     }
 
     @Test
@@ -114,7 +126,7 @@ class RomanNumeralAcronymTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"== %s XYZ. Scope", "%s IIII.", "%s-III."})
+    @ValueSource(strings = {"== %s XYZ. Scope", "%s IIII.", "%s-MCC."})
     void retainsNonNumeralsAndJoinedTokensAfterASectionLabel(String template) {
         assertEquals(1, this.findings(template.replace("%s", this.section())).size());
     }

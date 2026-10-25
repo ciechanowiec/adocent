@@ -1,0 +1,42 @@
+[
+  {
+    "path": "capitals.en.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'IRS' is used before the document expands it",
+    "line": 9,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "capitals.en.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'CDI' is used before the document expands it",
+    "line": 11,
+    "column": 18,
+    "severity": "error"
+  },
+  {
+    "path": "capitals.en.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'DVI' is used before the document expands it",
+    "line": 11,
+    "column": 36,
+    "severity": "error"
+  },
+  {
+    "path": "capitals.en.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'IIII' is used before the document expands it",
+    "line": 13,
+    "column": 20,
+    "severity": "error"
+  },
+  {
+    "path": "capitals.en.adoc",
+    "rule": "Terminology.Acronyms",
+    "message": "'XVX' is used before the document expands it",
+    "line": 13,
+    "column": 29,
+    "severity": "error"
+  }
+]
