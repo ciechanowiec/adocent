@@ -25,7 +25,7 @@ class ProseCorpusTest {
 
     private static final String SUFFIX = ".txt";
 
-    private static final int CORPORA = 31;
+    private static final int CORPORA = 33;
 
     @Test
     void carriesNoBlankEntryInAnyCorpus() {

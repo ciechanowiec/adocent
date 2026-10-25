@@ -807,6 +807,17 @@
     "failingExample": "The new filter is very effective."
   },
   {
+    "id": "Prose.EmptyLeadIn",
+    "group": "Prose",
+    "name": "EmptyLeadIn",
+    "languages": "any",
+    "severity": "error",
+    "summary": "Phrase that announces a statement instead of making it",
+    "rationale": "A phrase such as note that or in other words, at the start of a sentence or a clause, says that a statement follows. The statement after it is complete without it.",
+    "reference": "README-guideline-writing.adoc#no-filler-phrases",
+    "failingExample": "Note that the museum is closed on Mondays."
+  },
+  {
     "id": "Prose.Hyperbole",
     "group": "Prose",
     "name": "Hyperbole",

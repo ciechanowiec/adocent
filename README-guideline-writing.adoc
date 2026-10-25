@@ -1494,11 +1494,15 @@ The bottle holds 750 ml, weighs 280 g, and has a replaceable screw cap. The prod
 [[no-filler-phrases]]
 ==== No Filler Phrases
 
+// The filler phrases are mentioned as examples of wording to remove.
+// adocent-disable-next-line Prose.EmptyLeadIn
 The prose excludes phrases that announce structure without providing content: _It's important to note that_, _It should be mentioned that_, _As we will see_, _In other words_, _Basically_, _Essentially_, _At the end of the day_, etc. The sentence following the filler is usually fine on its own.
 
 [.bad-example]
 .{bad-icon} Bad example
 ====
+// The filler phrases are the deliberate fault in this example.
+// adocent-disable-next-line Prose.EmptyLeadIn
 It's important to note that, basically, the museum is, at the end of the day, closed on Mondays.
 ====
 

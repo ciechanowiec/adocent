@@ -23,7 +23,8 @@ final class AntiFluffChecks {
             new EditingCommentary(),
             new TooWordy(),
             new Cliches(),
-            new WeakeningWords()
+            new WeakeningWords(),
+            new EmptyLeadIn()
         );
     }
 }

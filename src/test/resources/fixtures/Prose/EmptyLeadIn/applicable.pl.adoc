@@ -1,0 +1,10 @@
+= Dokument
+
+[source,text]
+----
+Warto zauważyć, że muzeum jest zamknięte w poniedziałki.
+----
+
+Strażnik zasadniczo nie zmienia godzin.
+
+Muzeum jest zamknięte w poniedziałki. Innymi słowy, otwiera się we wtorki.

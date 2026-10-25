@@ -1782,6 +1782,90 @@
     "pl": "Basen jest <error>obecnie</error> zamknięty.\n\nOpłata <error>niedawno</error> wzrosła."
   },
   {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "defect-1",
+    "en": "<error>Note that</error> the museum is closed on Mondays.",
+    "pl": "<error>Warto zauważyć, że</error> muzeum jest zamknięte w poniedziałki."
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "defect-2",
+    "en": "The rule is simple: <error>in other words</error>, every file needs a header.",
+    "pl": "Reguła jest prosta: <error>innymi słowy</error>, każdy plik ma nagłówek."
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "defect-3",
+    "en": "<error>Basically</error>, the fee is fixed.",
+    "pl": "<error>Zasadniczo</error> opłata jest stała."
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "accepted-1",
+    "en": "The museum is closed on Mondays.",
+    "pl": "Muzeum jest zamknięte w poniedziałki."
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "accepted-2",
+    "en": "`Note that the museum is closed on Mondays.`",
+    "pl": "`Warto zauważyć, że muzeum jest zamknięte w poniedziałki.`"
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "accepted-3",
+    "en": "The two files are essentially identical.",
+    "pl": "Muzeum zasadniczo nie zmienia godzin."
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "inline-quotation",
+    "en": "The memo says \"`Note that the museum is closed.`\"",
+    "pl": "Notatka mówi \"`Warto zauważyć, że muzeum jest zamknięte`\"."
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "literal",
+    "en": "[source,text]\n----\nNote that the museum is closed on Mondays.\n----",
+    "pl": "[source,text]\n----\nWarto zauważyć, że muzeum jest zamknięte w poniedziałki.\n----"
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "quotation",
+    "en": "[quote]\n____\nNote that the museum is closed on Mondays.\n____",
+    "pl": "[quote]\n____\nWarto zauważyć, że muzeum jest zamknięte w poniedziałki.\n____"
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "heading-outside-body-scope",
+    "en": "== Note that the museum is closed",
+    "pl": "== Warto zauważyć, że muzeum jest zamknięte"
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "list",
+    "en": ". <error>Note that</error> the museum is closed on Mondays.",
+    "pl": ". <error>Warto zauważyć, że</error> muzeum jest zamknięte w poniedziałki."
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "table",
+    "en": "|===\n|<error>Note that</error> the museum is closed on Mondays.\n|===",
+    "pl": "|===\n|<error>Warto zauważyć, że</error> muzeum jest zamknięte w poniedziałki.\n|==="
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "suppression",
+    "en": "// adocent-disable-next-line Prose.EmptyLeadIn\nNote that the museum is closed on Mondays.",
+    "pl": "// adocent-disable-next-line Prose.EmptyLeadIn\nWarto zauważyć, że muzeum jest zamknięte w poniedziałki."
+  },
+  {
+    "rule": "Prose.EmptyLeadIn",
+    "scenario": "multiple",
+    "en": "<error>Note that</error> the museum is closed on Mondays.\n\n<error>In other words</error>, it opens on Tuesdays.",
+    "pl": "<error>Warto zauważyć, że</error> muzeum jest zamknięte w poniedziałki.\n\n<error>Innymi słowy</error> otwiera się we wtorki."
+  },
+  {
     "rule": "Prose.OffensiveTerms",
     "scenario": "defect-1",
     "en": "The draft carries the phrase <error>gay agenda</error>.",

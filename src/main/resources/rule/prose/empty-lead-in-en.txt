@@ -1,0 +1,11 @@
+it(?:['\x{2019}]s| is) important to note(?: that)?
+it should be (?:mentioned|noted) that
+as we will see
+in other words
+basically
+essentially
+at the end of the day
+note that
+notice that
+simply put
+interestingly

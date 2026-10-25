@@ -1,0 +1,4 @@
+= Title
+
+// adocent-disable-next-line Prose.EmptyLeadIn
+Note that the museum is closed on Mondays.

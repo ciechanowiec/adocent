@@ -1,0 +1,5 @@
+= Dokument
+
+// adocent-disable Prose.EmptyLeadIn
+Warto zauważyć, że muzeum jest zamknięte w poniedziałki.
+// adocent-enable Prose.EmptyLeadIn

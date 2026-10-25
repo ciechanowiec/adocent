@@ -456,6 +456,7 @@
         "Prose.BuriedVerb",
         "Prose.Uncomparables",
         "Prose.WeakeningWords",
+        "Prose.EmptyLeadIn",
         "Prose.Hyperbole",
         "Prose.Malapropisms",
         "Prose.Oxymorons",

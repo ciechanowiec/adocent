@@ -1518,11 +1518,15 @@ Butelka mieści 750 ml, waży 280 g i ma wymienną nakrętkę. Karta produktu ws
 [[bez-pustych-zwrotow]]
 ==== Zakaz pustych zwrotów
 
+// Puste zwroty wymieniono jako przykłady sformułowań do usunięcia.
+// adocent-disable-next-line Prose.EmptyLeadIn
 Tekst nie zawiera zwrotów zapowiadających strukturę bez dostarczania treści, takich jak _Warto zauważyć, że_, _Należy wspomnieć, że_, _Jak zobaczymy_, _Innymi słowy_, _Zasadniczo_, _W istocie_ czy _Koniec końców_. Zdanie po takim zwrocie zwykle wystarcza samo.
 
 [.bad-example]
 .{bad-icon} Zły przykład
 ====
+// Puste zwroty są tu celowe.
+// adocent-disable-next-line Prose.EmptyLeadIn
 Warto zauważyć, że zasadniczo muzeum jest koniec końców zamknięte w poniedziałki.
 ====
 

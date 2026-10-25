@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.en.adoc",
+    "rule": "Prose.EmptyLeadIn",
+    "message": "'In other words' announces the statement instead of making it; start with the statement",
+    "line": 11,
+    "column": 34,
+    "severity": "error"
+  }
+]
