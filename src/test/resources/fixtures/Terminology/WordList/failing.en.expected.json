@@ -6,5 +6,21 @@
     "line": 3,
     "column": 5,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Terminology.WordList",
+    "message": "write 'document', 'page' or 'section' instead of 'chapter'",
+    "line": 5,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Terminology.WordList",
+    "message": "write 'capability' or 'feature' instead of 'functionality'",
+    "line": 5,
+    "column": 24,
+    "severity": "error"
   }
 ]

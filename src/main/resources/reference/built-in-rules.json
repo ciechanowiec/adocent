@@ -1870,7 +1870,7 @@
     "name": "AmericanSpelling",
     "languages": "en",
     "severity": "error",
-    "summary": "British spelling of a word the document spells the American way",
+    "summary": "British spelling",
     "rationale": "A document that spells one word the British way and the next the American way reads as the work of two hands, and the reader starts watching the spelling instead of the argument.",
     "reference": "README-guideline-writing.adoc#american-spelling",
     "failingExample": "The colour of the label was recognised by the team."

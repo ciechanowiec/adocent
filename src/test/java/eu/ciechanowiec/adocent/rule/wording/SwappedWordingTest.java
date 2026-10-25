@@ -12,6 +12,7 @@ import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
@@ -81,6 +82,28 @@ class SwappedWordingTest {
         assertEquals(
             List.of(MESSAGE.formatted("beta", alternatives)), findings.stream().map(Finding::message).toList()
         );
+    }
+
+    @Test
+    void namesEachAlternativeWhereTheRuleSaysSoForChoices() {
+        WordSwap swap = new WordSwap(Pattern.compile("beta"), "alpha or gamma or delta");
+        WordSwap pair = new WordSwap(Pattern.compile("zeta"), "eta or theta");
+        WordSwap single = new WordSwap(Pattern.compile("kappa"), "lambda");
+        List<WordSwap> swaps = List.of(swap, pair, single);
+        Pattern combined = WordingCorpus.anyOf(
+            swaps.stream().map(entry -> entry.wording().pattern()).toList(), WordingCase.EXACT
+        );
+        SwappedWording wording = new SwappedWording(
+            combined, swaps, MESSAGE, Optional.of("write %2$s instead of '%1$s'")
+        );
+        assertEquals(
+            List.of(
+                "write 'alpha', 'gamma' or 'delta' instead of 'beta'", "write 'eta' or 'theta' instead of 'zeta'",
+                MESSAGE.formatted("kappa", "lambda")
+            ),
+            wording.found(this.parsed("The beta, the zeta and the kappa.")).stream().map(Finding::message).toList()
+        );
+        assertEquals(List.of(), wording.found(this.parsed("The alpha, the theta and the lambda.")));
     }
 
     @Test

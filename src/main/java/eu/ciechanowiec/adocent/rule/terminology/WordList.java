@@ -17,7 +17,8 @@ import java.util.List;
  *
  * <p>The corpus is matched case for case, because several of its entries are about case alone: a
  * product name written in the wrong case is a different word from the product. Complete names
- * declared in the project vocabulary retain their exact spelling.
+ * declared in the project vocabulary retain their exact spelling. An entry offering several words
+ * names each of them, so the writer chooses one rather than copying the whole list.
  *
  * @param vocabulary the project's exact declared names
  */
@@ -27,7 +28,8 @@ record WordList(Vocabulary vocabulary) implements BuiltInCheck {
         language -> SwappedWording.of(
             "terminology/word-list-%s".formatted(language.label()),
             WordingCase.EXACT,
-            "'%s' is outside the spelling the word list fixes, which is '%s'"
+            "'%s' is outside the spelling the word list fixes, which is '%s'",
+            "write %2$s instead of '%1$s'"
         )
     );
 

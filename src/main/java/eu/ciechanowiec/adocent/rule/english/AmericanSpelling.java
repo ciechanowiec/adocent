@@ -10,7 +10,7 @@ import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 
 /**
- * Objects to a word spelled the British way where the document spells it the American way.
+ * Objects to a word spelled the British way, naming the American spelling that replaces it.
  *
  * <p>The corpus is matched however the word is cased, because a spelling is the same spelling
  * wherever a sentence puts it. Its first entry is an inflection rather than a word, which is what
@@ -27,7 +27,7 @@ record AmericanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
     private static final BannedWording SWEEP = BannedWording.of(
         "english/american-spelling",
         WordingCase.ANY,
-        "'%s' is British spelling, where the document spells the word the American way"
+        "'%s' is British spelling; American English writes '%s'"
     );
 
     @Override
@@ -37,6 +37,6 @@ record AmericanSpelling(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return SWEEP.found(parsed, this.vocabulary());
+        return SWEEP.found(parsed, this.vocabulary(), british -> new AmericanForm(british).american());
     }
 }

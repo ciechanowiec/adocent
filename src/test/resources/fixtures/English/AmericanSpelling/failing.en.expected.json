@@ -2,7 +2,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "English.AmericanSpelling",
-    "message": "'colour' is British spelling, where the document spells the word the American way",
+    "message": "'colour' is British spelling; American English writes 'color'",
     "line": 3,
     "column": 5,
     "severity": "error"
@@ -10,7 +10,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "English.AmericanSpelling",
-    "message": "'recognised' is British spelling, where the document spells the word the American way",
+    "message": "'recognised' is British spelling; American English writes 'recognized'",
     "line": 3,
     "column": 29,
     "severity": "error"
@@ -18,7 +18,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "English.AmericanSpelling",
-    "message": "'travelling' is British spelling, where the document spells the word the American way",
+    "message": "'travelling' is British spelling; American English writes 'traveling'",
     "line": 4,
     "column": 10,
     "severity": "error"
@@ -26,7 +26,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "English.AmericanSpelling",
-    "message": "'centre' is British spelling, where the document spells the word the American way",
+    "message": "'centre' is British spelling; American English writes 'center'",
     "line": 4,
     "column": 28,
     "severity": "error"
@@ -34,7 +34,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "English.AmericanSpelling",
-    "message": "'labelled' is British spelling, where the document spells the word the American way",
+    "message": "'labelled' is British spelling; American English writes 'labeled'",
     "line": 4,
     "column": 35,
     "severity": "error"
@@ -42,9 +42,41 @@
   {
     "path": "failing.en.adoc",
     "rule": "English.AmericanSpelling",
-    "message": "'storey' is British spelling, where the document spells the word the American way",
+    "message": "'storey' is British spelling; American English writes 'story'",
     "line": 4,
     "column": 50,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'Organised' is British spelling; American English writes 'Organized'",
+    "line": 5,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'learnt' is British spelling; American English writes 'learned'",
+    "line": 5,
+    "column": 21,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'harmonisation' is British spelling; American English writes 'harmonization'",
+    "line": 5,
+    "column": 37,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "English.AmericanSpelling",
+    "message": "'COLOURS' is British spelling; American English writes 'COLORS'",
+    "line": 5,
+    "column": 58,
     "severity": "error"
   }
 ]

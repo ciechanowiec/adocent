@@ -5,6 +5,8 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Set;
+import java.util.function.UnaryOperator;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -65,11 +67,39 @@ public record BannedWording(Pattern pattern, String message) {
         return new Wording(parsed).lines().stream().flatMap(line -> this.on(line, declared)).toList();
     }
 
-    private Stream<Finding> on(WordedLine line, Vocabulary declared) {
+    /**
+     * Finds every stretch of wording the rule objects to outside the names a vocabulary declares,
+     * each with the wording that repairs it.
+     *
+     * <p>The message is filled in with the wording found and then with its repair, and the repair is
+     * offered as the replacement of the finding.
+     *
+     * @param parsed   the document to read
+     * @param declared the vocabulary whose exact multiword names the rule passes over
+     * @param repair   the wording that replaces the wording found
+     * @return one finding for each match outside those names, at the columns the match covers
+     */
+    public List<Finding> found(ParsedDocument parsed, Vocabulary declared, UnaryOperator<String> repair) {
+        return new Wording(parsed).lines().stream()
+            .flatMap(line -> this.matches(line, declared).map(match -> this.repaired(line, match, repair)))
+            .toList();
+    }
+
+    private Finding repaired(WordedLine line, MatchResult match, UnaryOperator<String> repair) {
+        String found = line.matched(match);
+        String repaired = repair.apply(found);
+        return line.found(match, this.message().formatted(found, repaired), repaired);
+    }
+
+    private Stream<MatchResult> matches(WordedLine line, Vocabulary declared) {
         return this.pattern()
             .matcher(line.wording())
             .results()
-            .filter(match -> declared.outsideName(line.wording(), match.start(), match.end()))
+            .filter(match -> declared.outsideName(line.wording(), match.start(), match.end()));
+    }
+
+    private Stream<Finding> on(WordedLine line, Vocabulary declared) {
+        return this.matches(line, declared)
             .map(match -> line.found(match, this.message().formatted(line.matched(match))));
     }
 }

@@ -48,6 +48,18 @@ public record WordedLine(SourceLine masked) {
         return new Finding(this.span(match), message, Optional.empty());
     }
 
+    /**
+     * Raises a finding about one match on this line, naming the wording that repairs it.
+     *
+     * @param match       the match the rule objects to
+     * @param message     what the rule objects to
+     * @param replacement the wording that would satisfy the rule
+     * @return the finding, placed at the columns the match covers
+     */
+    public Finding found(MatchResult match, String message, String replacement) {
+        return new Finding(this.span(match), message, Optional.of(replacement));
+    }
+
     private SourceSpan span(MatchResult match) {
         int start = match.start() + 1;
         return new SourceSpan(

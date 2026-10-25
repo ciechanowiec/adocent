@@ -1,3 +1,5 @@
 = Title
 
 The e-mail address is current.
+
+This chapter lists the functionality of the tool.

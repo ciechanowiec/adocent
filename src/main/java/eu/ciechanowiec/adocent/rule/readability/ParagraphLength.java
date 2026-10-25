@@ -19,7 +19,8 @@ import java.util.Optional;
  * paragraph rules of this group are the ones that object to a single overlong stretch of prose. The
  * measurement is of the document, but the finding is raised against the longest paragraphs, as many
  * as {@link HeaviestParagraphs} needs to bring the mean of the rest within the cap, so that the
- * writer is told which passages to break up.
+ * writer is told which passages to break up. Each finding gives the length of its own paragraph,
+ * which runs above the cap, because the mean of the rest would otherwise already be within it.
  *
  * @param configuration the effective configuration of the run, which carries the cap
  */
@@ -43,15 +44,18 @@ record ParagraphLength(EffectiveConfiguration configuration) implements BuiltInC
             ).toList();
         HeaviestParagraphs<WordTally> longest = new HeaviestParagraphs<>(paragraphs, tallies);
         WordTally whole = WordTally.sum(tallies);
-        return Optional.of(new RoundedMean(whole.value()))
+        List<Paragraph> heaviest = Optional.of(new RoundedMean(whole.value()))
             .filter(mean -> mean.above(cap))
-            .map(mean -> said(longest.above(whole, cap), mean, paragraphs.size(), cap))
+            .map(_ -> longest.above(whole, cap))
             .orElse(List.of());
+        return heaviest.stream()
+            .map(paragraph -> said(paragraph, tallies.get(paragraphs.indexOf(paragraph)), cap))
+            .toList();
     }
 
-    private static List<Finding> said(List<Paragraph> longest, RoundedMean mean, int written, int cap) {
-        String message = ("The document averages %s words over its %d paragraphs, exceeding the cap of %d; "
-            + "this paragraph is among the longest, so break it up").formatted(mean.written(), written, cap);
-        return longest.stream().map(paragraph -> Finding.at(paragraph, message)).toList();
+    private static Finding said(Paragraph paragraph, WordTally words, int cap) {
+        return Finding.at(
+            paragraph, "This paragraph runs %d words, above the cap of %d".formatted(words.words(), cap)
+        );
     }
 }

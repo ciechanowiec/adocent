@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -19,23 +20,39 @@ import java.util.stream.Stream;
  * expression carries no group per entry and stays within what a compiled expression may hold.
  *
  * <p>The message names both the wording found and the wording due, because for these rules the
- * repair is a word rather than a rewrite.
+ * repair is a word rather than a rewrite. A rule may say something else where an entry offers several
+ * alternatives, each named on its own, so that a reader sees choices rather than one long phrase.
  *
  * @param pattern the expression matching any entry of the corpus
  * @param swaps   the entries, each able to recognize itself and to name the wording due
  * @param message what the rule says, with the wording found and the wording due filled into it
+ * @param choices what the rule says where the wording due offers alternatives, with the wording found
+ *                and the quoted alternatives filled into it, or nothing to say the message there too
  */
-public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String message) {
+public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String message, Optional<String> choices) {
 
     private static final Pattern SWAP = Pattern.compile("(?<!\\(\\?)(?<!\\(\\?<)=");
 
     private static final int SIDES = 2;
+
+    private static final String ALTERNATIVE = " or ";
 
     /**
      * Copies the entries so that the corpus stays the corpus the rule declared.
      */
     public SwappedWording {
         swaps = List.copyOf(swaps);
+    }
+
+    /**
+     * Builds a sweep that says the same message whatever the wording due offers.
+     *
+     * @param pattern the expression matching any entry of the corpus
+     * @param swaps   the entries, each able to recognize itself and to name the wording due
+     * @param message what the rule says, with the wording found and the wording due filled into it
+     */
+    public SwappedWording(Pattern pattern, List<WordSwap> swaps, String message) {
+        this(pattern, swaps, message, Optional.empty());
     }
 
     /**
@@ -47,11 +64,29 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
      * @return the sweep, ready to read a document
      */
     public static SwappedWording of(String corpus, WordingCase regard, String message) {
+        return of(corpus, regard, message, Optional.empty());
+    }
+
+    /**
+     * Reads one corpus of swaps the JAR carries, saying something else where an entry offers choices.
+     *
+     * @param corpus  the name of the corpus
+     * @param regard  whether the wording is matched with regard to its case
+     * @param message what the rule says about wording it found
+     * @param choices what the rule says where the wording due offers alternatives
+     * @return the sweep, ready to read a document
+     */
+    public static SwappedWording of(String corpus, WordingCase regard, String message, String choices) {
+        return of(corpus, regard, message, Optional.of(choices));
+    }
+
+    private static SwappedWording of(String corpus, WordingCase regard, String message, Optional<String> choices) {
         List<String> entries = new WordingCorpus(corpus).entries();
         return new SwappedWording(
             WordingCorpus.anyOf(entries.stream().map(SwappedWording::sought).toList(), regard),
             entries.stream().map(entry -> swap(entry, regard)).toList(),
-            message
+            message,
+            choices
         );
     }
 
@@ -84,7 +119,20 @@ public record SwappedWording(Pattern pattern, List<WordSwap> swaps, String messa
     }
 
     private String said(WordedLine line, String plain, MatchResult match) {
-        return this.message().formatted(line.matched(match), this.swap(plain, match).due());
+        String due = this.swap(plain, match).due();
+        List<String> alternatives = List.of(due.split(ALTERNATIVE));
+        return this.choices().filter(_ -> alternatives.size() > 1)
+            .map(choice -> choice.formatted(line.matched(match), listed(alternatives)))
+            .orElseGet(() -> this.message().formatted(line.matched(match), due));
+    }
+
+    /*
+     * The alternatives are quoted one by one and joined as a list is in prose, with commas between
+     * them and "or" before the last.
+     */
+    private static String listed(List<String> alternatives) {
+        List<String> quoted = alternatives.stream().map("'%s'"::formatted).toList();
+        return String.join(", ", quoted.subList(0, quoted.size() - 1)) + ALTERNATIVE + quoted.getLast();
     }
 
     private WordSwap swap(String plain, MatchResult match) {

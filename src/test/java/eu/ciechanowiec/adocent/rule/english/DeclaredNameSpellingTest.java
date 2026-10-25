@@ -32,7 +32,7 @@ class DeclaredNameSpellingTest {
     private static final Vocabulary NOTHING = new Vocabulary(Set.of());
 
     private static final String OBJECTION
-        = "'%s' is British spelling, where the document spells the word the American way";
+        = "'%s' is British spelling; American English writes '%s'";
 
     @Test
     void excludesExactNamesBeforeChoosingOrdinarySpelling(@TempDir Path workspace) {
@@ -77,7 +77,7 @@ class DeclaredNameSpellingTest {
     @Test
     void reportsThatSameSentenceWhereNoNameIsDeclared(@TempDir Path workspace) {
         assertEquals(
-            List.of(OBJECTION.formatted("Centre")),
+            List.of(OBJECTION.formatted("Centre", "Center")),
             raised(workspace, "The %s opens in March.".formatted(NAME), NOTHING)
         );
     }
@@ -85,7 +85,7 @@ class DeclaredNameSpellingTest {
     @Test
     void reportsTheWordWrittenOutsideTheDeclaredName(@TempDir Path workspace) {
         assertEquals(
-            List.of(OBJECTION.formatted("centre")),
+            List.of(OBJECTION.formatted("centre", "center")),
             raised(workspace, "The %s is a centre of rowing.".formatted(NAME), DECLARING)
         );
     }
@@ -93,7 +93,7 @@ class DeclaredNameSpellingTest {
     @Test
     void reportsAPartOfTheNameWrittenOnItsOwn(@TempDir Path workspace) {
         assertEquals(
-            List.of(OBJECTION.formatted("Centre")),
+            List.of(OBJECTION.formatted("Centre", "Center")),
             raised(workspace, "The Rowing Centre opens in March.", DECLARING)
         );
     }

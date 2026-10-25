@@ -21,7 +21,8 @@ record InterrogativeHeadings() implements BuiltInCheck {
     private static final HeadingOpening SWEEP = HeadingOpening.of(
         "english/interrogative-openers",
         WordingCase.ANY,
-        "'%s' opens a question-style heading, where a heading names its topic with a noun phrase"
+        "'%s' opens the heading with an interrogative or conditional word, where a heading names its topic "
+            + "with a noun phrase"
     );
 
     @Override
