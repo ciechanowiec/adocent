@@ -12,7 +12,8 @@ import java.util.regex.Pattern;
  * and both forms are read the same way here. The text is recovered from the run as written rather
  * than from the masked view the macro was found in, because link text may itself hold a monospaced
  * span and the masked view has blanked it. The text may wrap onto later lines of the run, as it may
- * in the paragraph Asciidoctor renders.
+ * in the paragraph Asciidoctor renders. The text may hold a bracketed role, as in
+ * {@code [.abbr]#Acas#}, and the link closes at the bracket after it rather than at the role's own.
  *
  * @param run   the run the link is written in
  * @param macro the match of the link over the masked view of that run
@@ -20,7 +21,7 @@ import java.util.regex.Pattern;
 record LinkMacro(ProseRun run, MatchResult macro) {
 
     static final Pattern LINK = Pattern.compile(
-        "(?:link:[^\\[\\]\\s]+|(?:https?|ftp|irc|file)://[^\\[\\]\\s]+)\\[([^]]*)]"
+        "(?:link:[^\\[\\]\\s]+|(?:https?|ftp|irc|file)://[^\\[\\]\\s]+)\\[((?:\\[[^]\\[]*]|[^]])*)]"
     );
 
     private static final Pattern NAVIGATED = Pattern.compile("(?:https?|ftp|irc|file)://.*");

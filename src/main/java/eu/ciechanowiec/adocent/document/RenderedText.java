@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.document;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
@@ -11,7 +12,10 @@ import lombok.experimental.UtilityClass;
  *
  * <p>A link written with empty brackets shows its address, a numeric character reference shows the
  * character it codes, and a letter written with its accent as a separate combining mark shows one
- * composed letter. Each is read here for the reading of {@link ReferenceNaming} a grammar checker
+ * composed letter. A reference to one of the attributes Asciidoctor defines for a character, such as
+ * {@code {plus}} or {@code {nbsp}}, shows that character, and the notation Asciidoctor replaces
+ * with a symbol, such as {@code (TM)} or {@code ...}, shows the symbol. Each is read here for the reading of
+ * {@link ReferenceNaming} a grammar checker
  * is given, which reads a text as a reader is shown it.
  */
 @UtilityClass
@@ -26,6 +30,35 @@ final class RenderedText {
     );
 
     private static final Pattern CODED = Pattern.compile("&#(?:([0-9]{1,7})|[xX]([0-9a-fA-F]{1,6}));");
+
+    /*
+     * The attributes Asciidoctor defines for a character, and the replacements it makes of a
+     * copyright, registered or trademark sign and of an ellipsis. A backslash before either keeps it
+     * as written.
+     */
+    private static final Pattern NOTATED = Pattern.compile(
+        "(?<!\\\\)(?:\\{([a-z]+(?:-[a-z]+)?)}|\\((C|R|TM)\\)|(\\.\\.\\.))"
+    );
+
+    private static final Map<String, String> CHARACTERS = Map.ofEntries(
+        Map.entry("blank", ""), Map.entry("empty", ""), Map.entry("sp", " "), Map.entry("nbsp", " "),
+        Map.entry("zwsp", ""), Map.entry("wj", ""), Map.entry("apos", "'"), Map.entry("quot", "\""),
+        Map.entry("lsquo", "\u2018"), Map.entry("rsquo", "\u2019"), Map.entry("ldquo", "\u201C"),
+        Map.entry("rdquo", "\u201D"), Map.entry("deg", "\u00B0"), Map.entry("plus", "+"),
+        Map.entry("brvbar", "\u00A6"), Map.entry("vbar", "|"), Map.entry("amp", "&"), Map.entry("lt", "<"),
+        Map.entry("gt", ">"), Map.entry("startsb", "["), Map.entry("endsb", "]"), Map.entry("caret", "^"),
+        Map.entry("asterisk", "*"), Map.entry("tilde", "~"), Map.entry("backslash", "\\"),
+        Map.entry("backtick", "`"), Map.entry("two-colons", "::"), Map.entry("two-semicolons", ";;"),
+        Map.entry("cpp", "C++"), Map.entry("pp", "++")
+    );
+
+    private static final Map<String, String> SIGNS = Map.of("C", "\u00A9", "R", "\u00AE", "TM", "\u2122");
+
+    private static final String ELLIPSIS = "\u2026";
+
+    private static final int ATTRIBUTE = 1;
+
+    private static final int SIGN = 2;
 
     private static final int DECIMAL = 1;
 
@@ -67,6 +100,30 @@ final class RenderedText {
         boolean printed = Character.isValidCodePoint(point) && !Character.isWhitespace(point)
             && !Character.isSpaceChar(point);
         return printed ? Optional.of(Character.toString(point)) : Optional.empty();
+    }
+
+    /**
+     * Finds every attribute reference and replacement that may show a character of its own.
+     *
+     * @param text the text to read
+     * @return the notation, in the order it is written
+     */
+    static Stream<MatchResult> notated(String text) {
+        return NOTATED.matcher(text).results();
+    }
+
+    /**
+     * Gives the characters one attribute reference or replacement shows.
+     *
+     * @param notation notation {@link #notated(String)} found
+     * @return the characters, which are none for an attribute that renders nothing, or nothing at all
+     *         when the reference names an attribute Asciidoctor does not define for a character
+     */
+    static Optional<String> shown(MatchResult notation) {
+        if (notation.start(ATTRIBUTE) >= 0) {
+            return Optional.ofNullable(CHARACTERS.get(notation.group(ATTRIBUTE)));
+        }
+        return Optional.of(notation.start(SIGN) >= 0 ? SIGNS.getOrDefault(notation.group(SIGN), ELLIPSIS) : ELLIPSIS);
     }
 
     /**

@@ -16,6 +16,7 @@ import java.util.Set;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -144,24 +145,22 @@ class PolishNotationTest {
         assertTrue(this.rulesOf(prose, Language.ENGLISH).contains(ENGLISH_BRACKETS), prose);
     }
 
+    /*
+     * A label typed at the start of a paragraph is read as LanguageTool reads any label opening a
+     * sentence, and an empty attribute written before it renders nothing, so it changes nothing of that.
+     */
     @ParameterizedTest
-    @ValueSource(
-        strings = {
-            "{empty}a) obejmuje wiele towarów, które są dostarczane osobno.",
-            "{empty}b) obejmuje towar dostarczany regularnie."
-        }
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            POLISH|a) obejmuje wiele towarów, które są dostarczane osobno.
+            POLISH|b) obejmuje towar dostarczany regularnie.
+            ENGLISH|a) covers many goods that are delivered separately.
+            ENGLISH|b) covers goods delivered regularly.
+            """
     )
-    void raisesAPolishBracketOfALabelTypedAtTheStartOfAParagraph(String prose) {
-        assertTrue(this.rulesOf(prose, Language.POLISH).contains(POLISH_BRACKETS), prose);
-    }
-
-    @ParameterizedTest
-    @ValueSource(
-        strings = {"{empty}a) covers many goods that are delivered separately.",
-            "{empty}b) covers goods delivered regularly."}
-    )
-    void raisesAnEnglishBracketOfALabelTypedAtTheStartOfAParagraph(String prose) {
-        assertTrue(this.rulesOf(prose, Language.ENGLISH).contains(ENGLISH_BRACKETS), prose);
+    void readsALabelAfterAnEmptyAttributeAsTheLabelAlone(Language language, String prose) {
+        assertEquals(this.rulesOf(prose, language), this.rulesOf("{empty}" + prose, language), prose);
     }
 
     @ParameterizedTest

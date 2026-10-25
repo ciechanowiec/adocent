@@ -53,9 +53,11 @@ import java.util.stream.Stream;
  * over the paragraph the text stands in where the reader of it supplies them, because a pair of marks
  * may open in one sentence and close in another.
  *
- * <p>Three more things are read for the same reader. A link showing no words of its own shows its
+ * <p>Four more things are read for the same reader. A link showing no words of its own shows its
  * address, so the address stays and only the markup around it goes. A numeric character reference,
- * such as a coded comma, shows the one character it codes. A letter written with its accent as a
+ * such as a coded comma, shows the one character it codes. A reference to an attribute Asciidoctor
+ * defines for a character, such as {@code {plus}}, and the notation Asciidoctor replaces with a
+ * symbol, such as {@code (TM)}, show that character or symbol. A letter written with its accent as a
  * separate combining mark shows one letter, so the two are read as the one composed character they
  * render as. Each carries back to the whole of what it was written as.
  *
@@ -70,10 +72,12 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered,
     /*
      * A link opens wherever no letter or digit runs into it. The underscore of an italic mark is the
      * one word character that may stand right before one, and a renderer still reads a link there,
-     * so a word boundary alone would leave the address of a link in italics standing as prose.
+     * so a word boundary alone would leave the address of a link in italics standing as prose. The
+     * words a link shows may hold a bracketed role, as in [.abbr]#Acas#, whose closing bracket is not
+     * the one closing the link.
      */
     private static final List<Pattern> REFERENCES = List.of(
-        Pattern.compile("(?<![A-Za-z0-9])(?:link|https?|ftp):[^\\s\\[]*\\[([^]]*?)\\^?]"),
+        Pattern.compile("(?<![A-Za-z0-9])(?:link|https?|ftp):[^\\s\\[]*\\[((?:\\[[^]\\[]*]|[^]])*?)\\^?]"),
         Pattern.compile("<<[^>,]*,([^>]*)>>"),
         Pattern.compile("(?<!\\[)\\[\\[[^],]+,([^]]*)]]")
     );
@@ -249,9 +253,9 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered,
      * is left out here, so that the walk reads it as the naming it is and shows nothing of it.
      */
     private Map<Integer, ShownPiece> replaced() {
-        Stream<ShownPiece> pieces = Stream.concat(
-            Stream.concat(this.supplied(), this.coded()), Stream.concat(this.anchored(), this.footnoted())
-        );
+        Stream<ShownPiece> pieces = Stream.of(
+            this.supplied(), this.coded(), this.notated(), this.anchored(), this.footnoted()
+        ).flatMap(piece -> piece);
         return pieces.collect(Collectors.toMap(ShownPiece::opening, piece -> piece, (supplied, _) -> supplied));
     }
 
@@ -282,6 +286,26 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered,
             .filter(match -> IntStream.range(match.start(), match.end()).noneMatch(at -> naming[at]))
             .flatMap(
                 match -> RenderedText.character(match)
+                    .map(shown -> new ShownPiece(shown, match.start(), match.end(), false))
+                    .stream()
+            );
+    }
+
+    /*
+     * A reference to an attribute Asciidoctor defines for a character, and the notation it replaces
+     * with a symbol, show the reader that character or symbol rather than the notation, and an
+     * attribute that renders nothing shows nothing. Notation inside the naming of a reference stays
+     * taken out with the naming.
+     */
+    private Stream<ShownPiece> notated() {
+        if (!this.rendered()) {
+            return Stream.of();
+        }
+        boolean[] naming = this.naming();
+        return RenderedText.notated(this.text())
+            .filter(match -> IntStream.range(match.start(), match.end()).noneMatch(at -> naming[at]))
+            .flatMap(
+                match -> RenderedText.shown(match)
                     .map(shown -> new ShownPiece(shown, match.start(), match.end(), false))
                     .stream()
             );

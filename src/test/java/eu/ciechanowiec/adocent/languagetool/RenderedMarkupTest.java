@@ -26,7 +26,10 @@ import org.junit.jupiter.params.provider.CsvSource;
  * Markup that LanguageTool reads as a reader is shown it. The marks of italics, of role spans and of
  * superscript or subscript inside a word are taken out, a character reference is read as the
  * character it codes, a link with empty brackets as its address, a letter with a separate accent as
- * one composed letter, and a reference to a section as one name. The words inside the markup are
+ * one composed letter, and a reference to a section as one name. An attribute reference for a
+ * character and a replacement are read as what they render, and a link closes at its own bracket
+ * after a role span in its words. The words inside the
+ * markup are
  * still checked, and a finding is still placed at the column the author wrote it at.
  */
 class RenderedMarkupTest {
@@ -40,6 +43,7 @@ class RenderedMarkupTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|',
+        quoteCharacter = '~',
         textBlock = """
             en|. _Remember! You pay wherever you live._|Remember! / You pay wherever you live.
             pl|. _Pamiętaj! Płacisz, gdziekolwiek mieszkasz._|Pamiętaj! / Płacisz, gdziekolwiek mieszkasz.
@@ -61,6 +65,14 @@ class RenderedMarkupTest {
             pl|Zapisz się na link:https://example.org[]; potem wróć.|Zapisz się na https://example.org; potem wróć.
             en|The L^A^T~E~X system and H~2~O are names.|The LATEX system and H2O are names.
             pl|System L^A^T~E~X i wzór H~2~O to nazwy.|System LATEX i wzór H2O to nazwy.
+            en|The 800{plus} plan and C{plus}{plus} code differ.|The 800+ plan and C++ code differ.
+            pl|Program 800{plus} i język C{plus}{plus} się różnią.|Program 800+ i język C++ się różnią.
+            en|Mac OS(R) X and FreeBSD(TM) differ.|Mac OS\u00AE X and FreeBSD\u2122 differ.
+            pl|Systemy Mac OS(R) X i FreeBSD(TM) się różnią.|Systemy Mac OS\u00AE X i FreeBSD\u2122 się różnią.
+            en|Copyright (C) 2024, ISBN:{nbsp}978 and A{empty}B... apply.|Copyright \u00A9 2024, ISBN: 978 and AB\u2026 apply.
+            pl|Prawa (C) 2024, ISBN:{nbsp}978 i A{empty}B... obowiązują.|Prawa \u00A9 2024, ISBN: 978 i AB\u2026 obowiązują.
+            en|Notify https://example.org[the [.abbr]#Acas# office^] today.|Notify the Acas office today.
+            pl|Powiadom https://example.org[biuro [.abbr]#Acas#^] dziś.|Powiadom biuro Acas dziś.
             """
     )
     void showsTheWordsBetweenTheMarks(String language, String source, String shown, @TempDir Path root) {
@@ -83,6 +95,8 @@ class RenderedMarkupTest {
             pl|Znak &amp; zostaje nazwany.
             en|The gap &#32; stays coded.
             pl|Odstęp &#32; zostaje zakodowany.
+            en|Type \\(TM) and \\{plus} or {product} as written.
+            pl|Wpisz \\(TM) oraz \\{plus} lub {produkt} dosłownie.
             """
     )
     void leavesMarksThatFormatNothingAsWritten(String language, String source, @TempDir Path root) {
@@ -107,6 +121,7 @@ class RenderedMarkupTest {
     @ParameterizedTest
     @CsvSource(
         delimiter = '|',
+        quoteCharacter = '~',
         textBlock = """
             en|. _Remember! You pay wherevr you live._|wherevr
             pl|. _Pamiętaj! Płacisz, gdziekolwiek mieszkaszz._|mieszkaszz
@@ -116,6 +131,8 @@ class RenderedMarkupTest {
             pl|Dzieci p__o ukończenu__ roku.|ukończenu
             en|See https://example.org/f[Reprots&#44; notices^] today.|Reprots
             pl|Zobacz https://example.org/f[Raprty&#44; listy^] dziś.|Raprty
+            en|Notify https://example.org[the [.abbr]#NATO# offise^] today.|offise
+            pl|Powiadom https://example.org[biuro [.abbr]#NATO# urzendu^] dziś.|urzendu
             """
     )
     void stillChecksTheWordsInsideTheMarkup(String language, String source, String word, @TempDir Path root) {
@@ -131,6 +148,9 @@ class RenderedMarkupTest {
         textBlock = """
             en|The reports (NOP)&#44;the notices arrive.|COMMA_PARENTHESIS_WHITESPACE
             pl|Raporty (NOP)&#44;zgłoszenia i listy przychodzą.|COMMA_PARENTHESIS_WHITESPACE
+            en|The 800{plus},plan runs today.|COMMA_PARENTHESIS_WHITESPACE
+            pl|Program 800{plus},rodzina trwa dziś.|COMMA_PARENTHESIS_WHITESPACE
+            pl|Program Rodzina 800(plus) trwa.|BRAK_SPACJI_NAWIAS
             """
     )
     void keepsAFaultTheMarkupDoesNotExplain(String language, String source, String rule, @TempDir Path root) {
@@ -161,6 +181,12 @@ class RenderedMarkupTest {
             pl|System L^A^T~E~X w obecnych czasach ma wiele edytorów.|SKROTY_Z_KROPKA
             en|The L^A^T~E~X system and H~2~SO~4~ are names.|MORFOLOGIK_RULE_EN_US
             pl|System L^A^T~E~X i wzór H~2~SO~4~ to nazwy.|MORFOLOGIK_RULE_PL_PL
+            pl|Program "Rodzina 800{plus}" trwa.|BRAK_SPACJI_NAWIAS
+            en|Mac OS(R) X and FreeBSD(TM) differ.|TRADEMARK
+            en|Mac OS(R) X and FreeBSD(TM) differ.|R_SYMBOL
+            pl|System Mac OS(R) X działa.|SYMBOL_ZNAKU_TOWAROWEGO_ZASTRZEONEGO
+            en|Notify https://example.org[the [.abbr]#Acas# office^] today.|EN_UNPAIRED_BRACKETS
+            pl|Powiadom https://example.org[biuro [.abbr]#Acas#^] dziś.|PL_UNPAIRED_BRACKETS
             """
     )
     void raisesNothingAboutTheMarkup(String language, String source, String rule, @TempDir Path root) {
