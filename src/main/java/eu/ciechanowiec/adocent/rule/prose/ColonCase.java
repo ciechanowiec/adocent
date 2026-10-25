@@ -5,8 +5,10 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.CapitalizedWord;
+import eu.ciechanowiec.adocent.rule.wording.ChosenCapitals;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -17,7 +19,13 @@ import java.util.stream.Stream;
  * term was meant and finds none. Lower case keeps the clause reading as the continuation it is.
  *
  * <p>A word written in capitals, a word with a capital inside it and a qualified name retain their
- * case. A word the project vocabulary fixes the case of does too.
+ * case. A word the project vocabulary fixes the case of does too, and so does a word the document's
+ * prose writes with a capital no position dictated, because the document names something with it.
+ *
+ * <p>The text of a macro, such as link text or the alternative text of an image, is not checked.
+ * Link text is the title of its target, which keeps the capitals that title has, both at its start
+ * after a colon introducing the link and after a colon inside the title. The colon of the macro name
+ * is markup rather than punctuation.
  *
  * <p>The shared dictionary reader recognizes names whose shape alone cannot establish them.
  * Any proper-name reading in the document language preserves the capital, even when a lowercase
@@ -38,6 +46,16 @@ record ColonCase(Vocabulary vocabulary) implements BuiltInCheck {
     private static final Pattern QUALIFIED = Pattern.compile("\\p{Lu}\\p{Ll}+\\.\\p{Ll}+");
 
     /*
+     * The bracketed text of an inline macro or a cross-reference, in its first group. A footnote is
+     * a macro as well, but its text is body prose and stays checked.
+     */
+    private static final Pattern MACRO_TEXT = Pattern.compile(
+        "\\b(?!footnote(?:ref)?:)\\p{L}[\\p{L}\\p{N}+.-]*:{1,2}[^\\s\\[\\]]*\\[([^\\[\\]]*)]|<<[^,>]+,([^>]*)>>"
+    );
+
+    private static final String SPACE = " ";
+
+    /*
      * The group the word after the colon is matched in, which is the part the finding is placed at.
      */
     private static final int WORD = 1;
@@ -50,14 +68,39 @@ record ColonCase(Vocabulary vocabulary) implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         CapitalizedWord capital = new CapitalizedWord(parsed.document().language(), this.vocabulary());
-        return new ProseReading(parsed).lines().stream().flatMap(line -> this.on(line, capital)).toList();
+        ChosenCapitals chosen = ChosenCapitals.of(parsed);
+        return new ProseReading(parsed).lines().stream()
+            .flatMap(line -> this.on(line, capital, chosen))
+            .toList();
     }
 
-    private Stream<Finding> on(ProseLine line, CapitalizedWord capital) {
+    private Stream<Finding> on(ProseLine line, CapitalizedWord capital, ChosenCapitals chosen) {
+        List<MatchResult> macros = MACRO_TEXT.matcher(line.written().text()).results().toList();
         return AFTER_COLON.matcher(line.wording())
             .results()
+            .filter(match -> outside(match.start(WORD), macros))
             .filter(match -> this.common(line.matched(match, WORD), capital))
+            .filter(match -> !established(line.matched(match, WORD), chosen))
             .map(match -> line.found(match, WORD, said(line.matched(match, WORD))));
+    }
+
+    private static boolean outside(int offset, List<MatchResult> macros) {
+        return macros.stream().noneMatch(macro -> within(offset, macro, 1) || within(offset, macro, 2));
+    }
+
+    private static boolean within(int offset, MatchResult macro, int group) {
+        return macro.start(group) >= 0 && macro.start(group) <= offset && offset < macro.end(group);
+    }
+
+    /*
+     * A name the prose establishes is either the word alone or a name of several words opening with it.
+     * A single capital letter the prose writes mid-sentence labels something, as in "form W03", and
+     * names nothing.
+     */
+    private static boolean established(String word, ChosenCapitals chosen) {
+        String spelling = TRAILING_PERIODS.matcher(word).replaceFirst("");
+        return spelling.length() > 1 && chosen.words().stream()
+            .anyMatch(name -> name.equals(spelling) || name.startsWith(spelling + SPACE));
     }
 
     private static String said(String word) {

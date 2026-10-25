@@ -22,7 +22,8 @@ import org.junit.jupiter.params.provider.CsvSource;
  * Which capitalized words after a colon the rule leaves alone.
  *
  * <p>Dictionary names retain their capitals in both document languages. The established exceptions
- * for name shapes and exact vocabulary spellings remain, while ordinary words still produce findings.
+ * for name shapes and exact vocabulary spellings remain, and so do the text of a link or an image and a
+ * word the prose capitalizes mid-sentence, while ordinary words still produce findings.
  */
 class ColonCaseTest {
 
@@ -159,6 +160,61 @@ class ColonCaseTest {
                 new Vocabulary(Set.of("Servlet", "servlet"))
             )
         );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Accessibility: https://example.com/guide[Guide for the Verification Service^] helps.",
+            "ENGLISH|See the https://example.com/heat[Technical Manual: Heat Stress^] chapter.",
+            "ENGLISH|Read the xref:other.adoc#setup[Setup: Network Options] section.",
+            "ENGLISH|The diagram image:https://example.com/a.png[Deployment evolution] shows it.",
+            "POLISH|Dostępność: https://example.com/p[Przewodnik po usłudze weryfikacji^] pomaga.",
+            "POLISH|Zobacz rozdział https://example.com/s[Podręcznik techniczny: Stres cieplny^].",
+            "POLISH|Przeczytaj sekcję xref:inny.adoc#siec[Ustawienia: Opcje sieci].",
+            "POLISH|Schemat image:https://example.com/a.png[Ewolucja wdrożeń] to pokazuje."
+        }
+    )
+    void leavesTheTextOfALinkOrAnImageAlone(Language language, String prose, @TempDir Path root) {
+        assertEquals(List.of(), messages(root, prose, new Vocabulary(Set.of()), language));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Take action now: Check the https://example.com/a[account page^] today.|Check",
+            "ENGLISH|The https://example.com/a[account page^] says one thing: Value matters.|Value",
+            "POLISH|Działaj teraz: Sprawdź https://example.com/k[stronę konta^] dzisiaj.|Sprawdź",
+            "POLISH|Strona https://example.com/k[konta^] mówi jedno: Wartość ma znaczenie.|Wartość"
+        }
+    )
+    void objectsToACapitalOutsideTheLinkBesideIt(Language language, String prose, String word, @TempDir Path root) {
+        assertEquals(
+            List.of("'%s' is a common word capitalized directly after a colon".formatted(word)),
+            messages(root, prose, new Vocabulary(Set.of()), language)
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|The report goes to the Board each year. Publisher: Board of the fund.|0",
+            "ENGLISH|Publisher: Board of the fund.|1",
+            "ENGLISH|Note: Value one. Note: Value two.|2",
+            "ENGLISH|The form carries code W next to the date. Note: W marks the row.|1",
+            "POLISH|Sprawozdanie trafia co roku na Zarząd spółki. Wydawca: Zarząd spółki.|0",
+            "POLISH|Wydawca: Zarząd spółki.|1",
+            "POLISH|Uwaga: Wartość pierwsza. Uwaga: Wartość druga.|2",
+            "POLISH|Formularz ma kod W obok daty. Uwaga: W polu jest data.|1"
+        }
+    )
+    void leavesANameTheProseCapitalizesMidSentenceAlone(
+        Language language, String prose, int expected, @TempDir Path root
+    ) {
+        assertEquals(expected, messages(root, prose, new Vocabulary(Set.of()), language).size());
     }
 
     private static List<String> messages(Path root, String prose) {
