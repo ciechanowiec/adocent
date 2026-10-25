@@ -1,0 +1,10 @@
+[
+  {
+    "path": "contents.pl.adoc",
+    "rule": "Markup.SectionReferenceQualifier",
+    "message": "Section reference 'oplaty' needs a qualifier on one side only, such as 'the section', or concise explicit link text",
+    "line": 8,
+    "column": 18,
+    "severity": "error"
+  }
+]

@@ -84,6 +84,12 @@ class SectionReferenceQualifierTest {
             "[[amount]]The payment is due today.\n\nSee xref:#amount[].",
             "xref:#dates[], xref:#fees[]",
             ". xref:#dates[]\n. xref:#fees[]",
+            ". The list follows.\n.. xref:#dates[]\n.. xref:#fees[]\n.. link:other.html[Other dates]",
+            ". xref:#dates[Payment dates]\n. xref:#fees[Fees]",
+            ". xref:dates[Payment dates]\n. xref:fees[Fees]",
+            ". The list follows.\n.. xref:dates[Payment dates]\n.. xref:fees[Fees]",
+            ". xref:dates[Payment dates]\n. xref:fees[Fees]\n. https://example.com[Dates^]",
+            ". The list follows.\n.. xref:dates[Payment dates]\n.. xref:fees[Fees]\n.. https://example.com[Dates^]",
             "See `xref:#dates[]` and +xref:#fees[]+.",
             "----\nSee xref:#dates[].\n----",
             "// See xref:#dates[].",
@@ -113,7 +119,10 @@ class SectionReferenceQualifierTest {
             "|===\n|Section |See xref:#dates[].\n|===",
             "The sections explain the rules.\n\nxref:#dates[] explains payment dates.",
             "The section `label` xref:#dates[] explains payment dates.",
-            "See \\xref:#fees[] and xref:#dates[]."
+            "See \\xref:#fees[] and xref:#dates[].",
+            ". xref:#dates[]\n. The fees follow the dates.",
+            ". xref:#dates[]\n. https://example.com[Dates^] explains the dates.",
+            ". xref:#dates[]\n. See https://example.com[Dates^]."
         }
     )
     void reportsTheUnqualifiedOrDoublyQualifiedReference(String prose, @TempDir Path workspace) {
@@ -160,7 +169,10 @@ class SectionReferenceQualifierTest {
             "Zasady opisano w sekcjach xref:#terminy[] i xref:#oplaty[].",
             "Wzór podano w xref:#zalacznik[].",
             "Zobacz xref:#numerowana[].",
-            "Zobacz xref:#terminy[harmonogram płatności]."
+            "Zobacz xref:#terminy[harmonogram płatności].",
+            ". xref:#terminy[]\n. xref:#oplaty[]",
+            ". Lista sekcji.\n.. xref:#terminy[Terminy płatności]\n.. xref:#oplaty[Opłaty]",
+            ". xref:#terminy[]\n. xref:#oplaty[]\n. https://example.com[Daty^]"
         }
     )
     void acceptsPolishQualifiersBeforeTheTitle(String prose, @TempDir Path workspace) {
@@ -173,7 +185,9 @@ class SectionReferenceQualifierTest {
             "Zobacz xref:#terminy[].",
             "Zobacz xref:#terminy[] w sekcji.",
             "Zobacz rozdział xref:#terminy[].",
-            "Zasady opisano w sekcji xref:#terminy[]. Zobacz też xref:#oplaty[]."
+            "Zasady opisano w sekcji xref:#terminy[]. Zobacz też xref:#oplaty[].",
+            ". xref:#terminy[]\n. Opłaty następują po terminach.",
+            ". xref:#terminy[]\n. https://example.com[Daty^] opisuje terminy."
         }
     )
     void reportsTheUnqualifiedPolishReference(String prose, @TempDir Path workspace) {

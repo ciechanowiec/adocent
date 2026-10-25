@@ -1,0 +1,10 @@
+[
+  {
+    "path": "contents.en.adoc",
+    "rule": "Markup.SectionReferenceQualifier",
+    "message": "Section reference 'fees' needs a qualifier on one side only, such as 'the section', or concise explicit link text",
+    "line": 8,
+    "column": 5,
+    "severity": "error"
+  }
+]

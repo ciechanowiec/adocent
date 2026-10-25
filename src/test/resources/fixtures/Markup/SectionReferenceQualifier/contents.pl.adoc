@@ -1,0 +1,18 @@
+= Umowa
+
+. Umowa obejmuje dwa tematy.
+.. xref:#terminy-platnosci[Terminy płatności]
+.. xref:#oplaty[Opłaty]
+.. https://example.com/regulamin[Regulamin usługi^]
+
+Szczegóły podaje xref:#oplaty[Opłaty].
+
+[[terminy-platnosci]]
+== Terminy płatności
+
+Płatność przypada pierwszego dnia.
+
+[[oplaty]]
+== Opłaty
+
+Opłata jest stała.

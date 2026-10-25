@@ -1,0 +1,18 @@
+= Agreement
+
+. The agreement covers two topics.
+.. xref:#payment-dates[Payment dates]
+.. xref:#fees[Fees]
+.. https://example.com/terms[Terms of service^]
+
+See xref:#fees[Fees] for details.
+
+[[payment-dates]]
+== Payment Dates
+
+The payment is due on the first day.
+
+[[fees]]
+== Fees
+
+The fee is fixed.

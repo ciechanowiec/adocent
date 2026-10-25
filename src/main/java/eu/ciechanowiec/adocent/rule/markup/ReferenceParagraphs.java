@@ -27,6 +27,14 @@ record ReferenceParagraphs(
 
     private static final Pattern SEPARATORS = Pattern.compile("(?i)[\\s,;:.()]*(?:(?:and|or|i|lub)[\\s,;:.()]*)*");
 
+    /*
+     * A link to another page, written as a macro or as a bare address, which a list of section links
+     * may hold beside its cross-references, as a table of contents ends with a link to a later page.
+     */
+    private static final Pattern LINK = Pattern.compile(
+        "(?:link:[^\\s\\[]*|(?:https?|ftp|mailto):[^\\s\\[]*)\\[[^\\]]*\\]|https?://[^\\s\\[]+"
+    );
+
     private static final Set<String> NAVIGATION_BLOCKS = Set.of("olist", "ulist", "paragraph");
 
     ReferenceParagraphs {
@@ -88,7 +96,7 @@ record ReferenceParagraphs(
             .allMatch(member -> NAVIGATION_BLOCKS.containsAll(member.blockKinds()));
         boolean references = this.all().stream().filter(
             paragraph -> this.group(paragraph).filter(group::equals).isPresent()
-        ).allMatch(ReferenceParagraphs::onlyReferences);
+        ).allMatch(paragraph -> onlyReferences(paragraph) || onlyLink(paragraph));
         return supported && references && this.groups().stream()
             .filter(child -> child.parent().filter(parent -> member(group, parent)).isPresent())
             .allMatch(this::navigation);
@@ -115,6 +123,12 @@ record ReferenceParagraphs(
 
     private List<ListGroup> groups() {
         return this.parsed().facts().structure().lists();
+    }
+
+    private static boolean onlyLink(ReferenceParagraph paragraph) {
+        String raw = paragraph.fragment().raw();
+        return paragraph.references().isEmpty() && LINK.matcher(raw).find()
+            && SEPARATORS.matcher(LINK.matcher(raw).replaceAll(" ")).matches();
     }
 
     private static boolean onlyReferences(ReferenceParagraph paragraph) {
