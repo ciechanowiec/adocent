@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
 import eu.ciechanowiec.adocent.rule.wording.SentenceCase;
+import eu.ciechanowiec.adocent.rule.wording.TerminalMark;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +15,10 @@ import java.util.stream.Stream;
 
 /**
  * Sentence case and terminal punctuation for structurally established paragraph headers.
+ *
+ * <p>A header ending in a period, colon, semicolon, comma, question mark, or ellipsis is reported. An
+ * exclamation mark is left to the exclamation rule, which already reports it, and a mark that belongs
+ * to an exact project name stays part of that name.
  *
  * @param vocabulary exact project names and identifiers
  */
@@ -43,14 +48,18 @@ record ParagraphHeaderCase(Vocabulary vocabulary) implements BuiltInCheck {
                     Optional.empty()
                 )
             );
-        Optional<Finding> period = header.text().endsWith(".")
-            ? Optional.of(
-                new Finding(
-                    at(header, header.textColumn() + header.text().length() - 1),
-                    "Paragraph header must not end with a period", Optional.empty()
+        Optional<Finding> punctuation = TerminalMark.of(header.text())
+            .filter(mark -> mark.kind() != TerminalMark.Kind.EXCLAMATION)
+            .filter(mark -> this.vocabulary().outsideSpelling(header.text(), mark.offset(), mark.end()))
+            .map(
+                mark -> new Finding(
+                    at(header, header.textColumn() + mark.offset()),
+                    ("Paragraph header must not end with %s; if the bold line introduces what follows, "
+                        + "write it as plain text").formatted(mark.name()),
+                    Optional.empty()
                 )
-            ) : Optional.empty();
-        return Stream.concat(caseFinding.stream(), period.stream());
+            );
+        return Stream.concat(caseFinding.stream(), punctuation.stream());
     }
 
     private static SourceSpan at(ParagraphHeader header, int column) {

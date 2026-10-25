@@ -4,26 +4,25 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.wording.TerminalMark;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Stream;
 
 /**
- * Rejects a heading ending in a period.
+ * Rejects a heading ending in a punctuation mark.
  *
- * <p>A heading names a topic rather than stating a sentence, so it takes no terminal period. The
- * period is only read as terminal when a letter or a digit stands before it, which leaves an
- * ellipsis alone. Exact declared names retain their identity punctuation. The finding is reported at the
- * period itself and carries the empty replacement that removing the period amounts to.
+ * <p>A heading names a topic rather than stating a sentence, so it takes no terminal period, colon,
+ * semicolon, comma, exclamation mark, or ellipsis. A question mark is left to the declarative heading
+ * rule, which reports every heading asking a question. The mark is read in the heading as written, so a
+ * heading closed by a quotation mark, a code span, or a menu label is not closed by a mark, and it
+ * must be author wording rather than markup. Exact declared names retain their identity punctuation.
+ * The finding is reported at the mark itself and carries the empty replacement that removing the mark
+ * amounts to.
  *
  * @param vocabulary the exact names whose terminal punctuation belongs to their identity
  */
 record HeadingPunctuation(Vocabulary vocabulary) implements BuiltInCheck {
-
-    private static final Pattern TERMINAL = Pattern.compile("[\\p{L}\\p{N}](\\.)\\s*$");
 
     @Override
     public RuleId id() {
@@ -39,19 +38,24 @@ record HeadingPunctuation(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     private Optional<Finding> finding(Heading heading) {
-        Matcher ended = TERMINAL.matcher(heading.wording());
-        return Stream.of(ended)
-            .filter(Matcher::find)
-            .filter(found -> this.vocabulary().outsideName(heading.wording(), found.start(1), found.end(1)))
-            .map(found -> at(heading, found.start(1)))
-            .findFirst();
+        String wording = heading.wording();
+        return TerminalMark.of(heading.written())
+            .filter(mark -> mark.kind() != TerminalMark.Kind.QUESTION)
+            .filter(mark -> authored(wording, mark))
+            .filter(mark -> this.vocabulary().outsideSpelling(wording, mark.offset(), mark.end()))
+            .map(mark -> at(heading, mark));
     }
 
-    private static Finding at(Heading heading, int offset) {
-        int column = heading.column() + offset;
+    private static boolean authored(String wording, TerminalMark mark) {
+        return wording.length() >= mark.end() && !Character.isWhitespace(wording.charAt(mark.end() - 1));
+    }
+
+    private static Finding at(Heading heading, TerminalMark mark) {
+        int column = heading.column() + mark.offset();
         return new Finding(
-            heading.line().span(column, column),
-            "Heading ends in a period, where a heading names a topic instead of stating a sentence",
+            heading.line().span(column, column + mark.length() - 1),
+            "Heading ends in %s, where a heading names a topic instead of stating a sentence"
+                .formatted(mark.name()),
             Optional.of("")
         );
     }

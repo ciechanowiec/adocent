@@ -1,0 +1,104 @@
+package eu.ciechanowiec.adocent.rule.structure;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.document.DocumentParse;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/**
+ * A section heading ends in no punctuation mark, except a question mark reported elsewhere.
+ */
+class HeadingPunctuationTest {
+
+    private static final String ELLIPSIS = Character.toString(0x2026);
+
+    private static final HeadingPunctuation RULE = new HeadingPunctuation(
+        new Vocabulary(Set.of("Yahoo!", "Acme Inc."))
+    );
+
+    @TempDir
+    private Path root;
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Connection Pooling.|a period|22-22",
+            "ENGLISH|You can claim a discount if:|a colon|31-31",
+            "ENGLISH|Pooling;|a semicolon|11-11",
+            "ENGLISH|Pooling,|a comma|11-11",
+            "ENGLISH|Pooling Is Back!|an exclamation mark|19-19",
+            "ENGLISH|Pooling and More...|an ellipsis|20-22",
+            "ENGLISH|Pooling and More<ellipsis>|an ellipsis|20-20",
+            "ENGLISH|Options for `cache`:|a colon|23-23",
+            "POLISH|Możesz skorzystać ze zniżki, jeśli:|a colon|38-38",
+            "POLISH|Pula połączeń.|a period|17-17",
+            "POLISH|Pula połączeń;|a semicolon|17-17",
+            "POLISH|Pula połączeń,|a comma|17-17",
+            "POLISH|Pula wraca!|an exclamation mark|14-14",
+            "POLISH|Pula połączeń i inne...|an ellipsis|24-26",
+            "POLISH|Opcje dla `cache`:|a colon|21-21"
+        }
+    )
+    void reportsTheClosingMark(Language language, String heading, String mark, String columns) {
+        List<Finding> found = findings(this.root, language, heading);
+        assertEquals(1, found.size(), found.toString());
+        assertEquals(
+            columns, found.getFirst().span().startColumn() + "-" + found.getFirst().span().endColumn()
+        );
+        assertEquals(Optional.of(""), found.getFirst().replacement());
+        assertEquals(
+            "Heading ends in " + mark + ", where a heading names a topic instead of stating a sentence",
+            found.getFirst().message()
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Connection Pooling",
+            "ENGLISH|Can I Pool Connections?",
+            "ENGLISH|Accounts at Yahoo!",
+            "ENGLISH|Contracts with Acme Inc.",
+            "ENGLISH|The \"`Save`\" Button",
+            "ENGLISH|The Option `cache:`",
+            "ENGLISH|Open menu:File[Save]",
+            "ENGLISH|Release 2.1",
+            "POLISH|Pula połączeń",
+            "POLISH|Czy mogę łączyć pule?",
+            "POLISH|Konta w Yahoo!",
+            "POLISH|Umowy z Acme Inc.",
+            "POLISH|Przycisk \"`Zapisz`\"",
+            "POLISH|Opcja `cache:`",
+            "POLISH|Otwórz menu:Plik[Zapisz]",
+            "POLISH|Wersja 2.1"
+        }
+    )
+    void leavesHeadingsWithoutAReportedMark(Language language, String heading) {
+        assertEquals(List.of(), findings(this.root, language, heading));
+    }
+
+    @SneakyThrows
+    private static List<Finding> findings(Path root, Language language, String heading) {
+        Path input = root.resolve("notes.adoc");
+        Files.writeString(
+            input, "= Notes\n\n== " + heading.replace("<ellipsis>", ELLIPSIS)
+                + "\n\nThe body follows.\n"
+        );
+        ProjectRepository repository = new ProjectRepository(root);
+        return RULE.findings(new DocumentParse(repository, repository.required(input), language).parsed());
+    }
+}

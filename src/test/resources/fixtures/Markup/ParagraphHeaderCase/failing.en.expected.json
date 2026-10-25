@@ -18,7 +18,7 @@
   {
     "path": "failing.en.adoc",
     "rule": "Markup.ParagraphHeaderCase",
-    "message": "Paragraph header must not end with a period",
+    "message": "Paragraph header must not end with a period; if the bold line introduces what follows, write it as plain text",
     "line": 11,
     "column": 28,
     "severity": "error"
@@ -37,6 +37,14 @@
     "message": "Paragraph header uses sentence case: capitalize its first word and preserve only established names or identifiers",
     "line": 19,
     "column": 4,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Markup.ParagraphHeaderCase",
+    "message": "Paragraph header must not end with a colon; if the bold line introduces what follows, write it as plain text",
+    "line": 23,
+    "column": 30,
     "severity": "error"
   }
 ]

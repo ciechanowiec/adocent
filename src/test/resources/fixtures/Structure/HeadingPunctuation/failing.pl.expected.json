@@ -6,5 +6,13 @@
     "line": 3,
     "column": 17,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Structure.HeadingPunctuation",
+    "message": "Heading ends in a colon, where a heading names a topic instead of stating a sentence",
+    "line": 5,
+    "column": 19,
+    "severity": "error"
   }
 ]

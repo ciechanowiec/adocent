@@ -19,3 +19,7 @@ The housing board approves each grant.
 . *Cache Invalidation rules*
 +
 Cache Invalidation rules apply to every entry.
+
+. *Traditional deployment era:*
++
+Each application ran on its own physical server.

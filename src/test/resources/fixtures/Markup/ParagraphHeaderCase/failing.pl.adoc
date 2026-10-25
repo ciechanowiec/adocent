@@ -19,3 +19,7 @@ Z funduszu mieszkaniowego pochodzi każda dotacja.
 . *Zasady Unieważniania pamięci*
 +
 Zasady Unieważniania pamięci obejmują każdy wpis.
+
+. *Dostępne metody uwierzytelniania:*
++
+System przyjmuje podpis kwalifikowany i token.

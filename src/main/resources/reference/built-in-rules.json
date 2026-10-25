@@ -174,8 +174,8 @@
     "name": "HeadingPunctuation",
     "languages": "any",
     "severity": "error",
-    "summary": "Heading ending in a period",
-    "rationale": "A heading names the topic of its section instead of stating a sentence about it, so it carries no terminal period.",
+    "summary": "Heading ending in a punctuation mark",
+    "rationale": "A heading names the topic of its section instead of stating a sentence about it, so it carries no terminal punctuation mark.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
     "failingExample": "== Connection Pooling."
   },
@@ -482,7 +482,7 @@
     "name": "ParagraphHeaderCase",
     "languages": "any",
     "severity": "error",
-    "summary": "Paragraph header outside sentence case or ending in a period",
+    "summary": "Paragraph header outside sentence case or ending in a punctuation mark",
     "rationale": "A paragraph header is a heading in everything but notation, and every heading of the document is written in sentence case and left unpunctuated.",
     "reference": "README-guideline-writing.adoc#paragraph-headers",
     "failingExample": ". *Cache Invalidation Rules*"
