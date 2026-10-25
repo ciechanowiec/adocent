@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
@@ -43,7 +44,6 @@ class MeaningCommandTest {
             ),
             Arguments.of(ENGLISH, "A seamless tube has no welded seam."),
             Arguments.of(ENGLISH, "The tube is formed seamlessly, without a welded joint."),
-            Arguments.of(ENGLISH, "Translate the sentence literally."),
             Arguments.of(ENGLISH, "The final outcome differs from the interim outcome."),
             Arguments.of(ENGLISH, "The final outcome differs from the interim outcome."),
             Arguments.of(ENGLISH, "The mediator will facilitate the discussion without representing either party."),
@@ -57,9 +57,26 @@ class MeaningCommandTest {
             Arguments.of(ENGLISH, "The fund is leveraging its equity by borrowing money."),
             Arguments.of(ENGLISH, "The outer wall is severely damaged, but the inner wall is slightly damaged."),
             Arguments.of("pl", "Rura nie ma spoiny."),
-            Arguments.of("pl", "Przetłumacz zdanie dosłownie."),
             Arguments.of("pl", "Mediator prowadzi dyskusję bez reprezentowania stron.")
         );
+    }
+
+    /*
+     * The lexical corpora leave literally and dosłownie alone. Prose.WeakeningWords reports them wherever
+     * they occur, as the manual defines it, and it is the only rule that does.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {"en|Translate the sentence literally.|literally", "pl|Przetłumacz zdanie dosłownie.|dosłownie"}
+    )
+    void reportsOnlyTheWeakeningWord(String language, String sentence, String word, @TempDir Path root) {
+        List<JsonNode> findings = findings(root, language, sentence);
+        assertEquals(
+            List.of("Prose.WeakeningWords"), findings.stream().map(row -> row.get("rule").asString()).toList()
+        );
+        assertEquals(INCLUDED, findings.getFirst().get("path").asString());
+        assertEquals(sentence.indexOf(word) + 1, findings.getFirst().get("column").asInt());
     }
 
     @Test

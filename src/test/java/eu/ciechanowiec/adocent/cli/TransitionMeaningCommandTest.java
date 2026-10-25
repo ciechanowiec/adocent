@@ -10,11 +10,13 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
@@ -50,10 +52,8 @@ class TransitionMeaningCommandTest {
             ". The office opens on weekdays.\n\n. It closes on holidays.",
             "The cashier counts the cash at the end of the day.",
             "The cashier counts the cash at closing time.",
-            "The fee isn't refundable. In other words, the office won't return the fee.",
             "The fee isn't refundable. In other\nwords, the office won't return the fee.",
             "The cashier counts the cash at the end\nof the day.",
-            "The contract states it should be mentioned that deposits are refundable.",
             "The supervisor said it's worth noting that the sensor was replaced.",
             "The camera will show the sample as we will see it through the window.",
             "The amount remains as already stated in the signed agreement.",
@@ -81,7 +81,7 @@ class TransitionMeaningCommandTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"important", "crucial", "essential", "necessary"})
+    @ValueSource(strings = {"crucial", "essential", "necessary"})
     void preservesTheActualRecordingRequirementForEachRemovedAlternative(String adjective, @TempDir Path root) {
         String sentence = "It's " + adjective + " to note that date before processing the claim.";
         assertEquals(
@@ -97,7 +97,6 @@ class TransitionMeaningCommandTest {
             "In this section, we will explain the costs.",
             "In this section, we will now turn our attention to the important subject of venue costs.",
             "Let me walk you through the pool settings.",
-            "It's important to note that, basically, the museum is, at the end of the day, closed on Mondays.",
             ". The hall has a quiet section beside the entrance.\n\n. In this section, we will explain the costs.",
             ". The project brief is a separate document.\n\n. In this document, we will explain the costs."
         }
@@ -110,20 +109,58 @@ class TransitionMeaningCommandTest {
         );
     }
 
+    /*
+     * The retired filler rules left these phrases alone. Prose.EmptyLeadIn reports them as the manual
+     * defines it, and it is the only rule that does.
+     */
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "The fee isn't refundable. In other words, the office won't return the fee.|In other words",
+            "The contract states it should be mentioned that deposits are refundable.|it should be mentioned that",
+            "It's important to note that date before processing the claim.|It's important to note that",
+            "It's important to note that, basically, the museum is, at the end of the day, closed on Mondays."
+                + "|It's important to note that;basically;at the end of the day"
+        }
+    )
+    void reportsOnlyTheEmptyLeadIn(String sentence, String phrases, @TempDir Path root) {
+        List<JsonNode> findings = CitationFormCommandTest.findings(
+            QualifierRetirementCommandTest.prepared(root, ENGLISH, sentence), ENGLISH
+        );
+        List<String> expected = List.of(phrases.split(";"));
+        assertEquals(Collections.nCopies(expected.size(), "Prose.EmptyLeadIn"), rules(findings));
+        assertEquals(
+            expected.stream().map(phrase -> sentence.indexOf(phrase) + 1).toList(),
+            findings.stream().map(row -> row.get("column").asInt()).toList()
+        );
+        assertEquals(
+            expected.stream().map(TransitionMeaningCommandTest::announcement).toList(),
+            findings.stream().map(row -> row.get("message").asString()).toList()
+        );
+        for (JsonNode finding : findings) {
+            assertEquals(INCLUDED, finding.get("path").asString());
+            assertEquals(line(root, sentence), finding.get("line").asLong());
+        }
+    }
+
     @Test
     void retainsIndependentContractionErrorsInTheMeaningfulRephrasing(@TempDir Path root) {
         String sentence = "The fee is not refundable. In other words, the office will not return the fee.";
         List<JsonNode> findings = CitationFormCommandTest.findings(
             QualifierRetirementCommandTest.prepared(root, ENGLISH, sentence), ENGLISH
         );
-        assertEquals(List.of("English.Contractions", "English.Contractions"), rules(findings));
+        assertEquals(List.of("English.Contractions", "Prose.EmptyLeadIn", "English.Contractions"), rules(findings));
         assertEquals(
-            List.of(sentence.indexOf("is not") + 1, sentence.indexOf("will not") + 1),
+            List.of(
+                sentence.indexOf("is not") + 1, sentence.indexOf("In other words") + 1, sentence.indexOf("will not") + 1
+            ),
             findings.stream().map(row -> row.get("column").asInt()).toList()
         );
         assertEquals(
             List.of(
                 "'is not' writes out in full what a reader speaks as 'isn't'",
+                announcement("In other words"),
                 "'will not' writes out in full what a reader speaks as 'won't'"
             ),
             findings.stream().map(row -> row.get("message").asString()).toList()
@@ -221,6 +258,10 @@ class TransitionMeaningCommandTest {
         Outcome outcome = run.perform("lint", ArchiveIdentityCommandTest.document(ENGLISH));
         assertEquals(ExitCode.FAILED, outcome.code());
         assertTrue(outcome.diagnostics().contains("Prose." + name), outcome.diagnostics());
+    }
+
+    private static String announcement(String phrase) {
+        return "'" + phrase + "' announces the statement instead of making it; start with the statement";
     }
 
     private static List<String> rules(List<JsonNode> findings) {
