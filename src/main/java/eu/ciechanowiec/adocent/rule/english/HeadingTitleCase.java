@@ -13,6 +13,7 @@ import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Objects to a heading written outside title case.
@@ -24,7 +25,8 @@ import java.util.Set;
  * <p>The twenty words carried as exceptions are names that fix their own case, and a heading may
  * write any of them however the name is written. A name the document itself declares is read from
  * the vocabulary instead, so a project documenting a product whose name is written in lower case
- * states that name once, where it already states it for the spelling of the document.
+ * states that name once, where it already states it for the spelling of the document. A file name
+ * marked with the {@code filename} role keeps its exact case, as a file name in monospace does.
  *
  * @param vocabulary the vocabulary the document declares its own terms in
  */
@@ -41,6 +43,8 @@ record HeadingTitleCase(Vocabulary vocabulary) implements BuiltInCheck {
         "a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on",
         "or", "per", "the", "to", "via", "with", "without"
     );
+
+    private static final Pattern FILE_NAME = Pattern.compile("\\[\\.filename]#[^#]+#");
 
     private static final List<String> EXCEPTED
         = new WordingCorpus("english/title-case-exceptions").entries();
@@ -64,9 +68,21 @@ record HeadingTitleCase(Vocabulary vocabulary) implements BuiltInCheck {
      */
     private boolean titled(WordedHeading heading) {
         HeadingTitle title = HeadingTitle.of(heading);
-        HeadingCase casing = new HeadingCase(title.wording(), EXCEPTED, this.vocabulary());
+        HeadingCase casing = new HeadingCase(literal(title), EXCEPTED, this.vocabulary());
         return casing.opening(title.written()).map(HeadingCase::capitalized).orElse(true)
             && casing.ordinary().stream().filter(HeadingTitleCase::major).allMatch(HeadingCase::capitalized);
+    }
+
+    /*
+     * The written title and its masked wording name the same columns, so a file name found in the
+     * one is blanked out of the other at the place the author wrote it.
+     */
+    private static String literal(HeadingTitle title) {
+        StringBuilder wording = new StringBuilder(title.wording());
+        FILE_NAME.matcher(title.written()).results()
+            .filter(name -> name.end() <= wording.length())
+            .forEach(name -> wording.replace(name.start(), name.end(), " ".repeat(name.end() - name.start())));
+        return wording.toString();
     }
 
     private static boolean major(String word) {

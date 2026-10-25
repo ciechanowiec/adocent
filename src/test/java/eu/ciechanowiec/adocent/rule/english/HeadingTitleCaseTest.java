@@ -109,6 +109,23 @@ class HeadingTitleCaseTest {
         assertEquals(expected, raised(CASING, root, "== " + heading + BODY).size());
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "The [.filename]#audit_control# File|0",
+            "[.filename]#audit_user# and Its Settings|0",
+            "The `audit_user` File|0",
+            "The [.filename]#audit_control# file|1",
+            "The audit_control File|1",
+            "The audit control file|1",
+            "The [.term]#audit# File|1"
+        }
+    )
+    void keepsTheExactCaseOfAFileName(String heading, int expected, @TempDir Path root) {
+        assertEquals(expected, raised(CASING, root, "== " + heading + BODY).size());
+    }
+
     @Test
     void keepsTheCapitalOpeningANameInTypographicQuotes(@TempDir Path root) {
         String heading = "Who Can Join the %sFamily Home%s Program".formatted(LEFT_QUOTE, RIGHT_QUOTE);
