@@ -17,9 +17,11 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class UnmarkedLanguageSpellingTest {
 
-    private static final String ENGLISH_WORD = "Mark this English word with [.lang-en] or use a Polish term.";
+    private static final String FOREIGN_IN_POLISH
+        = "Mark this foreign word with its language, such as [.lang-en], or use a Polish term.";
 
-    private static final String POLISH_WORD = "Mark this Polish word with [.lang-pl] or use an English term.";
+    private static final String FOREIGN_IN_ENGLISH
+        = "Mark this foreign word with its language, such as [.lang-pl], or use an English term.";
 
     private static final String POLISH_MISSPELLING = "Wykryto prawdopodobny błąd pisowni";
 
@@ -33,13 +35,55 @@ class UnmarkedLanguageSpellingTest {
         delimiter = '|',
         value = {
             "Kontroler tworzy nowy workload w klastrze.|workload",
-            "Proces działa w kontenerze (ang. container) na węźle.|container",
             "Sidecar uruchamia się przed główną aplikacją.|Sidecar",
-            "Zespół omówił harmonogram (schedule) i zadania na kolejny tydzień.|schedule"
+            "Zespół omówił harmonogram (schedule) i zadania na kolejny tydzień.|schedule",
+            "Wścieklizna (rabies) to choroba wirusowa.|rabies",
+            "Termin z łac. brzmi dziś po prostu rabies.|rabies"
         }
     )
-    void asksForAnEnglishMarkInPolishText(String body, String word) {
-        assertEquals(List.of(new Said(word, ENGLISH_WORD, Optional.empty())), this.said(Language.POLISH, body));
+    void asksForTheMarkOfTheWordsLanguageInPolishText(String body, String word) {
+        assertEquals(List.of(new Said(word, FOREIGN_IN_POLISH, Optional.empty())), this.said(Language.POLISH, body));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Proces działa w kontenerze (ang. container) na węźle.|container|English|en",
+            "Wścieklizna (łac. rabies) to choroba wirusowa.|rabies|Latin|la",
+            "Odra (łac. morbilli) to choroba zakaźna.|morbilli|Latin|la",
+            "Wodowstręt (łac. https://example.test/lacina[hydrophobia]) to objaw.|hydrophobia|Latin|la",
+            "Rodziny dostają świadczenie (niem. Kindergeld) co miesiąc.|Kindergeld|German|de"
+        }
+    )
+    void namesTheLanguageALabelGivesInPolishText(String body, String word, String language, String code) {
+        assertEquals(
+            List.of(
+                new Said(
+                    word, "Mark this %s word with [.lang-%s] or use a Polish term.".formatted(language, code),
+                    Optional.empty()
+                )
+            ), this.said(Language.POLISH, body)
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "Old texts call a wound by the Latin vulnus instead.|vulnus|Latin|la",
+            "Families receive the benefit (German Kindergeld) each month.|Kindergeld|German|de",
+            "The tenant is the najemca (Polish najemca) in the lease.|najemca|Polish|pl"
+        }
+    )
+    void namesTheLanguageALabelGivesInEnglishText(String body, String word, String language, String code) {
+        assertEquals(
+            List.of(word), this.said(Language.ENGLISH, body).stream().map(Said::word).distinct().toList()
+        );
+        assertEquals(
+            "Mark this %s word with [.lang-%s] or use an English term.".formatted(language, code),
+            this.said(Language.ENGLISH, body).getLast().message()
+        );
     }
 
     @ParameterizedTest
@@ -52,8 +96,8 @@ class UnmarkedLanguageSpellingTest {
             "The form asks for the applicant's wniosek and its date.|wniosek"
         }
     )
-    void asksForAPolishMarkInEnglishText(String body, String word) {
-        assertEquals(List.of(new Said(word, POLISH_WORD, Optional.empty())), this.said(Language.ENGLISH, body));
+    void asksForTheMarkOfTheWordsLanguageInEnglishText(String body, String word) {
+        assertEquals(List.of(new Said(word, FOREIGN_IN_ENGLISH, Optional.empty())), this.said(Language.ENGLISH, body));
     }
 
     @ParameterizedTest
@@ -106,6 +150,7 @@ class UnmarkedLanguageSpellingTest {
             "The najemcas sign the lease before moving in.|najemcas",
             "Each kontenered process runs on the node.|kontenered",
             "The tenant will recieve the lease by mail.|recieve",
+            "The German term is longer than Kindergeld in the form.|Kindergeld",
             "The nm value is shown below the chart.|nm",
             "The door carries the sign OSTRZEŻENIE for guests.|OSTRZEŻENIE"
         }

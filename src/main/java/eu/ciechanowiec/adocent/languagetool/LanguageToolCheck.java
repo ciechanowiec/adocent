@@ -416,7 +416,8 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
     }
 
     private static Finding finding(Sentence sentence, String worded, RuleMatch match) {
-        return UnmarkedLanguage.message(covered(worded, match).strip(), match)
+        String before = worded.substring(0, Math.min(match.getFromPos(), worded.length()));
+        return UnmarkedLanguage.message(before, covered(worded, match).strip(), match)
             .map(said -> new Finding(span(sentence, match), said, Optional.empty()))
             .orElseGet(
                 () -> new Finding(
