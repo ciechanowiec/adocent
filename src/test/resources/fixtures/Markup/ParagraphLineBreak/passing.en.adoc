@@ -1,0 +1,32 @@
+= Title
+
+The pool holds ten connections, and each lease is returned when the handler closes.
+
+. The office accepts claims online.
++
+The office answers each claim within ten days.
+
+[verse]
+____
+Employment tribunal central office
+PO Box 11225
+Loughborough
+____
+
+[source,text]
+----
+The pool holds ten connections.
+Each lease is returned when the handler closes.
+----
+
+[cols="1,1"]
+|===
+|Office
+|Loughborough
+|===
+
+.Office hours
+[[office-hours]]
+The office opens at nine on working days.
+
+The office closes on public holidays. +

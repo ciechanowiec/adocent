@@ -60,12 +60,9 @@ record Paragraphs(ProseContext context) {
     }
 
     private Paragraph paragraph(StructuralNode node) {
-        return this.context().paragraph(
-            this.context().spans().fragmentOf(node, NodeTree.linesOf(node)),
-            this.itemOf(node),
-            Optional.empty(),
-            List.of()
-        );
+        SourceFragment fragment = this.context().spans().fragmentOf(node, NodeTree.linesOf(node));
+        return "verse".equals(node.getContext()) ? this.context().verse(fragment, this.itemOf(node))
+            : this.context().paragraph(fragment, this.itemOf(node), Optional.empty(), List.of());
     }
 
     private Optional<ListItem> itemOf(ContentNode node) {

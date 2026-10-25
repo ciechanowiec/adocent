@@ -436,7 +436,7 @@
         "Markup.VerbatimFlushLeft",
         "Markup.LanguageTaggedListing",
         "Markup.SourceSyntax",
-        "Markup.OneSentencePerLine",
+        "Markup.ParagraphLineBreak",
         "Markup.NoDashes",
         "Markup.NoCurlyQuotes",
         "Markup.CodedComma",

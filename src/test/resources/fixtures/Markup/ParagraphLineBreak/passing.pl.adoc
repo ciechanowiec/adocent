@@ -1,0 +1,32 @@
+= Dokument
+
+Pula zawiera dziesięć połączeń, a każda dzierżawa wraca po zamknięciu procedury.
+
+. Urząd przyjmuje wnioski przez internet.
++
+Urząd odpowiada na każdy wniosek w ciągu dziesięciu dni.
+
+[verse]
+____
+Centralne biuro trybunału
+skr. poczt. 11225
+Warszawa
+____
+
+[source,text]
+----
+Pula zawiera dziesięć połączeń.
+Każda dzierżawa wraca po zamknięciu procedury.
+----
+
+[cols="1,1"]
+|===
+|Biuro
+|Warszawa
+|===
+
+.Godziny pracy
+[[godziny-pracy]]
+Urząd jest otwarty od dziewiątej w dni robocze.
+
+Urząd jest zamknięty w dni ustawowo wolne od pracy. +

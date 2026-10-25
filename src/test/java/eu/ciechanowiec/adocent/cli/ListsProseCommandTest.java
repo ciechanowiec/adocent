@@ -15,35 +15,35 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class ListsProseCommandTest {
 
-    private static final String ENGLISH = """
-        == About the Document
+    private static final String ENGLISH
+        = """
+            == About the Document
 
-        [quote]
-        ____
-        _The Colour Manual_ uses colour.
-        ____
+            [quote]
+            ____
+            _The Colour Manual_ uses colour.
+            ____
 
-        . *Scope*
-        +
-        The clerk collects the forms. The guard locks the door.
-        The courier brings the parcel. The office keeps the forms.
-        +
-        .. The guard opens the gate.
-        .. The clerk opens the door.
-        . The office keeps the forms.
+            . *Scope*
+            +
+            The clerk collects the forms. The guard locks the door. The courier brings the parcel.
+            +
+            .. The guard opens the gate.
+            .. The clerk opens the door.
+            . The office keeps the forms.
 
-        [cols="a,a",options="header"]
-        |===
-        |Delivery |Receipt
-        a|The parcel includes:
+            [cols="a,a",options="header"]
+            |===
+            |Delivery |Receipt
+            a|The parcel includes:
 
-        . paper,
-        . pens.
-        a|The parcel includes:
+            . paper,
+            . pens.
+            a|The parcel includes:
 
-        . cards,
-        . forms.
-        |===""";
+            . cards,
+            . forms.
+            |===""";
 
     private static final String POLISH = """
         == Opis dokumentu
@@ -55,8 +55,7 @@ class ListsProseCommandTest {
 
         . *Zakres*
         +
-        Urzędnik zbiera formularze. Strażnik zamyka drzwi.
-        Kurier przynosi paczkę. Urząd przechowuje formularze.
+        Urzędnik zbiera formularze. Strażnik zamyka drzwi. Kurier przynosi paczkę. Urząd przechowuje formularze.
         +
         .. Strażnik otwiera bramę.
         .. Urzędnik otwiera drzwi.

@@ -32,6 +32,7 @@ class CitationCommandTest {
     @SneakyThrows
     void rejectsTheActualWrappedQuoteMutationAndRestoresTheDefaultVerdict(String language, @TempDir Path root) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        ArchiveIdentityCommandTest.allowingLineBreaks(run, language);
         String name = ArchiveIdentityCommandTest.document(language);
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
@@ -70,6 +71,7 @@ class CitationCommandTest {
     @SneakyThrows
     void protectsLiteralCitationPayloadsInTheCompleteDefaultCommand(String language, @TempDir Path root) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        ArchiveIdentityCommandTest.allowingLineBreaks(run, language);
         String text = protectedDocument(root);
         Outcome outcome = run.perform(LINT, ArchiveIdentityCommandTest.document(language), JSON);
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());

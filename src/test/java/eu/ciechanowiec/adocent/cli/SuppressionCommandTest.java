@@ -28,6 +28,12 @@ class SuppressionCommandTest {
      */
     private static final String CONTINUED = "The draft is not the report\nit replaced.\n";
 
+    /*
+     * The rule that reports a paragraph written over source lines. A test whose paragraph runs on to
+     * an indented directive or into an included file is about the suppression, not about the break.
+     */
+    private static final String BREAK = "Markup.ParagraphLineBreak";
+
     private static final String TYPOS = "LanguageTool.category.TYPOS";
 
     private static final String TYPOGRAPHY = "LanguageTool.category.TYPOGRAPHY";
@@ -65,7 +71,7 @@ class SuppressionCommandTest {
     void readsADirectiveWrittenWithLeadingWhitespace(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
         run.configured(
-            "rules:%n  %s: off%n  %s: off%n  %s: off%n".formatted(TYPOS, TYPOGRAPHY, SPACING)
+            "rules:%n  %s: off%n  %s: off%n  %s: off%n  %s: off%n".formatted(TYPOS, TYPOGRAPHY, SPACING, BREAK)
                 + CommandRun.FRAGMENT_RULES
         );
         run.document(
@@ -219,6 +225,7 @@ class SuppressionCommandTest {
     @Test
     void stopsARangeAtTheEndOfTheFileThatOpenedIt(@TempDir Path workspace) {
         CommandRun run = LintCommandTest.prepared(workspace);
+        run.configured("rules:%n  %s: off%n".formatted(BREAK) + CommandRun.FRAGMENT_RULES);
         run.document("chapter.adoc", CONTINUED);
         run.document(
             DOCUMENT,

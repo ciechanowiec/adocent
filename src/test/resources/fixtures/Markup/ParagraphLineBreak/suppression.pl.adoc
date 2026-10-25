@@ -1,0 +1,9 @@
+= Dokument
+
+// adocent-disable-next-line Markup.ParagraphLineBreak
+Pula zawiera dziesięć połączeń.
+Każda dzierżawa wraca po zamknięciu procedury.
+
+// adocent-disable-next-line Markup.ParagraphLineBreak
+. Centralne biuro trybunału +
+Warszawa

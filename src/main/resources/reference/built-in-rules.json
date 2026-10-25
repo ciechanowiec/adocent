@@ -587,14 +587,14 @@
     "failingExample": "[source,json]\n----\n{\"id\": 7,}\n----"
   },
   {
-    "id": "Markup.OneSentencePerLine",
+    "id": "Markup.ParagraphLineBreak",
     "group": "Markup",
-    "name": "OneSentencePerLine",
+    "name": "ParagraphLineBreak",
     "languages": "any",
     "severity": "error",
-    "summary": "Paragraph broken into one AsciiDoc source line per sentence",
-    "rationale": "A paragraph written one sentence to a line stops looking like the prose it is, and the author starts editing lines instead of paragraphs.",
-    "reference": "README-guideline-writing.adoc#one-sentence-per-line",
+    "summary": "Paragraph, list item text or continuation paragraph written over more than one AsciiDoc source line, including a hard line break",
+    "rationale": "A paragraph broken across source lines stops looking like the prose it is, and the author starts editing lines instead of paragraphs. A hard line break builds a structure out of a paragraph; lines that stand apart belong in a list, a table or a verse block.",
+    "reference": "README-guideline-writing.adoc#paragraph-on-one-line",
     "failingExample": "The pool holds ten connections.\nEach lease is returned when the handler closes."
   },
   {
@@ -1276,7 +1276,7 @@
     "severity": "error",
     "summary": "Missing or doubled space between sentences",
     "rationale": "Two sentences separated by anything but one space carry a difference the reader sees and cannot account for, so every sentence boundary is written the same way.",
-    "reference": "README-guideline-writing.adoc#one-sentence-per-line",
+    "reference": "README-guideline-writing.adoc#paragraph-on-one-line",
     "failingExample": "The pool grows.  The queue drains."
   },
   {

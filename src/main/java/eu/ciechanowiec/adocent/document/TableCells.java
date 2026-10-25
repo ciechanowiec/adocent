@@ -185,7 +185,7 @@ record TableCells(ProseContext context) {
             Optional.of(placed),
             paragraph.continuations().stream().map(continuation -> within(continuation, placed)).toList(),
             paragraph.location(),
-            paragraph.blockTitle()
+            paragraph.form()
         );
     }
 }

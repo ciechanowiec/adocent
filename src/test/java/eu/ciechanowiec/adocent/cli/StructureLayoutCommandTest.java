@@ -38,7 +38,7 @@ class StructureLayoutCommandTest {
         changed(run, original, language, body.replace(heading, statement));
         assertRules(run, language, "Structure.DeclarativeHeading");
         changed(run, original, language, body.replace(prose, prose.replace(". ", ".\n")));
-        assertRules(run, language, "Markup.OneSentencePerLine");
+        assertRules(run, language, "Markup.ParagraphLineBreak");
         changed(run, original, language, body.replace("\nopen\n", "\n    open\n"));
         assertRules(run, language, "Markup.VerbatimFlushLeft");
         changed(run, original, language, body);
@@ -48,7 +48,7 @@ class StructureLayoutCommandTest {
     @ParameterizedTest
     @ValueSource(strings = {"en", POLISH})
     @SneakyThrows
-    void acceptsOrdinaryWrappingAndDisplayedHeadingsBeforeRejectingDuplicates(String language, @TempDir Path root) {
+    void acceptsDisplayedHeadingsBeforeRejectingDuplicates(String language, @TempDir Path root) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
         String original = Files.readString(root.resolve(INCLUDED));
         String first = wording(language, "== Sposoby odbioru", "== Collection Methods");
@@ -62,12 +62,11 @@ class StructureLayoutCommandTest {
             )
             + "\n\n";
         original = original.replace(about, sections + about);
-        String english = """
-            The note describes the gate. The guard locks the door.
-            The clerk collects the forms. The courier brings the parcel.""";
+        String english = "The note describes the gate. The guard locks the door. "
+            + "The clerk collects the forms. The courier brings the parcel.";
         String prose = wording(
             language,
-            "Ten opis dotyczy bramy. Strażnik zamyka drzwi.\nSekretarz zbiera dokumenty. Kurier przynosi paczkę.",
+            "Ten opis dotyczy bramy. Strażnik zamyka drzwi. Sekretarz zbiera dokumenty. Kurier przynosi paczkę.",
             english
         );
         String example = wording(language, "== Jak sortować opakowania", "== How to Sort Packaging");

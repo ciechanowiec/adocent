@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Document;
+import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,53 +16,124 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Source wrapping and common margins measured within actual native paragraphs and blocks.
+ * Source line breaks and common margins measured within actual native paragraphs and blocks.
  */
 class SourceLayoutTest {
 
-    private static final OneSentencePerLine WRAPPING = new OneSentencePerLine();
+    private static final ParagraphLineBreak WRAPPING = new ParagraphLineBreak();
 
     private static final VerbatimFlushLeft MARGIN = new VerbatimFlushLeft();
 
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "The clerk reads the report. The report is ready.\nThe clerk signs the report. The clerk leaves.",
-            "The clerk reads the\nreport. The clerk signs the report.",
+            "The clerk reads the report. The clerk signs the report.",
             "The clerk reads the report.\n\nThe clerk signs the report.",
             ". The clerk reads the report.\n. The clerk signs the report.",
-            "Dr.\nSmith reads the report.",
-            "The clerk reads the report.\nThe next line has no terminal mark",
-            "[source,text]\n----\nThe clerk reads the report.\nThe clerk signs the report.\n----"
+            ". The clerk reads the report.\n+\nThe clerk signs the report.",
+            "[verse]\nCentral office\nPO Box 11225\nLoughborough",
+            "[verse]\n____\nCentral office\nPO Box 11225\n____",
+            "[source,text]\n----\nThe clerk reads the report.\nThe clerk signs the report.\n----",
+            "....\nThe clerk reads the report.\nThe clerk signs the report.\n....",
+            "  The clerk reads the report.\n  The clerk signs the report.",
+            "[cols=\"1\"]\n|===\n|The clerk reads the report.\nThe clerk signs the report.\n|===",
+            ".Office hours\n[[hours]]\nThe office opens at nine.",
+            "Office::\nThe office opens at nine.",
+            "The office opens at nine. +",
+            "////\nThe clerk reads the report.\nThe clerk signs the report.\n////"
         }
     )
-    void acceptsOrdinaryWrappingAndIndependentParagraphs(String body, @TempDir Path root) {
-        assertEquals(List.of(), WRAPPING.findings(parsed(root, body, Language.ENGLISH)));
+    void acceptsProseOnOneLineAndBlocksThatKeepTheirLines(String body, @TempDir Path root) {
+        assertEquals(List.of(), WRAPPING.findings(read(root, body, Language.ENGLISH)));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiterString = "=>",
+        quoteCharacter = '\'',
+        textBlock = """
+            The clerk reads the report.\\nThe clerk signs the report.                       => one sentence on each
+            . The clerk reads the report.\\nThe clerk signs the report.                     => one sentence on each
+            The clerk says "Read the report."\\nThe clerk says "Sign the report."           => one sentence on each
+            The clerk sees Dr. Smith.\\nThe clerk signs the report.                         => one sentence on each
+            The clerk reads the report.footnote:[A note.]\\nThe clerk signs the report.     => one sentence on each
+            The clerk reads the\\nreport. The clerk signs the report.                       => spans 2
+            Dr.\\nSmith reads the report.                                                   => spans 2
+            The clerk reads the report.\\nThe next line has no terminal mark                => spans 2
+            . The clerk reads the\\nreport and signs it.                                    => spans 2
+            . The clerk reads the report.\\n+\\nThe clerk signs\\nthe report.               => spans 2
+            NOTE: The clerk reads the\\nreport.                                             => spans 2
+            [NOTE]\\n====\\nThe clerk reads the\\nreport.\\n====                            => spans 2
+            ====\\nThe clerk reads the\\nreport.\\n====                                     => spans 2
+            [source,text]\\n----\\nopen <1>\\n----\\n<1> The call opens\\nthe report.        => spans 2
+            [cols="a"]\\n|===\\na|The clerk reads the\\nreport.\\n|===                     => spans 2
+            [%hardbreaks]\\nCentral office\\nLoughborough                                  => spans 2
+            // comment\\nThe clerk reads the\\n// comment\\nreport.                         => source lines; write it
+            . Central office +\\nPO Box 11225 +\\nLoughborough                             => hard line break
+            Important change +\\nThe office opens at nine.                                 => hard line break
+            The office opens at nine. +\\nhttps://example.com[Office hours]                  => hard line break
+            """
+    )
+    void rejectsProseWrittenOverMoreThanOneSourceLine(String body, String kind, @TempDir Path root) {
+        List<Finding> findings = WRAPPING.findings(read(root, body.replace("\\n", "\n"), Language.ENGLISH));
+        assertEquals(1, findings.size(), body);
+        assertTrue(findings.getFirst().message().contains(kind), findings.getFirst().message());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiterString = "=>",
+        quoteCharacter = '\'',
+        textBlock = """
+            Urząd przyjmuje dokumenty.\\nUrząd wydaje decyzję.                              => one sentence on each
+            . Urząd przyjmuje dokumenty.\\nUrząd wydaje decyzję.                            => one sentence on each
+            Serwer po wygenerowaniu\\ntokena wysyła odpowiedź.                              => spans 2
+            Por.\\nart. 5 ustawy.                                                           => spans 2
+            . Urząd przyjmuje\\ndokumenty i wydaje decyzję.                                 => spans 2
+            . Urząd przyjmuje dokumenty.\\n+\\nUrząd wydaje\\ndecyzję.                      => spans 2
+            UWAGA: Urząd przyjmuje\\ndokumenty.                                             => spans 2
+            NOTE: Urząd przyjmuje\\ndokumenty.                                              => spans 2
+            [source,text]\\n----\\notwórz <1>\\n----\\n<1> Wywołanie otwiera\\nraport.       => spans 2
+            [cols="a"]\\n|===\\na|Urząd przyjmuje\\ndokumenty.\\n|===                      => spans 2
+            . Urząd centralny +\\nskr. poczt. 11225 +\\nWarszawa                            => hard line break
+            Ważna zmiana +\\nUrząd przyjmuje dokumenty od stycznia.                         => hard line break
+            Urząd przyjmuje dokumenty. +\\nhttps://example.com[Godziny pracy]               => hard line break
+            """
+    )
+    void rejectsPolishProseWrittenOverMoreThanOneSourceLine(String body, String kind, @TempDir Path root) {
+        List<Finding> findings = WRAPPING.findings(read(root, body.replace("\\n", "\n"), Language.POLISH));
+        assertEquals(1, findings.size(), body);
+        assertTrue(findings.getFirst().message().contains(kind), findings.getFirst().message());
     }
 
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "The clerk reads the report.\nThe clerk signs the report.",
-            ". The clerk reads the report.\nThe clerk signs the report.",
-            "The clerk says \"Read the report.\"\nThe clerk says \"Sign the report.\"",
-            "The clerk sees Dr. Smith.\nThe clerk signs the report.",
-            "The clerk reads the report.footnote:[A note.]\nThe clerk signs the report.",
-            "[cols=\"1\"]\n|===\n|The clerk reads the report.\nThe clerk signs the report.\n|===",
-            "[cols=\"a\"]\n|===\na|. The clerk reads the report.\nThe clerk signs the report.\n|==="
+            "Urząd przyjmuje dokumenty. Urząd wydaje decyzję.",
+            ". Urząd przyjmuje dokumenty.\n+\nUrząd wydaje decyzję.",
+            "[verse]\nUrząd centralny\nskr. poczt. 11225\nWarszawa",
+            "[source,text]\n----\nUrząd przyjmuje dokumenty.\nUrząd wydaje decyzję.\n----",
+            "[cols=\"1\"]\n|===\n|Urząd przyjmuje dokumenty.\nUrząd wydaje decyzję.\n|===",
+            ".Godziny pracy\n[[godziny]]\nUrząd jest otwarty od dziewiątej.",
+            "Urząd::\nUrząd jest otwarty od dziewiątej.",
+            "Urząd jest otwarty od dziewiątej. +"
         }
     )
-    void rejectsOneCompleteSentencePerSourceLine(String body, @TempDir Path root) {
-        assertEquals(1, WRAPPING.findings(parsed(root, body, Language.ENGLISH)).size());
+    void acceptsPolishProseOnOneLineAndBlocksThatKeepTheirLines(String body, @TempDir Path root) {
+        assertEquals(List.of(), WRAPPING.findings(read(root, body, Language.POLISH)));
     }
 
     @Test
-    void rejectsPolishSentencePerLineProse(@TempDir Path root) {
-        Document document = parsed(root, "Urząd przyjmuje dokumenty.\nUrząd wydaje decyzję.", Language.POLISH);
-        assertEquals(1, WRAPPING.findings(document).size());
+    void reportsOneFindingAtTheFirstLineOfTheParagraph(@TempDir Path root) {
+        List<Finding> findings = WRAPPING.findings(
+            read(root, ". Central office +\nPO Box 11225 +\nCrown House +\nLoughborough", Language.ENGLISH)
+        );
+        assertEquals(1, findings.size());
+        assertEquals(3, findings.getFirst().span().startLine());
     }
 
     @ParameterizedTest
@@ -135,9 +208,19 @@ class SourceLayoutTest {
 
     @SneakyThrows
     private static Document parsed(Path root, String body, Language language) {
+        return parse(root, body, language).model();
+    }
+
+    @SneakyThrows
+    private static ParsedDocument read(Path root, String body, Language language) {
+        return parse(root, body, language).parsed();
+    }
+
+    @SneakyThrows
+    private static DocumentParse parse(Path root, String body, Language language) {
         Path input = root.resolve("document.adoc");
         Files.writeString(input, "= Sample Document\n\n" + body);
         ProjectRepository repository = new ProjectRepository(root);
-        return new DocumentParse(repository, repository.verified(input).orElseThrow(), language).model();
+        return new DocumentParse(repository, repository.verified(input).orElseThrow(), language);
     }
 }

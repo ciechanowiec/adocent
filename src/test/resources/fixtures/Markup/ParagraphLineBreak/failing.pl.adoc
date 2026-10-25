@@ -1,0 +1,21 @@
+= Dokument
+
+Pula zawiera dziesięć połączeń.
+Każda dzierżawa wraca po zamknięciu procedury.
+
+Serwer po wygenerowaniu
+tokena wysyła odpowiedź do klienta.
+
+. Centralne biuro trybunału +
+skr. poczt. 11225 +
+Warszawa
+. Ważna zmiana +
+Od stycznia urząd przyjmuje wnioski przez internet.
+. Urząd przyjmuje wnioski
+pocztą.
++
+Urząd odpowiada na każdy wniosek w ciągu
+dziesięciu dni.
+
+NOTE: Urząd jest zamknięty w dni
+ustawowo wolne od pracy.

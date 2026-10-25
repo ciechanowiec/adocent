@@ -21,8 +21,7 @@ class ReferencesCommandTest {
         [[delivery]]
         === Delivery
 
-        . The clerk checks the xref:#form-list[form
-        list].
+        . The clerk checks the xref:#form-list[form list].
         . The clerk keeps the forms.
 
         === Receipt
@@ -40,8 +39,7 @@ class ReferencesCommandTest {
         [[dostawa]]
         === Dostawa
 
-        . Strażnik sprawdza xref:#lista-kart[listę
-        kart].
+        . Strażnik sprawdza xref:#lista-kart[listę kart].
         . Strażnik zamyka drzwi.
 
         === Odbiór
@@ -67,7 +65,7 @@ class ReferencesCommandTest {
         String identifier = selected(language, "form-list", "lista-kart");
         changed(run, original, language, body.replace("xref:#" + identifier, "xref:#" + section));
         assertRules(run, language, List.of("Markup.SelfReference"));
-        String text = selected(language, "form\nlist", "listę\nkart");
+        String text = selected(language, "form list", "listę kart");
         changed(
             run, original, language, body.replace(
                 "xref:#" + identifier + "[" + text + "]",

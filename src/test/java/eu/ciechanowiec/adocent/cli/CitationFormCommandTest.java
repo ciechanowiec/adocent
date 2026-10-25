@@ -88,7 +88,7 @@ class CitationFormCommandTest {
         String original = Files.readString(input);
         Files.writeString(
             input, original.replace(
-                item(language), item(language) + ";\n" + item(language).replace(
+                item(language), item(language) + "; " + item(language).replace(
                     new SourceNotation(language).line() + " 1", "the first line"
                 )
             )
@@ -98,14 +98,17 @@ class CitationFormCommandTest {
         String entry = original.substring(beginning, original.indexOf("\n\n", beginning));
         String other = entry.replace("[[record,Record]]_Record_", "[[other,Other Record]]_Other Record_");
         String multiple = original.replace(entry, entry + "\n\n" + other)
-            .replace(item(language), item(language) + ";\n" + item(language).replace("<<record>>", "<<other>>"));
+            .replace(item(language), item(language) + "; " + item(language).replace("<<record>>", "<<other>>"));
         Files.writeString(input, multiple);
         assertEquals(List.of(), findings(run, language));
         String adjacent = original.replace(
             "footnote:gate[" + item(language) + ".]", "footnote:gate[" + item(language) + ".]\nfootnote:gate[]"
         );
         Files.writeString(input, adjacent);
-        assertEquals(List.of(RULE), findings(run, language).stream().map(node -> node.get("rule").asString()).toList());
+        assertEquals(
+            List.of("Markup.ParagraphLineBreak", RULE),
+            findings(run, language).stream().map(node -> node.get("rule").asString()).toList()
+        );
         Files.writeString(input, original);
         assertEquals(List.of(), findings(run, language));
     }

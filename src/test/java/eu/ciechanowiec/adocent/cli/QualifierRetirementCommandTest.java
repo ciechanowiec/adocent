@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.regex.Pattern;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -18,6 +19,8 @@ class QualifierRetirementCommandTest {
     private static final String ENGLISH = "en";
 
     private static final String INCLUDED = "bibliography/entry.adoc";
+
+    private static final Pattern WRAPPED = Pattern.compile("[^\n]\n[^\n]");
 
     @ParameterizedTest
     @ValueSource(
@@ -114,8 +117,13 @@ class QualifierRetirementCommandTest {
         return run;
     }
 
+    /*
+     * A sentence written over two source lines tests how another rule reads across the break, so the
+     * rule that reports the break itself is turned off for it.
+     */
     static void configured(CommandRun run, String language, String sentence) {
         String heading = "pl".equals(language) ? "== Opis dokumentu" : "== About the Document";
-        run.configured("document:\n  about: |-\n" + (heading + "\n\n" + sentence).indent(4) + "rules: {}\n");
+        String rules = WRAPPED.matcher(sentence).find() ? "rules:\n  Markup.ParagraphLineBreak: off\n" : "rules: {}\n";
+        run.configured("document:\n  about: |-\n" + (heading + "\n\n" + sentence).indent(4) + rules);
     }
 }

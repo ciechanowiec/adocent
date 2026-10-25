@@ -1,0 +1,9 @@
+= Title
+
+// adocent-disable-next-line Markup.ParagraphLineBreak
+The pool holds ten connections.
+Each lease is returned when the handler closes.
+
+// adocent-disable-next-line Markup.ParagraphLineBreak
+. Employment tribunal central office +
+Loughborough

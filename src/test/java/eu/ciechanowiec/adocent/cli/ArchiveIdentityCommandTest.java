@@ -106,6 +106,16 @@ class ArchiveIdentityCommandTest {
         return run;
     }
 
+    /*
+     * A test that wraps a passage over source lines to see how another rule reads across the break
+     * turns off the rule that reports the break itself.
+     */
+    static void allowingLineBreaks(CommandRun run, String language) {
+        run.configured(
+            "document:\n  about: |-\n" + about(language).indent(4) + "rules:\n  Markup.ParagraphLineBreak: off\n"
+        );
+    }
+
     static String document(String language) {
         return "documents/notes.%s.adoc".formatted(language);
     }

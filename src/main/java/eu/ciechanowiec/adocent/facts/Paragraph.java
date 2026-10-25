@@ -17,7 +17,7 @@ import java.util.Optional;
  * @param cell          the table cell the paragraph is written in, when it is written in one
  * @param continuations the paragraphs attached to this one by a list continuation, in order
  * @param location      the physical and expanded-source coordinates of the paragraph
- * @param blockTitle    whether the native parser established this wording as a block title
+ * @param form          the native role that sets how the source lines of the paragraph are read
  */
 public record Paragraph(
     String text,
@@ -26,7 +26,7 @@ public record Paragraph(
     Optional<TableCell> cell,
     List<Paragraph> continuations,
     ParagraphLocation location,
-    boolean blockTitle
+    ParagraphForm form
 ) implements DocumentElement {
 
     /**
@@ -35,6 +35,24 @@ public record Paragraph(
     public Paragraph {
         sentences = List.copyOf(sentences);
         continuations = List.copyOf(continuations);
+    }
+
+    /**
+     * Tells whether the native parser established this wording as a block title.
+     *
+     * @return whether the paragraph is a block title
+     */
+    public boolean blockTitle() {
+        return this.form() == ParagraphForm.BLOCK_TITLE;
+    }
+
+    /**
+     * Tells whether the wording is a verse, whose source lines are the lines it renders as.
+     *
+     * @return whether the paragraph is a verse
+     */
+    public boolean verse() {
+        return this.form() == ParagraphForm.VERSE;
     }
 
     @Override

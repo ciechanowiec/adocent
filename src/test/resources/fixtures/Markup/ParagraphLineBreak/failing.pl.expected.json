@@ -1,0 +1,58 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.ParagraphLineBreak",
+    "message": "Paragraph writes exactly one sentence on each source line; write continuous prose without a line break for every sentence",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.ParagraphLineBreak",
+    "message": "Paragraph spans 2 source lines; write it on one line",
+    "line": 6,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.ParagraphLineBreak",
+    "message": "Paragraph is split by a ` +` hard line break; join it into one line, or write lines that stand apart, such as an address, as a list, a table or a `[verse]` block",
+    "line": 9,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.ParagraphLineBreak",
+    "message": "Paragraph is split by a ` +` hard line break; join it into one line, or write lines that stand apart, such as an address, as a list, a table or a `[verse]` block",
+    "line": 12,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.ParagraphLineBreak",
+    "message": "Paragraph spans 2 source lines; write it on one line",
+    "line": 14,
+    "column": 3,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.ParagraphLineBreak",
+    "message": "Paragraph spans 2 source lines; write it on one line",
+    "line": 17,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Markup.ParagraphLineBreak",
+    "message": "Paragraph spans 2 source lines; write it on one line",
+    "line": 20,
+    "column": 7,
+    "severity": "error"
+  }
+]

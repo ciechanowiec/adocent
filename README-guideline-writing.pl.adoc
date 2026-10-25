@@ -2004,10 +2004,10 @@ Wywołaj `commit`, aby utrwalić zmiany.
 
 Ta sekcja określa sposób zapisu tekstu, xref:#odwolanie[odwołań] i odsyłaczy źródłowych w AsciiDoc. Wymagania dotyczące sformułowań pozostają takie jak w poprzednich sekcjach.
 
-[[akapity-bez-podzialu-na-wiersze-zdan]]
-=== Akapity bez osobnego wiersza dla każdego zdania
+[[akapit-w-jednym-wierszu]]
+=== Akapit w jednym wierszu źródłowym
 
-Akapit zapisuje się jako tekst ciągły, bez rozpoczynania nowego wiersza źródłowego dla każdego zdania. AsciiDoc łączy kolejne niepuste wiersze w jeden akapit, więc podział na wiersze według zdań nie zmienia wyrenderowanego wyniku. Tekst źródłowy czyta się wtedy jak listę fragmentów zamiast akapitu. Jednostka edycji zdania przestaje odpowiadać jednostce, w której myśli czytelnik.
+Akapit, tekst pozycji listy i akapit dołączony kontynuacją listy zapisuje się w jednym wierszu źródłowym. AsciiDoc łączy kolejne niepuste wiersze w jeden akapit, więc podział wiersza wewnątrz akapitu, po każdym zdaniu lub przy stałej szerokości, nie zmienia wyrenderowanego wyniku. Tekst źródłowy czyta się wtedy jak listę fragmentów zamiast akapitu, a jednostka edycji zdania przestaje odpowiadać jednostce, w której myśli czytelnik. Wymuszony podział wiersza, czyli spacja i znak plus na końcu wiersza, zmienia wynik, ale buduje strukturę z akapitu. Treść, której wiersze są od siebie oddzielne, na przykład adres lub dane kontaktowe, zapisuje się jako listę, tabelę lub blok `[verse]`. Bloki dosłowne, tabele i bloki `[verse]` zachowują własne podziały wierszy.
 
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -2017,6 +2017,9 @@ Akapit zapisuje się jako tekst ciągły, bez rozpoczynania nowego wiersza źró
 Przychodnia rejestruje każdą wizytę.
 Przypomnienie jest wysyłane dzień przed wizytą.
 Odwołania wizyt zapisuje się osobno.
+
+. Odwołania +
+Odwołana wizyta trafia do osób z listy oczekujących.
 ----
 ====
 
@@ -2026,6 +2029,8 @@ Odwołania wizyt zapisuje się osobno.
 [source,asciidoc]
 ----
 Przychodnia rejestruje każdą wizytę. Przypomnienie jest wysyłane dzień przed wizytą. Odwołania wizyt zapisuje się osobno.
+
+. Odwołana wizyta trafia do osób z listy oczekujących.
 ----
 ====
 

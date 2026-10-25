@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.io.TempDir;
@@ -315,11 +316,14 @@ class BibliographyCommandTest {
     private static List<String> expected(String mutation) {
         String bibliography = "Citation.BibliographyFormat:" + SECTION + ":";
         List<String> malformed = List.of(bibliography + FIRST_LINE, "Markup.AnchorFormat:" + SECTION + ":1:1:error");
+        List<String> joined = Stream.concat(
+            malformed.stream(), Stream.of("Markup.ParagraphLineBreak:" + SECTION + ":" + FIRST_LINE)
+        ).toList();
         Map<String, List<String>> findings = Map.of(
             "missing", List.of(bibliography + "2:1:error"),
             "uppercase", malformed,
-            "label", malformed,
-            "broken", malformed,
+            "label", joined,
+            "broken", joined,
             "headless", List.of(bibliography + FIRST_LINE),
             "absent", List.of("Citation.BibliographyFormat:bibliography/first.adoc:1:1:error")
         );

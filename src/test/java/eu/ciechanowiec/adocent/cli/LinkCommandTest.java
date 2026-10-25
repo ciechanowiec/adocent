@@ -48,6 +48,7 @@ class LinkCommandTest {
         String language, String claim, String sentence, @TempDir Path root
     ) {
         CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        ArchiveIdentityCommandTest.allowingLineBreaks(run, language);
         Path input = root.resolve(INCLUDED);
         String original = Files.readString(input);
         int closing = original.indexOf('\n', original.indexOf(claim));

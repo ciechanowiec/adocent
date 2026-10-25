@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ListItem;
 import eu.ciechanowiec.adocent.facts.Paragraph;
+import eu.ciechanowiec.adocent.facts.ParagraphForm;
 import eu.ciechanowiec.adocent.facts.ParagraphLocation;
 import eu.ciechanowiec.adocent.facts.TableCell;
 import java.util.List;
@@ -37,13 +38,8 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
         List<Paragraph> continuations
     ) {
         return new Paragraph(
-            this.attributes().filled(fragment.raw()),
-            new Sentences(fragment, this).all(),
-            listItem,
-            cell,
-            continuations,
-            new ParagraphLocation(fragment.span(), fragment.firstLine(), fragment.lineCount(), fragment.lastColumn()),
-            false
+            this.attributes().filled(fragment.raw()), new Sentences(fragment, this).all(),
+            listItem, cell, continuations, located(fragment), ParagraphForm.PROSE
         );
     }
 
@@ -58,6 +54,20 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
     }
 
     /**
+     * Builds one verse, whose source lines are the lines it renders as.
+     *
+     * @param fragment the stretch of sources the verse was written in
+     * @param listItem the list item the verse is written in, when it is written in one
+     * @return the verse
+     */
+    Paragraph verse(SourceFragment fragment, Optional<ListItem> listItem) {
+        return new Paragraph(
+            this.attributes().filled(fragment.raw()), new Sentences(fragment, this).all(),
+            listItem, Optional.empty(), List.of(), located(fragment), ParagraphForm.VERSE
+        );
+    }
+
+    /**
      * Retains the native title role independently of the wording's punctuation or source position.
      *
      * @param fragment the title's own source wording
@@ -67,8 +77,13 @@ record ProseContext(NodeSpan spans, AttributeText attributes, Language language)
         return new Paragraph(
             this.attributes().filled(fragment.raw()), new Sentences(fragment, this).all(),
             Optional.empty(), Optional.empty(), List.of(),
-            new ParagraphLocation(fragment.span(), fragment.firstLine(), fragment.lineCount(), fragment.lastColumn()),
-            true
+            located(fragment), ParagraphForm.BLOCK_TITLE
+        );
+    }
+
+    private static ParagraphLocation located(SourceFragment fragment) {
+        return new ParagraphLocation(
+            fragment.span(), fragment.firstLine(), fragment.lineCount(), fragment.lastColumn()
         );
     }
 }

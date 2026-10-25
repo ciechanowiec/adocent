@@ -89,7 +89,7 @@ record LanguageReading(ParagraphLanguages languages, Language language) {
             paragraph.text(),
             new Sentences(fragment, new AttributeText(original.reading().attributes()), this.language()).all(),
             paragraph.listItem(), paragraph.cell(), paragraph.continuations(),
-            paragraph.location(), paragraph.blockTitle()
+            paragraph.location(), paragraph.form()
         );
     }
 

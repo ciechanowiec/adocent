@@ -1,5 +1,0 @@
-= Title
-
-// adocent-disable-next-line Markup.OneSentencePerLine
-The pool holds ten connections.
-Each lease is returned when the handler closes.

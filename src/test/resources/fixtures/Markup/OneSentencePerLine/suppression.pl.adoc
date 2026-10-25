@@ -1,5 +1,0 @@
-= Dokument
-
-// adocent-disable-next-line Markup.OneSentencePerLine
-Pula zawiera dziesięć połączeń.
-Każda dzierżawa wraca po zamknięciu procedury.
