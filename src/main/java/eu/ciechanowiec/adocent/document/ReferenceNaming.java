@@ -254,7 +254,7 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered,
      */
     private Map<Integer, ShownPiece> replaced() {
         Stream<ShownPiece> pieces = Stream.of(
-            this.supplied(), this.coded(), this.notated(), this.anchored(), this.footnoted()
+            this.supplied(), this.characters(), this.anchored(), this.footnoted()
         ).flatMap(piece -> piece);
         return pieces.collect(Collectors.toMap(ShownPiece::opening, piece -> piece, (supplied, _) -> supplied));
     }
@@ -274,41 +274,28 @@ public record ReferenceNaming(String text, AnchorText anchors, boolean rendered,
     }
 
     /*
-     * A character reference shows a reader the one character it codes. One written inside the naming
-     * of a reference is part of an address nobody is shown, and stays taken out with the naming.
+     * A character reference shows a reader the one character it codes. A reference to an attribute
+     * Asciidoctor defines for a character, and the notation it replaces with a symbol, show the reader
+     * that character or symbol rather than the notation, and an attribute that renders nothing shows
+     * nothing. Either one written inside the naming of a reference is part of what nobody is shown,
+     * and stays taken out with the naming.
      */
-    private Stream<ShownPiece> coded() {
+    private Stream<ShownPiece> characters() {
         if (!this.rendered()) {
             return Stream.of();
         }
         boolean[] naming = this.naming();
-        return RenderedText.coded(this.text())
-            .filter(match -> IntStream.range(match.start(), match.end()).noneMatch(at -> naming[at]))
-            .flatMap(
-                match -> RenderedText.character(match)
-                    .map(shown -> new ShownPiece(shown, match.start(), match.end(), false))
-                    .stream()
-            );
-    }
-
-    /*
-     * A reference to an attribute Asciidoctor defines for a character, and the notation it replaces
-     * with a symbol, show the reader that character or symbol rather than the notation, and an
-     * attribute that renders nothing shows nothing. Notation inside the naming of a reference stays
-     * taken out with the naming.
-     */
-    private Stream<ShownPiece> notated() {
-        if (!this.rendered()) {
-            return Stream.of();
-        }
-        boolean[] naming = this.naming();
-        return RenderedText.notated(this.text())
-            .filter(match -> IntStream.range(match.start(), match.end()).noneMatch(at -> naming[at]))
-            .flatMap(
-                match -> RenderedText.shown(match)
-                    .map(shown -> new ShownPiece(shown, match.start(), match.end(), false))
-                    .stream()
-            );
+        Stream<Map.Entry<MatchResult, Optional<String>>> notations = Stream.concat(
+            RenderedText.coded(this.text()).map(match -> Map.entry(match, RenderedText.character(match))),
+            RenderedText.notated(this.text()).map(match -> Map.entry(match, RenderedText.shown(match)))
+        );
+        return notations.filter(
+            entry -> IntStream.range(entry.getKey().start(), entry.getKey().end()).noneMatch(at -> naming[at])
+        ).flatMap(
+            entry -> entry.getValue()
+                .map(shown -> new ShownPiece(shown, entry.getKey().start(), entry.getKey().end(), false))
+                .stream()
+        );
     }
 
     /*

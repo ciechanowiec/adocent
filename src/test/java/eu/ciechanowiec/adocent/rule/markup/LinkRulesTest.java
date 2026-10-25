@@ -86,8 +86,8 @@ class LinkRulesTest {
             POLISH|Powiadom https://www.acas.org.uk/notify/start[biuro [.abbr]#Acas# o roszczeniu^] najpierw.|[]
             ENGLISH|Notify https://www.acas.org.uk/notify/start[the [.abbr]#Acas# office about a claim] first.|[T]
             POLISH|Powiadom https://www.acas.org.uk/notify/start[biuro [.abbr]#Acas# o roszczeniu] najpierw.|[T]
-            ENGLISH|Ask https://www.acas.org.uk/contact[[.abbr]#Acas# [.abbr]#ACAS#^] or https://example.com[us].|[T]
-            POLISH|Zapytaj https://www.acas.org.uk/contact[[.abbr]#Acas# [.abbr]#ACAS#^] lub https://example.com[nas].|[T]
+            ENGLISH|Ask https://acas.org.uk/contact[[.abbr]#Acas# [.abbr]#ACAS#^] or https://example.com[us].|[T]
+            POLISH|Zapytaj https://acas.org.uk/contact[[.abbr]#Acas# [.abbr]#ACAS#^] lub https://example.com[nas].|[T]
             """
     )
     void readsTheCaretAfterARoleSpanInTheLinkText(Language language, String prose, String found, @TempDir Path root) {

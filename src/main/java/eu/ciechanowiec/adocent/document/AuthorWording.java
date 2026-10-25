@@ -240,11 +240,7 @@ public record AuthorWording(
     }
 
     private Views views() {
-        return VIEWED.recalled(this, AuthorWording::viewsOf);
-    }
-
-    private static Views viewsOf(AuthorWording wording) {
-        return viewsOf(wording, Set.of(), false, QuotedReading.PUNCTUATED);
+        return VIEWED.recalled(this, wording -> viewsOf(wording, Set.of(), false, QuotedReading.PUNCTUATED));
     }
 
     private static Views viewsOf(

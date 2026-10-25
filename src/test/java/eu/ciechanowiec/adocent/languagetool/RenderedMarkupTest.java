@@ -38,6 +38,10 @@ class RenderedMarkupTest {
 
     private static final String BREAK = "\\n";
 
+    private static final String ELLIPSIS = "{dots}";
+
+    private static final int ELLIPSIS_CHARACTER = 0x2026;
+
     private static final String POLISH = "pl";
 
     @ParameterizedTest
@@ -67,10 +71,10 @@ class RenderedMarkupTest {
             pl|System L^A^T~E~X i wzór H~2~O to nazwy.|System LATEX i wzór H2O to nazwy.
             en|The 800{plus} plan and C{plus}{plus} code differ.|The 800+ plan and C++ code differ.
             pl|Program 800{plus} i język C{plus}{plus} się różnią.|Program 800+ i język C++ się różnią.
-            en|Mac OS(R) X and FreeBSD(TM) differ.|Mac OS\u00AE X and FreeBSD\u2122 differ.
-            pl|Systemy Mac OS(R) X i FreeBSD(TM) się różnią.|Systemy Mac OS\u00AE X i FreeBSD\u2122 się różnią.
-            en|Copyright (C) 2024, ISBN:{nbsp}978 and A{empty}B... apply.|Copyright \u00A9 2024, ISBN: 978 and AB\u2026 apply.
-            pl|Prawa (C) 2024, ISBN:{nbsp}978 i A{empty}B... obowiązują.|Prawa \u00A9 2024, ISBN: 978 i AB\u2026 obowiązują.
+            en|Mac OS(R) X and FreeBSD(TM) differ.|Mac OS® X and FreeBSD™ differ.
+            pl|Systemy Mac OS(R) X i FreeBSD(TM) się różnią.|Systemy Mac OS® X i FreeBSD™ się różnią.
+            en|Copyright (C) 2024, ISBN:{nbsp}978, A{empty}B... apply.|Copyright © 2024, ISBN: 978, AB{dots} apply.
+            pl|Prawa (C) 2024, ISBN:{nbsp}978, A{empty}B... obowiązują.|Prawa © 2024, ISBN: 978, AB{dots} obowiązują.
             en|Notify https://example.org[the [.abbr]#Acas# office^] today.|Notify the Acas office today.
             pl|Powiadom https://example.org[biuro [.abbr]#Acas#^] dziś.|Powiadom biuro Acas dziś.
             en|The patients`' views are "`white`" in `code`.|The patients' views are "white" in `code`.
@@ -78,7 +82,7 @@ class RenderedMarkupTest {
             """
     )
     void showsTheWordsBetweenTheMarks(String language, String source, String shown, @TempDir Path root) {
-        assertEquals(shown, shown(root, language, source));
+        assertEquals(shown.replace(ELLIPSIS, Character.toString(ELLIPSIS_CHARACTER)), shown(root, language, source));
     }
 
     @ParameterizedTest

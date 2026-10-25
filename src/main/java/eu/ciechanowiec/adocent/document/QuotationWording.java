@@ -163,7 +163,7 @@ public record QuotationWording(Set<String> evidence) {
      * @return the same-length text with the author's own quotations marked open
      */
     String opened(String written) {
-        return this.opened(written, 0);
+        return this.opening(written, 0);
     }
 
     /**
@@ -178,10 +178,10 @@ public record QuotationWording(Set<String> evidence) {
      * @return the same-length text with the author's own quotations marked open
      */
     String marked(String written) {
-        return this.opened(written, 1);
+        return this.opening(written, 1);
     }
 
-    private String opened(String written, int kept) {
+    private String opening(String written, int kept) {
         StringBuilder opened = new StringBuilder(written);
         for (MatchResult quotation : CURVED.matcher(written).results().toList()) {
             if (this.evidence().stream().anyMatch(original -> original.contains(quotation.group(QUOTED)))) {
@@ -211,19 +211,25 @@ public record QuotationWording(Set<String> evidence) {
         StringBuilder read = new StringBuilder(protectedText);
         boolean inside = false;
         for (int at = 0; at < read.length(); at++) {
-            char mark = read.charAt(at);
-            if (mark == OPENING || mark == CLOSING) {
-                read.setCharAt(at, BLANK);
-                blankQuote(read, reading, mark == OPENING ? at - 1 : at + 1);
-                inside = mark == OPENING && reading == QuotedReading.MUTED;
-            } else if (inside && mark != '\n') {
-                read.setCharAt(at, BLANK);
-            } else if (mark == APOSTROPHE_MARK) {
-                read.setCharAt(at, QUOTE);
-                read.setCharAt(at + 1, BLANK);
-            }
+            inside = readAt(read, reading, at, inside);
         }
         return read.toString();
+    }
+
+    private static boolean readAt(StringBuilder read, QuotedReading reading, int at, boolean inside) {
+        char mark = read.charAt(at);
+        if (mark == OPENING || mark == CLOSING) {
+            read.setCharAt(at, BLANK);
+            blankQuote(read, reading, mark == OPENING ? at - 1 : at + 1);
+            return mark == OPENING && reading == QuotedReading.MUTED;
+        }
+        if (inside && mark != '\n') {
+            read.setCharAt(at, BLANK);
+        } else if (mark == APOSTROPHE_MARK) {
+            read.setCharAt(at, QUOTE);
+            read.setCharAt(at + 1, BLANK);
+        }
+        return inside;
     }
 
     private static void blankQuote(StringBuilder read, QuotedReading reading, int at) {

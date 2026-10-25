@@ -43,18 +43,26 @@ final class RenderedText {
     private static final Map<String, String> CHARACTERS = Map.ofEntries(
         Map.entry("blank", ""), Map.entry("empty", ""), Map.entry("sp", " "), Map.entry("nbsp", " "),
         Map.entry("zwsp", ""), Map.entry("wj", ""), Map.entry("apos", "'"), Map.entry("quot", "\""),
-        Map.entry("lsquo", "\u2018"), Map.entry("rsquo", "\u2019"), Map.entry("ldquo", "\u201C"),
-        Map.entry("rdquo", "\u201D"), Map.entry("deg", "\u00B0"), Map.entry("plus", "+"),
-        Map.entry("brvbar", "\u00A6"), Map.entry("vbar", "|"), Map.entry("amp", "&"), Map.entry("lt", "<"),
+        Map.entry("lsquo", Character.toString(0x2018)), Map.entry("rsquo", Character.toString(0x2019)), Map.entry(
+            "ldquo", Character.toString(0x201C)
+        ),
+        Map.entry("rdquo", Character.toString(0x201D)), Map.entry("deg", Character.toString(0x00B0)), Map.entry(
+            "plus", "+"
+        ),
+        Map.entry("brvbar", Character.toString(0x00A6)), Map.entry("vbar", "|"), Map.entry("amp", "&"), Map.entry(
+            "lt", "<"
+        ),
         Map.entry("gt", ">"), Map.entry("startsb", "["), Map.entry("endsb", "]"), Map.entry("caret", "^"),
         Map.entry("asterisk", "*"), Map.entry("tilde", "~"), Map.entry("backslash", "\\"),
         Map.entry("backtick", "`"), Map.entry("two-colons", "::"), Map.entry("two-semicolons", ";;"),
         Map.entry("cpp", "C++"), Map.entry("pp", "++")
     );
 
-    private static final Map<String, String> SIGNS = Map.of("C", "\u00A9", "R", "\u00AE", "TM", "\u2122");
+    private static final Map<String, String> SIGNS = Map.of(
+        "C", Character.toString(0x00A9), "R", Character.toString(0x00AE), "TM", Character.toString(0x2122)
+    );
 
-    private static final String ELLIPSIS = "\u2026";
+    private static final String ELLIPSIS = Character.toString(0x2026);
 
     private static final int ATTRIBUTE = 1;
 
