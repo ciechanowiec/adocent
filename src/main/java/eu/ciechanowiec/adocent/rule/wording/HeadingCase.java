@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -132,10 +133,12 @@ public record HeadingCase(String wording, List<String> excepted, Vocabulary voca
     /*
      * A word written wholly in capitals is an acronym, and a word carrying a capital after its first
      * letter is an identifier or a product name. Either one is written the way it is written whatever
-     * case the heading around it takes.
+     * case the heading around it takes. Each part of a hyphenated compound opens on its own, so
+     * E-Filing is a title-cased compound and stays an ordinary word.
      */
     private static boolean plain(String word) {
         return !word.equals(word.toUpperCase(Locale.ROOT))
-            && word.chars().skip(1).noneMatch(Character::isUpperCase);
+            && Arrays.stream(word.split("-")).filter(part -> !part.isEmpty())
+                .allMatch(part -> part.chars().skip(1).noneMatch(Character::isUpperCase));
     }
 }
