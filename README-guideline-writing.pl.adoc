@@ -1605,7 +1605,7 @@ Pomija się określenia, które nie zawężają twierdzenia: _bardzo_, _naprawd�
 .{bad-icon} Zły przykład
 ====
 // Zbędne zwroty i określenia są tu celowe.
-// adocent-disable-next-line Prose.TooWordy, LanguageTool.EFEKT_KONCOWY
+// adocent-disable-next-line Prose.TooWordy, Prose.WeakeningWords, LanguageTool.EFEKT_KONCOWY
 Rzeczywisty rezultat końcowy jest taki, że plany na przyszłość dotyczące wystawy będą dosłownie musiały zostać zmienione.
 ====
 

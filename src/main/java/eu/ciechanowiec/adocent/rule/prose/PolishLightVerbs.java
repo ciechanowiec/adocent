@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.rule.wording.AuthoredSentence;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import eu.ciechanowiec.adocent.rule.wording.WordedSentence;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,15 +24,23 @@ import org.languagetool.AnalyzedToken;
  * as a noun whose action the light verb is paired with. A noun followed by an adjective, as in
  * analizę statystyczną, carries a modifier the direct verb would lose, so it is left alone.
  *
- * @param sentence the sentence to read
+ * <p>Mieć miejsce buries występować only in the form miejsce. Nie ma miejsca says that there is no
+ * room, miejsce na names what the room is for, and miejsce before a noun in the genitive, as in ma
+ * miejsce zamieszkania, names a kind of place, so none of them is reported. The phrase is read also
+ * in a sentence holding a link, a monospaced span or a quotation, as long as the author wrote both of
+ * its words. The other pairs are read only in a sentence without such passages.
+ *
+ * @param worded the sentence to read, with the wording its author wrote in it
  */
-record PolishLightVerbs(AuthoredSentence sentence) {
+record PolishLightVerbs(WordedSentence worded) {
 
     private static final WordReadings READINGS = new WordReadings(Language.POLISH);
 
     private static final Pattern WORD = Pattern.compile("\\p{L}+");
 
     private static final Pattern BETWEEN = Pattern.compile("\\s+");
+
+    private static final Pattern GENITIVE = Pattern.compile("[:.]gen\\b");
 
     private static final Set<String> MAKE = Set.of("dokonać", "dokonywać");
 
@@ -40,6 +49,10 @@ record PolishLightVerbs(AuthoredSentence sentence) {
     private static final Set<String> TAKE = Set.of("podjąć", "podejmować");
 
     private static final Set<String> PERFORM = Set.of("wykonać", "wykonywać");
+
+    private static final Set<String> HAVE = Set.of("mieć");
+
+    private static final String PLACE = "miejsce";
 
     private static final Map<String, String> MADE = Map.ofEntries(
         Map.entry("analiza", "przeanalizować"), Map.entry("ocena", "ocenić"), Map.entry("zmiana", "zmienić"),
@@ -61,8 +74,10 @@ record PolishLightVerbs(AuthoredSentence sentence) {
         "instalacja", "zainstalować", "konfiguracja", "skonfigurować", "sprawdzenie", "sprawdzić"
     );
 
+    private static final Map<String, String> HAD = Map.of(PLACE, "występować");
+
     private static final Map<Set<String>, Map<String, String>> PAIRS = Map.of(
-        MAKE, MADE, CONDUCT, CONDUCTED, TAKE, TAKEN, PERFORM, PERFORMED
+        MAKE, MADE, CONDUCT, CONDUCTED, TAKE, TAKEN, PERFORM, PERFORMED, HAVE, HAD
     );
 
     /**
@@ -74,17 +89,29 @@ record PolishLightVerbs(AuthoredSentence sentence) {
         List<MatchResult> words = WORD.matcher(this.sentence().text()).results().toList();
         return IntStream.range(0, words.size() - 1)
             .filter(index -> this.adjacent(words.get(index), words.get(index + 1)))
+            .filter(index -> this.written(words.get(index), words.get(index + 1)))
             .filter(index -> index + 2 >= words.size() || !adjective(words.get(index + 2).group()))
+            .filter(index -> !room(words, index + 1))
             .mapToObj(index -> this.buried(words.get(index), words.get(index + 1)))
             .flatMap(Optional::stream);
+    }
+
+    private AuthoredSentence sentence() {
+        return this.worded().sentence();
     }
 
     private boolean adjacent(MatchResult verb, MatchResult noun) {
         return BETWEEN.matcher(this.sentence().text().substring(verb.end(), noun.start())).matches();
     }
 
+    private boolean written(MatchResult verb, MatchResult noun) {
+        return this.sentence().text().substring(verb.start(), noun.end()).equals(
+            this.worded().wording().substring(verb.start(), noun.end())
+        );
+    }
+
     private Optional<Finding> buried(MatchResult verb, MatchResult noun) {
-        return direct(verb.group(), noun.group()).map(
+        return direct(this.worded().authored() ? PAIRS : Map.of(HAVE, HAD), verb.group(), noun.group()).map(
             direct -> this.sentence().found(
                 noun.start(), noun.end(),
                 "'%s %s' expresses an action; use '%s' directly while keeping the rest of the sentence".formatted(
@@ -94,8 +121,8 @@ record PolishLightVerbs(AuthoredSentence sentence) {
         );
     }
 
-    private static Optional<String> direct(String verb, String noun) {
-        return PAIRS.entrySet().stream()
+    private static Optional<String> direct(Map<Set<String>, Map<String, String>> pairs, String verb, String noun) {
+        return pairs.entrySet().stream()
             .filter(
                 pair -> READINGS.of(verb).stream().anyMatch(
                     reading -> WordReadings.tagged(reading, "verb") && pair.getKey().contains(
@@ -108,6 +135,25 @@ record PolishLightVerbs(AuthoredSentence sentence) {
                     .map(reading -> pair.getValue().get(WordReadings.lemma(reading)))
                     .flatMap(Stream::ofNullable)
             ).findFirst();
+    }
+
+    private static boolean room(List<MatchResult> words, int noun) {
+        String written = words.get(noun).group();
+        boolean place = READINGS.of(written).stream().anyMatch(reading -> PLACE.equals(WordReadings.lemma(reading)));
+        boolean named = noun + 1 < words.size() && named(words.get(noun + 1).group());
+        return place && (!PLACE.equalsIgnoreCase(written) || named);
+    }
+
+    /*
+     * Miejsce na names what the room is for, and a noun in the genitive, as in miejsce zamieszkania,
+     * names the kind of place.
+     */
+    private static boolean named(String next) {
+        return "na".equalsIgnoreCase(next) || READINGS.of(next).stream().anyMatch(
+            reading -> WordReadings.tagged(reading, "subst") && GENITIVE.matcher(
+                Optional.ofNullable(reading.getPOSTag()).orElse("")
+            ).find()
+        );
     }
 
     /*

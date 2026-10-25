@@ -34,10 +34,11 @@ record BuriedVerb() implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        boolean polish = parsed.document().language() == Language.POLISH;
-        return AuthoredSentence.of(parsed).stream()
-            .flatMap(sentence -> polish ? new PolishLightVerbs(sentence).found() : english(sentence))
-            .toList();
+        if (parsed.document().language() == Language.POLISH) {
+            return AuthoredSentence.worded(parsed).stream()
+                .flatMap(worded -> new PolishLightVerbs(worded).found()).toList();
+        }
+        return AuthoredSentence.of(parsed).stream().flatMap(BuriedVerb::english).toList();
     }
 
     private static Stream<Finding> english(AuthoredSentence sentence) {

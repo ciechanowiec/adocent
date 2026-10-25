@@ -45,7 +45,10 @@ class WeakeningWordsTest {
             "Very small files load at once.|Very",
             "You really don't want the cookie to leak.|really",
             "The server actually restarts twice a day.|actually",
-            "Actually, the server restarts twice a day.|Actually"
+            "Actually, the server restarts twice a day.|Actually",
+            "Record truly missing data as nulls.|truly",
+            "The plans will literally have to be revised.|literally",
+            "Literally every file was lost.|Literally"
         }
     )
     void reportsTheEnglishWord(String sentence, String word) {
@@ -67,7 +70,10 @@ class WeakeningWordsTest {
             "Bardzo małe pliki ładują się od razu.|Bardzo",
             "Plik cookie naprawdę nie powinien wyciec.|naprawdę",
             "Serwer naprawdę uruchamia się dwa razy dziennie.|naprawdę",
-            "Naprawdę, serwer uruchamia się dwa razy dziennie.|Naprawdę"
+            "Naprawdę, serwer uruchamia się dwa razy dziennie.|Naprawdę",
+            "Plany będą dosłownie musiały zostać zmienione.|dosłownie",
+            "Zapisz dosłownie brakujące dane jako puste.|dosłownie",
+            "Dosłownie każdy plik przepadł.|Dosłownie"
         }
     )
     void reportsThePolishWord(String sentence, String word) {
@@ -87,7 +93,10 @@ class WeakeningWordsTest {
             "The new setting is very unique.",
             "The actual value is five, and the quiet room is ready.",
             "The very first run creates the file.",
-            "The result is not quite right yet."
+            "The result is not quite right yet.",
+            "Record a true value for each sample.",
+            "The literal value is stored in the file.",
+            "Install Truly Simple Forms on the site."
         }
     )
     void leavesOtherEnglishWordingAlone(String sentence) {
@@ -105,7 +114,10 @@ class WeakeningWordsTest {
             "To bardzo optymalne ustawienie.",
             "Prawdziwa wartość wynosi pięć, a nienaprawdę nie jest słowem.",
             "Użytkownicy mają dość czekania na odpowiedź.",
-            "Tak naprawdę ten parametr nie ma znaczenia."
+            "Tak naprawdę ten parametr nie ma znaczenia.",
+            "Zapisz prawdziwą wartość każdej próbki.",
+            "Dosłowny cytat stoi w pliku.",
+            "Zainstaluj wtyczkę Dosłownie Proste Formularze na stronie."
         }
     )
     void leavesOtherPolishWordingAlone(String sentence) {

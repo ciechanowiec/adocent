@@ -327,6 +327,7 @@ submergeable=submersible
 submittal=submission
 subtile=subtle
 succuba=succubus
+such as for example=such as
 sufficience=sufficiency
 suppliant=supplicant
 surmisal=surmise

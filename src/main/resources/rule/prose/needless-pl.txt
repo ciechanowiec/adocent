@@ -28,3 +28,4 @@ w miesiącu wrześniu=we wrześniu
 w miesiącu październiku=w październiku
 w miesiącu listopadzie=w listopadzie
 w miesiącu grudniu=w grudniu
+jak np\.=jak

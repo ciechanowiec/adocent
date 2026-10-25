@@ -9,3 +9,8 @@ ostatnio
 w przyszłości
 w ostatnich latach
 współcześnie
+br\.
+do niedawna
+dawniej
+(?:jak )?dotąd
+w momencie pisania

@@ -8,3 +8,7 @@ in recent years
 in recent decades
 at present
 in the future(?!\s+tense)
+until recently
+formerly
+at the time of writing
+this year

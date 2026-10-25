@@ -1579,7 +1579,7 @@ Qualifiers that don't narrow the claim are omitted: _very_, _really_, _actually_
 .{bad-icon} Bad example
 ====
 // The redundant phrases and qualifiers are deliberate here.
-// adocent-disable-next-line Prose.TooWordy
+// adocent-disable-next-line Prose.TooWordy, Prose.WeakeningWords
 The actual end result is that the future plans for the exhibition will literally have to be revised.
 ====
 

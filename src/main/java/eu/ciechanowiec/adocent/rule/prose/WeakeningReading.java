@@ -60,8 +60,8 @@ record WeakeningReading(
      */
     static WeakeningReading english() {
         return new WeakeningReading(
-            words("really|actually|very|quite"),
-            Set.of("really", "actually"),
+            words("really|actually|truly|literally|very|quite"),
+            Set.of("really", "actually", "truly", "literally"),
             Set.of("JJ", "RB"),
             Map.of(
                 "very", before(DEFINITE),
@@ -81,8 +81,8 @@ record WeakeningReading(
      */
     static WeakeningReading polish() {
         return new WeakeningReading(
-            words("naprawdę|bardzo|niezwykle|dosyć|dość"),
-            Set.of("naprawdę"),
+            words("naprawdę|dosłownie|bardzo|niezwykle|dosyć|dość"),
+            Set.of("naprawdę", "dosłownie"),
             Set.of("adj", "adv"),
             Map.of("naprawdę", before("(?:^|[^\\p{L}])tak\\s+$")),
             new WordReadings(Language.POLISH)

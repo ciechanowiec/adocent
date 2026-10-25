@@ -244,7 +244,7 @@ true facts
 unexpected surprise
 until such time as
 utilization
-utilize
+utiliz(?:e|ed|es|ing)
 various different
 ways and means
 what I mean to say is

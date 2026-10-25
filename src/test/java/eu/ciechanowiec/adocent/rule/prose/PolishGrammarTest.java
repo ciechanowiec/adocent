@@ -21,7 +21,9 @@ import org.junit.jupiter.params.provider.MethodSource;
  *
  * <p>Each rule reads a construction the dictionary establishes: a light verb and the noun naming its
  * action, a label on a named task, and a relative clause with a verb enclosed in parentheses. The
- * accepted sentences share words with those constructions without forming them.
+ * accepted sentences share words with those constructions without forming them. Mieć miejsce is
+ * read beside a link too, while miejsce na, nie ma miejsca and a place named by a genitive or an
+ * adjective stay unreported, and so does another light verb in a sentence that holds a link.
  */
 class PolishGrammarTest {
 
@@ -37,6 +39,11 @@ class PolishGrammarTest {
             Arguments.of(new BuriedVerb(), "Przeprowadź weryfikację konfiguracji przed startem."),
             Arguments.of(new BuriedVerb(), "Należy wykonać aktualizację systemu."),
             Arguments.of(new BuriedVerb(), "Najemca dokonuje wpłaty czynszu."),
+            Arguments.of(new BuriedVerb(), "Większość przypadków ma miejsce w Afryce."),
+            Arguments.of(new BuriedVerb(), "W tym okresie miało miejsce około 7900 erupcji."),
+            Arguments.of(new BuriedVerb(), "Udział uczniów może mieć miejsce po szkoleniu."),
+            Arguments.of(new BuriedVerb(), "Zdarzenie miało miejsce."),
+            Arguments.of(new BuriedVerb(), "Większość przypadków ma miejsce w https://example.com/afryka[Afryce^]."),
             Arguments.of(new Patronizing(), "To zadanie jest proste do wykonania."),
             Arguments.of(new Patronizing(), "Wykonanie tego zadania jest banalne."),
             Arguments.of(new Patronizing(), "Zwrot paczki jest łatwy - wystarczy wykonać prostą procedurę."),
@@ -56,6 +63,13 @@ class PolishGrammarTest {
             Arguments.of(new BuriedVerb(), "Drobne naprawy najemca wykonuje sam."),
             Arguments.of(new BuriedVerb(), "Najemca zgłasza awarię instalacji wodnej."),
             Arguments.of(new BuriedVerb(), "Najemca wpłaca czynsz na rachunek bankowy."),
+            Arguments.of(new BuriedVerb(), "Bagażnik ma miejsce na dwie walizki."),
+            Arguments.of(new BuriedVerb(), "W sali nie ma miejsca dla gości."),
+            Arguments.of(new BuriedVerb(), "Najemca ma miejsce zamieszkania w mieście."),
+            Arguments.of(new BuriedVerb(), "Firma ma miejsce parkingowe przy biurze."),
+            Arguments.of(new BuriedVerb(), "Zespół zajmuje miejsce w pierwszym rzędzie."),
+            Arguments.of(new BuriedVerb(), "Zespół dokonał analizy https://example.com/dane[danych^]."),
+            Arguments.of(new BuriedVerb(), "Przypadek `ma miejsce` w Afryce."),
             Arguments.of(new Patronizing(), "Zadanie jest proste."),
             Arguments.of(new Patronizing(), "Algorytm jest prosty do zaimplementowania w każdym języku."),
             Arguments.of(new Patronizing(), "Zwrot paczki jest łatwy."),

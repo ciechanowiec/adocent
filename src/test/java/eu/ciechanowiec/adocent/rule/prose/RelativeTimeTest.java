@@ -46,6 +46,10 @@ class RelativeTimeTest {
             Arguments.of("Ozone levels fell in recent decades.", "in recent decades"),
             Arguments.of("At present, the list holds two systems.", "At present"),
             Arguments.of("In the future, this list may grow.", "In the future"),
+            Arguments.of("Until recently, the form was printed.", "Until recently"),
+            Arguments.of("The agency formerly printed the form.", "formerly"),
+            Arguments.of("At the time of writing, the fee is 20 euros.", "At the time of writing"),
+            Arguments.of("The fee rose this year.", "this year"),
             Arguments.of("The office is _currently_ closed.", "currently"),
             Arguments.of(". The office is currently closed.", "currently"),
             Arguments.of("|===\n|The office is currently closed.\n|===", "currently"),
@@ -73,7 +77,11 @@ class RelativeTimeTest {
             "----\nThe office is currently closed.\n----",
             "== The office is currently closed",
             "The service is currentlyish closed.",
-            "The paper was presented at the conference."
+            "The paper was presented at the conference.",
+            "The fee rose in 2026.",
+            "The fee rose this yearly.",
+            "This form replaces the former one.",
+            "The time of writing is recorded in the log."
         );
     }
 
@@ -90,6 +98,12 @@ class RelativeTimeTest {
             Arguments.of("W przyszłości lista może się wydłużyć.", "W przyszłości"),
             Arguments.of("W ostatnich latach poziom ozonu spadł.", "W ostatnich latach"),
             Arguments.of("Współcześnie banki prowadzą konta przez internet.", "Współcześnie"),
+            Arguments.of("Od 1 lutego br. można składać wnioski.", "br."),
+            Arguments.of("Do niedawna formularz drukowano.", "Do niedawna"),
+            Arguments.of("Dawniej smog definiowano węziej.", "Dawniej"),
+            Arguments.of("Jak dotąd metoda zadziałała raz.", "Jak dotąd"),
+            Arguments.of("Materiał ma niespotykaną dotąd jakość.", "dotąd"),
+            Arguments.of("Koszt w momencie pisania tej pracy wynosi 2 dolary.", "w momencie pisania"),
             Arguments.of("Biuro jest _obecnie_ zamknięte.", "obecnie"),
             Arguments.of(". Biuro jest obecnie zamknięte.", "obecnie"),
             Arguments.of("|===\n|Biuro jest obecnie zamknięte.\n|===", "obecnie"),
@@ -118,7 +132,11 @@ class RelativeTimeTest {
             "----\nBiuro jest obecnie zamknięte.\n----",
             "== Biuro jest obecnie zamknięte",
             "Dzisiejsze wydanie jest dostępne w sieci.",
-            "Obecność na zebraniu jest obowiązkowa."
+            "Obecność na zebraniu jest obowiązkowa.",
+            "Od 1 lutego 2026 r. można składać wnioski.",
+            "Brama ma szerokość 3 m, a brak klucza blokuje wejście.",
+            "Urząd zmienił formularz niedawnego wniosku.",
+            "Moment pisania utrwala dziennik."
         );
     }
 
