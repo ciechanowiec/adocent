@@ -31,7 +31,10 @@ import java.util.stream.Stream;
  * the complete compound rather than discard its earlier components.
  *
  * <p>The full name may also precede {@code , or ACRONYM} or the Polish {@code , czyli ACRONYM}, or
- * follow the acronym in parentheses, as in {@code GNI (gross national income)}. A hyphenated acronym
+ * follow the acronym in parentheses, as in {@code GNI (gross national income)}, also after a language
+ * label such as {@code ang.} or after the acronym and a comma inside the parentheses. An inline role
+ * such as {@code [.abbr]#HMCTS#} is read as its content. Parentheses that
+ * follow the full name may continue after the acronym and a comma or semicolon. A hyphenated acronym
  * such as {@code OGIF-BR} is spelled part by part by consecutive words of its full name.
  *
  * <p>Valid italic delimiters are blanked before the expansion is matched. Folding a fragment's
@@ -54,8 +57,10 @@ public record AcronymExpansions(Set<String> terms) {
 
     private static final String SPACE = "[ \t\r\n]+";
 
+    private static final String LABEL = "(?:(?:z[ \t]+)?ang\\.|łac\\.|English)" + SPACE;
+
     private static final Pattern WORDS = Pattern.compile(
-        "\\b(" + NAME + ")" + SPACE + "\\((" + ACRONYM + ")\\)", Pattern.UNICODE_CHARACTER_CLASS
+        "\\b(" + NAME + ")" + SPACE + "\\([ \t]*(" + ACRONYM + ")[ \t]*(?:\\)|[,;])", Pattern.UNICODE_CHARACTER_CLASS
     );
 
     private static final Pattern ALIAS = Pattern.compile(
@@ -64,8 +69,22 @@ public record AcronymExpansions(Set<String> terms) {
     );
 
     private static final Pattern REVERSED = Pattern.compile(
-        "(?<![\\p{L}\\p{N}_-])(" + ACRONYM + ")" + SPACE + "\\([ \t\r\n]*(" + NAME + ")[ \t\r\n]*[),]",
+        "(?<![\\p{L}\\p{N}_-])(" + ACRONYM + ")" + SPACE + "\\([ \t\r\n]*(?:" + LABEL + ")?(" + NAME
+            + ")[ \t\r\n]*[),]",
         Pattern.UNICODE_CHARACTER_CLASS
+    );
+
+    private static final Pattern ANNOTATED = Pattern.compile(
+        "\\([ \t]*(" + ACRONYM + ")[,;]" + SPACE + "(?:" + LABEL + ")?(" + NAME + ")[ \t\r\n]*[),;]",
+        Pattern.UNICODE_CHARACTER_CLASS
+    );
+
+    private static final Set<String> LINKING = Set.of(
+        "and", "of", "for", "the", "in", "on", "to", "de", "i", "w", "z", "na", "do", "dla", "o", "ze"
+    );
+
+    private static final Pattern ROLE = Pattern.compile(
+        "\\[\\.[\\w-]+\\]#(?=[^#\\s])" + "|(?<=\\[\\.[\\w-]{1,40}\\]#[^#]{1,80})#"
     );
 
     private static final String VOWELS = "aąeęioóuy";
@@ -106,32 +125,60 @@ public record AcronymExpansions(Set<String> terms) {
     }
 
     static List<AcronymExpansion> located(CharSequence wording) {
-        String unmarked = new TermText(wording.toString().replace('\n', ' ').replace('\r', ' ')).unmarked();
+        String unmarked = ROLE.matcher(
+            new TermText(wording.toString().replace('\n', ' ').replace('\r', ' ')).unmarked()
+        ).replaceAll(role -> " ".repeat(role.group().length()));
         return Stream.of(
             EXPANDED.matcher(unmarked).results()
                 .map(match -> new AcronymExpansion(match.group(1), match.start(), match.start(1))),
             Stream.concat(WORDS.matcher(unmarked).results(), ALIAS.matcher(unmarked).results()).flatMap(
                 match -> ordinary(match.group(1), match.start(1), match.group(2), match.start(2)).stream()
             ),
-            REVERSED.matcher(unmarked).results().flatMap(match -> reversed(match).stream())
+            Stream.concat(REVERSED.matcher(unmarked).results(), ANNOTATED.matcher(unmarked).results())
+                .flatMap(match -> reversed(match).stream())
         ).flatMap(Function.identity()).distinct().toList();
     }
 
     /*
      * The most words are tried first, so wording that spells the acronym one initial per word keeps the
      * reading it always had, and fewer words supplying longer leading runs are tried only after that.
+     * Lowercase linking words inside the full name may supply no letter, and the full name may end
+     * with one word that supplies none, as "injections" ends "intra-articular corticosteroid
+     * injections (IACs)".
      */
     private static Optional<AcronymExpansion> ordinary(String name, int start, String term, int offset) {
         List<MatchResult> words = WORD.matcher(name).results().toList();
         List<String> parts = parts(term);
-        int most = Math.min(parts.stream().mapToInt(String::length).sum(), words.size());
+        long linking = words.stream().filter(word -> LINKING.contains(word.group())).count();
+        int most = Math.toIntExact(
+            Math.min(parts.stream().mapToInt(String::length).sum() + linking + 1, words.size())
+        );
         return IntStream.iterate(most, count -> count > 0, count -> count - 1)
             .mapToObj(count -> words.subList(words.size() - count, words.size()))
             .filter(
                 trailing -> trailing.getFirst().start() == 0 || name.charAt(trailing.getFirst().start() - 1) != '-'
-            ).filter(trailing -> spells(trailing.stream().map(MatchResult::group).toList(), parts))
+            ).filter(trailing -> named(trailing.stream().map(MatchResult::group).toList(), parts))
             .findFirst()
             .map(trailing -> new AcronymExpansion(term, start + trailing.getFirst().start(), offset));
+    }
+
+    private static boolean named(List<String> words, List<String> parts) {
+        return Stream.of(words, words.subList(0, words.size() - 1)).filter(candidate -> !candidate.isEmpty())
+            .flatMap(AcronymExpansions::linked).anyMatch(candidate -> spells(candidate, parts));
+    }
+
+    /*
+     * Every selection of the interior linking words is left out in turn, so a linking word may still
+     * supply its initial, as "of" may in "Bank of America".
+     */
+    private static Stream<List<String>> linked(List<String> words) {
+        List<Integer> interior = IntStream.range(1, words.size() - 1)
+            .filter(index -> LINKING.contains(words.get(index))).boxed().toList();
+        return IntStream.range(0, 1 << interior.size()).mapToObj(
+            selection -> IntStream.range(0, words.size()).filter(
+                index -> !interior.contains(index) || (selection & (1 << interior.indexOf(index))) == 0
+            ).mapToObj(words::get).toList()
+        );
     }
 
     /*
