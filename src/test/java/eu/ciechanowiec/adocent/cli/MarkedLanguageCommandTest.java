@@ -60,12 +60,13 @@ class MarkedLanguageCommandTest {
         run.document(DOCUMENT, EXAMPLES);
         List<JsonNode> found = findings(run, DOCUMENT);
         List<String> identifiers = identifiers(found);
-        assertTrue(identifiers.containsAll(Set.of(AMERICAN, SPELLING, CONSISTENT)), identifiers.toString());
+        assertTrue(identifiers.containsAll(Set.of(AMERICAN, CONSISTENT)), identifiers.toString());
+        assertFalse(identifiers.contains(SPELLING), identifiers.toString());
         assertFalse(identifiers.contains(INLINE));
         assertFalse(identifiers.contains("LanguageTool.MORFOLOGIK_RULE_PL_PL"));
         assertTrue(
             found.stream().filter(
-                finding -> Set.of(AMERICAN, SPELLING, CONSISTENT).contains(finding.get(RULE_FIELD).asString())
+                finding -> Set.of(AMERICAN, CONSISTENT).contains(finding.get(RULE_FIELD).asString())
             ).allMatch(
                 finding -> DOCUMENT.equals(finding.get("path").asString()) && finding.get("line").asInt() == 6
             )
@@ -75,11 +76,20 @@ class MarkedLanguageCommandTest {
     @Test
     void acceptsTheOriginalEnglishSuppressionsInThePolishGuidelineExample(@TempDir Path root) {
         CommandRun run = LintCommandTest.prepared(root);
-        String suppression = "// adocent-disable-next-line " + String.join(", ", AMERICAN, SPELLING, CONSISTENT);
+        String suppression = "// adocent-disable-next-line " + String.join(", ", AMERICAN, CONSISTENT);
         run.document(DOCUMENT, EXAMPLES.replace(BAD, suppression + "\n" + BAD));
         Outcome outcome = run.perform("lint", DOCUMENT, "--json");
         assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.diagnostics() + outcome.output());
         assertEquals(0, LintCommandTest.parsed(outcome).size());
+    }
+
+    @Test
+    void reportsOtherEnglishMisspellingsUnderTheEnglishSpellingRule(@TempDir Path root) {
+        CommandRun run = LintCommandTest.prepared(root);
+        run.document(DOCUMENT, "= Test\n\n[.lang-en]\nThe label lists the writting team.\n");
+        List<String> identifiers = identifiers(findings(run, DOCUMENT));
+        assertTrue(identifiers.contains(SPELLING), identifiers.toString());
+        assertFalse(identifiers.contains("LanguageTool.MORFOLOGIK_RULE_PL_PL"));
     }
 
     @Test
