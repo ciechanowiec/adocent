@@ -26,17 +26,24 @@ import org.junit.jupiter.params.provider.ValueSource;
  * period or following a legal unit designates an inserted article in Polish and an article or paragraph
  * in English. Neither is reported, while a wrong ordinal ending stays reported in both languages, also
  * after a unit that designates another number.
+ *
+ * <p>The Polish term {@code okres wylęgania} names a period in any case of {@code okres} and is no
+ * reflexive verb missing {@code się}, while a reflexive verb without the pronoun stays reported, and
+ * English has no such verb to report. A full date after {@code od} or {@code from} is no range in
+ * either language, while a range written with a dash, including one without a year, stays reported in
+ * both.
  */
 class PolishBoundaryGrammarTest {
 
     private static final Set<String> POLISH = Set.of(
         "NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU", "BRAK_PRZECINKA_GDY", "ROWNIE_JAK",
-        "ZDANIE_PODRZEDNE_Z_KTORY_LUB_JAKI", "BRAK_PRZECINKA_ANI", "LICZEBNIKI"
+        "ZDANIE_PODRZEDNE_Z_KTORY_LUB_JAKI", "BRAK_PRZECINKA_ANI", "LICZEBNIKI", "ZWROTNE_BEZ_SIE",
+        "OD_X_Y_OD_X_DO_Y"
     );
 
     private static final Set<String> ENGLISH = Set.of(
         "CD_NN", "COMMA_PARENTHESIS_WHITESPACE", "PLURAL_THAT_WHICH_WHO_AGREEMENT", "ENGLISH_WORD_REPEAT_RULE",
-        "ORDINAL_NUMBER_SUFFIX"
+        "ORDINAL_NUMBER_SUFFIX", "FROM_X_Y"
     );
 
     @TempDir

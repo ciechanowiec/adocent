@@ -109,12 +109,20 @@
       "reason": "Optional editorial feedback that also flags ordinary Polish grammatical endings and technical phrases."
     },
     {
+      "id": "SIE_SENT_END",
+      "reason": "Objects to się closing an impersonal clause, where Polish places it."
+    },
+    {
       "id": "SINGULAR_THAT_WHICH_WHO_AGREEMENT",
       "reason": "Misreads ordinary noun phrases as relative clauses."
     },
     {
       "id": "TOILET",
       "reason": "Gives regional-sensitivity advice that does not apply to plain prose."
+    },
+    {
+      "id": "USED_FOR_VBG",
+      "reason": "Objects to used to with a purpose infinitive, which is standard English."
     },
     {
       "id": "USELESS_THAT",

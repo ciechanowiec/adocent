@@ -61,3 +61,17 @@ POLISH,Rozdział 2a omawia zwroty.,LICZEBNIKI,10
 ENGLISH,The 2st chapter covers refunds.,ORDINAL_NUMBER_SUFFIX,5
 POLISH,Według art. 3 to już 5ty raz.,LICZEBNIKI,22
 ENGLISH,"Under Article 3, this is the 5nd time.",ORDINAL_NUMBER_SUFFIX,30
+POLISH,Wirus wylęga w organizmie przez dwa tygodnie.,ZWROTNE_BEZ_SIE,7
+ENGLISH,The virus incubates in in the body for two weeks.,ENGLISH_WORD_REPEAT_RULE,21
+POLISH,Ludwik niczego nie bał.,ZWROTNE_BEZ_SIE,20
+ENGLISH,Ludwik was afraid of of nothing.,ENGLISH_WORD_REPEAT_RULE,19
+POLISH,Gorączka pojawia po okresie wylęgania.,ZWROTNE_BEZ_SIE,10
+ENGLISH,The fever appears after the incubation period period.,ENGLISH_WORD_REPEAT_RULE,40
+POLISH,Festiwal trwa od 12-17 lutego.,OD_X_Y_OD_X_DO_Y,15
+ENGLISH,The festival runs from 12 - 17 February.,FROM_X_Y,19
+POLISH,Przeciwciała odnotowuje się od 2-3 dni po wystąpieniu wysypki.,OD_X_Y_OD_X_DO_Y,29
+ENGLISH,Antibodies are detected from 2 - 3 days after the rash appears.,FROM_X_Y,25
+POLISH,Bilet kosztuje od 10 - 20 zł.,OD_X_Y_OD_X_DO_Y,16
+ENGLISH,The ticket costs from 10 - 20 dollars.,FROM_X_Y,18
+POLISH,Zapisy trwają od 15.05 - 20.05.,OD_X_Y_OD_X_DO_Y,15
+ENGLISH,Registration runs from 15 - 20 May.,FROM_X_Y,19

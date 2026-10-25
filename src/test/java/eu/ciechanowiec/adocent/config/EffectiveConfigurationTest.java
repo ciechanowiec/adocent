@@ -57,6 +57,10 @@ class EffectiveConfigurationTest {
 
     private static final RuleId SPACED_HYPHEN = new RuleId(LANGUAGE_TOOL, "DYWIZ");
 
+    private static final RuleId PURPOSE_INFINITIVE = new RuleId(LANGUAGE_TOOL, "USED_FOR_VBG");
+
+    private static final RuleId CLOSING_REFLEXIVE = new RuleId(LANGUAGE_TOOL, "SIE_SENT_END");
+
     private static final RuleId RELATIVE_AGREEMENT = new RuleId(
         LANGUAGE_TOOL, "SINGULAR_THAT_WHICH_WHO_AGREEMENT"
     );
@@ -234,6 +238,22 @@ class EffectiveConfigurationTest {
     @Test
     void shipsThePolishSpacedHyphenRuleOff() {
         assertFalse(of("rules: {}", Language.POLISH).enabled(SPACED_HYPHEN));
+    }
+
+    /*
+     * The English rule objects to a purpose infinitive after "used", and the Polish one to "się"
+     * closing an impersonal clause. Both are standard in their language, so each ships off in a
+     * document of its language and stays available to a project that turns it on.
+     */
+    @Test
+    void shipsGrammarRulesOffWhereTheyObjectToStandardWordOrder() {
+        assertFalse(of("rules: {}", Language.ENGLISH).enabled(PURPOSE_INFINITIVE));
+        assertFalse(of("rules: {}", Language.POLISH).enabled(CLOSING_REFLEXIVE));
+        String written = """
+            rules:
+              LanguageTool.SIE_SENT_END: on
+            """;
+        assertTrue(of(written, Language.POLISH).enabled(CLOSING_REFLEXIVE));
     }
 
     @Test
