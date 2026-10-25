@@ -6,5 +6,21 @@
     "line": 3,
     "column": 5,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.LyHyphens",
+    "message": "'highly-rated' hyphenates after an adverb ending in 'ly', which reads as one word already",
+    "line": 5,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Prose.LyHyphens",
+    "message": "'fully-automated' hyphenates after an adverb ending in 'ly', which reads as one word already",
+    "line": 5,
+    "column": 45,
+    "severity": "error"
   }
 ]
