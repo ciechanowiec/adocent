@@ -185,8 +185,8 @@
     "name": "DeclarativeHeading",
     "languages": "any",
     "severity": "error",
-    "summary": "Question heading or an established finite copular clause",
-    "rationale": "A question withholds the information the heading exists to give and reads as a teaser in the table of contents.",
+    "summary": "Question heading, a heading that opens a clause with a subordinating word such as If or Jeśli, or an established finite copular clause",
+    "rationale": "A question withholds the information the heading exists to give and reads as a teaser in the table of contents. A clause such as If You Win Your Case states a condition where the heading names a topic.",
     "reference": "README-guideline-writing.adoc#declarative-headings",
     "failingExample": "== How Does Eviction Work?"
   },

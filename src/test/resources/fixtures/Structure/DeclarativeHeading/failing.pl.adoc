@@ -1,3 +1,5 @@
 = Dokument
 
 == Jak działa usuwanie wpisów?
+
+== Jeśli wygrasz sprawę

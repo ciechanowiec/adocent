@@ -6,5 +6,13 @@
     "line": 3,
     "column": 26,
     "severity": "error"
+  },
+  {
+    "path": "failing.en.adoc",
+    "rule": "Structure.DeclarativeHeading",
+    "message": "Heading is a clause opening with 'If'; name the topic with a noun phrase",
+    "line": 5,
+    "column": 4,
+    "severity": "error"
   }
 ]

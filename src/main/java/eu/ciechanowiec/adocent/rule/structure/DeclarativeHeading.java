@@ -8,12 +8,13 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Rejects a question or an unambiguous bounded copular clause in a real heading.
+ * Rejects a question, a subordinate clause or an unambiguous bounded copular clause in a real heading.
  *
  * <p>A heading states the topic of its section outright as a noun phrase.
  * A question withholds the very information the heading exists to give and reads as a teaser in a
@@ -37,6 +38,8 @@ record DeclarativeHeading(Vocabulary vocabulary) implements BuiltInCheck {
         return new StructureReading(parsed).actualHeadings().stream()
             .map(
                 heading -> finding(heading).or(
+                    () -> clause.subordinate(heading.wording()).map(opening -> subordinate(heading, opening))
+                ).or(
                     () -> clause.predicate(heading.wording())
                         .map(offset -> statement(heading, offset))
                 )
@@ -49,6 +52,15 @@ record DeclarativeHeading(Vocabulary vocabulary) implements BuiltInCheck {
         return new Finding(
             heading.line().span(column, column),
             "Heading states a finite clause; name the topic with a noun phrase", Optional.empty()
+        );
+    }
+
+    private static Finding subordinate(Heading heading, MatchResult opening) {
+        int column = heading.column() + opening.start(1);
+        return new Finding(
+            heading.line().span(column, column + opening.group(1).length() - 1),
+            "Heading is a clause opening with '%s'; name the topic with a noun phrase".formatted(opening.group(1)),
+            Optional.empty()
         );
     }
 

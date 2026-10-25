@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.languagetool.AnalyzedTokenReadings;
 import org.languagetool.Languages;
@@ -35,6 +36,31 @@ record HeadingClause(Language language, Vocabulary vocabulary) {
 
     private static final int EMPHASIZED_WORDS = 2;
 
+    /*
+     * A heading that opens with a subordinating word and goes on with a subject states a condition or
+     * a moment, such as If You Win Your Case, rather than naming a topic. When is left to the check of
+     * question-style openings, which reports every heading it opens.
+     */
+    private static final Pattern ENGLISH_SUBORDINATE = Pattern.compile(
+        "(?iu)^\\s*(if|unless|before|after|once|while)\\s+(.+)$"
+    );
+
+    private static final Pattern POLISH_SUBORDINATE = Pattern.compile("(?iu)^\\s*(jeśli|gdy|zanim)\\s+(.+)$");
+
+    private static final Pattern PRONOUN = Pattern.compile(
+        "(?iu)(?:i|you|we|they|he|she|it)(?:['\\u2019](?:re|ve|ll|d|s|m))?"
+    );
+
+    private static final Pattern DETERMINER = Pattern.compile(
+        "(?iu)the|a|an|your|my|our|their|his|her|its|this|that|these|those"
+    );
+
+    private static final Pattern WORD = Pattern.compile("[\\p{L}\\p{M}'\\u2019]+");
+
+    private static final List<String> ENGLISH_FINITE = List.of("VBZ", "VBD", "MD");
+
+    private static final List<String> POLISH_FINITE = List.of("verb:fin", "verb:praet", "verb:bedzie", "verb:pot");
+
     /**
      * Finds the first unambiguous copula after a simple ordinary noun phrase.
      *
@@ -50,6 +76,47 @@ record HeadingClause(Language language, Vocabulary vocabulary) {
             .filter(match -> this.subject(prose.substring(0, match.start())))
             .filter(match -> this.copula(match.group()))
             .map(MatchResult::start).findFirst();
+    }
+
+    /**
+     * Finds a subordinating word that opens the heading and a clause, with its subject, after it.
+     *
+     * <p>English requires a subject pronoun, or a determiner whose noun phrase is followed by a finite
+     * verb, so After an Earthquake stays a topic. Polish drops the pronoun, so the clause is
+     * established by a finite verb anywhere after Jeśli, Gdy or Zanim.
+     *
+     * @param text the unprotected author wording of the heading
+     * @return the subordinating word, with its source offset, when the clause is established
+     */
+    Optional<MatchResult> subordinate(String text) {
+        String prose = unformatted(text);
+        boolean english = this.language() == Language.ENGLISH;
+        return Optional.of((english ? ENGLISH_SUBORDINATE : POLISH_SUBORDINATE).matcher(prose))
+            .filter(Matcher::find)
+            .map(Matcher::toMatchResult)
+            .filter(match -> this.vocabulary().outsideName(text, match.start(1), match.end(1)))
+            .filter(match -> this.clause(WORD.matcher(match.group(2)).results().map(MatchResult::group).toList()));
+    }
+
+    private boolean clause(List<String> words) {
+        if (this.language() != Language.ENGLISH) {
+            return this.finite(words, POLISH_FINITE);
+        }
+        return pronounSubject(words) || this.determinedSubject(words);
+    }
+
+    private static boolean pronounSubject(List<String> words) {
+        return words.size() > 1 && PRONOUN.matcher(words.getFirst()).matches();
+    }
+
+    private boolean determinedSubject(List<String> words) {
+        return words.size() > 2 && DETERMINER.matcher(words.getFirst()).matches()
+            && this.finite(words.subList(2, words.size()), ENGLISH_FINITE);
+    }
+
+    private boolean finite(List<String> words, List<String> tags) {
+        return !words.isEmpty() && this.tags(words.stream().map(word -> word.toLowerCase(Locale.ROOT)).toList())
+            .stream().anyMatch(read -> tags.stream().anyMatch(read::hasPosTagStartingWith));
     }
 
     /**

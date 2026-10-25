@@ -24,6 +24,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class RealHeadingTest {
 
+    private static final String LEVEL = "== ";
+
     private static final DeclarativeHeading RULE = new DeclarativeHeading(new Vocabulary(Set.of()));
 
     @ParameterizedTest
@@ -33,15 +35,65 @@ class RealHeadingTest {
             "Collection Was Weekly", "Reports Were Ready", "That Task Is Easy"}
     )
     void rejectsEstablishedEnglishCopularClauses(String heading, @TempDir Path root) {
-        List<Finding> findings = RULE.findings(parsed(root, "== " + heading, Language.ENGLISH));
+        List<Finding> findings = RULE.findings(parsed(root, LEVEL + heading, Language.ENGLISH));
         assertEquals(1, findings.size());
         assertTrue(findings.getFirst().message().contains("finite clause"));
     }
 
     @ParameterizedTest
+    @ValueSource(
+        strings = {"If you win your case", "If You Win Your Case", "Before you make a claim", "After you make a claim",
+            "If you've already started a claim", "If you're having technical issues", "Unless you opt out",
+            "Once you apply", "While you wait for a decision", "If the respondent does not pay",
+            "After the storm passed", "If a payment can be late", "If it fails", "_If_ you win your case"}
+    )
+    void rejectsEnglishSubordinateClauses(String heading, @TempDir Path root) {
+        List<Finding> findings = RULE.findings(parsed(root, LEVEL + heading, Language.ENGLISH));
+        assertEquals(1, findings.size(), heading);
+        assertTrue(findings.getFirst().message().contains("clause opening with"), findings.getFirst().message());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"After an Earthquake", "Before the Meeting", "After the Last Update", "While Supplies Last",
+            "If Statements", "Once-Only Payments", "Before You", "After It", "Iffy Claims", "Afterward",
+            "Ifs and Buts", "When you can claim", "After the Annual Review"}
+    )
+    void preservesEnglishTopicsAfterASubordinatingWord(String heading, @TempDir Path root) {
+        assertEquals(List.of(), RULE.findings(parsed(root, LEVEL + heading, Language.ENGLISH)), heading);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Jeśli masz dziecko", "Jeśli wygrasz sprawę", "Gdy dziecko się urodzi", "Gdy urząd odrzucił wniosek",
+            "Zanim złożysz wniosek", "Zanim zaczniesz", "Jeśli pracodawca nie zapłaci", "_Jeśli_ masz dziecko"}
+    )
+    void rejectsPolishSubordinateClauses(String heading, @TempDir Path root) {
+        List<Finding> findings = RULE.findings(parsed(root, LEVEL + heading, Language.POLISH));
+        assertEquals(1, findings.size(), heading);
+        assertTrue(findings.getFirst().message().contains("clause opening with"), findings.getFirst().message());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Zanim złożenie wniosku", "Gdy dziecko", "Po trzęsieniu ziemi", "Jeśli tak", "Gdynia i okolice",
+            "Kiedy składasz dokumenty", "Przed złożeniem wniosku"}
+    )
+    void preservesPolishTopicsAfterASubordinatingWord(String heading, @TempDir Path root) {
+        assertEquals(List.of(), RULE.findings(parsed(root, LEVEL + heading, Language.POLISH)), heading);
+    }
+
+    @Test
+    void reportsTheSubordinatingWordAtItsSourceColumn(@TempDir Path root) {
+        List<Finding> findings = RULE.findings(parsed(root, "== If you win your case", Language.ENGLISH));
+        assertEquals(4, findings.getFirst().span().startColumn());
+        assertEquals(5, findings.getFirst().span().endColumn());
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"Odbiór jest cotygodniowy", "Raporty są gotowe"})
     void rejectsEstablishedPolishCopularClauses(String heading, @TempDir Path root) {
-        assertEquals(1, RULE.findings(parsed(root, "== " + heading, Language.POLISH)).size());
+        assertEquals(1, RULE.findings(parsed(root, LEVEL + heading, Language.POLISH)).size());
     }
 
     @ParameterizedTest
@@ -52,7 +104,7 @@ class RealHeadingTest {
             "No Claims That a Task Is Easy"}
     )
     void preservesNounsModifiersNamesAndUnestablishedSubjects(String heading, @TempDir Path root) {
-        assertEquals(List.of(), RULE.findings(parsed(root, "== " + heading, Language.ENGLISH)));
+        assertEquals(List.of(), RULE.findings(parsed(root, LEVEL + heading, Language.ENGLISH)));
     }
 
     @ParameterizedTest
@@ -61,7 +113,7 @@ class RealHeadingTest {
             "Materiały, które są wymagane"}
     )
     void preservesPolishNamesModifiersAndRelativeNounPhrases(String heading, @TempDir Path root) {
-        assertEquals(List.of(), RULE.findings(parsed(root, "== " + heading, Language.POLISH)));
+        assertEquals(List.of(), RULE.findings(parsed(root, LEVEL + heading, Language.POLISH)));
     }
 
     @Test
@@ -127,7 +179,7 @@ class RealHeadingTest {
     @ParameterizedTest
     @ValueSource(strings = {"*Collection* Is Weekly", "_Collection_ Is Weekly", "Collection *Is* Weekly"})
     void retainsTheOriginalCopulaColumnThroughEmphasis(String heading, @TempDir Path root) {
-        Finding finding = RULE.findings(parsed(root, "== " + heading, Language.ENGLISH)).getFirst();
+        Finding finding = RULE.findings(parsed(root, LEVEL + heading, Language.ENGLISH)).getFirst();
         assertEquals("== ".length() + heading.indexOf("Is") + 1, finding.span().startColumn());
     }
 

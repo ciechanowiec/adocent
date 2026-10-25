@@ -1,3 +1,5 @@
 = Dokument
 
 == Działanie usuwania wpisów
+
+== Po wygraniu sprawy
