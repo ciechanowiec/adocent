@@ -33,12 +33,16 @@ class TermFormTest {
 
     private static final char TYPOGRAPHIC_APOSTROPHE = 0x2019;
 
+    private static final char EM_DASH = 0x2014;
+
+    private static final String CALLOUT = "[source,java]\n----\nint x = 1; // <1>\n----\n";
+
     @TempDir
     private Path root;
 
     static Stream<Arguments> english() {
         return Stream.of(
-            Arguments.of("The Price List is attached. Customers read the price list online.", List.of("price list")),
+            Arguments.of("The Price List is attached. Customers read the price list online.", List.of("Price List")),
             Arguments.of(
                 "The full-page cache holds copies. A purge empties the full page cache.", List.of("full page cache")
             ),
@@ -48,17 +52,17 @@ class TermFormTest {
             ),
             Arguments.of(
                 "The Error Log is rotated.\n\n|===\n|Name |Days\n\n|Retention |the error log\n|===",
-                List.of("error log")
+                List.of("Error Log")
             ),
-            Arguments.of("* the Price List for dealers\n* the price list for resellers", List.of("price list")),
+            Arguments.of("* the Price List for dealers\n* the price list for resellers", List.of("Price List")),
             Arguments.of(
                 "The Price List is attached.\n\n" + FILLER.repeat(DISTANT) + "Dealers read the price list.",
-                List.of("price list")
+                List.of("Price List")
             ),
-            Arguments.of("The Price List is attached. The new price list is shorter.", List.of("price list")),
+            Arguments.of("The Price List is attached. The new price list is shorter.", List.of("Price List")),
             Arguments.of(
                 "The Supplier Portal stores records. The supplier portal's records persist.",
-                List.of("supplier portal's")
+                List.of("Supplier Portal")
             ),
             Arguments.of(
                 "The full-page cache's size changes. The full page cache stores data.", List.of("full page cache")
@@ -190,6 +194,81 @@ class TermFormTest {
         );
     }
 
+    /*
+     * A tie between a capitalized and a lowercase form, a capital a list label or a callout places at a
+     * sentence start, and link text that quotes a title. Each language has the same five reported and
+     * five accepted scenarios.
+     */
+    static Stream<Arguments> englishPlacement() {
+        return Stream.of(
+            Arguments.of(
+                "The host runs many Virtual Machines (VMs). Each host keeps a pool of virtual machines.",
+                List.of("Virtual Machines")
+            ),
+            Arguments.of(
+                ". Heat sources -- the Weather reports ignore fires.\n. Local weather reports are late.",
+                List.of("Weather reports")
+            ),
+            Arguments.of(
+                CALLOUT
+                    + "<1> Each file and the Error log grow very quickly at night.\n\nOperators read the error log.",
+                List.of("Error log")
+            ),
+            Arguments.of(
+                "Open https://example.com/list[your Price List^]. Customers read the price list online.",
+                List.of("Price List")
+            ),
+            Arguments.of("The team knows the API Gateway. Clients know the api gateway.", List.of("api gateway"))
+        );
+    }
+
+    static Stream<String> englishPlacementAccepted() {
+        return Stream.of(
+            ". Heat sources -- Weather reports ignore fires.\n. Local weather reports are late.",
+            ". Heat sources " + EM_DASH + " Weather reports ignore fires.\n. Local weather reports are late.",
+            CALLOUT + "<1> Error log entries grow very quickly at night.\n\nOperators read the error log.",
+            "Read the https://example.com/basics[FreeBSD Basics^] chapter. It covers the FreeBSD basics in depth.",
+            "See the https://example.com/heat[Technical Manual: Heat Stress^] page. Workers report heat stress early."
+        );
+    }
+
+    static Stream<Arguments> polishPlacement() {
+        return Stream.of(
+            Arguments.of(
+                "Serwer uruchamia wiele Maszyn Wirtualnych (VM). Każdy serwer ma pulę maszyn wirtualnych.",
+                List.of("Maszyn Wirtualnych")
+            ),
+            Arguments.of(
+                ". Źródła ciepła -- nawet Prognozy pogody pomijają pożary.\n. Lokalne prognozy pogody się spóźniają.",
+                List.of("Prognozy pogody")
+            ),
+            Arguments.of(
+                CALLOUT
+                    + "<1> Każdy plik i Dziennik błędów rosną bardzo szybko w nocy.\n\nOperator czyta dziennik błędów.",
+                List.of("Dziennik błędów")
+            ),
+            Arguments.of(
+                "Otwórz https://example.com/cennik[swój Cennik Główny^]. Klienci czytają cennik główny w sieci.",
+                List.of("Cennik Główny")
+            ),
+            Arguments.of("Zespół zna Bramkę API. Klient zna bramkę api.", List.of("bramkę api"))
+        );
+    }
+
+    static Stream<String> polishPlacementAccepted() {
+        return Stream.of(
+            ". Źródła ciepła -- Prognozy pogody pomijają pożary.\n. Lokalne prognozy pogody się spóźniają.",
+            ". Źródła ciepła " + EM_DASH
+                + " Prognozy pogody pomijają pożary.\n. Lokalne prognozy pogody się spóźniają.",
+            CALLOUT
+                + "<1> Dziennik błędów rośnie bardzo szybko w nocy.\n\nOperator czyta dziennik błędów.",
+            "Przeczytaj rozdział https://example.com/podstawy[Podstawowe Pojęcia Systemu^]. Opisuje podstawowe pojęcia"
+                + " systemu szczegółowo.",
+            "Zobacz stronę https://example.com/stres[Podręcznik techniczny: Stres Cieplny^]. Pracownicy zgłaszają stres"
+                + " cieplny wcześnie."
+        );
+    }
+
     @ParameterizedTest
     @MethodSource("english")
     void reportsEveryOtherFormOfAnEnglishTerm(String body, List<String> reported) {
@@ -211,6 +290,30 @@ class TermFormTest {
     @ParameterizedTest
     @MethodSource("polishAccepted")
     void acceptsWhatPolishGrammarAndMarkupExplain(String body) {
+        assertEquals(List.of(), new PolishText(this.root).checked(RULE, body), body);
+    }
+
+    @ParameterizedTest
+    @MethodSource("englishPlacement")
+    void namesTheEnglishFormThePlaceOfACapitalLeavesOpen(String body, List<String> reported) {
+        assertEquals(reported, reported(new EnglishText(this.root).checked(RULE, body)), body);
+    }
+
+    @ParameterizedTest
+    @MethodSource("englishPlacementAccepted")
+    void acceptsAnEnglishCapitalItsPlaceOrATitleExplains(String body) {
+        assertEquals(List.of(), new EnglishText(this.root).checked(RULE, body), body);
+    }
+
+    @ParameterizedTest
+    @MethodSource("polishPlacement")
+    void namesThePolishFormThePlaceOfACapitalLeavesOpen(String body, List<String> reported) {
+        assertEquals(reported, reported(new PolishText(this.root).checked(RULE, body)), body);
+    }
+
+    @ParameterizedTest
+    @MethodSource("polishPlacementAccepted")
+    void acceptsAPolishCapitalItsPlaceOrATitleExplains(String body) {
         assertEquals(List.of(), new PolishText(this.root).checked(RULE, body), body);
     }
 

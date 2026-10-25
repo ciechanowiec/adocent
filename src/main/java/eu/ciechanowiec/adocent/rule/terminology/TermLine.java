@@ -13,10 +13,12 @@ import java.util.stream.Stream;
  * and wording in italics mentions words rather than using them, as in "the term is written
  * _approved budget_", so neither takes part in a term.
  *
- * <p>The line also knows where its markup rather than the author decides the case of a word: in link
- * text, which names its target in the case of that target, in a bold paragraph header, which is
- * written in sentence case, in a stretch written in title case, such as a table cell labeling a row,
- * and throughout a line whose markup dictates the case of all its words, such as a heading.
+ * <p>The line also knows where its markup rather than the author decides the case of a word: in the
+ * text of a cross-reference, which names its target in the case of that target, in link text that
+ * quotes a title, mostly of capitalized words, as {@code [FreeBSD Basics^]} does, in a bold paragraph
+ * header, which is written in sentence case, in a stretch written in title case, such as a table cell
+ * labeling a row, and throughout a line whose markup dictates the case of all its words, such as a
+ * heading.
  *
  * @param wording  the line with everything that is not author wording blanked out
  * @param written  the same line as its author wrote it
@@ -36,6 +38,10 @@ record TermLine(String wording, String written, boolean dictated) {
     );
 
     private static final Pattern LINK_TEXT = Pattern.compile("xref:[^\\[\\s]*\\[(.*?)]");
+
+    private static final Pattern TITLE_LINK = Pattern.compile(
+        "\\b(?:https?|ftp|irc|file|mailto|link):[^\\[\\s]*\\[([^\\]]*)]"
+    );
 
     private static final Pattern PARAGRAPH_HEADER = Pattern.compile("^\\s*(?:\\.+\\s+)?(\\*[^*]+\\*)");
 
@@ -60,9 +66,11 @@ record TermLine(String wording, String written, boolean dictated) {
      */
     List<List<TermWord>> runs(TermReading reading) {
         String text = unquoted(this.wording());
-        Stream<MatchResult> marked = Stream.concat(
-            LINK_TEXT.matcher(this.written()).results(), PARAGRAPH_HEADER.matcher(text).results()
+        Stream<MatchResult> links = Stream.concat(
+            LINK_TEXT.matcher(this.written()).results(),
+            TITLE_LINK.matcher(this.written()).results().filter(TermLine::title)
         );
+        Stream<MatchResult> marked = Stream.concat(links, PARAGRAPH_HEADER.matcher(text).results());
         List<MatchResult> labels = Stream.concat(marked, SEGMENT.matcher(text).results().filter(TermLine::titled))
             .toList();
         return new TermCut(this, text, reading, labels).runs();
@@ -86,6 +94,20 @@ record TermLine(String wording, String written, boolean dictated) {
     private static boolean titled(MatchResult segment) {
         List<String> words = SEGMENT_WORD.matcher(segment.group()).results().map(MatchResult::group).toList();
         return words.size() > 1 && words.stream().allMatch(word -> MINOR.contains(word) || capital(word));
+    }
+
+    /*
+     * Link text is a title when it opens with a capital, has at least two words and most of the words
+     * title case would capitalize are capitalized. Link text such as "your Online Account" opens with
+     * the sentence around it rather than with a title.
+     */
+    private static boolean title(MatchResult link) {
+        List<String> words = SEGMENT_WORD.matcher(link.group(1)).results()
+            .map(MatchResult::group)
+            .filter(word -> !MINOR.contains(word))
+            .toList();
+        long capitals = words.stream().filter(TermLine::capital).count();
+        return words.size() > 1 && capital(words.getFirst()) && capitals * 2 > words.size();
     }
 
     private static boolean capital(String word) {

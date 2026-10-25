@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -16,10 +17,13 @@ import java.util.stream.Stream;
  * is cased by choice can choose, because a word at the start of a sentence, in a heading or in a
  * bold label opening a list item shows the case of its position rather than of the term. Among
  * those occurrences, the case the document writes most often in the middle of a sentence, outside
- * a label of capitalized words opening a list item, is the choice,
- * and the earliest of equally frequent cases wins, so one capitalized occurrence ahead of several
- * lowercase ones is the occurrence reported. For diacritics, the first occurrence the dictionary
- * knows every word of chooses, because the misspelled form is never the choice.
+ * a label of capitalized words opening a list item, is the choice, so one capitalized occurrence
+ * ahead of several lowercase ones is the occurrence reported. Of two equally frequent cases that
+ * differ only in capitalized words the other writes in lowercase, the lowercase one wins, because a
+ * capital the document writes no more often than the lowercase form is the departure from it.
+ * Otherwise the earliest of equally frequent cases wins. For diacritics,
+ * the first occurrence the dictionary knows every word of chooses, because the misspelled form is
+ * never the choice.
  *
  * @param first   the first occurrence of each term
  * @param cased   the first occurrence of each term in its most frequent case, among occurrences with
@@ -32,6 +36,10 @@ record TermChoices(
     Map<String, TermSpan> first, Map<String, TermSpan> cased, Map<String, TermSpan> ordered,
     Map<String, TermSpan> spelled, boolean polish
 ) {
+
+    private static final String CAPITALIZED = "C";
+
+    private static final String LOWERCASE = "l";
 
     TermChoices {
         first = Map.copyOf(first);
@@ -151,9 +159,34 @@ record TermChoices(
         Map<String, Long> counts = cased.stream()
             .filter(span -> !span.labeled())
             .collect(Collectors.groupingBy(TermChoices::casing, Collectors.counting()));
-        BinaryOperator<TermSpan> commoner = (chosen, later) -> count(counts, later) > count(counts, chosen)
-            ? later : chosen;
+        BinaryOperator<TermSpan> commoner = (chosen, later) -> commoner(counts, chosen, later);
         return chosen(cased.stream(), TermSpan::key, commoner);
+    }
+
+    private static TermSpan commoner(Map<String, Long> counts, TermSpan chosen, TermSpan later) {
+        long earlier = count(counts, chosen);
+        long next = count(counts, later);
+        boolean oftener = next > earlier;
+        boolean lowercase = next == earlier && lowered(chosen, later);
+        return oftener || lowercase ? later : chosen;
+    }
+
+    /*
+     * The later occurrence writes in lowercase a word the chosen one capitalizes, and every other word
+     * as the chosen one does. A word in capitals is an acronym, whose lowercase spelling is no
+     * likelier to be the document's choice, so it has to match.
+     */
+    private static boolean lowered(TermSpan chosen, TermSpan later) {
+        List<String> before = chosen.words().stream().map(TermWord::shape).toList();
+        List<String> after = later.words().stream().map(TermWord::shape).toList();
+        boolean kept = IntStream.range(0, before.size()).allMatch(
+            index -> before.get(index).equals(after.get(index)) || lowered(before.get(index), after.get(index))
+        );
+        return kept && !before.equals(after);
+    }
+
+    private static boolean lowered(String before, String after) {
+        return CAPITALIZED.equals(before) && LOWERCASE.equals(after);
     }
 
     private static long count(Map<String, Long> counts, TermSpan span) {

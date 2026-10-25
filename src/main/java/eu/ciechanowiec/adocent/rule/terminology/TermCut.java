@@ -20,8 +20,10 @@ import java.util.regex.Pattern;
  * the name it inflects. Any other apostrophe ends the word before it.
  *
  * <p>The case of a word is the author's choice unless its position dictates it: at the start of the
- * line, a sentence, a list item or a table cell, after a colon, inside one of the labels of the line
- * or anywhere on a line whose markup dictates the case of all its words.
+ * line, a sentence, a list item, a callout or a table cell, after a colon, after a label opening a
+ * list item and ending in a dash, as {@code Weather} in {@code . Heat sources -- Weather reports lag},
+ * inside one of the labels of the line or anywhere on a line whose markup dictates the case of all its
+ * words.
  *
  * @param line    the line being cut
  * @param text    the wording of the line with its quotations blanked out
@@ -41,6 +43,14 @@ record TermCut(TermLine line, String text, TermReading reading, List<MatchResult
     private static final String SKIPPED = " \t*_\"'([-=#+";
 
     private static final String OPENING = ".!?:|";
+
+    /*
+     * What stands before a word that opens a sentence after a dash label of a list item or after the
+     * marker of a callout.
+     */
+    private static final Pattern LABELED = Pattern.compile(
+        "\\s*(?:[.*]+|-)\\s+[^.!?:;,]+?\\s(?:\\u2014|\\u2013|--)\\s+|\\s*<(?:\\d+|\\.)>\\s+"
+    );
 
     TermCut {
         labels = List.copyOf(labels);
@@ -144,6 +154,10 @@ record TermCut(TermLine line, String text, TermReading reading, List<MatchResult
     }
 
     private boolean opening(int start) {
+        return LABELED.matcher(this.text().substring(0, start)).matches() || this.punctuated(start);
+    }
+
+    private boolean punctuated(int start) {
         int before = start - 1;
         while (before >= 0 && SKIPPED.indexOf(this.text().charAt(before)) >= 0) {
             before--;

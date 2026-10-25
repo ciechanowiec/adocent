@@ -29,7 +29,8 @@ import java.util.stream.Stream;
  * the first occurrence chose is then the form of the term: the hyphen or space between two words,
  * the diacritics of a Polish word and, for a name, the order a Polish name puts its words in. The
  * case of every word whose case the language leaves to the author is the case the document writes
- * most often in the middle of a sentence. Every other occurrence written otherwise is reported
+ * most often in the middle of a sentence, and lowercase when it writes a capital no more often than
+ * lowercase. Every other occurrence written otherwise is reported
  * once, at the longest occurrence its run writes.
  *
  * <p>A single word or a two-word spelling written in two forms that differ only in how the word is

@@ -2,9 +2,9 @@
   {
     "path": "failing.en.adoc",
     "rule": "Terminology.TermForm",
-    "message": "'error log' conflicts with the document's form 'Error Log'",
+    "message": "'Error Log' conflicts with the document's form 'error log'",
     "line": 3,
-    "column": 53,
+    "column": 5,
     "severity": "error"
   },
   {

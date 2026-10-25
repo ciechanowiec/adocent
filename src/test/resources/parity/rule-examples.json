@@ -3097,8 +3097,8 @@
   {
     "rule": "Terminology.TermForm",
     "scenario": "case-mismatch",
-    "en": "The Error Log is stored. Operators read the <error>error log</error>.",
-    "pl": "Zespół sprawdza Dziennik Błędów. Operator otwiera <error>dziennik błędów</error>."
+    "en": "The <error>Error Log</error> is stored. Operators read the error log.",
+    "pl": "Zespół sprawdza <error>Dziennik Błędów</error>. Operator otwiera dziennik błędów."
   },
   {
     "rule": "Terminology.TermForm",
@@ -3133,14 +3133,14 @@
   {
     "rule": "Terminology.TermForm",
     "scenario": "list-owner",
-    "en": ". The Error Log is stored.\n. Operators read the <error>error log</error>.",
-    "pl": ". Zespół sprawdza Dziennik Błędów.\n. Operator otwiera <error>dziennik błędów</error>."
+    "en": ". The <error>Error Log</error> is stored.\n. Operators read the error log.",
+    "pl": ". Zespół sprawdza <error>Dziennik Błędów</error>.\n. Operator otwiera dziennik błędów."
   },
   {
     "rule": "Terminology.TermForm",
     "scenario": "table-body",
-    "en": "The Error Log is stored.\n\n|===\n|Name |Details\n\n|Check |the <error>error log</error>\n|===",
-    "pl": "Zespół sprawdza Dziennik Błędów.\n\n|===\n|Nazwa |Opis\n\n|Kontrola |otwórz <error>dziennik błędów</error>\n|==="
+    "en": "The <error>Error Log</error> is stored.\n\n|===\n|Name |Details\n\n|Check |the error log\n|===",
+    "pl": "Zespół sprawdza <error>Dziennik Błędów</error>.\n\n|===\n|Nazwa |Opis\n\n|Kontrola |otwórz dziennik błędów\n|==="
   },
   {
     "rule": "Terminology.TermForm",
@@ -3157,8 +3157,8 @@
   {
     "rule": "Terminology.TermForm",
     "scenario": "distant-occurrence",
-    "en": "The Error Log is stored.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nOperators read the <error>error log</error>.",
-    "pl": "Zespół sprawdza Dziennik Błędów.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nOperator otwiera <error>dziennik błędów</error>."
+    "en": "The <error>Error Log</error> is stored.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nThe file is available.\n\nOperators read the error log.",
+    "pl": "Zespół sprawdza <error>Dziennik Błędów</error>.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nPlik jest dostępny.\n\nOperator otwiera dziennik błędów."
   },
   {
     "rule": "Terminology.TermForm",
@@ -3169,8 +3169,8 @@
   {
     "rule": "Terminology.TermForm",
     "scenario": "link-label",
-    "en": "The Error Log is stored. Read https://example.invalid/log[the <error>error log</error>].",
-    "pl": "Zespół sprawdza Dziennik Błędów. Otwórz https://example.invalid/log[<error>dziennik błędów</error>]."
+    "en": "The <error>Error Log</error> is stored. Read https://example.invalid/log[the error log].",
+    "pl": "Zespół sprawdza <error>Dziennik Błędów</error>. Otwórz https://example.invalid/log[dziennik błędów]."
   },
   {
     "rule": "Terminology.TermForm",

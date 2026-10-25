@@ -1,6 +1,6 @@
 = Title
 
+// adocent-disable-next-line Terminology.TermForm
 The Error Log is rotated daily.
 
-// adocent-disable-next-line Terminology.TermForm
 Operators check the error log after a restart.

@@ -2,9 +2,9 @@
   {
     "path": "applicable.pl.adoc",
     "rule": "Terminology.TermForm",
-    "message": "'dziennik błędów' conflicts with the document's form 'Dziennik Błędów'",
+    "message": "'Dziennik Błędów' conflicts with the document's form 'dziennik błędów'",
     "line": 8,
-    "column": 51,
+    "column": 17,
     "severity": "error"
   }
 ]
