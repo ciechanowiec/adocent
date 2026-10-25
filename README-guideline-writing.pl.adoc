@@ -1976,7 +1976,7 @@ assert response.status_code == 202
 [[zapis-kodu]]
 ==== Kod i identyfikatory czcionką o stałej szerokości
 
-. [[formatowanie-literalow-technicznych]]Literały techniczne, takie jak kod, identyfikatory, ścieżki plików, klucze konfiguracji i nagłówki protokołów, zapisuje się czcionką o stałej szerokości. Identyfikatory mają dokładnie taką postać jak w kodzie, łącznie z wielkością liter.
+. [[formatowanie-literalow-technicznych]]Literały techniczne, takie jak kod, identyfikatory, numery wersji, ścieżki plików, klucze konfiguracji i nagłówki protokołów, zapisuje się czcionką o stałej szerokości. Identyfikatory mają dokładnie taką postać jak w kodzie, łącznie z wielkością liter.
 +
 [.bad-example]
 .{bad-icon} Zły przykład
@@ -2706,7 +2706,7 @@ Urząd https://council.example.com/waste/schedule[odbiera odpady z gospodarstw d
 [[znaczenie-formatowania-srodtekstowego]]
 === Odrębne zastosowania kursywy, pogrubienia i czcionki stałej szerokości
 
-[[role-formatowania-srodtekstowego]]Każdy znacznik śródtekstowy ma jedną rolę. Fragment pisany czcionką o stałej szerokości oznacza literały techniczne, takie jak ścieżki, domeny, adresy IP, rozszerzenia plików, klucze konfiguracji, nagłówki HTTP lub identyfikatory, zgodnie z xref:#formatowanie-literalow-technicznych[regułą formatowania kodu]. Kursywa oznacza termin fachowy, termin obcojęzyczny, nazwę własną produktu lub elementu interfejsu, słowo przywołane jako słowo i słowo wyróżnione dla podkreślenia. Pogrubienia używa się wyłącznie dla xref:#naglowek-akapitu[nagłówków akapitów].
+[[role-formatowania-srodtekstowego]]Każdy znacznik śródtekstowy ma jedną rolę. Fragment pisany czcionką o stałej szerokości oznacza literały techniczne, takie jak ścieżki, domeny, adresy IP, rozszerzenia plików, numery wersji, klucze konfiguracji, nagłówki HTTP lub identyfikatory, zgodnie z xref:#formatowanie-literalow-technicznych[regułą formatowania kodu]. Kursywa oznacza termin fachowy, termin obcojęzyczny, nazwę własną produktu lub elementu interfejsu, słowo przywołane jako słowo i słowo wyróżnione dla podkreślenia. Pogrubienia używa się wyłącznie dla xref:#naglowek-akapitu[nagłówków akapitów].
 
 [.bad-example]
 .{bad-icon} Zły przykład

@@ -1946,7 +1946,7 @@ assert response.status_code == 202
 [[code-markup]]
 ==== Code and Identifiers in Monospaced Type
 
-. [[technical-literal-formatting]]Technical literals, such as code, identifiers, file paths, configuration keys, and protocol headers, are set in a monospaced font. Identifiers are written exactly as they appear in code, including case.
+. [[technical-literal-formatting]]Technical literals, such as code, identifiers, version numbers, file paths, configuration keys, and protocol headers, are set in a monospaced font. Identifiers are written exactly as they appear in code, including case.
 +
 [.bad-example]
 .{bad-icon} Bad example
@@ -2674,7 +2674,7 @@ The council https://council.example.com/waste/schedule[collects household waste 
 [[inline-formatting-semantics]]
 === Distinct Uses for Italics, Bold, and Monospaced Text
 
-[[inline-markup-roles]]Each inline mark has one role. A monospaced span marks technical literals, such as paths, domains, IP addresses, file extensions, configuration keys, HTTP headers, or identifiers, as the xref:#technical-literal-formatting[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold is used only for xref:#paragraph-header[paragraph headers].
+[[inline-markup-roles]]Each inline mark has one role. A monospaced span marks technical literals, such as paths, domains, IP addresses, file extensions, version numbers, configuration keys, HTTP headers, or identifiers, as the xref:#technical-literal-formatting[code-formatting rule] prescribes. Italics mark a term of art, a foreign-language term, the proper name of a product or interface element, a word mentioned as a word, and a word that carries emphasis. Bold is used only for xref:#paragraph-header[paragraph headers].
 
 [.bad-example]
 .{bad-icon} Bad example
