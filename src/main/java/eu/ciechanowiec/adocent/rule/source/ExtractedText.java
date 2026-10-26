@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.source;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -31,14 +30,6 @@ import java.util.Optional;
  * @param cache what the models read in the sources of the project on earlier runs
  */
 record ExtractedText(Path file, RecognitionCache cache) {
-
-    private static final String PAGES = "pdftotext";
-
-    private static final String ENCODING = "-enc";
-
-    private static final String UNICODE = "UTF-8";
-
-    private static final String SAID = "-";
 
     private static final ReadingMemo READ = new ReadingMemo(CellBudget.CELLS);
 
@@ -117,9 +108,7 @@ record ExtractedText(Path file, RecognitionCache cache) {
      * text is not.
      */
     private ReadText pages() {
-        ReadText layer = ReadText.read(
-            new ToolRun(List.of(PAGES, ENCODING, UNICODE, this.file().toString(), SAID)).said()
-        );
+        ReadText layer = ReadText.read(new PdfText(this.file()).read());
         return layer.text()
             .map(_ -> layer)
             .orElseGet(() -> ReadText.recognized(new RasterizedPages(this.file()).recognized()));

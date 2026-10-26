@@ -5,7 +5,7 @@
       "suffixes": [
         ".pdf"
       ],
-      "text": "Text extracted from PDF pages. Optical character recognition is used only when the entire PDF has no text layer.",
+      "text": "Text extracted from PDF pages, preserving smaller raised digits and lowercase letters as superscripts. Optical character recognition is used only when the entire PDF has no text layer; it does not preserve superscript geometry.",
       "locators": [
         "page N",
         "pages N-M",
@@ -17,7 +17,7 @@
       "suffixes": [
         ".docx"
       ],
-      "text": "Paragraphs, footnotes, and endnotes.",
+      "text": "Paragraphs, footnotes, and endnotes, preserving explicit superscript runs.",
       "locators": [
         "section NAME",
         "section NUMBER",
@@ -74,7 +74,7 @@
         ".htm",
         ".xhtml"
       ],
-      "text": "Visible text, excluding scripts and styles.",
+      "text": "Visible text, excluding scripts and styles, preserving superscript elements.",
       "locators": []
     },
     {

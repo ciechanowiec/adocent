@@ -216,6 +216,9 @@ record XmlText(String written) {
     }
 
     private static String run(XMLStreamReader read, String name) throws XMLStreamException {
+        if ("r".equals(name)) {
+            return OfficeRun.text(read);
+        }
         if (RUN.equals(name)) {
             return read.getElementText();
         }

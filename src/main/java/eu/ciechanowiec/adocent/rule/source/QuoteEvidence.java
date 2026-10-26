@@ -29,7 +29,8 @@ import java.util.stream.Collectors;
  *
  * <p>The search is over whitespace-collapsed text on both sides and is otherwise exact, because a
  * quote is verbatim wording and the line breaks and indentation a source happens to carry are not
- * part of it. Text the recognition models read is searched with every whitespace character removed
+ * part of it. Superscripts keep their distinction from ordinary characters, with Unicode digits and
+ * caret notation compared alike. Text the recognition models read is searched with every whitespace character removed
  * from both sides instead, because the models predict the spaces between words rather than measure
  * them, and a space they lost is not a letter the source lacks. Nothing else about the two texts is
  * normalized: a quote that differs from its source in a letter or a case differs from its source.
@@ -334,7 +335,8 @@ record QuoteEvidence(SourceReading reading) {
         }
 
         private static String comparable(CharSequence text, boolean recognized) {
-            return recognized ? ANY_SPACE.matcher(text).replaceAll(NOTHING) : collapsed(text);
+            String normalized = SuperscriptText.comparable(text.toString());
+            return recognized ? ANY_SPACE.matcher(normalized).replaceAll(NOTHING) : collapsed(normalized);
         }
 
         private static String collapsed(CharSequence text) {

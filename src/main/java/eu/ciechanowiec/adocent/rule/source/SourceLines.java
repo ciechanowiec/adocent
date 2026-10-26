@@ -84,11 +84,12 @@ record SourceLines(String collapsed, List<Integer> starts) {
     /**
      * Reads the numbered parts of a text that a given character ends.
      *
-     * @param text   the text to split
-     * @param ending the character that ends every part but the last
+     * @param written the text to split
+     * @param ending  the character that ends every part but the last
      * @return the parts, collapsed as the whole-file search collapses the text
      */
-    static SourceLines split(String text, char ending) {
+    static SourceLines split(String written, char ending) {
+        String text = SuperscriptText.comparable(written);
         Matcher runs = RUN.matcher(text);
         StringBuilder collapsed = new StringBuilder(text.length());
         List<Integer> starts = new ArrayList<>(List.of(0));

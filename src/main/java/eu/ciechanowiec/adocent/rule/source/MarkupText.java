@@ -39,14 +39,33 @@ record MarkupText(String written) {
 
     private static final String SPACE = " ";
 
+    private static final Pattern SUPERSCRIPT = Pattern.compile("<sup(?:\\s[^<>]*)?>", Pattern.CASE_INSENSITIVE);
+
+    private static final Pattern SUPERSCRIPT_END = Pattern.compile("</sup\\s*>", Pattern.CASE_INSENSITIVE);
+
     /**
      * Reads the text the page shows.
      *
      * @return the visible text, with the markup and the hidden elements gone
      */
     String visible() {
-        String bare = dropped(dropped(shown(this.written()), "<!--", "-->"), "<", ">");
+        String visible = dropped(shown(this.written()), "<!--", "-->");
+        String bare = dropped(raised(visible), "<", ">");
         return new CharacterReferences(bare).resolved();
+    }
+
+    private static String raised(String page) {
+        StringBuilder marked = new StringBuilder(page.length());
+        Matcher opening = SUPERSCRIPT.matcher(page);
+        Matcher closing = SUPERSCRIPT_END.matcher(page);
+        int copied = 0;
+        while (opening.find(copied) && closing.find(opening.end())) {
+            String content = dropped(page.substring(opening.end(), closing.start()), "<", ">", "");
+            marked.append(page, copied, opening.start()).append('^')
+                .append(content).append('^');
+            copied = closing.end();
+        }
+        return marked.append(page, copied, page.length()).toString();
     }
 
     /*
@@ -91,12 +110,16 @@ record MarkupText(String written) {
      * after it leaves the rest of the page as written, because no later opening has one either.
      */
     private static String dropped(String page, String open, String close) {
+        return dropped(page, open, close, SPACE);
+    }
+
+    private static String dropped(String page, String open, String close, String replacement) {
         StringBuilder kept = new StringBuilder(page.length());
         int copied = 0;
         int start = page.indexOf(open);
         int end = start < 0 ? -1 : page.indexOf(close, start + open.length());
         while (end >= 0) {
-            kept.append(page, copied, start).append(SPACE);
+            kept.append(page, copied, start).append(replacement);
             copied = end + close.length();
             start = page.indexOf(open, copied);
             end = start < 0 ? -1 : page.indexOf(close, start + open.length());

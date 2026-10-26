@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import eu.ciechanowiec.adocent.document.CharacterReferences;
 import java.util.regex.Pattern;
@@ -74,6 +75,44 @@ class MarkupTextTest {
     void readsManyCommentsThatNeverCloseInOnePass() {
         String page = "<p>open</p>" + "<!--".repeat(OPENINGS);
         assertEquals(SPACE + "open" + SPACE + "<!--".repeat(OPENINGS), new MarkupText(page).visible());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Art. 21<sup>1</sup>.", "Art. 21<SUP class=\"unit\">1</SUP>.",
+            "Art. 21<sup><b>1</b></sup>."
+        }
+    )
+    void keepsExplicitSuperscriptsAttachedToTheirUnitNumber(String page) {
+        assertEquals("Art. 21^1^.", new MarkupText(page).visible());
+    }
+
+    @Test
+    void keepsConsecutiveSuperscriptsAndFootnoteMarkers() {
+        assertEquals(
+            "word^9^ art. 300^9^^7^", new MarkupText("word<sup>9</sup> art. 300<sup>9</sup><sup>7</sup>").visible()
+        );
+    }
+
+    @Test
+    void preservesWrittenWhitespaceInsideASuperscript() {
+        assertEquals("21^1 2^", new MarkupText("21<sup>1 2</sup>").visible());
+        assertEquals("21^\n1\n^", new MarkupText("21<sup>\n<b>1</b>\n</sup>").visible());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"&nbsp;", "&#160;", "&#xA0;", "&#8239;"})
+    void preservesNonbreakingSuperscriptSpacingWithoutExposingOrdinaryDigits(String reference) {
+        String visible = new MarkupText("word<sup>1" + reference + "2</sup>").visible();
+        String space = new CharacterReferences(reference).resolved();
+        assertEquals("word^1" + space + "2^", visible);
+        assertFalse(SuperscriptText.comparable(visible).contains(SuperscriptText.comparable("1")));
+    }
+
+    @Test
+    void readsUnclosedSuperscriptTagsInOnePass() {
+        assertEquals("The gate is open.", new MarkupText("<sup>".repeat(OPENINGS) + SHOWN).visible().strip());
     }
 
     private static String expressed(String page) {
