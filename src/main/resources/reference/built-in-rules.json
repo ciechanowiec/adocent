@@ -2006,5 +2006,16 @@
     "rationale": "Polish marks an ordinal number written in digits with a period, so 18 roku życia reads as a cardinal number with the wrong form of the noun until the period shows the order.",
     "reference": "README.adoc#built-in-rules",
     "failingExample": "Świadczenie przysługuje do ukończenia 18 roku życia."
+  },
+  {
+    "id": "Polish.LegalUnitReference",
+    "group": "Polish",
+    "name": "LegalUnitReference",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Polish statutory references outside the catalog grammar",
+    "rationale": "Polish references name units in statutory order, retain inserted identifiers as AsciiDoc superscripts, and omit layout parentheses. An open-ended reference does not identify its full range.",
+    "reference": "README.adoc#polish-legal-writing",
+    "failingExample": "Przepis art. 4 § 1 pkt 4 lit. a) k.s.h. określa wyjątek."
   }
 ]

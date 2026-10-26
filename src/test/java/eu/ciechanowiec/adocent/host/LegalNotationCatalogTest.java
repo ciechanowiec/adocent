@@ -3,7 +3,10 @@ package eu.ciechanowiec.adocent.host;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import eu.ciechanowiec.adocent.notation.LegalUnit;
+import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -29,6 +32,31 @@ class LegalNotationCatalogTest {
             List.of("i", "oraz", "lub", "albo", "and", "or"),
             new CarriedJson("polish-legal-notation").parsed().get("unitPhrases").get("listJoins")
                 .valueStream().map(JsonNode::asString).toList()
+        );
+    }
+
+    @Test
+    void declaresTheStatutoryHierarchyIndependentlyOfAuxiliaryLabels() {
+        assertEquals(
+            List.of("art.", "§", "ust.", "pkt", "ppkt", "lit.", "tiret", "zd."),
+            PolishLegalNotation.units().stream().map(LegalUnit::keyword).toList()
+        );
+        assertEquals(
+            IntStream.rangeClosed(1, 8).boxed().toList(),
+            PolishLegalNotation.units().stream().map(LegalUnit::order).toList()
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"units", "designations", "ordinals", "designationNotation", "unitPhrases"})
+    void refusesAMissingGrammarSection(String section) {
+        tools.jackson.databind.node.ObjectNode catalog = (tools.jackson.databind.node.ObjectNode) new CarriedJson(
+            "polish-legal-notation"
+        ).parsed();
+        catalog.remove(section);
+        assertThrows(
+            FailedRunException.class,
+            () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
         );
     }
 

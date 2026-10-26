@@ -1,7 +1,10 @@
 package eu.ciechanowiec.adocent.notation;
 
 import eu.ciechanowiec.adocent.host.CarriedJson;
+import java.util.Comparator;
 import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import tools.jackson.databind.JsonNode;
 
@@ -29,5 +32,86 @@ public final class PolishLegalNotation {
      */
     public static List<String> listJoins() {
         return CATALOG.get("unitPhrases").get("listJoins").valueStream().map(JsonNode::asString).toList();
+    }
+
+    /**
+     * Gives the statutory hierarchy, leaving page and publication labels outside that hierarchy.
+     *
+     * @return the units in the order a reference writes them
+     */
+    public static List<LegalUnit> units() {
+        return CATALOG.get("units").valueStream().filter(unit -> unit.has("order"))
+            .map(PolishLegalNotation::unit).sorted(Comparator.comparingInt(LegalUnit::order)).toList();
+    }
+
+    private static LegalUnit unit(JsonNode entry) {
+        JsonNode rejected = entry.get("rejected");
+        return new LegalUnit(
+            entry.get("keyword").asString(), entry.get("order").asInt(), entry.get("designation").asString(),
+            rejected.valueStream().map(
+                form -> new RejectedUnitForm(
+                    form.get("form").asString(), form.get("canonical").asString(), form.get("context").asString()
+                )
+            ).toList()
+        );
+    }
+
+    /**
+     * Gives the accepted designation grammar for a catalog kind.
+     *
+     * @param kind the designation kind a statutory unit declares
+     * @return the complete designation pattern
+     */
+    public static String designationPattern(String kind) {
+        return CATALOG.get("designations").get(kind).get("pattern").asString().replace("{ordinal}", ordinalPattern());
+    }
+
+    /**
+     * Gives an author-facing example of a designation.
+     *
+     * @param kind the designation kind a statutory unit declares
+     * @return the catalog's symbolic example
+     */
+    public static String designationExample(String kind) {
+        return CATALOG.get("designations").get(kind).get("example").asString();
+    }
+
+    /**
+     * Gives the closed grammar of simple ordinals and a tens word followed by a units word.
+     *
+     * @return the pattern for a written ordinal designation
+     */
+    public static String ordinalPattern() {
+        JsonNode ordinals = CATALOG.get("ordinals");
+        String ones = alternatives(ordinals.get("ones").valueStream().map(JsonNode::asString).toList());
+        String standalone = alternatives(ordinals.get("standalone").valueStream().map(JsonNode::asString).toList());
+        String tens = alternatives(ordinals.get("tens").valueStream().map(JsonNode::asString).toList());
+        return "(?:" + ones + "|" + standalone + "|" + tens + "(?:\\s+" + ones + ")?)";
+    }
+
+    /**
+     * Gives rejected open-ended phrases and the instruction that replaces them.
+     *
+     * @return the rejected phrases within a legal reference
+     */
+    public static List<RejectedUnitForm> rejectedPhrases() {
+        return CATALOG.get("unitPhrases").get("rejected").valueStream()
+            .map(
+                form -> new RejectedUnitForm(
+                    form.get("form").asString(), form.get("canonical").asString(),
+                    "author-prose"
+                )
+            )
+            .toList();
+    }
+
+    /**
+     * Quotes literal catalog entries for use in a matching pattern.
+     *
+     * @param words the literal alternatives
+     * @return a grouped pattern with no case folding
+     */
+    public static String alternatives(List<String> words) {
+        return words.stream().map(Pattern::quote).collect(Collectors.joining("|", "(?:", ")"));
     }
 }

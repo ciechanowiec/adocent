@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class SentencesTest {
 
@@ -44,6 +45,30 @@ class SentencesTest {
         DocumentSource source = new Fixtures(workspace).sources("Pierwsze zdanie. Drugie zdanie.\n");
         List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, POLISH_END), Language.POLISH);
         assertEquals(List.of("Pierwsze zdanie.", "Drugie zdanie."), found.stream().map(Sentence::text).toList());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            POLISH|Przepis art. 299 § 1 zd. 2 reguluje umowę.|To wyjątek.
+            ENGLISH|Article 299 paragraph 1 sentence 2 governs the agreement.|This is an exception.
+            POLISH|Przepis art. 4 pkt 4 ppkt b reguluje umowę.|To wyjątek.
+            ENGLISH|Article 4 point 4 subsection (b) governs the agreement.|This is an exception.
+            POLISH|Przepis lit. a tiret drugie reguluje umowę.|To wyjątek.
+            ENGLISH|Letter (a) second indent governs the agreement.|This is an exception.
+            POLISH|Przepis zd. pierwsze reguluje umowę.|To wyjątek.
+            ENGLISH|The first sentence governs the agreement.|This is an exception.
+            """
+    )
+    void keepsAUnitLabelWithItsDesignationAndTheNextSentenceSeparate(
+        Language language, String first, String second, @TempDir Path workspace
+    ) {
+        String written = first + " " + second;
+        DocumentSource source = new Fixtures(workspace).sources(written);
+        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language);
+        assertEquals(List.of(first, second), found.stream().map(Sentence::text).toList());
+        assertEquals(first.length() + 2, found.getLast().span().startColumn());
     }
 
     @ParameterizedTest

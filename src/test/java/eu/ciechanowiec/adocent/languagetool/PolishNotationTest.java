@@ -201,6 +201,52 @@ class PolishNotationTest {
         assertTrue(this.rulesOf(prose, Language.ENGLISH).contains(ENGLISH_SPELLING), prose);
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            POLISH|Wyjątek opisuje art. 299 § 1 zd. 2 ustawy.
+            ENGLISH|The exception is described in Article 299 paragraph 1 sentence 2 of the act.
+            POLISH|Wyjątek opisuje art. 4 § 1 pkt 4 ppkt b ustawy.
+            ENGLISH|The exception is described in Article 4 paragraph 1 point 4 subsection (b) of the act.
+            POLISH|Wyjątek opisuje art. 4 § 1 lit. a tiret drugie ustawy.
+            ENGLISH|The exception is described in Article 4 paragraph 1 letter (a) second indent of the act.
+            """
+    )
+    void acceptsTheCatalogUnitsOnlyBesideTheirDesignations(Language language, String prose) {
+        assertFalse(
+            this.rulesOf(prose, language).contains(
+                language == Language.POLISH ? POLISH_SPELLING : ENGLISH_SPELLING
+            ), prose
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            POLISH|Wyjątek opisuje art. 299 § 1 zd. 2 ustawy o towarrah.
+            ENGLISH|The exception is described in Article 299 paragraph 1 sentence 2 of the act on godds.
+            POLISH|Wyjątek opisuje art. 4 § 1 pkt 4 ppkt b ustawy o towarrah.
+            ENGLISH|The exception is described in Article 4 paragraph 1 point 4 subsection (b) of the act on godds.
+            POLISH|Wyjątek opisuje art. 4 § 1 lit. a tiret drugie ustawy o towarrah.
+            ENGLISH|The exception is described in Article 4 paragraph 1 letter (a) second indent of the act on godds.
+            """
+    )
+    void keepsMisspellingsBesideRecognizedUnitReferences(Language language, String prose) {
+        assertTrue(
+            this.rulesOf(prose, language).contains(
+                language == Language.POLISH ? POLISH_SPELLING : ENGLISH_SPELLING
+            ), prose
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Wyraz zd. opisuje wyjątek.", "Wyraz ppkt opisuje wyjątek."})
+    void keepsUnknownLabelsOutsideALegalDesignation(String prose) {
+        assertTrue(this.rulesOf(prose, Language.POLISH).contains(POLISH_SPELLING), prose);
+    }
+
     private List<String> rulesOf(String prose, Language language) {
         return new LanguageToolCheck(this.parsed("= Title\n\n" + prose + "\n", language), NOTHING)
             .raised().stream().map(raised -> raised.rule().name()).toList();

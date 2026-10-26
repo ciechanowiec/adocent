@@ -1,20 +1,175 @@
 {
   "units": [
-    {"keyword": "art."},
-    {"keyword": "§"},
-    {"keyword": "ust."},
-    {"keyword": "pkt"},
-    {"keyword": "ppkt"},
-    {"keyword": "lit."},
-    {"keyword": "zd."},
-    {"keyword": "tiret"},
-    {"keyword": "poz."},
-    {"keyword": "Nr"},
-    {"keyword": "nr"},
-    {"keyword": "t."},
-    {"keyword": "s."}
+    {
+      "keyword": "art.",
+      "order": 1,
+      "designation": "number-superscript-letter",
+      "rejected": [
+        {
+          "form": "Art.",
+          "context": "mid-sentence",
+          "canonical": "art."
+        }
+      ]
+    },
+    {
+      "keyword": "§",
+      "order": 2,
+      "designation": "number-superscript",
+      "rejected": [
+        {
+          "form": "par.",
+          "context": "author-prose",
+          "canonical": "§"
+        }
+      ]
+    },
+    {
+      "keyword": "ust.",
+      "order": 3,
+      "designation": "number-letter",
+      "rejected": []
+    },
+    {
+      "keyword": "pkt",
+      "order": 4,
+      "designation": "number-letter",
+      "rejected": []
+    },
+    {
+      "keyword": "ppkt",
+      "order": 5,
+      "designation": "letter",
+      "rejected": []
+    },
+    {
+      "keyword": "lit.",
+      "order": 6,
+      "designation": "letter",
+      "rejected": []
+    },
+    {
+      "keyword": "zd.",
+      "order": 8,
+      "designation": "number-or-ordinal-word",
+      "rejected": []
+    },
+    {
+      "keyword": "tiret",
+      "order": 7,
+      "designation": "ordinal-word",
+      "rejected": []
+    },
+    {
+      "keyword": "poz."
+    },
+    {
+      "keyword": "Nr"
+    },
+    {
+      "keyword": "nr"
+    },
+    {
+      "keyword": "t."
+    },
+    {
+      "keyword": "s."
+    }
   ],
   "unitPhrases": {
-    "listJoins": ["i", "oraz", "lub", "albo", "and", "or"]
+    "listJoins": [
+      "i",
+      "oraz",
+      "lub",
+      "albo",
+      "and",
+      "or"
+    ],
+    "joins": [
+      "w zw. z"
+    ],
+    "rejected": [
+      {
+        "form": "i nast.",
+        "canonical": "an explicit range, such as art. 151-300"
+      }
+    ]
+  },
+  "designations": {
+    "number-superscript-letter": {
+      "pattern": "[0-9]+(?:\\^[0-9]+\\^)?[a-z]?",
+      "example": "N[^k^][a]"
+    },
+    "number-superscript": {
+      "pattern": "[0-9]+(?:\\^[0-9]+\\^)?",
+      "example": "N[^k^]"
+    },
+    "number-letter": {
+      "pattern": "[0-9]+[a-z]?",
+      "example": "N[a]"
+    },
+    "letter": {
+      "pattern": "[a-z]",
+      "example": "x"
+    },
+    "ordinal-word": {
+      "pattern": "{ordinal}",
+      "example": "pierwsze"
+    },
+    "number-or-ordinal-word": {
+      "pattern": "(?:[0-9]+|{ordinal})",
+      "example": "N lub pierwsze"
+    }
+  },
+  "ordinals": {
+    "ones": [
+      "pierwsze",
+      "drugie",
+      "trzecie",
+      "czwarte",
+      "piąte",
+      "szóste",
+      "siódme",
+      "ósme",
+      "dziewiąte"
+    ],
+    "standalone": [
+      "dziesiąte",
+      "jedenaste",
+      "dwunaste",
+      "trzynaste",
+      "czternaste",
+      "piętnaste",
+      "szesnaste",
+      "siedemnaste",
+      "osiemnaste",
+      "dziewiętnaste",
+      "setne"
+    ],
+    "tens": [
+      "dwudzieste",
+      "trzydzieste",
+      "czterdzieste",
+      "pięćdziesiąte",
+      "sześćdziesiąte",
+      "siedemdziesiąte",
+      "osiemdziesiąte",
+      "dziewięćdziesiąte"
+    ]
+  },
+  "designationNotation": {
+    "superscript": "^k^",
+    "rejected": [
+      "Nᵏ",
+      "N(k)",
+      "N.k",
+      "x)"
+    ],
+    "canonical": [
+      "N^k^",
+      "N^k^",
+      "N^k^",
+      "x"
+    ]
   }
 }

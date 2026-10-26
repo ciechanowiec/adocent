@@ -2,6 +2,8 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
+import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -66,6 +68,8 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         String masked = new ReferenceCode(FootnoteMarkup.blanked(raw)).masked();
         boolean[] referenced = ReferenceNaming.interior(masked);
         boolean[] named = TechnicalToken.interior(masked);
+        List<LegalUnitSpan> units = this.language() == Language.POLISH
+            ? new LegalReferenceGrammar(masked).units() : List.of();
         String segmented = opened(masked);
         List<Sentence> found = new ArrayList<>();
         int start = 0;
@@ -73,12 +77,21 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         for (String piece : SentenceBoundaries.in(segmented, this.language())) {
             cursor += piece.length();
             int end = FootnoteMarkup.attachedEnd(raw, cursor);
-            if (end > start && outside(raw, referenced, end) && outside(raw, named, end)) {
+            if (end > start && outside(raw, referenced, end) && outside(raw, named, end) && outsideUnits(units, end)) {
                 this.sentence(raw, start, end).ifPresent(found::add);
                 start = end;
             }
         }
         return List.copyOf(found);
+    }
+
+    /*
+     * A catalog label such as "zd." stays with its designation even when the embedded segmenter
+     * does not know the abbreviation. Only an interior boundary is removed; the sentence after
+     * the complete reference still starts at its original position.
+     */
+    private static boolean outsideUnits(List<LegalUnitSpan> units, int end) {
+        return units.stream().noneMatch(unit -> unit.match().start() < end && end < unit.match().end());
     }
 
     /*

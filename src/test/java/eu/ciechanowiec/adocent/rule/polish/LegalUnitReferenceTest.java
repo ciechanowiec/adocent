@@ -1,0 +1,141 @@
+package eu.ciechanowiec.adocent.rule.polish;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.rule.PolishText;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * Statutory references preserve identifier values and leave quoted and literal evidence intact.
+ */
+class LegalUnitReferenceTest {
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        textBlock = """
+            art. 4 § 1 pkt 4 lit. a) k.s.h.|lit. a
+            art. 299 §1 k.s.h.|§ 1
+            art. 299 par. 1 k.s.h.|§ 1
+            Art. 210 § 1 k.s.h.|art. 210
+            art. 21¹ § 1 k.s.h.|art. 21^1^
+            art. 300⁹⁷ § 1 k.s.h.|art. 300^97^
+            art. 300(15) § 2 k.s.h.|art. 300^15^
+            art. 300.15 § 2 k.s.h.|art. 300^15^
+            art. 21^1^-21¹⁶ k.s.h.|art. 21^1^-21^16^
+            § 1¹ k.s.h.|§ 1^1^
+            § 1(2) k.s.h.|§ 1^2^
+            pkt 3) k.s.h.|pkt 3
+            ppkt b) k.s.h.|ppkt b
+            art.210 k.s.h.|art. 210
+            """
+    )
+    void repairsOnlyNotationWithoutChangingTheIdentifier(String written, String canonical, @TempDir Path root) {
+        List<Finding> found = findings(root, "Przepis " + written + " reguluje umowę.");
+        assertEquals(1, found.size(), found.toString());
+        assertEquals(Optional.of(canonical), found.getFirst().replacement());
+        assertTrue(found.getFirst().message().contains(canonical));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Przepis art. 210 § 1 k.s.h. reguluje umowę.",
+            "Przepis art. 299 § 1 zd. 2 k.s.h. określa wyjątek.",
+            "Przepis art. 4 § 1 pkt 4 ppkt b lit. a tiret drugie k.s.h. określa wyjątek.",
+            "Przepis art. 21^1^-21^16^ k.s.h. reguluje umowę.",
+            "Przepis art. 58 § 1 k.c. w zw. z art. 17 § 1 k.s.h. określa wyjątek.",
+            "Art. 210 § 1 k.s.h. reguluje umowę.",
+            "To przepis. Art. 210 § 1 k.s.h. reguluje umowę.",
+            "Przepis art. 21^1^a § 1^2^ ust. 2a pkt 3b ppkt c lit. d k.s.h. określa wyjątek.",
+            "Przepis ust. 2 i 2a k.s.h. określa wyjątek.",
+            "Przepis art. 2, 3 i 4 k.s.h. określa wyjątek.",
+            "Przepis zd. pierwsze oraz drugie k.s.h. określa wyjątek.",
+            "Przepis tiret dwudzieste pierwsze k.s.h. określa wyjątek.",
+            "Przepis art.\n210 § 1 k.s.h. reguluje umowę.",
+            "Przepis art. 2,\n3 i 4 k.s.h. określa wyjątek.",
+            "Przepis art. 4 § 1 pkt 2\n\nust. 1 k.s.h. określa wyjątek.",
+            ". Przepis art. 4 pkt 2\n. Przepis ust. 1 k.s.h.",
+            "Przepis art. 211 k.s.h. określa wyjątek.",
+            "Przepis (art. 4 § 1 lit. a) określa wyjątek.",
+            "Przykład `art. 300(15)` zachowuje zapis.",
+            "Wzór x¹ opisuje model, a 300.15 jest jego numerem.",
+            "Znak tiret otwiera wiersz."
+        }
+    )
+    void acceptsTheHierarchyListsAndIndependentLiteralNotation(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, body), body);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Przepis art. 4 pkt 2 ust. 1 k.s.h. określa wyjątek.",
+            "Przepis art. 4 § 1 § 2 k.s.h. określa wyjątek.",
+            "Przepis § 1a k.s.h. określa wyjątek.",
+            "Przepis ppkt 2 k.s.h. określa wyjątek.",
+            "Przepis lit. ab k.s.h. określa wyjątek.",
+            "Przepis ust. 2^1^ k.s.h. określa wyjątek.",
+            "Przepis tiret 2 k.s.h. określa wyjątek.",
+            "Przepis zd. 2a k.s.h. określa wyjątek.",
+            "Przepis art. 151 i nast. k.s.h. określa wyjątek.", "Przepis art. 4 pkt 2\nust. 1 k.s.h. określa wyjątek.",
+            "Przepis\nArt. 210 k.s.h. określa wyjątek.", "Przepis art.\n300(15) k.s.h. określa wyjątek."
+        }
+    )
+    void reportsWrongDesignationKindsOrderAndAnUnstatedRange(String body, @TempDir Path root) {
+        assertEquals(1, findings(root, body).size(), body);
+    }
+
+    @Test
+    void preservesQuotedEvidenceAndExactSourceTitles(@TempDir Path root) {
+        String body = """
+            [quote]
+            ____
+            Art. 300(15) §1 pkt 3) pozostaje bez zmian.
+            ____
+
+            Tekst.footnote:[<<akt>>, strona 1: "+art. 300(15) §1 lit. a)+".]
+
+            Tytuł _Art. 300(15) §1_ pozostaje bez zmian.
+
+            [bibliography]
+            == Źródła
+
+            . [[akt,Akt]]_Akt_
+            [horizontal.source-fields]
+            Tytuł:: Art. 300(15) §1
+            Typ:: Raport
+            Nie zarchiwizowano:: książka
+            """;
+        assertEquals(List.of(), findings(root, body));
+    }
+
+    @Test
+    void locatesTheMalformedUnitAtItsOriginalColumn(@TempDir Path root) {
+        String body = "Przepis art. 4 §1 określa wyjątek.";
+        Finding found = findings(root, body).getFirst();
+        assertEquals(body.indexOf('§') + 1, found.span().startColumn());
+        assertEquals(body.indexOf('§') + "§1".length(), found.span().endColumn());
+    }
+
+    @Test
+    void locatesAReferenceWhoseDesignationWraps(@TempDir Path root) {
+        Finding found = findings(root, "Przepis art.\n300.15 k.s.h. określa wyjątek.").getFirst();
+        assertEquals(3, found.span().startLine());
+        assertEquals(4, found.span().endLine());
+        assertEquals(Optional.of("art. 300^15^"), found.replacement());
+    }
+
+    private static List<Finding> findings(Path root, String body) {
+        return new PolishText(root).checked(new LegalUnitReference(), body);
+    }
+}

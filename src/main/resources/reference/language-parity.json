@@ -127,5 +127,10 @@
     "rule": "Polish.OrdinalPeriod",
     "counterparts": [],
     "reason": "Polish marks an ordinal number written in digits with a period. English writes the ordinal with a suffix, as in 18th, so the missing period has no English form."
+  },
+  {
+    "rule": "Polish.LegalUnitReference",
+    "counterparts": [],
+    "reason": "The unit labels, statutory hierarchy, inserted designations and reference phrases belong to Polish law. English legal systems use different unit hierarchies and citation grammars."
   }
 ]

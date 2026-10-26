@@ -1,9 +1,13 @@
 package eu.ciechanowiec.adocent.languagetool;
 
+import eu.ciechanowiec.adocent.notation.LegalUnit;
+import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedTokenReadings;
 import org.languagetool.rules.RuleMatch;
@@ -32,11 +36,16 @@ final class InsertedDesignation {
 
     private static final String PERIOD = ".";
 
-    private static final Set<String> JOINING = Set.of("i", "oraz", "lub", "albo", ",", "-");
+    private static final Set<String> JOINING = Stream.concat(
+        PolishLegalNotation.listJoins().stream(), Stream.of(",", "-")
+    ).collect(Collectors.toUnmodifiableSet());
 
-    private static final Set<String> CLOSED_UNITS = Set.of("art", "ust");
+    private static final Set<String> CLOSED_UNITS = PolishLegalNotation.units().stream().map(LegalUnit::keyword)
+        .filter(keyword -> keyword.endsWith(".")).map(keyword -> keyword.substring(0, keyword.length() - 1))
+        .collect(Collectors.toUnmodifiableSet());
 
-    private static final Set<String> BARE_UNITS = Set.of("pkt", "ppkt", "§");
+    private static final Set<String> BARE_UNITS = PolishLegalNotation.units().stream().map(LegalUnit::keyword)
+        .filter(keyword -> !keyword.endsWith(".")).collect(Collectors.toUnmodifiableSet());
 
     /**
      * Keeps a match unless it marks a designation closed by a period or following a legal unit.

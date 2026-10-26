@@ -1,0 +1,66 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Write 'lit. a' instead of 'lit. a)'",
+    "line": 3,
+    "column": 26,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Replace 'i nast.' with an explicit range, such as art. 151-300",
+    "line": 5,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Write '§ 1' instead of '§1'",
+    "line": 7,
+    "column": 18,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Write '§ 1' instead of 'par. 1'",
+    "line": 9,
+    "column": 18,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Write 'art. 210' instead of 'Art. 210'",
+    "line": 11,
+    "column": 9,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Write 'art. 21^1^' instead of 'art. 21¹'",
+    "line": 13,
+    "column": 9,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Write 'art. 300^15^' instead of 'art. 300(15)'",
+    "line": 15,
+    "column": 9,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Write 'art. 300^15^' instead of 'art. 300.15'",
+    "line": 17,
+    "column": 9,
+    "severity": "error"
+  }
+]

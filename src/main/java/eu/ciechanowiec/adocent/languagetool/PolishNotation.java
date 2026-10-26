@@ -1,17 +1,23 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
+import eu.ciechanowiec.adocent.notation.LegalUnit;
+import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
+import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.wording.OptionalEnding;
 import java.util.List;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.languagetool.rules.RuleMatch;
+import org.languagetool.rules.spelling.SpellingCheckRule;
 
 /**
  * A Polish sentence whose point references and alternative endings the grammar checker leaves alone.
  *
- * <p>Polish cites a point of an act by its designation and a closing parenthesis, as in
- * {@code art. 6 ust. 1 lit. f)} or {@code pkt 3)}. The parenthesis belongs to the designation and has
+ * <p>A quotation of a Polish act may keep a designation and a closing parenthesis, as in
+ * {@code art. 6 ust. 1 lit. f)} or {@code pkt 3)}. The parenthesis belongs to the quoted designation and has
  * no mate, so the engine reads it as a stray bracket and the letter before it as a misspelled word.
  * A designation of one or two lowercase letters, or a number with an optional letter, is therefore
  * a reference when it follows {@code lit.}, {@code pkt}, {@code ppkt}, {@code ust.} or {@code art.}
@@ -31,15 +37,21 @@ import org.languagetool.rules.RuleMatch;
  * @param text       the sentence as a reader is shown it
  * @param references the point references, each with its designation
  * @param endings    the words written with an alternative ending
+ * @param units      the catalog-backed unit references whose spelling is known in context
  */
-record PolishNotation(String text, List<MatchResult> references, List<MatchResult> endings) {
+record PolishNotation(String text, List<MatchResult> references, List<MatchResult> endings, List<LegalUnitSpan> units) {
 
     private static final Pattern REFERENCE = Pattern.compile(
-        "(?<![\\p{L}\\p{N}_])(?:lit\\.|pkt|ppkt|ust\\.|art\\.\\s+\\d+\\p{Ll}?)\\s+"
-            + "((?:\\p{Ll}{1,2}|\\d+\\p{Ll}?)\\))"
+        "(?<![\\p{L}\\p{N}_])(?:" + PolishLegalNotation.units().stream().map(PolishNotation::quotedLabel)
+            .collect(Collectors.joining("|")) + ")\\s+((?:\\p{Ll}{1,2}|\\d+\\p{Ll}?)\\))"
     );
 
     private static final int DESIGNATION = 1;
+
+    private static String quotedLabel(LegalUnit unit) {
+        return Pattern.quote(unit.keyword()) + ("number-superscript-letter".equals(unit.designation())
+            ? "(?:\\s+\\d+\\p{Ll}?)?" : "");
+    }
 
     /**
      * Copies the recognized occurrences for the lifetime of this sentence.
@@ -47,6 +59,7 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
     PolishNotation {
         references = List.copyOf(references);
         endings = List.copyOf(endings);
+        units = List.copyOf(units);
     }
 
     /**
@@ -58,10 +71,11 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
      */
     static PolishNotation of(String text, Language language) {
         if (language != Language.POLISH) {
-            return new PolishNotation(text, List.of(), List.of());
+            return new PolishNotation(text, List.of(), List.of(), List.of());
         }
         return new PolishNotation(
-            text, REFERENCE.matcher(text).results().toList(), OptionalEnding.polish(text)
+            text, REFERENCE.matcher(text).results().toList(), OptionalEnding.polish(text),
+            new LegalReferenceGrammar(text).units()
         );
     }
 
@@ -91,6 +105,12 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
             ending -> ending.start() <= match.getFromPos() && match.getToPos() <= ending.end()
                 && match.getToPos() > ending.start(OptionalEnding.ENDING)
         );
-        return !referenced && !ended;
+        return !referenced && !ended && !this.legalSpelling(match);
+    }
+
+    private boolean legalSpelling(RuleMatch match) {
+        return match.getRule() instanceof SpellingCheckRule
+            && this.units().stream().filter(LegalUnitSpan::validDesignations)
+                .anyMatch(unit -> unit.match().start() <= match.getFromPos() && match.getToPos() <= unit.match().end());
     }
 }

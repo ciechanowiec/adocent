@@ -34,7 +34,8 @@ public record PolishChecks(Vocabulary vocabulary) {
             new ConsistentSpelling(this.vocabulary()),
             new SubjectVerbAgreement(),
             new OpeningPhraseComma(),
-            new OrdinalPeriod()
+            new OrdinalPeriod(),
+            new LegalUnitReference()
         );
     }
 
