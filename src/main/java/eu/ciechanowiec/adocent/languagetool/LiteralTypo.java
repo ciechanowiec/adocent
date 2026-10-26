@@ -87,6 +87,9 @@ final class LiteralTypo {
     }
 
     private static String swap(String word, int at) {
-        return word.substring(0, at - 1) + word.charAt(at) + word.charAt(at - 1) + word.substring(at + 1);
+        StringBuilder swapped = new StringBuilder(word);
+        swapped.setCharAt(at - 1, word.charAt(at));
+        swapped.setCharAt(at, word.charAt(at - 1));
+        return swapped.toString();
     }
 }
