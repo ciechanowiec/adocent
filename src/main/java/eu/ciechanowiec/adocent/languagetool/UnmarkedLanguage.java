@@ -99,6 +99,20 @@ final class UnmarkedLanguage {
             .map(UnmarkedLanguage::said);
     }
 
+    /**
+     * Says whether the dictionary of the other language accepts a word the spelling rule objected to.
+     *
+     * @param word  the word the match covers, as the author wrote it
+     * @param match the spelling objection to the word
+     * @return whether the match comes from a spelling rule and the other language's dictionary
+     *         accepts the word
+     */
+    static boolean otherAccepts(String word, RuleMatch match) {
+        return Optional.ofNullable(OTHER.get(match.getRule().getId()))
+            .filter(other -> LanguageToolEngines.warmedWith(other, engine -> accepted(engine, word)))
+            .isPresent();
+    }
+
     private static String own(Language other) {
         return other == Language.ENGLISH ? "pl" : "en";
     }

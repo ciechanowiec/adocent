@@ -25,6 +25,10 @@ class TechnicalLiteralSpellingTest {
 
     private static final String SPACING = "SENTENCE_WHITESPACE";
 
+    private static final char SOFT_HYPHEN = 0x00AD;
+
+    private static final String MONOSPACE = "Set the technical literal '%s' in monospace";
+
     @TempDir
     private Path root;
 
@@ -91,6 +95,102 @@ class TechnicalLiteralSpellingTest {
     @CsvSource(
         delimiter = '|',
         value = {
+            "ENGLISH|The key is HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix Software Inc\\Fakturix\\Admin on each host.|"
+                + "HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix Software Inc\\Fakturix\\Admin",
+            "ENGLISH|The key is HKEY_LOCAL_MACHINE\\SOFTWARE\\Fak" + SOFT_HYPHEN + "turix\\Admin on each host.|"
+                + "HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix\\Admin",
+            "ENGLISH|The key is HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix++\\[++version++]\\++Admin on each host.|"
+                + "HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix\\[version]\\Admin",
+            "POLISH|Klucz to HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix Software SA\\Fakturix\\Admin na każdym komputerze.|"
+                + "HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix Software SA\\Fakturix\\Admin",
+            "POLISH|Klucz to HKEY_LOCAL_MACHINE\\SOFTWARE\\Fak" + SOFT_HYPHEN + "turix\\Admin na każdym komputerze.|"
+                + "HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix\\Admin",
+            "POLISH|Klucz to HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix++\\[++wersja++]\\++Admin na każdym komputerze.|"
+                + "HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix\\[wersja]\\Admin"
+        }
+    )
+    void showsAPathWithANamedPartOrAPlaceholderWhole(Language language, String body, String literal) {
+        assertEquals(List.of(MONOSPACE.formatted(literal)), this.messages(language, body));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Copy \\Fakturix\\Data and Fakturix\\Logs today.|\\Fakturix\\Data|Fakturix\\Logs",
+            "ENGLISH|Copy \\Fakturix\\Data to \\Fakturix\\Logs today.|\\Fakturix\\Data|\\Fakturix\\Logs",
+            "POLISH|Skopiuj \\Fakturix\\Dane oraz Fakturix\\Logi dzisiaj.|\\Fakturix\\Dane|Fakturix\\Logi",
+            "POLISH|Skopiuj \\Fakturix\\Dane do \\Fakturix\\Logi dzisiaj.|\\Fakturix\\Dane|\\Fakturix\\Logi"
+        }
+    )
+    void keepsTwoPathsApartAcrossProse(Language language, String body, String first, String second) {
+        assertEquals(List.of(MONOSPACE.formatted(first), MONOSPACE.formatted(second)), this.messages(language, body));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Open /home/documentaion/fakturix.txt first.|/home/documentaion/fakturix.txt|documentaion"
+                + "=documentation",
+            "ENGLISH|Open /home/Fakturix/Recieved/fakturix.txt first.|/home/Fakturix/Recieved/fakturix.txt|Recieved"
+                + "=Received",
+            "POLISH|Otwórz /home/dokumetacja/fakturix.txt teraz.|/home/dokumetacja/fakturix.txt|dokumetacja"
+                + "=dokumentacja",
+            "POLISH|Otwórz /home/Fakturix/Odebrane/Dokuenty/fakturix.txt teraz.|"
+                + "/home/Fakturix/Odebrane/Dokuenty/fakturix.txt|Dokuenty=Dokumenty"
+        }
+    )
+    void namesAMisspelledWordInsideALiteral(Language language, String body, String literal, String correction) {
+        int equals = correction.indexOf('=');
+        String typo = correction.substring(0, equals);
+        String fix = correction.substring(equals + 1);
+        assertEquals(
+            List.of(MONOSPACE.formatted(literal) + "; '%s' may be a misspelling of '%s'".formatted(typo, fix)),
+            this.messages(language, body)
+        );
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|Open /home/faktura/fakturix.txt first.|/home/faktura/fakturix.txt",
+            "ENGLISH|Open /opt/javascript/fakturix.js first.|/opt/javascript/fakturix.js",
+            "ENGLISH|Open /home/cnfg/fakturix.txt first.|/home/cnfg/fakturix.txt",
+            "ENGLISH|Open /home/recipt/fakturix.txt first.|/home/recipt/fakturix.txt",
+            "ENGLISH|Open /opt/setupfile/fakturix.txt first.|/opt/setupfile/fakturix.txt",
+            "POLISH|Otwórz /home/server/fakturix.txt teraz.|/home/server/fakturix.txt",
+            "POLISH|Otwórz /home/Platnik/fakturix.txt teraz.|/home/Platnik/fakturix.txt",
+            "POLISH|Otwórz /home/kofig/fakturix.txt teraz.|/home/kofig/fakturix.txt",
+            "POLISH|Otwórz /home/fakura/fakturix.txt teraz.|/home/fakura/fakturix.txt",
+            "POLISH|Otwórz /opt/dasetup/fakturix.txt teraz.|/opt/dasetup/fakturix.txt"
+        }
+    )
+    void namesNoMisspellingForAForeignShortOrRecasedPiece(Language language, String body, String literal) {
+        assertEquals(List.of(MONOSPACE.formatted(literal)), this.messages(language, body));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
+            "ENGLISH|The key is HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix++\\[++verzion++]\\++Admin on each host.|verzion",
+            "POLISH|Klucz to HKEY_LOCAL_MACHINE\\SOFTWARE\\Fakturix++\\[++wersjja++]\\++Admin na każdym"
+                + " komputerze.|wersjja"
+        }
+    )
+    void keepsTheMisspellingOfAWordInAPlaceholder(Language language, String body, String word) {
+        List<Said> said = this.said(language, body).stream().filter(Said::spelling).toList();
+        assertEquals(2, said.size(), said.toString());
+        assertEquals(word, said.getLast().word());
+        assertTrue(said.getFirst().message().startsWith("Set the technical literal"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = {
             "POLISH|Zobacz https://example.org/a[KSeF.Klient.Testy.Rdzen\\E2E^] przed wydaniem.",
             "POLISH|Zobacz https://example.org/b[Dz.U. z 2014 r. poz. 1741^] teraz.",
             "ENGLISH|See https://example.org/a[Acme.Billing.Tests.Core\\E2E^] before each release.",
@@ -115,6 +215,10 @@ class TechnicalLiteralSpellingTest {
         assertEquals(
             1, this.said(language, body).stream().filter(spelled -> SPACING.equals(spelled.rule())).count()
         );
+    }
+
+    private List<String> messages(Language language, String body) {
+        return this.said(language, body).stream().filter(Said::spelling).map(Said::message).toList();
     }
 
     @SneakyThrows

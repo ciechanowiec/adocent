@@ -22,7 +22,8 @@ import java.util.regex.Pattern;
  *
  * <p>A single slash between two words, as in {@code and/or} or {@code µg/m3}, and a period between
  * short pieces, as in {@code Dz.U} or {@code m.in}, join prose rather than a name. The pieces may be
- * joined through an inline passthrough, as in {@code Core++\++E2E}, which shows its sign as written.
+ * joined through an inline passthrough, as in {@code Core++\++E2E}, which shows its sign as written,
+ * and a word may hold a soft hyphen, which a reader doesn't see.
  *
  * <p>A period between two words of a run joined at least twice, as in {@code Client.Tests.Core}, is
  * part of the name rather than the end of a sentence, and so is the period of an abbreviation whose
@@ -35,7 +36,7 @@ import java.util.regex.Pattern;
  */
 public record TechnicalToken(int start, int end, String written) {
 
-    private static final String SEGMENT = "[\\p{L}\\p{N}]+(?:-[\\p{L}\\p{N}]+)*";
+    private static final String SEGMENT = "[\\p{L}\\p{N}][\\p{L}\\p{N}\\u00AD]*(?:-[\\p{L}\\p{N}\\u00AD]+)*";
 
     private static final String JOINER = "(?:\\+\\+)?[._/\\\\](?:\\+\\+)?";
 
@@ -57,6 +58,8 @@ public record TechnicalToken(int start, int end, String written) {
     private static final Pattern ABBREVIATED = Pattern.compile("\\p{Lu}\\.");
 
     private static final String PASSTHROUGH = "++";
+
+    private static final char SOFT_HYPHEN = 0x00AD;
 
     private static final int CHAIN = 2;
 
@@ -111,12 +114,13 @@ public record TechnicalToken(int start, int end, String written) {
     }
 
     /**
-     * Gives the run as a reader is shown it, without the marks of an inline passthrough.
+     * Gives the run as a reader is shown it, without the marks of an inline passthrough and without a
+     * soft hyphen, which a reader doesn't see inside a word.
      *
-     * @return the run without its passthrough marks
+     * @return the run without its passthrough marks and soft hyphens
      */
     public String shown() {
-        return this.written().replace(PASSTHROUGH, "");
+        return this.written().replace(PASSTHROUGH, "").replace(String.valueOf(SOFT_HYPHEN), "");
     }
 
     /**
