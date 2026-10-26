@@ -1,0 +1,117 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import eu.ciechanowiec.adocent.notation.LegalLocator;
+import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+/**
+ * The contiguous structural scopes of an archived act, independent of its pagination.
+ *
+ * @param text  the readable body, retaining paragraph and line boundaries
+ * @param units every explicit or unambiguously numbered provision
+ */
+record ActUnits(String text, List<ActUnit> units) {
+
+    private static final int SHOWN = 3;
+
+    private static final Pattern ADJACENT_SUPERSCRIPTS = Pattern.compile("\\^(?:[0-9]+\\^\\^)+[0-9]+\\^");
+
+    ActUnits {
+        units = List.copyOf(units);
+    }
+
+    static ActUnits of(String written) {
+        String text = ADJACENT_SUPERSCRIPTS.matcher(SuperscriptText.marked(written)).replaceAll(
+            match -> match.group().replace("^^", "")
+        ).replace('\f', '\n');
+        return new ActUnits(text, new ActHeadings(text).units());
+    }
+
+    Optional<String> fault(LegalLocator locator, String quote, String written, String path) {
+        ActSelection selected = this.selected(locator);
+        if (selected.problem().isPresent()) {
+            return Optional.of(
+                "The locator \"%s\" cannot be verified in \"%s\": %s".formatted(
+                    written, path, selected.problem().orElseThrow()
+                )
+            );
+        }
+        if (this.carries(selected.units(), quote)) {
+            return Optional.empty();
+        }
+        List<String> places = this.places(quote, locator.units().getLast().unit().keyword().equals("zd."));
+        return Optional.of(
+            "The quote is not in %s of \"%s\", %s".formatted(
+                written, path, places.isEmpty() ? "and no established unit carries it whole"
+                    : "but in " + QuoteLocation.listed(places)
+            )
+        );
+    }
+
+    private ActSelection selected(LegalLocator locator) {
+        ActSelection selection = new ActSelection(
+            List.of(new ActUnit(List.of(), 0, this.text().length(), 0)), Optional.empty()
+        );
+        for (LegalUnitSpan requested : locator.units()) {
+            List<ActSelection> children = selection.units().stream()
+                .map(parent -> ActSelection.of(this.children(parent, requested), requested)).toList();
+            Optional<String> problem = children.stream().flatMap(child -> child.problem().stream()).findFirst();
+            if (problem.isPresent()) {
+                return new ActSelection(List.of(), problem);
+            }
+            selection = new ActSelection(
+                children.stream().flatMap(child -> child.units().stream()).distinct().toList(), Optional.empty()
+            );
+        }
+        return selection;
+    }
+
+    private List<ActUnit> children(ActUnit parent, LegalUnitSpan requested) {
+        List<ActUnit> descendants = this.units().stream().filter(unit -> unit.inside(parent)).toList();
+        List<ActUnit> named = descendants.stream().filter(unit -> unit.order() == requested.unit().order()).toList();
+        return named.isEmpty() && descendants.isEmpty() && requested.unit().keyword().equals("zd.")
+            ? new ActSentences(this.text()).within(parent) : named;
+    }
+
+    private boolean carries(List<ActUnit> selected, String quote) {
+        List<ActUnit> sorted = selected.stream().sorted(Comparator.comparingInt(ActUnit::start)).toList();
+        int start = -1;
+        int end = -1;
+        for (ActUnit unit : sorted) {
+            if (unit.start() != end) {
+                start = unit.start();
+            }
+            end = unit.end();
+            if (this.carries(start, end, quote)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean carries(int start, int end, String quote) {
+        return SourceLines.of(this.text().substring(start, end)).collapsed().contains(quote);
+    }
+
+    private List<String> places(String quote, boolean sentences) {
+        List<ActUnit> candidates = new ArrayList<>(this.units());
+        if (sentences) {
+            this.units().stream().filter(parent -> this.units().stream().noneMatch(child -> child.inside(parent)))
+                .filter(parent -> !parent.path().getLast().unit().keyword().equals("zd."))
+                .forEach(parent -> candidates.addAll(new ActSentences(this.text()).within(parent)));
+        }
+        List<ActUnit> carrying = candidates.stream()
+            .filter(unit -> this.carries(unit.start(), unit.end(), quote)).toList();
+        List<String> places = new ArrayList<>();
+        for (ActUnit unit : carrying) {
+            if (carrying.stream().noneMatch(other -> other.inside(unit))) {
+                places.add(unit.described());
+            }
+        }
+        return places.stream().distinct().limit(SHOWN).toList();
+    }
+}

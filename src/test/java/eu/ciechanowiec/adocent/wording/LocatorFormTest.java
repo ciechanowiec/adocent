@@ -66,4 +66,18 @@ class LocatorFormTest {
         assertTrue(LocatorForm.read("section Notes, wiersz 3").isEmpty());
         assertEquals(1, LocatorForm.read("notes.txt, wiersz 3").size());
     }
+
+    @Test
+    void recognizesStatutoryKeywordsOnlyInCompleteOrderedLocators() {
+        String locator = " art. 21^2^ § 1 ust. 2 pkt 3 ppkt a lit. b tiret drugie zd. 1 ";
+        List<LocatorToken> tokens = LocatorForm.read(locator);
+        assertEquals(8, tokens.size());
+        for (LocatorToken located : tokens) {
+            assertTrue(locator.substring(located.offset()).startsWith(located.term().written()));
+            assertTrue(located.term().problem(Language.ENGLISH).isEmpty());
+            assertTrue(located.term().problem(Language.POLISH).isEmpty());
+        }
+        assertTrue(LocatorForm.read("art. 1 k.s.h.").isEmpty());
+        assertTrue(LocatorForm.read("art.1").isEmpty());
+    }
 }

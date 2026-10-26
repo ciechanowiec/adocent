@@ -10,6 +10,15 @@
         "page N",
         "pages N-M",
         "report.pdf, page N"
+      ],
+      "actLocators": [
+        "art. N",
+        "art. N § N",
+        "art. N ust. N pkt N lit. x",
+        "art. N-N",
+        "art. N i N",
+        "art. N zd. N",
+        "art. N tiret pierwsze"
       ]
     },
     {
@@ -22,6 +31,15 @@
         "section NAME",
         "section NUMBER",
         "terms.docx, section NAME"
+      ],
+      "actLocators": [
+        "art. N",
+        "art. N § N",
+        "art. N ust. N pkt N lit. x",
+        "art. N-N",
+        "art. N i N",
+        "art. N zd. N",
+        "art. N tiret pierwsze"
       ]
     },
     {
@@ -30,7 +48,8 @@
         ".pptx"
       ],
       "text": "Slide text and presenter notes.",
-      "locators": []
+      "locators": [],
+      "actLocators": []
     },
     {
       "id": "sheet",
@@ -42,7 +61,8 @@
         "sheet NAME, row N",
         "sheet NAME, rows N-M",
         "sheet NAME, cell A1"
-      ]
+      ],
+      "actLocators": []
     },
     {
       "id": "open-sheet",
@@ -54,7 +74,8 @@
         "sheet NAME, row N",
         "sheet NAME, rows N-M",
         "sheet NAME, cell A1"
-      ]
+      ],
+      "actLocators": []
     },
     {
       "id": "open-document",
@@ -65,7 +86,8 @@
       "text": "Document body text.",
       "locators": [
         "section NAME or section NUMBER for .odt only"
-      ]
+      ],
+      "actLocators": []
     },
     {
       "id": "markup",
@@ -75,7 +97,16 @@
         ".xhtml"
       ],
       "text": "Visible text, excluding scripts and styles, preserving superscript elements.",
-      "locators": []
+      "locators": [],
+      "actLocators": [
+        "art. N",
+        "art. N § N",
+        "art. N ust. N pkt N lit. x",
+        "art. N-N",
+        "art. N i N",
+        "art. N zd. N",
+        "art. N tiret pierwsze"
+      ]
     },
     {
       "id": "mail",
@@ -85,7 +116,8 @@
       "text": "Decoded message headers and text bodies, including enclosed messages.",
       "locators": [
         "sender@example.com, 22 September 2026 14:05 +02:00"
-      ]
+      ],
+      "actLocators": []
     },
     {
       "id": "image",
@@ -100,7 +132,8 @@
         ".webp"
       ],
       "text": "Optically recognized text. A recognition miss requires manual verification.",
-      "locators": []
+      "locators": [],
+      "actLocators": []
     },
     {
       "id": "plain",
@@ -110,7 +143,8 @@
         "line N",
         "lines N-M",
         "service.py, line N"
-      ]
+      ],
+      "actLocators": []
     }
   ],
   "fallback": "plain",
@@ -123,5 +157,36 @@
     ".zip",
     ".jar",
     ".7z"
-  ]
+  ],
+  "actLocators": {
+    "sourceTypes": [
+      "source.type.polishAct",
+      "source.type.euAct"
+    ],
+    "keywords": {
+      "art.": "locator.article",
+      "§": "locator.paragraph",
+      "ust.": "locator.subparagraph",
+      "pkt": "locator.point",
+      "ppkt": "locator.subpoint",
+      "lit.": "locator.letter",
+      "tiret": "locator.dash",
+      "zd.": "locator.sentence"
+    },
+    "grammar": "Use the statutory-unit grammar from polish-legal-notation.json, beginning with art. and omitting the act abbreviation. Every unit label needs whitespace before its designation; units follow the catalog order. Lists and ranges select existing units without joining gaps between them.",
+    "headings": [
+      "Art. N. at a line or paragraph start",
+      "Article N or Artykuł N on a separate line",
+      "Explicit unit labels followed by a designation and a period or closing parenthesis",
+      "N. for ust., N) for pkt and x) or (x) for lit.",
+      "A dash at a line or paragraph start for tiret, counted within its parent"
+    ],
+    "limitations": [
+      "A quotation must be wholly inside the selected contiguous scope. Article scopes continue across PDF pages. Repeated article or subunit headings make an affected locator ambiguous, including headings quoted in front matter.",
+      "DOCX locations use body paragraphs only; notes and generated list numbering supply no statutory boundaries. HTML block elements and line breaks supply boundaries. PDF locations require a text layer.",
+      "Sentence locations use a leaf provision only when the English and Polish sentence segmenters agree on all boundaries. A parent containing nested units needs a more precise locator. Explicit sentence labels are also read.",
+      "A missing heading, ambiguous hierarchy, unsupported archive format, optical recognition, or malformed locator produces a location finding. Inspect the source and correct the locator or archive; a text match alone does not verify the location.",
+      "Bare letter labels mean lit.; ppkt requires an explicit label. Visual indentation, quoted amendments and headings outside the declared forms are not reconstructed. A malformed heading with a designation-ending delimiter stops the preceding unit at that level. A parenthesized numeric marker stops the preceding ust. scope. Enclosing units remain available."
+    ]
+  }
 }

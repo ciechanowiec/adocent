@@ -27,8 +27,9 @@ import java.util.stream.Collectors;
  *
  * @param paragraphs the paragraphs of the body holding any text, collapsed
  * @param headings   the headings, in the order they are written
+ * @param written    the original body paragraphs, retaining boundaries and readable superscripts
  */
-record SourceSections(SourceLines paragraphs, List<SectionHeading> headings) {
+record SourceSections(SourceLines paragraphs, List<SectionHeading> headings, String written) {
 
     private static final char APART = '\f';
 
@@ -88,7 +89,7 @@ record SourceSections(SourceLines paragraphs, List<SectionHeading> headings) {
         closed(open, headings, 1, written.size());
         headings.sort(Comparator.comparingInt(SectionHeading::first));
         String laid = written.stream().map(DocumentParagraph::text).collect(Collectors.joining(String.valueOf(APART)));
-        return new SourceSections(SourceLines.split(laid, APART), headings);
+        return new SourceSections(SourceLines.split(laid, APART), headings, laid);
     }
 
     /*

@@ -1,0 +1,39 @@
+package eu.ciechanowiec.adocent.notation;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * A statutory locator accounts for every character and preserves the catalog hierarchy.
+ */
+class LegalLocatorTest {
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "art. 210", " art. 210 § 1 ", "art. 21^2^ § 1^1^", "art. 5a ust. 2a pkt 4 lit. b",
+            "art. 1-3", "art. 1 i 3", "art. 1, 3 oraz 5-7", "art. 1 ust. 2 and 4",
+            "art. 1 § 1 ust. 1 pkt 1 ppkt a lit. b tiret drugie zd. pierwsze", "art.\n210\t§\u00a01",
+            "\u00a0art.\u2003210\u00a0§\u00a01\u00a0"
+        }
+    )
+    void acceptsWholeLocatorsInTheDeclaredGrammar(String locator) {
+        assertTrue(LegalLocator.read(locator).isPresent(), locator);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "", " ", "page 1", "art.210", "art. 210 §1", "art. 1ust. 2", "§ 1 art. 210",
+            "art. 1 § 2 § 3", "art. 1 lit. a pkt 2", "art. 1 k.s.h.", "prefix art. 1",
+            "art. 1 suffix", "art. 1 w zw. z art. 2", "art. 1 nonsense § 2", "art. 1, § 2",
+            "Art. 1", "art. 21²", "art. 21(2)", "art. 21.2", "art. 1 lit. aa", "art. 1 pkt 2)"
+        }
+    )
+    void rejectsPartialReversedAndMalformedLocators(String locator) {
+        assertFalse(LegalLocator.read(locator).isPresent(), locator);
+    }
+}

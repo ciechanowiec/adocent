@@ -12,7 +12,9 @@ import java.util.regex.Pattern;
  */
 public record LegalUnitSpan(LegalUnit unit, MatchResult match) {
 
-    private static final Pattern CONTINUATION = Pattern.compile(LegalDesignation.CONTINUATION);
+    private static final Pattern CONTINUATION = Pattern.compile(
+        LegalDesignation.CONTINUATION, Pattern.UNICODE_CHARACTER_CLASS
+    );
 
     /**
      * Gives the individual designations, preserving their original spelling.

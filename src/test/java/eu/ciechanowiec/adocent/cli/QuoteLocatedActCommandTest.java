@@ -1,0 +1,95 @@
+package eu.ciechanowiec.adocent.cli;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.LegalValue;
+import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.rule.source.ActArchive;
+import eu.ciechanowiec.adocent.wording.WordingCatalog;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * The compiled command reports an act's wrong unit at the locator and restores the clean verdict.
+ */
+class QuoteLocatedActCommandTest {
+
+    private static final String INCLUDED = "bibliography/entry.adoc";
+
+    private static final String ARCHIVE = ".adocent/resources/sources/act.html";
+
+    private static final String GATE = "The gate is open.";
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    @SneakyThrows
+    void verifiesActLocationsAndTheJsonAnswerInBothLanguages(Language language, @TempDir Path root) {
+        CommandRun run = ArchiveIdentityCommandTest.prepared(root, language.label());
+        Path included = root.resolve(INCLUDED);
+        String original = Files.readString(included);
+        SourceNotation notation = new SourceNotation(language.label());
+        String fields = "Type:: Polish legal act\nKind:: " + word("source.form.polishAct.ustawa", language)
+            + "\nIssuing body:: Sejm\nStatus:: " + word("source.actStanding.inForce", language)
+            + "\nPromulgated in:: Dz. U. z 2024 r. poz. 18\nLaw as of:: 2026";
+        String control = archived(root, original, language).replace(
+            notation.fields("Type:: Report"), notation.fields(fields)
+        );
+        QuoteLocatedCommandTest.committed(root, included, control);
+        assertClean(QuoteLocatedCommandTest.lint(run, language.label()));
+        Files.writeString(included, control.replace("art. 1", "art. 2"));
+        Outcome misplaced = QuoteLocatedCommandTest.lint(run, language.label());
+        JsonNode finding = QuoteLocatedCommandTest.locatedAt(misplaced, control);
+        assertEquals(
+            "The quote is not in art. 2 of \"" + ARCHIVE + "\", but in art. 1", finding.get("message").asString()
+        );
+        String schema = new CarriedResource("/reference/lint-output.schema.json").text();
+        assertEquals(
+            List.of(), SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
+                .getSchema(schema).validate(JsonMapper.builder().build().readTree(misplaced.output()))
+        );
+        Files.writeString(included, control.replace("art. 1", "page 1"));
+        assertTrue(
+            LintCommandTest.findings(QuoteLocatedCommandTest.lint(run, language.label()).output()).valueStream()
+                .anyMatch(found -> found.get("rule").asString().equals("Source.QuoteLocated"))
+        );
+        Files.writeString(included, control);
+        assertClean(QuoteLocatedCommandTest.lint(run, language.label()));
+    }
+
+    /**
+     * Replaces the line-addressed text archive with an article-addressed HTML act.
+     *
+     * @param root     the initialized writing project
+     * @param original the source record and citation before replacement
+     * @param language the language of the writing project
+     * @return the updated record and citation with their current digest
+     */
+    @SneakyThrows
+    static String archived(Path root, String original, Language language) {
+        byte[] bytes = new ActArchive(List.of(List.of("Art. 1. " + GATE, "Art. 2. The road is closed."))).bytes("html");
+        Files.write(root.resolve(ARCHIVE), bytes);
+        return original.replace(".adocent/resources/sources/record.txt", ARCHIVE)
+            .replace(QuoteLocatedPdfCommandTest.recorded(original), QuoteLocatedPdfCommandTest.digest(bytes))
+            .replace(new SourceNotation(language.label()).line() + " 1", "art. 1");
+    }
+
+    private static String word(String identity, Language language) {
+        return WordingCatalog.carried().text(new LegalValue(identity), language);
+    }
+
+    private static void assertClean(Outcome outcome) {
+        assertEquals(ExitCode.COMPLETED, outcome.code(), outcome.output() + outcome.diagnostics());
+        assertEquals(0, LintCommandTest.findings(outcome.output()).size());
+    }
+}

@@ -69,8 +69,9 @@ class LegalSourceCommandTest {
                 new LegalValue("source.actStanding.inForce"), language
             ) + "\nPromulgated in:: Dz. U. z 2024 r. poz. 18\nLaw as of:: 2026\n"
             + "Later amendments:: Dz. U. z 2024 r. poz. 96; Dz. U. z 2026 r. poz. 176";
-        String control = original.replace(notation.fields("Type:: Report"), notation.fields(fields));
-        Files.writeString(included, control);
+        String control = QuoteLocatedActCommandTest.archived(root, original, language)
+            .replace(notation.fields("Type:: Report"), notation.fields(fields));
+        QuoteLocatedCommandTest.committed(root, included, control);
         String document = ArchiveIdentityCommandTest.document(language.label());
         Outcome accepted = run.perform(LINT, document, JSON);
         assertEquals(ExitCode.COMPLETED, accepted.code(), accepted.output() + accepted.diagnostics());

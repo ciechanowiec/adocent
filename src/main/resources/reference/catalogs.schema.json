@@ -2882,13 +2882,21 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "actLocators": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
               }
             },
             "required": [
               "id",
               "suffixes",
               "text",
-              "locators"
+              "locators",
+              "actLocators"
             ]
           }
         },
@@ -2902,12 +2910,98 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "actLocators": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sourceTypes": {
+              "type": "array",
+              "uniqueItems": true,
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "enum": [
+                  "source.type.polishAct",
+                  "source.type.euAct"
+                ]
+              }
+            },
+            "keywords": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "art.": {
+                  "const": "locator.article"
+                },
+                "§": {
+                  "const": "locator.paragraph"
+                },
+                "ust.": {
+                  "const": "locator.subparagraph"
+                },
+                "pkt": {
+                  "const": "locator.point"
+                },
+                "ppkt": {
+                  "const": "locator.subpoint"
+                },
+                "lit.": {
+                  "const": "locator.letter"
+                },
+                "tiret": {
+                  "const": "locator.dash"
+                },
+                "zd.": {
+                  "const": "locator.sentence"
+                }
+              },
+              "required": [
+                "art.",
+                "§",
+                "ust.",
+                "pkt",
+                "ppkt",
+                "lit.",
+                "tiret",
+                "zd."
+              ]
+            },
+            "grammar": {
+              "type": "string",
+              "minLength": 1
+            },
+            "headings": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "limitations": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "sourceTypes",
+            "keywords",
+            "grammar",
+            "headings",
+            "limitations"
+          ]
         }
       },
       "required": [
         "formats",
         "fallback",
-        "lineLocatorExclusions"
+        "lineLocatorExclusions",
+        "actLocators"
       ]
     },
     "languagetool-policy": {

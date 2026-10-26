@@ -43,6 +43,10 @@ record MarkupText(String written) {
 
     private static final Pattern SUPERSCRIPT_END = Pattern.compile("</sup\\s*>", Pattern.CASE_INSENSITIVE);
 
+    private static final Pattern BLOCK = Pattern.compile(
+        "</?(?:p|div|section|article|header|footer|h[1-6]|li|ul|ol|tr|br|hr)\\b[^<>]*>", Pattern.CASE_INSENSITIVE
+    );
+
     /**
      * Reads the text the page shows.
      *
@@ -52,6 +56,17 @@ record MarkupText(String written) {
         String visible = dropped(shown(this.written()), "<!--", "-->");
         String bare = dropped(raised(visible), "<", ">");
         return new CharacterReferences(bare).resolved();
+    }
+
+    /**
+     * Retains block boundaries as whitespace for statutory headings, without changing quoted wording.
+     *
+     * @return the visible text with block boundaries preserved
+     */
+    String structured() {
+        String visible = dropped(shown(this.written()), "<!--", "-->");
+        String separated = BLOCK.matcher(raised(visible)).replaceAll("\n");
+        return new CharacterReferences(dropped(separated, "<", ">")).resolved();
     }
 
     private static String raised(String page) {

@@ -86,7 +86,7 @@ record ExtractedText(Path file, RecognitionCache cache) {
         return switch (kind) {
             case PORTABLE_DOCUMENT -> this.pages();
             case IMAGE -> ReadText.recognized(new PreparedPicture(this.file()).recognized());
-            case MARKUP -> ReadText.read(Optional.of(new MarkupText(Files.readString(this.file())).visible()));
+            case MARKUP -> ReadText.read(Optional.of(new MarkupText(Files.readString(this.file())).structured()));
             case MAIL -> ReadText.messaged(new MailText(this.file()).read());
             case PLAIN -> ReadText.read(Optional.of(Files.readString(this.file())));
             default -> this.contained(kind);

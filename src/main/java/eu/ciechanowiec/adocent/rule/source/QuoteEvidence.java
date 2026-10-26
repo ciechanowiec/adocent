@@ -43,6 +43,10 @@ import java.util.stream.Collectors;
  * the pages and the sections are what such files are addressed by and flattening the text for the
  * search would otherwise lose them.
  *
+ * <p>Polish and European Union acts use their statutory units in place of ordinary format locators.
+ * Their body is indexed once with source boundaries and superscripts retained, and a malformed or
+ * structurally unresolved locator is reported even when its quotation occurs elsewhere in the file.
+ *
  * @param reading the document and the project the quotes are read in
  */
 record QuoteEvidence(SourceReading reading) {
@@ -125,6 +129,9 @@ record QuoteEvidence(SourceReading reading) {
         Map<Path, Optional<SourceSections>> sectioned = addressed(
             quoted, Quoted::sectioned, file -> searched(readings, file).read().sections()
         );
+        Map<Path, Optional<ActUnits>> acts = addressed(
+            quoted, Quoted::act, file -> searched(readings, file).act(file)
+        );
         return readings.keySet()
             .stream()
             .collect(
@@ -135,7 +142,8 @@ record QuoteEvidence(SourceReading reading) {
                         Optional.ofNullable(gridded.get(file)).flatMap(Function.identity()),
                         Optional.ofNullable(threaded.get(file)).flatMap(Function.identity()),
                         Optional.ofNullable(paged.get(file)).flatMap(Function.identity()),
-                        Optional.ofNullable(sectioned.get(file)).flatMap(Function.identity())
+                        Optional.ofNullable(sectioned.get(file)).flatMap(Function.identity()),
+                        Optional.ofNullable(acts.get(file)).flatMap(Function.identity())
                     )
                 )
             );
@@ -183,11 +191,16 @@ record QuoteEvidence(SourceReading reading) {
         return item.quote()
             .flatMap(
                 quote -> cited.flatMap(this.reading()::file)
-                    .map(file -> new Quoted(footnote, item, path.orElse(SPACE), file, quote))
+                    .map(
+                        file -> new Quoted(
+                            footnote, item, path.orElse(SPACE), file, quote, cited.filter(ActLocatorPolicy::applies)
+                                .isPresent()
+                        )
+                    )
             );
     }
 
-    private record Quoted(CitedFootnote footnote, CitedItem item, String path, Path file, String quote) {
+    private record Quoted(CitedFootnote footnote, CitedItem item, String path, Path file, String quote, boolean act) {
 
         /*
          * Whether the locator is a line address of the file, which is what the lines of a file are
@@ -239,7 +252,11 @@ record QuoteEvidence(SourceReading reading) {
             String wanted = Searched.wanted(this.quote(), false);
             Optional<LocatorFault> fault = Optional.of(outcome)
                 .filter(QuoteOutcome.VERIFIED::equals)
-                .flatMap(_ -> positions.fault(this.location(), wanted));
+                .flatMap(
+                    _ -> this.act()
+                        ? new ActQuoteLocation(this.location()).fault(positions.acts(), searched.read(), wanted)
+                        : positions.fault(this.location(), wanted)
+                );
             return new QuoteCheck(this.footnote(), this.item(), this.path(), outcome, fault);
         }
 
@@ -254,7 +271,7 @@ record QuoteEvidence(SourceReading reading) {
      */
     private record Positions(
         Optional<SourceLines> lines, Optional<WorkbookCells> cells, Optional<MailMessages> messages,
-        Optional<SourcePages> pages, Optional<SourceSections> sections
+        Optional<SourcePages> pages, Optional<SourceSections> sections, Optional<ActUnits> acts
     ) {
 
         Optional<LocatorFault> fault(QuoteLocation location, String wanted) {
@@ -312,6 +329,12 @@ record QuoteEvidence(SourceReading reading) {
          */
         Optional<SourcePages> pages() {
             return this.printed().map(SourcePages::of);
+        }
+
+        Optional<ActUnits> act(Path file) {
+            Optional<String> body = ArchiveKind.of(file) == ArchiveKind.WORD
+                ? this.read().sections().map(SourceSections::written) : this.read().text();
+            return body.filter(_ -> ActLocatorPolicy.supported(file) && !this.read().recognized()).map(ActUnits::of);
         }
 
         QuoteOutcome outcome(CharSequence quote) {

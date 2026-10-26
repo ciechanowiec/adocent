@@ -780,6 +780,38 @@
     "source.finality.nonfinalAdministrative": {
       "en": "nonfinal administrative decision",
       "pl": "nieostateczne"
+    },
+    "locator.article": {
+      "en": "art.",
+      "pl": "art."
+    },
+    "locator.paragraph": {
+      "en": "§",
+      "pl": "§"
+    },
+    "locator.subparagraph": {
+      "en": "ust.",
+      "pl": "ust."
+    },
+    "locator.point": {
+      "en": "pkt",
+      "pl": "pkt"
+    },
+    "locator.subpoint": {
+      "en": "ppkt",
+      "pl": "ppkt"
+    },
+    "locator.letter": {
+      "en": "lit.",
+      "pl": "lit."
+    },
+    "locator.dash": {
+      "en": "tiret",
+      "pl": "tiret"
+    },
+    "locator.sentence": {
+      "en": "zd.",
+      "pl": "zd."
     }
   }
 }

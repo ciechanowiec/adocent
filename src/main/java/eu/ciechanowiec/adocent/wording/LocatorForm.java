@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.wording;
 import eu.ciechanowiec.adocent.facts.FixedWording;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LocatorWord;
+import eu.ciechanowiec.adocent.notation.LegalLocator;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -84,6 +85,17 @@ public record LocatorForm(Pattern pattern, Map<String, FixedWording> keywords) {
      * @return the unambiguous keywords, preserving literal file and section names
      */
     public static List<LocatorToken> read(String locator) {
+        Optional<LegalLocator> act = LegalLocator.read(locator);
+        if (act.isPresent()) {
+            return act.orElseThrow().units().stream().map(
+                unit -> new LocatorToken(
+                    new WrittenTerm(
+                        WordingCatalog.carried().find(List.of(LocatorWord.values()), unit.unit().keyword())
+                            .map(FixedWording.class::cast).orElseThrow(), unit.unit().keyword()
+                    ), unit.match().start("label")
+                )
+            ).toList();
+        }
         List<LocatorToken> sheet = SHEET.tokens(locator);
         if (!sheet.isEmpty()) {
             return sheet;

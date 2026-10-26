@@ -48,7 +48,47 @@ public enum LocatorWord implements FixedWording {
     /**
      * {@code cell}.
      */
-    CELL("locator.cell");
+    CELL("locator.cell"),
+
+    /**
+     * Statutory article.
+     */
+    ARTICLE("locator.article"),
+
+    /**
+     * Statutory paragraph marked with the section sign.
+     */
+    PARAGRAPH("locator.paragraph"),
+
+    /**
+     * A numbered statutory subsection.
+     */
+    SUBPARAGRAPH("locator.subparagraph"),
+
+    /**
+     * A numbered point.
+     */
+    POINT("locator.point"),
+
+    /**
+     * An explicitly labeled subpoint.
+     */
+    SUBPOINT("locator.subpoint"),
+
+    /**
+     * A lettered provision.
+     */
+    LETTER("locator.letter"),
+
+    /**
+     * A counted dash in a statutory list.
+     */
+    DASH("locator.dash"),
+
+    /**
+     * A numbered sentence within a provision.
+     */
+    SENTENCE("locator.sentence");
 
     private final String id;
 

@@ -15,7 +15,8 @@ import java.util.Optional;
  * A quote the file carries on other lines than the ones named is support the reader does not find
  * where they are sent, and a locator naming lines the file does not have sends them nowhere. A quote
  * the file does not carry at all is the concern of the rule about the quote, and a locator that is
- * not a line address of the file is not read.
+ * not a line address of the file is not read. Polish and European Union acts instead require a
+ * statutory locator whose complete scope can be established from the archived source structure.
  *
  * @param evidence the quotes of a document searched for in their sources, gathered once each
  */
