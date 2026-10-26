@@ -42,6 +42,14 @@ class SuperscriptTextTest {
         assertFalse(SuperscriptText.comparable("^9^").contains(SuperscriptText.comparable("9")));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"A1", "1,2", "1+2", "1/2", "1.2"})
+    void keepsDigitsRaisedBesideUppercaseLettersAndPunctuation(String text) {
+        String raised = SuperscriptText.comparable("^" + text + "^");
+        assertFalse(raised.contains(SuperscriptText.comparable("1")));
+        assertNotEquals(SuperscriptText.comparable(text), raised);
+    }
+
     @Test
     void keepsSupplementaryLowercaseLettersDistinctFromOrdinaryLetters() {
         assertFalse(SuperscriptText.comparable("^𝑥^").contains(SuperscriptText.comparable("𝑥")));

@@ -110,6 +110,14 @@ class MarkupTextTest {
         assertFalse(SuperscriptText.comparable(visible).contains(SuperscriptText.comparable("1")));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"A1", "1,2", "1+2", "1/2"})
+    void keepsDigitsInMixedSuperscriptTextDistinctFromOrdinaryDigits(String text) {
+        String visible = new MarkupText("word<sup>" + text + "</sup>").visible();
+        assertEquals("word^" + text + "^", visible);
+        assertFalse(SuperscriptText.comparable(visible).contains(SuperscriptText.comparable("1")));
+    }
+
     @Test
     void readsUnclosedSuperscriptTagsInOnePass() {
         assertEquals("The gate is open.", new MarkupText("<sup>".repeat(OPENINGS) + SHOWN).visible().strip());

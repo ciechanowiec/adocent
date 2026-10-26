@@ -21,9 +21,7 @@ final class SuperscriptText {
 
     private static final Pattern UNICODE = Pattern.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹]+");
 
-    private static final Pattern MARKED = Pattern.compile(
-        "\\^([0-9\\p{Ll}\\p{javaWhitespace}\\p{javaSpaceChar}⁰¹²³⁴⁵⁶⁷⁸⁹]+)\\^|[⁰¹²³⁴⁵⁶⁷⁸⁹]+"
-    );
+    private static final Pattern MARKED = Pattern.compile("\\^([^\\^]+)\\^|[⁰¹²³⁴⁵⁶⁷⁸⁹]+");
 
     private static final int ENCODED = 0xF0000;
 

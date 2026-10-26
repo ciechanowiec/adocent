@@ -1,12 +1,14 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.List;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * DOCX run properties preserve raised characters without applying historical tracked formatting.
@@ -28,6 +30,16 @@ class OfficeRunTest {
             <w:t>212</w:t></w:r>
             """;
         assertEquals("212", text(run));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"A1", "1,2", "1+2", "1/2"})
+    void keepsDigitsInMixedSuperscriptRunsDistinctFromOrdinaryDigits(String value) {
+        String run = "<w:r><w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr><w:t>"
+            + value + "</w:t></w:r>";
+        String extracted = text(run);
+        assertEquals("^" + value + "^", extracted);
+        assertFalse(SuperscriptText.comparable(extracted).contains(SuperscriptText.comparable("1")));
     }
 
     @Test
