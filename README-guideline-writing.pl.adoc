@@ -986,7 +986,7 @@ Odwołanie od decyzji podlega procedurze omówionej wcześniej.
 [.good-example]
 .{good-icon} Dobry przykład: xref:#odwolanie[odwołanie] do innej sekcji
 ====
-Odwołanie od decyzji podlega procedurze składania opisanej w §5.3.
+Odwołanie od decyzji podlega procedurze składania opisanej w sekcji 5.3.
 ====
 
 . W AsciiDoc xref:#odwolanie[odwołanie] podlega xref:#ogolne-wymagania-dla-odwolan[wymaganiom ogólnym]. W przypadku celów wewnątrz dokumentu sekcje xref:#jawne-kotwice[] i xref:#odwolania-do-definicji[] dodają wymagania dotyczące kotwicy celu i zapisu odwołania.
@@ -1641,7 +1641,7 @@ Włóż formularz zwrotu do paczki. Przyklej opłaconą etykietę i zanieś pacz
 [[bez-komentarzy-o-stosowaniu-wytycznych]]
 ==== Zakaz komentarzy o stosowaniu wytycznych
 
-Dokument nie zawiera komentarzy o stosowaniu niniejszych wytycznych. Stwierdzenie takie jak "Zgodnie z §3.2 użyję tu bezpośrednich czasowników" opisuje proces redagowania i nic nie wnosi do tematu.
+Dokument nie zawiera komentarzy o stosowaniu niniejszych wytycznych. Stwierdzenie takie jak "Zgodnie z sekcją 3.2 użyję tu bezpośrednich czasowników" opisuje proces redagowania i nic nie wnosi do tematu.
 
 [.bad-example]
 .{bad-icon} Zły przykład

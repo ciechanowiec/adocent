@@ -974,7 +974,7 @@ The appeal follows the procedure discussed earlier.
 [.good-example]
 .{good-icon} Good example: xref:#cross-reference[cross-reference] to another section
 ====
-The appeal follows the submission procedure in §5.3.
+The appeal follows the submission procedure in section 5.3.
 ====
 
 . In AsciiDoc, a xref:#cross-reference[cross-reference] follows the xref:#general-cross-reference-requirements[general requirements]. For targets within the document, the sections xref:#explicit-anchors[] and xref:#internal-references-with-xref[] add requirements for the target's anchor and the cross-reference markup.
@@ -1615,7 +1615,7 @@ Place the return form inside the parcel. Attach the prepaid label and take the p
 [[dont-annotate-rule-application]]
 ==== No Commentary on Applying This Guideline
 
-The document contains no commentary about applying this guideline. A statement such as "Per §3.2, I'll use direct verbs here" describes the editing process and adds nothing to the subject.
+The document contains no commentary about applying this guideline. A statement such as "Under section 3.2, I'll use direct verbs here" describes the editing process and adds nothing to the subject.
 
 [.bad-example]
 .{bad-icon} Bad example
