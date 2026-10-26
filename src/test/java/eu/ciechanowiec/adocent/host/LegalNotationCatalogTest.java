@@ -36,6 +36,14 @@ class LegalNotationCatalogTest {
     }
 
     @Test
+    void requiresAnActAbbreviationInTheProseReferenceContract() {
+        assertEquals(
+            "act-abbreviation", new CarriedJson("polish-legal-notation").parsed()
+                .get("unitPhrases").get("proseSuffix").asString()
+        );
+    }
+
+    @Test
     void declaresTheStatutoryHierarchyIndependentlyOfAuxiliaryLabels() {
         assertEquals(
             List.of("art.", "§", "ust.", "pkt", "ppkt", "lit.", "tiret", "zd."),

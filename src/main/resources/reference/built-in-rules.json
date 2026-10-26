@@ -2014,7 +2014,7 @@
     "languages": "pl",
     "severity": "error",
     "summary": "Polish statutory references outside the catalog grammar",
-    "rationale": "Polish references name units in statutory order, retain inserted identifiers as AsciiDoc superscripts, and omit layout parentheses. An open-ended reference does not identify its full range.",
+    "rationale": "Every Polish prose reference ends with the cited act's abbreviation. References name units in statutory order, retain inserted identifiers as AsciiDoc superscripts, and omit layout parentheses. An open-ended reference does not identify its full range.",
     "reference": "README.adoc#polish-legal-writing",
     "failingExample": "Przepis art. 4 § 1 pkt 4 lit. a) k.s.h. określa wyjątek."
   }

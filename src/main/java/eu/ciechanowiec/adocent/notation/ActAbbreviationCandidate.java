@@ -1,0 +1,44 @@
+package eu.ciechanowiec.adocent.notation;
+
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+
+/**
+ * A syntactically recognizable act abbreviation, without a decision about its title or introduction.
+ *
+ * <p>Dotted initials and uppercase initialisms identify candidates. Case and a missing final period
+ * remain visible to the separate abbreviation rule. An ordinary lowercase word supplies no such evidence.
+ *
+ * @param text the source wording being inspected
+ */
+public record ActAbbreviationCandidate(String text) {
+
+    private static final String SHAPE = "(?:\\p{L}(?:\\.\\p{L})+\\.?|\\p{Lu}{2,})";
+
+    private static final Pattern FOLLOWING = Pattern.compile(
+        "(?U)\\G\\s+(?<abbreviation>" + SHAPE
+            + ")(?![\\p{L}\\p{M}\\p{N}_]|\\.[\\p{L}\\p{M}\\p{N}_])"
+    );
+
+    private static final Pattern ENDING = Pattern.compile("(?U)(?<![\\p{L}\\p{M}\\p{N}_])" + SHAPE + "\\s*$");
+
+    /**
+     * Reads only a candidate immediately following the specified reference end.
+     *
+     * @param end the exclusive end of the unit reference
+     * @return the candidate with its original offsets, if directly adjacent through whitespace
+     */
+    public Optional<MatchResult> after(int end) {
+        return FOLLOWING.matcher(this.text()).region(end, this.text().length()).results().findFirst();
+    }
+
+    /**
+     * Distinguishes an abbreviation's final period from independent sentence punctuation.
+     *
+     * @return whether the text ends in a recognizable abbreviation
+     */
+    public boolean endsHere() {
+        return ENDING.matcher(this.text()).find();
+    }
+}

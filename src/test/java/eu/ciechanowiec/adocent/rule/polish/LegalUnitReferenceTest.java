@@ -63,10 +63,10 @@ class LegalUnitReferenceTest {
             "Przepis tiret dwudzieste pierwsze k.s.h. określa wyjątek.",
             "Przepis art.\n210 § 1 k.s.h. reguluje umowę.",
             "Przepis art. 2,\n3 i 4 k.s.h. określa wyjątek.",
-            "Przepis art. 4 § 1 pkt 2\n\nust. 1 k.s.h. określa wyjątek.",
-            ". Przepis art. 4 pkt 2\n. Przepis ust. 1 k.s.h.",
+            "Przepis art. 4 § 1 pkt 2 k.s.h.\n\nust. 1 k.s.h. określa wyjątek.",
+            ". Przepis art. 4 pkt 2 k.s.h.\n. Przepis ust. 1 k.s.h.",
             "Przepis art. 211 k.s.h. określa wyjątek.",
-            "Przepis (art. 4 § 1 lit. a) określa wyjątek.",
+            "Przepis (art. 4 § 1 lit. a k.s.h.) określa wyjątek.",
             "Przykład `art. 300(15)` zachowuje zapis.",
             "Wzór x¹ opisuje model, a 300.15 jest jego numerem.",
             "Znak tiret otwiera wiersz."
@@ -88,6 +88,7 @@ class LegalUnitReferenceTest {
             "Przepis tiret 2 k.s.h. określa wyjątek.",
             "Przepis zd. 2a k.s.h. określa wyjątek.",
             "Przepis art. 151 i nast. k.s.h. określa wyjątek.", "Przepis art. 4 pkt 2\nust. 1 k.s.h. określa wyjątek.",
+            "Przepis art. 151 i\u00a0nast.\u202fk.s.h. określa wyjątek.",
             "Przepis\nArt. 210 k.s.h. określa wyjątek.", "Przepis art.\n300(15) k.s.h. określa wyjątek."
         }
     )

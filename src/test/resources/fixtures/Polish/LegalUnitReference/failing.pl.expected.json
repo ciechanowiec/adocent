@@ -62,5 +62,21 @@
     "line": 17,
     "column": 9,
     "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Add the cited act's abbreviation immediately after 'art. 210 § 1'",
+    "line": 19,
+    "column": 9,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalUnitReference",
+    "message": "Add the cited act's abbreviation immediately after 'art. 17 § 1'",
+    "line": 21,
+    "column": 26,
+    "severity": "error"
   }
 ]

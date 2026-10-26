@@ -39,6 +39,9 @@ public record LegalUnit(String keyword, int order, String designation, List<Reje
      * @return whether it follows this unit's grammar
      */
     public boolean accepts(String text) {
-        return Pattern.matches(PolishLegalNotation.designationPattern(this.designation()), text);
+        return Pattern.compile(
+            PolishLegalNotation.designationPattern(this.designation()), Pattern.UNICODE_CHARACTER_CLASS
+        )
+            .matcher(text).matches();
     }
 }

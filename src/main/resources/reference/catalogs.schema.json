@@ -628,6 +628,9 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "proseSuffix": {
+              "const": "act-abbreviation"
+            },
             "listJoins": {
               "type": "array",
               "minItems": 1,
@@ -670,6 +673,7 @@
             }
           },
           "required": [
+            "proseSuffix",
             "listJoins",
             "joins",
             "rejected"
