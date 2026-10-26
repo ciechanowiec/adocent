@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.SourceClass;
+import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Optional;
@@ -14,9 +15,9 @@ import java.util.stream.Stream;
 /**
  * The fields one bibliography entry may carry, in the order it writes them.
  *
- * <p>The order is the order of the dimensions the guideline identifies a source by: the title first,
- * then the type and the fields that type fixes, then the standing of the artifact, then the fields
- * that state how the reader reaches it. A request carries no type, because the artifact is the
+ * <p>The title comes first, followed by the type and its ordered fields, and then access fields.
+ * A type can declare its own standing field and shape. Other types retain the generic standing field
+ * after their identifying fields. A request carries no type, because the artifact is the
  * request itself and its kind is what asked for it.
  *
  * @param entry the entry to read the schema of
@@ -79,7 +80,8 @@ record EntrySchema(BibliographyEntry entry) {
                         ? List.<SchemaField>of()
                         : this.kind().stream().flatMap(type -> type.required().stream()).toList()
                 ).orElseGet(List::of).stream(),
-            this.statusRequired() ? Stream.of(STATUS) : Stream.<SchemaField>empty(),
+            this.additional().stream(),
+            this.statusRequired() ? Stream.of(this.status()) : Stream.<SchemaField>empty(),
             this.reachable().stream().flatMap(reached -> reached.required().stream())
         ).flatMap(fields -> fields).toList();
     }
@@ -92,6 +94,17 @@ record EntrySchema(BibliographyEntry entry) {
      */
     boolean statusRequired() {
         return this.kind().map(SourceTypes::statusRequired).orElse(Boolean.FALSE);
+    }
+
+    SchemaField status() {
+        return this.kind().stream().flatMap(type -> type.fields().stream())
+            .filter(field -> field.key() == CommonField.STATUS).findFirst().orElse(STATUS);
+    }
+
+    private List<SchemaField> additional() {
+        List<SourceFieldName> keys = new LegalRecord(this.entry()).extraRequired();
+        return this.kind().stream().flatMap(type -> type.fields().stream())
+            .filter(field -> keys.contains(field.key())).toList();
     }
 
     /**
@@ -116,7 +129,8 @@ record EntrySchema(BibliographyEntry entry) {
                 type -> Stream.of(
                     Stream.of(TITLE, TYPE),
                     type.fields().stream(),
-                    Stream.of(STATUS),
+                    type.fields().stream().anyMatch(field -> field.key() == CommonField.STATUS)
+                        ? Stream.<SchemaField>empty() : Stream.of(STATUS),
                     reached.fields().stream()
                 ).flatMap(fields -> fields)
                     .toList()

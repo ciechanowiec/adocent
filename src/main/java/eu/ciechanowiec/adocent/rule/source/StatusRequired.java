@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
@@ -17,8 +16,8 @@ import java.util.stream.Stream;
  *
  * <p>Status bounds what a source supports. A draft contract supports a claim about what was
  * proposed, and only the concluded instrument supports a claim about what was agreed, so an entry of
- * a kind whose standing is always contestable states which of the two it is rather than leaving the
- * reader to assume the stronger one.
+ * a kind whose standing is always contestable states it rather than leaving the reader to assume the
+ * stronger one. Legal acts instead state their legal effect through the type's act-standing shape.
  *
  * @param repository the project the entries are read in
  */
@@ -46,12 +45,11 @@ record StatusRequired(ProjectRepository repository) implements BuiltInCheck {
             .map(
                 type -> Finding.at(
                     entry,
-                    ("The %s entry states no \"%s\" field, where its standing - %s or %s - decides "
+                    ("The %s entry states no \"%s\" field, where its standing - %s - decides "
                         + "what it can support").formatted(
                             WordingCatalog.carried().text(type, language),
                             WordingCatalog.carried().text(EntrySchema.STATUS.key(), language),
-                            WordingCatalog.carried().text(MarkerWording.STATUS_DRAFT, language),
-                            WordingCatalog.carried().text(MarkerWording.STATUS_FINAL, language)
+                            new EntrySchema(entry).status().shape().expected(language)
                         )
                 )
             );

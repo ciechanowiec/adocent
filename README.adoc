@@ -692,9 +692,12 @@ include::src/main/resources/reference/polish-legal-notation.json[]
 [[source-records]]
 === Source Record Reference
 
+[[source-record-fields]]
+==== Fields and Standing
+
 . The xref:#source-record-catalog[source record catalog] defines each access class and artifact type. Field keys refer to the xref:#wording-catalog[localized wording catalog]. The `shapes` entries define accepted value forms and show examples in both languages. The `required` and `optional` arrays preserve field order, and `shape` names the kind of value each field accepts.
 . Every xref:#source-record[source record] starts with its title. A typed entry then states its type and type-specific fields, followed by standing and access fields. A writing request has no artifact type. Required identifying information that can't be established uses the localized unknown marker where permitted. Omit an optional field when its value is unknown. Access fields record the author's own actions and can't be unknown.
-. The `statusRequired` value marks types that always state their standing. For other types, state the standing when it's contestable. A source's draft standing is separate from its Git state. Use the xref:#source-record-catalog[catalog] to choose the fields for a source:
+. The `statusRequired` value marks types that always state their standing. For other types, state the standing when it's contestable. A source's draft standing is separate from its Git state. Polish and European Union acts use the separate `act-standing` values. Use the xref:#source-record-catalog[catalog] to choose the fields for a source:
 +
 .Source record catalog
 [%collapsible]
@@ -706,6 +709,65 @@ include::src/main/resources/reference/polish-legal-notation.json[]
 include::src/main/resources/reference/source-records.json[]
 ----
 ====
+
+[[legal-source-records]]
+==== Polish and European Union Legal Sources
+
+. Choose a legal source's type by its issuing legal order and legal effect. The document's language selects the field labels and controlled values. It doesn't change the legal order. Keep source titles, journal addresses, identifiers, and quoted evidence in their original wording.
+. The catalog's `legalForms` section assigns each form to one type. Write that form's localized value in `Kind` or `Rodzaj`. The same word can have separate meanings under different types. For example, `uchwała` can describe a local act, an internal act, or a court ruling.
+. A form's `extraRequired` fields supplement its type's required fields. A local-law character also requires `Promulgated in` and `Law as of`. The `characters` array restricts the characters a form accepts. For example, an international agreement states whether ratification had statutory consent, lacked that consent, or didn't occur.
+. Choose from this hierarchy. The forms and their exact localized spellings remain in the xref:#source-record-catalog[catalog]:
++
+[cols="<2,<3,<5",options="header"]
+|===
+|Type |Polish label |Scope
+|Polish legal act |`Akt prawa polskiego` |Universally binding acts, local law, internal acts, other acts of state organs, and historical Polish acts.
+|Polish ruling or determination |`Orzeczenie lub rozstrzygnięcie polskiego organu` |Court rulings, determinations by quasi-judicial bodies, and administrative decisions in individual cases.
+|Polish authority position |`Stanowisko polskiego organu` |Nonbinding interpretations, guidance, recommendations, communications, opinions, explanations, and responses to parliamentary questions.
+|Polish legislative material |`Polski materiał legislacyjny` |Bills, explanatory memoranda, impact assessments, legislative opinions, committee reports, and sitting transcripts.
+|European Union legal act |`Akt prawa Unii Europejskiej` |Treaties, the Charter of Fundamental Rights, regulations, directives, decisions, recommendations, and opinions.
+|European Union court ruling |`Orzeczenie sądu Unii Europejskiej` |Judgments, orders, and Advocate General opinions in European Union proceedings.
+|Legal source |`Źródło prawa` |Sources from other legal orders, including foreign historical acts.
+|===
+. Polish acts include the Constitution, statutes, international agreements, regulations, and regulations with statutory force. Local law includes council resolutions and public order regulations or orders. Internal acts include resolutions and orders. The catalog also distinguishes presidential decisions, announcements, decrees, decrees with statutory force, and constitutional statutes.
+. `Kodeks`, `Prawo`, `Ordynacja`, `Regulamin`, and `Statut` open titles. They aren't legal forms. For example, record the [.lang-pl]_Kodeks cywilny_ as an `ustawa` and the [.lang-pl]_Regulamin Sejmu_ as an `uchwała`. The catalog keeps title heads separate from legal forms.
+. Record a consolidated text as the consulted version of the act. Put its journal address in `Promulgated in` or `Publikator`. Name subsequent amendments in `Later amendments` or `Zmiany po tekście jednolitym`, separating complete addresses with semicolons. Don't create a separate record for the announcement that merely publishes that consolidated text.
+. State the represented legal date in `Law as of` or `Stan prawny na`. An act's status is one of the localized `act-standing` values: in force, repealed, ceased to have effect, or awaiting entry into force. Draft/final standing doesn't replace these values. The checks validate the written record. They don't establish current law or fetch amendments.
+. Copy each journal address using the catalog's grammar. For example, write `Dz. U. z 2024 r. poz. 18`. The numbered-issue form, such as `Dz. U. z 1934 r. Nr 57, poz. 502`, applies before 2012. A ministry or voivodeship journal states its issuer after `Dz. Urz.`. A European Union journal address uses a named Polish month, as in `Dz. Urz. UE L 169 z 30 czerwca 2017 r., s. 46`.
+. In the `ELI` field, write `DU/YYYY/N` or `MP/YYYY/N`. The catalog also defines `CELEX` and `ECLI` syntax. A `CELEX` value retains a treaty suffix, corrigendum number, or consolidated-text date when present, as the https://eur-lex.europa.eu/content/help/eurlex-content/celex-number.html?locale=en[EUR-Lex identifier reference^] describes. These checks establish the identifier's form, not the existence or content of its target. Put the access address in `URL` and preserve an archived copy when the source class requires one.
+. A ruling states its kind, issuing court or authority, date, and case number. Optional fields describe finality and the bench. A court's signature follows its repertory grammar. Administrative reference numbers remain text, including references issued by a local government appeals board or the Director of National Tax Information.
+. The `repertories` entries record their governing instruments and preserve symbol capitalization. The bundled entries cover the listed common-court and administrative-court symbols. Other Polish bodies retain their reference as text. European Union case numbers use `C-N/YY` or `T-N/YY`, optionally followed by `P` or `PPU`. These syntax checks don't confirm that a ruling exists.
+. Omit report-series references and database numbers from ruling records and prose. For example, omit `OSNC 2019, nr 12, poz. 118`, `LEX nr 123`, and `Legalis nr 123`. The court, date, and signature identify the ruling. Its access or archive fields let the reader reach it. Cite the ruling through that record.
+. In a Polish document, `Source.TypeSchema` reports a generic `Legal source` whose identifier matches a Polish journal address, a catalogued Polish court signature, or a European Union act number. It names the specific source type to use. Other legal systems retain the generic type. Use these examples to resolve cases where a title alone doesn't identify the type:
++
+[cols="<3,<2,<5",options="header"]
+|===
+|Source |Type |Record choice
+|[.lang-pl]_Kodeks cywilny_ of 1964 |Polish legal act |Choose `ustawa`. `Kodeks` opens its title.
+|[.lang-pl]_Kodeks handlowy_ of 1934 |Polish legal act |Choose `rozporządzenie z mocą ustawy`, identify the President as issuer, state repealed status, and use the historical journal form.
+|[.lang-pl]_Kodeks Napoleona_ |Legal source |The issuing legislator belongs to another legal order, even where the act applied on Polish territory.
+|Consolidated [.lang-pl]_Kodeks spółek handlowych_ |Polish legal act |Keep the statute's record. State the consolidated address, legal date, and subsequent amendments.
+|A convention ratified by Poland |Polish legal act |Choose `umowa międzynarodowa`, state the applicable ratification character, and give its Polish journal address.
+|European Court of Human Rights judgment |Legal source |This court belongs to neither the Polish nor the European Union legal order.
+|Municipal zoning plan |Polish legal act |Choose `uchwała` and the local-law character. Give the voivodeship journal address and legal date.
+|Council resolution granting discharge to a mayor |Polish legal act |Choose `uchwała` and `inny`. This choice doesn't itself require a journal address.
+|Supreme Court resolution of seven judges with force of a legal principle |Polish ruling or determination |Choose `uchwała` and describe the seven judges and legal-principle status in `Bench` or `Skład`.
+|Constitutional Tribunal judgment |Polish ruling or determination |Choose `wyrok` and give its promulgation address when published in an official journal.
+|National Appeals Chamber judgment |Polish ruling or determination |Choose `wyrok`, name the chamber as issuer, and copy its `KIO N/YY` case number.
+|Local government appeals board decision |Polish ruling or determination |Choose `decyzja` and copy its administrative reference number.
+|Individual tax ruling |Polish ruling or determination |Choose `interpretacja indywidualna` and copy the issuing authority's reference.
+|General tax ruling |Polish authority position |Choose `interpretacja ogólna` and give its ministry journal address when available.
+|Agreement issued as an order in an administrative proceeding |Polish ruling or determination |Choose `postanowienie`, including an agreement under article 106 of the administrative procedure code.
+|Agreement given by letter outside a proceeding |Polish authority position |Choose `stanowisko`.
+|Authority opinion given in a proceeding |Polish authority position |Choose `opinia`.
+|Legislative Bureau opinion on a bill |Polish legislative material |Choose `opinia` and give the bill's print number when known.
+|Advocate General opinion |European Union court ruling |Choose `opinia rzecznika generalnego` and give the case number.
+|Government bill |Polish legislative material |Choose `projekt` and give the parliamentary term and print number when known.
+|Company's articles or contract |Contract |Use the contract fields.
+|Shareholders' resolution |Minutes |Use the meeting fields.
+|Commentary, monograph, or journal article |Publication |Use the publication fields.
+|Law firm's legal opinion |Report |Use the report fields.
+|===
 
 [[localized-wording]]
 === Localized Wording

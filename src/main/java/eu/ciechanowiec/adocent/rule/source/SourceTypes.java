@@ -12,8 +12,8 @@ import java.util.stream.Stream;
  *
  * <p>The type names what kind of artifact a source is, and each kind has fields that are
  * constitutional for it: a contract has parties, an email has a sender and a moment it was sent, a
- * standard has an identifier. The catalog is closed, with a fallback for an artifact none of the
- * other nineteen describes, so that a source is never left described by a word the reader has to
+ * standard has an identifier. The catalog is closed, with a fallback for artifacts the specific types
+ * do not describe, so that a source is never left described by a word the reader has to
  * guess the meaning of.
  *
  * @param name           the word the type is stated by

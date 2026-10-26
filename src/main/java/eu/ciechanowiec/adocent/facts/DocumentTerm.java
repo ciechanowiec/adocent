@@ -3,7 +3,7 @@ package eu.ciechanowiec.adocent.facts;
 /**
  * One concept whose prescribed wording the document language selects.
  */
-public sealed interface DocumentTerm permits SourceFieldName, SourceType, FixedWording {
+public sealed interface DocumentTerm permits SourceFieldName, SourceType, FixedWording, LegalValue {
 
     /**
      * Gives the stable identifier in the wording catalog.

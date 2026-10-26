@@ -125,6 +125,186 @@
           "30 dni"
         ]
       }
+    },
+    "act-standing": {
+      "expected": "act standing from the localized catalog",
+      "description": "Use exactly one localized controlled value.",
+      "examples": {
+        "en": [
+          "in force",
+          "repealed",
+          "ceased to have effect",
+          "awaiting entry into force"
+        ],
+        "pl": [
+          "obowiązujący",
+          "uchylony",
+          "utracił moc",
+          "oczekuje na wejście w życie"
+        ]
+      },
+      "values": [
+        "source.actStanding.inForce",
+        "source.actStanding.repealed",
+        "source.actStanding.expired",
+        "source.actStanding.awaitingEntry"
+      ]
+    },
+    "act-character": {
+      "expected": "act character from the localized catalog",
+      "description": "Use exactly one localized controlled value.",
+      "examples": {
+        "en": [
+          "local law",
+          "internal act",
+          "other",
+          "ratified with statutory consent",
+          "ratified without statutory consent",
+          "unratified"
+        ],
+        "pl": [
+          "akt prawa miejscowego",
+          "akt wewnętrzny",
+          "inny",
+          "ratyfikowana za zgodą wyrażoną w ustawie",
+          "ratyfikowana bez zgody",
+          "nieratyfikowana"
+        ]
+      },
+      "values": [
+        "source.character.local",
+        "source.character.internal",
+        "source.character.other",
+        "source.character.ratifiedWithStatutoryConsent",
+        "source.character.ratifiedWithoutConsent",
+        "source.character.unratified"
+      ]
+    },
+    "finality": {
+      "expected": "finality from the localized catalog",
+      "description": "Use exactly one localized controlled value.",
+      "examples": {
+        "en": [
+          "final judicial decision",
+          "nonfinal judicial decision",
+          "final administrative decision",
+          "nonfinal administrative decision"
+        ],
+        "pl": [
+          "prawomocne",
+          "nieprawomocne",
+          "ostateczne",
+          "nieostateczne"
+        ]
+      },
+      "values": [
+        "source.finality.finalJudicial",
+        "source.finality.nonfinalJudicial",
+        "source.finality.finalAdministrative",
+        "source.finality.nonfinalAdministrative"
+      ]
+    },
+    "eli": {
+      "expected": "a Polish ELI identifier DU/YYYY/N or MP/YYYY/N",
+      "description": "Copy the identifier from the source. The syntax check does not verify the identified document.",
+      "examples": {
+        "en": [
+          "DU/2024/18",
+          "MP/2023/100"
+        ],
+        "pl": [
+          "DU/2024/18",
+          "MP/2023/100"
+        ]
+      },
+      "pattern": "(?:DU|MP)/[1-9][0-9]{3}/[1-9][0-9]*"
+    },
+    "celex": {
+      "expected": "a CELEX document identifier",
+      "description": "Copy the CELEX identifier, including a treaty text or article suffix, a corrigendum number, or a consolidated-text date. Syntax does not verify the identified document.",
+      "examples": {
+        "en": [
+          "32017L1132",
+          "32025M12119",
+          "32009L0164R(01)",
+          "02009L0156-20161018",
+          "12016E/TXT",
+          "12016P/TXT",
+          "12016E003"
+        ],
+        "pl": [
+          "32017L1132",
+          "32025M12119",
+          "32009L0164R(01)",
+          "02009L0156-20161018",
+          "12016E/TXT",
+          "12016P/TXT",
+          "12016E003"
+        ]
+      },
+      "pattern": "(?:[0-9][1-9][0-9]{3}[A-Z]{1,3}[0-9]{4,6}(?:\\([0-9]{2}\\))?(?:R\\([0-9]{2}\\))?(?:-[0-9]{8})?|1[1-9][0-9]{3}[A-Z](?:[0-9]{3}|N[0-9]{2}|/(?:TXT|AFI|(?:AFI/)?(?:PRO|DCL)/[0-9]{2}))?)"
+    },
+    "ecli": {
+      "expected": "an ECLI country, court, year and ordinal identifier",
+      "description": "Copy the identifier from the source. The syntax check does not verify the identified document.",
+      "examples": {
+        "en": [
+          "ECLI:EU:C:2017:804"
+        ],
+        "pl": [
+          "ECLI:EU:C:2017:804"
+        ]
+      },
+      "pattern": "ECLI:[A-Z]{2}:[A-Z0-9]{1,7}:[1-9][0-9]{3}:[A-Za-z0-9.]{1,25}"
+    },
+    "legal-form": {
+      "expected": "a form declared for the source type",
+      "description": "Use the form declared by the closed legal-source catalog.",
+      "examples": {
+        "en": [
+          "statute"
+        ],
+        "pl": [
+          "ustawa"
+        ]
+      }
+    },
+    "promulgation": {
+      "expected": "a journal address from the journal catalog",
+      "description": "Use the form declared by the closed legal-source catalog.",
+      "examples": {
+        "en": [
+          "Dz. U. z 2024 r. poz. 18"
+        ],
+        "pl": [
+          "Dz. U. z 2024 r. poz. 18"
+        ]
+      }
+    },
+    "promulgation-list": {
+      "expected": "journal addresses separated by semicolons",
+      "description": "Use the form declared by the closed legal-source catalog.",
+      "examples": {
+        "en": [
+          "Dz. U. z 2024 r. poz. 96; Dz. U. z 2026 r. poz. 176"
+        ],
+        "pl": [
+          "Dz. U. z 2024 r. poz. 96; Dz. U. z 2026 r. poz. 176"
+        ]
+      }
+    },
+    "case-signature": {
+      "expected": "a court signature from the repertory catalog",
+      "description": "Court signatures follow the repertory catalog. EU case numbers use C-N/YY or T-N/YY, optionally followed by P or PPU. Other administrative references remain text.",
+      "examples": {
+        "en": [
+          "I ACa 456/20"
+        ],
+        "pl": [
+          "I ACa 456/20"
+        ]
+      },
+      "pattern": "(?:C|T)-[1-9][0-9]*/[0-9]{2}(?: (?:P|PPU))?"
     }
   },
   "classes": [
@@ -638,6 +818,862 @@
         }
       ],
       "statusRequired": false
+    },
+    {
+      "id": "source.type.polishAct",
+      "required": [
+        {
+          "key": "source.field.kind",
+          "shape": "legal-form"
+        },
+        {
+          "key": "source.field.issuingBody",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.status",
+          "shape": "act-standing"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.character",
+          "shape": "act-character"
+        },
+        {
+          "key": "source.field.promulgation",
+          "shape": "promulgation"
+        },
+        {
+          "key": "source.field.eli",
+          "shape": "eli"
+        },
+        {
+          "key": "source.field.lawAsOf",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.laterAmendments",
+          "shape": "promulgation-list"
+        }
+      ],
+      "statusRequired": true
+    },
+    {
+      "id": "source.type.polishRuling",
+      "required": [
+        {
+          "key": "source.field.kind",
+          "shape": "legal-form"
+        },
+        {
+          "key": "source.field.issuingBody",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.signature",
+          "shape": "case-signature"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.finality",
+          "shape": "finality"
+        },
+        {
+          "key": "source.field.bench",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.promulgation",
+          "shape": "promulgation"
+        },
+        {
+          "key": "source.field.ecli",
+          "shape": "ecli"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.polishPosition",
+      "required": [
+        {
+          "key": "source.field.kind",
+          "shape": "legal-form"
+        },
+        {
+          "key": "source.field.issuingBody",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.signature",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.addressee",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.promulgation",
+          "shape": "promulgation"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.polishLegislativeMaterial",
+      "required": [
+        {
+          "key": "source.field.kind",
+          "shape": "legal-form"
+        },
+        {
+          "key": "source.field.issuingBody",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.term",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.printNumber",
+          "shape": "text"
+        }
+      ],
+      "statusRequired": false
+    },
+    {
+      "id": "source.type.euAct",
+      "required": [
+        {
+          "key": "source.field.kind",
+          "shape": "legal-form"
+        },
+        {
+          "key": "source.field.issuingBody",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.number",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.promulgation",
+          "shape": "promulgation"
+        },
+        {
+          "key": "source.field.status",
+          "shape": "act-standing"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.celex",
+          "shape": "celex"
+        },
+        {
+          "key": "source.field.eli",
+          "shape": "eli"
+        },
+        {
+          "key": "source.field.lawAsOf",
+          "shape": "partial-date"
+        }
+      ],
+      "statusRequired": true
+    },
+    {
+      "id": "source.type.euRuling",
+      "required": [
+        {
+          "key": "source.field.kind",
+          "shape": "legal-form"
+        },
+        {
+          "key": "source.field.issuingBody",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.date",
+          "shape": "partial-date"
+        },
+        {
+          "key": "source.field.signature",
+          "shape": "case-signature"
+        }
+      ],
+      "optional": [
+        {
+          "key": "source.field.caseName",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.ecli",
+          "shape": "ecli"
+        }
+      ],
+      "statusRequired": false
     }
-  ]
+  ],
+  "legalForms": [
+    {
+      "id": "polishAct.konstytucja",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.konstytucja",
+      "lemma": "konstytucja",
+      "case": "proper",
+      "extraRequired": [
+        "source.field.promulgation",
+        "source.field.lawAsOf"
+      ],
+      "force": "universal"
+    },
+    {
+      "id": "polishAct.ustawa",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.ustawa",
+      "lemma": "ustawa",
+      "case": "common",
+      "extraRequired": [
+        "source.field.promulgation",
+        "source.field.lawAsOf"
+      ],
+      "force": "universal"
+    },
+    {
+      "id": "polishAct.rozporzadzenie",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.rozporzadzenie",
+      "lemma": "rozporządzenie",
+      "case": "common",
+      "extraRequired": [
+        "source.field.promulgation",
+        "source.field.lawAsOf"
+      ],
+      "force": "universal"
+    },
+    {
+      "id": "polishAct.rozporzadzenieZMocaUstawy",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.rozporzadzenieZMocaUstawy",
+      "lemma": "rozporządzenie z mocą ustawy",
+      "case": "common",
+      "extraRequired": [
+        "source.field.promulgation",
+        "source.field.lawAsOf"
+      ],
+      "force": "universal"
+    },
+    {
+      "id": "polishAct.umowaMiedzynarodowa",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.umowaMiedzynarodowa",
+      "lemma": "umowa międzynarodowa",
+      "case": "common",
+      "extraRequired": [
+        "source.field.character",
+        "source.field.promulgation",
+        "source.field.lawAsOf"
+      ],
+      "force": "variable",
+      "characters": [
+        "source.character.ratifiedWithStatutoryConsent",
+        "source.character.ratifiedWithoutConsent",
+        "source.character.unratified"
+      ]
+    },
+    {
+      "id": "polishAct.uchwala",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.uchwala",
+      "lemma": "uchwała",
+      "case": "common",
+      "extraRequired": [
+        "source.field.character"
+      ],
+      "force": "variable",
+      "characters": [
+        "source.character.local",
+        "source.character.internal",
+        "source.character.other"
+      ]
+    },
+    {
+      "id": "polishAct.zarzadzenie",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.zarzadzenie",
+      "lemma": "zarządzenie",
+      "case": "common",
+      "extraRequired": [
+        "source.field.character"
+      ],
+      "force": "variable",
+      "characters": [
+        "source.character.local",
+        "source.character.internal",
+        "source.character.other"
+      ]
+    },
+    {
+      "id": "polishAct.rozporzadzeniePorzadkowe",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.rozporzadzeniePorzadkowe",
+      "lemma": "rozporządzenie porządkowe",
+      "case": "common",
+      "extraRequired": [
+        "source.field.promulgation",
+        "source.field.lawAsOf"
+      ],
+      "force": "local",
+      "characters": [
+        "source.character.local"
+      ]
+    },
+    {
+      "id": "polishAct.zarzadzeniePorzadkowe",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.zarzadzeniePorzadkowe",
+      "lemma": "zarządzenie porządkowe",
+      "case": "common",
+      "extraRequired": [
+        "source.field.promulgation",
+        "source.field.lawAsOf"
+      ],
+      "force": "local",
+      "characters": [
+        "source.character.local"
+      ]
+    },
+    {
+      "id": "polishAct.postanowienie",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.postanowienie",
+      "lemma": "postanowienie",
+      "case": "common",
+      "extraRequired": [
+        "source.field.character"
+      ],
+      "force": "variable",
+      "characters": [
+        "source.character.internal",
+        "source.character.other"
+      ]
+    },
+    {
+      "id": "polishAct.obwieszczenie",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.obwieszczenie",
+      "lemma": "obwieszczenie",
+      "case": "common",
+      "extraRequired": [
+        "source.field.character"
+      ],
+      "force": "variable",
+      "characters": [
+        "source.character.internal",
+        "source.character.other"
+      ]
+    },
+    {
+      "id": "polishAct.dekret",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.dekret",
+      "lemma": "dekret",
+      "case": "common",
+      "extraRequired": [
+        "source.field.promulgation"
+      ],
+      "force": "historical"
+    },
+    {
+      "id": "polishAct.dekretZMocaUstawy",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.dekretZMocaUstawy",
+      "lemma": "dekret z mocą ustawy",
+      "case": "common",
+      "extraRequired": [
+        "source.field.promulgation"
+      ],
+      "force": "historical"
+    },
+    {
+      "id": "polishAct.ustawaKonstytucyjna",
+      "type": "source.type.polishAct",
+      "value": "source.form.polishAct.ustawaKonstytucyjna",
+      "lemma": "ustawa konstytucyjna",
+      "case": "common",
+      "extraRequired": [
+        "source.field.promulgation"
+      ],
+      "force": "historical"
+    },
+    {
+      "id": "polishRuling.wyrok",
+      "type": "source.type.polishRuling",
+      "value": "source.form.polishRuling.wyrok",
+      "lemma": "wyrok",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishRuling.postanowienie",
+      "type": "source.type.polishRuling",
+      "value": "source.form.polishRuling.postanowienie",
+      "lemma": "postanowienie",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishRuling.uchwala",
+      "type": "source.type.polishRuling",
+      "value": "source.form.polishRuling.uchwala",
+      "lemma": "uchwała",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishRuling.decyzja",
+      "type": "source.type.polishRuling",
+      "value": "source.form.polishRuling.decyzja",
+      "lemma": "decyzja",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishRuling.interpretacjaIndywidualna",
+      "type": "source.type.polishRuling",
+      "value": "source.form.polishRuling.interpretacjaIndywidualna",
+      "lemma": "interpretacja indywidualna",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishRuling.rozstrzygniecieNadzorcze",
+      "type": "source.type.polishRuling",
+      "value": "source.form.polishRuling.rozstrzygniecieNadzorcze",
+      "lemma": "rozstrzygnięcie nadzorcze",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishPosition.interpretacjaOgolna",
+      "type": "source.type.polishPosition",
+      "value": "source.form.polishPosition.interpretacjaOgolna",
+      "lemma": "interpretacja ogólna",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishPosition.objasnieniaPodatkowe",
+      "type": "source.type.polishPosition",
+      "value": "source.form.polishPosition.objasnieniaPodatkowe",
+      "lemma": "objaśnienia podatkowe",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishPosition.wytyczne",
+      "type": "source.type.polishPosition",
+      "value": "source.form.polishPosition.wytyczne",
+      "lemma": "wytyczne",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishPosition.rekomendacja",
+      "type": "source.type.polishPosition",
+      "value": "source.form.polishPosition.rekomendacja",
+      "lemma": "rekomendacja",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishPosition.komunikat",
+      "type": "source.type.polishPosition",
+      "value": "source.form.polishPosition.komunikat",
+      "lemma": "komunikat",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishPosition.stanowisko",
+      "type": "source.type.polishPosition",
+      "value": "source.form.polishPosition.stanowisko",
+      "lemma": "stanowisko",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishPosition.opinia",
+      "type": "source.type.polishPosition",
+      "value": "source.form.polishPosition.opinia",
+      "lemma": "opinia",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishPosition.wyjasnienia",
+      "type": "source.type.polishPosition",
+      "value": "source.form.polishPosition.wyjasnienia",
+      "lemma": "wyjaśnienia",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishPosition.odpowiedzNaInterpelacje",
+      "type": "source.type.polishPosition",
+      "value": "source.form.polishPosition.odpowiedzNaInterpelacje",
+      "lemma": "odpowiedź na interpelację",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishLegislativeMaterial.projekt",
+      "type": "source.type.polishLegislativeMaterial",
+      "value": "source.form.polishLegislativeMaterial.projekt",
+      "lemma": "projekt",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishLegislativeMaterial.uzasadnienieProjektu",
+      "type": "source.type.polishLegislativeMaterial",
+      "value": "source.form.polishLegislativeMaterial.uzasadnienieProjektu",
+      "lemma": "uzasadnienie projektu",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishLegislativeMaterial.ocenaSkutkowRegulacji",
+      "type": "source.type.polishLegislativeMaterial",
+      "value": "source.form.polishLegislativeMaterial.ocenaSkutkowRegulacji",
+      "lemma": "ocena skutków regulacji",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishLegislativeMaterial.opinia",
+      "type": "source.type.polishLegislativeMaterial",
+      "value": "source.form.polishLegislativeMaterial.opinia",
+      "lemma": "opinia",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishLegislativeMaterial.sprawozdanieKomisji",
+      "type": "source.type.polishLegislativeMaterial",
+      "value": "source.form.polishLegislativeMaterial.sprawozdanieKomisji",
+      "lemma": "sprawozdanie komisji",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "polishLegislativeMaterial.stenogramPosiedzenia",
+      "type": "source.type.polishLegislativeMaterial",
+      "value": "source.form.polishLegislativeMaterial.stenogramPosiedzenia",
+      "lemma": "stenogram posiedzenia",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euAct.traktat",
+      "type": "source.type.euAct",
+      "value": "source.form.euAct.traktat",
+      "lemma": "traktat",
+      "case": "proper",
+      "extraRequired": []
+    },
+    {
+      "id": "euAct.kartaPrawPodstawowych",
+      "type": "source.type.euAct",
+      "value": "source.form.euAct.kartaPrawPodstawowych",
+      "lemma": "Karta praw podstawowych",
+      "case": "proper",
+      "extraRequired": []
+    },
+    {
+      "id": "euAct.rozporzadzenie",
+      "type": "source.type.euAct",
+      "value": "source.form.euAct.rozporzadzenie",
+      "lemma": "rozporządzenie",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euAct.rozporzadzenieDelegowane",
+      "type": "source.type.euAct",
+      "value": "source.form.euAct.rozporzadzenieDelegowane",
+      "lemma": "rozporządzenie delegowane",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euAct.rozporzadzenieWykonawcze",
+      "type": "source.type.euAct",
+      "value": "source.form.euAct.rozporzadzenieWykonawcze",
+      "lemma": "rozporządzenie wykonawcze",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euAct.dyrektywa",
+      "type": "source.type.euAct",
+      "value": "source.form.euAct.dyrektywa",
+      "lemma": "dyrektywa",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euAct.decyzja",
+      "type": "source.type.euAct",
+      "value": "source.form.euAct.decyzja",
+      "lemma": "decyzja",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euAct.zalecenie",
+      "type": "source.type.euAct",
+      "value": "source.form.euAct.zalecenie",
+      "lemma": "zalecenie",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euAct.opinia",
+      "type": "source.type.euAct",
+      "value": "source.form.euAct.opinia",
+      "lemma": "opinia",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euRuling.wyrok",
+      "type": "source.type.euRuling",
+      "value": "source.form.euRuling.wyrok",
+      "lemma": "wyrok",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euRuling.postanowienie",
+      "type": "source.type.euRuling",
+      "value": "source.form.euRuling.postanowienie",
+      "lemma": "postanowienie",
+      "case": "common",
+      "extraRequired": []
+    },
+    {
+      "id": "euRuling.opiniaRzecznikaGeneralnego",
+      "type": "source.type.euRuling",
+      "value": "source.form.euRuling.opiniaRzecznikaGeneralnego",
+      "lemma": "opinia rzecznika generalnego",
+      "case": "common",
+      "extraRequired": []
+    }
+  ],
+  "titleHeads": [
+    "Kodeks",
+    "Prawo",
+    "Ordynacja",
+    "Regulamin",
+    "Statut",
+    "Konstytucja"
+  ],
+  "conditions": [
+    {
+      "type": "source.type.polishAct",
+      "field": "source.field.character",
+      "value": "source.character.local",
+      "extraRequired": [
+        "source.field.promulgation",
+        "source.field.lawAsOf"
+      ]
+    }
+  ],
+  "journals": [
+    {
+      "id": "DU",
+      "pattern": "Dz. U. z YYYY r. poz. N",
+      "regex": "Dz\\. U\\. z [1-9][0-9]{3} r\\. poz\\. [1-9][0-9]*",
+      "legacyPattern": "Dz. U. z YYYY r. Nr N, poz. N",
+      "legacyRegex": "Dz\\. U\\. z (?:1[0-9]{3}|200[0-9]|201[01]) r\\. Nr [1-9][0-9]*, poz\\. [1-9][0-9]*",
+      "eli": "DU",
+      "legalOrder": "polish",
+      "recognitionRegex": "(?<![\\p{L}\\p{N}])Dz\\.\\s*U\\.\\s*(?:z\\s*)?[1-9][0-9]{3}\\s*(?:r\\.\\s*)?(?:Nr\\s*[1-9][0-9]*\\s*,\\s*)?poz\\.\\s*[1-9][0-9]*(?![0-9])"
+    },
+    {
+      "id": "MP",
+      "pattern": "M. P. z YYYY r. poz. N",
+      "regex": "M\\. P\\. z [1-9][0-9]{3} r\\. poz\\. [1-9][0-9]*",
+      "legacyPattern": "M. P. z YYYY r. Nr N, poz. N",
+      "legacyRegex": "M\\. P\\. z (?:1[0-9]{3}|200[0-9]|201[01]) r\\. Nr [1-9][0-9]*, poz\\. [1-9][0-9]*",
+      "eli": "MP",
+      "legalOrder": "polish",
+      "recognitionRegex": "(?<![\\p{L}\\p{N}])M\\.\\s*P\\.\\s*(?:z\\s*)?[1-9][0-9]{3}\\s*(?:r\\.\\s*)?(?:Nr\\s*[1-9][0-9]*\\s*,\\s*)?poz\\.\\s*[1-9][0-9]*(?![0-9])"
+    },
+    {
+      "id": "DzUrz",
+      "pattern": "Dz. Urz. ISSUER z YYYY r. poz. N",
+      "regex": "Dz\\. Urz\\. (?!UE(?: |$))\\p{L}[^;\\r\\n]* z [1-9][0-9]{3} r\\. poz\\. [1-9][0-9]*",
+      "legalOrder": "polish",
+      "recognitionRegex": "(?<![\\p{L}\\p{N}])Dz\\.\\s*Urz\\.\\s*(?!UE(?:\\s|$))\\p{L}[^;\\r\\n]*?\\s*(?:z\\s*)?[1-9][0-9]{3}\\s*(?:r\\.\\s*)?(?:Nr\\s*[1-9][0-9]*\\s*,\\s*)?poz\\.\\s*[1-9][0-9]*(?![0-9])"
+    },
+    {
+      "id": "OJEU",
+      "pattern": "Dz. Urz. UE L N z D MMMM YYYY r., s. N",
+      "regex": "Dz\\. Urz\\. UE [LC] [1-9][0-9]* z (?<date>[0-9]{1,2} \\p{Ll}+ [1-9][0-9]{3}) r\\., s\\. [1-9][0-9]*",
+      "legalOrder": "eu",
+      "dateGroup": "date",
+      "recognitionRegex": "Dz\\. Urz\\. UE [LC] [1-9][0-9]* z (?<date>[0-9]{1,2} \\p{Ll}+ [1-9][0-9]{3}) r\\., s\\. [1-9][0-9]*"
+    }
+  ],
+  "repertories": [
+    {
+      "id": "common",
+      "court": "Sądy powszechne",
+      "issuerPattern": "(?:Sąd (?:Apelacyjny|Okręgowy|Rejonowy)(?: .+)?|(?:Appeal|Regional|District) Court(?: .+)?)",
+      "grammar": "[IVXLCDM]+ {symbol} [1-9][0-9]*/[0-9]{2}",
+      "symbols": [
+        "C",
+        "Nc",
+        "Co",
+        "Ns",
+        "Ca",
+        "Cz",
+        "GC",
+        "GNc",
+        "GNs",
+        "GCo",
+        "Ga",
+        "Gz",
+        "ACa",
+        "AGa",
+        "ACz",
+        "AGz",
+        "ACo",
+        "AGo",
+        "AKa",
+        "AKz",
+        "AKzw",
+        "AKo",
+        "AKp",
+        "APa",
+        "APz",
+        "AUa",
+        "AUz",
+        "APo",
+        "AUo"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Zarządzenie Ministra Sprawiedliwości z 19 czerwca 2019 r., Dz. Urz. MS poz. 138",
+        "url": "https://www.gov.pl/attachment/3cac25ff-7b6e-43be-8865-f967eae8423a",
+        "provisions": "§ 38; § 93-94; § 156-157; § 451-453"
+      }
+    },
+    {
+      "id": "administrativeRegional",
+      "court": "Wojewódzkie sądy administracyjne",
+      "issuerPattern": "(?:Wojewódzki Sąd Administracyjny(?: .+)?|WSA(?: .+)?|Voivodeship Administrative Court(?: .+)?)",
+      "grammar": "[IVXLCDM]+ {symbol}/{seat} [1-9][0-9]*/[0-9]{2}",
+      "symbols": [
+        "SA",
+        "SAB",
+        "SPP",
+        "SO"
+      ],
+      "seats": [
+        "Bk",
+        "Bd",
+        "Gd",
+        "Gl",
+        "Go",
+        "Ke",
+        "Kr",
+        "Lu",
+        "Łd",
+        "Ol",
+        "Op",
+        "Po",
+        "Rz",
+        "Sz",
+        "Wa",
+        "Wr"
+      ],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Zarządzenie nr 14 Prezesa NSA z 6 sierpnia 2015 r., tekst ujednolicony",
+        "url": "https://www.nsa.gov.pl/media/cdup2ui4/zarz%C4%85dzenie-nr-14-prezesa-nsa-z-dnia-6-sierpnia-2015-r-w-sprawie-ustalenia-zasad-biurowo%C5%9Bci-w-s%C4%85dach-administracyjnych-tekst-ujednolicony.pdf",
+        "provisions": "§ 69 ust. 1, 4 i 5"
+      }
+    },
+    {
+      "id": "administrativeSupreme",
+      "court": "Naczelny Sąd Administracyjny",
+      "issuerPattern": "(?:Naczelny Sąd Administracyjny|NSA|Supreme Administrative Court)",
+      "grammar": "(?:[IVXLCDM]+ )?{symbol} [1-9][0-9]*/[0-9]{2}",
+      "symbols": [
+        "FPS",
+        "FSK",
+        "FZ",
+        "FW",
+        "FPP",
+        "FNP",
+        "FOK",
+        "FKW",
+        "GPS",
+        "GSK",
+        "GZ",
+        "GW",
+        "GPP",
+        "GNP",
+        "GOK",
+        "GKW",
+        "OPS",
+        "OSK",
+        "OZ",
+        "OW",
+        "OPP",
+        "ONP",
+        "OOK",
+        "OKW"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Zarządzenie nr 14 Prezesa NSA z 6 sierpnia 2015 r., tekst ujednolicony",
+        "url": "https://www.nsa.gov.pl/media/cdup2ui4/zarz%C4%85dzenie-nr-14-prezesa-nsa-z-dnia-6-sierpnia-2015-r-w-sprawie-ustalenia-zasad-biurowo%C5%9Bci-w-s%C4%85dach-administracyjnych-tekst-ujednolicony.pdf",
+        "provisions": "§ 77-79"
+      }
+    }
+  ],
+  "rulingReferences": {
+    "pattern": "(?i)(?<![\\p{L}\\p{N}_])(?:(?:LEX|Legalis)\\s+nr\\s+[0-9]+|(?:OSNC|OSNCP|OSNKW|OSNAPiUS|OSNP|ONSA|ONSAiWSA|OTK(?:-A|-B)?)\\s+[0-9]{4}\\b)",
+    "description": "Ruling records and prose omit database numbers and report-series references; cite the court, date and case number."
+  },
+  "euActNumber": {
+    "pattern": "(?:\\((?:UE|EU|WE|EC|EWG|EEC|Euratom)\\) )?(?:[1-9][0-9]{3}/[1-9][0-9]*|[1-9][0-9]*/[0-9]{2,4}/(?:UE|EU|WE|EC|EWG|EEC|Euratom))"
+  }
 }

@@ -460,6 +460,326 @@
     "rendering.warningCaption": {
       "en": "Warning",
       "pl": "Ostrzeżenie"
+    },
+    "source.field.character": {
+      "en": "Character",
+      "pl": "Charakter"
+    },
+    "source.field.promulgation": {
+      "en": "Promulgated in",
+      "pl": "Publikator"
+    },
+    "source.field.eli": {
+      "en": "ELI",
+      "pl": "ELI"
+    },
+    "source.field.lawAsOf": {
+      "en": "Law as of",
+      "pl": "Stan prawny na"
+    },
+    "source.field.laterAmendments": {
+      "en": "Later amendments",
+      "pl": "Zmiany po tekście jednolitym"
+    },
+    "source.field.signature": {
+      "en": "Case number",
+      "pl": "Sygnatura"
+    },
+    "source.field.finality": {
+      "en": "Finality",
+      "pl": "Prawomocność"
+    },
+    "source.field.bench": {
+      "en": "Bench",
+      "pl": "Skład"
+    },
+    "source.field.ecli": {
+      "en": "ECLI",
+      "pl": "ECLI"
+    },
+    "source.field.celex": {
+      "en": "CELEX",
+      "pl": "CELEX"
+    },
+    "source.field.caseName": {
+      "en": "Case name",
+      "pl": "Nazwa sprawy"
+    },
+    "source.field.term": {
+      "en": "Term",
+      "pl": "Kadencja"
+    },
+    "source.field.printNumber": {
+      "en": "Print number",
+      "pl": "Numer druku"
+    },
+    "source.type.polishAct": {
+      "en": "Polish legal act",
+      "pl": "Akt prawa polskiego"
+    },
+    "source.type.polishRuling": {
+      "en": "Polish ruling or determination",
+      "pl": "Orzeczenie lub rozstrzygnięcie polskiego organu"
+    },
+    "source.type.polishPosition": {
+      "en": "Polish authority position",
+      "pl": "Stanowisko polskiego organu"
+    },
+    "source.type.polishLegislativeMaterial": {
+      "en": "Polish legislative material",
+      "pl": "Polski materiał legislacyjny"
+    },
+    "source.type.euAct": {
+      "en": "European Union legal act",
+      "pl": "Akt prawa Unii Europejskiej"
+    },
+    "source.type.euRuling": {
+      "en": "European Union court ruling",
+      "pl": "Orzeczenie sądu Unii Europejskiej"
+    },
+    "source.form.polishAct.konstytucja": {
+      "en": "constitution",
+      "pl": "konstytucja"
+    },
+    "source.form.polishAct.ustawa": {
+      "en": "statute",
+      "pl": "ustawa"
+    },
+    "source.form.polishAct.rozporzadzenie": {
+      "en": "regulation",
+      "pl": "rozporządzenie"
+    },
+    "source.form.polishAct.rozporzadzenieZMocaUstawy": {
+      "en": "regulation with statutory force",
+      "pl": "rozporządzenie z mocą ustawy"
+    },
+    "source.form.polishAct.umowaMiedzynarodowa": {
+      "en": "international agreement",
+      "pl": "umowa międzynarodowa"
+    },
+    "source.form.polishAct.uchwala": {
+      "en": "resolution",
+      "pl": "uchwała"
+    },
+    "source.form.polishAct.zarzadzenie": {
+      "en": "order",
+      "pl": "zarządzenie"
+    },
+    "source.form.polishAct.rozporzadzeniePorzadkowe": {
+      "en": "public order regulation",
+      "pl": "rozporządzenie porządkowe"
+    },
+    "source.form.polishAct.zarzadzeniePorzadkowe": {
+      "en": "public order order",
+      "pl": "zarządzenie porządkowe"
+    },
+    "source.form.polishAct.postanowienie": {
+      "en": "presidential decision",
+      "pl": "postanowienie"
+    },
+    "source.form.polishAct.obwieszczenie": {
+      "en": "announcement",
+      "pl": "obwieszczenie"
+    },
+    "source.form.polishAct.dekret": {
+      "en": "decree",
+      "pl": "dekret"
+    },
+    "source.form.polishAct.dekretZMocaUstawy": {
+      "en": "decree with statutory force",
+      "pl": "dekret z mocą ustawy"
+    },
+    "source.form.polishAct.ustawaKonstytucyjna": {
+      "en": "constitutional statute",
+      "pl": "ustawa konstytucyjna"
+    },
+    "source.form.polishRuling.wyrok": {
+      "en": "judgment",
+      "pl": "wyrok"
+    },
+    "source.form.polishRuling.postanowienie": {
+      "en": "order",
+      "pl": "postanowienie"
+    },
+    "source.form.polishRuling.uchwala": {
+      "en": "resolution",
+      "pl": "uchwała"
+    },
+    "source.form.polishRuling.decyzja": {
+      "en": "decision",
+      "pl": "decyzja"
+    },
+    "source.form.polishRuling.interpretacjaIndywidualna": {
+      "en": "individual tax ruling",
+      "pl": "interpretacja indywidualna"
+    },
+    "source.form.polishRuling.rozstrzygniecieNadzorcze": {
+      "en": "supervisory determination",
+      "pl": "rozstrzygnięcie nadzorcze"
+    },
+    "source.form.polishPosition.interpretacjaOgolna": {
+      "en": "general tax ruling",
+      "pl": "interpretacja ogólna"
+    },
+    "source.form.polishPosition.objasnieniaPodatkowe": {
+      "en": "tax guidance",
+      "pl": "objaśnienia podatkowe"
+    },
+    "source.form.polishPosition.wytyczne": {
+      "en": "guidelines",
+      "pl": "wytyczne"
+    },
+    "source.form.polishPosition.rekomendacja": {
+      "en": "recommendation",
+      "pl": "rekomendacja"
+    },
+    "source.form.polishPosition.komunikat": {
+      "en": "communique",
+      "pl": "komunikat"
+    },
+    "source.form.polishPosition.stanowisko": {
+      "en": "position",
+      "pl": "stanowisko"
+    },
+    "source.form.polishPosition.opinia": {
+      "en": "opinion",
+      "pl": "opinia"
+    },
+    "source.form.polishPosition.wyjasnienia": {
+      "en": "explanations",
+      "pl": "wyjaśnienia"
+    },
+    "source.form.polishPosition.odpowiedzNaInterpelacje": {
+      "en": "response to a parliamentary question",
+      "pl": "odpowiedź na interpelację"
+    },
+    "source.form.polishLegislativeMaterial.projekt": {
+      "en": "bill",
+      "pl": "projekt"
+    },
+    "source.form.polishLegislativeMaterial.uzasadnienieProjektu": {
+      "en": "explanatory memorandum",
+      "pl": "uzasadnienie projektu"
+    },
+    "source.form.polishLegislativeMaterial.ocenaSkutkowRegulacji": {
+      "en": "regulatory impact assessment",
+      "pl": "ocena skutków regulacji"
+    },
+    "source.form.polishLegislativeMaterial.opinia": {
+      "en": "opinion",
+      "pl": "opinia"
+    },
+    "source.form.polishLegislativeMaterial.sprawozdanieKomisji": {
+      "en": "committee report",
+      "pl": "sprawozdanie komisji"
+    },
+    "source.form.polishLegislativeMaterial.stenogramPosiedzenia": {
+      "en": "sitting transcript",
+      "pl": "stenogram posiedzenia"
+    },
+    "source.form.euAct.traktat": {
+      "en": "treaty",
+      "pl": "traktat"
+    },
+    "source.form.euAct.kartaPrawPodstawowych": {
+      "en": "Charter of Fundamental Rights",
+      "pl": "Karta praw podstawowych"
+    },
+    "source.form.euAct.rozporzadzenie": {
+      "en": "regulation",
+      "pl": "rozporządzenie"
+    },
+    "source.form.euAct.rozporzadzenieDelegowane": {
+      "en": "delegated regulation",
+      "pl": "rozporządzenie delegowane"
+    },
+    "source.form.euAct.rozporzadzenieWykonawcze": {
+      "en": "implementing regulation",
+      "pl": "rozporządzenie wykonawcze"
+    },
+    "source.form.euAct.dyrektywa": {
+      "en": "directive",
+      "pl": "dyrektywa"
+    },
+    "source.form.euAct.decyzja": {
+      "en": "decision",
+      "pl": "decyzja"
+    },
+    "source.form.euAct.zalecenie": {
+      "en": "recommendation",
+      "pl": "zalecenie"
+    },
+    "source.form.euAct.opinia": {
+      "en": "opinion",
+      "pl": "opinia"
+    },
+    "source.form.euRuling.wyrok": {
+      "en": "judgment",
+      "pl": "wyrok"
+    },
+    "source.form.euRuling.postanowienie": {
+      "en": "order",
+      "pl": "postanowienie"
+    },
+    "source.form.euRuling.opiniaRzecznikaGeneralnego": {
+      "en": "Advocate General opinion",
+      "pl": "opinia rzecznika generalnego"
+    },
+    "source.actStanding.inForce": {
+      "en": "in force",
+      "pl": "obowiązujący"
+    },
+    "source.actStanding.repealed": {
+      "en": "repealed",
+      "pl": "uchylony"
+    },
+    "source.actStanding.expired": {
+      "en": "ceased to have effect",
+      "pl": "utracił moc"
+    },
+    "source.actStanding.awaitingEntry": {
+      "en": "awaiting entry into force",
+      "pl": "oczekuje na wejście w życie"
+    },
+    "source.character.local": {
+      "en": "local law",
+      "pl": "akt prawa miejscowego"
+    },
+    "source.character.internal": {
+      "en": "internal act",
+      "pl": "akt wewnętrzny"
+    },
+    "source.character.other": {
+      "en": "other",
+      "pl": "inny"
+    },
+    "source.character.ratifiedWithStatutoryConsent": {
+      "en": "ratified with statutory consent",
+      "pl": "ratyfikowana za zgodą wyrażoną w ustawie"
+    },
+    "source.character.ratifiedWithoutConsent": {
+      "en": "ratified without statutory consent",
+      "pl": "ratyfikowana bez zgody"
+    },
+    "source.character.unratified": {
+      "en": "unratified",
+      "pl": "nieratyfikowana"
+    },
+    "source.finality.finalJudicial": {
+      "en": "final judicial decision",
+      "pl": "prawomocne"
+    },
+    "source.finality.nonfinalJudicial": {
+      "en": "nonfinal judicial decision",
+      "pl": "nieprawomocne"
+    },
+    "source.finality.finalAdministrative": {
+      "en": "final administrative decision",
+      "pl": "ostateczne"
+    },
+    "source.finality.nonfinalAdministrative": {
+      "en": "nonfinal administrative decision",
+      "pl": "nieostateczne"
     }
   }
 }

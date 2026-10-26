@@ -92,7 +92,10 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
     private static List<Finding> checked(
         SourceReading reading, BibliographyEntry entry, Collection<SchemaField> ordered
     ) {
-        return Stream.concat(ordered(reading, entry, ordered), lacking(reading, entry, ordered)).toList();
+        return Stream.of(
+            ordered(reading, entry, ordered), lacking(reading, entry, ordered),
+            new LegalSourceFindings(reading).migration(entry)
+        ).flatMap(findings -> findings).toList();
     }
 
     private static Stream<Finding> ordered(
@@ -137,7 +140,7 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
             .stream()
             .filter(ordered::contains)
             .filter(field -> !EntrySchema.TITLE.equals(field))
-            .filter(field -> !EntrySchema.STATUS.equals(field))
+            .filter(field -> field.key() != CommonField.STATUS)
             .filter(field -> !entry.fields().containsKey(field.key()))
             .map(
                 field -> Finding.at(

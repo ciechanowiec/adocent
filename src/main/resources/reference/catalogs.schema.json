@@ -965,7 +965,20 @@
                         "source.field.type",
                         "source.field.url",
                         "source.field.version",
-                        "source.field.year"
+                        "source.field.year",
+                        "source.field.character",
+                        "source.field.promulgation",
+                        "source.field.eli",
+                        "source.field.lawAsOf",
+                        "source.field.laterAmendments",
+                        "source.field.signature",
+                        "source.field.finality",
+                        "source.field.bench",
+                        "source.field.ecli",
+                        "source.field.celex",
+                        "source.field.caseName",
+                        "source.field.term",
+                        "source.field.printNumber"
                       ]
                     },
                     "shape": {
@@ -979,7 +992,17 @@
                         "standing",
                         "mailbox",
                         "moment",
-                        "duration"
+                        "duration",
+                        "act-standing",
+                        "act-character",
+                        "finality",
+                        "eli",
+                        "celex",
+                        "ecli",
+                        "legal-form",
+                        "promulgation",
+                        "promulgation-list",
+                        "case-signature"
                       ]
                     }
                   },
@@ -1058,7 +1081,20 @@
                         "source.field.type",
                         "source.field.url",
                         "source.field.version",
-                        "source.field.year"
+                        "source.field.year",
+                        "source.field.character",
+                        "source.field.promulgation",
+                        "source.field.eli",
+                        "source.field.lawAsOf",
+                        "source.field.laterAmendments",
+                        "source.field.signature",
+                        "source.field.finality",
+                        "source.field.bench",
+                        "source.field.ecli",
+                        "source.field.celex",
+                        "source.field.caseName",
+                        "source.field.term",
+                        "source.field.printNumber"
                       ]
                     },
                     "shape": {
@@ -1072,7 +1108,17 @@
                         "standing",
                         "mailbox",
                         "moment",
-                        "duration"
+                        "duration",
+                        "act-standing",
+                        "act-character",
+                        "finality",
+                        "eli",
+                        "celex",
+                        "ecli",
+                        "legal-form",
+                        "promulgation",
+                        "promulgation-list",
+                        "case-signature"
                       ]
                     }
                   },
@@ -1118,7 +1164,13 @@
                   "source.type.systemOutput",
                   "source.type.ticket",
                   "source.type.webPage",
-                  "source.type.workbook"
+                  "source.type.workbook",
+                  "source.type.polishAct",
+                  "source.type.polishRuling",
+                  "source.type.polishPosition",
+                  "source.type.polishLegislativeMaterial",
+                  "source.type.euAct",
+                  "source.type.euRuling"
                 ]
               },
               "required": {
@@ -1190,7 +1242,20 @@
                         "source.field.type",
                         "source.field.url",
                         "source.field.version",
-                        "source.field.year"
+                        "source.field.year",
+                        "source.field.character",
+                        "source.field.promulgation",
+                        "source.field.eli",
+                        "source.field.lawAsOf",
+                        "source.field.laterAmendments",
+                        "source.field.signature",
+                        "source.field.finality",
+                        "source.field.bench",
+                        "source.field.ecli",
+                        "source.field.celex",
+                        "source.field.caseName",
+                        "source.field.term",
+                        "source.field.printNumber"
                       ]
                     },
                     "shape": {
@@ -1204,7 +1269,17 @@
                         "standing",
                         "mailbox",
                         "moment",
-                        "duration"
+                        "duration",
+                        "act-standing",
+                        "act-character",
+                        "finality",
+                        "eli",
+                        "celex",
+                        "ecli",
+                        "legal-form",
+                        "promulgation",
+                        "promulgation-list",
+                        "case-signature"
                       ]
                     }
                   },
@@ -1283,7 +1358,20 @@
                         "source.field.type",
                         "source.field.url",
                         "source.field.version",
-                        "source.field.year"
+                        "source.field.year",
+                        "source.field.character",
+                        "source.field.promulgation",
+                        "source.field.eli",
+                        "source.field.lawAsOf",
+                        "source.field.laterAmendments",
+                        "source.field.signature",
+                        "source.field.finality",
+                        "source.field.bench",
+                        "source.field.ecli",
+                        "source.field.celex",
+                        "source.field.caseName",
+                        "source.field.term",
+                        "source.field.printNumber"
                       ]
                     },
                     "shape": {
@@ -1297,7 +1385,17 @@
                         "standing",
                         "mailbox",
                         "moment",
-                        "duration"
+                        "duration",
+                        "act-standing",
+                        "act-character",
+                        "finality",
+                        "eli",
+                        "celex",
+                        "ecli",
+                        "legal-form",
+                        "promulgation",
+                        "promulgation-list",
+                        "case-signature"
                       ]
                     }
                   },
@@ -1332,7 +1430,17 @@
             "standing",
             "mailbox",
             "moment",
-            "duration"
+            "duration",
+            "act-standing",
+            "act-character",
+            "finality",
+            "eli",
+            "celex",
+            "ecli",
+            "legal-form",
+            "promulgation",
+            "promulgation-list",
+            "case-signature"
           ],
           "properties": {
             "text": {
@@ -1744,14 +1852,993 @@
                   }
                 }
               }
+            },
+            "act-standing": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples",
+                "values"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                }
+              }
+            },
+            "act-character": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples",
+                "values"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                }
+              }
+            },
+            "finality": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples",
+                "values"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                }
+              }
+            },
+            "eli": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples",
+                "pattern"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "celex": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples",
+                "pattern"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "ecli": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples",
+                "pattern"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "legal-form": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "promulgation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "promulgation-list": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "case-signature": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expected",
+                "description",
+                "examples",
+                "pattern"
+              ],
+              "properties": {
+                "expected": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "examples": {
+                  "type": "object",
+                  "required": [
+                    "en",
+                    "pl"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "en": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pl": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
             }
           }
+        },
+        "legalForms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "enum": [
+                  "source.type.polishAct",
+                  "source.type.polishRuling",
+                  "source.type.polishPosition",
+                  "source.type.polishLegislativeMaterial",
+                  "source.type.euAct",
+                  "source.type.euRuling"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lemma": {
+                "type": "string",
+                "minLength": 1
+              },
+              "case": {
+                "enum": [
+                  "common",
+                  "proper"
+                ]
+              },
+              "force": {
+                "enum": [
+                  "universal",
+                  "local",
+                  "internal",
+                  "variable",
+                  "historical"
+                ]
+              },
+              "extraRequired": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "source.field.access",
+                    "source.field.accessed",
+                    "source.field.addressee",
+                    "source.field.amount",
+                    "source.field.archivedAs",
+                    "source.field.author",
+                    "source.field.authors",
+                    "source.field.branch",
+                    "source.field.by",
+                    "source.field.capturedAs",
+                    "source.field.capturedOn",
+                    "source.field.commit",
+                    "source.field.concludedOn",
+                    "source.field.date",
+                    "source.field.depicts",
+                    "source.field.description",
+                    "source.field.doi",
+                    "source.field.duration",
+                    "source.field.edition",
+                    "source.field.entryNumber",
+                    "source.field.governingLaw",
+                    "source.field.heldOn",
+                    "source.field.hostAndPath",
+                    "source.field.identifier",
+                    "source.field.isbn",
+                    "source.field.issuer",
+                    "source.field.issuingBody",
+                    "source.field.kind",
+                    "source.field.medium",
+                    "source.field.notArchived",
+                    "source.field.number",
+                    "source.field.owner",
+                    "source.field.participants",
+                    "source.field.parties",
+                    "source.field.periodCovered",
+                    "source.field.place",
+                    "source.field.platform",
+                    "source.field.publishedOn",
+                    "source.field.publisher",
+                    "source.field.query",
+                    "source.field.recipients",
+                    "source.field.recorder",
+                    "source.field.register",
+                    "source.field.requestOf",
+                    "source.field.sender",
+                    "source.field.sentOn",
+                    "source.field.sha256",
+                    "source.field.sheets",
+                    "source.field.site",
+                    "source.field.slides",
+                    "source.field.status",
+                    "source.field.subject",
+                    "source.field.system",
+                    "source.field.ticketNumber",
+                    "source.field.ticketState",
+                    "source.field.timeRange",
+                    "source.field.title",
+                    "source.field.tracker",
+                    "source.field.type",
+                    "source.field.url",
+                    "source.field.version",
+                    "source.field.year",
+                    "source.field.character",
+                    "source.field.promulgation",
+                    "source.field.eli",
+                    "source.field.lawAsOf",
+                    "source.field.laterAmendments",
+                    "source.field.signature",
+                    "source.field.finality",
+                    "source.field.bench",
+                    "source.field.ecli",
+                    "source.field.celex",
+                    "source.field.caseName",
+                    "source.field.term",
+                    "source.field.printNumber"
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "characters": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "value",
+              "lemma",
+              "case",
+              "extraRequired"
+            ]
+          }
+        },
+        "titleHeads": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "minLength": 1
+              },
+              "field": {
+                "enum": [
+                  "source.field.access",
+                  "source.field.accessed",
+                  "source.field.addressee",
+                  "source.field.amount",
+                  "source.field.archivedAs",
+                  "source.field.author",
+                  "source.field.authors",
+                  "source.field.branch",
+                  "source.field.by",
+                  "source.field.capturedAs",
+                  "source.field.capturedOn",
+                  "source.field.commit",
+                  "source.field.concludedOn",
+                  "source.field.date",
+                  "source.field.depicts",
+                  "source.field.description",
+                  "source.field.doi",
+                  "source.field.duration",
+                  "source.field.edition",
+                  "source.field.entryNumber",
+                  "source.field.governingLaw",
+                  "source.field.heldOn",
+                  "source.field.hostAndPath",
+                  "source.field.identifier",
+                  "source.field.isbn",
+                  "source.field.issuer",
+                  "source.field.issuingBody",
+                  "source.field.kind",
+                  "source.field.medium",
+                  "source.field.notArchived",
+                  "source.field.number",
+                  "source.field.owner",
+                  "source.field.participants",
+                  "source.field.parties",
+                  "source.field.periodCovered",
+                  "source.field.place",
+                  "source.field.platform",
+                  "source.field.publishedOn",
+                  "source.field.publisher",
+                  "source.field.query",
+                  "source.field.recipients",
+                  "source.field.recorder",
+                  "source.field.register",
+                  "source.field.requestOf",
+                  "source.field.sender",
+                  "source.field.sentOn",
+                  "source.field.sha256",
+                  "source.field.sheets",
+                  "source.field.site",
+                  "source.field.slides",
+                  "source.field.status",
+                  "source.field.subject",
+                  "source.field.system",
+                  "source.field.ticketNumber",
+                  "source.field.ticketState",
+                  "source.field.timeRange",
+                  "source.field.title",
+                  "source.field.tracker",
+                  "source.field.type",
+                  "source.field.url",
+                  "source.field.version",
+                  "source.field.year",
+                  "source.field.character",
+                  "source.field.promulgation",
+                  "source.field.eli",
+                  "source.field.lawAsOf",
+                  "source.field.laterAmendments",
+                  "source.field.signature",
+                  "source.field.finality",
+                  "source.field.bench",
+                  "source.field.ecli",
+                  "source.field.celex",
+                  "source.field.caseName",
+                  "source.field.term",
+                  "source.field.printNumber"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "extraRequired": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "source.field.access",
+                    "source.field.accessed",
+                    "source.field.addressee",
+                    "source.field.amount",
+                    "source.field.archivedAs",
+                    "source.field.author",
+                    "source.field.authors",
+                    "source.field.branch",
+                    "source.field.by",
+                    "source.field.capturedAs",
+                    "source.field.capturedOn",
+                    "source.field.commit",
+                    "source.field.concludedOn",
+                    "source.field.date",
+                    "source.field.depicts",
+                    "source.field.description",
+                    "source.field.doi",
+                    "source.field.duration",
+                    "source.field.edition",
+                    "source.field.entryNumber",
+                    "source.field.governingLaw",
+                    "source.field.heldOn",
+                    "source.field.hostAndPath",
+                    "source.field.identifier",
+                    "source.field.isbn",
+                    "source.field.issuer",
+                    "source.field.issuingBody",
+                    "source.field.kind",
+                    "source.field.medium",
+                    "source.field.notArchived",
+                    "source.field.number",
+                    "source.field.owner",
+                    "source.field.participants",
+                    "source.field.parties",
+                    "source.field.periodCovered",
+                    "source.field.place",
+                    "source.field.platform",
+                    "source.field.publishedOn",
+                    "source.field.publisher",
+                    "source.field.query",
+                    "source.field.recipients",
+                    "source.field.recorder",
+                    "source.field.register",
+                    "source.field.requestOf",
+                    "source.field.sender",
+                    "source.field.sentOn",
+                    "source.field.sha256",
+                    "source.field.sheets",
+                    "source.field.site",
+                    "source.field.slides",
+                    "source.field.status",
+                    "source.field.subject",
+                    "source.field.system",
+                    "source.field.ticketNumber",
+                    "source.field.ticketState",
+                    "source.field.timeRange",
+                    "source.field.title",
+                    "source.field.tracker",
+                    "source.field.type",
+                    "source.field.url",
+                    "source.field.version",
+                    "source.field.year",
+                    "source.field.character",
+                    "source.field.promulgation",
+                    "source.field.eli",
+                    "source.field.lawAsOf",
+                    "source.field.laterAmendments",
+                    "source.field.signature",
+                    "source.field.finality",
+                    "source.field.bench",
+                    "source.field.ecli",
+                    "source.field.celex",
+                    "source.field.caseName",
+                    "source.field.term",
+                    "source.field.printNumber"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "type",
+              "field",
+              "value",
+              "extraRequired"
+            ]
+          }
+        },
+        "journals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pattern": {
+                "type": "string",
+                "minLength": 1
+              },
+              "regex": {
+                "type": "string",
+                "minLength": 1
+              },
+              "legacyPattern": {
+                "type": "string",
+                "minLength": 1
+              },
+              "legacyRegex": {
+                "type": "string",
+                "minLength": 1
+              },
+              "eli": {
+                "type": "string",
+                "minLength": 1
+              },
+              "legalOrder": {
+                "enum": [
+                  "polish",
+                  "eu"
+                ]
+              },
+              "dateGroup": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recognitionRegex": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "pattern",
+              "regex",
+              "legalOrder",
+              "recognitionRegex"
+            ]
+          }
+        },
+        "repertories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "court": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issuerPattern": {
+                "type": "string",
+                "minLength": 1
+              },
+              "grammar": {
+                "type": "string",
+                "minLength": 1
+              },
+              "symbols": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "seats": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "suffixes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "legalOrder": {
+                "enum": [
+                  "polish",
+                  "eu"
+                ]
+              },
+              "basis": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "provisions": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "title",
+                  "url",
+                  "provisions"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "court",
+              "issuerPattern",
+              "grammar",
+              "symbols",
+              "seats",
+              "suffixes",
+              "legalOrder",
+              "basis"
+            ]
+          }
+        },
+        "rulingReferences": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "pattern",
+            "description"
+          ]
+        },
+        "euActNumber": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pattern": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "pattern"
+          ]
         }
       },
       "required": [
         "classes",
         "types",
-        "shapes"
+        "shapes",
+        "legalForms",
+        "titleHeads",
+        "conditions",
+        "journals",
+        "repertories",
+        "rulingReferences",
+        "euActNumber"
       ]
     },
     "source-formats": {

@@ -71,7 +71,37 @@ enum FieldShape {
     /**
      * An elapsed amount of time with explicit units.
      */
-    DURATION("");
+    DURATION(""),
+
+    /** A legal form scoped to the declared source type. */
+    LEGAL_FORM(""),
+
+    /** The legal force status of an act, independent of draft standing. */
+    ACT_STANDING(""),
+
+    /** The legal character of an act. */
+    ACT_CHARACTER(""),
+
+    /** Judicial or administrative finality. */
+    FINALITY(""),
+
+    /** One official journal address. */
+    PROMULGATION(""),
+
+    /** Official journal addresses separated by semicolons. */
+    PROMULGATION_LIST(""),
+
+    /** A Polish European Legislation Identifier. */
+    ELI(""),
+
+    /** A CELEX identifier. */
+    CELEX(""),
+
+    /** A European Case Law Identifier. */
+    ECLI(""),
+
+    /** A court signature in its instrument-defined grammar. */
+    CASE_SIGNATURE("");
 
     private static final JsonNode SHAPES = new CarriedJson("source-records").parsed().get("shapes");
 
@@ -95,6 +125,8 @@ enum FieldShape {
                 .anyMatch(term -> WordingCatalog.carried().prefix(term, value.toString()).isPresent());
             case PARTIAL_DATE -> DateNotation.partial(value, language);
             case MOMENT -> DateNotation.moment(value, language);
+            case LEGAL_FORM, ACT_STANDING, ACT_CHARACTER, FINALITY, PROMULGATION, PROMULGATION_LIST,
+                ELI, CELEX, ECLI, CASE_SIGNATURE -> new LegalFieldShape(this).fits(value, language);
             default -> this.written.matcher(value).matches();
         };
     }
@@ -115,7 +147,11 @@ enum FieldShape {
                 WordingCatalog.carried().text(MarkerWording.STATUS_DRAFT, language),
                 WordingCatalog.carried().text(MarkerWording.STATUS_FINAL, language)
             );
-            default -> SHAPES.get(this.name().toLowerCase(Locale.ROOT).replace('_', '-')).get("expected").asString();
+            default -> SHAPES.get(this.identifier()).get("expected").asString();
         };
+    }
+
+    String identifier() {
+        return this.name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 }

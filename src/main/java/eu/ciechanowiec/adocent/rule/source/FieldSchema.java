@@ -46,14 +46,20 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
 
     private static Stream<Finding> entry(SourceReading reading, BibliographyEntry written) {
         EntrySchema schema = new EntrySchema(written);
-        Map<SourceFieldName, FieldShape> shapes = schema.ordered()
+        Map<SourceFieldName, RecordShape> shapes = schema.ordered()
             .orElseGet(List::of)
             .stream()
             .filter(field -> !EntrySchema.TITLE.equals(field))
-            .collect(Collectors.toMap(SchemaField::key, SchemaField::shape, (first, _) -> first));
+            .collect(
+                Collectors.toMap(
+                    SchemaField::key, field -> new RecordShape(field.shape(), new LegalRecord(written)),
+                    (first, _) -> first
+                )
+            );
         Collection<SourceFieldName> required = schema.required().stream().map(SchemaField::key).toList();
-        return SourceDateFields.fields(reading.parsed(), written).stream()
+        Stream<Finding> shapesFound = SourceDateFields.fields(reading.parsed(), written).stream()
             .flatMap(field -> shaped(field, shapes, required, reading.document().language()));
+        return Stream.concat(shapesFound, new LegalSourceFindings(reading).prohibited(written));
     }
 
     /*
@@ -61,7 +67,7 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
      * because the lookup that says whether it is named is the same lookup that gives the shape.
      */
     private static Stream<Finding> shaped(
-        SourceField field, Map<SourceFieldName, FieldShape> shapes, Collection<SourceFieldName> required,
+        SourceField field, Map<SourceFieldName, RecordShape> shapes, Collection<SourceFieldName> required,
         Language language
     ) {
         return field.name().map(shapes::get)
@@ -70,7 +76,7 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
     }
 
     private static Optional<Finding> finding(
-        SourceField field, FieldShape shape, Collection<SourceFieldName> required, Language language
+        SourceField field, RecordShape shape, Collection<SourceFieldName> required, Language language
     ) {
         if (WordingCatalog.carried().find(List.of(MarkerWording.UNKNOWN), field.value()).isPresent()) {
             return stated(field, required);
@@ -80,7 +86,7 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
             ? "The \"%s\" field must not be blank".formatted(field.key())
             : "The \"%s\" value \"%s\" is not %s".formatted(field.key(), field.value(), shape.expected(language));
         return !blank && shape.fits(field.value(), language)
-            ? Optional.empty()
+            ? shape.wording(field.value(), language).map(wording -> Finding.at(field.line(), wording))
             : Optional.of(Finding.at(field.line(), message));
     }
 

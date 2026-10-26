@@ -1716,8 +1716,8 @@
     "name": "FieldSchema",
     "languages": "any",
     "severity": "error",
-    "summary": "Field value outside the shape required by the field key",
-    "rationale": "A field value outside the shape its key requires is an identity the reader cannot act on: an unparseable date, an address that is not an address, a digest that pins nothing.",
+    "summary": "Field value outside its source record shape, legal form, or controlled values",
+    "rationale": "A field value must identify what its type requires. Legal forms scope controlled values and court signatures; ruling records omit database numbers and report-series references.",
     "reference": "README-guideline-writing.adoc#source-identity",
     "failingExample": "Accessed:: 20th of May 2026"
   },
@@ -1728,7 +1728,7 @@
     "languages": "any",
     "severity": "error",
     "summary": "Bibliography entry with a missing or blank title, missing required fields, or a type outside the source-type catalog",
-    "rationale": "Every source entry states its title explicitly, even when the reference label gives the title. The closed type catalog and source class determine the remaining fields and their order.",
+    "rationale": "Every source entry states its title explicitly. The closed type catalog, source class, legal form, and conditional requirements determine its fields. Recognizable Polish and EU identifiers in Polish documents require their specific legal source type.",
     "reference": "README-guideline-writing.adoc#source-identity",
     "failingExample": "Type:: Screenshot"
   },
@@ -1750,7 +1750,7 @@
     "languages": "any",
     "severity": "error",
     "summary": "Bibliography entry of a type that requires a status, with no status stated",
-    "rationale": "Status bounds support: a draft supports claims about the draft and the final instrument supports claims about what was agreed, so an entry of a type whose standing is always contestable states that standing.",
+    "rationale": "Status bounds support. Contracts distinguish draft and final standing; Polish and EU acts state whether they are in force, repealed, no longer effective, or awaiting entry into force.",
     "reference": "README-guideline-writing.adoc#source-status",
     "failingExample": ". [[services-agreement,Services Agreement]]_Services Agreement_\n[horizontal.source-fields]\nType:: Contract\nParties:: Harbor Retail and Compass"
   },

@@ -39,7 +39,7 @@ public final class WordingCatalog {
 
     private static final List<DocumentTerm> TERMS = Stream.concat(
         Stream.concat(FIELDS.stream(), Arrays.stream(SourceType.values())),
-        FixedTerms.all().stream()
+        Stream.concat(FixedTerms.all().stream(), LegalTerms.all().stream())
     ).toList();
 
     private static final WordingCatalog CARRIED = of(
