@@ -137,17 +137,17 @@ record TechnicalLiterals(String written, List<TechnicalToken> tokens) {
      */
     private static List<TechnicalToken> joined(String written, List<TechnicalToken> literals) {
         List<TechnicalToken> joined = new ArrayList<>();
-        for (TechnicalToken literal : literals) {
-            if (!joined.isEmpty() && part(written, joined.getLast(), literal)) {
-                TechnicalToken first = joined.removeLast();
-                joined.add(
-                    new TechnicalToken(first.start(), literal.end(), written.substring(first.start(), literal.end()))
-                );
-            } else {
-                joined.add(literal);
-            }
-        }
+        literals.forEach(literal -> join(written, joined, literal));
         return List.copyOf(joined);
+    }
+
+    private static void join(String written, List<TechnicalToken> joined, TechnicalToken literal) {
+        if (joined.isEmpty() || !part(written, joined.getLast(), literal)) {
+            joined.add(literal);
+            return;
+        }
+        TechnicalToken first = joined.removeLast();
+        joined.add(new TechnicalToken(first.start(), literal.end(), written.substring(first.start(), literal.end())));
     }
 
     private static boolean part(String written, TechnicalToken before, TechnicalToken after) {
