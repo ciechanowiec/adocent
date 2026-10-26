@@ -9,9 +9,12 @@ import java.util.stream.Stream;
 /**
  * One line of author wording, read for the multi-word terms it writes.
  *
- * <p>Wording inside double quotes is a label or a quotation that keeps the case its source gave it,
- * and wording in italics mentions words rather than using them, as in "the term is written
- * _approved budget_", so neither takes part in a term.
+ * <p>Wording inside quotation marks is a label, a quotation or a title that keeps the case its
+ * source gave it, and wording in italics mentions words rather than using them, as in "the term is
+ * written _approved budget_", so neither takes part in a term. This holds for single quotation marks
+ * as well, which AsciiDoc writes as {@code '`...`'}, as in a regulation quoted by its official title.
+ * Such a quotation is found in the line as written, because the wording shows its quote characters
+ * as the character an apostrophe is written with.
  *
  * <p>The line also knows where its markup rather than the author decides the case of a word: in the
  * text of a cross-reference, which names its target in the case of that target, in link text that
@@ -36,6 +39,8 @@ record TermLine(String wording, String written, boolean dictated) {
         "\"[^\"]*\"|[%s%s][^%s]*%s|__.+?__|(?<![\\p{L}\\p{N}_])_[^_]+_(?![\\p{L}\\p{N}_])"
             .formatted(LOW_QUOTE, LEFT_QUOTE, RIGHT_QUOTE, RIGHT_QUOTE)
     );
+
+    private static final Pattern SINGLE_QUOTED = Pattern.compile("'`[^\\n]+?`'");
 
     private static final Pattern LINK_TEXT = Pattern.compile("xref:[^\\[\\s]*\\[(.*?)]");
 
@@ -65,7 +70,7 @@ record TermLine(String wording, String written, boolean dictated) {
      * @return the runs of at least two term words, in the order the line writes them
      */
     List<List<TermWord>> runs(TermReading reading) {
-        String text = unquoted(this.wording());
+        String text = this.singleUnquoted(unquoted(this.wording()));
         Stream<MatchResult> links = Stream.concat(
             LINK_TEXT.matcher(this.written()).results(),
             TITLE_LINK.matcher(this.written()).results().filter(TermLine::title)
@@ -85,6 +90,22 @@ record TermLine(String wording, String written, boolean dictated) {
      */
     static String unquoted(String wording) {
         return QUOTED.matcher(wording).replaceAll(quote -> " ".repeat(quote.group().length()));
+    }
+
+    /*
+     * The wording and the line as written are the same line position for position, so a quotation
+     * found in the written line is blanked at the same place in the wording.
+     */
+    private String singleUnquoted(String text) {
+        StringBuilder blanked = new StringBuilder(text);
+        SINGLE_QUOTED.matcher(this.written()).results()
+            .filter(quotation -> quotation.end() <= blanked.length())
+            .forEach(
+                quotation -> blanked.replace(
+                    quotation.start(), quotation.end(), " ".repeat(quotation.end() - quotation.start())
+                )
+            );
+        return blanked.toString();
     }
 
     /*
