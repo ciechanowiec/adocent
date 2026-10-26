@@ -1,0 +1,42 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "Introduce 'k.c.' in parentheses directly after the act's full title before using it",
+    "line": 3,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "Write 'k.s.h.' instead of 'KSH'",
+    "line": 5,
+    "column": 27,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "The letters of 'u.p.r.' do not match the supplied full title; correct the abbreviation or title",
+    "line": 7,
+    "column": 30,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "Write '(u.f.r.)' directly after the full title, without 'dalej'",
+    "line": 9,
+    "column": 37,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActAbbreviation",
+    "message": "Write 'k.s.h.' instead of 'ksh'; introduce it directly after the act's full title",
+    "line": 11,
+    "column": 16,
+    "severity": "error"
+  }
+]

@@ -114,6 +114,23 @@ class AcronymCommandTest {
         assertEquals(List.of(), CitationFormCommandTest.findings(run, language));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"en", "pl"})
+    @SneakyThrows
+    void embeddedSpellingVocabularyDoesNotEstablishAnAcronymIntroduction(String language, @TempDir Path root) {
+        CommandRun run = ArchiveIdentityCommandTest.prepared(root, language);
+        Path input = root.resolve(INCLUDED);
+        String original = Files.readString(input);
+        String previous = wording(language, "The note describes the gate.", "Ten opis dotyczy bramy.");
+        String sentence = wording(language, "The report contains a UUID.", "Raport zawiera UUID.");
+        configure(run, wording(language, "== About the Document", "== Opis dokumentu"), sentence);
+        Files.writeString(input, original.replace(previous, sentence));
+        List<JsonNode> findings = CitationFormCommandTest.findings(run, language).stream()
+            .filter(finding -> "Terminology.Acronyms".equals(finding.get("rule").asString())).toList();
+        assertEquals(1, findings.size(), findings.toString());
+        assertEquals("'UUID' is used before the document expands it", findings.getFirst().get("message").asString());
+    }
+
     private static void configure(CommandRun run, String heading, String sentence) {
         run.configured("document:\n  about: |-\n" + (heading + "\n\n" + sentence).indent(4) + "rules: {}\n");
     }

@@ -1,0 +1,128 @@
+package eu.ciechanowiec.adocent.rule.polish;
+
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.notation.LegalSourceCatalog;
+import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+/**
+ * Catalog-backed title contexts; an isolated common word never establishes a title.
+ *
+ * @param text the wording of one independent prose owner
+ */
+record ActTitles(String text) {
+
+    private static final Pattern WORD = Pattern.compile("\\p{L}+");
+
+    private static final Pattern DATE = Pattern.compile(
+        "(?U)\\bz\\s+(?:dnia\\s+)?[0-9]{1,2}\\s+\\p{L}+\\s+[0-9]{4}\\s+r\\."
+    );
+
+    private static final Pattern SUBJECT = Pattern.compile("(?U)^\\s+(?:o|w\\s+sprawie)\\s+\\p{L}");
+
+    private static final Pattern ISSUER = Pattern.compile("(?U)^\\s+\\p{Lu}\\p{Ll}+(?:\\s+(?:i\\s+)?\\p{Lu}\\p{Ll}+)*");
+
+    private static final Pattern NUMBER = Pattern.compile("(?U)\\b(?:nr|Nr)\\s+[0-9/]+\\s*");
+
+    List<ActHeadSpan> heads() {
+        List<MatchResult> words = WORD.matcher(this.text()).results().toList();
+        List<ActHead> heads = ActHead.all();
+        return IntStream.range(0, words.size()).boxed().flatMap(
+            at -> heads.stream()
+                .filter(head -> head.matches(words, at))
+                .filter(head -> this.connected(words, at, head.words().size()))
+                .map(head -> new ActHeadSpan(head, words.get(at), words.get(at + head.words().size() - 1).end()))
+        )
+            .sorted(Comparator.comparingInt(span -> span.first().start())).toList();
+    }
+
+    private boolean connected(List<MatchResult> words, int at, int count) {
+        return IntStream.range(at + 1, at + count)
+            .allMatch(
+                index -> this.text().substring(words.get(index - 1).end(), words.get(index).start())
+                    .matches("(?U)\\s+")
+            );
+    }
+
+    boolean title(ActHeadSpan head) {
+        return this.title(head, false);
+    }
+
+    private boolean title(ActHeadSpan head, boolean introduction) {
+        String tail = this.text().substring(head.end());
+        return marked(head, tail) || tail.matches("(?Us)^\\s+-\\s+\\p{Lu}.*")
+            || this.properTitle(head, tail, introduction);
+    }
+
+    private boolean properTitle(ActHeadSpan head, String tail, boolean introduction) {
+        boolean name = head.head().words().size() > 1 || this.named(tail, introduction);
+        boolean distinctive = introduction || !ordinary(head);
+        return head.head().proper() && name && distinctive;
+    }
+
+    private static boolean marked(ActHeadSpan head, String tail) {
+        return SUBJECT.matcher(tail).find() || DATE.matcher(tail).lookingAt()
+            || DATE.matcher(tail.stripLeading()).lookingAt()
+            || (!head.head().proper() && ISSUER.matcher(tail).find());
+    }
+
+    private static boolean ordinary(ActHeadSpan head) {
+        if (Character.isUpperCase(head.first().group().codePointAt(0))) {
+            return false;
+        }
+        WordReadings readings = new WordReadings(Language.POLISH);
+        return Stream.of(head.first().group(), head.head().words().getFirst())
+            .flatMap(word -> readings.of(word).stream()).anyMatch(reading -> !WordReadings.tagged(reading, "subst:"));
+    }
+
+    private boolean named(String tail, boolean introduction) {
+        Matcher next = Pattern.compile("(?U)^\\s+(\\p{L}+)(?:\\s+(\\p{L}+))?").matcher(tail);
+        if (!next.find()) {
+            return false;
+        }
+        String word = next.group(1);
+        WordReadings readings = new WordReadings(Language.POLISH);
+        boolean preposition = readings.of(word).stream().anyMatch(reading -> WordReadings.tagged(reading, "prep:"));
+        boolean adjective = readings.of(word).stream().anyMatch(reading -> WordReadings.tagged(reading, "adj:"));
+        boolean qualified = Optional.ofNullable(next.group(2)).stream().flatMap(part -> readings.of(part).stream())
+            .anyMatch(reading -> WordReadings.tagged(reading, "adj:"));
+        boolean noun = readings.of(word).stream().anyMatch(reading -> WordReadings.tagged(reading, "subst:"));
+        return !preposition && (Character.isUpperCase(word.codePointAt(0)) || adjective
+            || (noun && (introduction || qualified)));
+    }
+
+    Optional<ActHeadSpan> before(int end) {
+        return this.heads().stream().filter(head -> head.end() < end).filter(head -> this.title(head, true))
+            .filter(head -> clean(this.text().substring(head.first().start(), end)))
+            .min(Comparator.comparingInt(head -> head.first().start()));
+    }
+
+    private static boolean clean(String title) {
+        String undated = DATE.matcher(title).replaceAll(" ");
+        return !Pattern.compile("[.!?;\\u0000]").matcher(undated).find();
+    }
+
+    String lettersFrom(ActHeadSpan head, int end) {
+        String title = this.text().substring(head.first().start(), end).strip();
+        Matcher hyphen = Pattern.compile("(?U)\\s+-\\s+").matcher(title);
+        if (hyphen.find()) {
+            return title.substring(hyphen.end());
+        }
+        String form = this.text().substring(head.first().start(), head.end());
+        String tail = this.text().substring(head.end(), end);
+        String unissued = head.head().proper() ? tail : ISSUER.matcher(tail).replaceFirst(" ");
+        String unnumbered = LegalSourceCatalog.euActNumber().matcher(unnumbered(unissued)).replaceAll(" ");
+        return form + " " + DATE.matcher(unnumbered).replaceAll(" ").strip();
+    }
+
+    private static String unnumbered(String tail) {
+        return NUMBER.matcher(tail).replaceAll(" ");
+    }
+}

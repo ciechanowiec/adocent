@@ -1,0 +1,154 @@
+package eu.ciechanowiec.adocent.rule.polish;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.rule.PolishText;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class ActAbbreviationBoundaryTest {
+
+    private static final int LONG_TITLE_SUBJECTS = 40;
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Kodeks spółek\n\nhandlowych (k.s.h.).", "* Kodeks spółek\n* handlowych (k.s.h.).",
+            "|===\n|Kodeks spółek |handlowych (k.s.h.)\n|===", "Kodeks spółek\n\n=== handlowych (k.s.h.)",
+            "Kodeks spółek `handlowych` (k.s.h.).", "Kodeks spółek. handlowych (k.s.h.)."}
+    )
+    void doesNotJoinIndependentOrProtectedPartsIntoATitle(String body, @TempDir Path root) {
+        List<Finding> found = findings(root, body);
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Introduce 'k.s.h.'"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"`Kodeks cywilny (k.c.)`", "[quote]\n____\nKodeks cywilny (k.c.).\n____",
+            "[source,text]\n----\nKodeks cywilny (k.c.).\n----", "// Kodeks cywilny (k.c.)."}
+    )
+    void doesNotBorrowAProtectedIntroduction(String introduction, @TempDir Path root) {
+        List<Finding> found = findings(root, introduction + "\n\nPrzepis art. 5 k.c. określa wyjątek.");
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().startsWith("Introduce 'k.c.'"));
+    }
+
+    @Test
+    void doesNotBorrowAnIntroductionFromACitation(@TempDir Path root) {
+        String body = "Tekst.footnote:[<<akt>>, strona 1: \"+Kodeks cywilny (k.c.)+\".]"
+            + "\n\nPrzepis art. 5 k.c. określa wyjątek.";
+        assertEquals(1, findings(root, body).size());
+    }
+
+    @Test
+    void ordinaryNotesCanIntroduceAnActButRemainSeparateOwners(@TempDir Path root) {
+        assertEquals(
+            List.of(), findings(
+                root, "Uwaga.footnote:[Kodeks cywilny (k.c.) określa wyjątek.]"
+                    + "\n\nPrzepis art. 5 k.c. określa wyjątek."
+            )
+        );
+        assertEquals(1, findings(root, "Kodeks cywilny.footnote:[(k.c.) określa wyjątek.]").size());
+    }
+
+    @Test
+    void protectsExactSourceTitles(@TempDir Path root) {
+        String body = """
+            Tytuł _Ustawa o fundacji rodzinnej (UFR)_ pozostaje bez zmian.
+
+            [bibliography]
+            == Źródła
+
+            . [[akt,Akt]]_Ustawa o fundacji rodzinnej (UFR)_
+            [horizontal.source-fields]
+            Tytuł:: Ustawa o fundacji rodzinnej (UFR)
+            Typ:: Raport
+            Nie zarchiwizowano:: książka
+            """;
+        assertEquals(List.of(), findings(root, body));
+        assertEquals(List.of(), new PolishText(root).checked(new ActTypeCase(), body));
+    }
+
+    @Test
+    @SneakyThrows
+    void preservesWrappedIntroductionsAcrossIncludedSourceFiles(@TempDir Path root) {
+        Files.writeString(root.resolve("part.adoc"), "cywilny (k.c.).\n\n== Umowy\n\nKodeks cywilny (k.c.).\n");
+        List<Finding> found = findings(root, "Kodeks\ninclude::part.adoc[]");
+        assertEquals(1, found.size(), found.toString());
+        assertEquals(Path.of("part.adoc"), found.getFirst().span().path());
+        assertEquals(5, found.getFirst().span().startLine());
+        assertTrue(found.getFirst().message().contains("line 3 of dokument.pl.adoc"));
+    }
+
+    @Test
+    void reportsEachUseBeforeTheActualIntroduction(@TempDir Path root) {
+        List<Finding> found = findings(
+            root, "Przepis art. 5 k.c. określa wyjątek. Kodeks cywilny (k.c.) reguluje umowy."
+        );
+        assertEquals(1, found.size());
+        assertEquals("Przepis art. 5 ".length() + 1, found.getFirst().span().startColumn());
+    }
+
+    @Test
+    void keepsOrdinaryUnknownAcronymsOutsideTheActRule(@TempDir Path root) {
+        assertEquals(List.of(), findings(root, "D.N.A. i A.B.C. są etykietami. KSH jest etykietą."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Ustawa z 15 września 2000 r.\n-\nKodeks spółek handlowych (k.s.h.).",
+            "Ustawa\u00a0o\u202ffundacji rodzinnej (u.f.r.).", "Publikator to M.P. z 2024 r. poz. 20."}
+    )
+    void preservesWhitespaceAndRecognizableJournalNotation(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, body), body);
+    }
+
+    @Test
+    void repairsLaterCaseWithoutDemandingAForbiddenRepeatedIntroduction(@TempDir Path root) {
+        List<Finding> found = findings(root, "Kodeks cywilny (k.c.). Przepis art. 5 KC określa wyjątek.");
+        assertEquals(1, found.size());
+        assertEquals("Write 'k.c.' instead of 'KC'", found.getFirst().message());
+    }
+
+    @Test
+    void preservesACompanyFormEvenAfterAnActIntroducesTheSameLetters(@TempDir Path root) {
+        assertEquals(List.of(), findings(root, "Statut archiwum (s.a.) określa zasady. ABC S.A. i DEF s.a. działają."));
+    }
+
+    @Test
+    void malformedIntroductionsNeverEstablishLaterUses(@TempDir Path root) {
+        assertEquals(2, findings(root, "Kodeks cywilny (KC). Przepis art. 5 k.c. określa wyjątek.").size());
+        assertEquals(2, findings(root, "Kodeks cywilny (dalej: k.c.). Przepis art. 5 k.c. określa wyjątek.").size());
+    }
+
+    @Test
+    void aCompanySpellingInsideAnActIntroductionStillNeedsTheActNotation(@TempDir Path root) {
+        List<Finding> found = findings(root, "Statut archiwum (S.A.) określa zasady.");
+        assertEquals(1, found.size());
+        assertEquals("Write 's.a.' instead of 'S.A.'", found.getFirst().message());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void checksALongActTitleWithoutAnOptionalWordLimit(boolean matching, @TempDir Path root) {
+        String title = "Ustawa o " + "archiwum i ".repeat(LONG_TITLE_SUBJECTS) + "bibliotece";
+        String abbreviation = "u." + "a.".repeat(LONG_TITLE_SUBJECTS) + (matching ? "b." : "z.");
+        List<Finding> found = findings(root, title + " (" + abbreviation + ") określa zasady.");
+        assertEquals(matching ? 0 : 1, found.size(), found.toString());
+        assertTrue(
+            found.stream().allMatch(finding -> finding.message().contains("do not match the supplied full title"))
+        );
+    }
+
+    private static List<Finding> findings(Path root, String body) {
+        return new PolishText(root).checked(new ActAbbreviation(false), body);
+    }
+}

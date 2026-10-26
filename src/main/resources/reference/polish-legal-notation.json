@@ -172,5 +172,76 @@
       "N^k^",
       "x"
     ]
+  },
+  "companyForms": [
+    {
+      "abbreviation": "sp. j.",
+      "form": "spółka jawna",
+      "basis": "art. 24 § 2 k.s.h.",
+      "rejected": []
+    },
+    {
+      "abbreviation": "sp.p.",
+      "form": "spółka partnerska",
+      "basis": "art. 90 § 2 k.s.h.",
+      "rejected": []
+    },
+    {
+      "abbreviation": "sp.k.",
+      "form": "spółka komandytowa",
+      "basis": "art. 104 § 2 k.s.h.",
+      "rejected": []
+    },
+    {
+      "abbreviation": "S.K.A.",
+      "form": "spółka komandytowo-akcyjna",
+      "basis": "art. 127 § 2 k.s.h.",
+      "rejected": []
+    },
+    {
+      "abbreviation": "spółka z o.o.",
+      "form": "spółka z ograniczoną odpowiedzialnością",
+      "basis": "art. 160 § 2 k.s.h.",
+      "rejected": []
+    },
+    {
+      "abbreviation": "sp. z o.o.",
+      "form": "spółka z ograniczoną odpowiedzialnością",
+      "basis": "art. 160 § 2 k.s.h.",
+      "rejected": []
+    },
+    {
+      "abbreviation": "P.S.A.",
+      "form": "prosta spółka akcyjna",
+      "basis": "art. 300^8^ § 2 k.s.h.",
+      "rejected": []
+    },
+    {
+      "abbreviation": "S.A.",
+      "form": "spółka akcyjna",
+      "basis": "art. 305 § 2 k.s.h.",
+      "rejected": []
+    }
+  ],
+  "introductions": {
+    "canonical": "(SHORT)",
+    "rejected": [
+      {
+        "form": "(dalej: SHORT)",
+        "pattern": "\\(\\s*dalej\\s*:\\s*{short}\\s*\\)"
+      },
+      {
+        "form": "(dalej jako: SHORT)",
+        "pattern": "\\(\\s*dalej\\s+jako\\s*:\\s*{short}\\s*\\)"
+      },
+      {
+        "form": "(dalej \"SHORT\")",
+        "pattern": "\\(\\s*dalej\\s+[\"\\u201e\\u201c]{short}[\"\\u201d\\u201c]\\s*\\)"
+      },
+      {
+        "form": ", zwana dalej SHORT,",
+        "pattern": ",\\s*zwan(?:a|y|e|ą|ego|ej|ych|ymi)\\s+dalej\\s+{short}\\s*,"
+      }
+    ]
   }
 }

@@ -29,6 +29,7 @@ record RuleEntry(ReportedRule rule, Column identifier) {
         String identity = this.rule().id();
         String weight = this.rule().severity().label();
         return INDENT + decoration.cyan(identity) + this.identifier().filler(identity)
-            + weight + WEIGHT.filler(weight) + String.join(SPACE, this.rule().enabled());
+            + weight + WEIGHT.filler(weight) + String.join(SPACE, this.rule().enabled())
+            + (this.rule().state().settings().isEmpty() ? "" : SPACE + this.rule().state().settings());
     }
 }

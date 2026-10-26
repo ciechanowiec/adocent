@@ -73,7 +73,16 @@ public final class LegalJournal {
      * @return whether the identifier contains this journal's recognizable address
      */
     public boolean recognizes(CharSequence written) {
-        return Pattern.compile(this.definition.get("recognitionRegex").asString()).matcher(written).find();
+        return this.recognitionPattern().matcher(written).find();
+    }
+
+    /**
+     * Gives the recognisable journal span even when its punctuation needs correction.
+     *
+     * @return the shared recognition grammar
+     */
+    public Pattern recognitionPattern() {
+        return Pattern.compile(this.definition.get("recognitionRegex").asString());
     }
 
     private boolean date(Matcher matcher) {

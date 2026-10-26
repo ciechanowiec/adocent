@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.languagetool;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
 import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
 import eu.ciechanowiec.adocent.notation.LegalUnit;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
@@ -109,8 +110,10 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
     }
 
     private boolean legalSpelling(RuleMatch match) {
-        return match.getRule() instanceof SpellingCheckRule
-            && this.units().stream().filter(LegalUnitSpan::validDesignations)
-                .anyMatch(unit -> unit.match().start() <= match.getFromPos() && match.getToPos() <= unit.match().end());
+        boolean unit = this.units().stream().filter(LegalUnitSpan::validDesignations)
+            .anyMatch(span -> span.match().start() <= match.getFromPos() && match.getToPos() <= span.match().end());
+        boolean abbreviation = new ActAbbreviationCandidate(this.text()).dotted().stream()
+            .anyMatch(span -> span.start() <= match.getFromPos() && match.getToPos() <= span.end());
+        return match.getRule() instanceof SpellingCheckRule && (unit || abbreviation);
     }
 }

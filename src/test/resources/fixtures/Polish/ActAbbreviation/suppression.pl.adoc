@@ -1,0 +1,7 @@
+= Dokument
+
+// adocent-disable-next-line Polish.ActAbbreviation
+Przepis art. 58 k.c. określa skutek.
+
+// adocent-disable-next-line Polish.ActAbbreviation
+Kodeks spółek handlowych (KSH).

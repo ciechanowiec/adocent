@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Polish.ActTypeCase
+Fundacje reguluje Ustawa o fundacji rodzinnej.

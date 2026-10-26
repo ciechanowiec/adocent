@@ -1,0 +1,144 @@
+package eu.ciechanowiec.adocent.rule.polish;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.rule.PolishText;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class ActAbbreviationTest {
+
+    @ParameterizedTest
+    @ValueSource(strings = {"k.s.h.", "k.c.", "k.p.c.", "p.u.", "u.f.r.", "ż.ź."})
+    void requiresEveryDottedActAbbreviationToBeIntroduced(String abbreviation, @TempDir Path root) {
+        List<Finding> findings = findings(root, "Przepis art. 5 " + abbreviation + " reguluje umowę.");
+        assertEquals(1, findings.size());
+        assertTrue(findings.getFirst().message().contains("directly after the act's full title"));
+        assertTrue(findings.getFirst().replacement().isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Kodeks spółek handlowych (k.s.h.) reguluje spółki. Przepis art. 5 k.s.h. określa wyjątek.",
+            "Ustawa z 15 września 2000 r. - Kodeks spółek handlowych (k.s.h.) reguluje spółki.",
+            "Ustawa z 26 stycznia 2023 r. o fundacji rodzinnej (u.f.r.) reguluje fundacje.",
+            "Przepis wynika z ustawy z dnia 26 stycznia 2023 r. o fundacji rodzinnej (u.f.r.).",
+            "Przepis wynika z ustawy o fundacji rodzinnej (u.f.r.).",
+            "Przepis wynika z Kodeksu cywilnego (k.c.).",
+            "Przepis wynika z Prawa upadłościowego (p.u.).",
+            "Konstytucja Rzeczypospolitej Polskiej (k.r.p.) określa ustrój.",
+            "Uchwała Sejmu w sprawie kontroli (u.s.k.) określa zasady.",
+            "Regulamin Sejmu (r.s.) określa procedurę.",
+            "Ordynacja podatkowa (o.p.) określa procedurę.",
+            "Traktat o funkcjonowaniu Unii Europejskiej (t.f.u.e.) określa zasady.",
+            "Karta praw podstawowych (k.p.p.) określa zasady.",
+            "Rozporządzenie Ministra Finansów z 2 maja 2020 r. w sprawie kontroli (r.s.k.) określa procedurę.",
+            "Uchwała Rady Ministrów nr 12 z 2 maja 2020 r. w sprawie kontroli (u.s.k.) określa procedurę.",
+            "Dyrektywa Parlamentu Europejskiego i Rady (UE) 2017/1132 z 14 czerwca 2017 r. w sprawie spółek (d.s.s.) określa zasady.",
+            "Kodeks spółek\nhandlowych (k.s.h.) reguluje spółki.",
+            "_Kodeks spółek handlowych_ (k.s.h.) reguluje spółki.",
+            "Kodeks cywilny (k.c.).\n\n== Umowy\n\nPrzepis art. 5 k.c. określa wyjątek."
+        }
+    )
+    void acceptsTitlesInflectionsAndExcludedDateIssuerAndNumberClauses(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, body), body);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Kodeks spółek handlowych (KSH).", "Kodeks spółek handlowych (ksh).",
+            "Kodeks spółek handlowych (K.S.H.).", "Kodeks spółek handlowych (k.s.h).",
+            "Przepis art. 5 KSH określa wyjątek.", "Przepis art. 5 ksh określa wyjątek."
+        }
+    )
+    void repairsCaseAndPeriodsWithoutGuessingTheFullTitle(String body, @TempDir Path root) {
+        List<Finding> found = findings(root, body);
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().contains("Write 'k.s.h.'"), found.toString());
+        assertTrue(!found.getFirst().message().contains("Kodeks"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"(dalej: u.f.r.)", "(dalej jako: u.f.r.)", "(dalej \"u.f.r.\")",
+            "(dalej \u201eu.f.r.\u201d)", ", zwana dalej u.f.r.,", ", zwaną dalej u.f.r.,"}
+    )
+    void requiresDirectParenthesesInsteadOfDalej(String introduction, @TempDir Path root) {
+        List<Finding> found = findings(root, "Ustawa o fundacji rodzinnej " + introduction + " reguluje fundacje.");
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().contains("Write '(u.f.r.)'"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Ustawa o fundacji rodzinnej (u.p.r.).", "Kodeks spółek handlowych (k.c.).",
+            "Ustawa z 26 stycznia 2023 r. o fundacji rodzinnej (u.z.f.r.).",
+            "Rozporządzenie Ministra Finansów w sprawie kontroli (r.m.f.s.k.)."
+        }
+    )
+    void requiresTheLettersToMatchTheTitleTheAuthorActuallySupplied(String body, @TempDir Path root) {
+        List<Finding> found = findings(root, body);
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().contains("do not match the supplied full title"), found.toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Prawo jest ważne. Decyzja jest ostateczna. Ustawa obowiązuje.",
+            "Prawo do odpoczynku przysługuje pracownikowi.",
+            "Spółki ABC S.A., DEF S.K.A., GHI P.S.A. i JKL sp. z o.o. działają.",
+            "ABC spółka z o.o. oraz DEF sp.p., GHI sp.k. i JKL sp. j. działają.",
+            "Publikator to Dz. U. z 2024 r. poz. 18 oraz M. P. z 2024 r. poz. 20.",
+            "Ustawa o fundacji rodzinnej (art. 5) reguluje fundacje.",
+            "Ustawa o fundacji rodzinnej (zob. niżej) reguluje fundacje.",
+            "Przykład `k.s.h.` zachowuje zapis."
+        }
+    )
+    void preservesOrdinaryWordsAndOtherLegalNotation(String body, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, body), body);
+    }
+
+    @Test
+    void doesNotExemptCompanyLettersOutsideTheirCompanyForm(@TempDir Path root) {
+        assertEquals(1, findings(root, "Przepis art. 5 o.o. określa wyjątek.").size());
+    }
+
+    @Test
+    void rejectsRepeatedIntroductionsAndNamesTheirOriginalLine(@TempDir Path root) {
+        List<Finding> found = findings(root, "Kodeks cywilny (k.c.).\n\n== Umowy\n\nKodeks cywilny (k.c.).");
+        assertEquals(1, found.size());
+        assertTrue(found.getFirst().message().contains("already introduced at line 3"));
+    }
+
+    @Test
+    void trueRequiresANewIntroductionInEachSection(@TempDir Path root) {
+        String body = "Kodeks cywilny (k.c.).\n\n== Umowy\n\nPrzepis art. 5 k.c. określa wyjątek.";
+        List<Finding> found = new PolishText(root).checked(new ActAbbreviation(true), body);
+        assertEquals(1, found.size());
+        assertTrue(found.getFirst().message().contains("another section"));
+    }
+
+    @Test
+    void trueAcceptsTheRepeatedIntroduction(@TempDir Path root) {
+        assertEquals(
+            List.of(), new PolishText(root).checked(
+                new ActAbbreviation(true),
+                "Kodeks cywilny (k.c.).\n\n== Umowy\n\nKodeks cywilny (k.c.)."
+            )
+        );
+    }
+
+    private static List<Finding> findings(Path root, String body) {
+        return new PolishText(root).checked(new ActAbbreviation(false), body);
+    }
+}

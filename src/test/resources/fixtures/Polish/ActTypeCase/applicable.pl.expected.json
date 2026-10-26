@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Polish.ActTypeCase",
+    "message": "Write 'ustawa' instead of 'Ustawa' as the act title head",
+    "line": 12,
+    "column": 19,
+    "severity": "error"
+  }
+]

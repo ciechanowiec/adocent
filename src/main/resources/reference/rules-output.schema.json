@@ -94,12 +94,26 @@
           ],
           "properties": {
             "en": {
-              "type": "integer",
-              "minimum": 1
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
             },
             "pl": {
-              "type": "integer",
-              "minimum": 1
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
             }
           }
         }
@@ -115,15 +129,29 @@
           "en": {
             "type": "object",
             "additionalProperties": {
-              "type": "integer",
-              "minimum": 1
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
             }
           },
           "pl": {
             "type": "object",
             "additionalProperties": {
-              "type": "integer",
-              "minimum": 1
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
             }
           }
         }

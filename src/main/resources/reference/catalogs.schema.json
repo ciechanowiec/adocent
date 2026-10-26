@@ -868,6 +868,77 @@
             "rejected",
             "canonical"
           ]
+        },
+        "companyForms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "abbreviation",
+              "form",
+              "basis",
+              "rejected"
+            ],
+            "properties": {
+              "abbreviation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "form": {
+                "type": "string",
+                "minLength": 1
+              },
+              "basis": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rejected": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "introductions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "canonical",
+            "rejected"
+          ],
+          "properties": {
+            "canonical": {
+              "const": "(SHORT)"
+            },
+            "rejected": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "form",
+                  "pattern"
+                ],
+                "properties": {
+                  "form": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "pattern": {
+                    "type": "string",
+                    "pattern": "\\{short\\}"
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "required": [
@@ -875,7 +946,9 @@
         "unitPhrases",
         "designations",
         "ordinals",
-        "designationNotation"
+        "designationNotation",
+        "companyForms",
+        "introductions"
       ]
     },
     "source-records": {

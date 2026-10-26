@@ -106,6 +106,25 @@ public final class PolishLegalNotation {
     }
 
     /**
+     * Gives the statutory company-form abbreviations, whose dotted letters do not name acts.
+     *
+     * @return the canonical company forms
+     */
+    public static List<String> companyAbbreviations() {
+        return CATALOG.get("companyForms").valueStream().map(form -> form.get("abbreviation").asString()).toList();
+    }
+
+    /**
+     * Gives rejected introduction grammars with a placeholder for the introduced name.
+     *
+     * @return patterns containing the literal placeholder {short}
+     */
+    public static List<String> introductionPatterns() {
+        return CATALOG.get("introductions").get("rejected").valueStream()
+            .map(form -> form.get("pattern").asString()).toList();
+    }
+
+    /**
      * Quotes literal catalog entries for use in a matching pattern.
      *
      * @param words the literal alternatives

@@ -3,7 +3,6 @@ package eu.ciechanowiec.adocent.rule.wording;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -87,8 +86,6 @@ public record AcronymExpansions(Set<String> terms) {
         "\\[\\.[\\w-]+]#(?=[^#\\s])" + "|(?<=\\[\\.[\\w-]{1,40}]#[^#]{1,80})#"
     );
 
-    private static final String VOWELS = "aąeęioóuy";
-
     /**
      * Keeps the terms as an immutable value.
      */
@@ -162,23 +159,21 @@ public record AcronymExpansions(Set<String> terms) {
             .map(trailing -> new AcronymExpansion(term, start + trailing.getFirst().start(), offset));
     }
 
-    private static boolean named(List<String> words, List<String> parts) {
-        return Stream.of(words, words.subList(0, words.size() - 1)).filter(candidate -> !candidate.isEmpty())
-            .flatMap(AcronymExpansions::linked).anyMatch(candidate -> spells(candidate, parts));
+    /**
+     * Checks the supplied full title against letters using the ordinary acronym matching rules.
+     *
+     * @param name    the full title after non-title clauses have been removed
+     * @param letters the abbreviation's letters without periods
+     * @return whether the full title supplies these letters in order
+     */
+    public static boolean matches(String name, String letters) {
+        List<String> words = WORD.matcher(name).results().map(MatchResult::group).toList();
+        return !words.isEmpty() && named(words, List.of(letters));
     }
 
-    /*
-     * Every selection of the interior linking words is left out in turn, so a linking word may still
-     * supply its initial, as "of" may in "Bank of America".
-     */
-    private static Stream<List<String>> linked(List<String> words) {
-        List<Integer> interior = IntStream.range(1, words.size() - 1)
-            .filter(index -> LINKING.contains(words.get(index))).boxed().toList();
-        return IntStream.range(0, 1 << interior.size()).mapToObj(
-            selection -> IntStream.range(0, words.size()).filter(
-                index -> !interior.contains(index) || (selection & (1 << interior.indexOf(index))) == 0
-            ).mapToObj(words::get).toList()
-        );
+    private static boolean named(List<String> words, List<String> parts) {
+        return Stream.of(words, words.subList(0, words.size() - 1)).filter(candidate -> !candidate.isEmpty())
+            .anyMatch(candidate -> new AcronymLetters(candidate, parts, LINKING).matches());
     }
 
     /*
@@ -192,72 +187,12 @@ public record AcronymExpansions(Set<String> terms) {
             .toList();
         List<String> parts = parts(match.group(1));
         return Stream.of(words, capitalized).filter(candidate -> !candidate.isEmpty())
-            .filter(candidate -> spells(candidate, parts)).findFirst()
+            .filter(candidate -> new AcronymLetters(candidate, parts, Set.of()).matches()).findFirst()
             .map(_ -> new AcronymExpansion(match.group(1), match.start(1), match.start(1)));
     }
 
     private static List<String> parts(String term) {
         return List.of(term.replaceFirst("s$", "").split("-"));
-    }
-
-    /*
-     * The parts of a hyphenated acronym are spelled by consecutive groups of words, in order. A single
-     * word spells an acronym only with a letter from inside it, because its leading letters alone
-     * shorten the word rather than stand for a name.
-     */
-    private static boolean spells(List<String> words, List<String> parts) {
-        if (words.size() == 1) {
-            String word = words.getFirst();
-            String letters = parts.getFirst();
-            return parts.size() == 1 && supplied(words, letters)
-                && !word.regionMatches(true, 0, letters, 0, letters.length());
-        }
-        return divided(words, parts);
-    }
-
-    private static boolean divided(List<String> words, List<String> parts) {
-        if (parts.size() == 1) {
-            return supplied(words, parts.getFirst());
-        }
-        return IntStream.range(1, words.size()).anyMatch(
-            count -> supplied(words.subList(0, count), parts.getFirst())
-                && divided(words.subList(count, words.size()), parts.subList(1, parts.size()))
-        );
-    }
-
-    /*
-     * Every word supplies at least its initial, so the letters are divided among the words in order and
-     * each part is checked against its word.
-     */
-    private static boolean supplied(List<String> words, String letters) {
-        if (words.isEmpty()) {
-            return letters.isEmpty();
-        }
-        String word = words.getFirst();
-        List<String> rest = words.subList(1, words.size());
-        return IntStream.rangeClosed(1, letters.length() - rest.size()).anyMatch(
-            length -> supplies(word, letters.substring(0, length)) && supplied(rest, letters.substring(length))
-        );
-    }
-
-    /*
-     * A word supplies its initial or a longer leading run of its letters, followed by consonants taken in
-     * order from inside it, as "electroconvulsive" supplies "EC" and "chlorofluorocarbons" supplies "CFC".
-     * A vowel inside a word is not taken, so "unique" cannot supply both letters of "UU".
-     */
-    private static boolean supplies(String word, String letters) {
-        return IntStream.rangeClosed(1, Math.min(word.length(), letters.length()))
-            .filter(run -> word.regionMatches(true, 0, letters, 0, run))
-            .anyMatch(run -> inside(word.substring(run), letters.substring(run)));
-    }
-
-    private static boolean inside(String word, String letters) {
-        if (letters.isEmpty()) {
-            return true;
-        }
-        String letter = letters.substring(0, 1).toLowerCase(Locale.ROOT);
-        int found = word.toLowerCase(Locale.ROOT).indexOf(letter);
-        return !VOWELS.contains(letter) && found >= 0 && inside(word.substring(found + 1), letters.substring(1));
     }
 
     /**

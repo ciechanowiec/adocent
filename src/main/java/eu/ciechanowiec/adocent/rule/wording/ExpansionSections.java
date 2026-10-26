@@ -1,10 +1,9 @@
-package eu.ciechanowiec.adocent.rule.terminology;
+package eu.ciechanowiec.adocent.rule.wording;
 
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.ParsedHeading;
 import eu.ciechanowiec.adocent.facts.Section;
-import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -13,9 +12,14 @@ import java.util.stream.IntStream;
  *
  * @param parsed the parsed document
  */
-record AcronymSections(ParsedDocument parsed) {
+public record ExpansionSections(ParsedDocument parsed) {
 
-    List<Integer> offsets() {
+    /**
+     * Gives the offsets at which a top-level section starts.
+     *
+     * @return the expanded source boundaries
+     */
+    public List<Integer> offsets() {
         List<Section> sections = this.document().sections();
         List<ParsedHeading> headings = this.parsed().facts().headings();
         int title = headings.size() - sections.size();

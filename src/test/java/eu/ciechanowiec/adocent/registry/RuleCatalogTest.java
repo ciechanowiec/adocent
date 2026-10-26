@@ -17,7 +17,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class RuleCatalogTest {
 
-    private static final int BUILT_IN_RULES = 179;
+    private static final int BUILT_IN_RULES = 181;
 
     private static final int WARNING_RULES = 5;
 
@@ -34,7 +34,7 @@ class RuleCatalogTest {
     @CsvSource(
         {
             "Structure, 24", "Markup, 39", "Prose, 31", "Terminology, 9", "Convention, 16",
-            "Readability, 7", "Diagram, 16", "Citation, 8", "Source, 15", "English, 5", "Polish, 9"
+            "Readability, 7", "Diagram, 16", "Citation, 8", "Source, 15", "English, 5", "Polish, 11"
         }
     )
     void carriesTheCountTheSpecificationGivesForEachGroup(String group, int expected) {
@@ -72,7 +72,7 @@ class RuleCatalogTest {
     @Test
     void declaresExactlyTenNumericSettings() {
         long declared = new RuleCatalog().rules().stream()
-            .filter(rule -> rule.setting().isPresent())
+            .filter(rule -> rule.setting().filter(setting -> "integer".equals(setting.type())).isPresent())
             .count();
         assertEquals(10, declared);
     }
@@ -81,8 +81,8 @@ class RuleCatalogTest {
     void givesTheReadabilityIndexADifferentCapPerLanguage() {
         RuleSetting setting = rule("Readability.Index").setting().orElseThrow();
         assertEquals("max", setting.name());
-        assertEquals(ENGLISH_INDEX, setting.builtInFor(Language.ENGLISH));
-        assertEquals(POLISH_INDEX, setting.builtInFor(Language.POLISH));
+        assertEquals(new SettingValue.Numeric(ENGLISH_INDEX), setting.builtInFor(Language.ENGLISH));
+        assertEquals(new SettingValue.Numeric(POLISH_INDEX), setting.builtInFor(Language.POLISH));
     }
 
     @ParameterizedTest
@@ -102,7 +102,7 @@ class RuleCatalogTest {
     void givesEachSettingTheDefaultTheSpecificationGives(String written, String name, int value) {
         RuleSetting setting = rule(written).setting().orElseThrow();
         assertEquals(name, setting.name());
-        assertEquals(value, setting.builtInFor(Language.ENGLISH));
+        assertEquals(new SettingValue.Numeric(value), setting.builtInFor(Language.ENGLISH));
     }
 
     @Test

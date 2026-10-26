@@ -1,0 +1,11 @@
+= Dokument
+
+Kodeks cywilny (k.c.) określa skutek.
+
+Ustawa z 15 września 2000 r. - Kodeks spółek handlowych (k.s.h.) reguluje spółki.
+
+== Umowy
+
+Przepis art. 58 k.c. i przepis art. 210 k.s.h. określają wymogi.
+
+ABC S.A. i DEF sp. z o.o. zawarły umowę.

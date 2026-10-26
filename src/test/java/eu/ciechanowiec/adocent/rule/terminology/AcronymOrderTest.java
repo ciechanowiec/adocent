@@ -8,6 +8,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.NativeFacts;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.rule.wording.ExpansionSections;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -232,8 +233,8 @@ class AcronymOrderTest {
         ParsedDocument uncovered = new ParsedDocument(
             parsed.document(), new NativeFacts(facts.sourceRecords(), List.of(), facts.blocks(), facts.structure())
         );
-        assertEquals(2, new AcronymSections(parsed).offsets().size());
-        assertEquals(List.of(), new AcronymSections(uncovered).offsets());
+        assertEquals(2, new ExpansionSections(parsed).offsets().size());
+        assertEquals(List.of(), new ExpansionSections(uncovered).offsets());
     }
 
     private List<Finding> raised(Path root, String prose) {

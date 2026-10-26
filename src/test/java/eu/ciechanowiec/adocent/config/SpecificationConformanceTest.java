@@ -39,6 +39,21 @@ class SpecificationConformanceTest {
         assertEquals(schema, registry);
     }
 
+    @Test
+    void declaresTheSameSettingNamesAndTypesInTheCatalogAndSchema() {
+        JsonNode definitions = JsonMapper.shared().readTree(
+            new CarriedResource("/reference/adocent.schema.json").text()
+        ).get("$defs");
+        JsonNode mapping = definitions.get("ruleMapping").get("properties");
+        new RuleCatalog().rules().forEach(rule -> rule.setting().ifPresent(setting -> {
+            String reference = mapping.get(rule.id().toString()).get("$ref").asString();
+            JsonNode entry = definitions.get(reference.substring(reference.lastIndexOf('/') + 1));
+            JsonNode property = entry.get("anyOf").get(1).get("properties").get(setting.name());
+            JsonNode type = property.has("$ref") ? definitions.get("positiveInteger") : property;
+            assertEquals(setting.type(), type.get("type").asString(), rule.id().toString());
+        }));
+    }
+
     @ParameterizedTest
     @MethodSource("configurationExamples")
     void acceptsEveryConfigurationAdditionShownInTheManual(String example) {

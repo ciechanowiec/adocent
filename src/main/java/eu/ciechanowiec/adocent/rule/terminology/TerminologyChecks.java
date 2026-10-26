@@ -11,24 +11,26 @@ import java.util.List;
  * Every rule of the terminology group.
  *
  * <p>The group is closed: the rules named here are the terminology rules adocent has, and a run
- * reads a document with all of them or with the subset the configuration leaves enabled. No
- * terminology rule reads a numeric setting, so none of them is given the configuration to read one
- * from. The vocabulary is given to the group whole, because a rule reading it reads the terms of the
+ * reads a document with all of them or with the subset the configuration leaves enabled. The acronym rule receives the
+ * configured section policy. The vocabulary is given to the group whole, because a rule reading it reads the terms of
+ * the
  * document rather than a value the configuration resolved.
  *
- * @param vocabulary the vocabulary the document declares its own terms in
+ * @param vocabulary          the vocabulary the document declares its own terms in
+ * @param expandInEachSection whether acronym expansions repeat in each section
  */
-public record TerminologyChecks(Vocabulary vocabulary) {
+public record TerminologyChecks(Vocabulary vocabulary, boolean expandInEachSection) {
 
     private static final String GROUP = "Terminology";
 
     /**
-     * Makes terminology checks with only the vocabulary the project itself declares.
+     * Keeps spelling vocabulary separate from the terms the project declares familiar.
      *
-     * @param repository the project whose familiar acronyms the terminology rules read
+     * @param repository          the project whose declared terms the group reads
+     * @param expandInEachSection whether generic acronym expansions repeat by section
      */
-    public TerminologyChecks(ProjectRepository repository) {
-        this(new DeclaredVocabulary(repository).declared());
+    public TerminologyChecks(ProjectRepository repository, boolean expandInEachSection) {
+        this(new DeclaredVocabulary(repository).declared(), expandInEachSection);
     }
 
     /**
@@ -39,7 +41,7 @@ public record TerminologyChecks(Vocabulary vocabulary) {
     public List<BuiltInCheck> all() {
         return List.of(
             new Abbreviations(this.vocabulary()),
-            new Acronyms(this.vocabulary()),
+            new Acronyms(this.vocabulary(), this.expandInEachSection()),
             new WordList(this.vocabulary()),
             new Diacritical(),
             new DenizenLabels(),

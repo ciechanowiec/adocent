@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.config.RuleSelection;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.registry.RuleSetting;
+import eu.ciechanowiec.adocent.registry.SettingValue;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Optional;
@@ -83,8 +84,8 @@ record RuleJson(RuleShape shape, RuleSelection english, RuleSelection polish) {
 
     private static void declared(JsonGenerator generator, RuleSetting setting) {
         generator.writeObjectPropertyStart(setting.name());
-        generator.writeNumberProperty(Language.ENGLISH.label(), setting.english());
-        generator.writeNumberProperty(Language.POLISH.label(), setting.polish());
+        value(generator, Language.ENGLISH.label(), setting.english());
+        value(generator, Language.POLISH.label(), setting.polish());
         generator.writeEndObject();
     }
 
@@ -93,11 +94,18 @@ record RuleJson(RuleShape shape, RuleSelection english, RuleSelection polish) {
     ) {
         generator.writeObjectPropertyStart(language.label());
         this.shape().facts().setting().ifPresent(
-            setting -> generator.writeNumberProperty(
-                setting.name(), configuration.setting(this.shape().registered().id()).orElseThrow()
+            setting -> value(
+                generator, setting.name(), configuration.value(this.shape().registered().id()).orElseThrow()
             )
         );
         generator.writeEndObject();
+    }
+
+    private static void value(JsonGenerator generator, String name, SettingValue value) {
+        switch (value) {
+            case SettingValue.Numeric number -> generator.writeNumberProperty(name, number.value());
+            case SettingValue.Flag flag -> generator.writeBooleanProperty(name, flag.value());
+        }
     }
 
     private void prose(JsonGenerator generator) {

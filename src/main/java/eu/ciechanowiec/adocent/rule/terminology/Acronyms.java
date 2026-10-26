@@ -9,6 +9,7 @@ import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansion;
 import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
+import eu.ciechanowiec.adocent.rule.wording.ExpansionSections;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import eu.ciechanowiec.adocent.rule.wording.WordingCorpus;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
@@ -33,9 +34,10 @@ import java.util.stream.Stream;
  * elsewhere remains an acronym the document expands. A Roman numeral written only with I, V and X, and
  * capitals joined by a dot to a web domain label, as in {@code GOV.UK}, are not acronyms.
  *
- * @param vocabulary the project-declared familiar terms
+ * @param vocabulary          the project-declared familiar terms
+ * @param expandInEachSection whether each top-level section requires a fresh expansion
  */
-record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
+record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements BuiltInCheck {
 
     private static final String FAMILIAR = "terminology/acronyms";
 
@@ -66,6 +68,10 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final Pattern LABEL_COLON = Pattern.compile("^:[ \t]+");
 
+    Acronyms(Vocabulary vocabulary) {
+        this(vocabulary, true);
+    }
+
     @Override
     public RuleId id() {
         return TerminologyChecks.rule("Acronyms");
@@ -76,7 +82,7 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
         String wording = new TermText(new AuthorWording(parsed).text()).unmarked();
         AcronymOccurrences occurrences = new AcronymOccurrences(parsed);
         List<AcronymExpansion> expansions = occurrences.expansions();
-        List<Integer> boundaries = new AcronymSections(parsed).offsets();
+        List<Integer> boundaries = this.expandInEachSection() ? new ExpansionSections(parsed).offsets() : List.of();
         Set<Integer> numbered = new RomanNumbering(parsed).offsets();
         List<MatchResult> whole = HYPHENATED.matcher(wording).results()
             .filter(hyphenated -> introduced(hyphenated, expansions, boundaries)).toList();
@@ -86,7 +92,7 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
         ).collect(Collectors.toUnmodifiableSet());
         Set<SourceSpan> openings = parsed.document().body().paragraphs().stream()
             .map(Paragraph::span).map(Acronyms::point).collect(Collectors.toUnmodifiableSet());
-        return occurrences.uses().stream()
+        Stream<Finding> missing = occurrences.uses().stream()
             .filter(use -> !admonition(wording, use, occurrences, openings))
             .filter(use -> lettered(wording, use, numbered))
             .filter(use -> whole.stream().noneMatch(hyphenated -> hyphenated.start() == use.start()))
@@ -94,8 +100,30 @@ record Acronyms(Vocabulary vocabulary) implements BuiltInCheck {
             .filter(use -> unfamiliar(use, familiar))
             .filter(use -> this.vocabulary().outsideName(wording, use.start(), use.end()))
             .filter(use -> !introduced(use, expansions, boundaries))
-            .map(use -> new Finding(occurrences.span(use), message(use, expansions, occurrences), Optional.empty()))
-            .toList();
+            .map(use -> new Finding(occurrences.span(use), message(use, expansions, occurrences), Optional.empty()));
+        return Stream.concat(missing, this.repeated(expansions, occurrences)).toList();
+    }
+
+    private Stream<Finding> repeated(List<AcronymExpansion> expansions, AcronymOccurrences occurrences) {
+        if (this.expandInEachSection()) {
+            return Stream.empty();
+        }
+        return expansions.stream().filter(expansion -> earlier(expansion, expansions).isPresent())
+            .map(expansion -> {
+                SourceSpan here = occurrences.span(expansion.offset());
+                SourceSpan there = occurrences.span(earlier(expansion, expansions).orElseThrow().first());
+                return new Finding(
+                    here, "'%s' was already expanded %s; use the acronym alone".formatted(
+                        expansion.term(), place(there, here)
+                    ), Optional.empty()
+                );
+            }).distinct();
+    }
+
+    private static Optional<AcronymExpansion> earlier(AcronymExpansion here, List<AcronymExpansion> expansions) {
+        return expansions.stream().filter(expansion -> expansion.offset() < here.offset())
+            .filter(expansion -> expansion.term().replaceFirst("s$", "").equals(here.term().replaceFirst("s$", "")))
+            .min(Comparator.comparingInt(AcronymExpansion::offset));
     }
 
     /*

@@ -14,11 +14,21 @@ import java.util.List;
  * vocabulary is given to the group whole, because a rule reading it reads the terms of the document
  * rather than a value the configuration resolved.
  *
- * @param vocabulary the vocabulary the document declares its own terms in
+ * @param vocabulary          the vocabulary the document declares its own terms in
+ * @param expandInEachSection whether act introductions repeat in each section
  */
-public record PolishChecks(Vocabulary vocabulary) {
+public record PolishChecks(Vocabulary vocabulary, boolean expandInEachSection) {
 
     private static final String GROUP = "Polish";
+
+    /**
+     * Uses the document-wide act introduction policy.
+     *
+     * @param vocabulary the project vocabulary
+     */
+    public PolishChecks(Vocabulary vocabulary) {
+        this(vocabulary, false);
+    }
 
     /**
      * Gives every rule of the group.
@@ -35,7 +45,9 @@ public record PolishChecks(Vocabulary vocabulary) {
             new SubjectVerbAgreement(),
             new OpeningPhraseComma(),
             new OrdinalPeriod(),
-            new LegalUnitReference()
+            new LegalUnitReference(),
+            new ActAbbreviation(this.expandInEachSection()),
+            new ActTypeCase()
         );
     }
 

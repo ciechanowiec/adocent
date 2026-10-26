@@ -1,0 +1,12 @@
+= Dokument
+
+----
+Przepis art. 58 k.c. określa skutek.
+----
+
+[quote]
+____
+Kodeks spółek handlowych (KSH).
+____
+
+Uwaga.footnote:[Przepis art. 5 u.f.r. określa skutek.]

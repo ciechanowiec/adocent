@@ -11,6 +11,7 @@
     "failingExample": "======= Overflow Behavior",
     "setting": {
       "name": "max",
+      "type": "integer",
       "en": 5,
       "pl": 5
     }
@@ -148,6 +149,7 @@
     "failingExample": "A section body running past the configured word cap with no subsection under it",
     "setting": {
       "name": "maxWords",
+      "type": "integer",
       "en": 600,
       "pl": 600
     }
@@ -164,6 +166,7 @@
     "failingExample": "== How the connection pool acquires, releases, and reclaims a leaked connection",
     "setting": {
       "name": "maxWords",
+      "type": "integer",
       "en": 8,
       "pl": 8
     }
@@ -1065,10 +1068,16 @@
     "name": "Acronyms",
     "languages": "any",
     "severity": "error",
-    "summary": "Acronym used before expansion in the document or current top-level section",
-    "rationale": "An acronym is only shorter than the words it stands for once the reader knows the words, so the document states them the first time and shortens them after that.",
+    "summary": "Acronym introduction missing or repeated against the configured section policy",
+    "rationale": "Expand an unfamiliar acronym at first use. By default, expand it again in each top-level section. With expandInEachSection false, introduce it once in the document and use the acronym alone afterwards.",
     "reference": "README-guideline-writing.adoc#acronyms-and-abbreviations",
-    "failingExample": "The gateway rejects every XYZ request."
+    "failingExample": "The gateway rejects every XYZ request.",
+    "setting": {
+      "name": "expandInEachSection",
+      "type": "boolean",
+      "en": true,
+      "pl": true
+    }
   },
   {
     "id": "Terminology.WordList",
@@ -1335,6 +1344,7 @@
     "failingExample": "A single sentence of sixty words joining three clauses that each state a separate thought",
     "setting": {
       "name": "maxWords",
+      "type": "integer",
       "en": 45,
       "pl": 45
     }
@@ -1351,6 +1361,7 @@
     "failingExample": "A paragraph of twelve sentences that starts on the retry policy and ends on the audit log",
     "setting": {
       "name": "max",
+      "type": "integer",
       "en": 8,
       "pl": 8
     }
@@ -1367,6 +1378,7 @@
     "failingExample": "A document whose paragraphs average sixty words each with no shorter one between them",
     "setting": {
       "name": "maxMeanWords",
+      "type": "integer",
       "en": 40,
       "pl": 40
     }
@@ -1383,6 +1395,7 @@
     "failingExample": "Five sentences in a row that each open with the word 'The'",
     "setting": {
       "name": "max",
+      "type": "integer",
       "en": 4,
       "pl": 4
     }
@@ -1399,6 +1412,7 @@
     "failingExample": "The implementation of the validation of the configuration is the responsibility of the initialization",
     "setting": {
       "name": "max",
+      "type": "integer",
       "en": 7,
       "pl": 7
     }
@@ -1415,6 +1429,7 @@
     "failingExample": "The framework facilitates the optimization of resource utilization across the environment",
     "setting": {
       "name": "maxMeanAbstractness",
+      "type": "integer",
       "en": 69,
       "pl": 58
     }
@@ -1431,6 +1446,7 @@
     "failingExample": "A document of long sentences built almost entirely out of words above six letters",
     "setting": {
       "name": "max",
+      "type": "integer",
       "en": 45,
       "pl": 65
     }
@@ -2017,5 +2033,33 @@
     "rationale": "Every Polish prose reference ends with the cited act's abbreviation. References name units in statutory order, retain inserted identifiers as AsciiDoc superscripts, and omit layout parentheses. An open-ended reference does not identify its full range.",
     "reference": "README.adoc#polish-legal-writing",
     "failingExample": "Przepis art. 4 § 1 pkt 4 lit. a) k.s.h. określa wyjątek."
+  },
+  {
+    "id": "Polish.ActAbbreviation",
+    "group": "Polish",
+    "name": "ActAbbreviation",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Act abbreviation without a matching introduction or with noncanonical spelling",
+    "rationale": "Introduce every act abbreviation directly after the full title, including dictionary-known abbreviations. Write lowercase letters separated and ended by periods. The letters must match the title supplied by the author; a finding never guesses a title. Introduce it once by default, or in each top-level section when expandInEachSection is true. Project vocabulary cannot waive the requirement.",
+    "reference": "README.adoc#polish-legal-writing",
+    "failingExample": "Przepis art. 58 k.c. określa skutek.",
+    "setting": {
+      "name": "expandInEachSection",
+      "type": "boolean",
+      "en": false,
+      "pl": false
+    }
+  },
+  {
+    "id": "Polish.ActTypeCase",
+    "group": "Polish",
+    "name": "ActTypeCase",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Legal act title head with incorrect capitalization",
+    "rationale": "Common legal forms remain lowercase inside sentences. Proper title heads retain their capital in every grammatical case. Quotations and exact source titles preserve the original spelling. A legal form alone does not establish an act title.",
+    "reference": "README.adoc#polish-legal-writing",
+    "failingExample": "Fundacje reguluje Ustawa o fundacji rodzinnej."
   }
 ]

@@ -75,7 +75,10 @@ public final class RuleCatalog {
         JsonNode name = declared.get("name");
         JsonNode en = declared.get("en");
         JsonNode pl = declared.get("pl");
-        return new RuleSetting(name.asString(), en.asInt(), pl.asInt());
+        JsonNode type = declared.get("type");
+        return new RuleSetting(
+            name.asString(), SettingValue.read(type.asString(), en), SettingValue.read(type.asString(), pl)
+        );
     }
 
     /**

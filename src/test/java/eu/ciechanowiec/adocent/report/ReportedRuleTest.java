@@ -23,7 +23,8 @@ class ReportedRuleTest {
             "group": "Prose",
             "severity": "error",
             "enabled": {"en": true, "pl": true},
-            "applicable": {"en": true, "pl": false}
+            "applicable": {"en": true, "pl": false},
+            "effectiveSettings": {"en": {}, "pl": {}}
           }
         ]
         """;
@@ -63,6 +64,18 @@ class ReportedRuleTest {
     void handsOutNoLanguageListACallerCanChange() {
         List<String> handed = ReportedRule.listedIn(LISTED).getFirst().enabled();
         assertThrows(UnsupportedOperationException.class, handed::clear);
+    }
+
+    @Test
+    void rendersBooleanAndNumericValuesWithoutCoercion() {
+        String json = LISTED.replace(
+            "\"en\": {}, \"pl\": {}",
+            "\"en\": {\"expandInEachSection\": false, \"max\": 4}, \"pl\": {}"
+        );
+        ReportedRule rule = ReportedRule.listedIn(json).getFirst();
+        String line = new RuleEntry(rule, Column.of(rule.id())).line(new Decoration(false));
+        assertTrue(line.contains("en:expandInEachSection=false"), line);
+        assertTrue(line.contains("en:max=4"), line);
     }
 
     @Test

@@ -19,9 +19,9 @@ import tools.jackson.databind.JsonNode;
  * @param id       the complete rule ID
  * @param group    the group part of the rule ID
  * @param severity how much a finding of the rule weighs
- * @param enabled  the labels of the languages a lint run executes the rule in
+ * @param state    the applicable languages and their effective settings
  */
-public record ReportedRule(String id, String group, Severity severity, List<String> enabled) {
+public record ReportedRule(String id, String group, Severity severity, ReportedSettings state) {
 
     private static final String UNREADABLE = "The registry listing answered with output adocent cannot read";
 
@@ -38,8 +38,8 @@ public record ReportedRule(String id, String group, Severity severity, List<Stri
     /**
      * Copies the languages so that a rule states the languages it was read with.
      */
-    public ReportedRule {
-        enabled = List.copyOf(enabled);
+    public ReportedRule(String id, String group, Severity severity, List<String> enabled) {
+        this(id, group, severity, new ReportedSettings(enabled, ""));
     }
 
     /**
@@ -57,9 +57,13 @@ public record ReportedRule(String id, String group, Severity severity, List<Stri
         }
     }
 
-    @Override
+    /**
+     * Gives the languages in which the rule runs.
+     *
+     * @return the language labels
+     */
     public List<String> enabled() {
-        return List.copyOf(this.enabled);
+        return this.state().enabled();
     }
 
     /**
@@ -81,7 +85,7 @@ public record ReportedRule(String id, String group, Severity severity, List<Stri
             JsonAnswer.text(entry, ID),
             JsonAnswer.text(entry, GROUP),
             JsonAnswer.weight(entry, SEVERITY),
-            affirmed(entry, ENABLED).filter(applicable::contains).toList()
+            ReportedSettings.of(affirmed(entry, ENABLED).filter(applicable::contains).toList(), entry)
         );
     }
 

@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
+import eu.ciechanowiec.adocent.host.CarriedResource;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.StreamSupport;
@@ -147,6 +150,36 @@ class RulesCommandTest {
         CommandRun run = prepared(workspace);
         run.file(GUIDELINE);
         assertEquals(IDENTIFIER, named(run, IDENTIFIER).get("id").asString());
+    }
+
+    @Test
+    void writesBooleanSettingsAsBooleansAndValidatesTheRealAnswer(@TempDir Path workspace) {
+        CommandRun run = prepared(workspace);
+        run.configured("""
+            rules:
+              Terminology.Acronyms:
+                expandInEachSection: false
+            languages:
+              pl:
+                rules:
+                  Polish.ActAbbreviation:
+                    expandInEachSection: true
+            """);
+        Outcome outcome = listed(run);
+        assertEquals(ExitCode.COMPLETED, outcome.code());
+        JsonNode rules = new ObjectMapper().readTree(outcome.output());
+        assertEquals(
+            List.of(), SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
+                .getSchema(new CarriedResource("/reference/rules-output.schema.json").text()).validate(rules)
+        );
+        JsonNode acronyms = named(run, "Terminology.Acronyms");
+        JsonNode effective = acronyms.get("effectiveSettings").get("pl").get("expandInEachSection");
+        assertTrue(effective.isBoolean());
+        assertFalse(effective.asBoolean());
+        assertTrue(acronyms.get("defaultSettings").get("expandInEachSection").get("en").asBoolean());
+        JsonNode acts = named(run, "Polish.ActAbbreviation");
+        assertFalse(acts.get("defaultSettings").get("expandInEachSection").get("pl").asBoolean());
+        assertTrue(acts.get("effectiveSettings").get("pl").get("expandInEachSection").asBoolean());
     }
 
     private static List<String> languages(CommandRun run, String identifier) {

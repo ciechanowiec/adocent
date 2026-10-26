@@ -132,5 +132,15 @@
     "rule": "Polish.LegalUnitReference",
     "counterparts": [],
     "reason": "The unit labels, statutory hierarchy, inserted designations and reference phrases belong to Polish law. English legal systems use different unit hierarchies and citation grammars."
+  },
+  {
+    "rule": "Polish.ActAbbreviation",
+    "counterparts": [],
+    "reason": "Polish legal writing uses introduced lowercase dotted act abbreviations. English statutory naming differs; Terminology.Acronyms checks generic English introductions with the same Boolean section policy."
+  },
+  {
+    "rule": "Polish.ActTypeCase",
+    "counterparts": [],
+    "reason": "Polish legal forms and proper title heads have their own capitalization and inflected cases. English title conventions differ and do not support this Polish distinction."
   }
 ]

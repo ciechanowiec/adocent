@@ -1,0 +1,123 @@
+package eu.ciechanowiec.adocent.rule.polish;
+
+import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.notation.ActAbbreviationCandidate;
+import eu.ciechanowiec.adocent.notation.LegalNotationSpans;
+import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
+import eu.ciechanowiec.adocent.notation.LegalSourceCatalog;
+import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
+import eu.ciechanowiec.adocent.rule.wording.AcronymOccurrences;
+import eu.ciechanowiec.adocent.rule.wording.WordReadings;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/**
+ * Independently bounded act abbreviations and introductions in authored prose.
+ *
+ * @param parsed the document with native source ownership
+ */
+record ActOccurrences(ParsedDocument parsed) {
+
+    private static final String SHORT = "(?<short>\\p{L}(?:\\.\\p{L})+\\.?|\\p{Lu}{2,}|\\p{Ll}{2,})";
+
+    private static final Pattern DIRECT = Pattern.compile("(?U)\\(\\s*" + SHORT + "\\s*\\)");
+
+    private static final Pattern BARE = Pattern.compile("(?U)\\G\\s+(?<short>\\p{L}{2,})(?![\\p{L}\\p{N}_])");
+
+    List<ActOccurrence> all() {
+        List<LegalReferenceWording> wordings = LegalReferenceWording.in(this.parsed());
+        List<ActOccurrence> introductions = wordings.stream()
+            .flatMap(this::introductions).toList();
+        Stream<ActOccurrence> uses = wordings.stream()
+            .flatMap(wording -> this.uses(wording, introductions));
+        return Stream.concat(introductions.stream(), uses)
+            .sorted(Comparator.comparingInt(ActOccurrence::offset)).distinct().toList();
+    }
+
+    private Stream<ActOccurrence> introductions(LegalReferenceWording wording) {
+        Stream<ActOccurrence> direct = DIRECT.matcher(wording.text()).results()
+            .flatMap(match -> this.introduction(wording, match, true).stream());
+        Stream<ActOccurrence> rejected = PolishLegalNotation.introductionPatterns().stream()
+            .flatMap(
+                pattern -> Pattern.compile("(?Ui)" + pattern.replace("{short}", SHORT))
+                    .matcher(wording.text()).results()
+            )
+            .flatMap(match -> this.introduction(wording, match, false).stream());
+        return Stream.concat(direct, rejected);
+    }
+
+    private Optional<ActOccurrence> introduction(LegalReferenceWording wording, MatchResult match, boolean direct) {
+        ActToken token = token(match, "short");
+        ActTitles titles = new ActTitles(wording.text());
+        return titles.before(match.start()).filter(_ -> candidate(token))
+            .filter(
+                _ -> LegalSourceCatalog.euActNumber().matcher(wording.text()).results()
+                    .noneMatch(number -> number.start() <= token.start() && token.end() <= number.end())
+            )
+            .map(
+                head -> new ActOccurrence(
+                    wording, token, Optional.of(
+                        new ActIntroduction(
+                            head.first().start(), match.end(), titles.lettersFrom(head, match.start()), direct
+                        )
+                    ), this.offset(wording, token.start())
+                )
+            );
+    }
+
+    private Stream<ActOccurrence> uses(LegalReferenceWording wording, List<ActOccurrence> introductions) {
+        Stream<ActToken> dotted = new ActAbbreviationCandidate(wording.text()).dotted().stream()
+            .map(match -> new ActToken(match.group(), match.start(), match.end()))
+            .filter(token -> token.written().codePoints().anyMatch(Character::isLowerCase));
+        Stream<ActToken> referenced = new LegalReferenceGrammar(wording.text()).units().stream()
+            .flatMap(unit -> this.following(wording.text(), unit.match().end()).stream());
+        Stream<ActToken> known = introductions.stream().map(introduction -> introduction.token().canonical())
+            .distinct().flatMap(canonical -> known(wording.text(), canonical))
+            .filter(token -> new LegalNotationSpans(wording.text()).outside(token.start(), token.end()));
+        return Stream.of(dotted, referenced, known).flatMap(stream -> stream).distinct()
+            .map(token -> new ActOccurrence(wording, token, Optional.empty(), this.offset(wording, token.start())))
+            .filter(use -> introductions.stream().noneMatch(introduction -> introduction.offset() == use.offset()));
+    }
+
+    private Optional<ActToken> following(String text, int end) {
+        Optional<ActToken> shaped = new ActAbbreviationCandidate(text).after(end).map(
+            match -> token(match, "abbreviation")
+        );
+        return shaped.or(
+            () -> BARE.matcher(text).region(end, text.length()).results().findFirst()
+                .map(match -> token(match, "short")).filter(ActOccurrences::candidate)
+        );
+    }
+
+    private static Stream<ActToken> known(String text, String canonical) {
+        String letters = canonical.replace(".", "");
+        return Stream.of(letters, canonical).flatMap(
+            form -> Pattern.compile(
+                "(?U)(?<![\\p{L}\\p{N}_.])" + Pattern.quote(form) + "(?![\\p{L}\\p{N}_.])",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+            ).matcher(text).results()
+        )
+            .map(match -> new ActToken(match.group(), match.start(), match.end()));
+    }
+
+    private static boolean candidate(ActToken token) {
+        return token.written().contains(".") || token.written().matches("\\p{Lu}{2,}")
+            || new WordReadings(Language.POLISH).of(token.written()).isEmpty();
+    }
+
+    private static ActToken token(MatchResult match, String group) {
+        return new ActToken(match.group(group), match.start(group), match.end(group));
+    }
+
+    private int offset(LegalReferenceWording wording, int at) {
+        return new AcronymOccurrences(this.parsed()).offset(
+            wording.source().firstLine(), wording.source().firstColumn()
+        )
+            + wording.offset() + at;
+    }
+}

@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.registry.RuleSetting;
+import eu.ciechanowiec.adocent.registry.SettingValue;
 import java.util.Optional;
 import tools.jackson.databind.JsonNode;
 
@@ -73,7 +74,8 @@ public record EffectiveConfiguration(
      * @return whether the rule is enabled for the document
      */
     public boolean enabled(RuleId identifier) {
-        return this.entry(RULES, identifier.toString())
+        return this.atLanguage(RULES, identifier.toString()).filter(JsonNode::isString)
+            .or(() -> this.atTopLevel(RULES, identifier.toString()).filter(JsonNode::isString))
             .or(() -> this.category(identifier))
             .map(EffectiveConfiguration::switchedOn)
             .orElseGet(() -> new DefaultRuleState(identifier).on());
@@ -106,23 +108,37 @@ public record EffectiveConfiguration(
      *         none
      */
     public Optional<Integer> setting(RuleId identifier) {
-        return this.catalog().rule(identifier)
-            .flatMap(BuiltInRule::setting)
-            .map(declared -> this.resolved(identifier, declared));
+        return this.value(identifier).filter(SettingValue.Numeric.class::isInstance)
+            .map(SettingValue.Numeric.class::cast).map(SettingValue.Numeric::value);
     }
 
-    private int resolved(RuleId identifier, RuleSetting declared) {
-        return this.assigned(identifier, declared)
-            .orElseGet(() -> declared.builtInFor(this.language()));
+    /**
+     * Resolves a Boolean policy independently of the rule's enabled state.
+     *
+     * @param identifier the rule ID
+     * @return the Boolean value, or no value for a rule without a Boolean setting
+     */
+    public Optional<Boolean> flag(RuleId identifier) {
+        return this.value(identifier).filter(SettingValue.Flag.class::isInstance)
+            .map(SettingValue.Flag.class::cast).map(SettingValue.Flag::value);
     }
 
-    private Optional<Integer> assigned(RuleId identifier, RuleSetting declared) {
+    /**
+     * Resolves the declared setting without changing its type.
+     *
+     * @param identifier the rule ID
+     * @return the setting, or nothing when the rule declares none
+     */
+    public Optional<SettingValue> value(RuleId identifier) {
+        return this.catalog().rule(identifier).flatMap(BuiltInRule::setting)
+            .map(declared -> this.assigned(identifier, declared).orElseGet(() -> declared.builtInFor(this.language())));
+    }
+
+    private Optional<SettingValue> assigned(RuleId identifier, RuleSetting declared) {
         return this.atLanguage(RULES, identifier.toString())
             .map(entry -> entry.get(declared.name()))
-            .or(
-                () -> this.atTopLevel(RULES, identifier.toString())
-                    .map(entry -> entry.get(declared.name()))
-            ).map(JsonNode::asInt);
+            .or(() -> this.atTopLevel(RULES, identifier.toString()).map(entry -> entry.get(declared.name())))
+            .map(value -> SettingValue.read(declared.type(), value));
     }
 
     private Optional<JsonNode> atLanguage(String section, String key) {

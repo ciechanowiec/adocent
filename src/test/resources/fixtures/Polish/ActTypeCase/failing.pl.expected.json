@@ -1,0 +1,26 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActTypeCase",
+    "message": "Write 'ustawa' instead of 'Ustawa' as the act title head",
+    "line": 3,
+    "column": 19,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActTypeCase",
+    "message": "Write 'rozporządzenie' instead of 'Rozporządzenie' as the act title head",
+    "line": 5,
+    "column": 15,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.ActTypeCase",
+    "message": "Write 'Kodeksu' instead of 'kodeksu' as the act title head",
+    "line": 7,
+    "column": 16,
+    "severity": "error"
+  }
+]

@@ -14,9 +14,8 @@ import java.util.stream.Stream;
  * of rules does reads one block rather than a filtered array. The order within a group is the order
  * the run wrote them, which is the order of the rule ID.
  *
- * <p>What a rule is for, what it rejects, and the settings it was resolved with are left out. They are
- * in the answer the same command writes as JSON, and a listing carrying them would stop being a
- * listing.
+ * <p>Configured settings are displayed beside the languages they apply to. The detailed rationale
+ * and examples remain in the JSON answer.
  *
  * @param rules   the rules of the effective registry, in the order the run wrote them
  * @param elapsed how long the run took

@@ -202,7 +202,8 @@
     },
     "positiveInteger": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 2147483647
     },
     "entryMax": {
       "anyOf": [
@@ -317,6 +318,14 @@
         "Readability.Index": {
           "$ref": "#/$defs/entryMax",
           "description": "Configures `Readability.Index`. The built-in rule catalog defines its setting and language-specific defaults."
+        },
+        "Terminology.Acronyms": {
+          "$ref": "#/$defs/entryExpandInEachSection",
+          "description": "Configures `Terminology.Acronyms`. The built-in rule catalog defines its Boolean default."
+        },
+        "Polish.ActAbbreviation": {
+          "$ref": "#/$defs/entryExpandInEachSection",
+          "description": "Configures `Polish.ActAbbreviation`. The built-in rule catalog defines its Boolean default."
         }
       },
       "patternProperties": {
@@ -562,7 +571,28 @@
         "Polish.LegalUnitReference",
         "Source.Wording",
         "Citation.Wording",
-        "Diagram.TitleLanguage"
+        "Diagram.TitleLanguage",
+        "Polish.ActAbbreviation",
+        "Polish.ActTypeCase"
+      ]
+    },
+    "entryExpandInEachSection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/toggle"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "expandInEachSection"
+          ],
+          "properties": {
+            "expandInEachSection": {
+              "type": "boolean"
+            }
+          }
+        }
       ]
     }
   }

@@ -1,8 +1,11 @@
 package eu.ciechanowiec.adocent.notation;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * A syntactically recognizable act abbreviation, without a decision about its title or introduction.
@@ -22,6 +25,33 @@ public record ActAbbreviationCandidate(String text) {
     );
 
     private static final Pattern ENDING = Pattern.compile("(?U)(?<![\\p{L}\\p{M}\\p{N}_])" + SHAPE + "\\s*$");
+
+    /**
+     * Reads dotted initials wherever they occur, retaining their original spelling.
+     *
+     * @return dotted abbreviation candidates at their original offsets
+     */
+    public List<MatchResult> dotted() {
+        return Pattern.compile(
+            "(?U)(?<![\\p{L}\\p{M}\\p{N}_.])\\p{L}(?:\\.\\p{L})+\\.?"
+                + "(?![\\p{L}\\p{M}\\p{N}_]|\\.[\\p{L}\\p{M}\\p{N}_])"
+        )
+            .matcher(this.text()).results().filter(
+                match -> new LegalNotationSpans(this.text())
+                    .outside(match.start(), match.end())
+            ).toList();
+    }
+
+    /**
+     * Writes the supplied abbreviation letters in the required dotted lowercase form.
+     *
+     * @param written the author's abbreviation
+     * @return the same letters in canonical notation
+     */
+    public static String canonical(String written) {
+        return written.toLowerCase(Locale.ROOT).codePoints().filter(Character::isLetter)
+            .mapToObj(letter -> Character.toString(letter) + ".").collect(Collectors.joining());
+    }
 
     /**
      * Reads only a candidate immediately following the specified reference end.
