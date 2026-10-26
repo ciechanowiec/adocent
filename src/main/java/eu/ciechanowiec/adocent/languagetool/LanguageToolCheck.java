@@ -6,7 +6,6 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.adocent.languagetool.TechnicalLiterals.Spelled;
 import eu.ciechanowiec.adocent.rule.wording.AcronymExpansions;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -228,7 +227,7 @@ public record LanguageToolCheck(ParsedDocument parsed, Vocabulary vocabulary) {
     }
 
     private static Optional<LanguageToolFinding> declared(
-        Checking checking, Sentence sentence, String worded, Spelled spelled
+        Checking checking, Sentence sentence, String worded, SpelledMatch spelled
     ) {
         RuleMatch match = spelled.match();
         return checking.catalog().rule(new ReplacementProjection(match.getRule().getId()).declaredId())

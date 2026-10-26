@@ -57,17 +57,17 @@ record TechnicalLiterals(String written, List<TechnicalToken> tokens) {
      * @param matches the matches of the sentence, located on the sentence as written
      * @return each match with the message it is reported with when that is not its own
      */
-    List<Spelled> spelled(Collection<RuleMatch> matches) {
-        List<Spelled> spelled = new ArrayList<>();
+    List<SpelledMatch> spelled(Collection<RuleMatch> matches) {
+        List<SpelledMatch> spelled = new ArrayList<>();
         List<TechnicalToken> reported = new ArrayList<>();
         matches.forEach(match -> this.spelled(match, spelled, reported));
         return List.copyOf(spelled);
     }
 
-    private void spelled(RuleMatch match, Collection<Spelled> spelled, Collection<TechnicalToken> reported) {
+    private void spelled(RuleMatch match, Collection<SpelledMatch> spelled, Collection<TechnicalToken> reported) {
         Optional<TechnicalToken> literal = this.literal(match);
         if (literal.isEmpty()) {
-            spelled.add(new Spelled(match, Optional.empty()));
+            spelled.add(new SpelledMatch(match, Optional.empty()));
         } else if (!reported.contains(literal.get())) {
             reported.add(literal.get());
             spelled.add(whole(match, literal.get()));
@@ -80,20 +80,11 @@ record TechnicalLiterals(String written, List<TechnicalToken> tokens) {
             : Optional.empty();
     }
 
-    private static Spelled whole(RuleMatch match, TechnicalToken literal) {
+    private static SpelledMatch whole(RuleMatch match, TechnicalToken literal) {
         match.setOffsetPosition(literal.start(), literal.end());
         match.setSuggestedReplacements(List.of());
-        return new Spelled(
+        return new SpelledMatch(
             match, Optional.of("Set the technical literal '%s' in monospace".formatted(literal.shown()))
         );
-    }
-
-    /**
-     * A match together with the message it is reported with instead of its own.
-     *
-     * @param match the match
-     * @param said  the message replacing the match's own, if any
-     */
-    public record Spelled(RuleMatch match, Optional<String> said) {
     }
 }
