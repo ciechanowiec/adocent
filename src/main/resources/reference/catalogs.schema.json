@@ -545,6 +545,45 @@
         "optionalDirectories"
       ]
     },
+    "polish-legal-notation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "units": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "keyword": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              }
+            },
+            "required": ["keyword"]
+          }
+        },
+        "unitPhrases": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "listJoins": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^\\S+$"
+              }
+            }
+          },
+          "required": ["listJoins"]
+        }
+      },
+      "required": ["units", "unitPhrases"]
+    },
     "source-records": {
       "type": "object",
       "additionalProperties": false,

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.notation.LegalUnitReferences;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import java.util.Arrays;
 import java.util.List;
@@ -74,6 +75,7 @@ record NumericCountWording(CharSequence text, boolean decimalComma) {
     String masked() {
         String written = this.text().toString();
         StringBuilder masked = new StringBuilder(written);
+        new LegalUnitReferences(written).matches().forEach(match -> blank(masked, match));
         YEAR.matcher(written).results().forEach(match -> masked.replace(match.start(1), match.end(1), "  "));
         String normalized = masked.toString();
         NON_COUNTS.stream()

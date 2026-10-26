@@ -14,7 +14,12 @@ import tools.jackson.databind.JsonNode;
 class CarriedJsonTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"commands", "project-files", "source-records", "source-formats", "languagetool-policy"})
+    @ValueSource(
+        strings = {
+            "commands", "project-files", "source-records", "source-formats", "languagetool-policy",
+            "polish-legal-notation"
+        }
+    )
     void readsTheBundledUsageCatalog(String name) {
         JsonNode catalog = new CarriedJson(name).parsed();
         assertTrue(catalog.isObject());

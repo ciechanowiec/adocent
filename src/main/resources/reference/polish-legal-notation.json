@@ -1,0 +1,20 @@
+{
+  "units": [
+    {"keyword": "art."},
+    {"keyword": "§"},
+    {"keyword": "ust."},
+    {"keyword": "pkt"},
+    {"keyword": "ppkt"},
+    {"keyword": "lit."},
+    {"keyword": "zd."},
+    {"keyword": "tiret"},
+    {"keyword": "poz."},
+    {"keyword": "Nr"},
+    {"keyword": "nr"},
+    {"keyword": "t."},
+    {"keyword": "s."}
+  ],
+  "unitPhrases": {
+    "listJoins": ["i", "oraz", "lub", "albo", "and", "or"]
+  }
+}

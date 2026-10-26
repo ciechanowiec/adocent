@@ -10,6 +10,7 @@ import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.memory.BoundedMemory;
+import eu.ciechanowiec.adocent.notation.LegalUnitReferences;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -119,12 +120,18 @@ public record CitationReading(ParsedDocument parsed) {
         int paragraph = boundary(PARAGRAPH, raw.substring(0, marker));
         int beginning = Math.max(paragraph, previous);
         String prefix = scanned.substring(beginning, marker);
+        List<MatchResult> references = new LegalUnitReferences(prefix).matches();
         int sentence = BOUNDARY.matcher(prefix).results()
+            .filter(match -> references.stream().noneMatch(reference -> within(match.start(), reference)))
             .filter(match -> !prefix.substring(match.end()).isBlank())
             .mapToInt(MatchResult::end).max().orElse(0);
         String scope = scanned.substring(paragraph, marker);
         int cell = scope.stripLeading().startsWith("|") ? paragraph + boundary(CELL, scope) : beginning;
         return Math.max(beginning + sentence, cell);
+    }
+
+    private static boolean within(int offset, MatchResult reference) {
+        return reference.start() <= offset && offset < reference.end();
     }
 
     private static int boundary(Pattern pattern, CharSequence scanned) {

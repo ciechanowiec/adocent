@@ -632,7 +632,7 @@ The gate is is open.
 . [[source-list]]The source list holds the source records cited by the document. Put the source list after the xref:#about-section[About section] and before the xref:#html-fragments[HTML footer]. A [[source-record]]_source record_ identifies one cited source. Create the source record with a stable anchor and a recognizable reference label. State its title, type, identifying fields, standing when needed, and access or archive fields. Use the exact field labels from the section xref:#localized-wording[].
 . [[citation]]A citation identifies the source supporting a claim. Attach the citation to the sentence it supports. Include the source reference, a precise [[locator]]_locator_ identifying the quoted passage, and an exact [[quote]]_quote_ preserving the source wording. Reuse a named footnote with empty brackets when another sentence has the same support. Start an inference citation with the localized inference prefix.
 . `Citation.InferencePrefix` and `Citation.Overreach` compare recognized integer counts across English and Polish claims and quotations. Recognition covers digits, grouped integers, cardinal words and Polish inflections, compounds, hundreds, dozens, and descending thousands, millions, billions, and trillions. English `billion` corresponds to Polish `miliard`. English `trillion` corresponds to Polish `bilion`. The English and Polish forms of "both" share a separate scope identity. Standalone "one" and its Polish forms don't trigger aggregate-claim findings. Their value remains available in compounds and quoted evidence.
-. Count comparison preserves quotation wording. Dates, times, versions, decimals, and technical identifiers retain their numeric exclusions. Incomplete cardinal expressions, such as an unspecified plural magnitude, don't supply an exact count. Separate quotations can't combine into one number. Matching values don't establish that a quotation supports the claim's meaning, including its bounds or approximations.
+. Count comparison preserves quotation wording. Dates, times, versions, decimals, technical identifiers, and the numeric references described in the section xref:#polish-legal-writing[] are excluded. Incomplete cardinal expressions, such as an unspecified plural magnitude, don't supply an exact count. Separate quotations can't combine into one number. Matching values don't establish that a quotation supports the claim's meaning, including its bounds or approximations.
 . Dates written with a month name and year are excluded from count comparison in both languages. Polish recognizes the nominative, genitive, and locative forms of all twelve month names. A capitalized verb with no noun reading doesn't introduce a name ending in a year. For example, `Collected 2032 samples` and `Zebrano 2032 próbki` retain their quantities.
 . These citation checks also compare English `each` or `every` with Polish `każdy` and its recognized inflections. They compare English `all` with Polish `wszystek`, `wszystko`, `wszyscy`, and their recognized inflections. The two universal groups remain distinct. Quotations are checked in both languages, regardless of the document language. English `any` remains outside these groups. Scope words outside the shared groups keep their language-specific checks.
 . English `anyone` and `anybody` join the `each` group in two affirmative ability forms: `Anyone can open the box.` and `The box can be opened by anybody.` This comparison works within English and in both translation directions with Polish `każdy` and its inflections. Recognition requires a dictionary-known base verb directly after `can`, or a simple noun-phrase subject followed by `can be`, a known past participle, and `by anyone` or `by anybody`. A question, negation, condition, exception, uncertainty marker, or semicolon within that sentence prevents this additional recognition. Bare pronouns, embedded statements and other modal forms remain outside it. Each sentence and quoted item is read separately, with its source wording preserved. The author still checks the people, action and conditions that the source describes.
@@ -667,6 +667,23 @@ Not archived:: Hypothetical record supplied for this example.
 ------
 . The example records illustrate markup and supply no evidence for a real delivery. Use the actual source class, fields, and xref:#quote[quotes] in a real document. The section xref:#export-settings[] explains how named footnote reuse appears in each xref:#output-format[export format].
 . Escape a closing square bracket inside a footnote xref:#quote[quotation] as `\]`. Preserve the quote's original characters otherwise. Ordinary footnotes that don't begin with a source reference follow ordinary sentence punctuation.
+
+[[polish-legal-writing]]
+=== Polish Legal Writing
+
+. The xref:#polish-legal-notation-catalog[Polish legal notation catalog] lists the unit labels that introduce numeric identifiers. Count comparison excludes these identifiers in English and Polish claims and quotations. A numeric identifier may have an AsciiDoc or Unicode superscript and a lowercase letter suffix. Ranges and lists continue the same unit reference. The `listJoins` entries name the accepted conjunctions; commas and hyphens also join identifiers.
+. For example, `art. 21^1^-21^16^` and `ust. 2 i 2a` identify provisions. Their numbers don't supply evidence for a quantity. A separate quantity beside a reference remains subject to count comparison. This exclusion doesn't verify whether a reference identifies the intended provision. Use the catalog to identify the recognized labels:
++
+.Polish legal notation catalog
+[%collapsible]
+====
+[[polish-legal-notation-catalog]]
+.JSON
+[source,json]
+----
+include::src/main/resources/reference/polish-legal-notation.json[]
+----
+====
 
 [[source-records]]
 === Source Record Reference
