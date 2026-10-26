@@ -84,7 +84,9 @@ class HeadingPunctuationTest {
             "POLISH|Przycisk \"`Zapisz`\"",
             "POLISH|Opcja `cache:`",
             "POLISH|Otwórz menu:Plik[Zapisz]",
-            "POLISH|Wersja 2.1"
+            "POLISH|Wersja 2.1",
+            "ENGLISH|Salt &amp;",
+            "POLISH|Sól &amp;"
         }
     )
     void leavesHeadingsWithoutAReportedMark(Language language, String heading) {

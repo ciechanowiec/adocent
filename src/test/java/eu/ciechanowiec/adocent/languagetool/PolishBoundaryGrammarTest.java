@@ -29,7 +29,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  *
  * <p>The Polish term {@code okres wylęgania} names a period in any case of {@code okres} and is no
  * reflexive verb missing {@code się}, while a reflexive verb without the pronoun stays reported, and
- * English has no such verb to report. A full date after {@code od} or {@code from} is no range in
+ * so does {@code wylęgania} after another word or at the start of a sentence. English has no such
+ * verb to report. A full date after {@code od} or {@code from} is no range in
  * either language, while a range written with a dash, including one without a year, stays reported in
  * both.
  */

@@ -46,8 +46,13 @@ record HeadingPunctuation(Vocabulary vocabulary) implements BuiltInCheck {
             .map(mark -> at(heading, mark));
     }
 
+    /*
+     * The wording blanks markup, so a mark that markup wrote, such as the semicolon closing an
+     * entity reference, stands blank there. A wording too short to hold the mark holds none of it.
+     */
     private static boolean authored(String wording, TerminalMark mark) {
-        return wording.length() >= mark.end() && !Character.isWhitespace(wording.charAt(mark.end() - 1));
+        int length = wording.length();
+        return !wording.substring(Math.min(mark.end() - 1, length), Math.min(mark.end(), length)).isBlank();
     }
 
     private static Finding at(Heading heading, TerminalMark mark) {

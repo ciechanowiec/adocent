@@ -67,6 +67,10 @@ POLISH,Ludwik niczego nie bał.,ZWROTNE_BEZ_SIE,20
 ENGLISH,Ludwik was afraid of of nothing.,ENGLISH_WORD_REPEAT_RULE,19
 POLISH,Gorączka pojawia po okresie wylęgania.,ZWROTNE_BEZ_SIE,10
 ENGLISH,The fever appears after the incubation period period.,ENGLISH_WORD_REPEAT_RULE,40
+POLISH,Czas wylęgania wirusa wynosi tydzień.,ZWROTNE_BEZ_SIE,6
+ENGLISH,The incubation time time of the virus is one week.,ENGLISH_WORD_REPEAT_RULE,16
+POLISH,Wylęgania nie widać przez tydzień.,ZWROTNE_BEZ_SIE,1
+ENGLISH,Incubation is is not visible for a week.,ENGLISH_WORD_REPEAT_RULE,12
 POLISH,Festiwal trwa od 12-17 lutego.,OD_X_Y_OD_X_DO_Y,15
 ENGLISH,The festival runs from 12 - 17 February.,FROM_X_Y,19
 POLISH,Przeciwciała odnotowuje się od 2-3 dni po wystąpieniu wysypki.,OD_X_Y_OD_X_DO_Y,29

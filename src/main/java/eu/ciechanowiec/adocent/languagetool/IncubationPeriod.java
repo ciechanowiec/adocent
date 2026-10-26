@@ -40,7 +40,7 @@ final class IncubationPeriod {
 
     private static boolean named(RuleMatch match) {
         List<AnalyzedTokenReadings> marked = MarkedTokens.of(match);
-        if (marked.size() != 1 || !INCUBATION.equals(lower(marked.getFirst()))) {
+        if (!List.of(INCUBATION).equals(marked.stream().map(IncubationPeriod::lower).toList())) {
             return false;
         }
         List<AnalyzedTokenReadings> before = MarkedTokens.before(match, marked.getFirst());
