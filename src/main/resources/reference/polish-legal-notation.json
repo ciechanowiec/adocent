@@ -649,5 +649,11 @@
       "reason": "legal.prose.journalSpacing",
       "canonical": "Dz. U."
     }
+  ],
+  "rejectedLocators": [
+    "Nb",
+    "Nb.",
+    "nb.",
+    "nb"
   ]
 }

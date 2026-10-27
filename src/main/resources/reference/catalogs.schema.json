@@ -1013,6 +1013,16 @@
               "reason"
             ]
           }
+        },
+        "rejectedLocators": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S(?:.*\\S)?$"
+          }
         }
       },
       "required": [
@@ -1024,7 +1034,8 @@
         "companyForms",
         "introductions",
         "replacements",
-        "promulgationPhrases"
+        "promulgationPhrases",
+        "rejectedLocators"
       ]
     },
     "source-records": {
@@ -1076,6 +1087,7 @@
                         "source.field.doi",
                         "source.field.duration",
                         "source.field.edition",
+                        "source.field.editor",
                         "source.field.entryNumber",
                         "source.field.governingLaw",
                         "source.field.heldOn",
@@ -1118,6 +1130,7 @@
                         "source.field.type",
                         "source.field.url",
                         "source.field.version",
+                        "source.field.volume",
                         "source.field.year",
                         "source.field.character",
                         "source.field.promulgation",
@@ -1192,6 +1205,7 @@
                         "source.field.doi",
                         "source.field.duration",
                         "source.field.edition",
+                        "source.field.editor",
                         "source.field.entryNumber",
                         "source.field.governingLaw",
                         "source.field.heldOn",
@@ -1234,6 +1248,7 @@
                         "source.field.type",
                         "source.field.url",
                         "source.field.version",
+                        "source.field.volume",
                         "source.field.year",
                         "source.field.character",
                         "source.field.promulgation",
@@ -1353,6 +1368,7 @@
                         "source.field.doi",
                         "source.field.duration",
                         "source.field.edition",
+                        "source.field.editor",
                         "source.field.entryNumber",
                         "source.field.governingLaw",
                         "source.field.heldOn",
@@ -1395,6 +1411,7 @@
                         "source.field.type",
                         "source.field.url",
                         "source.field.version",
+                        "source.field.volume",
                         "source.field.year",
                         "source.field.character",
                         "source.field.promulgation",
@@ -1469,6 +1486,7 @@
                         "source.field.doi",
                         "source.field.duration",
                         "source.field.edition",
+                        "source.field.editor",
                         "source.field.entryNumber",
                         "source.field.governingLaw",
                         "source.field.heldOn",
@@ -1511,6 +1529,7 @@
                         "source.field.type",
                         "source.field.url",
                         "source.field.version",
+                        "source.field.volume",
                         "source.field.year",
                         "source.field.character",
                         "source.field.promulgation",
@@ -2527,6 +2546,7 @@
                     "source.field.doi",
                     "source.field.duration",
                     "source.field.edition",
+                    "source.field.editor",
                     "source.field.entryNumber",
                     "source.field.governingLaw",
                     "source.field.heldOn",
@@ -2569,6 +2589,7 @@
                     "source.field.type",
                     "source.field.url",
                     "source.field.version",
+                    "source.field.volume",
                     "source.field.year",
                     "source.field.character",
                     "source.field.promulgation",
@@ -2645,6 +2666,7 @@
                   "source.field.doi",
                   "source.field.duration",
                   "source.field.edition",
+                  "source.field.editor",
                   "source.field.entryNumber",
                   "source.field.governingLaw",
                   "source.field.heldOn",
@@ -2687,6 +2709,7 @@
                   "source.field.type",
                   "source.field.url",
                   "source.field.version",
+                  "source.field.volume",
                   "source.field.year",
                   "source.field.character",
                   "source.field.promulgation",
@@ -2730,6 +2753,7 @@
                     "source.field.doi",
                     "source.field.duration",
                     "source.field.edition",
+                    "source.field.editor",
                     "source.field.entryNumber",
                     "source.field.governingLaw",
                     "source.field.heldOn",
@@ -2772,6 +2796,7 @@
                     "source.field.type",
                     "source.field.url",
                     "source.field.version",
+                    "source.field.volume",
                     "source.field.year",
                     "source.field.character",
                     "source.field.promulgation",

@@ -15,6 +15,12 @@ public enum PublicationField implements SourceFieldName {
      */
     EDITION("source.field.edition"),
 
+    /** The editor of the consulted publication. */
+    EDITOR("source.field.editor"),
+
+    /** The consulted volume designation. */
+    VOLUME("source.field.volume"),
+
     /**
      * {@code ISBN}.
      */

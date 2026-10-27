@@ -1,0 +1,5 @@
+= Dokument
+
+// The marginal locator is the subject of this example.
+// adocent-disable-next-line Polish.MarginalNumber
+Nb 5

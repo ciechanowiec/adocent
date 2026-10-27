@@ -669,6 +669,14 @@
           "shape": "text"
         },
         {
+          "key": "source.field.editor",
+          "shape": "text"
+        },
+        {
+          "key": "source.field.volume",
+          "shape": "text"
+        },
+        {
           "key": "source.field.isbn",
           "shape": "text"
         },

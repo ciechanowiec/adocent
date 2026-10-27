@@ -178,6 +178,15 @@ public final class PolishLegalNotation {
     }
 
     /**
+     * Gives the marginal-number labels rejected in Polish prose and citation locators.
+     *
+     * @return the literal spellings, without case folding
+     */
+    public static List<String> rejectedLocators() {
+        return CATALOG.get("rejectedLocators").valueStream().map(JsonNode::asString).toList();
+    }
+
+    /**
      * Quotes literal catalog entries for use in a matching pattern.
      *
      * @param words the literal alternatives

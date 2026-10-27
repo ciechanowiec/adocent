@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.MarginalNumber",
+    "message": "Zamiast numeru brzegowego podaj stronę jako 'strona N'; ustal jej numer w źródle.",
+    "line": 3,
+    "column": 16,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.MarginalNumber",
+    "message": "Zamiast numeru brzegowego podaj stronę jako 'strona N'; ustal jej numer w źródle.",
+    "line": 5,
+    "column": 42,
+    "severity": "error"
+  }
+]

@@ -578,7 +578,8 @@
         "Polish.CompanyFormAbbreviation",
         "Polish.LegalLatin",
         "Polish.DefinitionForm",
-        "Polish.PromulgationReference"
+        "Polish.PromulgationReference",
+        "Polish.MarginalNumber"
       ]
     },
     "entryExpandInEachSection": {

@@ -24,7 +24,10 @@ public enum LegalProseWording implements FixedWording {
     JOURNAL_SPACING("legal.prose.journalSpacing"),
 
     /** Journal references retain the catalogued address and calendar form. */
-    JOURNAL_FORM("legal.prose.journalForm");
+    JOURNAL_FORM("legal.prose.journalForm"),
+
+    /** A marginal number does not establish a page locator. */
+    MARGINAL_NUMBER("legal.prose.marginalNumber");
 
     private final String id;
 

@@ -1,0 +1,5 @@
+= Dokument
+
+Autor wskazuje Nb 5.
+
+Tekst.footnote:[<<komentarz>>, art. 210, nb. 8: "+Treść.+".]

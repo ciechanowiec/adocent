@@ -1,0 +1,9 @@
+= Dokument
+
+Tekst.footnote:[<<komentarz>>, strona 412: "+Treść.+".]
+
+Numer Nb nie wskazuje strony.
+
+`Nb 5`
+
+"Nb. 5"

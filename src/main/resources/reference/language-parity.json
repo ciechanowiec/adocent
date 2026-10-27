@@ -167,5 +167,10 @@
     "rule": "Polish.PromulgationReference",
     "counterparts": [],
     "reason": "Polish promulgation prefixes, date wording and consolidated-text shorthand are specific to Polish legal writing. English journal citation styles vary by jurisdiction and have no reliable equivalent rule. Journal recognition, quantity exclusions, scoped sentence spacing and source-record validation apply in both languages."
+  },
+  {
+    "rule": "Polish.MarginalNumber",
+    "counterparts": [],
+    "reason": "This check rejects Polish commentary marginal-number labels in favor of a page locator. English publication locator conventions differ and no reliable equivalent rule covers these Polish spellings. Publication editor and volume fields are accepted in both languages."
   }
 ]

@@ -1,0 +1,5 @@
+= Document
+
+The reference gives Nb 5.
+
+Text.footnote:[<<commentary>>, nb. 8: "+Text.+".]

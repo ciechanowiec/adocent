@@ -133,6 +133,14 @@
       "en": "Edition",
       "pl": "Wydanie"
     },
+    "source.field.editor": {
+      "en": "Editor",
+      "pl": "Redaktor"
+    },
+    "source.field.volume": {
+      "en": "Volume",
+      "pl": "Tom"
+    },
     "source.field.isbn": {
       "en": "ISBN",
       "pl": "ISBN"
@@ -840,6 +848,10 @@
     "legal.prose.journalForm": {
       "en": "Use a canonical journal address with a valid date; Nr belongs only to years before 2012: %s.",
       "pl": "Użyj pełnego adresu dziennika z poprawną datą; Nr dotyczy tylko lat przed 2012: %s."
+    },
+    "legal.prose.marginalNumber": {
+      "en": "Cite the consulted page as 'strona N' instead of a marginal number; establish the page from the source.",
+      "pl": "Zamiast numeru brzegowego podaj stronę jako 'strona N'; ustal jej numer w źródle."
     }
   }
 }
