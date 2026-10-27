@@ -29,7 +29,7 @@ public record LegalLocator(List<LegalUnitSpan> units) {
      */
     public static Optional<LegalLocator> read(String written) {
         List<LegalUnitSpan> units = new LegalReferenceGrammar(written).units();
-        boolean complete = !units.isEmpty() && units.getFirst().unit().order() == 1
+        boolean complete = !units.isEmpty()
             && blank(written.substring(0, units.getFirst().match().start()))
             && blank(written.substring(units.getLast().match().end()));
         return Optional.of(units).filter(_ -> complete)

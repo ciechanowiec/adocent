@@ -50,6 +50,8 @@ class LegalUnitReferenceTest {
     @ValueSource(
         strings = {
             "Przepis art. 210 § 1 k.s.h. reguluje umowę.",
+            "Przepis § 1 r.s.k. określa wyjątek.", "Przepis § 1 ust. 2 pkt 3 r.s.k. określa wyjątek.",
+            "Przepisy § 1^1^-1^3^ r.s.k. określają wyjątek.", "Przepisy § 1 i 3 r.s.k. określają wyjątek.",
             "Przepis art. 299 § 1 zd. 2 k.s.h. określa wyjątek.",
             "Przepis art. 4 § 1 pkt 4 ppkt b lit. a tiret drugie k.s.h. określa wyjątek.",
             "Przepis art. 21^1^-21^16^ k.s.h. reguluje umowę.",
@@ -134,6 +136,15 @@ class LegalUnitReferenceTest {
         assertEquals(3, found.span().startLine());
         assertEquals(4, found.span().endLine());
         assertEquals(Optional.of("art. 300^15^"), found.replacement());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"§ 1", "§ 1 ust. 2 pkt 3", "§ 1 i 3", "§ 1^1^-1^3^"})
+    void stillRequiresTheActAbbreviationAfterEveryParagraphReference(String reference, @TempDir Path root) {
+        List<Finding> found = findings(root, "Przepis " + reference + " określa wyjątek.");
+        assertEquals(1, found.size());
+        assertTrue(found.getFirst().message().contains("Add the cited act's abbreviation immediately after"));
+        assertTrue(found.getFirst().replacement().isEmpty());
     }
 
     private static List<Finding> findings(Path root, String body) {

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.source;
 
 import eu.ciechanowiec.adocent.notation.LegalLocator;
+import eu.ciechanowiec.adocent.notation.LegalUnit;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -13,8 +14,9 @@ import java.util.regex.Pattern;
  *
  * @param text  the readable body, retaining paragraph and line boundaries
  * @param units every explicit or unambiguously numbered provision
+ * @param outer the broadest unit established by explicit source headings
  */
-record ActUnits(String text, List<ActUnit> units) {
+record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
 
     private static final int SHOWN = 3;
 
@@ -28,7 +30,9 @@ record ActUnits(String text, List<ActUnit> units) {
         String text = ADJACENT_SUPERSCRIPTS.matcher(SuperscriptText.marked(written)).replaceAll(
             match -> match.group().replace("^^", "")
         ).replace('\f', '\n');
-        return new ActUnits(text, new ActHeadings(text).units());
+        ActHeadings headings = new ActHeadings(text);
+        Optional<LegalUnit> outer = headings.outer();
+        return new ActUnits(text, outer.map(headings::units).orElse(List.of()), outer);
     }
 
     Optional<String> fault(LegalLocator locator, String quote, String written, String path) {
@@ -53,6 +57,10 @@ record ActUnits(String text, List<ActUnit> units) {
     }
 
     private ActSelection selected(LegalLocator locator) {
+        Optional<String> outerProblem = this.outerProblem(locator);
+        if (outerProblem.isPresent()) {
+            return new ActSelection(List.of(), outerProblem);
+        }
         ActSelection selection = new ActSelection(
             List.of(new ActUnit(List.of(), 0, this.text().length(), 0)), Optional.empty()
         );
@@ -68,6 +76,18 @@ record ActUnits(String text, List<ActUnit> units) {
             );
         }
         return selection;
+    }
+
+    private Optional<String> outerProblem(LegalLocator locator) {
+        if (this.outer().isEmpty()) {
+            return Optional.of(
+                "no reliable heading or boundary establishes an unambiguous explicit outer statutory unit"
+            );
+        }
+        LegalUnit outer = this.outer().orElseThrow();
+        return outer.equals(locator.units().getFirst().unit()) ? Optional.empty() : Optional.of(
+            "begin with '%s', the outer statutory unit established by this archive".formatted(outer.keyword())
+        );
     }
 
     private List<ActUnit> children(ActUnit parent, LegalUnitSpan requested) {

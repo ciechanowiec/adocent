@@ -77,6 +77,73 @@ class QuoteLocatedActTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"pdf", "docx", "html", "htm", "xhtml"})
+    void verifiesParagraphRootsWithoutTreatingTheirSubunitsAsRoots(String suffix, @TempDir Path root) {
+        ActArchive regulation = new ActArchive(
+            List.of(
+                List.of("Regulation", "§ 1. 1. " + FIRST, "1) The first point."),
+                List.of("The same point continues.", "§ 1^1^. " + SECOND, "§ 2. " + FIRST, "§ 11. Other wording.")
+            )
+        );
+        String path = archive(root, suffix, regulation.bytes(suffix));
+        for (String type : List.of(POLISH, EUROPEAN)) {
+            assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1", FIRST)));
+            assertEquals(
+                List.of(), this.faults(
+                    root, path, new Citation(
+                        type, "§ 1 ust. 1 pkt 1",
+                        "The first point. The same point continues."
+                    )
+                )
+            );
+            assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1-2", SECOND)));
+            assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1 i 2", FIRST)));
+            assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1^1^", SECOND)));
+            assertTrue(
+                this.faults(root, path, new Citation(type, "§ 11", SECOND)).getFirst().contains("but in § 1^1^")
+            );
+            assertTrue(
+                this.faults(root, path, new Citation(type, "ust. 1", FIRST)).getFirst().contains("begin with '§'")
+            );
+            assertTrue(
+                this.faults(root, path, new Citation(type, "art. 1", FIRST)).getFirst().contains("begin with '§'")
+            );
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"pdf", "docx", "html"})
+    void distinguishesArticleBasedSourcesFromAmbiguousMixedRoots(String suffix, @TempDir Path root) {
+        String articlePath = archive(root, suffix, ACT.bytes(suffix));
+        assertTrue(
+            this.faults(root, articlePath, new Citation(POLISH, "§ 1", FIRST)).getFirst()
+                .contains("begin with 'art.'")
+        );
+        ActArchive mixed = new ActArchive(
+            List.of(
+                List.of(
+                    "§ 1. The amendment reads:", "Art. 1. " + FIRST, "§ 2. The regulation continues."
+                )
+            )
+        );
+        String mixedPath = archive(root, suffix, mixed.bytes(suffix));
+        for (String locator : List.of("§ 1", "art. 1", "§ 2")) {
+            assertTrue(
+                this.faults(root, mixedPath, new Citation(POLISH, locator, FIRST)).getFirst()
+                    .contains("unambiguous explicit outer")
+            );
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"pdf", "docx", "html"})
+    void rejectsDuplicateParagraphRootsInEveryArchiveFormat(String suffix, @TempDir Path root) {
+        ActArchive duplicate = new ActArchive(List.of(List.of("§ 1. Old wording.", "§ 1. " + FIRST)));
+        String path = archive(root, suffix, duplicate.bytes(suffix));
+        assertTrue(this.faults(root, path, new Citation(POLISH, "§ 1", FIRST)).getFirst().contains("ambiguous"));
+    }
+
+    @ParameterizedTest
     @ValueSource(
         strings = {"", "page 1", "art.210", "art. 21^2^ §1", "art. 21^2^ nonsense § 1",
             "art. 21^2^ § 1 k.s.h.", "§ 1 art. 21^2^", "art. 21^2^ § 1 § 2"}
@@ -145,9 +212,10 @@ class QuoteLocatedActTest {
         assertEquals(List.of(), this.faults(root, pdf, new Citation("Legal source", "page 1", FIRST)));
     }
 
-    @Test
-    void refusesOcrGeometryEvenWhenRecognizedTextContainsTheQuote() {
-        CitedItem item = new CitedItem("<<act>>, art. 212: \"+" + FIRST + "+\"", 0);
+    @ParameterizedTest
+    @ValueSource(strings = {"art. 212", "§ 212"})
+    void refusesOcrGeometryEvenWhenRecognizedTextContainsTheQuote(String locator) {
+        CitedItem item = new CitedItem("<<act>>, " + locator + ": \"+" + FIRST + "+\"", 0);
         ActQuoteLocation location = new ActQuoteLocation(new QuoteLocation(item, "act.pdf", Path.of("act.pdf")));
         Optional<LocatorFault> fault = location.fault(
             Optional.empty(),

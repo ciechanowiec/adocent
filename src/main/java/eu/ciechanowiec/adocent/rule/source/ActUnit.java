@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * A contiguous provision and its path from the article to its innermost heading.
+ * A contiguous provision and its path from the act's outer unit to its innermost heading.
  *
  * @param path    the unit labels, outermost first
  * @param start   the first source character, including the heading

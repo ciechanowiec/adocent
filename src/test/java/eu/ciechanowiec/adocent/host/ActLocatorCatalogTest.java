@@ -56,8 +56,20 @@ class ActLocatorCatalogTest {
         }
     }
 
+    @Test
+    void declaresParagraphLocatorsForEverySupportedActArchive() {
+        JsonNode catalog = new CarriedJson("source-formats").parsed();
+        List<JsonNode> supported = catalog.get("formats").valueStream()
+            .filter(format -> !format.get("actLocators").isEmpty()).toList();
+        for (JsonNode format : supported) {
+            List<String> forms = format.get("actLocators").valueStream().map(JsonNode::asString).toList();
+            assertTrue(forms.containsAll(List.of("§ N", "§ N ust. N pkt N", "§ N-N", "§ N i N")));
+        }
+        assertTrue(catalog.get("actLocators").get("outerUnit").asString().contains("explicit statutory heading"));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"sourceTypes", "keywords", "grammar", "headings", "limitations"})
+    @ValueSource(strings = {"sourceTypes", "keywords", "grammar", "headings", "limitations", "outerUnit"})
     void refusesAnIncompleteActLocatorContract(String property) {
         ObjectNode catalog = (ObjectNode) new CarriedJson("source-formats").parsed();
         ((ObjectNode) catalog.get("actLocators")).remove(property);

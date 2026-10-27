@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  *
  * <p>A reference in running text opens no provision. Bare dotted numbers denote paragraphs,
  * parenthesized numbers points, and parenthesized letters letters. Their literal boundaries
- * survive page breaks. An article heading resets the whole path. Repeated headings remain
+ * survive page breaks. The archive's outer unit resets the whole path. Repeated headings remain
  * separate so selection can reject ambiguity rather than guess which act was meant.
  *
  * @param text the readable source body with line boundaries retained
@@ -37,18 +37,40 @@ record ActHeadings(String text) {
 
     private static final Pattern PARENTHESIZED = Pattern.compile("\\([0-9]+\\)(?=\\h|$)", Pattern.MULTILINE);
 
-    List<ActUnit> units() {
+    Optional<LegalUnit> outer() {
+        List<Integer> starts = LINES.matcher(this.text()).results().map(match -> match.end()).toList();
+        List<Heading> headings = starts.stream().flatMap(start -> this.beginnings(start).stream()).toList();
+        int broadest = Stream.concat(
+            headings.stream().map(heading -> heading.label().unit().order()),
+            starts.stream().flatMap(start -> this.unresolved(start).stream())
+        ).mapToInt(Integer::intValue).min().orElse(0);
+        return headings.stream().filter(Heading::explicit).map(heading -> heading.label().unit())
+            .findFirst().filter(unit -> unit.order() == broadest);
+    }
+
+    private List<Heading> beginnings(int start) {
+        List<Heading> headings = new ArrayList<>();
+        Optional<Heading> heading = this.at(start);
+        while (heading.isPresent()) {
+            Heading found = heading.orElseThrow();
+            headings.add(found);
+            heading = this.at(found.end());
+        }
+        return List.copyOf(headings);
+    }
+
+    List<ActUnit> units(LegalUnit outer) {
         List<ActUnit> completed = new ArrayList<>();
         List<ActUnit> open = new ArrayList<>();
         Matcher lines = LINES.matcher(this.text());
         while (lines.find()) {
-            this.line(lines.end(), open, completed);
+            this.line(lines.end(), open, completed, outer);
         }
         close(open, completed, 0, this.text().length());
         return completed.stream().sorted(Comparator.comparingInt(ActUnit::start)).toList();
     }
 
-    private void line(int start, List<ActUnit> open, List<ActUnit> completed) {
+    private void line(int start, List<ActUnit> open, List<ActUnit> completed, LegalUnit outer) {
         int offset = start;
         Optional<Heading> heading = this.at(offset);
         if (heading.isEmpty()) {
@@ -58,7 +80,9 @@ record ActHeadings(String text) {
             Heading found = heading.orElseThrow();
             ActLabel label = found.label();
             close(open, completed, label.unit().order(), offset);
-            if (label.unit().order() == 1 || !open.isEmpty()) {
+            boolean opens = label.unit().equals(outer) && found.explicit();
+            boolean nested = label.unit().order() > outer.order() && !open.isEmpty();
+            if (opens || nested) {
                 ActLabel counted = label.unit().keyword().equals("tiret") && label.designation().isEmpty()
                     ? dash(open, completed) : label;
                 List<ActLabel> path = Stream.concat(
@@ -86,7 +110,7 @@ record ActHeadings(String text) {
         );
         Matcher match = pattern.matcher(this.text()).region(offset, this.text().length());
         return match.lookingAt() ? Optional.of(
-            new Heading(new ActLabel(unit, match.group("designation")), match.end())
+            new Heading(new ActLabel(unit, match.group("designation")), match.end(), true)
         ) : Optional.empty();
     }
 
@@ -111,16 +135,18 @@ record ActHeadings(String text) {
         if (number.lookingAt()) {
             return Optional.of(
                 new Heading(
-                    ActLabel.of(number.group("end").equals(".") ? "ust." : "pkt", number.group("number")), number.end()
+                    ActLabel.of(number.group("end").equals(".") ? "ust." : "pkt", number.group("number")),
+                    number.end(), false
                 )
             );
         }
         Matcher letter = LETTERED.matcher(this.text()).region(offset, this.text().length());
         if (letter.lookingAt()) {
-            return Optional.of(new Heading(ActLabel.of("lit.", letter.group("letter")), letter.end()));
+            return Optional.of(new Heading(ActLabel.of("lit.", letter.group("letter")), letter.end(), false));
         }
         Matcher dash = DASH.matcher(this.text()).region(offset, this.text().length());
-        return dash.lookingAt() ? Optional.of(new Heading(ActLabel.of("tiret", ""), dash.end())) : Optional.empty();
+        return dash.lookingAt() ? Optional.of(new Heading(ActLabel.of("tiret", ""), dash.end(), false)) : Optional
+            .empty();
     }
 
     private static ActLabel dash(List<ActUnit> open, List<ActUnit> completed) {
@@ -138,6 +164,6 @@ record ActHeadings(String text) {
         }
     }
 
-    private record Heading(ActLabel label, int end) {
+    private record Heading(ActLabel label, int end, boolean explicit) {
     }
 }

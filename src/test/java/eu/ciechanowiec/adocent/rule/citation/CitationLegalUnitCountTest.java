@@ -62,7 +62,8 @@ class CitationLegalUnitCountTest {
             "art. 21^1^a-21^16^b", "art. 21¹-21¹⁶", "art. 210-211", "art. 210 i 211",
             "art. 210, 211 i 212", "art. 210 and 211", "art. 210, 211, and 212", "ust. 2 i 2a",
             "pkt 2, 4 oraz 7", "art. 21a-21c", "art. 21 § 2 ust. 3 pkt 4 zd. 5",
-            "art.\u00A021^2^", "art.\u202F21^2^", "art. 21\n-\n23", "art.\n21^2^"
+            "art.\u00A021^2^", "art.\u202F21^2^", "art. 21\n-\n23", "art.\n21^2^",
+            "§ 1^1^-1^3^", "§ 1 i 3", "§ 1, 2 oraz 3", "§ 1 ust. 2 pkt 3"
         }
     )
     void excludesSuperscriptsLetterSuffixesRangesListsAndNestedUnits(String reference) {

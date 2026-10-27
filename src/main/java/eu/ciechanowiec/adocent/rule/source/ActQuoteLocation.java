@@ -29,7 +29,7 @@ record ActQuoteLocation(QuoteLocation location) {
     private Optional<String> limitation(Optional<LegalLocator> locator, ReadText reading) {
         if (locator.isEmpty()) {
             return Optional.of(
-                "write a complete statutory unit locator beginning with art., without an act abbreviation"
+                "write a complete statutory unit locator beginning with the act's outer unit, without an act abbreviation"
             );
         }
         if (!ActLocatorPolicy.supported(this.location().file())) {

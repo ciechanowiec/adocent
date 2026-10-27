@@ -80,4 +80,15 @@ class LocatorFormTest {
         assertTrue(LocatorForm.read("art. 1 k.s.h.").isEmpty());
         assertTrue(LocatorForm.read("art.1").isEmpty());
     }
+
+    @Test
+    void recognizesParagraphRootsWithoutRequiringAnArticleKeyword() {
+        String locator = "§ 1 ust. 2 pkt 3";
+        List<LocatorToken> words = LocatorForm.read(locator);
+        assertEquals(3, words.size());
+        for (LocatorToken located : words) {
+            assertTrue(locator.substring(located.offset()).startsWith(located.term().written()));
+        }
+        assertTrue(LocatorForm.read("§ 1 r.s.k.").isEmpty());
+    }
 }

@@ -3268,6 +3268,10 @@
                 "type": "string",
                 "minLength": 1
               }
+            },
+            "outerUnit": {
+              "type": "string",
+              "minLength": 1
             }
           },
           "required": [
@@ -3275,7 +3279,8 @@
             "keywords",
             "grammar",
             "headings",
-            "limitations"
+            "limitations",
+            "outerUnit"
           ]
         }
       },

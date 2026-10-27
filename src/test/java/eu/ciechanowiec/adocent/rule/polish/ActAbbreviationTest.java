@@ -40,6 +40,7 @@ class ActAbbreviationTest {
             "Traktat o funkcjonowaniu Unii Europejskiej (t.f.u.e.) określa zasady.",
             "Karta praw podstawowych (k.p.p.) określa zasady.",
             "Rozporządzenie Ministra Finansów z 2 maja 2020 r. w sprawie kontroli (r.s.k.) określa procedurę.",
+            "Rozporządzenie w sprawie kontroli (r.s.k.) określa procedurę. Przepis § 1 ust. 2 r.s.k. określa wyjątek.",
             "Uchwała Rady Ministrów nr 12 z 2 maja 2020 r. w sprawie kontroli (u.s.k.) określa procedurę.",
             "Dyrektywa Parlamentu Europejskiego i Rady (UE) 2017/1132 z 14 czerwca 2017 r. w sprawie spółek (d.s.s.) określa zasady.",
             "Kodeks spółek\nhandlowych (k.s.h.) reguluje spółki.",
@@ -111,6 +112,15 @@ class ActAbbreviationTest {
     @Test
     void doesNotExemptCompanyLettersOutsideTheirCompanyForm(@TempDir Path root) {
         assertEquals(1, findings(root, "Przepis art. 5 o.o. określa wyjątek.").size());
+    }
+
+    @Test
+    void requiresAnIntroductionForAParagraphReferenceWithoutSuggestingAnActTitle(@TempDir Path root) {
+        List<Finding> found = findings(root, "Przepis § 1 ust. 2 r.s.k. określa wyjątek.");
+        assertEquals(1, found.size());
+        assertTrue(found.getFirst().message().contains("directly after the act's full title"));
+        assertTrue(found.getFirst().replacement().isEmpty());
+        assertTrue(!found.getFirst().message().contains("Rozporządzenie"));
     }
 
     @Test

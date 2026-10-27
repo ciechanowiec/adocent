@@ -18,7 +18,11 @@
         "art. N-N",
         "art. N i N",
         "art. N zd. N",
-        "art. N tiret pierwsze"
+        "art. N tiret pierwsze",
+        "§ N",
+        "§ N ust. N pkt N",
+        "§ N-N",
+        "§ N i N"
       ]
     },
     {
@@ -39,7 +43,11 @@
         "art. N-N",
         "art. N i N",
         "art. N zd. N",
-        "art. N tiret pierwsze"
+        "art. N tiret pierwsze",
+        "§ N",
+        "§ N ust. N pkt N",
+        "§ N-N",
+        "§ N i N"
       ]
     },
     {
@@ -105,7 +113,11 @@
         "art. N-N",
         "art. N i N",
         "art. N zd. N",
-        "art. N tiret pierwsze"
+        "art. N tiret pierwsze",
+        "§ N",
+        "§ N ust. N pkt N",
+        "§ N-N",
+        "§ N i N"
       ]
     },
     {
@@ -173,7 +185,7 @@
       "tiret": "locator.dash",
       "zd.": "locator.sentence"
     },
-    "grammar": "Use the statutory-unit grammar from polish-legal-notation.json, beginning with art. and omitting the act abbreviation. Every unit label needs whitespace before its designation; units follow the catalog order. Lists and ranges select existing units without joining gaps between them.",
+    "grammar": "Use the statutory-unit grammar from polish-legal-notation.json, beginning with the act's outer unit and omitting the act abbreviation. Every unit label needs whitespace before its designation; units follow the catalog order. Lists and ranges select existing units without joining gaps between them.",
     "headings": [
       "Art. N. at a line or paragraph start",
       "Article N or Artykuł N on a separate line",
@@ -182,11 +194,13 @@
       "A dash at a line or paragraph start for tiret, counted within its parent"
     ],
     "limitations": [
-      "A quotation must be wholly inside the selected contiguous scope. Article scopes continue across PDF pages. Repeated article or subunit headings make an affected locator ambiguous, including headings quoted in front matter.",
+      "A quotation must be wholly inside the selected contiguous scope. Outer scopes continue across PDF pages. Repeated outer or subordinate headings make an affected locator ambiguous, including headings quoted in front matter.",
       "DOCX locations use body paragraphs only; notes and generated list numbering supply no statutory boundaries. HTML block elements and line breaks supply boundaries. PDF locations require a text layer.",
       "Sentence locations use a leaf provision only when the English and Polish sentence segmenters agree on all boundaries. A parent containing nested units needs a more precise locator. Explicit sentence labels are also read.",
       "A missing heading, ambiguous hierarchy, unsupported archive format, optical recognition, or malformed locator produces a location finding. Inspect the source and correct the locator or archive; a text match alone does not verify the location.",
-      "Bare letter labels mean lit.; ppkt requires an explicit label. Visual indentation, quoted amendments and headings outside the declared forms are not reconstructed. A malformed heading with a designation-ending delimiter stops the preceding unit at that level. A parenthesized numeric marker stops the preceding ust. scope. Enclosing units remain available."
-    ]
+      "Bare letter labels mean lit.; ppkt requires an explicit label. Visual indentation, quoted amendments and headings outside the declared forms are not reconstructed. A malformed heading with a designation-ending delimiter stops the preceding unit at that level. A parenthesized numeric marker stops the preceding ust. scope. Enclosing units remain available.",
+      "Only headings visible in the archived text establish its hierarchy. Omitted enclosing headings in an excerpt cannot be reconstructed. Explicitly labeled units can establish an outer level only when the surrounding structure does not contradict it."
+    ],
+    "outerUnit": "The archive must establish its outer unit through an explicit statutory heading. The first explicit heading must agree with the broadest heading or unresolved boundary found in the archive. A later broader heading makes the hierarchy ambiguous, including a quoted article inside a paragraph-based regulation. Bare numbers, letters and dashes cannot establish an outer unit. A locator must begin with the established outer unit; inner units cannot stand in for it."
   }
 }
