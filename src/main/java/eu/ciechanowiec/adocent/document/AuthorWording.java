@@ -5,6 +5,8 @@ import eu.ciechanowiec.adocent.facts.BibliographyEntry;
 import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.facts.LegalField;
+import eu.ciechanowiec.adocent.facts.LegalType;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceRecord;
@@ -121,7 +123,13 @@ public record AuthorWording(
 
     private static Set<String> titles(Collection<BibliographyEntry> bibliography) {
         return bibliography.stream()
-            .map(entry -> entry.fields().getOrDefault(CommonField.TITLE, ""))
+            .flatMap(
+                entry -> Stream.concat(
+                    Stream.of(entry.fields().getOrDefault(CommonField.TITLE, "")),
+                    entry.type().filter(type -> type == LegalType.EU_RULING).stream()
+                        .map(_ -> entry.fields().getOrDefault(LegalField.CASE_NAME, ""))
+                )
+            )
             .filter(title -> !title.isBlank()).collect(Collectors.toUnmodifiableSet());
     }
 

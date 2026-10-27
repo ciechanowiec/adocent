@@ -2,12 +2,15 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Sentence;
+import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.MatchResult;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * The splitting of one stretch of body prose into the sentences it is made of.
@@ -70,6 +73,9 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         boolean[] named = TechnicalToken.interior(masked);
         List<LegalUnitSpan> units = this.language() == Language.POLISH
             ? new LegalReferenceGrammar(masked).units() : List.of();
+        List<MatchResult> references = Stream.concat(
+            units.stream().map(LegalUnitSpan::match), new CaseSignatures(masked).matches().stream()
+        ).toList();
         String segmented = opened(masked);
         List<Sentence> found = new ArrayList<>();
         int start = 0;
@@ -77,7 +83,11 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         for (String piece : SentenceBoundaries.in(segmented, this.language())) {
             cursor += piece.length();
             int end = FootnoteMarkup.attachedEnd(raw, cursor);
-            if (end > start && outside(raw, referenced, end) && outside(raw, named, end) && outsideUnits(units, end)) {
+            if (
+                end > start && outside(raw, referenced, end) && outside(raw, named, end) && outsideReferences(
+                    references, end
+                )
+            ) {
                 this.sentence(raw, start, end).ifPresent(found::add);
                 start = end;
             }
@@ -90,8 +100,8 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
      * does not know the abbreviation. Only an interior boundary is removed; the sentence after
      * the complete reference still starts at its original position.
      */
-    private static boolean outsideUnits(List<LegalUnitSpan> units, int end) {
-        return units.stream().noneMatch(unit -> unit.match().start() < end && end < unit.match().end());
+    private static boolean outsideReferences(List<MatchResult> references, int end) {
+        return references.stream().noneMatch(reference -> reference.start() < end && end < reference.end());
     }
 
     /*

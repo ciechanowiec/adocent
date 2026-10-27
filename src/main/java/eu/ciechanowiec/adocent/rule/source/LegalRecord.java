@@ -63,14 +63,13 @@ record LegalRecord(BibliographyEntry entry) {
     }
 
     private boolean signature(CharSequence value) {
-        if (this.entry().type().filter(type -> type == LegalType.EU_RULING).isPresent()) {
-            return LegalSourceCatalog.identifier(FieldShape.CASE_SIGNATURE.identifier()).matcher(value).matches();
-        }
+        boolean european = this.entry().type().filter(type -> type == LegalType.EU_RULING).isPresent();
         String issuer = this.entry().fields().getOrDefault(DocumentField.ISSUING_BODY, "");
         List<CourtRepertory> families = LegalSourceCatalog.repertories().stream()
+            .filter(repertory -> repertory.legalOrder().equals(european ? "eu" : "polish"))
             .filter(repertory -> repertory.covers(issuer)).toList();
         return families.isEmpty()
-            ? FieldShape.TEXT.fits(value, Language.POLISH)
+            ? !european && FieldShape.TEXT.fits(value, Language.POLISH)
             : families.stream().anyMatch(repertory -> repertory.pattern().matcher(value).matches());
     }
 

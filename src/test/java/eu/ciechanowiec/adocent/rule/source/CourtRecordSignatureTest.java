@@ -1,0 +1,96 @@
+package eu.ciechanowiec.adocent.rule.source;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import eu.ciechanowiec.adocent.facts.Language;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+/** Both localized record languages enforce the issuing court's actual family. */
+class CourtRecordSignatureTest {
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void validatesEverySupportedCourtAndRejectsAnotherCourtsNumber(Language language, @TempDir Path root) {
+        for (
+            String pair : List.of(
+                "Sąd Najwyższy|III CZP 74/18", "Sąd Najwyższy|MMMM CZP 1/20",
+                "Sąd Najwyższy, Izba Cywilna|III CZP 74/18",
+                "Sąd Rejonowy w Warszawie|II K 12/25",
+                "Sąd Okręgowy w Warszawie|XXII GWNc 12/25", "Naczelny Sąd Administracyjny|II FSK 12/25",
+                "Naczelny Sąd Administracyjny w Warszawie|II FSK 12/25",
+                "Wojewódzki Sąd Administracyjny w Warszawie|II SA/Wa 12/25", "Trybunał Konstytucyjny|Kpt 12/25",
+                "Krajowa Izba Odwoławcza|KIO 123/25", "Sąd Dyscyplinarny NSA|I D 1/21",
+                "Sąd Dyscyplinarny przy Sądzie Apelacyjnym w Łodzi|ASD 5/19",
+                "Sąd Rejonowy w Warszawie|WA.XIII NS-REJ.KRS/061137/25/001"
+            )
+        ) {
+            String[] parts = pair.split("\\|", -1);
+            String fields = fields("Polish ruling or determination", "polishRuling", parts[0], parts[1]);
+            SourceReading reading = new LegalTestRecord(root, language).reading(fields);
+            assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()), pair);
+            SourceReading wrong = new LegalTestRecord(root, language).reading(fields.replace(parts[1], "C-106/16"));
+            assertEquals(1, new FieldSchema(wrong.repository()).findings(wrong.parsed()).size(), pair);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void keepsEuPrefixesBoundToTheirCourtsAndRejectsUnknownSuffixes(Language language, @TempDir Path root) {
+        for (
+            String pair : List.of(
+                "Court of Justice|C-12/25 PPU", "General Court|T-12/25 RENV", "Civil Service Tribunal|F-16/05"
+            )
+        ) {
+            String[] parts = pair.split("\\|", -1);
+            String fields = fields("European Union court ruling", "euRuling", parts[0], parts[1]);
+            SourceReading reading = new LegalTestRecord(root, language).reading(fields);
+            assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()), pair);
+            SourceReading wrong = new LegalTestRecord(root, language).reading(
+                fields.replace(parts[1], parts[1] + " UNKNOWN")
+            );
+            assertEquals(1, new FieldSchema(wrong.repository()).findings(wrong.parsed()).size(), pair);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void rejectsACaseFoldedSymbolFromADifferentIssuingCourt(Language language, @TempDir Path root) {
+        for (String pair : List.of("Sąd Najwyższy|III Cz 1/20", "Sąd Rejonowy w Warszawie|III CZ 1/20")) {
+            String[] parts = pair.split("\\|", -1);
+            SourceReading reading = new LegalTestRecord(root, language).reading(
+                fields("Polish ruling or determination", "polishRuling", parts[0], parts[1])
+            );
+            assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size(), pair);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void rejectsMalformedRomanDivisionAndSequenceNumbers(Language language, @TempDir Path root) {
+        for (
+            String pair : List.of(
+                "Sąd Najwyższy|IIII CZP 1/20", "Sąd Rejonowy w Warszawie|IIV C 1/20",
+                "Sąd Rejonowy w Warszawie|WA.IIII NS-REJ.KRS/12/25/001", "General Court|T-12/25 Int IIV"
+            )
+        ) {
+            String[] parts = pair.split("\\|", -1);
+            boolean european = parts[0].equals("General Court");
+            SourceReading reading = new LegalTestRecord(root, language).reading(
+                fields(
+                    european ? "European Union court ruling" : "Polish ruling or determination",
+                    european ? "euRuling" : "polishRuling", parts[0], parts[1]
+                )
+            );
+            assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size(), pair);
+        }
+    }
+
+    private static String fields(String type, String form, String issuer, String signature) {
+        return "Type:: " + type + "\nKind:: @source.form." + form + ".wyrok\nIssuing body:: " + issuer
+            + "\nDate:: 2026\nCase number:: " + signature + "\n";
+    }
+}

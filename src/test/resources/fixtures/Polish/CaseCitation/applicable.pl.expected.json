@@ -1,0 +1,10 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Polish.CaseCitation",
+    "message": "Put the case signature alone in parentheses immediately after 'z D MMMM YYYY r.'",
+    "line": 12,
+    "column": 13,
+    "severity": "error"
+  }
+]

@@ -23,8 +23,9 @@ import java.util.stream.Stream;
  * @param source the original source coordinates
  * @param text   the authored wording at those coordinates
  * @param offset the wording's offset within the source fragment
+ * @param note   whether the wording belongs to a footnote body or locator
  */
-record LegalReferenceWording(SourceFragment source, String text, int offset) {
+record LegalReferenceWording(SourceFragment source, String text, int offset, boolean note) {
 
     /**
      * Preserves hidden material as a boundary while allowing visible emphasis around a reference.
@@ -32,6 +33,10 @@ record LegalReferenceWording(SourceFragment source, String text, int offset) {
     LegalReferenceWording {
         String original = source.raw().substring(offset, offset + text.length());
         text = separated(FormattingMarks.unemphasized(original), FormattingMarks.unemphasized(text));
+    }
+
+    LegalReferenceWording(SourceFragment source, String text, int offset) {
+        this(source, text, offset, false);
     }
 
     /**
@@ -85,7 +90,7 @@ record LegalReferenceWording(SourceFragment source, String text, int offset) {
             .map(
                 note -> new LegalReferenceWording(
                     note.source(), authored.substring(note.bodyStart(), note.bodyStart() + note.body().length()),
-                    note.bodyStart()
+                    note.bodyStart(), true
                 )
             );
     }

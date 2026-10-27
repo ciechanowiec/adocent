@@ -1,11 +1,14 @@
 package eu.ciechanowiec.adocent.notation;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The signature vocabulary and grammar traced to one court-office instrument.
+ * The signature vocabulary and grammar of one officially documented court family.
  */
 public final class CourtRepertory {
 
@@ -58,11 +61,63 @@ public final class CourtRepertory {
      * @return the signature pattern, without case folding
      */
     public Pattern pattern() {
-        String grammar = this.definition.get("grammar").asString();
+        return Pattern.compile(this.grammar(RomanNumeral.grammar()));
+    }
+
+    /**
+     * Recognizes official parts with case folding while leaving a missing year visible to style checks.
+     *
+     * @return the bounded candidate grammar
+     */
+    public Pattern candidates() {
+        String grammar = this.grammar("[IVXLCDM]+").replace("(?<year>/[0-9]{2})", "(?<year>/[0-9]{2})?")
+            .replace("(?<join>/)", "(?<join>[ /])");
         return Pattern.compile(
-            grammar.replace("{symbol}", PolishLegalNotation.alternatives(this.symbols()))
-                .replace("{seat}", PolishLegalNotation.alternatives(this.words("seats")))
-                .replace("{suffix}", PolishLegalNotation.alternatives(this.words("suffixes")))
+            "(?<![\\p{L}\\p{N}_/.-])(?:" + grammar + ")(?![\\p{L}\\p{N}_/-]|\\.[\\p{L}\\p{N}_])",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+        );
+    }
+
+    String canonical(MatchResult match) {
+        StringBuilder canonical = new StringBuilder(match.group());
+        match.namedGroups().keySet().stream().filter(key -> match.start(key) >= 0)
+            .sorted(Comparator.comparingInt((String key) -> match.start(key)).reversed())
+            .forEach(
+                key -> canonical.replace(
+                    match.start(key) - match.start(), match.end(key) - match.start(), this.part(key, match.group(key))
+                )
+            );
+        return canonical.toString();
+    }
+
+    private String part(String key, String written) {
+        return switch (key) {
+            case "symbol" -> official(this.symbols(), written);
+            case "seat" -> official(this.words("seats"), written);
+            case "suffix" -> official(this.words("suffixes"), written);
+            case "division", "sequence", "courtcode" -> written.toUpperCase(Locale.ROOT);
+            case "join" -> "/";
+            default -> written;
+        };
+    }
+
+    private static String official(List<String> values, String written) {
+        return values.stream().filter(value -> value.equalsIgnoreCase(written)).findFirst().orElseThrow();
+    }
+
+    private String grammar(String roman) {
+        String grammar = this.definition.get("grammar").asString();
+        return grammar.replace("{roman}", roman).replace("{symbol}", "(?<symbol>" + alternatives(this.symbols()) + ")")
+            .replace("{seat}", "(?<seat>" + alternatives(this.words("seats")) + ")")
+            .replace("{suffix}", "(?<suffix>" + alternatives(this.words("suffixes")) + ")")
+            .replace("{year}", "(?<year>/[0-9]{2})")
+            .replace("{space}", "(?:\\h+|\\h*\\R\\h*)(?!\\h*\\R)");
+    }
+
+    private static String alternatives(List<String> words) {
+        return PolishLegalNotation.alternatives(
+            words.stream()
+                .sorted(Comparator.comparingInt(String::length).reversed()).toList()
         );
     }
 

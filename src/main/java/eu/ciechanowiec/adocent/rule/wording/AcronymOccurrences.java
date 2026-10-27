@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.vocabulary.TermText;
 import java.util.List;
 import java.util.regex.MatchResult;
@@ -32,7 +33,10 @@ public record AcronymOccurrences(ParsedDocument parsed) {
      * @return the candidates at their original offsets
      */
     public List<MatchResult> uses() {
-        return USED.matcher(new TermText(this.wording()).unmarked()).results().toList();
+        String wording = new TermText(this.wording()).unmarked();
+        CaseSignatures signatures = new CaseSignatures(wording);
+        return USED.matcher(wording).results()
+            .filter(match -> signatures.outside(match.start(), match.end())).toList();
     }
 
     /**

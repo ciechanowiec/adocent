@@ -93,7 +93,7 @@ class LegalSourceKindsTest {
     @EnumSource(Language.class)
     void checksEuRulingSignaturesAndAdvocateGeneralOpinions(Language language, @TempDir Path root) {
         assertEquals(List.of(), LegalSourceRecordTest.findings(root, language, EU_RULING));
-        for (String signature : List.of("C-123/25 P", "C-123/25 PPU", "T-456/24")) {
+        for (String signature : List.of("C-123/25 P", "C-123/25 PPU")) {
             assertEquals(
                 List.of(), LegalSourceRecordTest.findings(
                     root, language, EU_RULING
@@ -101,6 +101,18 @@ class LegalSourceKindsTest {
                 )
             );
         }
+        assertEquals(
+            List.of(), LegalSourceRecordTest.findings(
+                root, language,
+                EU_RULING.replace("C-106/16", "T-456/24").replace("Trybunał Sprawiedliwości", "Sąd Unii Europejskiej")
+            )
+        );
+        assertEquals(
+            1, LegalSourceRecordTest.findings(
+                root, language,
+                EU_RULING.replace("C-106/16", "T-456/24")
+            ).size()
+        );
         for (String signature : List.of("C106/16", "C-106/2016", "C-0/16", "I ACa 456/20", "C-106/16 PP")) {
             assertEquals(
                 1, LegalSourceRecordTest.findings(root, language, EU_RULING.replace("C-106/16", signature)).size()

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.citation;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.notation.LegalUnitReferences;
 import eu.ciechanowiec.adocent.rule.wording.WordReadings;
 import java.util.Arrays;
@@ -62,7 +63,7 @@ record NumericCountWording(CharSequence text, boolean decimalComma) {
         Pattern.compile("\\b\\p{N}{1,3}(?:[, \\x{00A0}\\x{202F}]\\p{N}{3})+\\.\\p{N}+\\b"),
         Pattern.compile("\\b\\p{L}[\\p{L}\\p{N}_]*-\\p{N}+(?:-[\\p{L}\\p{N}_]+)*\\b"),
         Pattern.compile(
-            "\\b(?:\\p{N}{1,2}\\s+)?%s(?:\\s+\\p{N}{1,2},?)?\\s+\\p{N}{4}\\b"
+            "(?U)\\b(?:\\p{N}{1,2}\\s+)?%s(?:\\s+\\p{N}{1,2},?)?\\s+\\p{N}{4}\\b"
                 .formatted(MONTH)
         )
     );
@@ -76,6 +77,7 @@ record NumericCountWording(CharSequence text, boolean decimalComma) {
         String written = this.text().toString();
         StringBuilder masked = new StringBuilder(written);
         new LegalUnitReferences(written).matches().forEach(match -> blank(masked, match));
+        new CaseSignatures(written).matches().forEach(match -> blank(masked, match));
         YEAR.matcher(written).results().forEach(match -> masked.replace(match.start(1), match.end(1), "  "));
         String normalized = masked.toString();
         NON_COUNTS.stream()

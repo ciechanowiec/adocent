@@ -1,0 +1,142 @@
+package eu.ciechanowiec.adocent.rule.polish;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.rule.PolishText;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** The Polish convention owns signature defects without changing source evidence. */
+class CaseCitationTest {
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Sąd w uchwale z 7 marca 2019 r. (III CZP 74/18) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (I ACa 456/20) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (III CZ 1/20) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (MMMM CZP 1/20) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (III Cz 1/20) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (II SA/Wa 123/19) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (C-106/16) przyjął wykładnię.",
+            "Sąd w wyroku z 7.03.2019 r. (III CZP 74/18) przyjął wykładnię.",
+            "Sąd w uchwale z 7 marca 2019 r.\n(III CZP 74/18) przyjął wykładnię.",
+            "Sąd w uchwale z 7 marca 2019 r. (III\nCZP 74/18) przyjął wykładnię.",
+            "Sąd w uchwale z 7\u00a0marca 2019 r. (III CZP 74/18) przyjął wykładnię.",
+            "Przykład `III czp 74` zachowuje zapis.",
+            "Opis nie zawiera sygnatury."
+        }
+    )
+    void acceptsCompleteCitationsAndLeavesNumericDatesToTheirRule(String body, @TempDir Path root) {
+        assertEquals(List.of(), new PolishText(root).checked(new CaseCitation(), body), body);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Sąd w uchwale z 7 marca 2019 r., III CZP 74/18, przyjął wykładnię.",
+            "Sąd w uchwale (sygn. akt III CZP 74/18) przyjął wykładnię.",
+            "Sąd w uchwale z 7 marca 2019 r. (III czp 74/18) przyjął wykładnię.",
+            "Sąd w uchwale z 7 marca 2019 r. (III CZP 74) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (I ACA 456/20) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (II SA/WA 123/19) przyjął wykładnię.",
+            "Sąd w wyroku (C-106/16) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (C-106) przyjął wykładnię.",
+            "Sąd w wyroku z marca 2019 r. (C-106/16) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (C-106/16, Polbud) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. (sygn. akt C-106/16) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r.\n\n(C-106/16) przyjął wykładnię.",
+            "Sąd w wyroku z 7 marca 2019 r. `tekst` (C-106/16) przyjął wykładnię.",
+            "Opis.footnote:[Sąd przyjął wykładnię w uchwale (III CZP 74/18).]",
+            "Opis.footnote:[Sąd orzekł z 7.03.2019 r. (III CZP 74/18).]"
+        }
+    )
+    void reportsAnAuthoredConventionDefectInItsOwnProseOwner(String body, @TempDir Path root) {
+        List<Finding> found = new PolishText(root).checked(new CaseCitation(), body);
+        assertEquals(1, found.size(), found.toString());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"IIII CZP 1/20", "IIV C 1/20", "WA.IIII NS-REJ.KRS/12/25/001", "T-12/25 Int IIV"})
+    void reportsMalformedRomanComponentsWithoutGuessingTheirValues(String signature, @TempDir Path root) {
+        List<Finding> found = new PolishText(root).checked(
+            new CaseCitation(),
+            "Sąd orzekł z 7 marca 2019 r. (" + signature + ")."
+        );
+        assertEquals(1, found.size(), found.toString());
+        assertTrue(found.getFirst().message().contains("malformed Roman numeral"));
+        assertTrue(found.getFirst().replacement().isEmpty());
+    }
+
+    @Test
+    void reportsAmbiguousCaseWithoutInventingAReplacement(@TempDir Path root) {
+        List<Finding> found = new PolishText(root).checked(
+            new CaseCitation(),
+            "Sąd orzekł z 7 marca 2019 r. (III cz 1/20)."
+        );
+        assertEquals(1, found.size());
+        assertTrue(found.getFirst().replacement().isEmpty());
+        assertTrue(found.getFirst().message().contains("issuing court"));
+    }
+
+    @Test
+    void preservesQuotedEvidenceTitlesAndItalicizedRecordedCaseNames(@TempDir Path root) {
+        String body = """
+            [quote]
+            ____
+            Sąd orzekł (III czp 74).
+            ____
+
+            Cytat.footnote:[<<record>>, strona 1: "+Sąd orzekł (III czp 74).+".]
+
+            Tytuł _Orzeczenie (III czp 74)_ zachowuje zapis. Sprawa _Polbud_ dotyczy spółki.
+
+            [bibliography]
+            == Źródła
+
+            . [[record,Orzeczenie]]_Orzeczenie_
+            [horizontal.source-fields]
+            Tytuł:: Orzeczenie (III czp 74)
+            Typ:: Orzeczenie sądu Unii Europejskiej
+            Nazwa sprawy:: Polbud
+            Nie zarchiwizowano:: papier
+            """;
+        assertEquals(List.of(), new PolishText(root).checked(new CaseCitation(), body));
+        List<Finding> bare = new PolishText(root).checked(
+            new CaseCitation(), body.replace("Sprawa _Polbud_", "Sprawa Polbud")
+        );
+        assertEquals(1, bare.size());
+        assertEquals("_Polbud_", bare.getFirst().replacement().orElseThrow());
+    }
+
+    @Test
+    void checksCitationLocatorsAndRetainsTheirOriginalColumn(@TempDir Path root) {
+        String body = """
+            Opis.footnote:[<<record>>, III CZP 74/18: "+Treść źródła.+".]
+
+            [bibliography]
+            == Źródła
+
+            . [[record,Orzeczenie]]_Orzeczenie_
+            [horizontal.source-fields]
+            Tytuł:: Orzeczenie
+            Typ:: Raport
+            Nie zarchiwizowano:: papier
+            """;
+        List<Finding> found = new PolishText(root).checked(new CaseCitation(), body);
+        assertEquals(1, found.size(), found.toString());
+        assertEquals(body.indexOf("III") + 1, found.getFirst().span().startColumn());
+        assertTrue(found.getFirst().message().contains("parentheses"));
+        List<Finding> numeric = new PolishText(root).checked(
+            new CaseCitation(),
+            body.replace("III CZP 74/18", "z 7.03.2019 r. (III CZP 74/18)")
+        );
+        assertEquals(1, numeric.size());
+    }
+}

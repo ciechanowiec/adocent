@@ -2347,8 +2347,7 @@
               "required": [
                 "expected",
                 "description",
-                "examples",
-                "pattern"
+                "examples"
               ],
               "properties": {
                 "expected": {
@@ -2380,10 +2379,6 @@
                       }
                     }
                   }
-                },
-                "pattern": {
-                  "type": "string",
-                  "minLength": 1
                 }
               }
             }
@@ -2851,13 +2846,62 @@
                   "provisions": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "kind": {
+                    "enum": [
+                      "adopted-instrument",
+                      "official-court-list",
+                      "official-decision",
+                      "official-court-publication"
+                    ]
                   }
                 },
                 "required": [
                   "title",
                   "url",
-                  "provisions"
+                  "provisions",
+                  "kind"
                 ]
+              },
+              "additionalBases": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "url": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "provisions": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "kind": {
+                      "enum": [
+                        "adopted-instrument",
+                        "official-court-list",
+                        "official-decision",
+                        "official-court-publication"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "url",
+                    "provisions",
+                    "kind"
+                  ]
+                }
+              },
+              "example": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "required": [
@@ -2869,7 +2913,8 @@
               "seats",
               "suffixes",
               "legalOrder",
-              "basis"
+              "basis",
+              "example"
             ]
           }
         },

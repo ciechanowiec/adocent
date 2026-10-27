@@ -15,6 +15,9 @@ public final class LegalSourceCatalog {
 
     private static final JsonNode CATALOG = new CarriedJson("source-records").parsed();
 
+    private static final List<CourtRepertory> REPERTORIES = CATALOG.get("repertories").valueStream()
+        .map(CourtRepertory::new).toList();
+
     /**
      * Gives the full hierarchy of legal forms.
      *
@@ -43,12 +46,12 @@ public final class LegalSourceCatalog {
     }
 
     /**
-     * Gives instrument-traced signature families.
+     * Gives officially documented signature families.
      *
      * @return the repertory grammars
      */
     public static List<CourtRepertory> repertories() {
-        return CATALOG.get("repertories").valueStream().map(CourtRepertory::new).toList();
+        return REPERTORIES;
     }
 
     /**

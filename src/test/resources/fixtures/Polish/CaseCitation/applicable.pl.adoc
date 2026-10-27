@@ -1,0 +1,12 @@
+= Dokument
+
+----
+Sąd orzekł (III CZP 74/18).
+----
+
+[quote]
+____
+Sąd orzekł (III CZP 74/18).
+____
+
+Sąd orzekł (III CZP 74/18).

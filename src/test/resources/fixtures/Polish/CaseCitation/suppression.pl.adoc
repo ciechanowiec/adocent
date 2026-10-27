@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Polish.CaseCitation
+Sąd orzekł w sprawie (III CZP 74/18).

@@ -32,7 +32,7 @@ public record LegalNotationSpans(String text) {
             );
         Stream<MatchResult> journals = LegalSourceCatalog.journals().stream()
             .flatMap(journal -> journal.recognitionPattern().matcher(this.text()).results());
-        return Stream.concat(companies, journals)
+        return new CaseSignatures(this.text()).outside(start, end) && Stream.concat(companies, journals)
             .noneMatch(match -> match.start() <= start && end <= match.end());
     }
 

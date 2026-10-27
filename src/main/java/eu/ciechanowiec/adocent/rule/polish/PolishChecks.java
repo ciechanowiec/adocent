@@ -47,7 +47,8 @@ public record PolishChecks(Vocabulary vocabulary, boolean expandInEachSection) {
             new OrdinalPeriod(),
             new LegalUnitReference(),
             new ActAbbreviation(this.expandInEachSection()),
-            new ActTypeCase()
+            new ActTypeCase(),
+            new CaseCitation()
         );
     }
 

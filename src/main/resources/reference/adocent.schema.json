@@ -573,7 +573,8 @@
         "Citation.Wording",
         "Diagram.TitleLanguage",
         "Polish.ActAbbreviation",
-        "Polish.ActTypeCase"
+        "Polish.ActTypeCase",
+        "Polish.CaseCitation"
       ]
     },
     "entryExpandInEachSection": {

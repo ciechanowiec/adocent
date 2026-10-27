@@ -30,8 +30,7 @@ record LegalFieldShape(FieldShape shape) {
     }
 
     private static boolean signature(CharSequence value) {
-        return LegalSourceCatalog.identifier(FieldShape.CASE_SIGNATURE.identifier()).matcher(value).matches()
-            || LegalSourceCatalog.repertories().stream()
-                .anyMatch(repertory -> repertory.pattern().matcher(value).matches());
+        return LegalSourceCatalog.repertories().stream()
+            .anyMatch(repertory -> repertory.pattern().matcher(value).matches());
     }
 }

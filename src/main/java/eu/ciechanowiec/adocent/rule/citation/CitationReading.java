@@ -7,10 +7,13 @@ import eu.ciechanowiec.adocent.document.FootnoteOccurrence;
 import eu.ciechanowiec.adocent.document.SourceFragment;
 import eu.ciechanowiec.adocent.facts.Document;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.memory.BoundedMemory;
+import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.notation.LegalUnitReferences;
+import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +21,7 @@ import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * One document as every citation rule reads it.
@@ -39,7 +43,11 @@ public record CitationReading(ParsedDocument parsed) {
      */
     private static final BoundedMemory<ParsedDocument, List<CitedFootnote>> READ = BoundedMemory.ofDocuments();
 
-    private static final Pattern BOUNDARY = Pattern.compile("[.!?]\\s+");
+    private static final Pattern BOUNDARY = Pattern.compile("(?U)[.!?]\\s+");
+
+    private static final Pattern DATED = Pattern.compile(
+        "(?U)\\b[0-9]{1,2}\\s+\\p{L}+\\s+[0-9]{4}\\s+r\\."
+    );
 
     private static final Pattern CELL = Pattern.compile("\\|");
 
@@ -120,7 +128,14 @@ public record CitationReading(ParsedDocument parsed) {
         int paragraph = boundary(PARAGRAPH, raw.substring(0, marker));
         int beginning = Math.max(paragraph, previous);
         String prefix = scanned.substring(beginning, marker);
-        List<MatchResult> references = new LegalUnitReferences(prefix).matches();
+        List<MatchResult> references = Stream.of(
+            new LegalUnitReferences(prefix).matches().stream(), new CaseSignatures(prefix).matches().stream(),
+            DATED.matcher(prefix).results().filter(match -> continuedDate(prefix, match)).filter(
+                match -> DateNotation.partial(
+                    match.group().replaceAll("(?U)\\s+", " "), Language.POLISH
+                )
+            )
+        ).flatMap(matches -> matches).toList();
         int sentence = BOUNDARY.matcher(prefix).results()
             .filter(match -> references.stream().noneMatch(reference -> within(match.start(), reference)))
             .filter(match -> !prefix.substring(match.end()).isBlank())
@@ -128,6 +143,13 @@ public record CitationReading(ParsedDocument parsed) {
         String scope = scanned.substring(paragraph, marker);
         int cell = scope.stripLeading().startsWith("|") ? paragraph + boundary(CELL, scope) : beginning;
         return Math.max(beginning + sentence, cell);
+    }
+
+    private static boolean continuedDate(String prefix, MatchResult date) {
+        String after = prefix.substring(date.end()).replaceFirst("(?U)^\\s+", "");
+        boolean lowercase = !after.isEmpty() && Character.isLowerCase(after.codePointAt(0));
+        return lowercase || (after.startsWith("(") && new CaseSignatures(after).matches().stream()
+            .anyMatch(signature -> signature.start() == 1));
     }
 
     private static boolean within(int offset, MatchResult reference) {

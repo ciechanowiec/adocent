@@ -295,7 +295,7 @@
     },
     "case-signature": {
       "expected": "a court signature from the repertory catalog",
-      "description": "Court signatures follow the repertory catalog. EU case numbers use C-N/YY or T-N/YY, optionally followed by P or PPU. Other administrative references remain text.",
+      "description": "A complete case number in the repertories grammar for its issuing court. Administrative authorities retain their reference as text. Symbols, seats, suffixes and provenance are declared only in repertories.",
       "examples": {
         "en": [
           "I ACa 456/20"
@@ -303,8 +303,7 @@
         "pl": [
           "I ACa 456/20"
         ]
-      },
-      "pattern": "(?:C|T)-[1-9][0-9]*/[0-9]{2}(?: (?:P|PPU))?"
+      }
     }
   },
   "classes": [
@@ -1550,7 +1549,7 @@
       "id": "common",
       "court": "Sądy powszechne",
       "issuerPattern": "(?:Sąd (?:Apelacyjny|Okręgowy|Rejonowy)(?: .+)?|(?:Appeal|Regional|District) Court(?: .+)?)",
-      "grammar": "[IVXLCDM]+ {symbol} [1-9][0-9]*/[0-9]{2}",
+      "grammar": "(?<division>{roman})(?:{space}[1-9][0-9]*)?{space}{symbol}{space}[1-9][0-9]*{year}",
       "symbols": [
         "C",
         "Nc",
@@ -1580,7 +1579,70 @@
         "AUa",
         "AUz",
         "APo",
-        "AUo"
+        "AUo",
+        "Cps",
+        "N",
+        "Med",
+        "WSC",
+        "WSNc",
+        "CG-G",
+        "GCps",
+        "GR",
+        "GU",
+        "GRz",
+        "GRp",
+        "GRu",
+        "GRs",
+        "GUp",
+        "Gzd",
+        "GRo",
+        "GUo",
+        "GReu",
+        "GUu",
+        "AmC",
+        "AmE",
+        "AmK",
+        "AmA",
+        "AmT",
+        "Amz",
+        "Amo",
+        "AmW",
+        "GWzt",
+        "GWwp",
+        "GWo",
+        "Np",
+        "P",
+        "U",
+        "Po",
+        "Uo",
+        "Po-Uo",
+        "Pa",
+        "Pz",
+        "Ua",
+        "Uz",
+        "Nkd",
+        "Nw",
+        "Med-n",
+        "Nsch",
+        "Nsm",
+        "Opm",
+        "Nmo",
+        "RNs",
+        "Op",
+        "Alk",
+        "RNc",
+        "RC",
+        "RCo",
+        "RCps",
+        "K",
+        "Ka",
+        "Kz",
+        "Kzw",
+        "Ko",
+        "Kp",
+        "Kop",
+        "Kow",
+        "W"
       ],
       "seats": [],
       "suffixes": [],
@@ -1588,14 +1650,16 @@
       "basis": {
         "title": "Zarządzenie Ministra Sprawiedliwości z 19 czerwca 2019 r., Dz. Urz. MS poz. 138",
         "url": "https://www.gov.pl/attachment/3cac25ff-7b6e-43be-8865-f967eae8423a",
-        "provisions": "§ 38; § 93-94; § 156-157; § 451-453"
-      }
+        "provisions": "§ 38; § 93-95; § 114-125; § 156-158; § 209; § 235; § 241-244; § 283; § 363-380; § 385; § 429-430; § 451-453",
+        "kind": "adopted-instrument"
+      },
+      "example": "I ACa 456/20"
     },
     {
       "id": "administrativeRegional",
       "court": "Wojewódzkie sądy administracyjne",
       "issuerPattern": "(?:Wojewódzki Sąd Administracyjny(?: .+)?|WSA(?: .+)?|Voivodeship Administrative Court(?: .+)?)",
-      "grammar": "[IVXLCDM]+ {symbol}/{seat} [1-9][0-9]*/[0-9]{2}",
+      "grammar": "(?<division>{roman}){space}{symbol}/{seat}{space}[1-9][0-9]*{year}",
       "symbols": [
         "SA",
         "SAB",
@@ -1625,14 +1689,16 @@
       "basis": {
         "title": "Zarządzenie nr 14 Prezesa NSA z 6 sierpnia 2015 r., tekst ujednolicony",
         "url": "https://www.nsa.gov.pl/media/cdup2ui4/zarz%C4%85dzenie-nr-14-prezesa-nsa-z-dnia-6-sierpnia-2015-r-w-sprawie-ustalenia-zasad-biurowo%C5%9Bci-w-s%C4%85dach-administracyjnych-tekst-ujednolicony.pdf",
-        "provisions": "§ 69 ust. 1, 4 i 5"
-      }
+        "provisions": "§ 69 ust. 1, 4 i 5",
+        "kind": "adopted-instrument"
+      },
+      "example": "III SA/Wa 1234/21"
     },
     {
       "id": "administrativeSupreme",
       "court": "Naczelny Sąd Administracyjny",
-      "issuerPattern": "(?:Naczelny Sąd Administracyjny|NSA|Supreme Administrative Court)",
-      "grammar": "(?:[IVXLCDM]+ )?{symbol} [1-9][0-9]*/[0-9]{2}",
+      "issuerPattern": "(?:Naczelny Sąd Administracyjny|NSA|Supreme Administrative Court)(?:[ ,].+)?",
+      "grammar": "(?:(?<division>{roman}){space})?{symbol}{space}[1-9][0-9]*{year}",
       "symbols": [
         "FPS",
         "FSK",
@@ -1665,12 +1731,611 @@
       "basis": {
         "title": "Zarządzenie nr 14 Prezesa NSA z 6 sierpnia 2015 r., tekst ujednolicony",
         "url": "https://www.nsa.gov.pl/media/cdup2ui4/zarz%C4%85dzenie-nr-14-prezesa-nsa-z-dnia-6-sierpnia-2015-r-w-sprawie-ustalenia-zasad-biurowo%C5%9Bci-w-s%C4%85dach-administracyjnych-tekst-ujednolicony.pdf",
-        "provisions": "§ 77-79"
-      }
+        "provisions": "§ 77-79",
+        "kind": "adopted-instrument"
+      },
+      "example": "II FSK 789/19"
+    },
+    {
+      "id": "commonCurrent",
+      "court": "Sądy powszechne",
+      "issuerPattern": "(?:Sąd (?:Apelacyjny|Okręgowy|Rejonowy)(?: .+)?|(?:Appeal|Regional|District) Court(?: .+)?)",
+      "grammar": "(?<division>{roman})(?:{space}[1-9][0-9]*)?{space}{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "GW",
+        "GWNc",
+        "GWz",
+        "Zs",
+        "Zo",
+        "Zz",
+        "S",
+        "WSU",
+        "WKK",
+        "Pen"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Zarządzenie nr 118/2026 Prezesa Sądu Okręgowego w Warszawie, załącznik nr 2",
+        "url": "https://bip.warszawa.so.gov.pl/attachments/download/22214",
+        "provisions": "Wykaz typów spraw, wydziały V, IX, XI, XXII i XXIII; grammar: Dz. Urz. MS 2019 poz. 138 § 38",
+        "kind": "official-court-list"
+      },
+      "additionalBases": [
+        {
+          "title": "Zarządzenie Ministra Sprawiedliwości z 23 lipca 2025 r., Dz. Urz. MS poz. 150",
+          "url": "https://www.gov.pl/attachment/645dd2c4-0501-43d4-855a-60a55094b3fb",
+          "provisions": "§ 1, repertorium GWNc",
+          "kind": "adopted-instrument"
+        }
+      ],
+      "example": "XXII GWNc 12/25"
+    },
+    {
+      "id": "commonFamily",
+      "court": "Sądy powszechne",
+      "issuerPattern": "(?:Sąd (?:Apelacyjny|Okręgowy|Rejonowy)(?: .+)?|(?:Appeal|Regional|District) Court(?: .+)?)",
+      "grammar": "(?<division>{roman})(?:{space}[1-9][0-9]*)?{space}{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "Rz"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Sąd Rejonowy w Skierniewicach: Rejestry i Ewidencje",
+        "url": "https://skierniewice.sr.gov.pl/rejestry-i-ewidencje,m,mg,122,31",
+        "provisions": "Repertoria, Wydział Rodzinny i Nieletnich; grammar: Dz. Urz. MS 2019 poz. 138 § 38",
+        "kind": "official-court-list"
+      },
+      "example": "III Rz 12/25"
+    },
+    {
+      "id": "commonDisciplinary",
+      "court": "Sądy dyscyplinarne przy sądach apelacyjnych",
+      "issuerPattern": "(?:Sąd Dyscyplinarny przy Sądzie Apelacyjnym(?: .+)?|Disciplinary Court at (?:the )?Court of Appeal(?: .+)?)",
+      "grammar": "{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "ASD",
+        "ASDz",
+        "ASDo"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Zarządzenie Ministra Sprawiedliwości z 19 czerwca 2019 r., Dz. Urz. MS poz. 138",
+        "url": "https://www.gov.pl/attachment/3cac25ff-7b6e-43be-8865-f967eae8423a",
+        "provisions": "§ 572-573",
+        "kind": "adopted-instrument"
+      },
+      "additionalBases": [
+        {
+          "title": "Sąd Apelacyjny w Łodzi: Zarządzenie Prezesa SD przy SA w Łodzi",
+          "url": "https://lodz.sa.gov.pl/zarzadzenie-prezesa-sd-przy-sa-w-lodzi,new,mg,267.html,275",
+          "provisions": "Sprawa ASD 5/19, bez numeru wydziału",
+          "kind": "official-court-publication"
+        }
+      ],
+      "example": "ASD 5/19"
+    },
+    {
+      "id": "administrativeDisciplinary",
+      "court": "Sąd Dyscyplinarny NSA",
+      "issuerPattern": "(?:Naczelny Sąd Administracyjny|NSA|Supreme Administrative Court|Sąd Dyscyplinarny (?:NSA|Naczelnego Sądu Administracyjnego))(?:[ ,].+)?",
+      "grammar": "(?<division>I|II){space}{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "D"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "NSA: Komunikat w sprawie sędziego Wojewódzkiego Sądu Administracyjnego w Warszawie Tomasza Szmydta",
+        "url": "https://www.nsa.gov.pl/aktualnosci/ogloszenia/komunikat-w-sprawie-sedziego-wojewodzkiego-sadu-administracyjnego-w-warszawie-tomasza-szmydta/",
+        "provisions": "Punkt 3, sygnatura I D 1/21; numer instancji zamiast oznaczenia Izby",
+        "kind": "official-court-publication"
+      },
+      "additionalBases": [
+        {
+          "title": "Zarządzenie nr 14 Prezesa NSA z 6 sierpnia 2015 r., tekst ujednolicony",
+          "url": "https://www.nsa.gov.pl/media/cdup2ui4/zarz%C4%85dzenie-nr-14-prezesa-nsa-z-dnia-6-sierpnia-2015-r-w-sprawie-ustalenia-zasad-biurowo%C5%9Bci-w-s%C4%85dach-administracyjnych-tekst-ujednolicony.pdf",
+          "provisions": "§ 78 ust. 2, repertorium D",
+          "kind": "adopted-instrument"
+        }
+      ],
+      "example": "I D 1/21"
+    },
+    {
+      "id": "supreme",
+      "court": "Sąd Najwyższy",
+      "issuerPattern": "(?:Sąd Najwyższy|SN|Supreme Court(?: of Poland)?)(?:[ ,].+)?",
+      "grammar": "(?:(?<division>{roman}){space})?{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "CSK",
+        "CSKP",
+        "CNP",
+        "CNPP",
+        "CZP",
+        "CZ",
+        "CA",
+        "CN",
+        "CB",
+        "CBO",
+        "CO",
+        "KK",
+        "KZP",
+        "KZ",
+        "KS",
+        "KA",
+        "KB",
+        "KBO",
+        "KO",
+        "PSK",
+        "PSKP",
+        "PZ",
+        "PA",
+        "PN",
+        "USK",
+        "USKP",
+        "UZ",
+        "UA",
+        "UN",
+        "PZP",
+        "UZP",
+        "PUNP",
+        "PUNPP",
+        "PUB",
+        "PUBO",
+        "PUO",
+        "NSK",
+        "NSKP",
+        "NSNk",
+        "NSNc",
+        "NZP",
+        "NP",
+        "NPP",
+        "NZ",
+        "NSW",
+        "NSWR",
+        "NSP",
+        "NKRS",
+        "NWW",
+        "NB",
+        "NBO",
+        "NO",
+        "ZSK",
+        "ZOW",
+        "ZK",
+        "ZSG",
+        "ZI",
+        "ZIZ",
+        "ZPU",
+        "ZPUA",
+        "ZZP",
+        "ZZ",
+        "ZW",
+        "ZB",
+        "ZBO",
+        "ZO",
+        "OOIN-KT",
+        "PKz",
+        "RD"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Sąd Najwyższy: Prowadzone rejestry",
+        "url": "https://www.sn.pl/pl/sprawy/prowadzone-rejestry",
+        "provisions": "Wykaz repertoriów i rejestrów Sądu Najwyższego; official list, not an adopted office instruction",
+        "kind": "official-court-list"
+      },
+      "example": "III CZP 74/18"
+    },
+    {
+      "id": "constitutional",
+      "court": "Trybunał Konstytucyjny",
+      "issuerPattern": "(?:Trybunał Konstytucyjny|TK|Constitutional Tribunal)(?:[ ,].+)?",
+      "grammar": "{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "K",
+        "Kp",
+        "P",
+        "Kpt",
+        "Pp",
+        "U",
+        "SK",
+        "M"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Trybunał Konstytucyjny: Typy sygnatur",
+        "url": "https://trybunal.gov.pl/postepowanie-i-orzeczenia/podstawowe-informacje/typy-sygnatur",
+        "provisions": "Official list of eight signature types; not an adopted office instruction",
+        "kind": "official-court-list"
+      },
+      "example": "SK 12/20"
+    },
+    {
+      "id": "procurement",
+      "court": "Krajowa Izba Odwoławcza",
+      "issuerPattern": "(?:Krajowa Izba Odwoławcza|KIO|National Appeals Chamber)(?:[ ,].+)?",
+      "grammar": "{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "KIO"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Rozporządzenie Prezesa Rady Ministrów z 30 grudnia 2020 r., Dz. U. poz. 2453",
+        "url": "https://eli.gov.pl/api/acts/DU/2020/2453/text.html",
+        "provisions": "§ 6, numer sprawy",
+        "kind": "adopted-instrument"
+      },
+      "additionalBases": [
+        {
+          "title": "Krajowa Izba Odwoławcza: Postanowienie KIO 425/26",
+          "url": "https://orzeczenia.uzp.gov.pl/Home/PdfContent/33169?Kind=KIO",
+          "provisions": "Nagłówek: KIO 425/26",
+          "kind": "official-decision"
+        }
+      ],
+      "example": "KIO 123/25"
+    },
+    {
+      "id": "procurementInterim",
+      "court": "Krajowa Izba Odwoławcza",
+      "issuerPattern": "(?:Krajowa Izba Odwoławcza|KIO|National Appeals Chamber)(?:[ ,].+)?",
+      "grammar": "{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "KIO/W"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Krajowa Izba Odwoławcza: Postanowienie z 3 marca 2026 r.",
+        "url": "https://www.gov.pl/attachment/a18ef754-42ca-4c3d-a6b4-d2c6d0fc1980",
+        "provisions": "Nagłówek: KIO/W 47/26",
+        "kind": "official-decision"
+      },
+      "example": "KIO/W 47/26"
+    },
+    {
+      "id": "register",
+      "court": "Sądy rejestrowe",
+      "issuerPattern": "(?:(?:Sąd (?:Apelacyjny|Okręgowy|Rejonowy)(?: .+)?|(?:Appeal|Regional|District) Court(?: .+)?)|Sąd Rejestrowy(?: .+)?|Register Court(?: .+)?)",
+      "grammar": "(?<courtcode>[A-Z]{2})\\.(?<division>{roman})(?:{space}|\\.){symbol}{space}[0-9]+{year}/[0-9]+(?:/{suffix})?",
+      "symbols": [
+        "Ns-Rej. KRS"
+      ],
+      "seats": [],
+      "suffixes": [
+        "BRIS",
+        "NIP",
+        "REGON"
+      ],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Zarządzenie Ministra Sprawiedliwości z 19 czerwca 2019 r., Dz. Urz. MS poz. 138",
+        "url": "https://www.gov.pl/attachment/3cac25ff-7b6e-43be-8865-f967eae8423a",
+        "provisions": "§ 174; § 191-193; two-letter court prefix and system control number",
+        "kind": "adopted-instrument"
+      },
+      "example": "BI.XII Ns-Rej. KRS 777/03/108"
+    },
+    {
+      "id": "registerSystem",
+      "court": "Sądy rejestrowe",
+      "issuerPattern": "(?:(?:Sąd (?:Apelacyjny|Okręgowy|Rejonowy)(?: .+)?|(?:Appeal|Regional|District) Court(?: .+)?)|Sąd Rejestrowy(?: .+)?|Register Court(?: .+)?)",
+      "grammar": "(?<courtcode>[A-Z]{2})\\.(?<division>{roman}){space}{symbol}(?<join>/)[0-9]+{year}/[0-9]+(?:/{suffix})?",
+      "symbols": [
+        "NS-REJ.KRS"
+      ],
+      "seats": [],
+      "suffixes": [
+        "BRIS",
+        "NIP",
+        "REGON"
+      ],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Sąd Rejonowy dla m.st. Warszawy: Zaświadczenie o dokonaniu wpisu",
+        "url": "https://rar.ms.gov.pl/api/v1/download/document?caseReference=WA.XIII+Ns-Rej.KRS+61137%2F25%2F001&identifier=cc6fc008-ec44-4586-9d95-28da9355e6b9&transform=pdf",
+        "provisions": "Native system output: WA.XIII NS-REJ.KRS/061137/25/001",
+        "kind": "official-decision"
+      },
+      "additionalBases": [
+        {
+          "title": "Zarządzenie Ministra Sprawiedliwości z 19 czerwca 2019 r., Dz. Urz. MS poz. 138",
+          "url": "https://www.gov.pl/attachment/3cac25ff-7b6e-43be-8865-f967eae8423a",
+          "provisions": "§ 192, additional suffixes",
+          "kind": "adopted-instrument"
+        }
+      ],
+      "example": "WA.XIII NS-REJ.KRS/061137/25/001"
+    },
+    {
+      "id": "pledgeRegister",
+      "court": "Sądy rejestru zastawów",
+      "issuerPattern": "(?:(?:Sąd (?:Apelacyjny|Okręgowy|Rejonowy)(?: .+)?|(?:Appeal|Regional|District) Court(?: .+)?)|Sąd Rejestrowy(?: .+)?|Register Court(?: .+)?)",
+      "grammar": "(?<courtcode>[A-Z]{2})\\.(?<division>{roman})(?:{space}|\\.){symbol}{space}[0-9]+{year}/[0-9]+",
+      "symbols": [
+        "Ns-Rej. Za"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Zarządzenie Ministra Sprawiedliwości z 19 czerwca 2019 r., Dz. Urz. MS poz. 138",
+        "url": "https://www.gov.pl/attachment/3cac25ff-7b6e-43be-8865-f967eae8423a",
+        "provisions": "§ 174 ust. 1 pkt 2; § 204",
+        "kind": "adopted-instrument"
+      },
+      "example": "WA.XI Ns-Rej. Za 12/25/001"
+    },
+    {
+      "id": "otherRegisters",
+      "court": "Sądy prowadzące rejestry",
+      "issuerPattern": "(?:(?:Sąd (?:Apelacyjny|Okręgowy|Rejonowy)(?: .+)?|(?:Appeal|Regional|District) Court(?: .+)?)|Sąd Rejestrowy(?: .+)?|Register Court(?: .+)?)",
+      "grammar": "(?<division>{roman}){space}{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "Ns-Rej. Pr",
+        "Ns-Rej. Ew. P",
+        "Ns-Rej. Ew. Pzm",
+        "Ns-Rej. FE",
+        "Ns-Rej. FI"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Zarządzenie Ministra Sprawiedliwości z 19 czerwca 2019 r., Dz. Urz. MS poz. 138",
+        "url": "https://www.gov.pl/attachment/3cac25ff-7b6e-43be-8865-f967eae8423a",
+        "provisions": "§ 38; § 174 ust. 2-3",
+        "kind": "adopted-instrument"
+      },
+      "example": "VII Ns-Rej. Pr 12/25"
+    },
+    {
+      "id": "euJustice",
+      "court": "Trybunał Sprawiedliwości",
+      "issuerPattern": "(?:Trybunał Sprawiedliwości(?: Unii Europejskiej)?|TSUE|Court of Justice(?: of the European Union)?|CJEU)",
+      "grammar": "{symbol}-[1-9][0-9]*{year}(?:{space}{suffix})?",
+      "symbols": [
+        "C"
+      ],
+      "seats": [],
+      "suffixes": [
+        "AJ",
+        "DEP",
+        "OP",
+        "P",
+        "PPU",
+        "R",
+        "REC",
+        "REV",
+        "RX",
+        "SA",
+        "TO",
+        "P(R)",
+        "RX-II"
+      ],
+      "legalOrder": "eu",
+      "basis": {
+        "title": "InfoCuria Online Help, September 2019 edition",
+        "url": "https://curia.europa.eu/common/juris/en/aideGlobale.pdf",
+        "provisions": "Page 6, Case number: C/T/F prefixes and special-proceeding suffixes; search case folding is not canonical spelling",
+        "kind": "official-court-list"
+      },
+      "example": "C-106/16",
+      "additionalBases": [
+        {
+          "title": "Court of Justice, judgment of 26 March 2020, Simpson and HG",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A62018CJ0542",
+          "provisions": "Cases C-542/18 RX-II and C-543/18 RX-II; historical T-646/16 P and F-142/11 RENV",
+          "kind": "official-decision"
+        },
+        {
+          "title": "Court of Justice, order of 24 May 2022, Puigdemont i Casamajó and Others",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/CASE/?uri=celex%3A62021CO0629",
+          "provisions": "Case C-629/21 P(R)",
+          "kind": "official-decision"
+        }
+      ]
+    },
+    {
+      "id": "euGeneral",
+      "court": "Sąd Unii Europejskiej",
+      "issuerPattern": "(?:Sąd(?: Unii Europejskiej| Pierwszej Instancji)?|General Court|Court of First Instance)",
+      "grammar": "{symbol}-[1-9][0-9]*{year}(?:{space}{suffix})?",
+      "symbols": [
+        "T"
+      ],
+      "seats": [],
+      "suffixes": [
+        "AJ",
+        "DEP",
+        "INTP",
+        "OP",
+        "OST",
+        "R",
+        "REC",
+        "RENV",
+        "REV",
+        "TO",
+        "P",
+        "P RENV-RX"
+      ],
+      "legalOrder": "eu",
+      "basis": {
+        "title": "Practice Rules for the implementation of the Rules of Procedure of the General Court, 2024/2097",
+        "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2024-81270",
+        "provisions": "Points 14-20 and Annex 1; official Spanish publication of the EU instrument",
+        "kind": "adopted-instrument"
+      },
+      "example": "T-12/25 RENV",
+      "additionalBases": [
+        {
+          "title": "Court of Justice, judgment of 26 March 2020, Simpson and HG",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A62018CJ0542",
+          "provisions": "Cases C-542/18 RX-II and C-543/18 RX-II; historical T-646/16 P and F-142/11 RENV",
+          "kind": "official-decision"
+        },
+        {
+          "title": "InfoCuria case list: Simpson v Council",
+          "url": "https://infocuria.curia.europa.eu/tabs/redirect/juris/liste.jsf?language=RO&num=T-646%2F16",
+          "provisions": "Case T-646/16 P RENV-RX",
+          "kind": "official-court-list"
+        }
+      ]
+    },
+    {
+      "id": "euCivilService",
+      "court": "Sąd do spraw Służby Publicznej",
+      "issuerPattern": "(?:Sąd do spraw Służby Publicznej(?: Unii Europejskiej)?|Civil Service Tribunal)",
+      "grammar": "{symbol}-[1-9][0-9]*{year}(?:{space}{suffix})?",
+      "symbols": [
+        "F"
+      ],
+      "seats": [],
+      "suffixes": [
+        "AJ",
+        "DEP",
+        "OP",
+        "R",
+        "REC",
+        "REV",
+        "TO",
+        "RENV"
+      ],
+      "legalOrder": "eu",
+      "basis": {
+        "title": "InfoCuria Online Help, September 2019 edition",
+        "url": "https://curia.europa.eu/common/juris/en/aideGlobale.pdf",
+        "provisions": "Page 6, Case number: C/T/F prefixes and special-proceeding suffixes; search case folding is not canonical spelling",
+        "kind": "official-court-list"
+      },
+      "example": "F-16/05",
+      "additionalBases": [
+        {
+          "title": "Court of Justice, judgment of 26 March 2020, Simpson and HG",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A62018CJ0542",
+          "provisions": "Cases C-542/18 RX-II and C-543/18 RX-II; historical T-646/16 P and F-142/11 RENV",
+          "kind": "official-decision"
+        }
+      ]
+    },
+    {
+      "id": "euGeneralIntervention",
+      "court": "Sąd Unii Europejskiej",
+      "issuerPattern": "(?:Sąd(?: Unii Europejskiej| Pierwszej Instancji)?|General Court|Court of First Instance)",
+      "grammar": "{symbol}-[1-9][0-9]*{year}{space}{suffix}{space}(?<sequence>{roman})",
+      "symbols": [
+        "T"
+      ],
+      "seats": [],
+      "suffixes": [
+        "Int"
+      ],
+      "legalOrder": "eu",
+      "basis": {
+        "title": "Practice Rules for the implementation of the Rules of Procedure of the General Court, 2024/2097",
+        "url": "https://www.boe.es/buscar/doc.php?id=DOUE-L-2024-81270",
+        "provisions": "Points 14-20 and Annex 1; official Spanish publication of the EU instrument",
+        "kind": "adopted-instrument"
+      },
+      "example": "T-12/25 Int II"
+    },
+    {
+      "id": "constitutionalPreliminary",
+      "court": "Trybunał Konstytucyjny",
+      "issuerPattern": "(?:Trybunał Konstytucyjny|TK|Constitutional Tribunal)(?:[ ,].+)?",
+      "grammar": "{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "Ts",
+        "Tw",
+        "S"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Internetowy Portal Orzeczeń Trybunału Konstytucyjnego: Instrukcja",
+        "url": "https://ipo.trybunal.gov.pl/ipo/instrukcja_ipo.pdf",
+        "provisions": "Page 42: preliminary-review repertories Ts/Tw and signalling signature S 4/15",
+        "kind": "official-court-publication"
+      },
+      "example": "Ts 244/11"
+    },
+    {
+      "id": "procurementControl",
+      "court": "Krajowa Izba Odwoławcza",
+      "issuerPattern": "(?:Krajowa Izba Odwoławcza|KIO|National Appeals Chamber)(?:[ ,].+)?",
+      "grammar": "{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "KIO/KD",
+        "KIO/KU"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Krajowa Izba Odwoławcza: Uchwała z 16 stycznia 2026 r.",
+        "url": "https://www.gov.pl/attachment/77735568-9503-4409-a1ce-18aa567b10da",
+        "provisions": "Nagłówek: KIO/KD 1/26",
+        "kind": "official-decision"
+      },
+      "example": "KIO/KD 1/26",
+      "additionalBases": [
+        {
+          "title": "Krajowa Izba Odwoławcza: Uchwała KIO/KU 4/26",
+          "url": "https://www.gov.pl/attachment/1b1bb6e8-18c5-4f0f-a000-02ae022fb0de",
+          "provisions": "Nagłówek: KIO/KU 4/26",
+          "kind": "official-decision"
+        }
+      ]
+    },
+    {
+      "id": "supremeHistorical",
+      "court": "Sąd Najwyższy",
+      "issuerPattern": "(?:Sąd Najwyższy|SN|Supreme Court(?: of Poland)?)(?:[ ,].+)?",
+      "grammar": "(?:(?<division>{roman}){space})?{symbol}{space}[1-9][0-9]*{year}",
+      "symbols": [
+        "PK",
+        "UK",
+        "PO",
+        "NSNu",
+        "NSNp",
+        "DO",
+        "DI",
+        "DIZ",
+        "DSI",
+        "DK",
+        "DSG",
+        "DSP",
+        "DPU",
+        "DPUA"
+      ],
+      "seats": [],
+      "suffixes": [],
+      "legalOrder": "polish",
+      "basis": {
+        "title": "Sąd Najwyższy: Zmiana niektórych sygnatur akt spraw w Sądzie Najwyższym, 19 stycznia 2021 r.",
+        "url": "https://www.sn.pl/pl/aktualnosci/wydarzenia/zmiana-niektorych-sygnatur-akt-spraw-w-sadzie-najwyzszym-aktualizacja",
+        "provisions": "Published old/new signature list and examples following order 158/2020; retain historical identifiers rather than renumbering them",
+        "kind": "official-court-publication"
+      },
+      "example": "I PK 7/20"
     }
   ],
   "rulingReferences": {
-    "pattern": "(?i)(?<![\\p{L}\\p{N}_])(?:(?:LEX|Legalis)\\s+nr\\s+[0-9]+|(?:OSNC|OSNCP|OSNKW|OSNAPiUS|OSNP|ONSA|ONSAiWSA|OTK(?:-A|-B)?)\\s+[0-9]{4}\\b)",
+    "pattern": "(?i)(?<![\\p{L}\\p{N}_])(?:(?:LEX|Legalis)\\s+(?:nr\\.?\\s+)?[0-9]+|(?:OSNC(?:P|-ZD)?|OSNKW|OSNAPiUS|OSNP|OSNwSK|ONSA|ONSAiWSA|OTK(?:-A|-B)?|OSP|OSA|ZNSA)(?:\\s+ZU)?\\s+(?:(?:nr\\s+)?[0-9]+(?:/[AB])?/)?[0-9]{4}\\b)",
     "description": "Ruling records and prose omit database numbers and report-series references; cite the court, date and case number."
   },
   "euActNumber": {

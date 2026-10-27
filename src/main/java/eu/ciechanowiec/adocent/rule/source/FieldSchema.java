@@ -41,7 +41,10 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         SourceReading reading = new SourceReading(parsed, this.repository());
-        return reading.entries().stream().flatMap(entry -> entry(reading, entry)).toList();
+        return Stream.concat(
+            reading.entries().stream().flatMap(entry -> entry(reading, entry)),
+            new RulingReferences(parsed).findings().stream()
+        ).toList();
     }
 
     private static Stream<Finding> entry(SourceReading reading, BibliographyEntry written) {
