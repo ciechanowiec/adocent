@@ -1,0 +1,151 @@
+package eu.ciechanowiec.adocent.rule.polish;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.rule.PolishText;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import lombok.SneakyThrows;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class PromulgationReferenceTest {
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Dz.U. z 2024 r. poz. 18", "dz.u. 2024 poz. 18", "Dz.U. 2024 poz. 18", "Dz. U. z 2024r. poz.18",
+            "Dz. U. z 2012 r. Nr 1, poz. 1", "M.P. z 2023 r. poz. 100", "M. P. z 2012 r. Nr 1, poz. 1",
+            "Dz.Urz. Woj. Mazowieckiego z 2026 r. poz. 1", "Dz.Urz. UE L 169 z 30.06.2017, s. 46",
+            "Dz. Urz. UE L 169 z 31 czerwca 2017 r., s. 46", "Dz. Urz. UE L 169 z 30 czerwca 2017 r.",
+            "Dz. Urz. UE L 2024/1689 z 12 lipca 2024 r.", "Dz. Urz. UE C, 2025/4390 z 9 września 2025 r.",
+            "Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r., s. 1",
+            "Dz. Urz. UE L, 2024/1689 z 30 lutego 2024 r.", "ze zm.", "z późn. zm.", "t.j.", "tekst jedn.",
+            "Dz.U.", "T.J.", "Z PÓŹN. ZM."}
+    )
+    void reportsEachRecognizedNotationDefectOnce(String text, @TempDir Path root) {
+        List<Finding> found = findings(root, "Publikacja: " + text + ".");
+        assertEquals(1, found.size(), found.toString());
+        assertEquals("Publikacja: ".length() + 1, found.getFirst().span().startColumn());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Dz. U. z 2024 r. poz. 18", "Dz. U. z 2000 r. Nr 94, poz. 1037",
+            "Dz. U. z 2011 r. Nr 1, poz. 1", "Dz. U. z 2012 r. poz. 1", "M. P. z 2023 r. poz. 100",
+            "M. P. z 2011 r. Nr 1, poz. 1", "Dz. Urz. Woj. Mazowieckiego z 2026 r. poz. 1",
+            "Dz. Urz. UE L 169 z 30 czerwca 2017 r., s. 46", "Dz. Urz. UE C 1 z 29 lutego 2024 r., s. 1",
+            "Dz. Urz. UE L, 2024/1967 z 15 lipca 2024 r.", "Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.",
+            "Dz. U.\nz 2024 r. poz. 18", "Dz.\u00a0U. z 2024 r. poz. 18", "To tekst jednolity.",
+            "Pozostają zmiany.", "M. P. to inicjały.", "at.j.example", "tekst jedn.oraz"}
+    )
+    void acceptsCanonicalDatesHistoricalBoundariesAndOrdinaryWording(String text, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, text));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"== Dz.U. 2024 poz. 18", "* Dz.U. 2024 poz. 18", "|===\n|Dz.U. 2024 poz. 18\n|===",
+            "Uwaga.footnote:[Dz.U. 2024 poz. 18.]", "Uwaga.footnote:[Tekst\njedn. opisano.]",
+            "*Dz.U. 2024 poz. 18*", "_Dz.U. 2024 poz. 18_",
+            "Tekst.footnote:[<<akt>>, Dz.U. 2024 poz. 18: \"+Treść.+\".]",
+            "Tekst.footnote:[<<akt>>, t.j.: \"+Treść.+\".]"}
+    )
+    void checksIndependentOwnersOrdinaryNotesAndCitationLocators(String text, @TempDir Path root) {
+        assertEquals(1, findings(root, text).size(), text);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"\"t.j. Dz.U. 2024 poz. 18 ze zm.\"", "\u201et.j. Dz.U. 2024 poz. 18\u201d",
+            "`Dz.U. 2024 poz. 18`", "[source,text]\n----\nDz.U. 2024 poz. 18\n----",
+            "[quote]\n____\nDz.U. 2024 poz. 18\n____", "// Dz.U. 2024 poz. 18",
+            "Tekst.footnote:[<<akt>>, strona 1: \"+t.j. Dz.U. 2024 poz. 18 ze zm.+\".]",
+            "Dz. U. z\n\n2024 r. poz.18", "* Dz. U. z\n* 2024 r. poz.18",
+            "|===\n|Dz. U. z |2024 r. poz.18\n|===", "Dz. U. z `2024` r. poz.18",
+            "Dz. U. z footnote:[2024] r. poz.18", "[.lang-en]\nDz.U. 2024 poz. 18."}
+    )
+    void protectsQuotesCodeForeignWordingAndIndependentOwnerBoundaries(String text, @TempDir Path root) {
+        assertEquals(List.of(), findings(root, text), text);
+    }
+
+    @Test
+    void keepsSourceFieldsAndExactTitlesOutsideAuthoredNotation(@TempDir Path root) {
+        assertEquals(
+            List.of(), findings(
+                root, """
+                    Tytuł _t.j. Dz.U. 2024 poz. 18 ze zm._ pozostaje bez zmian.
+
+                    [bibliography]
+                    == Źródła
+
+                    . [[akt,Akt]]_t.j. Dz.U. 2024 poz. 18 ze zm._
+                    [horizontal.source-fields]
+                    Tytuł:: t.j. Dz.U. 2024 poz. 18 ze zm.
+                    Typ:: Raport
+                    Nie zarchiwizowano:: książka
+                    """
+            )
+        );
+    }
+
+    @Test
+    void namesTheSourceRecordRepairAndOnlyOffersALiteralSpacingReplacement(@TempDir Path root) {
+        List<Finding> found = findings(root, "t.j. Dz.U. 2024 poz. 18 ze zm.");
+        assertEquals(3, found.size());
+        assertTrue(found.stream().anyMatch(finding -> finding.message().contains("Zmiany po tekście jednolitym")));
+        assertEquals(1, found.stream().filter(finding -> finding.replacement().isPresent()).count());
+        assertEquals(Optional.of("Dz. U."), findings(root, "Dz.U.").getFirst().replacement());
+    }
+
+    @Test
+    @SneakyThrows
+    void carriesWrappedIncludedAddressesToTheirPhysicalSource(@TempDir Path root) {
+        Files.writeString(root.resolve("part.adoc"), "Dz. U. z\n2024r. poz.18\n");
+        List<Finding> found = findings(root, "Publikacja:\ninclude::part.adoc[]");
+        assertEquals(1, found.size());
+        assertEquals(Path.of("part.adoc"), found.getFirst().span().path());
+        assertEquals(1, found.getFirst().span().startLine());
+        assertEquals(2, found.getFirst().span().endLine());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            Dz.U. L, 2024/1967, 15.7.2024|Dz. Urz. UE L, 2024/1967 z 15 lipca 2024 r.
+            Dz.U C, C/2025/4390, 9.9.2025|Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.
+            Dz.U. C, C/2025/4390, 9.9.2025|Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.
+            Dz.U. 2024 poz. 18|Dz. U. z 2024 r. poz. 18
+            dz.u. z 2024r. poz.18|Dz. U. z 2024 r. poz. 18
+            Dz.U. z 2000 r. Nr94,poz.1037|Dz. U. z 2000 r. Nr 94, poz. 1037
+            M.P. 2023 poz.100|M. P. z 2023 r. poz. 100
+            Dz.Urz. UE L 169 z 30.06.2017, s. 46|Dz. Urz. UE L 169 z 30 czerwca 2017 r., s. 46
+            Dz.Urz. UE L 2024/1967 z 15 lipca 2024 r.|Dz. Urz. UE L, 2024/1967 z 15 lipca 2024 r.
+            Dz.Urz. UE C C/2025/4390 z 9 września 2025 r.|Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.
+            Dz.Urz. Woj. Mazowieckiego 2026 poz.1|Dz. Urz. Woj. Mazowieckiego z 2026 r. poz. 1
+            """
+    )
+    void proposesTheExactAddressWithoutChangingItsIdentifiers(String written, String expected, @TempDir Path root) {
+        assertEquals(Optional.of(expected), findings(root, written).getFirst().replacement());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"Dz. U. z 2012 r. Nr 94, poz. 1037", "Dz. Urz. UE L 169 z 30 czerwca 2017 r.",
+            "Dz. Urz. UE L 169 z 31 czerwca 2017 r., s. 46", "Dz. Urz. UE C, 2025/4390 z 9 września 2025 r.",
+            "Dz. Urz. UE L 169 z 03/04/2017, s. 46"}
+    )
+    void asksForMissingOrAmbiguousInformationWithoutInventingIt(String written, @TempDir Path root) {
+        assertEquals(Optional.empty(), findings(root, written).getFirst().replacement());
+    }
+
+    private static List<Finding> findings(Path root, String body) {
+        return new PolishText(root).checked(new PromulgationReference(), body);
+    }
+}

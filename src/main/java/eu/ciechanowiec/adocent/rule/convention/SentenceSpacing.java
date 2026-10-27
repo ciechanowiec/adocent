@@ -1,7 +1,6 @@
 package eu.ciechanowiec.adocent.rule.convention;
 
 import eu.ciechanowiec.adocent.document.AnchorText;
-import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.document.ReferenceNaming;
 import eu.ciechanowiec.adocent.document.TechnicalToken;
 import eu.ciechanowiec.adocent.facts.Document;
@@ -10,6 +9,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
+import eu.ciechanowiec.adocent.notation.JournalReferences;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
@@ -48,7 +48,7 @@ record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         Document document = parsed.document();
         List<SourceLine> written = document.source().lines();
-        List<SourceLine> worded = new AuthorWording(parsed).masked().lines();
+        List<SourceLine> worded = new JournalSentenceWording(parsed).lines();
         AnchorText anchors = AnchorText.of(document);
         return IntStream.range(0, written.size())
             .mapToObj(index -> new ReadLine(written.get(index), worded.get(index), anchors, this.vocabulary()))
@@ -73,12 +73,14 @@ record SentenceSpacing(Vocabulary vocabulary) implements BuiltInCheck {
         private Stream<Finding> findings() {
             ReferenceNaming naming = new ReferenceNaming(this.written().text(), this.anchors());
             String shown = naming.shown();
+            JournalReferences journals = new JournalReferences(shown);
             return INVALID.matcher(shown)
                 .results()
                 .filter(match -> !naming.inserted(match.start(), match.end()))
                 .filter(match -> this.objecting(naming, match))
                 .filter(match -> this.undeclared(naming, match))
                 .filter(match -> !joining(shown, match))
+                .filter(match -> !journals.contains(match.start(), match.end()))
                 .map(match -> this.found(naming, shown, match));
         }
 

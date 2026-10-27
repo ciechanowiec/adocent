@@ -35,12 +35,6 @@ record LegalLatin(Vocabulary vocabulary) implements BuiltInCheck {
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS
     );
 
-    private static final Pattern QUOTED = Pattern.compile(
-        "\"[^\"]*\"|\\u201e[^\\u201d\\u201c]*[\\u201d\\u201c]|\\u201c[^\\u201d]*\\u201d"
-            + "|(?<![\\p{L}\\p{M}\\p{N}_])'[^']*'(?![\\p{L}\\p{M}\\p{N}_])"
-            + "|[\\u2018\\u201a][^\\u2019]*\\u2019"
-    );
-
     @Override
     public RuleId id() {
         return PolishChecks.rule("LegalLatin");
@@ -52,7 +46,7 @@ record LegalLatin(Vocabulary vocabulary) implements BuiltInCheck {
     }
 
     private Stream<Finding> findings(LegalReferenceWording wording) {
-        String text = QUOTED.matcher(wording.text()).replaceAll(match -> "\0".repeat(match.group().length()));
+        String text = new LegalQuotedWording(wording.text()).masked();
         return EXPRESSIONS.matcher(text).results()
             .filter(match -> this.vocabulary().outsideName(wording.text(), match.start(), match.end()))
             .map(match -> finding(wording, match));

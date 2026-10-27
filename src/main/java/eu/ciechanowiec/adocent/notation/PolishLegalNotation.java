@@ -164,6 +164,20 @@ public final class PolishLegalNotation {
     }
 
     /**
+     * Gives rejected journal shorthand with stable reasons and any literal correction.
+     *
+     * @return the closed promulgation phrase list
+     */
+    public static List<PromulgationPhrase> promulgationPhrases() {
+        return CATALOG.get("promulgationPhrases").valueStream().map(
+            entry -> new PromulgationPhrase(
+                entry.get("form").asString(), LegalProseWording.identified(entry.get("reason").asString()),
+                Optional.ofNullable(entry.get("canonical")).map(JsonNode::asString)
+            )
+        ).toList();
+    }
+
+    /**
      * Quotes literal catalog entries for use in a matching pattern.
      *
      * @param words the literal alternatives

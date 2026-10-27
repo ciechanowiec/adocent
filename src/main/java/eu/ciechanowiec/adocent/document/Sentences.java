@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.document;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.Sentence;
 import eu.ciechanowiec.adocent.notation.CaseSignatures;
+import eu.ciechanowiec.adocent.notation.JournalReferences;
 import eu.ciechanowiec.adocent.notation.LegalReferenceGrammar;
 import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import java.util.ArrayList;
@@ -73,9 +74,10 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         boolean[] named = TechnicalToken.interior(masked);
         List<LegalUnitSpan> units = this.language() == Language.POLISH
             ? new LegalReferenceGrammar(masked).units() : List.of();
-        List<MatchResult> references = Stream.concat(
-            units.stream().map(LegalUnitSpan::match), new CaseSignatures(masked).matches().stream()
-        ).toList();
+        List<MatchResult> references = Stream.of(
+            units.stream().map(LegalUnitSpan::match), new CaseSignatures(masked).matches().stream(),
+            new JournalReferences(masked).matches()
+        ).flatMap(matches -> matches).toList();
         String segmented = opened(masked);
         List<Sentence> found = new ArrayList<>();
         int start = 0;

@@ -12,7 +12,19 @@ public enum LegalProseWording implements FixedWording {
     BEGINNING("legal.prose.beginning"),
 
     /** The complete name of a legal institution. */
-    EXACT_NAME("legal.prose.exactName");
+    EXACT_NAME("legal.prose.exactName"),
+
+    /** Later amendments belong in individually named source fields. */
+    AMENDMENTS_UNNAMED("legal.prose.amendmentsUnnamed"),
+
+    /** Consolidation belongs in the source record. */
+    BELONGS_IN_RECORD("legal.prose.belongsInRecord"),
+
+    /** Journal abbreviations retain their canonical spaces. */
+    JOURNAL_SPACING("legal.prose.journalSpacing"),
+
+    /** Journal references retain the catalogued address and calendar form. */
+    JOURNAL_FORM("legal.prose.journalForm");
 
     private final String id;
 

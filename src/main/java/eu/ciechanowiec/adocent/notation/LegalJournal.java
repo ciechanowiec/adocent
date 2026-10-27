@@ -4,10 +4,12 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -45,14 +47,12 @@ public final class LegalJournal {
     }
 
     /**
-     * Gives the grammar used to locate journal references in prose.
+     * Gives the accepted address forms as author-facing symbolic examples.
      *
-     * @return the current and historical alternatives
+     * @return current, historical and additional publication forms
      */
-    public Pattern pattern() {
-        String current = this.definition.get("regex").asString();
-        Optional<String> legacy = Optional.ofNullable(this.definition.get("legacyRegex")).map(JsonNode::asString);
-        return Pattern.compile(legacy.map(previous -> "(?:" + current + "|" + previous + ")").orElse(current));
+    public List<String> forms() {
+        return this.values("pattern", "legacyPattern").toList();
     }
 
     /**
@@ -62,8 +62,35 @@ public final class LegalJournal {
      * @return whether the journal accepts it
      */
     public boolean accepts(CharSequence written) {
-        Matcher matcher = this.pattern().matcher(written);
-        return matcher.matches() && this.date(matcher);
+        return this.values("regex", "legacyRegex").map(Pattern::compile).map(pattern -> pattern.matcher(written))
+            .anyMatch(matcher -> matcher.matches() && this.date(matcher));
+    }
+
+    /**
+     * Repairs only an unambiguous form that retains every written address component.
+     *
+     * @param written the complete recognized address
+     * @return its canonical spelling when no identifier or date must be inferred
+     */
+    public Optional<String> corrected(CharSequence written) {
+        Matcher match = this.recognitionPattern().matcher(written);
+        if (!match.matches()) {
+            return Optional.empty();
+        }
+        List<String> candidates = this.definition.get("repairTemplates").valueStream().map(JsonNode::asString)
+            .flatMap(template -> new JournalCorrection(match.toMatchResult()).apply(template).stream())
+            .filter(this::accepts).distinct().toList();
+        return candidates.size() == 1 ? Optional.of(candidates.getFirst()) : Optional.empty();
+    }
+
+    private Stream<String> values(String current, String legacy) {
+        Stream<String> original = Stream.concat(
+            Stream.of(this.definition.get(current).asString()),
+            Optional.ofNullable(this.definition.get(legacy)).stream().map(JsonNode::asString)
+        );
+        Stream<String> additional = Optional.ofNullable(this.definition.get("additionalForms")).stream()
+            .flatMap(JsonNode::valueStream).map(form -> form.get(current).asString());
+        return Stream.concat(original, additional);
     }
 
     /**

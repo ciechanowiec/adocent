@@ -577,7 +577,8 @@
         "Polish.CaseCitation",
         "Polish.CompanyFormAbbreviation",
         "Polish.LegalLatin",
-        "Polish.DefinitionForm"
+        "Polish.DefinitionForm",
+        "Polish.PromulgationReference"
       ]
     },
     "entryExpandInEachSection": {

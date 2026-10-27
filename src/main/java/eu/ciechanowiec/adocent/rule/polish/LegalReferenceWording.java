@@ -56,6 +56,23 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
     }
 
     /**
+     * Reads authored citation locators while leaving their exact quotations protected.
+     *
+     * @param parsed the document with parsed citation items
+     * @return independent locator wording and original coordinates
+     */
+    static Stream<LegalReferenceWording> locators(ParsedDocument parsed) {
+        AuthorWording author = new AuthorWording(parsed);
+        return new CitationReading(parsed).citations().stream().flatMap(
+            note -> note.items().stream().filter(item -> item.locator().isPresent()).map(
+                item -> new LegalReferenceWording(
+                    note.source(), author.inline(item.locator().orElseThrow()), item.locatorOffset().orElseThrow(), true
+                )
+            )
+        );
+    }
+
+    /**
      * Opens language marks only for the closed Polish legal expression check.
      *
      * @param parsed the written language projection with native ownership

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.PromulgationReference",
+    "message": "Użyj pełnego adresu dziennika z poprawną datą; Nr dotyczy tylko lat przed 2012: Dz. U. z 2024 r. poz. 18.",
+    "line": 3,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.PromulgationReference",
+    "message": "Zamiast 'ze zm.' wymień każdą późniejszą zmianę w polu 'Zmiany po tekście jednolitym' rekordu źródła.",
+    "line": 5,
+    "column": 11,
+    "severity": "error"
+  }
+]

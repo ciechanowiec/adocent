@@ -162,5 +162,10 @@
     "rule": "Polish.DefinitionForm",
     "counterparts": [],
     "reason": "The redundant dalej and zwana dalej introductions and their grammatical cases belong to Polish legal prose. English naming phrases have different grammar; Terminology.Acronyms checks English acronym introductions, but no reliable English rule identifies the full set of Polish defined-term forms."
+  },
+  {
+    "rule": "Polish.PromulgationReference",
+    "counterparts": [],
+    "reason": "Polish promulgation prefixes, date wording and consolidated-text shorthand are specific to Polish legal writing. English journal citation styles vary by jurisdiction and have no reliable equivalent rule. Journal recognition, quantity exclusions, scoped sentence spacing and source-record validation apply in both languages."
   }
 ]

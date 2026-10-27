@@ -626,5 +626,28 @@
       "language": "en",
       "replacement": "przymusowy odkup"
     }
+  ],
+  "promulgationPhrases": [
+    {
+      "form": "ze zm.",
+      "reason": "legal.prose.amendmentsUnnamed"
+    },
+    {
+      "form": "z późn. zm.",
+      "reason": "legal.prose.amendmentsUnnamed"
+    },
+    {
+      "form": "t.j.",
+      "reason": "legal.prose.belongsInRecord"
+    },
+    {
+      "form": "tekst jedn.",
+      "reason": "legal.prose.belongsInRecord"
+    },
+    {
+      "form": "Dz.U.",
+      "reason": "legal.prose.journalSpacing",
+      "canonical": "Dz. U."
+    }
   ]
 }

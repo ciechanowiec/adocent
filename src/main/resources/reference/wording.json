@@ -824,6 +824,22 @@
     "legal.prose.exactName": {
       "en": "Declare the exact name 'pomoc de minimis' in the project vocabulary when naming that legal institution.",
       "pl": "Gdy nazywasz tę instytucję prawną, wpisz dokładną nazwę 'pomoc de minimis' do słownika projektu."
+    },
+    "legal.prose.amendmentsUnnamed": {
+      "en": "Name each later amendment in the source record instead of writing '%s'.",
+      "pl": "Zamiast '%s' wymień każdą późniejszą zmianę w polu 'Zmiany po tekście jednolitym' rekordu źródła."
+    },
+    "legal.prose.belongsInRecord": {
+      "en": "State that the text is consolidated in the source record instead of writing '%s' in prose.",
+      "pl": "Zamiast '%s' w tekście wskaż tekst jednolity w rekordzie źródła."
+    },
+    "legal.prose.journalSpacing": {
+      "en": "Write the journal abbreviation with spaces: %s.",
+      "pl": "Zapisz skrót dziennika ze spacjami: %s."
+    },
+    "legal.prose.journalForm": {
+      "en": "Use a canonical journal address with a valid date; Nr belongs only to years before 2012: %s.",
+      "pl": "Użyj pełnego adresu dziennika z poprawną datą; Nr dotyczy tylko lat przed 2012: %s."
     }
   }
 }

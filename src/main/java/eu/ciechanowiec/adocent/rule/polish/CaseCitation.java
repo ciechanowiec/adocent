@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
-import eu.ciechanowiec.adocent.document.AuthorWording;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LegalField;
@@ -10,7 +9,6 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.notation.CaseSignature;
 import eu.ciechanowiec.adocent.notation.CaseSignatures;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import java.util.List;
 import java.util.Optional;
@@ -40,19 +38,8 @@ record CaseCitation() implements BuiltInCheck {
             .filter(entry -> entry.type().filter(type -> type == LegalType.EU_RULING).isPresent())
             .map(entry -> entry.fields().getOrDefault(LegalField.CASE_NAME, ""))
             .filter(name -> !name.isBlank()).distinct().toList();
-        return Stream.concat(LegalReferenceWording.in(parsed).stream(), locators(parsed))
+        return Stream.concat(LegalReferenceWording.in(parsed).stream(), LegalReferenceWording.locators(parsed))
             .flatMap(wording -> Stream.concat(signatures(wording), names(wording, names))).distinct().toList();
-    }
-
-    private static Stream<LegalReferenceWording> locators(ParsedDocument parsed) {
-        AuthorWording author = new AuthorWording(parsed);
-        return new CitationReading(parsed).citations().stream().flatMap(
-            note -> note.items().stream().filter(item -> item.locator().isPresent()).map(
-                item -> new LegalReferenceWording(
-                    note.source(), author.inline(item.locator().orElseThrow()), item.locatorOffset().orElseThrow(), true
-                )
-            )
-        );
     }
 
     private static Stream<Finding> signatures(LegalReferenceWording wording) {

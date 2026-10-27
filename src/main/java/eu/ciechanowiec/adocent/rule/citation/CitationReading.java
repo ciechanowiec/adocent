@@ -12,6 +12,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.memory.BoundedMemory;
 import eu.ciechanowiec.adocent.notation.CaseSignatures;
+import eu.ciechanowiec.adocent.notation.JournalReferences;
 import eu.ciechanowiec.adocent.notation.LegalUnitReferences;
 import eu.ciechanowiec.adocent.rule.wording.DateNotation;
 import java.util.ArrayList;
@@ -136,7 +137,9 @@ public record CitationReading(ParsedDocument parsed) {
                 )
             )
         ).flatMap(matches -> matches).toList();
+        JournalReferences journals = new JournalReferences(prefix);
         int sentence = BOUNDARY.matcher(prefix).results()
+            .filter(match -> !journals.contains(match.start(), match.end()))
             .filter(match -> references.stream().noneMatch(reference -> within(match.start(), reference)))
             .filter(match -> !prefix.substring(match.end()).isBlank())
             .mapToInt(MatchResult::end).max().orElse(0);

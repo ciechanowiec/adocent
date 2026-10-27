@@ -1518,7 +1518,11 @@
       "legacyRegex": "Dz\\. U\\. z (?:1[0-9]{3}|200[0-9]|201[01]) r\\. Nr [1-9][0-9]*, poz\\. [1-9][0-9]*",
       "eli": "DU",
       "legalOrder": "polish",
-      "recognitionRegex": "(?<![\\p{L}\\p{N}])Dz\\.\\s*U\\.\\s*(?:z\\s*)?[1-9][0-9]{3}\\s*(?:r\\.\\s*)?(?:Nr\\s*[1-9][0-9]*\\s*,\\s*)?poz\\.\\s*[1-9][0-9]*(?![0-9])"
+      "recognitionRegex": "(?U)(?<![\\p{L}\\p{N}])(?i:Dz\\.\\s*U\\.)\\s*(?i:z\\s*)?(?<year>[1-9][0-9]{3})\\s*(?i:r\\.\\s*)?(?:(?i:Nr)\\s*(?<issue>[1-9][0-9]*)\\s*,\\s*)?(?i:poz\\.)\\s*(?<position>[1-9][0-9]*)(?![\\p{L}\\p{N}/])",
+      "repairTemplates": [
+        "Dz. U. z ${year} r. poz. ${position}",
+        "Dz. U. z ${year} r. Nr ${issue}, poz. ${position}"
+      ]
     },
     {
       "id": "MP",
@@ -1528,14 +1532,21 @@
       "legacyRegex": "M\\. P\\. z (?:1[0-9]{3}|200[0-9]|201[01]) r\\. Nr [1-9][0-9]*, poz\\. [1-9][0-9]*",
       "eli": "MP",
       "legalOrder": "polish",
-      "recognitionRegex": "(?<![\\p{L}\\p{N}])M\\.\\s*P\\.\\s*(?:z\\s*)?[1-9][0-9]{3}\\s*(?:r\\.\\s*)?(?:Nr\\s*[1-9][0-9]*\\s*,\\s*)?poz\\.\\s*[1-9][0-9]*(?![0-9])"
+      "recognitionRegex": "(?U)(?<![\\p{L}\\p{N}])(?i:M\\.\\s*P\\.)\\s*(?i:z\\s*)?(?<year>[1-9][0-9]{3})\\s*(?i:r\\.\\s*)?(?:(?i:Nr)\\s*(?<issue>[1-9][0-9]*)\\s*,\\s*)?(?i:poz\\.)\\s*(?<position>[1-9][0-9]*)(?![\\p{L}\\p{N}/])",
+      "repairTemplates": [
+        "M. P. z ${year} r. poz. ${position}",
+        "M. P. z ${year} r. Nr ${issue}, poz. ${position}"
+      ]
     },
     {
       "id": "DzUrz",
       "pattern": "Dz. Urz. ISSUER z YYYY r. poz. N",
       "regex": "Dz\\. Urz\\. (?!UE(?: |$))\\p{L}[^;\\r\\n]* z [1-9][0-9]{3} r\\. poz\\. [1-9][0-9]*",
       "legalOrder": "polish",
-      "recognitionRegex": "(?<![\\p{L}\\p{N}])Dz\\.\\s*Urz\\.\\s*(?!UE(?:\\s|$))\\p{L}[^;\\r\\n]*?\\s*(?:z\\s*)?[1-9][0-9]{3}\\s*(?:r\\.\\s*)?(?:Nr\\s*[1-9][0-9]*\\s*,\\s*)?poz\\.\\s*[1-9][0-9]*(?![0-9])"
+      "recognitionRegex": "(?U)(?<![\\p{L}\\p{N}])(?i:Dz\\.\\s*Urz\\.)\\s*(?!(?i:UE)(?:\\s|$))(?<issuer>\\p{Lu}[\\p{L}.]*(?:\\s+(?:\\p{Lu}[\\p{L}.]*|i|do|spraw))*?)\\s+(?i:z\\s*)?(?<year>[1-9][0-9]{3})\\s*(?i:r\\.\\s*)?(?i:poz\\.)\\s*(?<position>[1-9][0-9]*)(?![\\p{L}\\p{N}/])",
+      "repairTemplates": [
+        "Dz. Urz. ${issuer} z ${year} r. poz. ${position}"
+      ]
     },
     {
       "id": "OJEU",
@@ -1543,7 +1554,21 @@
       "regex": "Dz\\. Urz\\. UE [LC] [1-9][0-9]* z (?<date>[0-9]{1,2} \\p{Ll}+ [1-9][0-9]{3}) r\\., s\\. [1-9][0-9]*",
       "legalOrder": "eu",
       "dateGroup": "date",
-      "recognitionRegex": "Dz\\. Urz\\. UE [LC] [1-9][0-9]* z (?<date>[0-9]{1,2} \\p{Ll}+ [1-9][0-9]{3}) r\\., s\\. [1-9][0-9]*"
+      "recognitionRegex": "(?iuU)(?<![\\p{L}\\p{N}])Dz\\.\\s*(?:Urz\\.\\s*UE|U\\.?)\\s+(?<series>[LC])\\s*,?\\s*(?<identifier>(?:C/)?[1-9][0-9]*(?:/[1-9][0-9]*)?)(?:\\s+z\\s+|\\s*,\\s*)(?<date>[0-9]{1,2}\\s+\\p{L}+\\s+[1-9][0-9]{3}|[0-9]{1,2}[./-][0-9]{1,2}[./-][1-9][0-9]{3})\\s*(?:r\\.)?(?:\\s*,\\s*s\\.\\s*(?<page>[1-9][0-9]*))?(?![\\p{L}\\p{N}/])",
+      "additionalForms": [
+        {
+          "pattern": "Dz. Urz. UE L, YYYY/N z D MMMM YYYY r.",
+          "regex": "Dz\\. Urz\\. UE L, [1-9][0-9]{3}/[1-9][0-9]* z (?<date>[0-9]{1,2} \\p{Ll}+ [1-9][0-9]{3}) r\\."
+        },
+        {
+          "pattern": "Dz. Urz. UE C, C/YYYY/N z D MMMM YYYY r.",
+          "regex": "Dz\\. Urz\\. UE C, C/[1-9][0-9]{3}/[1-9][0-9]* z (?<date>[0-9]{1,2} \\p{Ll}+ [1-9][0-9]{3}) r\\."
+        }
+      ],
+      "repairTemplates": [
+        "Dz. Urz. UE ${series} ${identifier} z ${date} r., s. ${page}",
+        "Dz. Urz. UE ${series}, ${identifier} z ${date} r."
+      ]
     }
   ],
   "repertories": [
