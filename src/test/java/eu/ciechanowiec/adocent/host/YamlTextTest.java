@@ -1,10 +1,9 @@
-package eu.ciechanowiec.adocent.config;
+package eu.ciechanowiec.adocent.host;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.host.FailedRunException;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 

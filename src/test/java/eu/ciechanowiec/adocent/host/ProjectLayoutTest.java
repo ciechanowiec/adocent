@@ -15,7 +15,8 @@ class ProjectLayoutTest {
         strings = {
             ".editorconfig",
             ".gitattributes",
-            "README-guideline-writing.adoc"
+            "README-guideline-writing.adoc",
+            "README-guideline-writing.pl.adoc"
         }
     )
     void marksTheContentAdocentFixesAsControlled(String path) {

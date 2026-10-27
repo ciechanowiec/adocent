@@ -27,12 +27,13 @@ import java.util.stream.Stream;
  *
  * @param project what the run set up and how it is named
  * @param tree    the entries of the file tree after the initial commit
- * @param counts  how many project files the run created, updated, and left as they were
+ * @param counts  how many project files the run created, updated, removed, and left as they were
  * @param version the adocent version the project files now match
  * @param elapsed how long the run took
+ * @param removed the excluded guidelines removed during setup, named relative to the caller
  */
 public record SetupReport(
-    SetupProject project, List<TreeEntry> tree, FileCounts counts, String version, Elapsed elapsed
+    SetupProject project, List<TreeEntry> tree, FileCounts counts, String version, Elapsed elapsed, List<String> removed
 ) {
 
     private static final String INDENT = "  ";
@@ -58,6 +59,7 @@ public record SetupReport(
      */
     public SetupReport {
         tree = List.copyOf(tree);
+        removed = List.copyOf(removed);
     }
 
     /**
@@ -78,7 +80,9 @@ public record SetupReport(
         return synchronization.commit().map(
             commit -> new SetupReport(
                 project(synchronization, commit, shown), synchronization.tree(), counts(synchronization),
-                version, elapsed
+                version, elapsed, synchronization.files().stream()
+                    .filter(file -> file.change() == Synchronization.Change.REMOVED)
+                    .map(file -> shown.of(file.path())).toList()
             )
         );
     }
@@ -101,6 +105,7 @@ public record SetupReport(
         return new FileCounts(
             counted(synchronization, Synchronization.Change.CREATED),
             counted(synchronization, Synchronization.Change.UPDATED),
+            counted(synchronization, Synchronization.Change.REMOVED),
             counted(synchronization, Synchronization.Change.UNCHANGED)
         );
     }
@@ -124,6 +129,7 @@ public record SetupReport(
         return Stream.of(
             Stream.of(this.header(decoration), NOTHING),
             this.drawn(decoration),
+            this.removed().stream().map(path -> INDENT + path + " removed"),
             Stream.of(NOTHING),
             this.steps(decoration),
             Stream.of(NOTHING),

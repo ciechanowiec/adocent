@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.YamlText;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;

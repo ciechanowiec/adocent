@@ -9,7 +9,8 @@ import java.util.Optional;
  *
  * <p>A file is told as created when the run wrote it where nothing stood, as updated when the run
  * replaced bytes that differed from what adocent defines or added to them, and as unchanged otherwise.
- * An initialized file already in place is unchanged by definition, because it belongs to the author
+ * An excluded guideline that existed is reported as removed. An initialized file already in place
+ * is unchanged by definition, because it belongs to the author
  * from its creation on and the run never writes it again.
  *
  * <p>A run that set a new project up says so as well: whether it created the Git repository, the
@@ -57,6 +58,11 @@ public record Synchronization(
          * The run replaced a file whose bytes differed from what adocent defines, or added to it.
          */
         UPDATED,
+
+        /**
+         * The run removed a guideline excluded by the project configuration.
+         */
+        REMOVED,
 
         /**
          * The file already held what the run would write, or belongs to the author.

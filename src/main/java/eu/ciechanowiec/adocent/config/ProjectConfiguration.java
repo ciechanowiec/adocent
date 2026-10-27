@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.config;
 
+import eu.ciechanowiec.adocent.host.ConfigurationFile;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
@@ -10,8 +11,9 @@ import tools.jackson.databind.JsonNode;
 /**
  * The configuration of one project repository, read and checked as a whole.
  *
- * <p>This is the one way into the configuration. Reading it always validates it first, so no part of
- * adocent ever holds a configuration that was only partly checked.
+ * <p>Commands that need document settings or rules read the complete configuration through this
+ * validation boundary. Initialization separately reads only the repository guideline selection,
+ * because synchronizing an upgrade must not require the old version declaration to match.
  *
  * @param workingDirectory the directory the run starts from, used to find the project repository
  */

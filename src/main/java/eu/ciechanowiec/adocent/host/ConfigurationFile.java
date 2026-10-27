@@ -1,7 +1,5 @@
-package eu.ciechanowiec.adocent.config;
+package eu.ciechanowiec.adocent.host;
 
-import eu.ciechanowiec.adocent.host.FailedRunException;
-import eu.ciechanowiec.adocent.host.ProjectRepository;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import tools.jackson.databind.JsonNode;
@@ -17,7 +15,10 @@ import tools.jackson.databind.JsonNode;
  */
 public record ConfigurationFile(ProjectRepository repository) {
 
-    static final String PATH = ".adocent/adocent.yaml";
+    /**
+     * The configuration path relative to the repository root.
+     */
+    public static final String PATH = ".adocent/adocent.yaml";
 
     /**
      * Reads and parses the file, performing the first configuration validation actions.

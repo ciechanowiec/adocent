@@ -83,11 +83,11 @@ class SetupReportTest {
 
     @Test
     void namesWhatACountCountsOnlyOnceAndInTheRightNumber() {
-        assertEquals("1 file created, 9 unchanged", new FileCounts(1, 0, 9).written());
-        assertEquals("2 files updated", new FileCounts(0, 2, 0).written());
+        assertEquals("1 file created, 9 unchanged", new FileCounts(1, 0, 0, 9).written());
+        assertEquals("2 files updated", new FileCounts(0, 2, 0, 0).written());
     }
 
     private static SetupReport report(SetupProject project) {
-        return new SetupReport(project, TREE, new FileCounts(10, 0, 1), VERSION, TOOK);
+        return new SetupReport(project, TREE, new FileCounts(10, 0, 0, 1), VERSION, TOOK, List.of());
     }
 }

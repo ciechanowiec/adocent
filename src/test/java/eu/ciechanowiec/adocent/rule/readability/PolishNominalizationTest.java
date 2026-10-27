@@ -3,8 +3,8 @@ package eu.ciechanowiec.adocent.rule.readability;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
-import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.YamlText;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Path;

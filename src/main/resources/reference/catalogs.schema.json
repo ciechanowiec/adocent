@@ -482,6 +482,12 @@
               "purpose": {
                 "type": "string",
                 "minLength": 1
+              },
+              "guidelineLanguage": {
+                "enum": [
+                  "en",
+                  "pl"
+                ]
               }
             },
             "required": [

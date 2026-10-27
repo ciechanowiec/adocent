@@ -118,9 +118,10 @@ class InitializationTest {
     void keepsAnEditedInitializedFileOnTheNextRun(String relative, @TempDir Path workspace) {
         repositoryAt(workspace);
         new Initialization(workspace, ACCOUNT).performed();
-        Files.writeString(workspace.resolve(relative), HAND_EDIT);
+        String content = CONFIGURATION.equals(relative) ? "version: previous\n# hand edited\n" : HAND_EDIT;
+        Files.writeString(workspace.resolve(relative), content);
         new Initialization(workspace, ACCOUNT).performed();
-        assertEquals(HAND_EDIT, Files.readString(workspace.resolve(relative)));
+        assertEquals(content, Files.readString(workspace.resolve(relative)));
     }
 
     @ParameterizedTest

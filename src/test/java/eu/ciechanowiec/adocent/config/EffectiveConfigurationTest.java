@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.host.YamlText;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;

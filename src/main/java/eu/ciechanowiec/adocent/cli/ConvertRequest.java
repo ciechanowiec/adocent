@@ -1,11 +1,11 @@
 package eu.ciechanowiec.adocent.cli;
 
-import eu.ciechanowiec.adocent.config.ConfigurationFile;
 import eu.ciechanowiec.adocent.config.ConfiguredConversion;
 import eu.ciechanowiec.adocent.config.ConversionProfile;
 import eu.ciechanowiec.adocent.container.ContainerCommand;
 import eu.ciechanowiec.adocent.convert.ConversionRun;
 import eu.ciechanowiec.adocent.convert.OutputFormat;
+import eu.ciechanowiec.adocent.host.ConfigurationFile;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.host.SafePath;

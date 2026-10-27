@@ -1,5 +1,6 @@
 package eu.ciechanowiec.adocent.host;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
@@ -25,9 +26,21 @@ public record ControlledFiles(Path workingDirectory) {
     public void verified() {
         ProjectRepository repository = ProjectRepository.requiredAt(this.workingDirectory());
         new ProjectStructure(repository).verified();
-        new ProjectLayout().controlledFiles().forEach(
+        ProjectLayout layout = new ProjectLayout(WritingGuidelines.in(repository));
+        layout.forbiddenGuidelines().forEach(relative -> forbidden(repository, relative));
+        layout.controlledFiles().forEach(
             relative -> compared(repository, relative)
         );
+    }
+
+    private static void forbidden(ProjectRepository repository, String relative) {
+        Path target = repository.required(repository.root().resolve(relative)).value();
+        if (Files.exists(target)) {
+            throw new FailedRunException(
+                "The configuration setting guidelines forbids %s. Run 'adocent init' to remove it"
+                    .formatted(relative)
+            );
+        }
     }
 
     private static void compared(ProjectRepository repository, String relative) {

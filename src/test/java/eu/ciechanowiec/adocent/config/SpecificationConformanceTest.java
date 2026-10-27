@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.JarVersion;
+import eu.ciechanowiec.adocent.host.YamlText;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCategories;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;

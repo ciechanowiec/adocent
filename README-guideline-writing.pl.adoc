@@ -2813,7 +2813,7 @@ Biblioteka jest otwarta sześć dni w tygodniu. Wypożycza książki, udostępni
 == O dokumencie
 
 . Tekst źródłowy tego dokumentu jest napisany w języku znaczników https://asciidoc.org[AsciiDoc^].
-. Tekst źródłowy tego dokumentu musi być zgodny z link:README-guideline-writing.adoc[Wytycznymi pisania tekstów użytkowych^]. Wytyczne są przechowywane obok tekstu źródłowego w tym samym repozytorium Git.
+. Tekst źródłowy tego dokumentu musi być zgodny z link:README-guideline-writing.pl.adoc[Wytycznymi pisania tekstów użytkowych^]. Wytyczne są przechowywane obok tekstu źródłowego w tym samym repozytorium Git.
 . Aplikacja https://github.com/ciechanowiec/adocent[`adocent`^] sprawdza, konwertuje i obserwuje tekst źródłowy tego dokumentu.
 . *Sprawdzanie*
 +

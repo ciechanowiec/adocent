@@ -1,5 +1,7 @@
 version: ${project.version}
 
+guidelines: [en]
+
 document:
   header: |-
     :reproducible:

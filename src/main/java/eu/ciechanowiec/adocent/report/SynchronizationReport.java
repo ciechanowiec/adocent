@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  * changed. The summary counts every kind of change the run made and names the adocent version the
  * project files now match, which is what tells a reader whether an upgrade reached the repository.
  *
- * @param changed   the files the run created or updated, in the order the run synchronized them
+ * @param changed   the files the run created, updated, or removed, in synchronization order
  * @param unchanged how many project files the run left as they were
  * @param version   the adocent version the project files now match
  * @param elapsed   how long the run took
@@ -33,6 +33,11 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
      */
     public static final String UPDATED = "updated";
 
+    /**
+     * The change of a guideline excluded by the project configuration.
+     */
+    public static final String REMOVED = "removed";
+
     private static final String INDENT = "  ";
 
     private static final String BREAK = "\n";
@@ -43,9 +48,10 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
 
     private static final String UNCHANGED = "unchanged";
 
-    private static final Map<Synchronization.Change, String> WRITTEN = Map.of(
+    private static final Map<Synchronization.Change, String> CHANGES = Map.of(
         Synchronization.Change.CREATED, CREATED,
-        Synchronization.Change.UPDATED, UPDATED
+        Synchronization.Change.UPDATED, UPDATED,
+        Synchronization.Change.REMOVED, REMOVED
     );
 
     /**
@@ -71,10 +77,10 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
         Synchronization synchronization, ShownPath shown, String version, Elapsed elapsed
     ) {
         List<ChangedFile> changed = synchronization.files().stream()
-            .filter(file -> WRITTEN.containsKey(file.change()))
+            .filter(file -> CHANGES.containsKey(file.change()))
             .map(
                 file -> new ChangedFile(
-                    shown.of(file.path()), Optional.ofNullable(WRITTEN.get(file.change())).orElseThrow()
+                    shown.of(file.path()), Optional.ofNullable(CHANGES.get(file.change())).orElseThrow()
                 )
             ).toList();
         return new SynchronizationReport(
@@ -127,6 +133,7 @@ public record SynchronizationReport(List<ChangedFile> changed, long unchanged, S
         return Stream.of(
             Map.entry(CREATED, this.made(CREATED)),
             Map.entry(UPDATED, this.made(UPDATED)),
+            Map.entry(REMOVED, this.made(REMOVED)),
             Map.entry(UNCHANGED, this.unchanged())
         ).filter(counted -> counted.getValue() > 0)
             .map(counted -> "%d %s".formatted(counted.getValue(), counted.getKey()))

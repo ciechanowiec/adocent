@@ -46,11 +46,11 @@ endif::[]
 [[purpose]]
 == Purpose
 
-. Use xref:#adocent[_adocent_] for documents that convey information, such as instructions, reports, specifications, and analyses. Write the source in AsciiDoc and follow the link:README-guideline-writing.adoc[Writing Guideline for Utilitarian Non-Fiction^]. Run the checks during writing and inspect the exported document before delivery.
+. Use xref:#adocent[_adocent_] for documents that convey information, such as instructions, reports, specifications, and analyses. Write the source in AsciiDoc and follow the writing guidelines selected by the xref:#guideline-selection[project settings]. Run the checks during writing and inspect the exported document before delivery.
 . A [[writing-project]]_writing project_ is the Git repository that holds document sources and their settings. [[project-root]]The project root is the top directory of that repository.
 . The writing guideline governs the document's content and wording. The checks detect particular defects in structure, markup, prose, terminology, xref:#citation[citations], and xref:#source-record[source records]. A successful check doesn't establish that every claim is true or that every writing requirement has been satisfied. The author still verifies evidence, reasoning, coverage, and presentation.
 . This manual and its xref:#included-file[included files] define xref:#adocent[_adocent_]'s usage. The JSON listings are references supplied with the application. Edit the xref:#configuration-file[project settings] described in the section xref:#configuration[] to customize a xref:#writing-project[writing project].
-. Give a writing agent this manual, its xref:#included-file[included files], the writing guideline, and the material needed for the document. For example, use this instruction:
+. Give a writing agent this manual, its xref:#included-file[included files], the writing guideline, and the material needed for the document. For example, use this instruction with the default English xref:#guideline-selection[guideline selection]:
 +
 [source,text]
 ----
@@ -204,7 +204,7 @@ adocent convert README.adoc --to html --to pdf --to docx
 [[file-ownership]]
 === File Ownership
 
-. [[controlled-file]]Files marked `controlled` in the xref:#project-file-catalog[project file catalog] belong to the xref:#adocent[installed application]. xref:#initialization[`init`] restores their full contents. A missing or changed controlled file prevents xref:#lint-command[linting] until synchronization restores it.
+. [[controlled-file]]Files marked `controlled` in the xref:#project-file-catalog[project file catalog] belong to the xref:#adocent[installed application]. For each required file, xref:#initialization[`init`] restores the complete contents. A missing or changed file required by this policy prevents xref:#lint-command[linting] until synchronization restores it.
 . [[initialized-file]]Files marked `initialized` are written only when absent. They belong to the xref:#writing-project[writing project]. Repeating xref:#initialization[`init`] preserves their existing contents.
 . [[template-file]]Files marked `template` become project-owned after creation. xref:#initialization[`init`] writes a template only when creating the Git repository and only if the target file is absent. [[guarded-file]]Files marked `guarded` keep their project-owned contents while `init` repairs the effect needed by xref:#adocent[the application].
 . [[project-structure]]xref:#lint-command[Lint] requires every directory and every file under `.adocent/` listed in the xref:#project-file-catalog[project file catalog]. A directory whose `allowAdditionalEntries` value is `false` accepts only listed children. The `optionalDirectories` entries may be absent and allow additional contents when present. Missing paths, wrong file types, and extra entries in closed directories stop lint before document checks.
@@ -221,6 +221,32 @@ adocent convert README.adoc --to html --to pdf --to docx
 include::src/main/resources/reference/project-files.json[]
 ----
 ====
+
+[[writing-guidelines]]
+=== Writing Guidelines
+
+. The [[guideline-selection]]_guideline selection_ is the top-level `guidelines` list in the xref:#configuration-file[configuration file]. It selects the writing guidelines required at the xref:#project-root[project root]. Select `en`, `pl`, or both. The list must contain at least one value, and each value must occur only once. Its order has no effect.
+. An omitted xref:#guideline-selection[guideline selection] defaults to `[en]`. This selection requires `README-guideline-writing.adoc` and forbids `README-guideline-writing.pl.adoc`. New xref:#configuration-file[configuration files] explicitly contain this default:
++
+[source,yaml]
+----
+guidelines: [en]
+----
+. To require both writing guidelines, set the xref:#guideline-selection[guideline selection] as follows:
++
+[source,yaml]
+----
+guidelines: [en, pl]
+----
+. To require `README-guideline-writing.pl.adoc` and forbid `README-guideline-writing.adoc`, set the xref:#guideline-selection[guideline selection] as follows:
++
+[source,yaml]
+----
+guidelines: [pl]
+----
+. Both writing guidelines are xref:#controlled-file[controlled files]. After changing the xref:#guideline-selection[guideline selection], run xref:#initialization[`adocent init`]. The command restores selected guidelines and removes excluded guidelines, including edited copies. It reports each removal. xref:#lint-command[Lint] refuses a missing or changed selected guideline and any excluded guideline that remains present. The xref:#preview[browser preview] applies the same checks when linting.
+. The xref:#guideline-selection[guideline selection] controls files only. It doesn't select the xref:#document-language[document language], change xref:#rule[rules], translate the xref:#starter-document[starter], or rewrite xref:#required-document-fragment[document fragments]. When selecting only Polish, update links to the removed English guideline in existing documents and their configured xref:#required-document-fragment[`document.about` fragments]. Use `README-guideline-writing.pl.adoc` as their target.
+. xref:#initialization[`init`] reads an existing xref:#configuration-file[configuration file] before changing project files. It requires valid YAML with a mapping at its root and a valid xref:#guideline-selection[guideline selection]. It preserves the file's contents and doesn't validate unrelated settings or require a matching xref:#configured-version[version]. This permits synchronization during an upgrade. xref:#lint-command[Lint] still validates the complete configuration.
 
 [[synchronization]]
 === Synchronization
@@ -326,7 +352,7 @@ include::src/main/resources/reference/rules-output.schema.json[]
 . The [[configuration-file]]_configuration file_ is `.adocent/adocent.yaml`. Edit the configuration file to change project settings. xref:#initialization[`init`] creates the file with the xref:#adocent[running application]'s version and xref:#required-document-fragment[default document fragments]. Keep the existing xref:#configured-version[version] and fragments when adding a setting.
 . The xref:#configuration-file[configuration] uses one YAML document without aliases or custom tags. The xref:#configuration-schema[schema] rejects unknown keys and unsupported value shapes. YAML values `on` and `off` are strings in this configuration, so they don't need quotation marks.
 . [[configured-version]]The `version` value must exactly match the version reported by xref:#version-report[`adocent --version`]. xref:#initialization[`init`] doesn't change an existing xref:#configuration-file[configuration file]. After upgrading, edit the version explicitly and check the document again.
-. [[configuration-resolution]]xref:#configuration-file[Configuration] selects each value from the matching xref:#language-override[language override], then the top-level setting, then the built-in default. Each xref:#required-document-fragment[required document fragment] is selected as one full value. Fragments from different levels aren't concatenated.
+. [[configuration-resolution]]xref:#configuration-file[Configuration] selects xref:#required-document-fragment[document fragments] and xref:#rule-entry[rule settings] from the matching xref:#language-override[language override], then the top-level setting, then the built-in default. The repository-wide xref:#guideline-selection[guideline selection] is set only at the top level. Each xref:#required-document-fragment[required document fragment] is selected as one full value. Fragments from different levels aren't concatenated.
 . The `convert.profiles` mapping declares named attribute sets that export variants of a document. The section xref:#conversion-profiles[] explains these variants.
 . The xref:#configuration-schema[configuration schema] gives the full key reference, accepted values, and constraints:
 +

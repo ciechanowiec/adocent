@@ -118,6 +118,7 @@ class InitializationResourceTest {
         );
         String written = Files.readString(target);
         assertTrue(written.startsWith("version: " + new JarVersion().reported() + "\n"));
+        assertTrue(written.contains("\nguidelines: [en]\n"));
         assertTrue(written.contains("\ndocument:\n"));
         assertTrue(written.contains("\n  header: |-\n"));
         assertTrue(written.contains("\n  htmlPreamble: |-\n"));

@@ -11,8 +11,10 @@ import tools.jackson.databind.JsonNode;
  * the initialization resources of the JAR mirror it exactly. Every path is relative to the project
  * repository root and is written with forward slashes, which is how the specification writes it and
  * how a rule reports it.
+ *
+ * @param guidelines the selection governing which controlled guidelines are required
  */
-final class ProjectLayout {
+record ProjectLayout(WritingGuidelines guidelines) {
 
     private static final String ADOCENT = ".adocent";
 
@@ -28,6 +30,10 @@ final class ProjectLayout {
     private static final List<String> TEMPLATES = paths("template");
 
     private static final List<String> GUARDED = paths("guarded");
+
+    ProjectLayout() {
+        this(WritingGuidelines.defaults());
+    }
 
     private static List<String> paths(String policy) {
         return CATALOG.get("files").valueStream()
@@ -56,7 +62,21 @@ final class ProjectLayout {
     }
 
     List<String> controlledFiles() {
-        return CONTROLLED;
+        return CATALOG.get("files").valueStream()
+            .filter(entry -> "controlled".equals(entry.get("policy").asString()))
+            .filter(this::selected)
+            .map(entry -> entry.get("path").asString()).toList();
+    }
+
+    List<String> forbiddenGuidelines() {
+        return CATALOG.get("files").valueStream()
+            .filter(entry -> !this.selected(entry))
+            .map(entry -> entry.get("path").asString()).toList();
+    }
+
+    private boolean selected(JsonNode entry) {
+        return Optional.ofNullable(entry.get("guidelineLanguage"))
+            .map(JsonNode::asString).map(this.guidelines()::includes).orElse(true);
     }
 
     List<String> initializedFiles() {

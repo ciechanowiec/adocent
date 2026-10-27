@@ -1,12 +1,12 @@
 package eu.ciechanowiec.adocent.fixture;
 
 import eu.ciechanowiec.adocent.config.EffectiveConfiguration;
-import eu.ciechanowiec.adocent.config.YamlText;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
+import eu.ciechanowiec.adocent.host.YamlText;
 import eu.ciechanowiec.adocent.output.FindingsJson;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import eu.ciechanowiec.adocent.vocabulary.ProjectVocabulary;

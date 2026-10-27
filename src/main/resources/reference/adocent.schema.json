@@ -10,9 +10,25 @@
   ],
   "properties": {
     "version": {
-      "description": "The `version` value declares the adocent version the project is configured for. adocent refuses a run whose configuration file declares a version other than the version of the running adocent. `adocent --version` reports the version of the running adocent, and `adocent init` writes that version into a configuration file it creates.",
+      "description": "The `version` value declares the adocent version the project is configured for. Lint, conversion, rule listing, and preview require this value to match the running adocent. `adocent --version` reports that version. `adocent init` writes that version into a configuration file it creates, but preserves an existing declaration and permits synchronization before the author updates it.",
       "type": "string",
       "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-((0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*)(\\.(0|[1-9]\\d*|\\d*[A-Za-z-][0-9A-Za-z-]*))*))?(\\+([0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*))?$"
+    },
+    "guidelines": {
+      "description": "The `guidelines` list selects the controlled writing guidelines required at the repository root. `en` selects README-guideline-writing.adoc and `pl` selects README-guideline-writing.pl.adoc. Each selected file is required; each unselected file is forbidden. Initialization restores selected files and removes unselected files. This setting does not change document languages or document fragments.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "en",
+          "pl"
+        ]
+      },
+      "default": [
+        "en"
+      ]
     },
     "defaultLanguage": {
       "description": "The `defaultLanguage` value selects the language of a document whose filename doesn't end in `.pl.adoc`. A filename ending in `.pl.adoc` always selects Polish. The selected language determines the applicable rules and language-specific configuration.",

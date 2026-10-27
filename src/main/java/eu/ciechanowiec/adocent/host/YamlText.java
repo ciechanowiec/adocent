@@ -1,6 +1,5 @@
-package eu.ciechanowiec.adocent.config;
+package eu.ciechanowiec.adocent.host;
 
-import eu.ciechanowiec.adocent.host.FailedRunException;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;

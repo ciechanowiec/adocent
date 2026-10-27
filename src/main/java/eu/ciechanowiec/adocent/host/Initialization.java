@@ -23,11 +23,10 @@ import java.util.stream.Stream;
  * turn, because a file is replaced by one move. Creating the repository is the first write, because the
  * ignore guarantee is read from Git and Git reads it from a repository.
  *
- * <p>What that ordering does not give is an undoing. Once the first write is applied, a failure of a
- * later one leaves the earlier writes standing, and the run keeps no copy of what they replaced. The
- * command is idempotent, so the way back from a half-applied run is to run it again rather than to
- * unwind it. A commit that failed is retried by the next run, because the next run finds the branch
- * still without one.
+ * <p>The original files are retained until synchronization completes. A failed write, removal, or
+ * ignore verification restores those originals and removes newly written files. Git creation and
+ * committing sit outside that transaction. A commit that failed is retried by the next run, because
+ * the next run finds the branch still without one.
  *
  * <p>A foreign file is never read, written, or deleted. Only the paths the layout names are touched,
  * apart from what the initial commit records.
@@ -97,7 +96,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
      */
     private record Targets(
         ProjectRepository repository, List<Path> directories, List<Target> controlled,
-        List<Target> initialized, List<Target> templates, Target ignoreFile
+        List<Target> initialized, List<Target> templates, List<Target> forbidden, Target ignoreFile
     ) {
 
         Targets {
@@ -105,27 +104,39 @@ public record Initialization(Path workingDirectory, HostAccount account) {
             controlled = List.copyOf(controlled);
             initialized = List.copyOf(initialized);
             templates = List.copyOf(templates);
+            forbidden = List.copyOf(forbidden);
         }
 
         static Targets verified(ProjectRepository repository, boolean creating) {
-            ProjectLayout layout = new ProjectLayout();
+            ProjectLayout layout = new ProjectLayout(WritingGuidelines.in(repository));
             return new Targets(
                 repository,
                 verifiedDirectories(repository, layout),
                 verifiedTargets(repository, layout.controlledFiles()),
                 verifiedTargets(repository, layout.initializedFiles()),
                 creating ? verifiedTargets(repository, layout.templateFiles()) : List.of(),
+                verifiedTargets(repository, layout.forbiddenGuidelines()),
                 verifiedTargets(repository, layout.guardedFiles()).getFirst()
             );
         }
 
         List<Synchronization.File> applied(IgnoredPaths ignored) {
             ignored.attainable();
+            List<OriginalFile> originals = Stream.of(
+                this.controlled(), this.initialized(), this.templates(), this.forbidden(), List.of(this.ignoreFile())
+            ).flatMap(List::stream).map(target -> new OriginalFile(target.file())).toList();
+            return new SynchronizationBackup(this.repository(), originals).applied(
+                () -> this.synchronizedFiles(ignored)
+            );
+        }
+
+        private List<Synchronization.File> synchronizedFiles(IgnoredPaths ignored) {
             created(this.directories());
             List<Synchronization.File> files = Stream.of(
                 this.controlled().stream().map(Target::replacing),
                 this.initialized().stream().map(Target::retaining),
-                this.templates().stream().map(Target::retaining)
+                this.templates().stream().map(Target::retaining),
+                this.forbidden().stream().filter(target -> Files.exists(target.file().value())).map(Target::removal)
             ).flatMap(stream -> stream).toList();
             this.written();
             return Stream.concat(files.stream(), Stream.of(this.ignoring(ignored))).toList();
@@ -136,6 +147,7 @@ public record Initialization(Path workingDirectory, HostAccount account) {
             Stream.concat(this.initialized().stream(), this.templates().stream())
                 .filter(target -> !Files.exists(target.file().value()))
                 .forEach(target -> target.written(this.repository()));
+            this.forbidden().forEach(target -> OriginalFile.removed(target.file()));
         }
 
         private Synchronization.File ignoring(IgnoredPaths ignored) {
@@ -220,6 +232,10 @@ public record Initialization(Path workingDirectory, HostAccount account) {
 
         Synchronization.File retaining() {
             return this.changed(Synchronization.Change.UNCHANGED);
+        }
+
+        Synchronization.File removal() {
+            return new Synchronization.File(this.file().value(), Synchronization.Change.REMOVED);
         }
 
         void written(ProjectRepository repository) {

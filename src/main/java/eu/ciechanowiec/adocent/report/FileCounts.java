@@ -11,9 +11,10 @@ import java.util.stream.Stream;
  *
  * @param created   the files the run wrote where nothing stood
  * @param updated   the files the run replaced or added to
+ * @param removed   the excluded guideline files the run deleted
  * @param unchanged the files the run left as they were
  */
-public record FileCounts(long created, long updated, long unchanged) {
+public record FileCounts(long created, long updated, long removed, long unchanged) {
 
     private static final String SEPARATOR = ", ";
 
@@ -25,6 +26,7 @@ public record FileCounts(long created, long updated, long unchanged) {
         List<Map.Entry<String, Long>> made = Stream.of(
             Map.entry(SynchronizationReport.CREATED, this.created()),
             Map.entry(SynchronizationReport.UPDATED, this.updated()),
+            Map.entry(SynchronizationReport.REMOVED, this.removed()),
             Map.entry("unchanged", this.unchanged())
         ).filter(count -> count.getValue() > 0)
             .toList();

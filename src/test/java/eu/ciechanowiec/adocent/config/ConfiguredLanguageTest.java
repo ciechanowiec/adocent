@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.YamlText;
 import org.junit.jupiter.api.Test;
 
 /*

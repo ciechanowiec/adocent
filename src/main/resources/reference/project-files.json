@@ -43,7 +43,14 @@
     {
       "path": "README-guideline-writing.adoc",
       "policy": "controlled",
-      "purpose": "the writing guideline"
+      "purpose": "the English writing guideline",
+      "guidelineLanguage": "en"
+    },
+    {
+      "path": "README-guideline-writing.pl.adoc",
+      "policy": "controlled",
+      "purpose": "the Polish writing guideline",
+      "guidelineLanguage": "pl"
     },
     {
       "path": ".adocent/resources/visuals/.gitkeep",
