@@ -768,7 +768,7 @@ include::src/main/resources/reference/source-records.json[]
 . A form's `extraRequired` fields supplement its type's required fields. A local-law character also requires `Promulgated in` and `Law as of`. The `characters` array restricts the characters a form accepts. For example, an international agreement states whether ratification had statutory consent, lacked that consent, or didn't occur.
 . Choose from this hierarchy. The forms and their exact localized spellings remain in the xref:#source-record-catalog[catalog]:
 +
-[cols="<2,<3,<5",options="header"]
+[cols="<3,<4,<5",options="header"]
 |===
 |Type |Polish label |Scope
 |Polish legal act |`Akt prawa polskiego` |Universally binding acts, local law, internal acts, other acts of state organs, and historical Polish acts.
@@ -792,7 +792,7 @@ include::src/main/resources/reference/source-records.json[]
 . Omit report-series references and database numbers from ruling records, prose, and citation locators. `Source.FieldSchema` checks these contexts in both languages, including ordinary footnotes, while preserving quoted evidence and exact source titles. For example, omit `OSNC 2019, nr 12, poz. 118`, `LEX nr 123`, and `Legalis nr 123`. The court, date, and signature identify the ruling. Its access or archive fields let the reader reach it. Cite the ruling through that record.
 . In a Polish document, `Source.TypeSchema` reports a generic `Legal source` whose identifier matches a Polish journal address, a catalogued Polish court signature, or a European Union act number. It names the specific source type to use. Other legal systems retain the generic type. Use these examples to resolve cases where a title alone doesn't identify the type:
 +
-[cols="<3,<2,<5",options="header"]
+[cols="<3,<3,<5",options="header"]
 |===
 |Source |Type |Record choice
 |[.lang-pl]_Kodeks cywilny_ of 1964 |Polish legal act |Choose `ustawa`. `Kodeks` opens its title.
