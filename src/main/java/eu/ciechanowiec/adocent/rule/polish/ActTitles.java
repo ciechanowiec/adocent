@@ -13,7 +13,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Catalog-backed title contexts; an isolated common word never establishes a title.
+ * Catalog-backed title contexts distinguish a named act from an isolated common word.
  *
  * @param text the wording of one independent prose owner
  */

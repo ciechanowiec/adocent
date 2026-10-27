@@ -66,7 +66,7 @@ public record AuthoredSourceFields(ParsedDocument parsed) {
     /*
      * Unlocated native values are checked once at their owner. Their written field run must stay
      * hidden from the ordinary-line pass even when a continuation mark obscured its native cursor.
-     * Matching the retained value lines only protects that run; it establishes no diagnostic span.
+     * Matching the retained value lines only protects that run. It establishes no diagnostic span.
      */
     private IntStream uncertainLines(SourceRecord record) {
         return record.fields().stream()

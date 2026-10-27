@@ -99,7 +99,7 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
 
     /*
      * A catalog label such as "zd." stays with its designation even when the embedded segmenter
-     * does not know the abbreviation. Only an interior boundary is removed; the sentence after
+     * does not know the abbreviation. Only an interior boundary is removed. The sentence after
      * the complete reference still starts at its original position.
      */
     private static boolean outsideReferences(List<MatchResult> references, int end) {

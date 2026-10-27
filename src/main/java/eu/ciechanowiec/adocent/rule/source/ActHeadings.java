@@ -16,7 +16,7 @@ import java.util.stream.Stream;
  *
  * <p>A reference in running text opens no provision. Bare dotted numbers denote paragraphs,
  * parenthesized numbers points, and parenthesized letters letters. Their literal boundaries
- * survive page breaks. An article heading resets the whole path; repeated headings remain
+ * survive page breaks. An article heading resets the whole path. Repeated headings remain
  * separate so selection can reject ambiguity rather than guess which act was meant.
  *
  * @param text the readable source body with line boundaries retained
