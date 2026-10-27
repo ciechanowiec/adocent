@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.host;
+package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LocatorWord;
 import eu.ciechanowiec.adocent.facts.SourceType;
+import eu.ciechanowiec.adocent.host.CatalogSample;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.notation.LegalUnit;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -27,7 +29,7 @@ class ActLocatorCatalogTest {
 
     @Test
     void declaresExactlyTheImplementedActFormatsAndSourceTypes() {
-        JsonNode formats = new CarriedJson("source-formats").parsed();
+        JsonNode formats = new CatalogSample("source-formats").parsed();
         assertEquals(
             List.of("portable-document", "word", "markup"), formats.get("formats").valueStream()
                 .filter(format -> !format.get("actLocators").isEmpty()).map(format -> format.get("id").asString())
@@ -42,7 +44,7 @@ class ActLocatorCatalogTest {
 
     @Test
     void givesEveryStatutoryUnitAStableKeywordInBothLanguages() {
-        JsonNode keywords = new CarriedJson("source-formats").parsed().get("actLocators").get("keywords");
+        JsonNode keywords = new CatalogSample("source-formats").parsed().get("actLocators").get("keywords");
         assertEquals(
             PolishLegalNotation.units().stream().map(LegalUnit::keyword).collect(Collectors.toSet()),
             Set.copyOf(keywords.propertyNames())
@@ -58,7 +60,7 @@ class ActLocatorCatalogTest {
 
     @Test
     void declaresParagraphLocatorsForEverySupportedActArchive() {
-        JsonNode catalog = new CarriedJson("source-formats").parsed();
+        JsonNode catalog = new CatalogSample("source-formats").parsed();
         List<JsonNode> supported = catalog.get("formats").valueStream()
             .filter(format -> !format.get("actLocators").isEmpty()).toList();
         for (JsonNode format : supported) {
@@ -71,8 +73,8 @@ class ActLocatorCatalogTest {
     @ParameterizedTest
     @ValueSource(strings = {"sourceTypes", "keywords", "grammar", "headings", "limitations", "outerUnit"})
     void refusesAnIncompleteActLocatorContract(String property) {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("source-formats").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("source-formats").parsed();
         ((ObjectNode) catalog.get("actLocators")).remove(property);
-        assertThrows(FailedRunException.class, () -> new CarriedJson("source-formats").parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample("source-formats").parsed(catalog.toString()));
     }
 }

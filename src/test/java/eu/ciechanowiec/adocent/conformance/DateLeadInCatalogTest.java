@@ -1,10 +1,12 @@
-package eu.ciechanowiec.adocent.host;
+package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LegalProseWording;
+import eu.ciechanowiec.adocent.host.CatalogSample;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.notation.DateLeadInForm;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -46,19 +48,19 @@ class DateLeadInCatalogTest {
             "[{\"form\":\"z dnia\",\"canonical\":\"z\"},{\"form\":\"z dnia\",\"canonical\":\"z\"}]"}
     )
     void rejectsMissingPaddedDuplicatedAndUnknownCatalogData(String entries) {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("polish-legal-notation").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.set("dateLeadIns", JsonMapper.shared().readTree(entries));
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
         );
     }
 
     @Test
     void requiresTheDateLeadInCatalog() {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("polish-legal-notation").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.remove("dateLeadIns");
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
         );
     }
 }

@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.host;
+package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.host.CatalogSample;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.util.Arrays;
@@ -31,7 +33,7 @@ class LanguageToolPolicyTest {
 
     @Test
     void namesExistingBuiltInAndUpstreamRulesWithoutDuplicatingDefaultExceptions() {
-        JsonNode policy = new CarriedJson(CATALOG).parsed();
+        JsonNode policy = new CatalogSample(CATALOG).parsed();
         Set<RuleId> upstream = Arrays.stream(Language.values())
             .flatMap(language -> new LanguageToolCatalog(language).available().stream())
             .collect(Collectors.toUnmodifiableSet());
@@ -56,17 +58,17 @@ class LanguageToolPolicyTest {
 
     @Test
     void requiresTheConditionalPolicySection() {
-        ObjectNode catalog = (ObjectNode) new CarriedJson(CATALOG).parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample(CATALOG).parsed();
         catalog.remove(CONDITIONAL);
-        assertThrows(FailedRunException.class, () -> new CarriedJson(CATALOG).parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).parsed(catalog.toString()));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"rule", "ids", "reason"})
     void requiresTheConditionIdentitiesAndExplanation(String field) {
-        ObjectNode catalog = (ObjectNode) new CarriedJson(CATALOG).parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample(CATALOG).parsed();
         ((ObjectNode) catalog.get(CONDITIONAL).get(0)).remove(field);
-        assertThrows(FailedRunException.class, () -> new CarriedJson(CATALOG).parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).parsed(catalog.toString()));
     }
 
     @ParameterizedTest
@@ -79,8 +81,8 @@ class LanguageToolPolicyTest {
             "[{\"rule\":\"Markup.NoDashes\",\"ids\":[\"ONE\"],\"reason\":\"Reason\",\"extra\":true}]"}
     )
     void refusesMalformedOrExtensibleCompatibilityDefinitions(String entries) {
-        ObjectNode catalog = (ObjectNode) new CarriedJson(CATALOG).parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample(CATALOG).parsed();
         catalog.set(CONDITIONAL, JsonMapper.shared().readTree(entries));
-        assertThrows(FailedRunException.class, () -> new CarriedJson(CATALOG).parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).parsed(catalog.toString()));
     }
 }

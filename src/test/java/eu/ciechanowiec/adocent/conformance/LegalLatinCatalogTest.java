@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.host;
+package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LegalProseWording;
+import eu.ciechanowiec.adocent.host.CatalogSample;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.notation.LegalReplacement;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
@@ -34,7 +36,7 @@ class LegalLatinCatalogTest {
         assertEquals(entry("bona fide").replacement(), entry("in bona fide").replacement());
         assertEquals(entry("de iure").replacement(), entry("de jure").replacement());
         assertEquals(
-            List.of("en", "en"), new CarriedJson("polish-legal-notation").parsed().get("replacements")
+            List.of("en", "en"), new CatalogSample("polish-legal-notation").parsed().get("replacements")
                 .valueStream().filter(value -> value.get("source").asString().contains("-"))
                 .map(value -> value.get("language").asString()).toList()
         );
@@ -100,12 +102,12 @@ class LegalLatinCatalogTest {
     }
 
     private static ObjectNode catalog() {
-        return (ObjectNode) new CarriedJson("polish-legal-notation").parsed();
+        return (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
     }
 
     private static void assertInvalid(JsonNode catalog) {
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
         );
     }
 }

@@ -1,8 +1,10 @@
-package eu.ciechanowiec.adocent.host;
+package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import eu.ciechanowiec.adocent.host.CatalogSample;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -21,19 +23,19 @@ class MarginalLocatorCatalogTest {
     @ParameterizedTest
     @ValueSource(strings = {"[]", "[\"\"]", "[\" Nb\"]", "[\"Nb \"]", "[\"Nb\",\"Nb\"]", "[{}]"})
     void rejectsMissingPaddedDuplicatedOrUnstructuredLocatorLabels(String entries) {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("polish-legal-notation").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.set("rejectedLocators", JsonMapper.shared().readTree(entries));
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
         );
     }
 
     @Test
     void requiresTheRejectedLocatorCatalog() {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("polish-legal-notation").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.remove("rejectedLocators");
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
         );
     }
 }

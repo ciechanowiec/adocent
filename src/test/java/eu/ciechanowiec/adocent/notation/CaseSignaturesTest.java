@@ -1,13 +1,10 @@
-package eu.ciechanowiec.adocent.host;
+package eu.ciechanowiec.adocent.notation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import eu.ciechanowiec.adocent.notation.CaseSignature;
-import eu.ciechanowiec.adocent.notation.CaseSignatures;
-import eu.ciechanowiec.adocent.notation.CourtRepertory;
-import eu.ciechanowiec.adocent.notation.LegalSourceCatalog;
+import eu.ciechanowiec.adocent.host.CarriedJson;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;

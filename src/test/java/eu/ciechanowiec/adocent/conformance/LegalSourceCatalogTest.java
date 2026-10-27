@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.host;
+package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LegalType;
 import eu.ciechanowiec.adocent.facts.LegalValue;
+import eu.ciechanowiec.adocent.host.CarriedResource;
+import eu.ciechanowiec.adocent.host.CatalogSample;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.notation.CourtRepertory;
 import eu.ciechanowiec.adocent.notation.LegalForm;
 import eu.ciechanowiec.adocent.notation.LegalJournal;
@@ -37,7 +40,7 @@ class LegalSourceCatalogTest {
                     .distinct().count()
             );
         }
-        Set<String> fields = new CarriedJson("source-records").parsed().get("types").valueStream()
+        Set<String> fields = new CatalogSample("source-records").parsed().get("types").valueStream()
             .filter(entry -> type.id().equals(entry.get("id").asString())).flatMap(
                 entry -> java.util.stream.Stream.concat(
                     entry.get("required").valueStream(), entry.get("optional").valueStream()
@@ -104,7 +107,7 @@ class LegalSourceCatalogTest {
         assertEquals(repertories.size(), repertories.stream().map(CourtRepertory::id).distinct().count());
         assertTrue(repertories.stream().allMatch(repertory -> Set.of("polish", "eu").contains(repertory.legalOrder())));
         assertTrue(repertories.stream().anyMatch(repertory -> repertory.symbols().contains("ACa")));
-        JsonNode definitions = new CarriedJson("source-records").parsed().get("repertories");
+        JsonNode definitions = new CatalogSample("source-records").parsed().get("repertories");
         assertTrue(
             definitions.valueStream().allMatch(entry -> entry.get("basis").get("url").asString().startsWith("https://"))
         );
@@ -117,12 +120,12 @@ class LegalSourceCatalogTest {
     void rejectsUndeclaredFormPropertiesAndFieldShapes() {
         String source = new CarriedResource("/reference/source-records.json").text();
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("source-records").parsed(
+            FailedRunException.class, () -> new CatalogSample("source-records").parsed(
                 source.replace("\"lemma\": \"ustawa\"", "\"lemma\": \"ustawa\", \"configurable\": true")
             )
         );
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("source-records").parsed(
+            FailedRunException.class, () -> new CatalogSample("source-records").parsed(
                 source.replace("\"shape\": \"act-standing\"", "\"shape\": \"draft-act\"")
             )
         );

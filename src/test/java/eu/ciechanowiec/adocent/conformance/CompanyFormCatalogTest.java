@@ -1,9 +1,11 @@
-package eu.ciechanowiec.adocent.host;
+package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.CatalogSample;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.notation.CompanyForm;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import java.util.List;
@@ -36,19 +38,19 @@ class CompanyFormCatalogTest {
     @ParameterizedTest
     @ValueSource(strings = {"abbreviation", "form", "basis", "rejected"})
     void refusesMissingCompanyContractFields(String field) {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("polish-legal-notation").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         ((ObjectNode) catalog.get("companyForms").get(0)).remove(field);
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
         );
     }
 
     @Test
     void refusesAnEmptyRejectionList() {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("polish-legal-notation").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         ((ArrayNode) catalog.get("companyForms").get(0).get("rejected")).removeAll();
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
         );
     }
 }

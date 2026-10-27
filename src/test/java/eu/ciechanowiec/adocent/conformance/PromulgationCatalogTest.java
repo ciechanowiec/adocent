@@ -1,4 +1,4 @@
-package eu.ciechanowiec.adocent.host;
+package eu.ciechanowiec.adocent.conformance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.CatalogSample;
+import eu.ciechanowiec.adocent.host.FailedRunException;
 import eu.ciechanowiec.adocent.notation.JournalReferences;
 import eu.ciechanowiec.adocent.notation.LegalJournal;
 import eu.ciechanowiec.adocent.notation.LegalSourceCatalog;
@@ -75,10 +77,10 @@ class PromulgationCatalogTest {
     @ParameterizedTest
     @ValueSource(strings = {"form", "reason"})
     void requiresBothPhraseIdentityAndExplanation(String field) {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("polish-legal-notation").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         ((ObjectNode) catalog.get("promulgationPhrases").get(0)).remove(field);
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
         );
     }
 
@@ -90,20 +92,20 @@ class PromulgationCatalogTest {
             "[{\"form\":\"x\",\"reason\":\"legal.prose.belongsInRecord\",\"extra\":true}]"}
     )
     void rejectsMalformedOrExtensiblePhraseDefinitions(String entries) {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("polish-legal-notation").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.set("promulgationPhrases", JsonMapper.shared().readTree(entries));
         assertThrows(
-            FailedRunException.class, () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
         );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"[]", "[{}]", "[{\"pattern\":\"x\",\"regex\":\"\"}]"})
     void rejectsIncompleteAdditionalJournalForms(String entries) {
-        ObjectNode catalog = (ObjectNode) new CarriedJson("source-records").parsed();
+        ObjectNode catalog = (ObjectNode) new CatalogSample("source-records").parsed();
         ObjectNode journal = (ObjectNode) catalog.get("journals").valueStream()
             .filter(entry -> "OJEU".equals(entry.get("id").asString())).findFirst().orElseThrow();
         journal.set("additionalForms", JsonMapper.shared().readTree(entries));
-        assertThrows(FailedRunException.class, () -> new CarriedJson("source-records").parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample("source-records").parsed(catalog.toString()));
     }
 }
