@@ -265,11 +265,11 @@
     "rejected": [
       {
         "form": "(dalej: SHORT)",
-        "pattern": "\\(\\s*dalej\\s*:\\s*{short}\\s*\\)"
+        "pattern": "\\(\\s*dalej\\s*:\\s*[\"\\u201e\\u201c]?{short}[\"\\u201d\\u201c]?\\s*\\)"
       },
       {
         "form": "(dalej jako: SHORT)",
-        "pattern": "\\(\\s*dalej\\s+jako\\s*:\\s*{short}\\s*\\)"
+        "pattern": "\\(\\s*dalej\\s+jako\\s*:\\s*[\"\\u201e\\u201c]?{short}[\"\\u201d\\u201c]?\\s*\\)"
       },
       {
         "form": "(dalej \"SHORT\")",
@@ -277,9 +277,10 @@
       },
       {
         "form": ", zwana dalej SHORT,",
-        "pattern": ",\\s*zwan(?:a|y|e|ą|ego|ej|ych|ymi)\\s+dalej\\s+{short}\\s*,"
+        "pattern": ",\\s*zwan(?:a|y|e|ą|ego|ej|emu|ym|ych|ymi|i)\\s+dalej\\s+[\"\\u201e\\u201c]?{short}[\"\\u201d\\u201c]?\\s*,"
       }
-    ]
+    ],
+    "definedTermPattern": "\\p{Lu}[\\p{L}\\p{M}-]*(?:\\s+\\p{L}[\\p{L}\\p{M}-]*)*"
   },
   "replacements": [
     {

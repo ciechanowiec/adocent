@@ -157,5 +157,10 @@
     "rule": "Polish.LegalLatin",
     "counterparts": [],
     "reason": "Plain English also avoids unnecessary Latin, but this catalog supplies Polish legal meanings and two statutory Polish terms. English substitutes depend on the jurisdiction and sense; no English rule or LanguageTool counterpart reliably covers this complete list. English prose therefore has no equivalent closed-list check."
+  },
+  {
+    "rule": "Polish.DefinitionForm",
+    "counterparts": [],
+    "reason": "The redundant dalej and zwana dalej introductions and their grammatical cases belong to Polish legal prose. English naming phrases have different grammar; Terminology.Acronyms checks English acronym introductions, but no reliable English rule identifies the full set of Polish defined-term forms."
   }
 ]

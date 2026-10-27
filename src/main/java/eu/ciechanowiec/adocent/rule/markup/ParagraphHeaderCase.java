@@ -5,6 +5,7 @@ import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.polish.DefinedTerms;
 import eu.ciechanowiec.adocent.rule.wording.HeadingCase;
 import eu.ciechanowiec.adocent.rule.wording.SentenceCase;
 import eu.ciechanowiec.adocent.rule.wording.TerminalMark;
@@ -32,11 +33,15 @@ record ParagraphHeaderCase(Vocabulary vocabulary) implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         SentenceCase sentence = SentenceCase.of(parsed, this.vocabulary());
-        return new ParagraphHeaders(parsed).all().stream().flatMap(header -> this.on(header, sentence)).toList();
+        DefinedTerms defined = DefinedTerms.of(parsed);
+        return new ParagraphHeaders(parsed).all().stream().flatMap(header -> this.on(header, sentence, defined))
+            .toList();
     }
 
-    private Stream<Finding> on(ParagraphHeader header, SentenceCase sentence) {
-        HeadingCase casing = new HeadingCase(MarkupLine.codeMasked(header.text()), List.of(), this.vocabulary());
+    private Stream<Finding> on(ParagraphHeader header, SentenceCase sentence, DefinedTerms defined) {
+        HeadingCase casing = new HeadingCase(
+            defined.masked(MarkupLine.codeMasked(header.text())), List.of(), this.vocabulary()
+        );
         boolean initial = casing.opening(header.text()).map(HeadingCase::capitalized).orElse(true);
         boolean later = sentence.lowered(casing, header.text());
         Optional<Finding> caseFinding = initial && later ? Optional.empty()

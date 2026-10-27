@@ -141,6 +141,15 @@ public final class PolishLegalNotation {
     }
 
     /**
+     * Gives the grammar of capitalized defined names, without abbreviation letter matching.
+     *
+     * @return the catalog's short-name pattern
+     */
+    public static String definedTermPattern() {
+        return CATALOG.get("introductions").get("definedTermPattern").asString();
+    }
+
+    /**
      * Gives the closed list of Latin expressions and English loans with their Polish meanings.
      *
      * @return replacements with stable wording references for contextual notes

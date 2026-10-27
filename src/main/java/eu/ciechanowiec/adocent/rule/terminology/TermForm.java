@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import eu.ciechanowiec.adocent.rule.polish.DefinedTerms;
 import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
 import eu.ciechanowiec.adocent.rule.wording.Wording;
@@ -102,8 +103,16 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static List<WordedLine> lines(ParsedDocument parsed) {
         Set<String> examples = examples(parsed.document().source().lines());
+        DefinedTerms defined = DefinedTerms.of(parsed);
         return new Wording(parsed).lines().stream()
             .filter(line -> !examples.contains(place(line.masked())))
+            .map(
+                line -> new WordedLine(
+                    new SourceLine(
+                        line.masked().path(), line.masked().number(), defined.masked(line.wording())
+                    )
+                )
+            )
             .toList();
     }
 

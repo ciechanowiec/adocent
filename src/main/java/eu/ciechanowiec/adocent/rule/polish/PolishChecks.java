@@ -50,7 +50,8 @@ public record PolishChecks(Vocabulary vocabulary, boolean expandInEachSection) {
             new ActTypeCase(),
             new CaseCitation(),
             new CompanyFormAbbreviation(),
-            new LegalLatin(this.vocabulary())
+            new LegalLatin(this.vocabulary()),
+            new DefinitionForm()
         );
     }
 

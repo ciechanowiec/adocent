@@ -1,0 +1,5 @@
+= Dokument
+
+// The quoted introductory form is the subject of this example.
+// adocent-disable-next-line Polish.DefinitionForm
+ABC (dalej: Spółka).

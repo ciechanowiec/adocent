@@ -1,0 +1,12 @@
+= Dokument
+
+----
+ABC (dalej: Spółka).
+----
+
+[quote]
+____
+ABC (dalej: Spółka).
+____
+
+ABC (dalej: Spółka).

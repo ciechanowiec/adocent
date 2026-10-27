@@ -56,12 +56,24 @@ class LegalNotationCatalogTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"units", "designations", "ordinals", "designationNotation", "unitPhrases"})
+    @ValueSource(strings = {"units", "designations", "ordinals", "designationNotation", "unitPhrases", "introductions"})
     void refusesAMissingGrammarSection(String section) {
         tools.jackson.databind.node.ObjectNode catalog = (tools.jackson.databind.node.ObjectNode) new CarriedJson(
             "polish-legal-notation"
         ).parsed();
         catalog.remove(section);
+        assertThrows(
+            FailedRunException.class,
+            () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())
+        );
+    }
+
+    @Test
+    void requiresTheCapitalizedDefinedTermGrammar() {
+        tools.jackson.databind.node.ObjectNode catalog = (tools.jackson.databind.node.ObjectNode) new CarriedJson(
+            "polish-legal-notation"
+        ).parsed();
+        ((tools.jackson.databind.node.ObjectNode) catalog.get("introductions")).remove("definedTermPattern");
         assertThrows(
             FailedRunException.class,
             () -> new CarriedJson("polish-legal-notation").parsed(catalog.toString())

@@ -2094,5 +2094,16 @@
     "rationale": "Use the Polish replacement from the closed legal notation catalog. Plain, emphasized and language-marked expressions remain checked, including Latin blocks. Match whole expressions without inflection and prefer the longest overlapping phrase. Quotations, exact source titles, code and exact multiword project names keep their wording. Review the replacement in context and state the event that starts a retrospective effect.",
     "reference": "README.adoc#polish-legal-writing",
     "failingExample": "Sąd zastosował wnioskowanie a contrario."
+  },
+  {
+    "id": "Polish.DefinitionForm",
+    "group": "Polish",
+    "name": "DefinitionForm",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Short names introduced with redundant dalej wording instead of direct parentheses",
+    "rationale": "A short name follows its full name directly in parentheses. Capitalized defined terms retain their case and dictionary inflections in terminology and heading checks.",
+    "reference": "README-guideline-writing.adoc#acronyms-and-abbreviations",
+    "failingExample": "ABC sp. z o.o. (dalej: Spółka) zawiera umowę."
   }
 ]

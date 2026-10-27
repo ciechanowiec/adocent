@@ -49,8 +49,9 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
         SentenceCase sentence = SentenceCase.declined(parsed, this.vocabulary());
+        DefinedTerms defined = DefinedTerms.of(parsed);
         return new Wording(parsed).headings().stream()
-            .filter(heading -> !this.sentenced(heading, sentence))
+            .filter(heading -> !this.sentenced(heading, sentence, defined))
             .map(HeadingSentenceCase::at)
             .toList();
     }
@@ -59,9 +60,9 @@ record HeadingSentenceCase(Vocabulary vocabulary) implements BuiltInCheck {
      * A heading whose words say nothing about its case is left alone, which is what an empty list of
      * ordinary words yields here: the first word settles nothing and nothing follows it to count.
      */
-    private boolean sentenced(WordedHeading heading, SentenceCase sentence) {
+    private boolean sentenced(WordedHeading heading, SentenceCase sentence, DefinedTerms defined) {
         HeadingTitle title = HeadingTitle.of(heading);
-        HeadingCase casing = new HeadingCase(title.wording(), List.of(), this.vocabulary());
+        HeadingCase casing = new HeadingCase(defined.masked(title.wording()), List.of(), this.vocabulary());
         List<Integer> reopened = Stream.concat(casing.reopenedIndices().stream(), casing.quotedIndices().stream())
             .toList();
         List<Integer> later = casing.laterIndices(title.written()).stream()

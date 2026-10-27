@@ -1,0 +1,18 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.DefinitionForm",
+    "message": "Write '(Spółka)' directly after the full name, without introductory wording",
+    "line": 3,
+    "column": 16,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.DefinitionForm",
+    "message": "Write '(Spółka)' directly after the full name, without introductory wording",
+    "line": 5,
+    "column": 15,
+    "severity": "error"
+  }
+]
