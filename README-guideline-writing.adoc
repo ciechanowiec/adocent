@@ -1066,7 +1066,7 @@ A project's _Approved Budget_ is the spending limit authorized by its board. The
 [[acronyms-and-abbreviations]]
 ==== Unfamiliar Acronyms Expanded at First Use
 
-An acronym is expanded at its first occurrence in the document and at its first occurrence in each top-level section, in the form _Expanded Form (ACRONYM)_. After each expansion, the acronym is used until another required expansion. A project may configure whether expansions repeat in each top-level section. Abbreviations of normative acts are introduced once in the document by default. Acronyms more recognizable than their expansions, such as DNA, UTC, and PDF, need not be expanded, except where the expansion adds information the reader needs.
+An unfamiliar acronym is expanded at its first occurrence in the document in the form _Expanded Form (ACRONYM)_. By default, repeat the expansion at its first occurrence in each top-level section. A project may configure whether expansions repeat in each top-level section. Abbreviations of normative acts are introduced once in the document by default. After each expansion, use the acronym until another expansion is required. Acronyms more recognizable than their expansions, such as DNA, UTC, and PDF, need not be expanded, except where the expansion adds information the reader needs.
 
 [.bad-example]
 .{bad-icon} Bad example

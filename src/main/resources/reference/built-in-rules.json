@@ -631,7 +631,7 @@
     "summary": "Typographic quotation mark",
     "rationale": "A curly quotation mark is direction-sensitive, so a quotation edited later ends up opening with the mark that closes it and nothing in the source shows it.",
     "reference": "README.adoc#lint-coverage",
-    "failingExample": "The vendor calls it a “lease” rather than a loan."
+    "failingExample": "The vendor calls it a \u201clease\u201d rather than a loan."
   },
   {
     "id": "Markup.CodedComma",
@@ -675,7 +675,7 @@
     "summary": "Single-character ellipsis",
     "rationale": "The one-character ellipsis is indistinguishable on the page from three periods and quite distinguishable to a search, a diff and a terminal that cannot render it.",
     "reference": "README.adoc#lint-coverage",
-    "failingExample": "The pool grows, the leases pile up… and the handler blocks."
+    "failingExample": "The pool grows, the leases pile up\u2026 and the handler blocks."
   },
   {
     "id": "Markup.NoBreakSpace",

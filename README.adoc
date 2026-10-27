@@ -397,7 +397,7 @@ languages:
 ----
 . An all-capital word that the dictionary of the document language knows is ordinary wording rather than an acronym in three places. These are a word of five letters, a word beside another such word, and a word that alone fills a bold label at the start of its line. For example, `KEEP OUT`, `*NOTE*`, and Polish `*WAŻNE*` need no expansion, while a four-letter word such as `CARE` in a sentence stays subject to the check. Italics don't change this reading, so `+_NATO_+` needs its full name and `+_COVER_+` doesn't.
 . An admonition paragraph, such as `NOTE: The gate is open.`, renders the same box as a delimited `[NOTE]` block. Its label, `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, or `CAUTION`, isn't an acronym, and `Structure.NumberedParagraphs` doesn't count the admonition among the paragraphs of its section.
-. The xref:#wording-catalog[wording catalog] in the section xref:#localized-wording[] defines exact labels for xref:#source-record[source records], xref:#citation[citations], and automatic rendering text. Ordinary source titles and xref:#quote[quotations] retain their original wording.
+. The xref:#wording-catalog[wording catalog] in the section xref:#localized-wording[] defines exact labels for xref:#source-record[source records], xref:#citation[citations], and automatic rendering text. Source titles retain their original language, subject to the authored date and currency conventions in the section xref:#polish-legal-writing[]. Verbatim xref:#quote[quotations] retain their original wording.
 
 [[rule-settings]]
 === Rule Settings
@@ -438,7 +438,7 @@ Really Simple Security
 . The xref:#project-vocabulary[vocabulary file] ignores leading and trailing whitespace, empty lines, comments, and duplicate xref:#vocabulary-entry[entries]. Use one ordinary space between words. Tabs, repeated internal spaces, malformed brackets, and punctuation-only entries are invalid. The file doesn't accept general regular expressions.
 . xref:#project-vocabulary[Project vocabulary] adds terms to the embedded vocabulary and the language's spelling dictionary. A xref:#vocabulary-entry[single-word entry] accepts its spelling and fixes its case when no bracketed first letter is used. A project term also affects the acronym check. A declared word with a period inside, such as `Ops.Hub`, isn't read as two sentences without a space between them. Other grammar checks keep their own scope.
 . The embedded Polish vocabulary accepts the file system term `i-węzeł` in its singular and plural forms, including a capital initial letter at the start of a sentence. These entries apply to Polish passages and preserve the spelling checks for surrounding words.
-. [[exact-name]]An exact multiword name in the xref:#project-vocabulary[project vocabulary] has broader protection within that whole phrase. It preserves its prose wording, dates, character choices, and English spelling choices. List case and spelling checks also preserve it. An exact article-and-name phrase can override the English article check. A partial name or a name in another case keeps the ordinary checks.
+. [[exact-name]]An exact multiword name in the xref:#project-vocabulary[project vocabulary] has broader protection within that whole phrase. It preserves its prose wording, dates, character choices, and English spelling choices. `Polish.CurrencyCode` and `Polish.DateLeadIn` retain the scopes stated in the section xref:#polish-legal-writing[]. List case and spelling checks also preserve an exact name. An exact article-and-name phrase can override the English article check. A partial name or a name in another case keeps the ordinary checks.
 . A shortened word inside an xref:#exact-name[exact multiword name], such as `init` in `init container`, isn't reported. Neither is one inside the name with an ending on its last word, as in `init containers`.
 
 [[rules-and-exceptions]]
@@ -515,7 +515,7 @@ include::src/main/resources/reference/language-parity.json[]
 . `Prose.OxfordComma` reads a series that ends a sentence. Each item has one to five words or is a code span, and it holds no comma, `and`, or `or`. A series of single words is always read. A series with longer items is reported when it has at least two commas or when every item after the first opens with an article. It isn't reported when an item between commas opens with a preposition, a subordinator, a relative word, or a similar word, as `if the disk fills` does. For example, `a torch, a blanket and a radio` is reported, while `After the upgrade, first stop the service and rebuild the cache.` isn't.
 . `English.ConsistentSpelling` and `Polish.ConsistentSpelling` report mixing the spelling variants they recognize. Either accepted variant can establish the document's choice. Inflections within one Polish spelling family remain consistent. Quotations and exact project names preserve their wording and don't establish the author's spelling choice.
 . `Polish.OpeningPhraseComma` reports a comma after a phrase that opens a sentence without a verb, as in `W przypadku płatności elektronicznych, wydrukuj dowód opłaty.` The opening phrases are `W przypadku`, `W zależności od`, `Dzięki`, `Z uwagi na`, `Ze względu na`, `W razie`, and `Na podstawie`. The rule reads the first comma of the sentence. It reports the comma when the dictionary knows every word before it and none of them is a verb form or a word that opens a clause, such as `że`, `gdy`, or `jeśli`. Verb, imperative, and predicative forms count as verb forms, and so do `to` and `jest`. Remove the reported comma.
-. `Polish.OpeningPhraseComma` doesn't report the comma when the next word opens a clause, as `który`, `czyli`, `co`, `jak`, or `gdzie` does. Nor does it report the comma when the words up to the next comma have no verb, as in an apposition, or when the comma stands inside an unclosed parenthesis. A comma between list members isn't reported either: a conjunction such as `lub` or `oraz` comes before the next verb, and the word after the comma has a case of the word before it, as in `W przypadku pytań, uwag lub wątpliwości prosimy o kontakt.` For example, `W przypadku, gdy ...` and `Dzięki temu, że ...` aren't reported. English has no counterpart, because an English sentence often puts a comma after its opening phrase.
+. `Polish.OpeningPhraseComma` doesn't report the comma when the next word opens a clause, as `który`, `czyli`, `co`, `jak`, or `gdzie` does. Nor does it report the comma when the words up to the next comma have no verb, as in an apposition, or when the comma stands inside an unclosed parenthesis. A comma between list members isn't reported either: a conjunction such as `lub` or `oraz` comes before the next verb, and the word after the comma has a case of the word before it, as in `W przypadku pytań, uwag lub wątpliwości prosimy o kontakt.` For example, `+W przypadku, gdy ...+` and `+Dzięki temu, że ...+` aren't reported. English has no counterpart, because an English sentence often puts a comma after its opening phrase.
 . `Polish.OrdinalPeriod` reports an ordinal number written in digits without its period. It reads a number directly before `roku życia`, `dniu`, `tygodniu`, or `miesiącu`, which only an ordinal number can precede. For example, `do ukończenia 18 roku życia` and `w 14 dniu` are reported, while `w 2020 roku`, `3 dni`, and `18 lat` aren't. Write the period after the number, as in `18. roku życia`. English has no counterpart, because it writes an ordinal number with a suffix, as in `18th`.
 . Clock checks recognize twelve-hour expressions such as `5 pm` in both languages, including hours with minutes or seconds. The product requires the twenty-four-hour form. The redundancy check recognizes English and Polish wording for the part of the day.
 . When `Convention.Clock` reports a time, `Convention.DateCase` and `Convention.DateSpacing` don't report it, because the twenty-four-hour form also repairs the `am` or `pm` marker. For example, `9am` receives one finding.
@@ -702,7 +702,7 @@ Not archived:: Hypothetical record supplied for this example.
 . The abbreviation's letters must match the title you supply, under the letter-matching rules for acronyms. Date clauses, issuing bodies, act numbers, and a prefix before a code title supply no letters. For example, `ustawa z 26 stycznia 2023 r. o fundacji rodzinnej (u.f.r.)` is valid. Findings ask for the full title without proposing one.
 . A word such as `ustawa`, `prawo`, or `decyzja` alone doesn't establish an act title. A title needs a subject, issuer, date, or code title after its legal form. A proper title head needs its name. Ordinary phrases such as `prawo pracy`, `prawo Newtona`, `statut spółki`, and `regulamin pracy` remain ordinary wording without a named title or explicit introduction. The source catalog declares the legal forms and proper title heads.
 . Use direct parentheses, without `dalej` or `zwana dalej`. An act title followed by `(art. 5)` or `(zob. niżej)` doesn't introduce an abbreviation. By default, introduce each act abbreviation once in the document. Set `Polish.ActAbbreviation.expandInEachSection` to `true` to require another introduction in each top-level section.
-. `Polish.DefinitionForm` reports short names introduced by `(dalej: ...)`, `(dalej jako: ...)`, `(dalej "...")`, or `, zwana dalej ...,`. Write the short name in parentheses directly after its full name. For example, write `ABC sp. z o.o. z siedzibą w Krakowie (Spółka)`. The correction uses an unambiguous dictionary nominative, as in `(Spółka)` instead of `, zwana dalej Spółką,`. It preserves grammatical number, gender, and following complements. An ambiguous nominative needs your correction.
+. `Polish.DefinitionForm` reports short names introduced by `+(dalej: ...)+`, `+(dalej jako: ...)+`, `+(dalej "...")+`, or `+, zwana dalej ...,+`. Write the short name in parentheses directly after its full name. For example, write `ABC sp. z o.o. z siedzibą w Krakowie (Spółka)`. The correction uses an unambiguous dictionary nominative, as in `(Spółka)` instead of `, zwana dalej Spółką,`. It preserves grammatical number, gender, and following complements. An ambiguous nominative needs your correction.
 . A capitalized defined term needs no matching letters. `Terminology.TermForm`, `Polish.HeadingSentenceCase`, and `Markup.ParagraphHeaderCase` preserve its written case and dictionary inflections, such as `Spółki` and `Spółce`. Lowercase ordinary uses of `spółka` remain separate. This protection doesn't add project vocabulary or waive other checks. Quotations, code, source titles, and source fields establish no defined terms. Separate paragraphs, items, cells, and ordinary notes can't combine into one introduction. A direct parenthesis containing `art. 5` or `zob. niżej` establishes no term and receives no definition-form finding.
 . `Polish.ActTypeCase` keeps common forms lowercase inside sentences. For example, write `Fundacje reguluje ustawa o fundacji rodzinnej`. Capitalize the opening word of a sentence, heading, or list item. Proper heads retain their capital and grammatical ending, as in `Kodeksu spółek handlowych` and `Prawa upadłościowego`.
 . `Polish.LegalLatin` reports each Latin expression and English legal loanword in the `replacements` section of the xref:#polish-legal-notation-catalog[catalog]. Use the proposed Polish wording and review it in context. The list is closed and has no project extension. Matching ignores letter case, accepts whitespace between words, and adds no inflections. When expressions overlap, the longest phrase receives one finding.
@@ -719,8 +719,8 @@ Not archived:: Hypothetical record supplied for this example.
 . The rule reads each paragraph, heading, list item, cell, caption, ordinary footnote, and citation locator separately. It reports a missing date or misplaced signature. `Convention.DateFormat` reports a numeric date in body prose. `Polish.CaseCitation` checks the date itself in an ordinary footnote or citation locator.
 . Generic acronym, spelling, and case checks accept a recognized signature in either language. They don't request monospaced text. Signature numbers don't supply quantity evidence, even when a Roman division is malformed. A real quantity beside a signature remains subject to count comparison.
 . Dates with no-break or thin spaces retain their count protection. A period inside a register signature doesn't end a sentence. The period after the Polish year marker stays within the cited claim when a case signature or lowercase continuation follows. An actual sentence ending separates the claims.
-. Record a European Union case name in `Case name` or `Nazwa sprawy`. Write an exact mention in italics, as in `_Polbud_`. The italicized name receives the same wording protection as an exact source title. In Polish prose, a bare recorded case name receives a finding. Names that aren't declared by an EU ruling record remain ordinary wording.
-. These checks preserve quotations and exact source titles. They read ordinary footnotes independently and don't join neighboring paragraphs, items, or cells into an introduction. Company abbreviations and journal references retain their own notation.
+. Record a European Union case name in `Case name` or `Nazwa sprawy`. Write an exact mention in italics, as in `+_Polbud_+`. The italicized name receives the same wording protection as an exact source title. In Polish prose, a bare recorded case name receives a finding. Names that aren't declared by an EU ruling record remain ordinary wording.
+. The case-citation checks preserve quotations and exact source titles. They read ordinary footnotes independently and don't join neighboring paragraphs, items, or cells into an introduction. Company abbreviations and journal references retain their own notation.
 . Write inserted article and paragraph numbers with AsciiDoc superscripts. For example, write `+art. 21^1^+`, `+art. 300^15^+`, or `+§ 1^1^+`. Unicode `21¹`, parentheses in `300(15)`, and a period in `300.15` receive findings that preserve the identifier's digits. A baseline digit remains a different identifier: `art. 211` doesn't mean `+art. 21^1^+`.
 . Write a space after `§`, use `§` instead of `par.`, and keep `art.` lowercase inside a sentence. A reference omits the act layout's closing parenthesis: write `pkt 3` and `lit. a`. A parenthesis enclosing the whole reference stays. Quotations, code, and exact source titles preserve their wording.
 . Name the whole range with a hyphen, as in `+art. 21^1^-21^16^ k.s.h.+`. Replace `i nast.` with the actual final designation. The phrase `w zw. z` joins references, as in `art. 58 § 1 k.c. w zw. z art. 17 § 1 k.s.h.`. The rule checks notation and unit order. It doesn't establish that the act contains the named units.
@@ -763,7 +763,7 @@ include::src/main/resources/reference/source-records.json[]
 [[legal-source-records]]
 ==== Polish and European Union Legal Sources
 
-. Choose a legal source's type by its issuing legal order and legal effect. The document's language selects the field labels and controlled values. It doesn't change the legal order. Keep source titles, journal addresses, identifiers, and quoted evidence in their original wording.
+. Choose a legal source's type by its issuing legal order and legal effect. The document's language selects the field labels and controlled values. It doesn't change the legal order. Keep source titles in their original language, applying the authored date and currency conventions. Write journal addresses in the catalog's notation. Preserve identifiers and quoted evidence.
 . The catalog's `legalForms` section assigns each form to one type. Write that form's localized value in `Kind` or `Rodzaj`. The same word can have separate meanings under different types. For example, `uchwała` can describe a local act, an internal act, or a court ruling.
 . A form's `extraRequired` fields supplement its type's required fields. A local-law character also requires `Promulgated in` and `Law as of`. The `characters` array restricts the characters a form accepts. For example, an international agreement states whether ratification had statutory consent, lacked that consent, or didn't occur.
 . Choose from this hierarchy. The forms and their exact localized spellings remain in the xref:#source-record-catalog[catalog]:
@@ -784,7 +784,7 @@ include::src/main/resources/reference/source-records.json[]
 . Record a consolidated text as the consulted version of the act. Put its journal address in `Promulgated in` or `Publikator`. Name subsequent amendments in `Later amendments` or `Zmiany po tekście jednolitym`, separating complete addresses with semicolons. Don't create a separate record for the announcement that merely publishes that consolidated text.
 . State the represented legal date in `Law as of` or `Stan prawny na`. An act's status is one of the localized `act-standing` values: in force, repealed, ceased to have effect, or awaiting entry into force. Draft/final standing doesn't replace these values. The checks validate the written record. They don't establish current law or fetch amendments.
 . Copy each journal address using the catalog's grammar. For example, write `Dz. U. z 2024 r. poz. 18`. The numbered-issue form, such as `Dz. U. z 1934 r. Nr 57, poz. 502`, applies before 2012. A ministry or voivodeship journal states its issuer after `Dz. Urz.`. A European Union journal address uses a named Polish month. The section xref:#polish-legal-writing[] gives the older issue-and-page form and the newer individual-publication forms.
-. In the `ELI` field, write `DU/YYYY/N` or `MP/YYYY/N`. The catalog also defines `CELEX` and `ECLI` syntax. A `CELEX` value retains a treaty suffix, corrigendum number, or consolidated-text date when present, as the https://eur-lex.europa.eu/content/help/eurlex-content/celex-number.html?locale=en[EUR-Lex identifier reference^] describes. These checks establish the identifier's form, not the existence or content of its target. Put the access address in `URL` and preserve an archived copy when the source class requires one.
+. In the `ELI` field, write `DU/YYYY/N` or `MP/YYYY/N`. The catalog also defines `CELEX` and `ECLI` syntax. A `CELEX` value retains a treaty suffix, corrigendum number, or consolidated-text date when present, as the https://eur-lex.europa.eu/content/help/eurlex-content/celex-number.html?locale=en[EUR-Lex identifier reference^] describes. These checks establish the identifier's form, not the existence or content of its target. Choose one access class from the catalog. A web source uses `URL` and `Accessed`. An archived file uses `Archived as` and `SHA-256`.
 . A ruling states its kind, issuing court or authority, date, and case number. Optional fields describe finality and the bench. A court's signature follows its repertory grammar. Administrative reference numbers remain text, including references issued by a local government appeals board or the Director of National Tax Information.
 . The `repertories` entries declare each grammar, its symbols, and its evidence. An entry identifies an adopted instrument, an official court list or publication, or an official decision. The catalog covers common courts, the Supreme Court, administrative courts, the Constitutional Tribunal, the National Appeals Chamber, register courts, and European Union courts. Separate entries describe supported disciplinary signatures and the Supreme Court's published historical mappings. Retain the identifier of the decision you cite. Administrative authorities outside these court families retain their references as text. These checks establish syntax, not the existence of a ruling.
 . Common-court signatures retain their Roman division number and any Arabic section number. Administrative regional signatures use one of the sixteen seat codes. The administrative disciplinary grammar uses the instance number followed by `D`. It doesn't invent a chamber prefix. European Union signatures retain the catalogued suffix for their court, including special proceedings and the former Civil Service Tribunal.
@@ -873,6 +873,72 @@ git commit -m "docs: record the reviewed delivery report"
 ----
 . [[archive-pinning]]Archive pinning compares the working files with the existing `HEAD` commit. An xref:#archived-source[archive] that isn't pinned produces a xref:#finding-severity[warning] while the document or an xref:#included-file[included dependency] is still uncommitted. The same archive defect produces an error when all document dependencies match the commit. Unrelated dirty files don't decide that distinction.
 . Raw bytes must match. Git line-ending conversion or large-file pointer filters can leave a file apparently clean while its xref:#archived-source[archived bytes] differ from the committed blob. A line-ending-only xref:#finding[finding] names the needed repair. Convert the archive to the stated line endings, recalculate the xref:#source-digest[digest], and update the xref:#source-record[source record] before committing.
+
+[[archiving-polish-acts]]
+=== Downloading a Polish Act
+
+. Use the https://api.sejm.gov.pl/eli_pl.html[Sejm API for the European Legislation Identifier (ELI)^] to obtain a Polish act's metadata, references, and text. Run these commands on the host, from the xref:#project-root[repository root], with `curl` and `jq` installed. The example selects the published consolidated text of the [.lang-pl]_Kodeks spółek handlowych_ in `Dz. U. z 2024 r. poz. 18`:
++
+[source,bash]
+----
+mkdir -p .adocent/cache/eli .adocent/resources/sources
+curl --fail --show-error --location \
+  --output .adocent/cache/eli/consolidated.json \
+  https://api.sejm.gov.pl/eli/acts/DU/2024/18
+curl --fail --show-error --location \
+  --output .adocent/cache/eli/original.json \
+  https://api.sejm.gov.pl/eli/acts/DU/2000/1037
+curl --fail --show-error --location \
+  --output .adocent/cache/eli/references.json \
+  https://api.sejm.gov.pl/eli/acts/DU/2000/1037/references
+jq '{ELI, title, type, announcementDate, legalStatusDate, texts}' \
+  .adocent/cache/eli/consolidated.json
+jq '{ELI, title, type, announcementDate, releasedBy, status, inForce}' \
+  .adocent/cache/eli/original.json
+jq . .adocent/cache/eli/references.json
+----
+. Distinguish the publishing notice from the statute it reproduces. The https://api.sejm.gov.pl/eli/acts/DU/2024/18[notice metadata^] identifies an announcement dated 7 December 2023. Its annex contains the consolidated statute. The https://api.sejm.gov.pl/eli/acts/DU/2000/1037[original statute metadata^] identifies the statute of 15 September 2000. Use the statute's title, kind, and issuing body in its xref:#source-record[source record], with the consulted consolidated publication's journal address and `ELI`.
+. Select the file from the metadata's `texts` entries before downloading it. The https://api.sejm.gov.pl/eli/openapi/[API definition^] documents the `text/{type}/{fileName}` path. Different text variants can represent different versions. This example selects `O` and `D20240018.pdf`, the published notice and annex:
++
+[source,bash]
+----
+curl --fail --show-error --location \
+  --dump-header .adocent/cache/eli/pdf-headers.txt \
+  --output .adocent/cache/eli/ksh-dz-u-2024-18.pdf \
+  https://api.sejm.gov.pl/eli/acts/DU/2024/18/text/O/D20240018.pdf
+cat .adocent/cache/eli/pdf-headers.txt
+file .adocent/cache/eli/ksh-dz-u-2024-18.pdf
+----
+. Check that each request succeeds and returns the expected content. The metadata must parse as JSON. For the PDF, check the final response headers and the file type, then open the downloaded file. Inspect the publication heading, annex title, dates, and provisions you intend to cite. Reject an error page even when its filename ends in `.pdf`. An availability flag in metadata doesn't establish that a text request succeeded. If a request fails, resolve the failure before using its output.
+. Check the represented legal date against the selected text. For this published version, `legalStatusDate` is `2023-12-05`, so the example below records 5 December 2023. The download date and the metadata's `changeDate` don't establish the state of the law. Nor does an act's in-force status establish that the archived text includes every later change.
+. Inspect the original statute's references when checking later changes. The https://api.sejm.gov.pl/eli/acts/DU/2000/1037/references[original statute's references^] and the https://api.sejm.gov.pl/eli/acts/DU/2024/18/references[notice's references^] can cover different changes. Read each relevant act, including its commencement and transitional provisions, before deciding what applies on the date your document discusses. A reference date can describe another legal event and needn't be the effective date of every provision. Record verified subsequent addresses in `Zmiany po tekście jednolitym`, following the xref:#source-record-catalog[source record catalog]. An address in that field doesn't add the amendment's text to the archive.
+. Copy the inspected PDF into the archive, then calculate its xref:#source-digest[SHA-256 digest] with the command for your operating system:
++
+[source,bash]
+----
+cp .adocent/cache/eli/ksh-dz-u-2024-18.pdf \
+  .adocent/resources/sources/ksh-dz-u-2024-18.pdf
+----
+. Fill the existing Polish legal-act record with the verified values. Choose `Status` from the xref:#source-record-catalog[catalog]'s controlled values, checking the original statute's `inForce` value and the applicable provisions. The API's `status` description needn't be a valid record value.
+. This example cites only the archived legal state of 5 December 2023 and omits the optional later-amendments field. Its digest identifies the PDF downloaded from the address above and inspected on 27 October 2026. Use the digest of your own archived bytes, and check the status for the legal date you represent:
++
+[source,asciidoc]
+----
+. [[ksh-tj,Kodeks spółek handlowych]]_Kodeks spółek handlowych_
++
+[horizontal.source-fields]
+Tytuł:: Ustawa z 15 września 2000 r. - Kodeks spółek handlowych
+Typ:: Akt prawa polskiego
+Rodzaj:: ustawa
+Organ wydający:: Sejm Rzeczypospolitej Polskiej
+Status:: obowiązujący
+Publikator:: Dz. U. z 2024 r. poz. 18
+ELI:: DU/2024/18
+Stan prawny na:: 5 grudnia 2023
+Zarchiwizowano jako:: `.adocent/resources/sources/ksh-dz-u-2024-18.pdf`
+SHA-256:: `+a55ce36d5e9c2aa014106f0d7d0cd3b47c078254a06278c6dbb3902178235782+`
+----
+. Keep the record's labels and controlled values consistent with the xref:#wording-catalog[wording catalog]. Apply `Polish.DateLeadIn` to the authored title, while preserving verbatim quotations. Review, xref:#archive-pinning[commit], and xref:#lint-command[lint] the document and archive together. The download commands don't import metadata into a source record, and lint doesn't determine which law applies to a case.
 
 [[quote-verification]]
 === Quote Verification and Locators
