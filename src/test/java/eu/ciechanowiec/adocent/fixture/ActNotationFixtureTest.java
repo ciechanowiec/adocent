@@ -23,7 +23,10 @@ class ActNotationFixtureTest {
 
     private static List<RuleFixture> fixtures() {
         return RuleFixture.all("Polish").stream()
-            .filter(fixture -> List.of("ActAbbreviation", "ActTypeCase", "CaseCitation").contains(fixture.ruleName()))
+            .filter(
+                fixture -> List.of("ActAbbreviation", "ActTypeCase", "CaseCitation", "CompanyFormAbbreviation")
+                    .contains(fixture.ruleName())
+            )
             .toList();
     }
 }

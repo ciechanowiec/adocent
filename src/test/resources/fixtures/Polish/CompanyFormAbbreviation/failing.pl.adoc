@@ -1,0 +1,11 @@
+= Dokument
+
+ABC SKA działa.
+
+ABC sp.j. działa.
+
+ABC Sp. z o.o. działa.
+
+ABC PSA działa.
+
+ABC SA działa.

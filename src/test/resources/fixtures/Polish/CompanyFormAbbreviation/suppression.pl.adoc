@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Polish.CompanyFormAbbreviation
+ABC SKA działa.

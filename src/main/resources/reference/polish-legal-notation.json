@@ -178,49 +178,86 @@
       "abbreviation": "sp. j.",
       "form": "spółka jawna",
       "basis": "art. 24 § 2 k.s.h.",
-      "rejected": []
+      "rejected": [
+        "sp.j.",
+        "Sp. j.",
+        "Sp.j.",
+        "sp j"
+      ]
     },
     {
       "abbreviation": "sp.p.",
       "form": "spółka partnerska",
       "basis": "art. 90 § 2 k.s.h.",
-      "rejected": []
+      "rejected": [
+        "sp. p.",
+        "Sp.p.",
+        "Sp. p.",
+        "sp p"
+      ]
     },
     {
       "abbreviation": "sp.k.",
       "form": "spółka komandytowa",
       "basis": "art. 104 § 2 k.s.h.",
-      "rejected": []
+      "rejected": [
+        "sp. k.",
+        "Sp.k.",
+        "Sp. k.",
+        "sp k"
+      ]
     },
     {
       "abbreviation": "S.K.A.",
       "form": "spółka komandytowo-akcyjna",
       "basis": "art. 127 § 2 k.s.h.",
-      "rejected": []
+      "rejected": [
+        "SKA",
+        "S. K. A.",
+        "s.k.a."
+      ]
     },
     {
       "abbreviation": "spółka z o.o.",
       "form": "spółka z ograniczoną odpowiedzialnością",
       "basis": "art. 160 § 2 k.s.h.",
-      "rejected": []
+      "rejected": [
+        "spółka z o. o.",
+        "Spółka z o.o.",
+        "Spółka z o. o."
+      ]
     },
     {
       "abbreviation": "sp. z o.o.",
       "form": "spółka z ograniczoną odpowiedzialnością",
       "basis": "art. 160 § 2 k.s.h.",
-      "rejected": []
+      "rejected": [
+        "Sp. z o.o.",
+        "sp. z o. o.",
+        "Sp. z o. o.",
+        "sp.z o.o.",
+        "Sp.z o.o."
+      ]
     },
     {
       "abbreviation": "P.S.A.",
       "form": "prosta spółka akcyjna",
       "basis": "art. 300^8^ § 2 k.s.h.",
-      "rejected": []
+      "rejected": [
+        "PSA",
+        "P. S. A.",
+        "p.s.a."
+      ]
     },
     {
       "abbreviation": "S.A.",
       "form": "spółka akcyjna",
       "basis": "art. 305 § 2 k.s.h.",
-      "rejected": []
+      "rejected": [
+        "SA",
+        "S. A.",
+        "s.a."
+      ]
     }
   ],
   "introductions": {

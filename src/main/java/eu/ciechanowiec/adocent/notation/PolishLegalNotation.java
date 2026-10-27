@@ -111,7 +111,21 @@ public final class PolishLegalNotation {
      * @return the canonical company forms
      */
     public static List<String> companyAbbreviations() {
-        return CATALOG.get("companyForms").valueStream().map(form -> form.get("abbreviation").asString()).toList();
+        return companyForms().stream().map(CompanyForm::abbreviation).toList();
+    }
+
+    /**
+     * Gives company spellings together with their statutory bases and rejected alternatives.
+     *
+     * @return the closed statutory company vocabulary
+     */
+    public static List<CompanyForm> companyForms() {
+        return CATALOG.get("companyForms").valueStream().map(
+            entry -> new CompanyForm(
+                entry.get("abbreviation").asString(), entry.get("form").asString(), entry.get("basis").asString(),
+                entry.get("rejected").valueStream().map(JsonNode::asString).toList()
+            )
+        ).toList();
     }
 
     /**

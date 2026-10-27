@@ -1,0 +1,42 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CompanyFormAbbreviation",
+    "message": "Write 'S.K.A.' instead of 'SKA' for spółka komandytowo-akcyjna; art. 127 § 2 k.s.h. permits this abbreviation",
+    "line": 3,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CompanyFormAbbreviation",
+    "message": "Write 'sp. j.' instead of 'sp.j.' for spółka jawna; art. 24 § 2 k.s.h. permits this abbreviation",
+    "line": 5,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CompanyFormAbbreviation",
+    "message": "Write 'sp. z o.o.' instead of 'Sp. z o.o.' for spółka z ograniczoną odpowiedzialnością; art. 160 § 2 k.s.h. permits this abbreviation",
+    "line": 7,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CompanyFormAbbreviation",
+    "message": "Write 'P.S.A.' instead of 'PSA' for prosta spółka akcyjna; art. 300^8^ § 2 k.s.h. permits this abbreviation",
+    "line": 9,
+    "column": 5,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CompanyFormAbbreviation",
+    "message": "Write 'S.A.' instead of 'SA' for spółka akcyjna; art. 305 § 2 k.s.h. permits this abbreviation",
+    "line": 11,
+    "column": 5,
+    "severity": "error"
+  }
+]

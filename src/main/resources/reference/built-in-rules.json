@@ -2072,5 +2072,16 @@
     "rationale": "Write a named-month date followed immediately by the native case signature alone in parentheses. Preserve the official repertory, seat and suffix capitalization and include the year. Recognized signatures are identifiers, not acronyms, misspellings, technical literals or counts. Recorded EU case names are italicized. Quotations and exact source titles remain unchanged.",
     "reference": "README.adoc#polish-legal-writing",
     "failingExample": "Sąd przyjął wykładnię w uchwale (sygn. akt III CZP 74/18)."
+  },
+  {
+    "id": "Polish.CompanyFormAbbreviation",
+    "group": "Polish",
+    "name": "CompanyFormAbbreviation",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Company-form abbreviation with nonstatutory punctuation, spacing or capitalization",
+    "rationale": "Use the statutory abbreviations in the Polish legal notation catalog. Correct its listed near variants in authored prose, preserving sentence-initial capitals. Ambiguous letter forms require company wording and remain unchanged when introduced as unrelated acronyms. Canonical company punctuation is accepted in both document languages.",
+    "reference": "README.adoc#polish-legal-writing",
+    "failingExample": "ABC SKA ma siedzibę w Krakowie."
   }
 ]

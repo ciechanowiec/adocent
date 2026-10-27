@@ -147,5 +147,10 @@
     "rule": "Polish.CaseCitation",
     "counterparts": [],
     "reason": "Polish court citations use a named-month date followed by a parenthesized native signature. English legal systems use different citation styles. Recognition, count exclusions, source-record validation and report-series rejection apply in both languages."
+  },
+  {
+    "rule": "Polish.CompanyFormAbbreviation",
+    "counterparts": [],
+    "reason": "These spellings are prescribed for Polish company forms by the Polish Commercial Companies Code. English company suffixes depend on another jurisdiction and cannot be inferred from this catalog. Convention.AcronymPeriods preserves canonical Polish company punctuation in either document language."
   }
 ]

@@ -574,7 +574,8 @@
         "Diagram.TitleLanguage",
         "Polish.ActAbbreviation",
         "Polish.ActTypeCase",
-        "Polish.CaseCitation"
+        "Polish.CaseCitation",
+        "Polish.CompanyFormAbbreviation"
       ]
     },
     "entryExpandInEachSection": {

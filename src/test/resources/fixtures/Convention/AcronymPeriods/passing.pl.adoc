@@ -1,3 +1,5 @@
 = Dokument
 
 Serwer zwraca dane XML.
+
+ABC S.K.A. i DEF P.S.A. działają.
