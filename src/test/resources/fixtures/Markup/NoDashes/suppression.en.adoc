@@ -2,3 +2,9 @@
 
 // adocent-disable-next-line Markup.NoDashes
 The pool holds ten connections — one for each handler.
+
+// adocent-disable-next-line Markup.NoDashes
+The Act of 2000 -- Commercial Companies Code applies.
+
+// adocent-disable-next-line Markup.NoDashes
+The pool--closed for repairs--holds ten connections.

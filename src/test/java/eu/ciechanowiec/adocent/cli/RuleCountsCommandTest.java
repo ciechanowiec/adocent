@@ -126,8 +126,11 @@ class RuleCountsCommandTest {
         CommandRun run = LintCommandTest.prepared(workspace);
         String disabled = identifiers(run).stream().map("  %s: off%n"::formatted)
             .collect(Collectors.joining());
-        // Disabling NoDashes makes the otherwise hidden en-dash recommendation available.
-        run.configured("rules:\n" + CommandRun.FRAGMENT_RULES + disabled + "  LanguageTool.HYPHEN_TO_EN: off\n");
+        // Disabling NoDashes restores the otherwise hidden dash recommendations.
+        run.configured(
+            "rules:\n" + CommandRun.FRAGMENT_RULES + disabled
+                + "  LanguageTool.HYPHEN_TO_EN: off\n  LanguageTool.LACZNIK_MYSLNIK: off\n"
+        );
         run.document("notes.adoc", "");
         assertEquals(List.of(), listed(run));
         assertEquals(0, answer(run.perform(LINT, "notes.adoc", JSON)).get(RULES).asInt());

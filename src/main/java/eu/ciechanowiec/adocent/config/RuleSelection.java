@@ -1,8 +1,10 @@
 package eu.ciechanowiec.adocent.config;
 
 import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.host.CarriedJson;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCatalog;
 import eu.ciechanowiec.adocent.registry.BuiltInRule;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -20,9 +22,14 @@ import java.util.stream.Stream;
  */
 public record RuleSelection(EffectiveConfiguration configuration, Set<RuleId> identifiers) {
 
-    private static final RuleId PLAIN_HYPHENS = RuleId.of("Markup", "NoDashes");
-
-    private static final RuleId EN_DASHES = RuleId.of("LanguageTool", "HYPHEN_TO_EN");
+    private static final Map<RuleId, Set<RuleId>> INCOMPATIBLE = new CarriedJson("languagetool-policy").parsed()
+        .get("unavailableWhileEnabled").valueStream().collect(
+            Collectors.toUnmodifiableMap(
+                entry -> RuleId.written(entry.get("rule").asString()).orElseThrow(),
+                entry -> entry.get("ids").valueStream().map(id -> RuleId.of("LanguageTool", id.asString()))
+                    .collect(Collectors.toUnmodifiableSet())
+            )
+        );
 
     /**
      * Copies the identities so that execution and reporting retain the same selection.
@@ -52,13 +59,14 @@ public record RuleSelection(EffectiveConfiguration configuration, Set<RuleId> id
     }
 
     /*
-     * Every HYPHEN_TO_EN pattern requests an en dash. The active plain-hyphen policy forbids that
-     * replacement, irrespective of how the rule or its category was enabled. Applying this boundary
-     * at selection keeps linting, availability and counts consistent, while a project that disables
-     * NoDashes can still use the upstream typography rule. Shared engines retain their rule set.
+     * Catalog compatibility applies after explicit rule and category settings, so conflicting
+     * recommendations never enter linting, availability or counts. Disabling the covering built-in
+     * restores ordinary upstream selection. Shared engines retain their rule set.
      */
     private static boolean compatible(EffectiveConfiguration configuration, RuleId identifier) {
-        return !EN_DASHES.equals(identifier) || !configuration.enabled(PLAIN_HYPHENS);
+        return INCOMPATIBLE.entrySet().stream().noneMatch(
+            entry -> entry.getValue().contains(identifier) && configuration.enabled(entry.getKey())
+        );
     }
 
     @Override

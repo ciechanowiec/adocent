@@ -129,6 +129,13 @@
       "reason": "Can remove a relative pronoun required by its clause."
     }
   ],
+  "unavailableWhileEnabled": [
+    {
+      "rule": "Markup.NoDashes",
+      "ids": ["HYPHEN_TO_EN", "LACZNIK_MYSLNIK"],
+      "reason": "These rules propose dash characters that the active plain-hyphen convention rejects."
+    }
+  ],
   "coveredByBuiltIn": [
     {
       "rule": "English.AmericanSpelling",

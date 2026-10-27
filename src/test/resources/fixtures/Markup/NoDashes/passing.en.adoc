@@ -5,3 +5,11 @@ The pool holds ten connections - one for each handler.
 The freezer holds -15 degrees.
 
 Rest for 4-8 weeks.
+
+The Act of 2000 - Commercial Companies Code applies.
+
+The pool - closed for repairs - holds ten connections.
+
+`--help`
+
+The Act of 2000 \-- Commercial Companies Code applies.

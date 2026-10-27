@@ -2,3 +2,9 @@
 
 // adocent-disable-next-line Markup.NoDashes
 Pula zawiera dziesięć połączeń — one for each handler.
+
+// adocent-disable-next-line Markup.NoDashes
+Ustawa z 2000 r. -- Kodeks spółek handlowych obowiązuje.
+
+// adocent-disable-next-line Markup.NoDashes
+Pula--zamknięta na czas naprawy--mieści dziesięć połączeń.

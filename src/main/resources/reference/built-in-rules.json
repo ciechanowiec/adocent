@@ -617,10 +617,10 @@
     "name": "NoDashes",
     "languages": "any",
     "severity": "error",
-    "summary": "Em dash, en dash, figure dash or minus sign",
-    "rationale": "Each of these dashes is typed as a hyphen and renders as one, so the document writes the dash every author already has on their keyboard.",
+    "summary": "Dash character or double hyphen that renders as an em dash",
+    "rationale": "Authored prose uses plain hyphens. Normal AsciiDoc replacements render a double hyphen between spaces or word characters as an em dash. This source notation receives the same finding as the dash character, including when prose overrides those replacements.",
     "reference": "README.adoc#lint-coverage",
-    "failingExample": "The pool — sized by hand — holds ten connections."
+    "failingExample": "The pool -- sized by hand -- holds ten connections."
   },
   {
     "id": "Markup.NoCurlyQuotes",

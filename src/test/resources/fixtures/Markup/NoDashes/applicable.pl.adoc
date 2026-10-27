@@ -5,3 +5,15 @@ pool.acquire() — one for each handler
 ----
 
 Pula zawiera dziesięć połączeń — one for each handler.
+
+[source,text]
+----
+Ustawa z 2000 r. -- Kodeks spółek handlowych obowiązuje.
+Pula--zamknięta na czas naprawy--mieści dziesięć połączeń.
+----
+
+[quote]
+____
+Ustawa z 2000 r. -- Kodeks spółek handlowych obowiązuje.
+Pula--zamknięta na czas naprawy--mieści dziesięć połączeń.
+____

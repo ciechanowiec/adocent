@@ -5,3 +5,11 @@ Pula zawiera dziesięć połączeń - one for each handler.
 Temperatura wynosi -15 stopni.
 
 Odpoczywaj przez 4-8 tygodni.
+
+Ustawa z 2000 r. - Kodeks spółek handlowych obowiązuje.
+
+Pula - zamknięta na czas naprawy - mieści dziesięć połączeń.
+
+`--help`
+
+Ustawa z 2000 r. \-- Kodeks spółek handlowych obowiązuje.

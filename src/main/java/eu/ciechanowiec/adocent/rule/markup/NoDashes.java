@@ -7,9 +7,10 @@ import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
- * Rejects en and em dashes, figure dashes, minus signs, Unicode hyphens and nonbreaking hyphens.
+ * Rejects dash characters and double hyphens that render as em dashes in authored prose.
  *
  * <p>Each of them is typed as a hyphen and renders as one, so the document writes one dash character
  * and every author reaches it from the keyboard they already have. A dash pasted in from a word
@@ -58,6 +59,9 @@ record NoDashes(Vocabulary vocabulary) implements BuiltInCheck {
 
     @Override
     public List<Finding> findings(ParsedDocument parsed) {
-        return DASHES.found(parsed, this.vocabulary());
+        return Stream.concat(
+            DASHES.found(parsed, this.vocabulary()).stream(),
+            new RenderedDashes(this.vocabulary()).found(parsed).stream()
+        ).toList();
     }
 }

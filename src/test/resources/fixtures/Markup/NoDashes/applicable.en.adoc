@@ -5,3 +5,15 @@ pool.acquire() — one for each handler
 ----
 
 The pool holds ten connections — one for each handler.
+
+[source,text]
+----
+The Act of 2000 -- Commercial Companies Code applies.
+The pool--closed for repairs--holds ten connections.
+----
+
+[quote]
+____
+The Act of 2000 -- Commercial Companies Code applies.
+The pool--closed for repairs--holds ten connections.
+____
