@@ -53,7 +53,8 @@ public record PolishChecks(Vocabulary vocabulary, boolean expandInEachSection) {
             new LegalLatin(this.vocabulary()),
             new DefinitionForm(),
             new PromulgationReference(),
-            new MarginalNumber()
+            new MarginalNumber(),
+            new CurrencyCode()
         );
     }
 

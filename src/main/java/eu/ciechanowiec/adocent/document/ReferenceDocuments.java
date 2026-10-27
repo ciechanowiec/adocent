@@ -45,7 +45,8 @@ record ReferenceDocuments(ProjectRepository repository, ParsedDocument parsed) {
             ), structure.anchors(), structure.descriptionTerms()
         );
         return new ParsedDocument(
-            document, new NativeFacts(facts.sourceRecords(), facts.headings(), facts.blocks(), attached)
+            document, new NativeFacts(facts.sourceRecords(), facts.headings(), facts.blocks(), attached),
+            this.parsed().wording(), this.parsed().sourceLanguage()
         );
     }
 

@@ -17,6 +17,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -64,6 +65,44 @@ class ParagraphLanguagesTest {
                 IntStream.range(0, written.size()).allMatch(
                     index -> sameAddress(written.get(index), projected.get(index))
                 )
+            );
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    @SneakyThrows
+    void retainsNativeSourceIdentitiesAndTheirLanguageWithoutExposingOrdinaryMetadata(Language language) {
+        Path file = this.root.resolve("notes." + language.label() + ".adoc");
+        Files.writeString(
+            file, """
+                = Test
+
+                [.lang-en]
+                The gate is open.
+
+                [.lang-pl]
+                Brama jest otwarta.
+
+                [bibliography]
+                == Sources
+
+                . [[report,Report]]_Report_
+                +
+                [horizontal.source-fields]
+                Title:: MetadataOnlyWord
+                """
+        );
+        ProjectRepository repository = new ProjectRepository(this.root);
+        ParsedDocument original = new DocumentParse(repository, repository.required(file), language).parsed();
+        List<ParsedDocument> readings = new ParagraphLanguages(original).readings();
+        assertEquals(2, readings.size());
+        for (ParsedDocument reading : readings) {
+            assertEquals(language, reading.sourceLanguage());
+            assertEquals(1, new BibliographyItems(reading).declared().size());
+            assertFalse(new AuthorWording(reading).text().contains("MetadataOnlyWord"));
+            assertEquals(
+                language == reading.document().language() ? 1 : 0, new AuthoredSourceFields(reading).located().size()
             );
         }
     }

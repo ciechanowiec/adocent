@@ -9,11 +9,14 @@ import java.util.Optional;
  * about the native tree besides it. Both come out of one parse, so a built-in rule that reads them
  * together reads one reading of the document rather than two.
  *
- * @param document the document model
- * @param facts    the native facts of the same parse
- * @param wording  a same-position wording projection for a language-specific reading, when present
+ * @param document       the document model
+ * @param facts          the native facts of the same parse
+ * @param wording        a same-position wording projection for a language-specific reading, when present
+ * @param sourceLanguage the original document language that owns source-record fields
  */
-public record ParsedDocument(Document document, NativeFacts facts, Optional<DocumentSource> wording) {
+public record ParsedDocument(
+    Document document, NativeFacts facts, Optional<DocumentSource> wording, Language sourceLanguage
+) {
 
     /**
      * Retains the ordinary reading of the original parse.
@@ -22,6 +25,6 @@ public record ParsedDocument(Document document, NativeFacts facts, Optional<Docu
      * @param facts    the native facts of the same parse
      */
     public ParsedDocument(Document document, NativeFacts facts) {
-        this(document, facts, Optional.empty());
+        this(document, facts, Optional.empty(), document.language());
     }
 }

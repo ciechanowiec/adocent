@@ -36,7 +36,10 @@ record LanguageReading(ParagraphLanguages languages, Language language) {
             ),
             original.markup(), this.written(), original.span()
         );
-        return new ParsedDocument(reading, this.languages().parsed().facts(), Optional.of(this.wording()));
+        return new ParsedDocument(
+            reading, this.languages().parsed().facts(), Optional.of(this.wording()),
+            this.languages().parsed().sourceLanguage()
+        );
     }
 
     private boolean primary() {
@@ -58,6 +61,12 @@ record LanguageReading(ParagraphLanguages languages, Language language) {
             .filter(paragraph -> !selected.contains(paragraph))
             .forEach(paragraph -> write(paragraph, source, lines, true));
         selected.forEach(paragraph -> write(paragraph, source, lines, false));
+        this.languages().parsed().facts().sourceRecords().forEach(
+            record -> {
+                String text = source.at(record.position()).text();
+                lines.get(record.position() - 1).replace(0, text.length(), text);
+            }
+        );
         return rendered(source, lines);
     }
 

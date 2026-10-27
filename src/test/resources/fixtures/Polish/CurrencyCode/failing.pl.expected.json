@@ -1,0 +1,26 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CurrencyCode",
+    "message": "Write 'zł' instead of 'PLN' outside a table cell",
+    "line": 3,
+    "column": 21,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CurrencyCode",
+    "message": "Write 'zł' instead of 'PLN' outside a table cell",
+    "line": 5,
+    "column": 4,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.CurrencyCode",
+    "message": "Write 'zł' instead of 'PLN' outside a table cell",
+    "line": 7,
+    "column": 3,
+    "severity": "error"
+  }
+]

@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
 import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.AuthoredSourceFields;
 import eu.ciechanowiec.adocent.document.FormattingMarks;
 import eu.ciechanowiec.adocent.document.QuotationLines;
 import eu.ciechanowiec.adocent.document.SourceFragment;
@@ -12,6 +13,7 @@ import eu.ciechanowiec.adocent.rule.citation.CitationReading;
 import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -79,7 +81,9 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
      * @return independent owners with code, quotes, source titles and metadata protected
      */
     static List<LegalReferenceWording> acrossLanguages(ParsedDocument parsed) {
-        ParsedDocument written = new ParsedDocument(parsed.document(), parsed.facts());
+        ParsedDocument written = new ParsedDocument(
+            parsed.document(), parsed.facts(), Optional.empty(), parsed.sourceLanguage()
+        );
         AuthorWording author = new AuthorWording(written);
         AuthoredCharacters characters = new AuthoredCharacters(written);
         return Stream.concat(
@@ -89,14 +93,45 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
     }
 
     private static Stream<LegalReferenceWording> owners(ParsedDocument parsed, DocumentSource masked) {
+        return owners(parsed, masked, List.of());
+    }
+
+    /**
+     * Reads rules that explicitly include source fields and titles, keeping all other syntax protected.
+     *
+     * @param parsed the language reading with its original metadata language retained
+     * @return authored prose, ordinary notes and independent source-field values
+     */
+    static List<LegalReferenceWording> includingSourceFields(ParsedDocument parsed) {
+        AuthoredSourceFields metadata = new AuthoredSourceFields(parsed);
+        AuthorWording author = metadata.author();
+        List<SourceFragment> fields = metadata.located();
+        return Stream.of(
+            owners(parsed, author.maskedAcrossInlineLanguages(parsed.document().language()), fields),
+            fields.stream().map(
+                field -> new LegalReferenceWording(field, author.inlineAcrossLanguages(field.raw()), 0)
+            ),
+            notes(parsed, note -> author.inlineAcrossLanguages(note.body()))
+        ).flatMap(Function.identity()).toList();
+    }
+
+    private static Stream<LegalReferenceWording> owners(
+        ParsedDocument parsed, DocumentSource masked, List<SourceFragment> fields
+    ) {
         DocumentSource original = parsed.document().source();
         List<BodyParagraph> bodies = parsed.facts().structure().references().paragraphs();
-        Set<Integer> covered = bodies.stream().flatMapToInt(
-            body -> IntStream.range(body.position(), body.position() + body.lineCount())
-        ).boxed().collect(Collectors.toUnmodifiableSet());
-        Stream<LegalReferenceWording> paragraphs = bodies.stream().map(
-            body -> new LegalReferenceWording(fragment(original, body), fragment(masked, body).raw(), 0)
-        );
+        Set<Integer> metadata = fields.stream()
+            .flatMapToInt(field -> IntStream.range(field.firstLine(), field.firstLine() + field.lineCount()))
+            .boxed().collect(Collectors.toUnmodifiableSet());
+        Set<Integer> covered = Stream.concat(
+            bodies.stream().flatMapToInt(
+                body -> IntStream.range(body.position(), body.position() + body.lineCount())
+            ).boxed(), metadata.stream()
+        ).collect(Collectors.toUnmodifiableSet());
+        Stream<LegalReferenceWording> paragraphs = bodies.stream().filter(body -> !metadata.contains(body.position()))
+            .map(
+                body -> new LegalReferenceWording(fragment(original, body), fragment(masked, body).raw(), 0)
+            );
         Stream<LegalReferenceWording> lines = IntStream.rangeClosed(1, masked.count())
             .filter(line -> !covered.contains(line)).mapToObj(
                 line -> new LegalReferenceWording(

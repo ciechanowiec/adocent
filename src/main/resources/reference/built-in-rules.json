@@ -2127,5 +2127,16 @@
     "rationale": "Cite the consulted page using strona N instead of Nb, Nb., nb. or nb followed by a number. Check authored prose, ordinary notes and citation locators while preserving quotations, exact source titles and code. A marginal number supplies no page number, so the finding asks for source verification and supplies no automatic replacement.",
     "reference": "README.adoc#polish-legal-writing",
     "failingExample": "Autor odsyła do Nb 5."
+  },
+  {
+    "id": "Polish.CurrencyCode",
+    "group": "Polish",
+    "name": "CurrencyCode",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Currency code PLN outside a native table cell",
+    "rationale": "Write zł instead of standalone PLN in Polish prose, headings, list items, captions, ordinary notes and source-record fields, including Title. Native table cells, quotations and code retain PLN. Project vocabulary and defined terms do not waive this rule.",
+    "reference": "README.adoc#polish-legal-writing",
+    "failingExample": "Kapitał wynosi 5000 PLN."
   }
 ]

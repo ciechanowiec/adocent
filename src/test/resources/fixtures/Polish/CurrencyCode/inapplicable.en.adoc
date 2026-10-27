@@ -1,0 +1,7 @@
+= Document
+
+The capital is 5000 PLN.
+
+== PLN
+
+* PLN

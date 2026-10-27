@@ -1,0 +1,11 @@
+= Dokument
+
+Kapitał wynosi 5000 zł.
+
+|===
+|PLN |5000 PLN
+|===
+
+"5000 PLN"
+
+`currency: PLN`

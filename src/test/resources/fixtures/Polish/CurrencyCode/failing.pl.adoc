@@ -1,0 +1,7 @@
+= Dokument
+
+Kapitał wynosi 5000 PLN.
+
+== PLN
+
+* PLN

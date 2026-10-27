@@ -1,0 +1,95 @@
+package eu.ciechanowiec.adocent.rule.polish;
+
+import eu.ciechanowiec.adocent.document.AuthorWording;
+import eu.ciechanowiec.adocent.document.AuthoredSourceFields;
+import eu.ciechanowiec.adocent.document.SourceFragment;
+import eu.ciechanowiec.adocent.facts.DocumentSource;
+import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.facts.RuleId;
+import eu.ciechanowiec.adocent.rule.BuiltInCheck;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+/** Polish authored wording uses the currency sign while native table cells may retain the code. */
+record CurrencyCode() implements BuiltInCheck {
+
+    private static final Pattern CODE = Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}_])PLN(?![\\p{L}\\p{M}\\p{N}_])");
+
+    private static final String MESSAGE = "Write 'zł' instead of 'PLN' outside a table cell";
+
+    @Override
+    public RuleId id() {
+        return PolishChecks.rule("CurrencyCode");
+    }
+
+    @Override
+    public List<Finding> findings(ParsedDocument parsed) {
+        return Stream.concat(located(parsed), unlocated(parsed)).distinct().toList();
+    }
+
+    private static Stream<Finding> located(ParsedDocument parsed) {
+        List<SourceFragment> cells = cells(parsed);
+        return LegalReferenceWording.includingSourceFields(parsed).stream().flatMap(
+            wording -> CODE.matcher(new LegalQuotedWording(wording.text()).masked()).results()
+                .filter(match -> wording.note() || !insideCell(wording, match, cells))
+                .map(
+                    match -> new Finding(
+                        wording.span(match.start(), match.end()),
+                        MESSAGE, Optional.of("zł")
+                    )
+                )
+        );
+    }
+
+    private static Stream<Finding> unlocated(ParsedDocument parsed) {
+        AuthoredSourceFields metadata = new AuthoredSourceFields(parsed);
+        AuthorWording author = metadata.author();
+        return metadata.unlocated().stream()
+            .filter(
+                field -> CODE.matcher(new LegalQuotedWording(author.inlineAcrossLanguages(field.value())).masked())
+                    .find()
+            )
+            .map(field -> new Finding(field.line().span(), MESSAGE, Optional.empty()));
+    }
+
+    private static List<SourceFragment> cells(ParsedDocument parsed) {
+        DocumentSource source = parsed.document().source();
+        return Stream.concat(
+            parsed.facts().structure().cells().stream().map(
+                cell -> new SourceFragment(
+                    source, cell.firstLine(), cell.cell().span().startColumn(),
+                    cell.lastLine() - cell.firstLine() + 1, cell.lastColumn()
+                )
+            ),
+            parsed.document().body().paragraphs().stream()
+                .filter(paragraph -> paragraph.cell().isPresent()).map(
+                    paragraph -> new SourceFragment(
+                        source, paragraph.location().position(), paragraph.span().startColumn(),
+                        paragraph.location().lineCount(), paragraph.location().lastColumn()
+                    )
+                )
+        ).toList();
+    }
+
+    private static boolean insideCell(
+        LegalReferenceWording wording, MatchResult match, List<SourceFragment> cells
+    ) {
+        int position = wording.source().firstLine() + Math.toIntExact(
+            wording.source().raw().substring(0, wording.offset() + match.start()).chars()
+                .filter(character -> character == '\n').count()
+        );
+        int column = wording.span(match.start(), match.end()).startColumn();
+        return cells.stream().anyMatch(cell -> contains(cell, position, column));
+    }
+
+    private static boolean contains(SourceFragment cell, int position, int column) {
+        int last = cell.firstLine() + cell.lineCount() - 1;
+        return position >= cell.firstLine() && position <= last
+            && (position != cell.firstLine() || column >= cell.firstColumn())
+            && (position != last || column <= cell.lastColumn());
+    }
+}

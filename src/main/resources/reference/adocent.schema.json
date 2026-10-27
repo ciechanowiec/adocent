@@ -579,7 +579,8 @@
         "Polish.LegalLatin",
         "Polish.DefinitionForm",
         "Polish.PromulgationReference",
-        "Polish.MarginalNumber"
+        "Polish.MarginalNumber",
+        "Polish.CurrencyCode"
       ]
     },
     "entryExpandInEachSection": {

@@ -172,5 +172,10 @@
     "rule": "Polish.MarginalNumber",
     "counterparts": [],
     "reason": "This check rejects Polish commentary marginal-number labels in favor of a page locator. English publication locator conventions differ and no reliable equivalent rule covers these Polish spellings. Publication editor and volume fields are accepted in both languages."
+  },
+  {
+    "rule": "Polish.CurrencyCode",
+    "counterparts": [],
+    "reason": "Polish prose uses zł while native table cells may use PLN. English permits PLN or złoty; choosing between them requires a separate English convention. The familiar-acronym corpus accepts PLN in both languages."
   }
 ]

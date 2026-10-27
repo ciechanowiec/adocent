@@ -54,10 +54,26 @@ class WellKnownAcronymTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"USD", "GBP", "EUR"})
+    @ValueSource(strings = {"USD", "GBP", "EUR", "PLN"})
     void acceptsACurrencyCodeAfterAnAmount(String code) {
         assertEquals(
             List.of(), this.raised(this.of("The fee is 40 %s.", "Opłata wynosi 40 %s.").formatted(code))
+        );
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {"== PLN", "* PLN", "|===\n|PLN |PLN\n|===", ".PLN\n====\nPLN\n====", "PLN", "*PLN*"}
+    )
+    void acceptsThePolishCurrencyCodeWithoutAnAmountOrExpansion(String body) {
+        assertEquals(List.of(), this.raised(body));
+    }
+
+    @Test
+    void stillRequiresAnExpansionBesideTheFamiliarPolishCurrencyCode() {
+        assertEquals(
+            List.of(OBJECTION.formatted("QZR")),
+            this.raised(this.of("The QZR accepts PLN.", "Biuro QZR przyjmuje PLN."))
         );
     }
 
@@ -85,7 +101,7 @@ class WellKnownAcronymTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"USDC", "UNHCR", "USAF", "GBPS", "EURX"})
+    @ValueSource(strings = {"USDC", "UNHCR", "USAF", "GBPS", "EURX", "PLNX"})
     void reportsALongerTokenThatBeginsWithAWellKnownAcronym(String token) {
         assertEquals(
             List.of(OBJECTION.formatted(token)),

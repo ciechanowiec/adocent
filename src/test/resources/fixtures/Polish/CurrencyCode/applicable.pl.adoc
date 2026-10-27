@@ -1,0 +1,8 @@
+= Dokument
+
+.PLN
+|===
+|5000 PLN
+|===
+
+PLN

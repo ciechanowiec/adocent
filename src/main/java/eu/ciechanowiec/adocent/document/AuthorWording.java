@@ -215,6 +215,21 @@ public record AuthorWording(
     }
 
     /**
+     * Opens inline and unsupported language marks for checks with explicit notation exceptions.
+     *
+     * @param language the checking language whose whole blocks remain visible
+     * @return same-position wording with foreign supported blocks, quotations and code protected
+     */
+    public DocumentSource maskedAcrossInlineLanguages(Language language) {
+        Set<Integer> exposed = new LanguageMarks(this.source()).blocks().entrySet().stream()
+            .filter(
+                entry -> entry.getValue().equals(language.label())
+                    || Stream.of(Language.values()).noneMatch(known -> known.label().equals(entry.getValue()))
+            ).map(Map.Entry::getKey).collect(Collectors.toUnmodifiableSet());
+        return viewsOf(this, exposed, true, QuotedReading.MUTED).masked();
+    }
+
+    /**
      * Exposes language-marked wording for the Polish legal expression list alone.
      *
      * <p>The caller supplies the written language projection, so paragraphs routed to another
