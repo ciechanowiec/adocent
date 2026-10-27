@@ -113,10 +113,10 @@ public record EffectiveConfiguration(
     }
 
     /**
-     * Resolves a Boolean policy independently of the rule's enabled state.
+     * Resolves a flag independently of the rule's enabled state.
      *
      * @param identifier the rule ID
-     * @return the Boolean value, or no value for a rule without a Boolean setting
+     * @return the flag's value, or no value for a rule without a flag setting
      */
     public Optional<Boolean> flag(RuleId identifier) {
         return this.value(identifier).filter(SettingValue.Flag.class::isInstance)

@@ -22,7 +22,7 @@ import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
- * Citation markup escapes that are not characters of the quoted source wording, the spacing that is
+ * Escapes in citation markup that are not characters of the quoted source wording, the spacing that is
  * significant in extracted text and insignificant in recognized text, and the text of a picture
  * read back from the cache of an earlier run and written down for the runs to come.
  */

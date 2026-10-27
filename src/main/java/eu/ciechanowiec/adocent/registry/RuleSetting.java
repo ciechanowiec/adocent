@@ -5,7 +5,7 @@ import eu.ciechanowiec.adocent.facts.Language;
 /**
  * The one setting a rule declares, together with the value it takes when nothing configures it.
  *
- * <p>A setting is a positive integer or a Boolean policy choice. A default can differ by language, which is why the
+ * <p>A setting is a positive integer or a flag. A default can differ by language, which is why the
  * two are held apart: the readability index, for one, allows a higher figure in Polish than in
  * English.
  *

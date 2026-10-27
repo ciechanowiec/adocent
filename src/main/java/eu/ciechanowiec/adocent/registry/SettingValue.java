@@ -3,11 +3,11 @@ package eu.ciechanowiec.adocent.registry;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import tools.jackson.databind.JsonNode;
 
-/** A declared setting value whose Boolean and numeric meanings cannot be interchanged. */
+/** A declared setting value whose flag and numeric meanings cannot be interchanged. */
 public sealed interface SettingValue {
 
     /**
-     * Reads one setting without coercing strings, numbers or Boolean values.
+     * Reads one setting without coercing strings, numbers or flags.
      *
      * @param type  the catalog's declared JSON type
      * @param value the value to read
@@ -32,7 +32,7 @@ public sealed interface SettingValue {
     }
 
     /**
-     * A Boolean policy choice.
+     * A policy choice expressed as true or false.
      *
      * @param value the selected policy
      */
