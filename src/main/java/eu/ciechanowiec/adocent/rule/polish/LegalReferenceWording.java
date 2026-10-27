@@ -13,6 +13,7 @@ import eu.ciechanowiec.adocent.rule.citation.CitedFootnote;
 import eu.ciechanowiec.adocent.rule.source.AuthoredCharacters;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -46,7 +47,31 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
      * @return the independent author-written fragments
      */
     static List<LegalReferenceWording> in(ParsedDocument parsed) {
-        DocumentSource masked = new AuthorWording(parsed).masked();
+        String authored = new AuthoredCharacters(parsed).source().text();
+        return Stream.concat(
+            owners(parsed, new AuthorWording(parsed).masked()), notes(
+                parsed, note -> authored.substring(note.bodyStart(), note.bodyStart() + note.body().length())
+            )
+        ).toList();
+    }
+
+    /**
+     * Opens language marks only for the closed Polish legal expression check.
+     *
+     * @param parsed the written language projection with native ownership
+     * @return independent owners with code, quotes, source titles and metadata protected
+     */
+    static List<LegalReferenceWording> acrossLanguages(ParsedDocument parsed) {
+        ParsedDocument written = new ParsedDocument(parsed.document(), parsed.facts());
+        AuthorWording author = new AuthorWording(written);
+        AuthoredCharacters characters = new AuthoredCharacters(written);
+        return Stream.concat(
+            owners(written, author.maskedAcrossLanguages()),
+            notes(written, note -> characters.note(note.body(), author.inlineAcrossLanguages(note.body())))
+        ).toList();
+    }
+
+    private static Stream<LegalReferenceWording> owners(ParsedDocument parsed, DocumentSource masked) {
         DocumentSource original = parsed.document().source();
         List<BodyParagraph> bodies = parsed.facts().structure().references().paragraphs();
         Set<Integer> covered = bodies.stream().flatMapToInt(
@@ -62,7 +87,7 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
                     masked.at(line).text(), 0
                 )
             );
-        return Stream.concat(Stream.concat(paragraphs, lines), notes(parsed)).toList();
+        return Stream.concat(paragraphs, lines);
     }
 
     /**
@@ -82,14 +107,15 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
         );
     }
 
-    private static Stream<LegalReferenceWording> notes(ParsedDocument parsed) {
-        String authored = new AuthoredCharacters(parsed).source().text();
+    private static Stream<LegalReferenceWording> notes(
+        ParsedDocument parsed, Function<CitedFootnote, String> wording
+    ) {
         Set<Integer> quoted = new QuotationLines(parsed.document().source()).lines();
         return new CitationReading(parsed).footnotes().stream().filter(note -> !note.citation() && !note.reuse())
             .filter(note -> !quoted.contains(position(note)))
             .map(
                 note -> new LegalReferenceWording(
-                    note.source(), authored.substring(note.bodyStart(), note.bodyStart() + note.body().length()),
+                    note.source(), wording.apply(note),
                     note.bodyStart(), true
                 )
             );

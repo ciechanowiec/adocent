@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.wording;
 
 import eu.ciechanowiec.adocent.facts.FixedWording;
+import eu.ciechanowiec.adocent.facts.LegalProseWording;
 import eu.ciechanowiec.adocent.facts.LocatorWord;
 import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.RenderLabel;
@@ -17,7 +18,7 @@ final class FixedTerms {
 
     static List<FixedWording> all() {
         return Stream.<FixedWording[]>of(
-            MarkerWording.values(), LocatorWord.values(), RenderLabel.values()
+            MarkerWording.values(), LocatorWord.values(), RenderLabel.values(), LegalProseWording.values()
         ).flatMap(Arrays::stream).toList();
     }
 }

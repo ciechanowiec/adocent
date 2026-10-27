@@ -812,6 +812,18 @@
     "locator.sentence": {
       "en": "zd.",
       "pl": "zd."
+    },
+    "legal.prose.replacement": {
+      "en": "Write this in Polish: '%s' -> '%s'.",
+      "pl": "Napisz to po polsku: '%s' -> '%s'."
+    },
+    "legal.prose.beginning": {
+      "en": "Name the event that marks the beginning, such as the date the contract was concluded.",
+      "pl": "Wskaż zdarzenie, które wyznacza początek, na przykład zawarcie umowy."
+    },
+    "legal.prose.exactName": {
+      "en": "Declare the exact name 'pomoc de minimis' in the project vocabulary when naming that legal institution.",
+      "pl": "Gdy nazywasz tę instytucję prawną, wpisz dokładną nazwę 'pomoc de minimis' do słownika projektu."
     }
   }
 }

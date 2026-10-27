@@ -1,8 +1,10 @@
 package eu.ciechanowiec.adocent.notation;
 
+import eu.ciechanowiec.adocent.facts.LegalProseWording;
 import eu.ciechanowiec.adocent.host.CarriedJson;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
@@ -136,6 +138,20 @@ public final class PolishLegalNotation {
     public static List<String> introductionPatterns() {
         return CATALOG.get("introductions").get("rejected").valueStream()
             .map(form -> form.get("pattern").asString()).toList();
+    }
+
+    /**
+     * Gives the closed list of Latin expressions and English loans with their Polish meanings.
+     *
+     * @return replacements with stable wording references for contextual notes
+     */
+    public static List<LegalReplacement> replacements() {
+        return CATALOG.get("replacements").valueStream().map(
+            entry -> new LegalReplacement(
+                entry.get("source").asString(), entry.get("replacement").asString(),
+                Optional.ofNullable(entry.get("note")).map(JsonNode::asString).map(LegalProseWording::identified)
+            )
+        ).toList();
     }
 
     /**

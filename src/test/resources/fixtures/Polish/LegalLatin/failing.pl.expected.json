@@ -1,0 +1,546 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'a contrario' -> 'wnioskowanie z przeciwieństwa'.",
+    "line": 3,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'a fortiori' -> 'tym bardziej'.",
+    "line": 5,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'a maiori ad minus' -> 'wnioskowanie z większego na mniejsze'.",
+    "line": 7,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'a minori ad maius' -> 'wnioskowanie z mniejszego na większe'.",
+    "line": 9,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ab initio' -> 'od początku'. Wskaż zdarzenie, które wyznacza początek, na przykład zawarcie umowy.",
+    "line": 11,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'actio pro socio' -> 'powództwo wspólnika na rzecz spółki'.",
+    "line": 13,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ad hoc' -> 'doraźnie'.",
+    "line": 15,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'affectio societatis' -> 'wola współdziałania wspólników'.",
+    "line": 17,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'bona fide' -> 'w dobrej wierze'.",
+    "line": 19,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'in bona fide' -> 'w dobrej wierze'.",
+    "line": 21,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'mala fide' -> 'w złej wierze'.",
+    "line": 23,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'cessio legis' -> 'przejście z mocy ustawy'.",
+    "line": 25,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'clausula rebus sic stantibus' -> 'klauzula nadzwyczajnej zmiany stosunków'.",
+    "line": 27,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'condicio sine qua non' -> 'warunek konieczny'.",
+    "line": 29,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'contra legem' -> 'wbrew przepisom'.",
+    "line": 31,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'culpa in contrahendo' -> 'wina przy zawieraniu umowy'.",
+    "line": 33,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'de facto' -> 'faktycznie'.",
+    "line": 35,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'de iure' -> 'prawnie'.",
+    "line": 37,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'de jure' -> 'prawnie'.",
+    "line": 39,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'de lege ferenda' -> 'postulat zmiany prawa'.",
+    "line": 41,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'de lege lata' -> 'według obowiązującego prawa'.",
+    "line": 43,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'de minimis' -> 'o znikomym znaczeniu'. Gdy nazywasz tę instytucję prawną, wpisz dokładną nazwę 'pomoc de minimis' do słownika projektu.",
+    "line": 45,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'erga omnes' -> 'wobec wszystkich'.",
+    "line": 47,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ex ante' -> 'z góry'.",
+    "line": 49,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ex lege' -> 'z mocy prawa'.",
+    "line": 51,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ex nunc' -> 'od tej chwili'.",
+    "line": 53,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ex officio' -> 'z urzędu'.",
+    "line": 55,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ex post' -> 'po fakcie'.",
+    "line": 57,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ex tunc' -> 'od początku'. Wskaż zdarzenie, które wyznacza początek, na przykład zawarcie umowy.",
+    "line": 59,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'expressis verbis' -> 'wprost'.",
+    "line": 61,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'in abstracto' -> 'w oderwaniu od sprawy'.",
+    "line": 63,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'in concreto' -> 'w tej sprawie'.",
+    "line": 65,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'in extenso' -> 'w całości'.",
+    "line": 67,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'in fine' -> 'na końcu przepisu'.",
+    "line": 69,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'in principio' -> 'na początku przepisu'.",
+    "line": 71,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'in solidum' -> 'na zasadzie solidarności niewłaściwej'.",
+    "line": 73,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'inter alia' -> 'między innymi'.",
+    "line": 75,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'inter partes' -> 'między stronami'.",
+    "line": 77,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ipso iure' -> 'z mocy prawa'.",
+    "line": 79,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'iuris ac de iure' -> 'domniemanie niewzruszalne'.",
+    "line": 81,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'iuris tantum' -> 'domniemanie wzruszalne'.",
+    "line": 83,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'lex generalis' -> 'przepis ogólny'.",
+    "line": 85,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'lex posterior derogat legi priori' -> 'przepis późniejszy ma pierwszeństwo przed wcześniejszym'.",
+    "line": 87,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'lex retro non agit' -> 'prawo nie działa wstecz'.",
+    "line": 89,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'lex specialis' -> 'przepis szczególny'.",
+    "line": 91,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'lex specialis derogat legi generali' -> 'przepis szczególny ma pierwszeństwo przed ogólnym'.",
+    "line": 93,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'lex superior derogat legi inferiori' -> 'przepis wyższego rzędu ma pierwszeństwo przed niższym'.",
+    "line": 95,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'mutatis mutandis' -> 'odpowiednio'.",
+    "line": 97,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'nemo plus iuris in alium transferre potest quam ipse habet' -> 'nikt nie może przenieść na innego więcej praw, niż sam ma'.",
+    "line": 99,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'numerus clausus' -> 'zamknięty katalog'.",
+    "line": 101,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'obiter dictum' -> 'uwaga poboczna sądu'.",
+    "line": 103,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'pacta sunt servanda' -> 'umów należy dotrzymywać'.",
+    "line": 105,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'per analogiam' -> 'przez analogię'.",
+    "line": 107,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'per se' -> 'samo w sobie'.",
+    "line": 109,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'praeter legem' -> 'poza przepisami'.",
+    "line": 111,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'prima facie' -> 'na podstawie wstępnej oceny'.",
+    "line": 113,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'pro rata' -> 'proporcjonalnie'.",
+    "line": 115,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ratio decidendi' -> 'podstawa rozstrzygnięcia'.",
+    "line": 117,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ratio legis' -> 'cel przepisu'.",
+    "line": 119,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'secundum legem' -> 'zgodnie z przepisami'.",
+    "line": 121,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'sensu largo' -> 'w szerokim znaczeniu'.",
+    "line": 123,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'sensu stricto' -> 'w ścisłym znaczeniu'.",
+    "line": 125,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'status quo' -> 'dotychczasowy stan'.",
+    "line": 127,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'sui generis' -> 'szczególnego rodzaju'.",
+    "line": 129,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ultima ratio' -> 'środek ostateczny'.",
+    "line": 131,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'ultra vires' -> 'poza zakresem kompetencji'.",
+    "line": 133,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'squeeze-out' -> 'przymusowy wykup'.",
+    "line": 135,
+    "column": 6,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.LegalLatin",
+    "message": "Napisz to po polsku: 'sell-out' -> 'przymusowy odkup'.",
+    "line": 137,
+    "column": 6,
+    "severity": "error"
+  }
+]

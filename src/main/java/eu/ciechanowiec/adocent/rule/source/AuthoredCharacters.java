@@ -83,6 +83,17 @@ public record AuthoredCharacters(ParsedDocument parsed) {
         return this.withoutTitles(new AuthorWording(this.parsed()).inline(text));
     }
 
+    /**
+     * Preserves cited and declared titles in an independently prepared ordinary-note reading.
+     *
+     * @param body    the original note body
+     * @param wording its same-position protected wording
+     * @return the note wording with source titles protected
+     */
+    public String note(String body, String wording) {
+        return this.withoutTitles(new CitedTitles(body).masked(wording));
+    }
+
     private static boolean located(SourceField field) {
         return EntryBlock.field(field.line()).filter(
             written -> written.key().equals(field.key())

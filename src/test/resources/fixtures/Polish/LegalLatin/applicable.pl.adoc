@@ -1,0 +1,12 @@
+= Dokument
+
+----
+a contrario
+----
+
+[quote]
+____
+a contrario
+____
+
+Sąd stosuje a contrario.

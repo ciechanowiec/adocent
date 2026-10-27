@@ -49,7 +49,8 @@ public record PolishChecks(Vocabulary vocabulary, boolean expandInEachSection) {
             new ActAbbreviation(this.expandInEachSection()),
             new ActTypeCase(),
             new CaseCitation(),
-            new CompanyFormAbbreviation()
+            new CompanyFormAbbreviation(),
+            new LegalLatin(this.vocabulary())
         );
     }
 

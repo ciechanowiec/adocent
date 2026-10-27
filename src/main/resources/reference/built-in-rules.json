@@ -2083,5 +2083,16 @@
     "rationale": "Use the statutory abbreviations in the Polish legal notation catalog. Correct its listed near variants in authored prose, preserving sentence-initial capitals. Ambiguous letter forms require company wording and remain unchanged when introduced as unrelated acronyms. Canonical company punctuation is accepted in both document languages.",
     "reference": "README.adoc#polish-legal-writing",
     "failingExample": "ABC SKA ma siedzibę w Krakowie."
+  },
+  {
+    "id": "Polish.LegalLatin",
+    "group": "Polish",
+    "name": "LegalLatin",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Latin legal expression or English legal loanword with a Polish replacement",
+    "rationale": "Use the Polish replacement from the closed legal notation catalog. Plain, emphasized and language-marked expressions remain checked, including Latin blocks. Match whole expressions without inflection and prefer the longest overlapping phrase. Quotations, exact source titles, code and exact multiword project names keep their wording. Review the replacement in context and state the event that starts a retrospective effect.",
+    "reference": "README.adoc#polish-legal-writing",
+    "failingExample": "Sąd zastosował wnioskowanie a contrario."
   }
 ]

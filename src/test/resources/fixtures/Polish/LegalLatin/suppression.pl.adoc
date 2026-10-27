@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Polish.LegalLatin
+Sens a contrario pozostaje jasny.

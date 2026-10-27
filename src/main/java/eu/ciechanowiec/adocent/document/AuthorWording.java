@@ -215,6 +215,28 @@ public record AuthorWording(
     }
 
     /**
+     * Exposes language-marked wording for the Polish legal expression list alone.
+     *
+     * <p>The caller supplies the written language projection, so paragraphs routed to another
+     * supported language stay absent. Quotations, code, metadata and exact titles stay protected.
+     *
+     * @return same-position wording with language marks opened and quotations muted
+     */
+    public DocumentSource maskedAcrossLanguages() {
+        return viewsOf(this, new LanguageMarks(this.source()).blocks().keySet(), true, QuotedReading.MUTED).masked();
+    }
+
+    /**
+     * Opens inline language marks under the protections used by the legal expression list.
+     *
+     * @param text the original ordinary footnote body
+     * @return same-position authored wording with quotations muted
+     */
+    public String inlineAcrossLanguages(String text) {
+        return this.inline(text, new Exposure(true, QuotedReading.MUTED));
+    }
+
+    /**
      * Gives the one-based numbers of lines excluded from live markup discovery.
      *
      * <p>These are the lines masking blanks out whole rather than in part: a verbatim block and its

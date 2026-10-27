@@ -280,5 +280,350 @@
         "pattern": ",\\s*zwan(?:a|y|e|ą|ego|ej|ych|ymi)\\s+dalej\\s+{short}\\s*,"
       }
     ]
-  }
+  },
+  "replacements": [
+    {
+      "source": "a contrario",
+      "language": "la",
+      "replacement": "wnioskowanie z przeciwieństwa"
+    },
+    {
+      "source": "a fortiori",
+      "language": "la",
+      "replacement": "tym bardziej"
+    },
+    {
+      "source": "a maiori ad minus",
+      "language": "la",
+      "replacement": "wnioskowanie z większego na mniejsze"
+    },
+    {
+      "source": "a minori ad maius",
+      "language": "la",
+      "replacement": "wnioskowanie z mniejszego na większe"
+    },
+    {
+      "source": "ab initio",
+      "language": "la",
+      "replacement": "od początku",
+      "note": "legal.prose.beginning"
+    },
+    {
+      "source": "actio pro socio",
+      "language": "la",
+      "replacement": "powództwo wspólnika na rzecz spółki"
+    },
+    {
+      "source": "ad hoc",
+      "language": "la",
+      "replacement": "doraźnie"
+    },
+    {
+      "source": "affectio societatis",
+      "language": "la",
+      "replacement": "wola współdziałania wspólników"
+    },
+    {
+      "source": "bona fide",
+      "language": "la",
+      "replacement": "w dobrej wierze"
+    },
+    {
+      "source": "in bona fide",
+      "language": "la",
+      "replacement": "w dobrej wierze"
+    },
+    {
+      "source": "mala fide",
+      "language": "la",
+      "replacement": "w złej wierze"
+    },
+    {
+      "source": "cessio legis",
+      "language": "la",
+      "replacement": "przejście z mocy ustawy"
+    },
+    {
+      "source": "clausula rebus sic stantibus",
+      "language": "la",
+      "replacement": "klauzula nadzwyczajnej zmiany stosunków"
+    },
+    {
+      "source": "condicio sine qua non",
+      "language": "la",
+      "replacement": "warunek konieczny"
+    },
+    {
+      "source": "contra legem",
+      "language": "la",
+      "replacement": "wbrew przepisom"
+    },
+    {
+      "source": "culpa in contrahendo",
+      "language": "la",
+      "replacement": "wina przy zawieraniu umowy"
+    },
+    {
+      "source": "de facto",
+      "language": "la",
+      "replacement": "faktycznie"
+    },
+    {
+      "source": "de iure",
+      "language": "la",
+      "replacement": "prawnie"
+    },
+    {
+      "source": "de jure",
+      "language": "la",
+      "replacement": "prawnie"
+    },
+    {
+      "source": "de lege ferenda",
+      "language": "la",
+      "replacement": "postulat zmiany prawa"
+    },
+    {
+      "source": "de lege lata",
+      "language": "la",
+      "replacement": "według obowiązującego prawa"
+    },
+    {
+      "source": "de minimis",
+      "language": "la",
+      "replacement": "o znikomym znaczeniu",
+      "note": "legal.prose.exactName"
+    },
+    {
+      "source": "erga omnes",
+      "language": "la",
+      "replacement": "wobec wszystkich"
+    },
+    {
+      "source": "ex ante",
+      "language": "la",
+      "replacement": "z góry"
+    },
+    {
+      "source": "ex lege",
+      "language": "la",
+      "replacement": "z mocy prawa"
+    },
+    {
+      "source": "ex nunc",
+      "language": "la",
+      "replacement": "od tej chwili"
+    },
+    {
+      "source": "ex officio",
+      "language": "la",
+      "replacement": "z urzędu"
+    },
+    {
+      "source": "ex post",
+      "language": "la",
+      "replacement": "po fakcie"
+    },
+    {
+      "source": "ex tunc",
+      "language": "la",
+      "replacement": "od początku",
+      "note": "legal.prose.beginning"
+    },
+    {
+      "source": "expressis verbis",
+      "language": "la",
+      "replacement": "wprost"
+    },
+    {
+      "source": "in abstracto",
+      "language": "la",
+      "replacement": "w oderwaniu od sprawy"
+    },
+    {
+      "source": "in concreto",
+      "language": "la",
+      "replacement": "w tej sprawie"
+    },
+    {
+      "source": "in extenso",
+      "language": "la",
+      "replacement": "w całości"
+    },
+    {
+      "source": "in fine",
+      "language": "la",
+      "replacement": "na końcu przepisu"
+    },
+    {
+      "source": "in principio",
+      "language": "la",
+      "replacement": "na początku przepisu"
+    },
+    {
+      "source": "in solidum",
+      "language": "la",
+      "replacement": "na zasadzie solidarności niewłaściwej"
+    },
+    {
+      "source": "inter alia",
+      "language": "la",
+      "replacement": "między innymi"
+    },
+    {
+      "source": "inter partes",
+      "language": "la",
+      "replacement": "między stronami"
+    },
+    {
+      "source": "ipso iure",
+      "language": "la",
+      "replacement": "z mocy prawa"
+    },
+    {
+      "source": "iuris ac de iure",
+      "language": "la",
+      "replacement": "domniemanie niewzruszalne"
+    },
+    {
+      "source": "iuris tantum",
+      "language": "la",
+      "replacement": "domniemanie wzruszalne"
+    },
+    {
+      "source": "lex generalis",
+      "language": "la",
+      "replacement": "przepis ogólny"
+    },
+    {
+      "source": "lex posterior derogat legi priori",
+      "language": "la",
+      "replacement": "przepis późniejszy ma pierwszeństwo przed wcześniejszym"
+    },
+    {
+      "source": "lex retro non agit",
+      "language": "la",
+      "replacement": "prawo nie działa wstecz"
+    },
+    {
+      "source": "lex specialis",
+      "language": "la",
+      "replacement": "przepis szczególny"
+    },
+    {
+      "source": "lex specialis derogat legi generali",
+      "language": "la",
+      "replacement": "przepis szczególny ma pierwszeństwo przed ogólnym"
+    },
+    {
+      "source": "lex superior derogat legi inferiori",
+      "language": "la",
+      "replacement": "przepis wyższego rzędu ma pierwszeństwo przed niższym"
+    },
+    {
+      "source": "mutatis mutandis",
+      "language": "la",
+      "replacement": "odpowiednio"
+    },
+    {
+      "source": "nemo plus iuris in alium transferre potest quam ipse habet",
+      "language": "la",
+      "replacement": "nikt nie może przenieść na innego więcej praw, niż sam ma"
+    },
+    {
+      "source": "numerus clausus",
+      "language": "la",
+      "replacement": "zamknięty katalog"
+    },
+    {
+      "source": "obiter dictum",
+      "language": "la",
+      "replacement": "uwaga poboczna sądu"
+    },
+    {
+      "source": "pacta sunt servanda",
+      "language": "la",
+      "replacement": "umów należy dotrzymywać"
+    },
+    {
+      "source": "per analogiam",
+      "language": "la",
+      "replacement": "przez analogię"
+    },
+    {
+      "source": "per se",
+      "language": "la",
+      "replacement": "samo w sobie"
+    },
+    {
+      "source": "praeter legem",
+      "language": "la",
+      "replacement": "poza przepisami"
+    },
+    {
+      "source": "prima facie",
+      "language": "la",
+      "replacement": "na podstawie wstępnej oceny"
+    },
+    {
+      "source": "pro rata",
+      "language": "la",
+      "replacement": "proporcjonalnie"
+    },
+    {
+      "source": "ratio decidendi",
+      "language": "la",
+      "replacement": "podstawa rozstrzygnięcia"
+    },
+    {
+      "source": "ratio legis",
+      "language": "la",
+      "replacement": "cel przepisu"
+    },
+    {
+      "source": "secundum legem",
+      "language": "la",
+      "replacement": "zgodnie z przepisami"
+    },
+    {
+      "source": "sensu largo",
+      "language": "la",
+      "replacement": "w szerokim znaczeniu"
+    },
+    {
+      "source": "sensu stricto",
+      "language": "la",
+      "replacement": "w ścisłym znaczeniu"
+    },
+    {
+      "source": "status quo",
+      "language": "la",
+      "replacement": "dotychczasowy stan"
+    },
+    {
+      "source": "sui generis",
+      "language": "la",
+      "replacement": "szczególnego rodzaju"
+    },
+    {
+      "source": "ultima ratio",
+      "language": "la",
+      "replacement": "środek ostateczny"
+    },
+    {
+      "source": "ultra vires",
+      "language": "la",
+      "replacement": "poza zakresem kompetencji"
+    },
+    {
+      "source": "squeeze-out",
+      "language": "en",
+      "replacement": "przymusowy wykup"
+    },
+    {
+      "source": "sell-out",
+      "language": "en",
+      "replacement": "przymusowy odkup"
+    }
+  ]
 }

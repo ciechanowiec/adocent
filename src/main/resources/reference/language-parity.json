@@ -152,5 +152,10 @@
     "rule": "Polish.CompanyFormAbbreviation",
     "counterparts": [],
     "reason": "These spellings are prescribed for Polish company forms by the Polish Commercial Companies Code. English company suffixes depend on another jurisdiction and cannot be inferred from this catalog. Convention.AcronymPeriods preserves canonical Polish company punctuation in either document language."
+  },
+  {
+    "rule": "Polish.LegalLatin",
+    "counterparts": [],
+    "reason": "Plain English also avoids unnecessary Latin, but this catalog supplies Polish legal meanings and two statutory Polish terms. English substitutes depend on the jurisdiction and sense; no English rule or LanguageTool counterpart reliably covers this complete list. English prose therefore has no equivalent closed-list check."
   }
 ]

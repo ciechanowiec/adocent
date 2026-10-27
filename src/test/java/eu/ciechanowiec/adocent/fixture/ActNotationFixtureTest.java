@@ -24,7 +24,9 @@ class ActNotationFixtureTest {
     private static List<RuleFixture> fixtures() {
         return RuleFixture.all("Polish").stream()
             .filter(
-                fixture -> List.of("ActAbbreviation", "ActTypeCase", "CaseCitation", "CompanyFormAbbreviation")
+                fixture -> List.of(
+                    "ActAbbreviation", "ActTypeCase", "CaseCitation", "CompanyFormAbbreviation", "LegalLatin"
+                )
                     .contains(fixture.ruleName())
             )
             .toList();

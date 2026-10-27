@@ -940,6 +940,43 @@
               }
             }
           }
+        },
+        "replacements": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "type": "string",
+                "pattern": "^[a-z]+(?:[ -][a-z]+)*$"
+              },
+              "language": {
+                "enum": [
+                  "la",
+                  "en"
+                ]
+              },
+              "replacement": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\S(?:.*\\S)?$"
+              },
+              "note": {
+                "enum": [
+                  "legal.prose.beginning",
+                  "legal.prose.exactName"
+                ]
+              }
+            },
+            "required": [
+              "source",
+              "language",
+              "replacement"
+            ]
+          }
         }
       },
       "required": [
@@ -949,7 +986,8 @@
         "ordinals",
         "designationNotation",
         "companyForms",
-        "introductions"
+        "introductions",
+        "replacements"
       ]
     },
     "source-records": {

@@ -575,7 +575,8 @@
         "Polish.ActAbbreviation",
         "Polish.ActTypeCase",
         "Polish.CaseCitation",
-        "Polish.CompanyFormAbbreviation"
+        "Polish.CompanyFormAbbreviation",
+        "Polish.LegalLatin"
       ]
     },
     "entryExpandInEachSection": {
