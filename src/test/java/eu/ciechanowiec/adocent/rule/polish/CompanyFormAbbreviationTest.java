@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.notation.CompanyForm;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.PolishText;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -60,11 +62,11 @@ class CompanyFormAbbreviationTest {
     @ValueSource(
         strings = {"spółka Alfa SA działa.", "Spółka Alfa SA działa.", "Zarząd spółki Alfa PSA działa.",
             "W spółce Alfa SKA działa zarząd.",
-            "ABC\nSKA działa.", "ABC\u00a0SKA działa.", "ABC\u202fSKA działa.",
+            "ABC\nSKA działa.", "ABC[U+00A0]SKA działa.", "ABC[U+202F]SKA działa.",
             "ABC Sp.\nz o.o. działa.", "Uwaga.footnote:[ABC SKA działa.]", "== ABC SKA", "* ABC SKA działa.",
             "|===\n|ABC SKA\n|===", ".ABC SKA\n|===\n|Nazwa\n|===", "ABC SA."}
     )
-    void checksNativeProseOwnersAndOrdinaryNotes(String body, @TempDir Path root) {
+    void checksNativeProseOwnersAndOrdinaryNotes(@ConvertWith(CodePointText.class) String body, @TempDir Path root) {
         assertEquals(1, findings(root, body).size(), body);
     }
 
@@ -77,7 +79,7 @@ class CompanyFormAbbreviationTest {
             "ABC xsp.j. działa.", "ABC sp.j.inna działa.",
             "Polskie Stowarzyszenie Archiwistów (PSA) działa. ODDZIAŁ PSA działa.",
             "Polskie Stowarzyszenie Archiwistów (PSA) działa. ODDZIAŁ p.s.a. działa.",
-            "Polskie Stowarzyszenie Archiwistów (PSA) działa. ODDZIAŁ P.\u00a0S. A. działa.",
+            "Polskie Stowarzyszenie Archiwistów (PSA) działa. ODDZIAŁ P.[U+00A0]S. A. działa.",
             "Stowarzyszenie Archiwistów (SA) działa. ODDZIAŁ SA działa.",
             "SA (Stowarzyszenie Archiwistów) działa. ODDZIAŁ SA działa.",
             "Stowarzyszenie Konserwatorów Archiwów (SKA) działa. ODDZIAŁ SKA działa.",
@@ -86,7 +88,9 @@ class CompanyFormAbbreviationTest {
             "Statut archiwum (s.a.) obowiązuje. Przepis art. 5 s.a. określa wymóg.",
             "Prawo składów archiwalnych (p.s.a.) obowiązuje. Przepis art. 5 p.s.a. określa wymóg."}
     )
-    void leavesUnrelatedAcronymsActReferencesAndUncertainContextsAlone(String body, @TempDir Path root) {
+    void leavesUnrelatedAcronymsActReferencesAndUncertainContextsAlone(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         assertEquals(List.of(), findings(root, body), body);
     }
 

@@ -112,8 +112,7 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
                         line.masked().path(), line.masked().number(), defined.masked(line.wording())
                     )
                 )
-            )
-            .toList();
+            ).toList();
     }
 
     private static List<TermRun> runs(ParsedDocument parsed, List<WordedLine> lines, TermReading reading) {

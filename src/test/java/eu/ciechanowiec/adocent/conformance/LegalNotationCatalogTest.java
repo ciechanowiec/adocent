@@ -13,17 +13,20 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The legal notation catalog rejects undeclared fields and incomplete or duplicate vocabulary.
  */
 class LegalNotationCatalogTest {
 
+    private static final String CATALOG = "polish-legal-notation";
+
     @Test
     void carriesEveryRequiredNumericUnitLabel() {
         assertEquals(
             List.of("art.", "§", "ust.", "pkt", "ppkt", "lit.", "zd.", "tiret", "poz.", "Nr", "nr", "t.", "s."),
-            new CatalogSample("polish-legal-notation").parsed().get("units").valueStream()
+            new CatalogSample(CATALOG).parsed().get("units").valueStream()
                 .map(unit -> unit.get("keyword").asString()).toList()
         );
     }
@@ -32,7 +35,7 @@ class LegalNotationCatalogTest {
     void carriesPolishAndEnglishListConjunctions() {
         assertEquals(
             List.of("i", "oraz", "lub", "albo", "and", "or"),
-            new CatalogSample("polish-legal-notation").parsed().get("unitPhrases").get("listJoins")
+            new CatalogSample(CATALOG).parsed().get("unitPhrases").get("listJoins")
                 .valueStream().map(JsonNode::asString).toList()
         );
     }
@@ -40,7 +43,7 @@ class LegalNotationCatalogTest {
     @Test
     void requiresAnActAbbreviationInTheProseReferenceContract() {
         assertEquals(
-            "act-abbreviation", new CatalogSample("polish-legal-notation").parsed()
+            "act-abbreviation", new CatalogSample(CATALOG).parsed()
                 .get("unitPhrases").get("proseSuffix").asString()
         );
     }
@@ -60,25 +63,25 @@ class LegalNotationCatalogTest {
     @ParameterizedTest
     @ValueSource(strings = {"units", "designations", "ordinals", "designationNotation", "unitPhrases", "introductions"})
     void refusesAMissingGrammarSection(String section) {
-        tools.jackson.databind.node.ObjectNode catalog = (tools.jackson.databind.node.ObjectNode) new CatalogSample(
-            "polish-legal-notation"
+        ObjectNode catalog = (ObjectNode) new CatalogSample(
+            CATALOG
         ).parsed();
         catalog.remove(section);
         assertThrows(
             FailedRunException.class,
-            () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            () -> new CatalogSample(CATALOG).parsed(catalog.toString())
         );
     }
 
     @Test
     void requiresTheCapitalizedDefinedTermGrammar() {
-        tools.jackson.databind.node.ObjectNode catalog = (tools.jackson.databind.node.ObjectNode) new CatalogSample(
-            "polish-legal-notation"
+        ObjectNode catalog = (ObjectNode) new CatalogSample(
+            CATALOG
         ).parsed();
-        ((tools.jackson.databind.node.ObjectNode) catalog.get("introductions")).remove("definedTermPattern");
+        ((ObjectNode) catalog.get("introductions")).remove("definedTermPattern");
         assertThrows(
             FailedRunException.class,
-            () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            () -> new CatalogSample(CATALOG).parsed(catalog.toString())
         );
     }
 
@@ -101,6 +104,6 @@ class LegalNotationCatalogTest {
         }
     )
     void refusesMalformedLegalNotationData(String text) {
-        assertThrows(FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(text));
+        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).parsed(text));
     }
 }

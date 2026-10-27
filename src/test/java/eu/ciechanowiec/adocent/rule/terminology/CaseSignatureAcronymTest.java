@@ -15,7 +15,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-/** Court numbers do not introduce or use ordinary acronyms. */
+/**
+ * Court numbers do not introduce or use ordinary acronyms.
+ */
 class CaseSignatureAcronymTest {
 
     @ParameterizedTest
@@ -40,5 +42,4 @@ class CaseSignatureAcronymTest {
         assertTrue(found.stream().anyMatch(finding -> finding.message().contains("'IIII'")), found.toString());
         assertTrue(found.stream().anyMatch(finding -> finding.message().contains("'CZP'")), found.toString());
     }
-
 }

@@ -54,11 +54,7 @@ final class SuperscriptText {
      */
     static String comparable(String text) {
         StringBuilder escaped = new StringBuilder(text.length());
-        text.codePoints().forEach(
-            character -> {
-                ordinary(escaped, character);
-            }
-        );
+        text.codePoints().forEach(character -> ordinary(escaped, character));
         return MARKED.matcher(escaped).replaceAll(
             match -> encoded(Optional.ofNullable(match.group(1)).orElseGet(match::group))
         );

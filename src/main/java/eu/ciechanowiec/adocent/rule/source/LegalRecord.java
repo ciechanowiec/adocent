@@ -56,10 +56,7 @@ record LegalRecord(BibliographyEntry entry) {
         if (!values.isEmpty()) {
             return WordingCatalog.carried().find(values, value.toString()).isPresent();
         }
-        if (shape == FieldShape.CASE_SIGNATURE) {
-            return this.signature(value);
-        }
-        return shape.fits(value, language);
+        return shape == FieldShape.CASE_SIGNATURE ? this.signature(value) : shape.fits(value, language);
     }
 
     private boolean signature(CharSequence value) {

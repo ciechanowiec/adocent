@@ -35,11 +35,10 @@ public record ActAbbreviationCandidate(String text) {
         return Pattern.compile(
             "(?U)(?<![\\p{L}\\p{M}\\p{N}_.])\\p{L}(?:\\.\\p{L})+\\.?"
                 + "(?![\\p{L}\\p{M}\\p{N}_]|\\.[\\p{L}\\p{M}\\p{N}_])"
-        )
-            .matcher(this.text()).results().filter(
-                match -> new LegalNotationSpans(this.text())
-                    .outside(match.start(), match.end())
-            ).toList();
+        ).matcher(this.text()).results().filter(
+            match -> new LegalNotationSpans(this.text())
+                .outside(match.start(), match.end())
+        ).toList();
     }
 
     /**

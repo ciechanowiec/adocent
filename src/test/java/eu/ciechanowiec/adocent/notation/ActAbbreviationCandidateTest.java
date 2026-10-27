@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.CodePointText;
 import java.util.regex.MatchResult;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -35,16 +37,16 @@ class ActAbbreviationCandidateTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {" ", "\n", "\t", "\u00a0", "\u202f", " \n\u00a0"})
-    void acceptsUnicodeWhitespaceWithoutChangingTheCandidate(String space) {
+    @ValueSource(strings = {" ", "\n", "\t", "[U+00A0]", "[U+202F]", " \n[U+00A0]"})
+    void acceptsUnicodeWhitespaceWithoutChangingTheCandidate(@ConvertWith(CodePointText.class) String space) {
         MatchResult candidate = new ActAbbreviationCandidate(REFERENCE + space + "k.c.")
             .after(REFERENCE.length()).orElseThrow();
         assertEquals("k.c.", candidate.group("abbreviation"));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Przepis art. 1 k.c.", "Przepis K.S.H. ", "Przepis k.s.h.\u00a0"})
-    void recognizesTheAbbreviationOwningTheLastPeriod(String text) {
+    @ValueSource(strings = {"Przepis art. 1 k.c.", "Przepis K.S.H. ", "Przepis k.s.h.[U+00A0]"})
+    void recognizesTheAbbreviationOwningTheLastPeriod(@ConvertWith(CodePointText.class) String text) {
         assertTrue(new ActAbbreviationCandidate(text).endsHere());
     }
 

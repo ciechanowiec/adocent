@@ -14,7 +14,9 @@ import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Polish authored wording uses the currency sign while native table cells may retain the code. */
+/**
+ * Polish authored wording uses the currency sign while native table cells may retain the code.
+ */
 record CurrencyCode() implements BuiltInCheck {
 
     private static final Pattern CODE = Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}_])PLN(?![\\p{L}\\p{M}\\p{N}_])");
@@ -52,8 +54,7 @@ record CurrencyCode() implements BuiltInCheck {
             .filter(
                 field -> CODE.matcher(new LegalQuotedWording(author.inlineAcrossLanguages(field.value())).masked())
                     .find()
-            )
-            .map(field -> new Finding(field.line().span(), MESSAGE, Optional.empty()));
+            ).map(field -> new Finding(field.line().span(), MESSAGE, Optional.empty()));
     }
 
     private static List<SourceFragment> cells(ParsedDocument parsed) {
@@ -88,8 +89,9 @@ record CurrencyCode() implements BuiltInCheck {
 
     private static boolean contains(SourceFragment cell, int position, int column) {
         int last = cell.firstLine() + cell.lineCount() - 1;
-        return position >= cell.firstLine() && position <= last
-            && (position != cell.firstLine() || column >= cell.firstColumn())
-            && (position != last || column <= cell.lastColumn());
+        boolean between = position >= cell.firstLine() && position <= last;
+        boolean afterOpening = position != cell.firstLine() || column >= cell.firstColumn();
+        boolean beforeClosing = position != last || column <= cell.lastColumn();
+        return between && afterOpening && beforeClosing;
     }
 }

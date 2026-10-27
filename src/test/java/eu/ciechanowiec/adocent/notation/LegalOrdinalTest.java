@@ -13,8 +13,10 @@ class LegalOrdinalTest {
 
     @ParameterizedTest
     @CsvSource(
-        {"1,pierwsze", "9,dziewiąte", "10,dziesiąte", "19,dziewiętnaste", "20,dwudzieste",
-            "21,dwudzieste pierwsze", "99,dziewięćdziesiąte dziewiąte", "100,setne"}
+        {
+            "1,pierwsze", "9,dziewiąte", "10,dziesiąte", "19,dziewiętnaste", "20,dwudzieste",
+            "21,dwudzieste pierwsze", "99,dziewięćdziesiąte dziewiąte", "100,setne"
+        }
     )
     void preservesTheNumberInEachDeclaredOrdinalShape(int number, String word) {
         assertEquals(word, LegalOrdinal.word(number));

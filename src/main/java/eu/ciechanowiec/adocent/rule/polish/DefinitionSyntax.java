@@ -42,6 +42,11 @@ final class DefinitionSyntax {
         if (!DefinitionInflections.sameCase(first, first) && !DefinitionInflections.alreadyNominative(first)) {
             return Optional.empty();
         }
+        return canonicalWords(words);
+    }
+
+    private static Optional<String> canonicalWords(List<String> words) {
+        String first = words.getFirst();
         List<String> canonical = new ArrayList<>();
         boolean complement = false;
         for (String word : words) {
@@ -54,5 +59,4 @@ final class DefinitionSyntax {
         }
         return Optional.of(String.join(" ", canonical));
     }
-
 }

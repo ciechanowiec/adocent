@@ -38,6 +38,10 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
             return Optional.of(new Finding(use.span(), malformed.orElseThrow(), Optional.empty()));
         }
         Optional<ActOccurrence> earlier = earlier(use, occurrences);
+        return this.introduction(use, earlier, introduced);
+    }
+
+    private Optional<Finding> introduction(ActOccurrence use, Optional<ActOccurrence> earlier, boolean introduced) {
         if (use.introduced()) {
             return !this.expandInEachSection() ? earlier.map(
                 first -> new Finding(
@@ -51,7 +55,8 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
         return introduced ? Optional.empty() : Optional.of(
             new Finding(
                 use.span(), earlier.map(
-                    first -> "'%s' was introduced %s, in another section; introduce it directly after the full title in this section"
+                    first -> ("'%s' was introduced %s, in another section; "
+                        + "introduce it directly after the full title in this section")
                         .formatted(use.token().canonical(), place(first.titleSpan(), use.span()))
                 ).orElseGet(
                     () -> "Introduce '%s' in parentheses directly after the act's full title before using it"
@@ -69,11 +74,21 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
                     .formatted(token.written())
             );
         }
+        return malformedForm(use, introduced);
+    }
+
+    private static Optional<String> malformedForm(ActOccurrence use, boolean introduced) {
+        ActToken token = use.token();
         if (use.introduction().filter(introduction -> !introduction.direct()).isPresent()) {
             return Optional.of(
                 "Write '(%s)' directly after the full title, without 'dalej'".formatted(token.canonical())
             );
         }
+        return canonicalForm(use, introduced);
+    }
+
+    private static Optional<String> canonicalForm(ActOccurrence use, boolean introduced) {
+        ActToken token = use.token();
         if (!token.written().equals(token.canonical())) {
             String introduction = use.introduction().isPresent() || introduced ? ""
                 : "; introduce it directly after the act's full title";

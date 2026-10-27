@@ -13,7 +13,9 @@ import java.util.regex.MatchResult;
  */
 public record CaseSignature(CourtRepertory repertory, MatchResult match, List<String> spellings) {
 
-    /** Preserves the immutable set of possible native spellings. */
+    /**
+     * Preserves the immutable set of possible native spellings.
+     */
     public CaseSignature {
         spellings = List.copyOf(spellings);
     }

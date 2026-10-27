@@ -39,7 +39,7 @@ record ProtectedQuotations(String text) {
     private static String prepared(MatchResult match) {
         Optional<String> payload = Optional.ofNullable(match.group("single"))
             .or(() -> Optional.ofNullable(match.group("double")))
-            .or(() -> Optional.ofNullable(match.group("macro")).map(text -> text.replace("\\]", "]")));
+            .or(() -> Optional.ofNullable(match.group("macro")).map(payloadText -> payloadText.replace("\\]", "]")));
         return payload.map(LiteralQuotation::new).filter(quote -> !quote.superscripts().isEmpty())
             .map(LiteralQuotation::prepared).orElseGet(match::group);
     }

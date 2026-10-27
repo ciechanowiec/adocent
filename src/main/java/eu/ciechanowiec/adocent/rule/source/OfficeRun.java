@@ -48,7 +48,7 @@ final class OfficeRun {
             case "t" -> this.pieces.add(read.getElementText());
             case "br", "tab", "cr" -> this.pieces.add(" ");
             case "rPrChange" -> cursor.skip();
-            default -> {
+            case null, default -> {
                 // Other run properties carry no visible text or vertical alignment.
             }
         }

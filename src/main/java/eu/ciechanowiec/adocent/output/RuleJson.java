@@ -103,6 +103,7 @@ record RuleJson(RuleShape shape, RuleSelection english, RuleSelection polish) {
 
     private static void value(JsonGenerator generator, String name, SettingValue value) {
         switch (value) {
+            case null -> throw new IllegalArgumentException("A reported setting requires a value");
             case SettingValue.Numeric number -> generator.writeNumberProperty(name, number.value());
             case SettingValue.Flag flag -> generator.writeBooleanProperty(name, flag.value());
         }

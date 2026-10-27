@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.polish;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.nio.file.Files;
@@ -13,17 +14,22 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class LegalLatinBoundaryTest {
+
+    private static final int WRAPPED_END_COLUMN = 31;
+
+    private static final int WRAPPED_START_COLUMN = 13;
 
     private static final LegalLatin CHECK = new LegalLatin(new Vocabulary(Set.of()));
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"\"a contrario\"", "\"`a contrario`\"", "\u201ea contrario\u201d", "`a contrario`",
-            "'a contrario'", "'`a contrario`'", "\u201ca contrario\u201d", "\u2018a contrario\u2019",
-            "\u201aa contrario\u2019", "\u201ea contrario\u201c", "\"a\ncontrario\"",
+        strings = {"\"a contrario\"", "\"`a contrario`\"", "[U+201E]a contrario[U+201D]", "`a contrario`",
+            "'a contrario'", "'`a contrario`'", "[U+201C]a contrario[U+201D]", "[U+2018]a contrario[U+2019]",
+            "[U+201A]a contrario[U+2019]", "[U+201E]a contrario[U+201C]", "\"a\ncontrario\"",
             "+a contrario+", "// a contrario", ":opis: a contrario", "[source,text]\n----\na contrario\n----",
             "[.lang-la]\n[source,text]\n----\na contrario\n----", "[.lang-la]\n[quote]\n____\na contrario\n____",
             "[quote]\n____\na contrario\n____", "[quote]\na contrario",
@@ -32,7 +38,7 @@ class LegalLatinBoundaryTest {
             "Uwaga.footnote:[\"a contrario\", Warszawa 2026.]",
             "Uwaga.footnote:[https://example.com[_a contrario_], Warszawa 2026.]"}
     )
-    void preservesQuotationsTitlesAndNonprose(String body, @TempDir Path root) {
+    void preservesQuotationsTitlesAndNonprose(@ConvertWith(CodePointText.class) String body, @TempDir Path root) {
         assertEquals(List.of(), new PolishText(root).checked(CHECK, body), body);
     }
 
@@ -92,9 +98,9 @@ class LegalLatinBoundaryTest {
         Finding finding = found.getFirst();
         assertEquals(Path.of("part.adoc"), finding.span().path());
         assertEquals(1, finding.span().startLine());
-        assertEquals(13, finding.span().startColumn());
+        assertEquals(WRAPPED_START_COLUMN, finding.span().startColumn());
         assertEquals(2, finding.span().endLine());
-        assertEquals(31, finding.span().endColumn());
+        assertEquals(WRAPPED_END_COLUMN, finding.span().endColumn());
     }
 
     @Test
@@ -107,10 +113,12 @@ class LegalLatinBoundaryTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"'a contrario'", "\"a contrario\"", "\u201ca contrario\u201d", "'`a contrario`'",
-            "\u201ea contrario\u201d", "\u2018a contrario\u2019"}
+        strings = {"'a contrario'", "\"a contrario\"", "[U+201C]a contrario[U+201D]", "'`a contrario`'",
+            "[U+201E]a contrario[U+201D]", "[U+2018]a contrario[U+2019]"}
     )
-    void preservesFindingsBesideQuotesWithoutJoiningAcrossThem(String quoted, @TempDir Path root) {
+    void preservesFindingsBesideQuotesWithoutJoiningAcrossThem(
+        @ConvertWith(CodePointText.class) String quoted, @TempDir Path root
+    ) {
         assertEquals(2, new PolishText(root).checked(CHECK, "a contrario; " + quoted + "; a contrario").size());
         assertEquals(List.of(), new PolishText(root).checked(CHECK, "a " + quoted + " contrario"));
     }
@@ -118,21 +126,23 @@ class LegalLatinBoundaryTest {
     @ParameterizedTest
     @ValueSource(
         strings = {"O'Connor stosuje a contrario. D'Artagnan wyjaśnia skutek.",
-            "O\u2019Connor stosuje a contrario. D\u2019Artagnan wyjaśnia skutek.",
+            "O[U+2019]Connor stosuje a contrario. D[U+2019]Artagnan wyjaśnia skutek.",
             "Autorski rock'n'roll i skutek a contrario.", "Wariant a contrario's pozostaje obcy."}
     )
-    void keepsApostrophesFromOpeningQuotations(String body, @TempDir Path root) {
+    void keepsApostrophesFromOpeningQuotations(@ConvertWith(CodePointText.class) String body, @TempDir Path root) {
         assertEquals(1, new PolishText(root).checked(CHECK, body).size());
     }
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"\u201ecytat\u201c a contrario \u201cdrugi\u201d",
-            "\u201ecytat\u201d a contrario \u201cdrugi\u201d",
-            "\u201ccytat\u201d a contrario \u201edrugi\u201c",
-            "\u201ecytat\u201ca contrario\u201cdrugi\u201d"}
+        strings = {"[U+201E]cytat[U+201C] a contrario [U+201C]drugi[U+201D]",
+            "[U+201E]cytat[U+201D] a contrario [U+201C]drugi[U+201D]",
+            "[U+201C]cytat[U+201D] a contrario [U+201E]drugi[U+201C]",
+            "[U+201E]cytat[U+201C]a contrario[U+201C]drugi[U+201D]"}
     )
-    void keepsProseBetweenMixedQuotationStylesVisible(String body, @TempDir Path root) {
+    void keepsProseBetweenMixedQuotationStylesVisible(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         List<Finding> found = new PolishText(root).checked(CHECK, body);
         assertEquals(1, found.size(), body);
         assertEquals(body.indexOf("a contrario") + 1, found.getFirst().span().startColumn());
@@ -141,12 +151,14 @@ class LegalLatinBoundaryTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"\u201ea contrario\u201c \u201csqueeze-out\u201d",
-            "\u201ea contrario\u201d \u201csqueeze-out\u201d",
-            "\u201ca contrario\u201d \u201esqueeze-out\u201c",
-            "\u201ea contrario\u201c\u201csqueeze-out\u201d"}
+        strings = {"[U+201E]a contrario[U+201C] [U+201C]squeeze-out[U+201D]",
+            "[U+201E]a contrario[U+201D] [U+201C]squeeze-out[U+201D]",
+            "[U+201C]a contrario[U+201D] [U+201E]squeeze-out[U+201C]",
+            "[U+201E]a contrario[U+201C][U+201C]squeeze-out[U+201D]"}
     )
-    void protectsAdjacentQuotationsWithDifferentClosingMarks(String body, @TempDir Path root) {
+    void protectsAdjacentQuotationsWithDifferentClosingMarks(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         assertEquals(List.of(), new PolishText(root).checked(CHECK, body));
         assertEquals(List.of(), new PolishText(root).checked(CHECK, "a " + body + " contrario"));
     }

@@ -2,37 +2,59 @@ package eu.ciechanowiec.adocent.facts;
 
 import java.util.Arrays;
 
-/** Stable identities for Polish legal wording instructions and contextual qualifications. */
+/**
+ * Stable identities for Polish legal wording instructions and contextual qualifications.
+ */
 public enum LegalProseWording implements FixedWording {
 
-    /** The expression and its proposed Polish wording. */
+    /**
+     * The expression and its proposed Polish wording.
+     */
     REPLACEMENT("legal.prose.replacement"),
 
-    /** The event from which an effect runs. */
+    /**
+     * The event from which an effect runs.
+     */
     BEGINNING("legal.prose.beginning"),
 
-    /** The complete name of a legal institution. */
+    /**
+     * The complete name of a legal institution.
+     */
     EXACT_NAME("legal.prose.exactName"),
 
-    /** Later amendments belong in individually named source fields. */
+    /**
+     * Later amendments belong in individually named source fields.
+     */
     AMENDMENTS_UNNAMED("legal.prose.amendmentsUnnamed"),
 
-    /** Consolidation belongs in the source record. */
+    /**
+     * Consolidation belongs in the source record.
+     */
     BELONGS_IN_RECORD("legal.prose.belongsInRecord"),
 
-    /** Journal abbreviations retain their canonical spaces. */
+    /**
+     * Journal abbreviations retain their canonical spaces.
+     */
     JOURNAL_SPACING("legal.prose.journalSpacing"),
 
-    /** Journal references retain the catalogued address and calendar form. */
+    /**
+     * Journal references retain the catalogued address and calendar form.
+     */
     JOURNAL_FORM("legal.prose.journalForm"),
 
-    /** A marginal number does not establish a page locator. */
+    /**
+     * A marginal number does not establish a page locator.
+     */
     MARGINAL_NUMBER("legal.prose.marginalNumber"),
 
-    /** A written date already identifies the day. */
+    /**
+     * A written date already identifies the day.
+     */
     DATE_LEAD_IN("legal.prose.dateLeadIn"),
 
-    /** An uncertain source location retains the authored field label. */
+    /**
+     * An uncertain source location retains the authored field label.
+     */
     DATE_LEAD_IN_FIELD("legal.prose.dateLeadInField");
 
     private final String id;

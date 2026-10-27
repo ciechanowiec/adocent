@@ -17,7 +17,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** Statutory company forms retain their punctuation, spacing and sentence-sensitive capitalization. */
+/**
+ * Statutory company forms retain their punctuation, spacing and sentence-sensitive capitalization.
+ */
 record CompanyFormAbbreviation() implements BuiltInCheck {
 
     private static final Pattern COMPANY = Pattern.compile(
@@ -84,8 +86,9 @@ record CompanyFormAbbreviation() implements BuiltInCheck {
         String capitalized = form.abbreviation().substring(0, 1).toUpperCase(Locale.ROOT)
             + form.abbreviation().substring(1);
         String prefix = wording.text().substring(0, match.start());
-        return match.group().replaceAll("(?U)\\s+", " ").equals(capitalized)
-            && (prefix.matches("(?U)[=*.\\s]*")
-                || (prefix.matches("(?Us).*[.!?]\\s*") && !new ActAbbreviationCandidate(prefix).endsHere()));
+        boolean beginning = prefix.matches("(?U)[=*.\\s]*");
+        boolean afterSentence = prefix.matches("(?Us).*[.!?]\\s*") && !new ActAbbreviationCandidate(prefix).endsHere();
+        boolean opening = beginning || afterSentence;
+        return match.group().replaceAll("(?U)\\s+", " ").equals(capitalized) && opening;
     }
 }

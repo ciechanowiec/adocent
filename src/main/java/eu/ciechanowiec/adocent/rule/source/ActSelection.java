@@ -29,30 +29,39 @@ record ActSelection(List<ActUnit> units, Optional<String> problem) {
             return new ActSelection(List.of(), problem);
         }
         List<Integer> positions = names.stream().map(name -> position(candidates, name)).toList();
+        return ranges(candidates, requested, positions);
+    }
+
+    private static ActSelection ranges(
+        List<ActUnit> candidates, LegalUnitSpan requested, List<Integer> positions
+    ) {
         List<ActUnit> selected = new ArrayList<>();
         List<String> separators = separators(requested);
         for (int index = 0; index < positions.size(); index++) {
             int first = positions.get(index);
             int last = index < separators.size() && WHITESPACE.matcher(separators.get(index)).replaceAll("").equals("-")
                 ? positions.get(index + 1) : first;
-            if (last < first) {
-                return new ActSelection(List.of(), Optional.of("the range runs backwards in the archived act"));
+            ActSelection range = range(candidates, requested, first, last);
+            if (range.problem().isPresent()) {
+                return range;
             }
-            List<ActUnit> range = candidates.subList(first, last + 1);
-            Optional<String> ambiguity = range.stream().map(
-                unit -> problem(
-                    candidates, unit.path().getLast().designation(), requested.unit().keyword()
-                )
-            ).flatMap(Optional::stream).findFirst().or(
-                () -> sameParent(range) ? Optional.empty()
-                    : Optional.of("the range crosses unnamed enclosing provisions; include their unit labels")
-            );
-            if (ambiguity.isPresent()) {
-                return new ActSelection(List.of(), ambiguity);
-            }
-            selected.addAll(range);
+            selected.addAll(range.units());
         }
         return new ActSelection(selected.stream().distinct().toList(), Optional.empty());
+    }
+
+    private static ActSelection range(List<ActUnit> candidates, LegalUnitSpan requested, int first, int last) {
+        if (last < first) {
+            return new ActSelection(List.of(), Optional.of("the range runs backwards in the archived act"));
+        }
+        List<ActUnit> range = candidates.subList(first, last + 1);
+        Optional<String> ambiguity = range.stream().map(
+            unit -> problem(candidates, unit.path().getLast().designation(), requested.unit().keyword())
+        ).flatMap(Optional::stream).findFirst().or(
+            () -> sameParent(range) ? Optional.empty()
+                : Optional.of("the range crosses unnamed enclosing provisions; include their unit labels")
+        );
+        return new ActSelection(ambiguity.isPresent() ? List.of() : range, ambiguity);
     }
 
     private static boolean sameParent(List<ActUnit> range) {
@@ -61,10 +70,12 @@ record ActSelection(List<ActUnit> units, Optional<String> problem) {
 
     private static Optional<String> problem(List<ActUnit> candidates, String name, String keyword) {
         long count = candidates.stream().filter(unit -> unit.path().getLast().names(name)).count();
-        return count == 1 ? Optional.empty() : Optional.of(
-            count == 0 ? "no reliable heading or boundary establishes " + keyword + " " + name
-                : "more than one heading identifies " + keyword + " " + name + "; the unit is ambiguous"
-        );
+        if (count == 1) {
+            return Optional.empty();
+        }
+        String message = count == 0 ? "no reliable heading or boundary establishes " + keyword + " " + name
+            : "more than one heading identifies " + keyword + " " + name + "; the unit is ambiguous";
+        return Optional.of(message);
     }
 
     private static int position(List<ActUnit> candidates, String name) {

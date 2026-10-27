@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +13,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ActAbbreviationBoundaryTest {
@@ -105,9 +107,11 @@ class ActAbbreviationBoundaryTest {
     @ParameterizedTest
     @ValueSource(
         strings = {"Ustawa z 15 września 2000 r.\n-\nKodeks spółek handlowych (k.s.h.).",
-            "Ustawa\u00a0o\u202ffundacji rodzinnej (u.f.r.).", "Publikator to M.P. z 2024 r. poz. 20."}
+            "Ustawa[U+00A0]o[U+202F]fundacji rodzinnej (u.f.r.).", "Publikator to M.P. z 2024 r. poz. 20."}
     )
-    void preservesWhitespaceAndRecognizableJournalNotation(String body, @TempDir Path root) {
+    void preservesWhitespaceAndRecognizableJournalNotation(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         assertEquals(List.of(), findings(root, body), body);
     }
 

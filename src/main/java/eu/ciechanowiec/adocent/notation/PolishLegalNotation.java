@@ -103,8 +103,7 @@ public final class PolishLegalNotation {
                     form.get("form").asString(), form.get("canonical").asString(),
                     "author-prose"
                 )
-            )
-            .toList();
+            ).toList();
     }
 
     /**

@@ -43,17 +43,21 @@ class LanguageToolPolicyTest {
         assertFalse(entries.isEmpty());
         assertEquals(entries.size(), entries.stream().map(entry -> entry.get("rule").asString()).distinct().count());
         for (JsonNode entry : entries) {
-            RuleId builtIn = RuleId.written(entry.get("rule").asString()).orElseThrow();
-            assertTrue(new RuleCatalog().rule(builtIn).isPresent());
-            for (JsonNode id : entry.get("ids")) {
-                assertTrue(upstream.contains(RuleId.of("LanguageTool", id.asString())), id.toString());
-                assertFalse(disabled.contains(id.asString()), id.toString());
-            }
+            assertCompatibleEntry(entry, upstream, disabled);
         }
         assertEquals(
             Set.of("HYPHEN_TO_EN", "LACZNIK_MYSLNIK"),
             entries.getFirst().get("ids").valueStream().map(JsonNode::asString).collect(Collectors.toSet())
         );
+    }
+
+    private static void assertCompatibleEntry(JsonNode entry, Set<RuleId> upstream, List<String> disabled) {
+        RuleId builtIn = RuleId.written(entry.get("rule").asString()).orElseThrow();
+        assertTrue(new RuleCatalog().rule(builtIn).isPresent());
+        for (JsonNode id : entry.get("ids")) {
+            assertTrue(upstream.contains(RuleId.of("LanguageTool", id.asString())), id.toString());
+            assertFalse(disabled.contains(id.asString()), id.toString());
+        }
     }
 
     @Test

@@ -16,7 +16,9 @@ import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.stream.Stream;
 
-/** Polish journal addresses follow the shared source contract and name amendments in source records. */
+/**
+ * Polish journal addresses follow the shared source contract and name amendments in source records.
+ */
 record PromulgationReference() implements BuiltInCheck {
 
     @Override

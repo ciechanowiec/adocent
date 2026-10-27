@@ -39,8 +39,7 @@ record ActTitles(String text) {
                 .filter(head -> head.matches(words, at))
                 .filter(head -> this.connected(words, at, head.words().size()))
                 .map(head -> new ActHeadSpan(head, words.get(at), words.get(at + head.words().size() - 1).end()))
-        )
-            .sorted(Comparator.comparingInt(span -> span.first().start())).toList();
+        ).sorted(Comparator.comparingInt(span -> span.first().start())).toList();
     }
 
     private boolean connected(List<MatchResult> words, int at, int count) {
@@ -68,9 +67,9 @@ record ActTitles(String text) {
     }
 
     private static boolean marked(ActHeadSpan head, String tail) {
-        return SUBJECT.matcher(tail).find() || DATE.matcher(tail).lookingAt()
-            || DATE.matcher(tail.stripLeading()).lookingAt()
-            || (!head.head().proper() && ISSUER.matcher(tail).find());
+        boolean dated = DATE.matcher(tail).lookingAt() || DATE.matcher(tail.stripLeading()).lookingAt();
+        boolean issued = !head.head().proper() && ISSUER.matcher(tail).find();
+        return SUBJECT.matcher(tail).find() || dated || issued;
     }
 
     private static boolean ordinary(ActHeadSpan head) {
@@ -94,8 +93,10 @@ record ActTitles(String text) {
         boolean qualified = Optional.ofNullable(next.group(2)).stream().flatMap(part -> readings.of(part).stream())
             .anyMatch(reading -> WordReadings.tagged(reading, "adj:"));
         boolean noun = readings.of(word).stream().anyMatch(reading -> WordReadings.tagged(reading, "subst:"));
-        return !preposition && (Character.isUpperCase(word.codePointAt(0)) || adjective
-            || (noun && (introduction || qualified)));
+        boolean identified = introduction || qualified;
+        boolean namedNoun = noun && identified;
+        boolean named = Character.isUpperCase(word.codePointAt(0)) || adjective || namedNoun;
+        return !preposition && named;
     }
 
     Optional<ActHeadSpan> before(int end) {

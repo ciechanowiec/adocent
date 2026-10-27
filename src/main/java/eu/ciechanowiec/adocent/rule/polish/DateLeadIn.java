@@ -19,7 +19,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/** A written Polish date needs only its preposition, without the redundant word for day. */
+/**
+ * A written Polish date needs only its preposition, without the redundant word for day.
+ */
 record DateLeadIn() implements BuiltInCheck {
 
     private static final List<DateLeadInForm> FORMS = PolishLegalNotation.dateLeadIns();

@@ -13,10 +13,14 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** Journal identifiers never become quantities in any English and Polish citation pairing. */
+/**
+ * Journal identifiers never become quantities in any English and Polish citation pairing.
+ */
 @ParameterizedClass
 @MethodSource("eu.ciechanowiec.adocent.rule.citation.CitationPair#languages")
 class JournalCitationCountsTest {
+
+    private static final String PERIOD = ".";
 
     private static final int OLD_EU = 3;
 
@@ -45,7 +49,7 @@ class JournalCitationCountsTest {
     void acceptsJournalAddressesWithoutInventingQuantityClaims() {
         for (String journal : JOURNALS) {
             ParsedDocument parsed = this.pair().cited(
-                text(this.claimLanguage, "The reference is " + journal + ".", "Publikacja to " + journal + "."),
+                text(this.claimLanguage, "The reference is " + journal + PERIOD, "Publikacja to " + journal + PERIOD),
                 text(this.quoteLanguage, "The act concerns the board.", "Akt dotyczy zarządu.")
             );
             assertEquals(List.of(), new InferencePrefix().findings(parsed), journal);
@@ -57,7 +61,7 @@ class JournalCitationCountsTest {
     void retainsGenuineDigitQuantitiesBeforeAndAfterReferences() {
         for (String journal : JOURNALS) {
             this.assertDigits(
-                "There are 3 members under " + journal + ".", "Występuje 3 wspólników według " + journal + ".",
+                "There are 3 members under " + journal + PERIOD, "Występuje 3 wspólników według " + journal + PERIOD,
                 "The act concerns the board.", "Akt dotyczy zarządu."
             );
             this.assertDigits(
@@ -71,7 +75,7 @@ class JournalCitationCountsTest {
     void refusesJournalDigitsAsEvidenceAndPreservesTheQuotedCharacters() {
         for (String journal : JOURNALS) {
             String quote = text(
-                this.quoteLanguage, "The reference is " + journal + ".", "Publikacja to " + journal + "."
+                this.quoteLanguage, "The reference is " + journal + PERIOD, "Publikacja to " + journal + PERIOD
             );
             ParsedDocument parsed = this.pair().cited(
                 text(this.claimLanguage, "There are 2024 members.", "Występuje 2024 wspólników."), quote
@@ -79,25 +83,19 @@ class JournalCitationCountsTest {
             assertEquals(1, new InferencePrefix().findings(parsed).size(), journal);
             assertTrue(parsed.document().source().text().contains("\"+" + quote + "+\""));
         }
-        for (String count : List.of("169", "1689")) {
-            this.assertDigits(
-                "There are " + count + " members.", "Występuje " + count + " wspólników.",
-                "The references are " + JOURNALS.get(OLD_EU) + " and " + JOURNALS.get(NEW_EU) + ".",
-                "Publikacje to " + JOURNALS.get(OLD_EU) + " i " + JOURNALS.get(NEW_EU) + "."
-            );
-        }
+        this.assertEuDigits();
     }
 
     @Test
     void acceptsRealQuantitiesBesideDifferentJournalAddresses() {
         ParsedDocument parsed = this.pair().cited(
             text(
-                this.claimLanguage, "There are 3 members under " + JOURNALS.getFirst() + ".",
-                "Występuje 3 wspólników według " + JOURNALS.getFirst() + "."
+                this.claimLanguage, "There are 3 members under " + JOURNALS.getFirst() + PERIOD,
+                "Występuje 3 wspólników według " + JOURNALS.getFirst() + PERIOD
             ),
             text(
-                this.quoteLanguage, "There are 3 members under " + JOURNALS.getLast() + ".",
-                "Występuje 3 wspólników według " + JOURNALS.getLast() + "."
+                this.quoteLanguage, "There are 3 members under " + JOURNALS.getLast() + PERIOD,
+                "Występuje 3 wspólników według " + JOURNALS.getLast() + PERIOD
             )
         );
         assertEquals(List.of(), new InferencePrefix().findings(parsed));
@@ -107,9 +105,9 @@ class JournalCitationCountsTest {
     @Test
     void retainsUnsupportedSpelledQuantitiesBesideJournalReferences() {
         this.pair().assertUnsupported(
-            "There are three members under " + JOURNALS.getFirst() + ".",
-            "Występuje trzech wspólników według " + JOURNALS.getFirst() + ".",
-            "The reference is " + JOURNALS.getLast() + ".", "Publikacja to " + JOURNALS.getLast() + "."
+            "There are three members under " + JOURNALS.getFirst() + PERIOD,
+            "Występuje trzech wspólników według " + JOURNALS.getFirst() + PERIOD,
+            "The reference is " + JOURNALS.getLast() + PERIOD, "Publikacja to " + JOURNALS.getLast() + PERIOD
         );
     }
 
@@ -136,5 +134,15 @@ class JournalCitationCountsTest {
 
     private CitationPair pair() {
         return new CitationPair(this.root, "Evidence", this.claimLanguage, this.quoteLanguage);
+    }
+
+    private void assertEuDigits() {
+        for (String count : List.of("169", "1689")) {
+            this.assertDigits(
+                "There are " + count + " members.", "Występuje " + count + " wspólników.",
+                "The references are " + JOURNALS.get(OLD_EU) + " and " + JOURNALS.get(NEW_EU) + PERIOD,
+                "Publikacje to " + JOURNALS.get(OLD_EU) + " i " + JOURNALS.get(NEW_EU) + PERIOD
+            );
+        }
     }
 }

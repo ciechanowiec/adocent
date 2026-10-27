@@ -110,7 +110,7 @@ class QuoteSuperscriptTest {
                 file, "<p>" + CONTENT.replaceAll("\\^([^\\^]+)\\^", "<sup>$1</sup>") + "</p>"
             );
             case "docx" -> word(file);
-            default -> Files.writeString(file, CONTENT);
+            case null, default -> Files.writeString(file, CONTENT);
         }
         return file;
     }

@@ -49,11 +49,6 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
 
     private static final int DESIGNATION = 1;
 
-    private static String quotedLabel(LegalUnit unit) {
-        return Pattern.quote(unit.keyword()) + ("number-superscript-letter".equals(unit.designation())
-            ? "(?:\\s+\\d+\\p{Ll}?)?" : "");
-    }
-
     /**
      * Copies the recognized occurrences for the lifetime of this sentence.
      */
@@ -61,6 +56,11 @@ record PolishNotation(String text, List<MatchResult> references, List<MatchResul
         references = List.copyOf(references);
         endings = List.copyOf(endings);
         units = List.copyOf(units);
+    }
+
+    private static String quotedLabel(LegalUnit unit) {
+        return Pattern.quote(unit.keyword()) + ("number-superscript-letter".equals(unit.designation())
+            ? "(?:\\s+\\d+\\p{Ll}?)?" : "");
     }
 
     /**

@@ -30,8 +30,7 @@ record LegalLatin(Vocabulary vocabulary) implements BuiltInCheck {
     private static final Pattern EXPRESSIONS = Pattern.compile(
         REPLACEMENTS.stream().sorted(
             Comparator.comparingInt((LegalReplacement entry) -> entry.source().length()).reversed()
-        )
-            .map(LegalReplacement::expression).collect(Collectors.joining("|")),
+        ).map(LegalReplacement::expression).collect(Collectors.joining("|")),
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS
     );
 
@@ -66,5 +65,4 @@ record LegalLatin(Vocabulary vocabulary) implements BuiltInCheck {
         return wording.text(LegalProseWording.REPLACEMENT, Language.POLISH).formatted(written, entry.replacement())
             + entry.note().map(note -> " " + wording.text(note, Language.POLISH)).orElse("");
     }
-
 }

@@ -44,9 +44,10 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
                 )
             );
         }
-        if (this.carries(selected.units(), quote)) {
-            return Optional.empty();
-        }
+        return this.carries(selected.units(), quote) ? Optional.empty() : this.misplaced(locator, quote, written, path);
+    }
+
+    private Optional<String> misplaced(LegalLocator locator, String quote, String written, String path) {
         List<String> places = this.places(quote, locator.units().getLast().unit().keyword().equals("zd."));
         return Optional.of(
             "The quote is not in %s of \"%s\", %s".formatted(
@@ -61,6 +62,10 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
         if (outerProblem.isPresent()) {
             return new ActSelection(List.of(), outerProblem);
         }
+        return this.selectedUnits(locator);
+    }
+
+    private ActSelection selectedUnits(LegalLocator locator) {
         ActSelection selection = new ActSelection(
             List.of(new ActUnit(List.of(), 0, this.text().length(), 0)), Optional.empty()
         );
@@ -84,9 +89,9 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
                 "no reliable heading or boundary establishes an unambiguous explicit outer statutory unit"
             );
         }
-        LegalUnit outer = this.outer().orElseThrow();
-        return outer.equals(locator.units().getFirst().unit()) ? Optional.empty() : Optional.of(
-            "begin with '%s', the outer statutory unit established by this archive".formatted(outer.keyword())
+        LegalUnit outerUnit = this.outer().orElseThrow();
+        return outerUnit.equals(locator.units().getFirst().unit()) ? Optional.empty() : Optional.of(
+            "begin with '%s', the outer statutory unit established by this archive".formatted(outerUnit.keyword())
         );
     }
 

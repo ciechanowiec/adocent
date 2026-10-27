@@ -41,31 +41,17 @@ class LegalQuotationExportTest {
         ConvertWorkspace workspace = ConvertWorkspace.at(root);
         String quote = LegalQuotationFixture.UNITS + " " + LegalQuotationFixture.LITERALS;
         SafePath input = LegalQuotationFixture.written(workspace, this.language, LegalQuotationFixture.citation(quote));
-        String original = Files.readString(input.value());
         CitationReading reading = new CitationReading(workspace.parsed(input));
-        List<String> evidence = reading.citations().getFirst().items().stream().flatMap(item -> item.quote().stream())
-            .toList();
-        SourceDocument source = new SourceDocument(input, this.language);
-        Path output = root.resolve("quotes.html");
-        new HtmlConversion(source, new CitationTree(reading)).into(output);
-        String html = Files.readString(output);
-        String docbook = new DocbookText(source, new CitationTree(reading, true)).rendered();
-        assertEquals(LegalQuotationFixture.RAISED, raised(html, "sup"));
-        assertEquals(LegalQuotationFixture.RAISED, raised(docbook, "superscript"));
-        for (String rendered : List.of(html, docbook)) {
-            assertTrue(new CharacterReferences(rendered).resolved().contains(LegalQuotationFixture.LITERALS), rendered);
-            assertFalse(rendered.contains("<script>"), rendered);
-            assertFalse(rendered.contains("SHOULD-NOT-EXPAND"), rendered);
-            assertTrue(rendered.contains("art. 212."), rendered);
-            assertFalse(rendered.contains("21^2^"), rendered);
-        }
-        assertTrue(html.contains("href=\"#record\""), html);
-        assertTrue(docbook.contains("linkend=\"record\""), docbook);
+        List<String> evidence = reading.citations().getFirst().items().stream().flatMap(
+            item -> item.quote().stream()
+        ).toList();
+        String original = Files.readString(input.value());
+        this.assertRenderedQuotation(input, root, reading);
+        assertEquals(original, Files.readString(input.value()));
         assertEquals(
             evidence, new CitationReading(workspace.parsed(input)).citations().getFirst().items().stream()
                 .flatMap(item -> item.quote().stream()).toList()
         );
-        assertEquals(original, Files.readString(input.value()));
     }
 
     @ParameterizedTest
@@ -143,5 +129,25 @@ class LegalQuotationExportTest {
     private static List<String> raised(String text, String element) {
         return Pattern.compile("<" + element + ">([0-9]+)</" + element + ">")
             .matcher(text).results().map(match -> match.group(1)).toList();
+    }
+
+    @SneakyThrows
+    private void assertRenderedQuotation(SafePath input, Path root, CitationReading reading) {
+        SourceDocument source = new SourceDocument(input, this.language);
+        Path output = root.resolve("quotes.html");
+        new HtmlConversion(source, new CitationTree(reading)).into(output);
+        String html = Files.readString(output);
+        String docbook = new DocbookText(source, new CitationTree(reading, true)).rendered();
+        assertEquals(LegalQuotationFixture.RAISED, raised(html, "sup"));
+        assertEquals(LegalQuotationFixture.RAISED, raised(docbook, "superscript"));
+        for (String rendered : List.of(html, docbook)) {
+            assertTrue(new CharacterReferences(rendered).resolved().contains(LegalQuotationFixture.LITERALS), rendered);
+            assertFalse(rendered.contains("<script>"), rendered);
+            assertFalse(rendered.contains("SHOULD-NOT-EXPAND"), rendered);
+            assertTrue(rendered.contains("art. 212."), rendered);
+            assertFalse(rendered.contains("21^2^"), rendered);
+        }
+        assertTrue(html.contains("href=\"#record\""), html);
+        assertTrue(docbook.contains("linkend=\"record\""), docbook);
     }
 }

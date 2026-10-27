@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +14,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -42,10 +44,12 @@ class PromulgationReferenceTest {
             "M. P. z 2011 r. Nr 1, poz. 1", "Dz. Urz. Woj. Mazowieckiego z 2026 r. poz. 1",
             "Dz. Urz. UE L 169 z 30 czerwca 2017 r., s. 46", "Dz. Urz. UE C 1 z 29 lutego 2024 r., s. 1",
             "Dz. Urz. UE L, 2024/1967 z 15 lipca 2024 r.", "Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.",
-            "Dz. U.\nz 2024 r. poz. 18", "Dz.\u00a0U. z 2024 r. poz. 18", "To tekst jednolity.",
+            "Dz. U.\nz 2024 r. poz. 18", "Dz.[U+00A0]U. z 2024 r. poz. 18", "To tekst jednolity.",
             "Pozostają zmiany.", "M. P. to inicjały.", "at.j.example", "tekst jedn.oraz"}
     )
-    void acceptsCanonicalDatesHistoricalBoundariesAndOrdinaryWording(String text, @TempDir Path root) {
+    void acceptsCanonicalDatesHistoricalBoundariesAndOrdinaryWording(
+        @ConvertWith(CodePointText.class) String text, @TempDir Path root
+    ) {
         assertEquals(List.of(), findings(root, text));
     }
 
@@ -63,7 +67,7 @@ class PromulgationReferenceTest {
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"\"t.j. Dz.U. 2024 poz. 18 ze zm.\"", "\u201et.j. Dz.U. 2024 poz. 18\u201d",
+        strings = {"\"t.j. Dz.U. 2024 poz. 18 ze zm.\"", "[U+201E]t.j. Dz.U. 2024 poz. 18[U+201D]",
             "`Dz.U. 2024 poz. 18`", "[source,text]\n----\nDz.U. 2024 poz. 18\n----",
             "[quote]\n____\nDz.U. 2024 poz. 18\n____", "// Dz.U. 2024 poz. 18",
             "Tekst.footnote:[<<akt>>, strona 1: \"+t.j. Dz.U. 2024 poz. 18 ze zm.+\".]",
@@ -71,7 +75,9 @@ class PromulgationReferenceTest {
             "|===\n|Dz. U. z |2024 r. poz.18\n|===", "Dz. U. z `2024` r. poz.18",
             "Dz. U. z footnote:[2024] r. poz.18", "[.lang-en]\nDz.U. 2024 poz. 18."}
     )
-    void protectsQuotesCodeForeignWordingAndIndependentOwnerBoundaries(String text, @TempDir Path root) {
+    void protectsQuotesCodeForeignWordingAndIndependentOwnerBoundaries(
+        @ConvertWith(CodePointText.class) String text, @TempDir Path root
+    ) {
         assertEquals(List.of(), findings(root, text), text);
     }
 

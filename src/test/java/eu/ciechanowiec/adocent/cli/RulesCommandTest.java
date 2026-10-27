@@ -155,16 +155,18 @@ class RulesCommandTest {
     @Test
     void writesBooleanSettingsAsBooleansAndValidatesTheRealAnswer(@TempDir Path workspace) {
         CommandRun run = prepared(workspace);
-        run.configured("""
-            rules:
-              Terminology.Acronyms:
-                expandInEachSection: false
-            languages:
-              pl:
+        run.configured(
+            """
                 rules:
-                  Polish.ActAbbreviation:
-                    expandInEachSection: true
-            """);
+                  Terminology.Acronyms:
+                    expandInEachSection: false
+                languages:
+                  pl:
+                    rules:
+                      Polish.ActAbbreviation:
+                        expandInEachSection: true
+                """
+        );
         Outcome outcome = listed(run);
         assertEquals(ExitCode.COMPLETED, outcome.code());
         JsonNode rules = new ObjectMapper().readTree(outcome.output());

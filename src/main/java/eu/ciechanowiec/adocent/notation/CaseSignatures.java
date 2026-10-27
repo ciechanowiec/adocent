@@ -20,7 +20,7 @@ public record CaseSignatures(String text) {
      * @return the longest noncontained occurrences in source order
      */
     public List<CaseSignature> candidates() {
-        return READ.recalled(this.text(), text -> new CaseSignatures(text).read());
+        return READ.recalled(this.text(), written -> new CaseSignatures(written).read());
     }
 
     private List<CaseSignature> read() {

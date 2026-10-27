@@ -67,16 +67,6 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
         return locators(parsed, new AuthorWording(parsed)::inline);
     }
 
-    /**
-     * Opens exact names and inline language marks for an explicitly inclusive citation check.
-     *
-     * @param parsed the document whose citation locators remain independent owners
-     * @return authored locator wording with technical syntax and quotations protected
-     */
-    static Stream<LegalReferenceWording> authoredLocators(ParsedDocument parsed) {
-        return locators(parsed, new AuthoredSourceFields(parsed).author()::inlineAcrossLanguages);
-    }
-
     private static Stream<LegalReferenceWording> locators(
         ParsedDocument parsed, Function<String, String> inline
     ) {
@@ -87,6 +77,16 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
                 )
             )
         );
+    }
+
+    /**
+     * Opens exact names and inline language marks for an explicitly inclusive citation check.
+     *
+     * @param parsed the document whose citation locators remain independent owners
+     * @return authored locator wording with technical syntax and quotations protected
+     */
+    static Stream<LegalReferenceWording> authoredLocators(ParsedDocument parsed) {
+        return locators(parsed, new AuthoredSourceFields(parsed).author()::inlineAcrossLanguages);
     }
 
     /**
@@ -109,25 +109,6 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
 
     private static Stream<LegalReferenceWording> owners(ParsedDocument parsed, DocumentSource masked) {
         return owners(parsed, masked, List.of());
-    }
-
-    /**
-     * Reads rules that explicitly include source fields and titles, keeping all other syntax protected.
-     *
-     * @param parsed the language reading with its original metadata language retained
-     * @return authored prose, ordinary notes and independent source-field values
-     */
-    static List<LegalReferenceWording> includingSourceFields(ParsedDocument parsed) {
-        AuthoredSourceFields metadata = new AuthoredSourceFields(parsed);
-        AuthorWording author = metadata.author();
-        List<SourceFragment> fields = metadata.located();
-        return Stream.of(
-            owners(parsed, author.maskedAcrossInlineLanguages(parsed.document().language()), fields),
-            fields.stream().map(
-                field -> new LegalReferenceWording(field, author.inlineAcrossLanguages(field.raw()), 0)
-            ),
-            notes(parsed, note -> author.inlineAcrossLanguages(note.body()))
-        ).flatMap(Function.identity()).toList();
     }
 
     private static Stream<LegalReferenceWording> owners(
@@ -155,6 +136,25 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
                 )
             );
         return Stream.concat(paragraphs, lines);
+    }
+
+    /**
+     * Reads rules that explicitly include source fields and titles, keeping all other syntax protected.
+     *
+     * @param parsed the language reading with its original metadata language retained
+     * @return authored prose, ordinary notes and independent source-field values
+     */
+    static List<LegalReferenceWording> includingSourceFields(ParsedDocument parsed) {
+        AuthoredSourceFields metadata = new AuthoredSourceFields(parsed);
+        AuthorWording author = metadata.author();
+        List<SourceFragment> fields = metadata.located();
+        return Stream.of(
+            owners(parsed, author.maskedAcrossInlineLanguages(parsed.document().language()), fields),
+            fields.stream().map(
+                field -> new LegalReferenceWording(field, author.inlineAcrossLanguages(field.raw()), 0)
+            ),
+            notes(parsed, note -> author.inlineAcrossLanguages(note.body()))
+        ).flatMap(Function.identity()).toList();
     }
 
     /**

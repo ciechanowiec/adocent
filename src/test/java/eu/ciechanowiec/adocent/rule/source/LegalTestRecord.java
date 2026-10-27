@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.source;
 import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.LegalValue;
+import eu.ciechanowiec.adocent.facts.MarkerWording;
 import eu.ciechanowiec.adocent.facts.SourceFieldName;
 import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.nio.file.Path;
@@ -22,7 +23,7 @@ record LegalTestRecord(Path root, Language language) {
         String localized = fields.lines().map(this::line).collect(Collectors.joining("\n"));
         return new SourceWorkspace(this.root(), this.language()).reading(
             "= Evidence\n\n[[sources]]\n== " + WordingCatalog.carried().text(
-                eu.ciechanowiec.adocent.facts.MarkerWording.SOURCES, this.language()
+                MarkerWording.SOURCES, this.language()
             ) + "\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\n"
                 + this.line("Title:: Record") + "\n" + localized + "\n" + this.line("Not archived:: Paper copy") + "\n"
         );

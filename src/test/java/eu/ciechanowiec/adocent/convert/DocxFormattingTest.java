@@ -131,8 +131,7 @@ class DocxFormattingTest {
         String note = "<w:footnote w:id=\"300\">" + quote + "</w:footnote>";
         original.with(
             "word/footnotes.xml", original.text("word/footnotes.xml").replace("</w:footnotes>", note + "</w:footnotes>")
-        )
-            .writtenTo(target);
+        ).writtenTo(target);
         new DocxFormatting(target).applied();
         new WordNotes(placement).applied(target);
         String kind = placement == FootnotePlacement.FLOATING ? "footnote" : "endnote";

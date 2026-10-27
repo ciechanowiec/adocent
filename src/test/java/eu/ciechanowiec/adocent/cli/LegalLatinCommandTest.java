@@ -19,6 +19,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 class LegalLatinCommandTest {
 
+    private static final int EXPRESSIONS_LINE = 12;
+
     private static final String RULE = "Polish.LegalLatin";
 
     @ParameterizedTest
@@ -44,7 +46,11 @@ class LegalLatinCommandTest {
         JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
         List<JsonNode> found = matching(answer);
         assertEquals(language == Language.POLISH ? 4 : 2, found.size(), found.toString());
-        assertEquals(language == Language.POLISH ? List.of(3, 6, 12, 12) : List.of(12, 12), lines(found));
+        assertEquals(
+            language == Language.POLISH ? List.of(3, 6, EXPRESSIONS_LINE, EXPRESSIONS_LINE) : List.of(
+                EXPRESSIONS_LINE, EXPRESSIONS_LINE
+            ), lines(found)
+        );
         assertTrue(found.stream().allMatch(finding -> finding.get("severity").asString().equals("error")));
         JsonNode rules = assertSchema(run.perform("rules", "--json"), "rules-output");
         JsonNode rule = rules.valueStream().filter(item -> item.get("id").asString().equals(RULE))

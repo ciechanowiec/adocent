@@ -48,9 +48,10 @@ record JournalCorrection(MatchResult match) {
         if ("series".equals(name)) {
             return normalized.toUpperCase(Locale.ROOT);
         }
-        if (!"date".equals(name)) {
-            return normalized;
-        }
+        return "date".equals(name) ? date(normalized) : normalized;
+    }
+
+    private static String date(String normalized) {
         try {
             return LocalDate.parse(normalized, NUMERIC_DATE).format(NAMED_DATE);
         } catch (DateTimeException _) {

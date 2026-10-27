@@ -10,7 +10,9 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** Common legal forms and proper title heads follow the case declared in the shared source catalog. */
+/**
+ * Common legal forms and proper title heads follow the case declared in the shared source catalog.
+ */
 record ActTypeCase() implements BuiltInCheck {
 
     @Override
@@ -32,8 +34,7 @@ record ActTypeCase() implements BuiltInCheck {
             head -> titles.title(head) || introductions.stream()
                 .filter(occurrence -> occurrence.wording().equals(wording))
                 .anyMatch(occurrence -> occurrence.introduction().orElseThrow().start() == head.first().start())
-        )
-            .flatMap(head -> finding(wording, head).stream());
+        ).flatMap(head -> finding(wording, head).stream());
     }
 
     private static Optional<Finding> finding(LegalReferenceWording wording, ActHeadSpan head) {
@@ -51,7 +52,8 @@ record ActTypeCase() implements BuiltInCheck {
     }
 
     private static boolean opening(String prefix) {
-        return prefix.matches("(?U)[=*.\\s]*")
-            || (prefix.matches("(?Us).*[.!?]\\s*") && !new ActAbbreviationCandidate(prefix).endsHere());
+        boolean beginning = prefix.matches("(?U)[=*.\\s]*");
+        boolean afterSentence = prefix.matches("(?Us).*[.!?]\\s*") && !new ActAbbreviationCandidate(prefix).endsHere();
+        return beginning || afterSentence;
     }
 }

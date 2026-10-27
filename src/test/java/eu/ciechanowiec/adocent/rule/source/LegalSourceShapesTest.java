@@ -19,7 +19,8 @@ class LegalSourceShapesTest {
             "PROMULGATION|Dz. Urz. Woj. Mazowieckiego z 2026 r. poz. 1|Dz. Urz. z 2026 r. poz. 1",
             "PROMULGATION|Dz. Urz. UE C 1 z 29 lutego 2024 r., s. 1|Dz. Urz. UE C 1 z 29 lutego 2023 r., s. 1",
             "PROMULGATION|Dz. Urz. UE L, 2024/1967 z 15 lipca 2024 r.|Dz. Urz. UE L 2024/1967 z 15 lipca 2024 r.",
-            "PROMULGATION|Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.|Dz. Urz. UE C, 2025/4390 z 9 września 2025 r.",
+            "PROMULGATION|Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.|"
+                + "Dz. Urz. UE C, 2025/4390 z 9 września 2025 r.",
             "PROMULGATION|Dz. Urz. UE L, 2024/1689 z 12 lipca 2024 r.|Dz. Urz. UE L, 2024/1689 z 30 lutego 2024 r.",
             "PROMULGATION_LIST|Dz. U. z 2024 r. poz. 18; M. P. z 2023 r. poz. 100|Dz. U. z 2024 r. poz. 18 ze zm.",
             "ELI|DU/2024/18|DU/2024/0",

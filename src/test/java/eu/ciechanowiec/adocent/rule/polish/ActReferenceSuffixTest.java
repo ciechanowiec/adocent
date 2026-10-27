@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Path;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -49,11 +51,13 @@ class ActReferenceSuffixTest {
             "Sprawa.footnote:[Przepis art. 210 § 1.] k.s.h. reguluje umowę.",
             "Przepis art. 210 § 1.footnote:[K.s.h. reguluje umowę.]",
             "Sprawa.footnote:[Przepis art. 210 § 1.]footnote:[K.s.h. reguluje umowę.]",
-            "Przepis art.\u00a0210\u202f§\u00a01 reguluje umowę.",
+            "Przepis art.[U+00A0]210[U+202F]§[U+00A0]1 reguluje umowę.",
             "Przepis *art. 210 § 1* reguluje umowę."
         }
     )
-    void requiresAnAbbreviationWithoutBorrowingOneFromAnotherReferenceOrOwner(String body, @TempDir Path root) {
+    void requiresAnAbbreviationWithoutBorrowingOneFromAnotherReferenceOrOwner(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         List<Finding> missing = missing(root, body);
         assertEquals(1, missing.size(), missing.toString());
         assertEquals(Optional.empty(), missing.getFirst().replacement());
@@ -72,9 +76,9 @@ class ActReferenceSuffixTest {
             "Przepisy art. 210-211 § 1 k.s.h. regulują umowę.",
             "Przepisy art. 210, 211 i 212 k.s.h. regulują umowę.",
             "Przepis (art. 210 § 1 k.s.h.) reguluje umowę.",
-            "Przepis art. 210 § 1\u00a0k.s.h. reguluje umowę.",
-            "Przepis art.\u00a0210\u202f§\u00a01\u202fk.s.h. reguluje umowę.",
-            "Przepis tiret dwudzieste\u00a0pierwsze k.s.h. reguluje umowę.",
+            "Przepis art. 210 § 1[U+00A0]k.s.h. reguluje umowę.",
+            "Przepis art.[U+00A0]210[U+202F]§[U+00A0]1[U+202F]k.s.h. reguluje umowę.",
+            "Przepis tiret dwudzieste[U+00A0]pierwsze k.s.h. reguluje umowę.",
             "Przepis *art. 210 § 1* _k.s.h._ reguluje umowę.",
             "== Art. 210 § 1 k.s.h.\n\nPrzepis reguluje umowę.",
             ". Art. 210 § 1 k.s.h.\n. Art. 17 § 1 k.s.h.",
@@ -90,7 +94,9 @@ class ActReferenceSuffixTest {
             "Sprawa.footnote:[_Art. 210 § 1_, wydanie pierwsze.]"
         }
     )
-    void acceptsARecognizableSuffixAndPreservesProtectedWording(String body, @TempDir Path root) {
+    void acceptsARecognizableSuffixAndPreservesProtectedWording(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         assertEquals(List.of(), findings(root, body), body);
     }
 

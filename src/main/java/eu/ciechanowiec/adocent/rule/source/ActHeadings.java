@@ -71,27 +71,29 @@ record ActHeadings(String text) {
     }
 
     private void line(int start, List<ActUnit> open, List<ActUnit> completed, LegalUnit outer) {
-        int offset = start;
-        Optional<Heading> heading = this.at(offset);
+        Optional<Heading> heading = this.at(start);
         if (heading.isEmpty()) {
             this.unresolved(start).ifPresent(order -> close(open, completed, order, start));
         }
         while (heading.isPresent()) {
             Heading found = heading.orElseThrow();
-            ActLabel label = found.label();
-            close(open, completed, label.unit().order(), offset);
-            boolean opens = label.unit().equals(outer) && found.explicit();
-            boolean nested = label.unit().order() > outer.order() && !open.isEmpty();
-            if (opens || nested) {
-                ActLabel counted = label.unit().keyword().equals("tiret") && label.designation().isEmpty()
-                    ? dash(open, completed) : label;
-                List<ActLabel> path = Stream.concat(
-                    open.isEmpty() ? Stream.empty() : open.getLast().path().stream(), Stream.of(counted)
-                ).toList();
-                open.add(new ActUnit(path, offset, this.text().length(), found.end()));
-            }
-            offset = found.end();
-            heading = this.at(offset);
+            this.opened(found, open, completed, outer);
+            heading = this.at(found.end());
+        }
+    }
+
+    private void opened(Heading found, List<ActUnit> open, List<ActUnit> completed, LegalUnit outer) {
+        ActLabel label = found.label();
+        close(open, completed, label.unit().order(), found.start());
+        boolean opens = label.unit().equals(outer) && found.explicit();
+        boolean nested = label.unit().order() > outer.order() && !open.isEmpty();
+        if (opens || nested) {
+            ActLabel counted = label.unit().keyword().equals("tiret") && label.designation().isEmpty()
+                ? dash(open, completed) : label;
+            List<ActLabel> path = Stream.concat(
+                open.isEmpty() ? Stream.empty() : open.getLast().path().stream(), Stream.of(counted)
+            ).toList();
+            open.add(new ActUnit(path, found.start(), this.text().length(), found.end()));
         }
     }
 
@@ -110,7 +112,7 @@ record ActHeadings(String text) {
         );
         Matcher match = pattern.matcher(this.text()).region(offset, this.text().length());
         return match.lookingAt() ? Optional.of(
-            new Heading(new ActLabel(unit, match.group("designation")), match.end(), true)
+            new Heading(new ActLabel(unit, match.group("designation")), offset, match.end(), true)
         ) : Optional.empty();
     }
 
@@ -136,17 +138,22 @@ record ActHeadings(String text) {
             return Optional.of(
                 new Heading(
                     ActLabel.of(number.group("end").equals(".") ? "ust." : "pkt", number.group("number")),
-                    number.end(), false
+                    offset, number.end(), false
                 )
             );
         }
+        return this.bareLetter(offset);
+    }
+
+    private Optional<Heading> bareLetter(int offset) {
         Matcher letter = LETTERED.matcher(this.text()).region(offset, this.text().length());
         if (letter.lookingAt()) {
-            return Optional.of(new Heading(ActLabel.of("lit.", letter.group("letter")), letter.end(), false));
+            return Optional.of(new Heading(ActLabel.of("lit.", letter.group("letter")), offset, letter.end(), false));
         }
         Matcher dash = DASH.matcher(this.text()).region(offset, this.text().length());
-        return dash.lookingAt() ? Optional.of(new Heading(ActLabel.of("tiret", ""), dash.end(), false)) : Optional
-            .empty();
+        return dash.lookingAt() ? Optional.of(new Heading(ActLabel.of("tiret", ""), offset, dash.end(), false))
+            : Optional
+                .empty();
     }
 
     private static ActLabel dash(List<ActUnit> open, List<ActUnit> completed) {
@@ -164,6 +171,6 @@ record ActHeadings(String text) {
         }
     }
 
-    private record Heading(ActLabel label, int end, boolean explicit) {
+    private record Heading(ActLabel label, int start, int end, boolean explicit) {
     }
 }

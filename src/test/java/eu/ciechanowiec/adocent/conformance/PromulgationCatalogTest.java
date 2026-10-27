@@ -68,9 +68,13 @@ class PromulgationCatalogTest {
             phrases.stream().map(PromulgationPhrase::form).toList()
         );
         for (PromulgationPhrase phrase : phrases) {
-            for (Language language : Language.values()) {
-                assertFalse(WordingCatalog.carried().text(phrase.reason(), language).isBlank());
-            }
+            assertLocalizedReason(phrase);
+        }
+    }
+
+    private static void assertLocalizedReason(PromulgationPhrase phrase) {
+        for (Language language : Language.values()) {
+            assertFalse(WordingCatalog.carried().text(phrase.reason(), language).isBlank());
         }
     }
 

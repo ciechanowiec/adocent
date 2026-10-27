@@ -102,7 +102,7 @@ public final class CourtRepertory {
             case "suffix" -> official(this.words("suffixes"), written);
             case "division", "sequence", "courtcode" -> written.toUpperCase(Locale.ROOT);
             case "join" -> "/";
-            default -> written;
+            case null, default -> written;
         };
     }
 

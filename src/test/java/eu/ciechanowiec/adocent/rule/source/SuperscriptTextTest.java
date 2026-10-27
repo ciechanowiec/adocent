@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
+import eu.ciechanowiec.adocent.host.CodePointText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -13,6 +15,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * Superscript comparison keeps character identity while accepting the two written notations.
  */
 class SuperscriptTextTest {
+
+    private static final int UNMAPPED_CODE_POINT = 0x100010;
 
     @ParameterizedTest
     @CsvSource({"⁰¹²³⁴⁵⁶⁷⁸⁹,^0123456789^", "21¹,21^1^", "300⁹⁷,300^97^", "word¹,word^1^"})
@@ -57,13 +61,13 @@ class SuperscriptTextTest {
 
     @Test
     void keepsPrivateUseTextDistinctFromTheSuperscriptComparisonAlphabet() {
-        String ordinary = SuperscriptText.comparable("^1^") + Character.toString(0x100010);
+        String ordinary = SuperscriptText.comparable("^1^") + Character.toString(UNMAPPED_CODE_POINT);
         assertFalse(SuperscriptText.comparable(ordinary).contains(SuperscriptText.comparable("^1^")));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {" ", "\n", "\t", "\u00A0", "\u202F", "\u2007", "\u2003", "\u2028", "\u2029"})
-    void retainsWhitespaceWithoutMakingRaisedDigitsOrdinary(String space) {
+    @ValueSource(strings = {" ", "\n", "\t", "[U+00A0]", "[U+202F]", "[U+2007]", "[U+2003]", "[U+2028]", "[U+2029]"})
+    void retainsWhitespaceWithoutMakingRaisedDigitsOrdinary(@ConvertWith(CodePointText.class) String space) {
         String raised = SuperscriptText.comparable("^1" + space + "2^");
         assertEquals(SuperscriptText.comparable("^1^" + space + "^2^"), raised);
         assertFalse(raised.contains(SuperscriptText.comparable("1")));

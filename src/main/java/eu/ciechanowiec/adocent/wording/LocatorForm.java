@@ -96,6 +96,10 @@ public record LocatorForm(Pattern pattern, Map<String, FixedWording> keywords) {
                 )
             ).toList();
         }
+        return ordinary(locator);
+    }
+
+    private static List<LocatorToken> ordinary(String locator) {
         List<LocatorToken> sheet = SHEET.tokens(locator);
         if (!sheet.isEmpty()) {
             return sheet;

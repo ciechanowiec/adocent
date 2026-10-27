@@ -12,7 +12,9 @@ import tools.jackson.databind.JsonNode;
  */
 public record ReportedSettings(List<String> enabled, String settings) {
 
-    /** Keeps the language identities immutable. */
+    /**
+     * Keeps the language identities immutable.
+     */
     public ReportedSettings {
         enabled = List.copyOf(enabled);
     }
@@ -22,8 +24,7 @@ public record ReportedSettings(List<String> enabled, String settings) {
         String settings = enabled.stream().flatMap(
             language -> effective.get(language).propertyStream()
                 .map(setting -> language + ":" + setting.getKey() + "=" + setting.getValue().toString())
-        )
-            .collect(Collectors.joining(" "));
+        ).collect(Collectors.joining(" "));
         return new ReportedSettings(enabled, settings);
     }
 

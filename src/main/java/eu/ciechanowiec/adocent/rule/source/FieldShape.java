@@ -73,34 +73,54 @@ enum FieldShape {
      */
     DURATION(""),
 
-    /** A legal form scoped to the declared source type. */
+    /**
+     * A legal form scoped to the declared source type.
+     */
     LEGAL_FORM(""),
 
-    /** The legal force status of an act, independent of draft standing. */
+    /**
+     * The legal force status of an act, independent of draft standing.
+     */
     ACT_STANDING(""),
 
-    /** The legal character of an act. */
+    /**
+     * The legal character of an act.
+     */
     ACT_CHARACTER(""),
 
-    /** Judicial or administrative finality. */
+    /**
+     * Judicial or administrative finality.
+     */
     FINALITY(""),
 
-    /** One official journal address. */
+    /**
+     * One official journal address.
+     */
     PROMULGATION(""),
 
-    /** Official journal addresses separated by semicolons. */
+    /**
+     * Official journal addresses separated by semicolons.
+     */
     PROMULGATION_LIST(""),
 
-    /** A Polish European Legislation Identifier. */
+    /**
+     * A Polish European Legislation Identifier.
+     */
     ELI(""),
 
-    /** A CELEX identifier. */
+    /**
+     * A CELEX identifier.
+     */
     CELEX(""),
 
-    /** A European Case Law Identifier. */
+    /**
+     * A European Case Law Identifier.
+     */
     ECLI(""),
 
-    /** A court signature in its instrument-defined grammar. */
+    /**
+     * A court signature in its instrument-defined grammar.
+     */
     CASE_SIGNATURE("");
 
     private static final JsonNode SHAPES = new CarriedJson("source-records").parsed().get("shapes");

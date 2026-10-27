@@ -9,7 +9,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-/** Identifiers copied from historical journals retain their distinguishing issue and position. */
+/**
+ * Identifiers copied from historical journals retain their distinguishing issue and position.
+ */
 class SourceIdentifierBoundaryTest {
 
     @ParameterizedTest
@@ -21,7 +23,7 @@ class SourceIdentifierBoundaryTest {
                 "MP/2000/0220469", "MP/2000/0230469", "DU/2024/18", "MP/2023/100"
             )
         ) {
-            SourceReading reading = record(root, language, identifier);
+            SourceReading reading = sourceRecord(root, language, identifier);
             assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()), identifier);
         }
     }
@@ -36,12 +38,12 @@ class SourceIdentifierBoundaryTest {
                 "MP/0194/0270045", "MP/1946/0270045/1", "mp/1946/0270045"
             )
         ) {
-            SourceReading reading = record(root, language, identifier);
+            SourceReading reading = sourceRecord(root, language, identifier);
             assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size(), identifier);
         }
     }
 
-    private static SourceReading record(Path root, Language language, String identifier) {
+    private static SourceReading sourceRecord(Path root, Language language, String identifier) {
         return new LegalTestRecord(root, language).reading("Type:: Polish legal act\nELI:: " + identifier + "\n");
     }
 }

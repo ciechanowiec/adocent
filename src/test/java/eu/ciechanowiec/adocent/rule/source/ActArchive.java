@@ -44,11 +44,10 @@ public record ActArchive(List<List<String>> pages) {
                     )
                 ).toList()
             ).word();
-            default -> lines.stream().map(
+            case null, default -> lines.stream().map(
                 line -> "<p>" + escaped(line)
                     .replaceAll("\\^([^\\^]+)\\^", "<sup>$1</sup>") + "</p>"
-            )
-                .collect(Collectors.joining()).getBytes(StandardCharsets.UTF_8);
+            ).collect(Collectors.joining()).getBytes(StandardCharsets.UTF_8);
         };
     }
 

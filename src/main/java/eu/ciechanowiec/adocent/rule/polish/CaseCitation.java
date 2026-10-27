@@ -16,7 +16,9 @@ import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Polish case citations retain a native signature alone in parentheses immediately after the date. */
+/**
+ * Polish case citations retain a native signature alone in parentheses immediately after the date.
+ */
 record CaseCitation() implements BuiltInCheck {
 
     private static final Pattern DATED = Pattern.compile(
@@ -48,11 +50,15 @@ record CaseCitation() implements BuiltInCheck {
     }
 
     private static Optional<Finding> finding(LegalReferenceWording wording, CaseSignature signature) {
-        MatchResult match = signature.match();
         Optional<Finding> incomplete = completeness(wording, signature);
         if (incomplete.isPresent()) {
             return incomplete;
         }
+        return placement(wording, signature);
+    }
+
+    private static Optional<Finding> placement(LegalReferenceWording wording, CaseSignature signature) {
+        MatchResult match = signature.match();
         String canonical = signature.canonical().orElseThrow();
         if (!canonical.equals(match.group())) {
             return Optional.of(
@@ -78,11 +84,17 @@ record CaseCitation() implements BuiltInCheck {
             return Optional.of(
                 new Finding(
                     wording.span(match.start(), match.end()),
-                    "The case signature contains a malformed Roman numeral; copy the issuing court's exact division or sequence",
+                    "The case signature contains a malformed Roman numeral; "
+                        + "copy the issuing court's exact division or sequence",
                     Optional.empty()
                 )
             );
         }
+        return identified(wording, signature);
+    }
+
+    private static Optional<Finding> identified(LegalReferenceWording wording, CaseSignature signature) {
+        MatchResult match = signature.match();
         if (!signature.dated()) {
             return Optional.of(
                 new Finding(
@@ -92,22 +104,22 @@ record CaseCitation() implements BuiltInCheck {
                 )
             );
         }
-        if (signature.canonical().isEmpty()) {
-            return Optional.of(
-                new Finding(
-                    wording.span(match.start(), match.end()),
-                    "This signature matches different official repertory spellings; copy the issuing court's exact case number",
-                    Optional.empty()
-                )
-            );
-        }
-        return Optional.empty();
+        return signature.canonical().isEmpty() ? Optional.of(
+            new Finding(
+                wording.span(match.start(), match.end()),
+                "This signature matches different official repertory spellings; "
+                    + "copy the issuing court's exact case number",
+                Optional.empty()
+            )
+        ) : Optional.empty();
     }
 
     private static boolean dated(String before, boolean dateRuleApplies) {
-        return DATED.matcher(before).results().anyMatch(
+        boolean named = DATED.matcher(before).results().anyMatch(
             date -> DateNotation.partial(date.group("date").replaceAll("\\h+", " "), Language.POLISH)
-        ) || (dateRuleApplies && NUMERIC_DATE.matcher(before).find());
+        );
+        boolean numeric = dateRuleApplies && NUMERIC_DATE.matcher(before).find();
+        return named || numeric;
     }
 
     private static Stream<Finding> names(LegalReferenceWording wording, List<String> names) {

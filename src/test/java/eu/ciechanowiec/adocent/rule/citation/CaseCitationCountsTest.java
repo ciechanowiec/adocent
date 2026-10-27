@@ -12,7 +12,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** Citation comparisons exclude signatures on both sides while retaining real quantities and claim boundaries. */
+/**
+ * Citation comparisons exclude signatures on both sides while retaining real quantities and claim boundaries.
+ */
 @ParameterizedClass
 @MethodSource("eu.ciechanowiec.adocent.rule.citation.CitationPair#languages")
 class CaseCitationCountsTest {

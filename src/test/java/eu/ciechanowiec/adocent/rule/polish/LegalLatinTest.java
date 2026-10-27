@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.notation.LegalReplacement;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import eu.ciechanowiec.adocent.rule.PolishText;
@@ -16,10 +17,17 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class LegalLatinTest {
+
+    private static final int FOURTH_EXPRESSION_COLUMN = 67;
+
+    private static final int THIRD_EXPRESSION_COLUMN = 53;
+
+    private static final int SECOND_EXPRESSION_COLUMN = 38;
 
     private static final LegalLatin CHECK = new LegalLatin(new Vocabulary(Set.of()));
 
@@ -50,10 +58,10 @@ class LegalLatinTest {
             "[.lang-la]\n====\na contrario\n====", "== A contrario", "* a contrario", ".a contrario\n|===\n|Opis\n|===",
             "|===\n|a contrario\n|===", "Uwaga.footnote:[Sąd stosuje a contrario.]",
             "Uwaga.footnote:[Sąd stosuje [.lang-la]#a contrario#.]", "Sąd stosuje a\ncontrario.",
-            "Sąd stosuje a\tcontrario.", "Sąd stosuje a\u00a0contrario.", "Sąd stosuje a\u202fcontrario.",
-            "Sąd stosuje a\u2009contrario.", "Sąd stosuje _a_ contrario.", "Sąd stosuje [.lang-la]#a# contrario."}
+            "Sąd stosuje a\tcontrario.", "Sąd stosuje a[U+00A0]contrario.", "Sąd stosuje a[U+202F]contrario.",
+            "Sąd stosuje a[U+2009]contrario.", "Sąd stosuje _a_ contrario.", "Sąd stosuje [.lang-la]#a# contrario."}
     )
-    void checksEveryAuthoredOwnerAndVisibleEmphasis(String body, @TempDir Path root) {
+    void checksEveryAuthoredOwnerAndVisibleEmphasis(@ConvertWith(CodePointText.class) String body, @TempDir Path root) {
         assertEquals(1, new PolishText(root).checked(CHECK, body).size(), body);
     }
 
@@ -61,9 +69,11 @@ class LegalLatinTest {
     @ValueSource(
         strings = {"a\n\ncontrario", "* a\n* contrario", "|===\n|a |contrario\n|===", "a `opis` contrario",
             "a \"opis\" contrario", "a footnote:[opis] contrario", "xa contrario", "a contrarios",
-            "a contrario2", "a contrario_name", "a contrario\u0301", "a\n\n== Contrario", "a. Contrario"}
+            "a contrario2", "a contrario_name", "a contrario[U+0301]", "a\n\n== Contrario", "a. Contrario"}
     )
-    void leavesOtherWordsAndSeparateOwnersOutsideTheClosedList(String body, @TempDir Path root) {
+    void leavesOtherWordsAndSeparateOwnersOutsideTheClosedList(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         assertEquals(List.of(), new PolishText(root).checked(CHECK, body), body);
     }
 
@@ -78,7 +88,11 @@ class LegalLatinTest {
                 "w dobrej wierze"
             ), found.stream().map(finding -> finding.replacement().orElseThrow()).toList()
         );
-        assertEquals(List.of(1, 38, 53, 67), found.stream().map(finding -> finding.span().startColumn()).toList());
+        assertEquals(
+            List.of(1, SECOND_EXPRESSION_COLUMN, THIRD_EXPRESSION_COLUMN, FOURTH_EXPRESSION_COLUMN), found.stream().map(
+                finding -> finding.span().startColumn()
+            ).toList()
+        );
     }
 
     @Test

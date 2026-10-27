@@ -113,11 +113,7 @@ class LegalSourceKindsTest {
                 EU_RULING.replace("C-106/16", "T-456/24")
             ).size()
         );
-        for (String signature : List.of("C106/16", "C-106/2016", "C-0/16", "I ACa 456/20", "C-106/16 PP")) {
-            assertEquals(
-                1, LegalSourceRecordTest.findings(root, language, EU_RULING.replace("C-106/16", signature)).size()
-            );
-        }
+        assertInvalidSignatures(root, language);
         assertEquals(
             1, LegalSourceRecordTest.findings(root, language, EU_RULING.replace("ECLI:EU:C:2017:804", "EU:C:2017"))
                 .size()
@@ -140,14 +136,7 @@ class LegalSourceKindsTest {
             assertEquals(language == Language.POLISH ? 1 : 0, found.size(), identifier);
             assertTrue(found.stream().allMatch(finding -> finding.message().contains("Use the source type")));
         }
-        for (
-            String identifier : List.of(
-                "Code civil des Français", "Application 12345/20", "Act 2024 No. 18",
-                "Dz. U. report", "Journal 2024, 18", "Dz. Urz. UE L 169 z 30 czerwca 2017 r., s. 46"
-            )
-        ) {
-            assertEquals(List.of(), LegalSourceRecordTest.findings(root, language, generic + identifier + "\n"));
-        }
+        assertUnchangedIdentifiers(root, language, generic);
     }
 
     @ParameterizedTest
@@ -161,5 +150,24 @@ class LegalSourceKindsTest {
         );
         assertEquals(1, found.size());
         assertTrue(found.getFirst().message().contains(language == Language.POLISH ? "dyrektywa" : "directive"));
+    }
+
+    private static void assertInvalidSignatures(Path root, Language language) {
+        for (String signature : List.of("C106/16", "C-106/2016", "C-0/16", "I ACa 456/20", "C-106/16 PP")) {
+            assertEquals(
+                1, LegalSourceRecordTest.findings(root, language, EU_RULING.replace("C-106/16", signature)).size()
+            );
+        }
+    }
+
+    private static void assertUnchangedIdentifiers(Path root, Language language, String generic) {
+        for (
+            String identifier : List.of(
+                "Code civil des Français", "Application 12345/20", "Act 2024 No. 18",
+                "Dz. U. report", "Journal 2024, 18", "Dz. Urz. UE L 169 z 30 czerwca 2017 r., s. 46"
+            )
+        ) {
+            assertEquals(List.of(), LegalSourceRecordTest.findings(root, language, generic + identifier + "\n"));
+        }
     }
 }

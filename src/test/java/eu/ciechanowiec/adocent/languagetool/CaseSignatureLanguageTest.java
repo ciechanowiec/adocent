@@ -17,7 +17,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-/** Native identifiers retain spelling and case, without accepting unrelated tokens. */
+/**
+ * Native identifiers retain spelling and case, without accepting unrelated tokens.
+ */
 class CaseSignatureLanguageTest {
 
     @ParameterizedTest
@@ -57,11 +59,12 @@ class CaseSignatureLanguageTest {
     void recognizesOnlyExactItalicizedEuCaseNamesFromRecords(Language language, @TempDir Path root) {
         String sentence = language == Language.POLISH ? "Sprawa _Polbudd_ dotyczy umowy."
             : "The case _Polbudd_ concerns a contract.";
-        String record = language == Language.POLISH
-            ? "Tytuł:: Orzeczenie\nTyp:: Orzeczenie sądu Unii Europejskiej\nNazwa sprawy:: Polbudd\nNie zarchiwizowano:: papier"
+        String sourceRecord = language == Language.POLISH
+            ? "Tytuł:: Orzeczenie\nTyp:: Orzeczenie sądu Unii Europejskiej\n"
+                + "Nazwa sprawy:: Polbudd\nNie zarchiwizowano:: papier"
             : "Title:: Judgment\nType:: European Union court ruling\nCase name:: Polbudd\nNot archived:: paper";
         String text = sentence + "\n\n[bibliography]\n== " + (language == Language.POLISH ? "Źródła" : "Sources")
-            + "\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\n" + record;
+            + "\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\n" + sourceRecord;
         assertFalse(findings(root, language, text).stream().anyMatch(CaseSignatureLanguageTest::spelling));
         assertTrue(
             findings(root, language, text.replace("_Polbudd_", "Polbudd")).stream()

@@ -151,8 +151,9 @@ public record CitationReading(ParsedDocument parsed) {
     private static boolean continuedDate(String prefix, MatchResult date) {
         String after = prefix.substring(date.end()).replaceFirst("(?U)^\\s+", "");
         boolean lowercase = !after.isEmpty() && Character.isLowerCase(after.codePointAt(0));
-        return lowercase || (after.startsWith("(") && new CaseSignatures(after).matches().stream()
-            .anyMatch(signature -> signature.start() == 1));
+        boolean signature = after.startsWith("(") && new CaseSignatures(after).matches().stream()
+            .anyMatch(found -> found.start() == 1);
+        return lowercase || signature;
     }
 
     private static boolean within(int offset, MatchResult reference) {

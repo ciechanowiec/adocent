@@ -3,10 +3,12 @@ package eu.ciechanowiec.adocent.rule.source;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.notation.LegalLocator;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -77,9 +79,9 @@ class ActUnitsTest {
     @ParameterizedTest
     @ValueSource(
         strings = {"art. 1-3", "art. 1, 2 i 3", "art. 1 oraz 2 lub 3", "art. 1 and 2 or 3",
-            "art. 1\u00a0-\u00a03"}
+            "art. 1[U+00A0]-[U+00A0]3"}
     )
-    void acceptsAWholeContiguousSelectionIncludingItsBoundaries(String locator) {
+    void acceptsAWholeContiguousSelectionIncludingItsBoundaries(@ConvertWith(CodePointText.class) String locator) {
         assertEquals(
             Optional.empty(), fault(
                 "Art. 1. Alpha.\nArt. 2. Beta.\nArt. 3. Gamma.", locator,
@@ -154,8 +156,8 @@ class ActUnitsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"\u2003\u2003", "\u00a0\u00a0", "\n\t\n"})
-    void preservesSentenceOffsetsAcrossRepeatedUnicodeWhitespace(String whitespace) {
+    @ValueSource(strings = {"[U+2003][U+2003]", "[U+00A0][U+00A0]", "\n\t\n"})
+    void preservesSentenceOffsetsAcrossRepeatedUnicodeWhitespace(@ConvertWith(CodePointText.class) String whitespace) {
         String body = "First sentence." + whitespace + "Second sentence.";
         assertEquals(Optional.empty(), fault("Art. 1. " + body, "art. 1 zd. 2", "Second sentence."));
         assertTrue(fault("Art. 1. " + body, "art. 1 zd. 1", "Second sentence.").isPresent());

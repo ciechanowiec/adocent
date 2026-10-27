@@ -108,9 +108,8 @@ class AcronymSectionPolicyTest {
     private String nativeText(String text) {
         return this.language == Language.ENGLISH ? text : text.replace(
             "gross national income", "dochód narodowy brutto"
-        )
-            .replace("GNI", "DNB").replace("rises", "rośnie").replace("Growth", "Wzrost").replace(
-                "Details", "Szczegóły"
-            );
+        ).replace("GNI", "DNB").replace("rises", "rośnie").replace("Growth", "Wzrost").replace(
+            "Details", "Szczegóły"
+        );
     }
 }

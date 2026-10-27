@@ -41,7 +41,6 @@ public record LegalUnit(String keyword, int order, String designation, List<Reje
     public boolean accepts(String text) {
         return Pattern.compile(
             PolishLegalNotation.designationPattern(this.designation()), Pattern.UNICODE_CHARACTER_CLASS
-        )
-            .matcher(text).matches();
+        ).matcher(text).matches();
     }
 }

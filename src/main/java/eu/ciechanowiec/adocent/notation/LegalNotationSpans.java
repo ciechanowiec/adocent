@@ -24,11 +24,10 @@ public record LegalNotationSpans(String text) {
                 form -> Pattern.compile(
                     "(?U)(?<![\\p{L}\\p{N}_])" + spaced(form)
                         + "(?![\\p{L}\\p{N}_])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+                ).matcher(this.text()).results().filter(
+                    match -> match.group().equals(form)
+                        || namedCompany(this.text().substring(0, match.start()))
                 )
-                    .matcher(this.text()).results().filter(
-                        match -> match.group().equals(form)
-                            || namedCompany(this.text().substring(0, match.start()))
-                    )
             );
         Stream<MatchResult> journals = LegalSourceCatalog.journals().stream()
             .flatMap(journal -> journal.recognitionPattern().matcher(this.text()).results());

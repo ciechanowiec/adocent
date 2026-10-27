@@ -33,11 +33,29 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
      */
     Stream<Finding> missing() {
         List<Integer> starts = IntStream.range(0, this.units().size()).filter(this::starts).boxed().toList();
-        return IntStream.range(0, starts.size()).mapToObj(index -> {
-            int from = starts.get(index);
-            int until = index + 1 < starts.size() ? starts.get(index + 1) : this.units().size();
-            return this.missing(this.units().get(from), this.units().get(until - 1));
-        }).flatMap(Optional::stream);
+        return IntStream.range(0, starts.size()).mapToObj(
+            index -> {
+                int from = starts.get(index);
+                int until = index + 1 < starts.size() ? starts.get(index + 1) : this.units().size();
+                return this.missing(this.units().get(from), this.units().get(until - 1));
+            }
+        ).flatMap(Optional::stream);
+    }
+
+    private Optional<Finding> missing(LegalUnitSpan first, LegalUnitSpan last) {
+        int end = this.afterRejectedPhrase(last.match().end());
+        if (new ActAbbreviationCandidate(this.wording().text()).after(end).isPresent()) {
+            return Optional.empty();
+        }
+        String reference = this.wording().text().substring(first.match().start(), last.match().end());
+        return Optional.of(
+            new Finding(
+                this.wording().span(first.match().start(), last.match().end()),
+                "Add the cited act's abbreviation immediately after '%s'".formatted(
+                    SPACES.matcher(reference).replaceAll(" ")
+                ), Optional.empty()
+            )
+        );
     }
 
     private boolean starts(int index) {
@@ -56,22 +74,6 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
                 this.units().get(index - 1).match().end(), this.units().get(index).match().start()
             )
         ).matches();
-    }
-
-    private Optional<Finding> missing(LegalUnitSpan first, LegalUnitSpan last) {
-        int end = this.afterRejectedPhrase(last.match().end());
-        if (new ActAbbreviationCandidate(this.wording().text()).after(end).isPresent()) {
-            return Optional.empty();
-        }
-        String reference = this.wording().text().substring(first.match().start(), last.match().end());
-        return Optional.of(
-            new Finding(
-                this.wording().span(first.match().start(), last.match().end()),
-                "Add the cited act's abbreviation immediately after '%s'".formatted(
-                    SPACES.matcher(reference).replaceAll(" ")
-                ), Optional.empty()
-            )
-        );
     }
 
     private int afterRejectedPhrase(int end) {

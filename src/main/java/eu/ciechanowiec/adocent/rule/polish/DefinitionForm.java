@@ -34,8 +34,7 @@ record DefinitionForm() implements BuiltInCheck {
             .flatMap(
                 pattern -> Pattern.compile("(?Ui)" + pattern.replace("{short}", SHORT))
                     .matcher(wording.text()).results()
-            )
-            .filter(match -> DefinitionSyntax.outsideQuotation(wording.text(), match))
+            ).filter(match -> DefinitionSyntax.outsideQuotation(wording.text(), match))
             .map(match -> finding(wording, match));
     }
 
@@ -49,8 +48,7 @@ record DefinitionForm() implements BuiltInCheck {
             wording.span(match.start(), match.end()),
             replacement.map(
                 form -> "Write '%s' directly after the full name, without introductory wording".formatted(form)
-            )
-                .orElse("Put the short name in its nominative form in parentheses directly after the full name"),
+            ).orElse("Put the short name in its nominative form in parentheses directly after the full name"),
             replacement
         );
     }

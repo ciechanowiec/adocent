@@ -19,6 +19,12 @@ import tools.jackson.databind.json.JsonMapper;
 
 class CurrencyCodeCommandTest {
 
+    private static final int AUTHORS_LINE = 18;
+
+    private static final int TITLE_LINE = 17;
+
+    private static final String JSON = "--json";
+
     private static final String RULE = "Polish.CurrencyCode";
 
     private static final String ACRONYMS = "Terminology.Acronyms";
@@ -50,15 +56,15 @@ class CurrencyCodeCommandTest {
                 Autorzy:: PLN
                 """
         );
-        JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
+        JsonNode answer = assertSchema(run.perform("lint", document, JSON), "lint-output");
         List<JsonNode> found = matching(answer, RULE);
         assertEquals(
-            language == Language.POLISH ? List.of(3, 9, 17, 18) : List.of(9),
+            language == Language.POLISH ? List.of(3, 9, TITLE_LINE, AUTHORS_LINE) : List.of(9),
             found.stream().map(finding -> finding.get("line").asInt()).toList(), found.toString()
         );
         assertEquals(List.of(), matching(answer, ACRONYMS));
         assertTrue(found.stream().allMatch(finding -> finding.get("severity").asString().equals("error")));
-        JsonNode rules = assertSchema(run.perform("rules", "--json"), "rules-output");
+        JsonNode rules = assertSchema(run.perform("rules", JSON), "rules-output");
         JsonNode rule = rules.valueStream().filter(item -> item.get("id").asString().equals(RULE))
             .findFirst().orElseThrow();
         assertTrue(rule.get("applicable").get("pl").asBoolean());
@@ -80,7 +86,7 @@ class CurrencyCodeCommandTest {
                 + editor + ":: PLN\n" + volume + ":: `PLN`\n"
                 + "Description:: \"5000 PLN\" and https://example.org/PLN\n"
         );
-        JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
+        JsonNode answer = assertSchema(run.perform("lint", document, JSON), "lint-output");
         List<JsonNode> found = matching(answer, RULE);
         assertEquals(language == Language.POLISH ? 2 : 0, found.size(), found.toString());
         assertTrue(found.stream().allMatch(finding -> finding.get("path").asString().equals("fields.adoc")));
@@ -93,7 +99,7 @@ class CurrencyCodeCommandTest {
         CommandRun run = LintCommandTest.prepared(root);
         String document = "notes." + language.label() + ".adoc";
         run.document(document, "= Notes\n\n|===\n|PLN |5000 PLN\n|===\n");
-        JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
+        JsonNode answer = assertSchema(run.perform("lint", document, JSON), "lint-output");
         assertEquals(List.of(), matching(answer, RULE));
         assertEquals(List.of(), matching(answer, ACRONYMS));
     }
@@ -104,7 +110,7 @@ class CurrencyCodeCommandTest {
         CommandRun run = LintCommandTest.prepared(root);
         String document = "notes." + language.label() + ".adoc";
         run.document(document, "= Notes\n\nWaluta [.lang-en]#PLN# i [.lang-pl]#PLN#.\n");
-        JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
+        JsonNode answer = assertSchema(run.perform("lint", document, JSON), "lint-output");
         assertEquals(language == Language.POLISH ? 2 : 0, matching(answer, RULE).size());
         assertEquals(List.of(), matching(answer, ACRONYMS));
     }
@@ -114,11 +120,11 @@ class CurrencyCodeCommandTest {
         CommandRun run = LintCommandTest.prepared(root);
         run.document(".adocent/vocabulary.txt", "PLN\nRaport PLN\n");
         run.document("notes.pl.adoc", "= Dokument\n\nPolska Liga Naukowa (PLN) działa. Raport PLN.\n");
-        JsonNode answer = assertSchema(run.perform("lint", "notes.pl.adoc", "--json"), "lint-output");
+        JsonNode answer = assertSchema(run.perform("lint", "notes.pl.adoc", JSON), "lint-output");
         assertEquals(2, matching(answer, RULE).size());
         assertEquals(List.of(), matching(answer, ACRONYMS));
         run.configured("rules:\n  Polish.CurrencyCode: off\n" + CommandRun.FRAGMENT_RULES);
-        JsonNode disabled = assertSchema(run.perform("lint", "notes.pl.adoc", "--json"), "lint-output");
+        JsonNode disabled = assertSchema(run.perform("lint", "notes.pl.adoc", JSON), "lint-output");
         assertEquals(List.of(), matching(disabled, RULE));
     }
 

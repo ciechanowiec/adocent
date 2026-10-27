@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,13 +14,16 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class MarginalNumberTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"Nb 5", "Nb. 12", "nb. 123", "nb 0", "Nb\u00a05", "nb.\u20095", "Nb\n5"})
-    void reportsEveryListedFormAndWhitespaceWithoutInventingAPage(String text, @TempDir Path root) {
+    @ValueSource(strings = {"Nb 5", "Nb. 12", "nb. 123", "nb 0", "Nb[U+00A0]5", "nb.[U+2009]5", "Nb\n5"})
+    void reportsEveryListedFormAndWhitespaceWithoutInventingAPage(
+        @ConvertWith(CodePointText.class) String text, @TempDir Path root
+    ) {
         List<Finding> found = findings(root, "Odsyłacz: " + text + ".");
         assertEquals(1, found.size());
         assertEquals("Odsyłacz: ".length() + 1, found.getFirst().span().startColumn());
@@ -41,14 +45,16 @@ class MarginalNumberTest {
     @ParameterizedTest
     @ValueSource(
         strings = {"strona 412", "strony 412-413", "Nb", "Nb.", "NB 5", "nB 5", "Nb pięć", "Nb5", "Nb.5",
-            "ANb 5", "_Nb 5", "Nb 5a", "Nb 5_", "Nb 55A", "Nb 5\u0301", "a\u0301Nb 5",
+            "ANb 5", "_Nb 5", "Nb 5a", "Nb 5_", "Nb 55A", "Nb 5[U+0301]", "a[U+0301]Nb 5",
             "Nb\n\n5", "* Nb\n* 5", "|===\n|Nb |5\n|===", "Nb `5`", "`Nb` 5",
             "Nb footnote:[5]", "[.lang-en]\nNb 5", "// Nb 5", "`Nb 5`", "\"Nb 5\"", "'Nb. 5'",
-            "\u201eNb 5\u201d", "[quote]\n____\nNb 5\n____", "[source,text]\n----\nNb 5\n----",
+            "[U+201E]Nb 5[U+201D]", "[quote]\n____\nNb 5\n____", "[source,text]\n----\nNb 5\n----",
             "Tekst.footnote:[<<komentarz>>, strona 412: \"+Nb 5+\".]",
             "Tekst.footnote:[<<komentarz>>, rozdział 2: \"+Nb. 5+\".]"}
     )
-    void preservesQuotesCodeIdentifiersAndIndependentBoundaries(String text, @TempDir Path root) {
+    void preservesQuotesCodeIdentifiersAndIndependentBoundaries(
+        @ConvertWith(CodePointText.class) String text, @TempDir Path root
+    ) {
         assertEquals(List.of(), findings(root, text), text);
     }
 

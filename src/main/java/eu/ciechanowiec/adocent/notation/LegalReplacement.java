@@ -25,5 +25,4 @@ public record LegalReplacement(String source, String replacement, Optional<Legal
             .collect(Collectors.joining("\\s+"));
         return "(?<![\\p{L}\\p{M}\\p{N}_])" + phrase + "(?![\\p{L}\\p{M}\\p{N}_])";
     }
-
 }

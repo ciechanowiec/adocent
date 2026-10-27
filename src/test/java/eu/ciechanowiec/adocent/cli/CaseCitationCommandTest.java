@@ -17,7 +17,9 @@ import org.junit.jupiter.params.provider.EnumSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Current-source command answers expose the case convention and validate against the carried schemas. */
+/**
+ * Current-source command answers expose the case convention and validate against the carried schemas.
+ */
 class CaseCitationCommandTest {
 
     @Test

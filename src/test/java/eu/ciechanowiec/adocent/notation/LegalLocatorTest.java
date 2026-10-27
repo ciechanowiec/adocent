@@ -3,7 +3,9 @@ package eu.ciechanowiec.adocent.notation;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.host.CodePointText;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -16,12 +18,12 @@ class LegalLocatorTest {
         strings = {
             "art. 210", " art. 210 § 1 ", "art. 21^2^ § 1^1^", "art. 5a ust. 2a pkt 4 lit. b",
             "art. 1-3", "art. 1 i 3", "art. 1, 3 oraz 5-7", "art. 1 ust. 2 and 4",
-            "art. 1 § 1 ust. 1 pkt 1 ppkt a lit. b tiret drugie zd. pierwsze", "art.\n210\t§\u00a01",
-            "\u00a0art.\u2003210\u00a0§\u00a01\u00a0", "§ 1", "§ 1 ust. 2 pkt 3", "§ 1^1^-1^3^",
+            "art. 1 § 1 ust. 1 pkt 1 ppkt a lit. b tiret drugie zd. pierwsze", "art.\n210\t§[U+00A0]1",
+            "[U+00A0]art.[U+2003]210[U+00A0]§[U+00A0]1[U+00A0]", "§ 1", "§ 1 ust. 2 pkt 3", "§ 1^1^-1^3^",
             "§ 1 i 3", "ust. 1 pkt 2", "pkt 1 lit. a", "ppkt a", "lit. a", "zd. pierwsze", "tiret drugie"
         }
     )
-    void acceptsWholeLocatorsInTheDeclaredGrammar(String locator) {
+    void acceptsWholeLocatorsInTheDeclaredGrammar(@ConvertWith(CodePointText.class) String locator) {
         assertTrue(LegalLocator.read(locator).isPresent(), locator);
     }
 

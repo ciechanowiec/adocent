@@ -7,7 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Canonical Roman form is a syntax check, independent of a court's actual division inventory. */
+/**
+ * Canonical Roman form is a syntax check, independent of a court's actual division inventory.
+ */
 class RomanNumeralTest {
 
     private static final int MANY_THOUSANDS = 100;

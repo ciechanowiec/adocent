@@ -49,9 +49,7 @@ class PublicationFieldsTest {
     @EnumSource(Language.class)
     void rejectsBlankUnknownAndMisorderedOptionalFields(Language language, @TempDir Path root) {
         for (PublicationField name : List.of(PublicationField.EDITOR, PublicationField.VOLUME)) {
-            for (String value : List.of("", "\t", WordingCatalog.carried().text(MarkerWording.UNKNOWN, language))) {
-                assertEquals(1, findings(reading(root, language, field(name, value, language))).size());
-            }
+            assertRejectedValues(root, language, name);
         }
         String fields = field(PublicationField.VOLUME, "t. 17A", language)
             + field(PublicationField.EDITOR, "Jan Nowak", language);
@@ -63,17 +61,24 @@ class PublicationFieldsTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void admitsNeitherFieldOnAnyOtherSourceType(Language language) {
-        List<PublicationField> fields = List.of(PublicationField.EDITOR, PublicationField.VOLUME);
         for (SourceTypes type : SourceRecords.types()) {
-            for (PublicationField field : fields) {
-                boolean present = type.fields().stream().anyMatch(item -> item.key() == field);
-                assertEquals(type.name() == WrittenType.PUBLICATION, present, type.name().id());
-                assertEquals(
-                    field, WordingCatalog.carried().field(
-                        WordingCatalog.carried().text(field, language)
-                    ).orElseThrow()
-                );
-            }
+            assertFieldsScoped(type, language);
+        }
+    }
+
+    private static void assertRejectedValues(Path root, Language language, PublicationField name) {
+        for (String value : List.of("", "\t", WordingCatalog.carried().text(MarkerWording.UNKNOWN, language))) {
+            assertEquals(1, findings(reading(root, language, field(name, value, language))).size());
+        }
+    }
+
+    private static void assertFieldsScoped(SourceTypes type, Language language) {
+        for (PublicationField field : List.of(PublicationField.EDITOR, PublicationField.VOLUME)) {
+            boolean present = type.fields().stream().anyMatch(item -> item.key() == field);
+            assertEquals(type.name() == WrittenType.PUBLICATION, present, type.name().id());
+            assertEquals(
+                field, WordingCatalog.carried().field(WordingCatalog.carried().text(field, language)).orElseThrow()
+            );
         }
     }
 

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Path;
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -90,11 +92,13 @@ class LegalUnitReferenceTest {
             "Przepis tiret 2 k.s.h. określa wyjątek.",
             "Przepis zd. 2a k.s.h. określa wyjątek.",
             "Przepis art. 151 i nast. k.s.h. określa wyjątek.", "Przepis art. 4 pkt 2\nust. 1 k.s.h. określa wyjątek.",
-            "Przepis art. 151 i\u00a0nast.\u202fk.s.h. określa wyjątek.",
+            "Przepis art. 151 i[U+00A0]nast.[U+202F]k.s.h. określa wyjątek.",
             "Przepis\nArt. 210 k.s.h. określa wyjątek.", "Przepis art.\n300(15) k.s.h. określa wyjątek."
         }
     )
-    void reportsWrongDesignationKindsOrderAndAnUnstatedRange(String body, @TempDir Path root) {
+    void reportsWrongDesignationKindsOrderAndAnUnstatedRange(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         assertEquals(1, findings(root, body).size(), body);
     }
 

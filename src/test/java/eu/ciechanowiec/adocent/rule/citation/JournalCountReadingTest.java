@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.citation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -21,7 +22,7 @@ class JournalCountReadingTest {
                 "Dz. Urz. UE L, 2024/1689 z 12 lipca 2024 r.",
                 "Dz. Urz. UE C, C/2025/4390 z 9 września 2025 r.",
                 "Dz.U. L, 2024/1967, 15.7.2024", "Dz.U. C, C/2025/4390, 9.9.2025", "Dz.U C, C/2025/4390, 9.9.2025",
-                "Dz. U.\nz 2024 r. poz. 18", "Dz.\u00a0U. z 2024 r. poz. 18"
+                "Dz. U.\nz 2024 r. poz. 18", CodePointText.decoded("Dz.[U+00A0]U. z 2024 r. poz. 18")
             )
         ) {
             assertEquals(List.of(), new CountReading(address, language, false).matches(), address);

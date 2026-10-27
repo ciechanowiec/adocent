@@ -7,13 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.host.CarriedJson;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
-/** Court families share a closed vocabulary without turning other tokens or quantities into identifiers. */
+/**
+ * Court families share a closed vocabulary without turning other tokens or quantities into identifiers.
+ */
 class CaseSignaturesTest {
 
     @ParameterizedTest
@@ -43,16 +46,18 @@ class CaseSignaturesTest {
     }
 
     @ParameterizedTest
-    @CsvSource(delimiter = '|', textBlock = """
-        III czp 74/18|III CZP 74/18
-        I ACA 456/20|I ACa 456/20
-        III sa/WA 1234/21|III SA/Wa 1234/21
-        kpt 1/25|Kpt 1/25
-        c-12/25 ppu|C-12/25 PPU
-        t-646/16 p-renv-rx|T-646/16 P-RENV-RX
-        wa.xiii ns-rej.krs/061137/25/001|WA.XIII NS-REJ.KRS/061137/25/001
-        WA.XIII NS-REJ.KRS 12345/21/123|WA.XIII NS-REJ.KRS/12345/21/123
-        """)
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            III czp 74/18|III CZP 74/18
+            I ACA 456/20|I ACa 456/20
+            III sa/WA 1234/21|III SA/Wa 1234/21
+            kpt 1/25|Kpt 1/25
+            c-12/25 ppu|C-12/25 PPU
+            t-646/16 p-renv-rx|T-646/16 P-RENV-RX
+            wa.xiii ns-rej.krs/061137/25/001|WA.XIII NS-REJ.KRS/061137/25/001
+            WA.XIII NS-REJ.KRS 12345/21/123|WA.XIII NS-REJ.KRS/12345/21/123
+            """
+    )
     void correctsOnlyOfficialCaseAndTheTracedSystemSeparator(String written, String canonical) {
         CaseSignature found = new CaseSignatures("(" + written + ")").candidates().getFirst();
         assertEquals(Optional.of(canonical), found.canonical());
@@ -137,22 +142,25 @@ class CaseSignaturesTest {
     void everyDeclaredFamilyCarriesAWorkingExampleAndTruthfulProvenance() {
         JsonNode definitions = new CarriedJson("source-records").parsed().get("repertories");
         for (CourtRepertory family : LegalSourceCatalog.repertories()) {
-            JsonNode definition = definitions.valueStream().filter(
-                value -> value.get("id").asString().equals(family.id())
-            )
-                .findFirst().orElseThrow();
-            String example = definition.get("example").asString();
-            assertTrue(family.pattern().matcher(example).matches(), family.id() + ": " + example);
-            assertFalse(definition.get("basis").get("kind").asString().isBlank());
-            for (String symbol : family.symbols()) {
-                java.util.regex.Matcher match = family.pattern().matcher(example);
-                assertTrue(match.matches());
-                String variant = example.substring(0, match.start("symbol")) + symbol
-                    + example.substring(match.end("symbol"));
-                assertTrue(family.pattern().matcher(variant).matches(), variant);
-                assertEquals(1, new CaseSignatures(variant).matches().size(), variant);
-                assertEquals(Optional.of(variant), new CaseSignatures(variant).candidates().getFirst().canonical());
-            }
+            assertFamily(family, definitions);
+        }
+    }
+
+    private static void assertFamily(CourtRepertory family, JsonNode definitions) {
+        JsonNode definition = definitions.valueStream().filter(
+            value -> value.get("id").asString().equals(family.id())
+        ).findFirst().orElseThrow();
+        String example = definition.get("example").asString();
+        assertTrue(family.pattern().matcher(example).matches(), family.id() + ": " + example);
+        assertFalse(definition.get("basis").get("kind").asString().isBlank());
+        for (String symbol : family.symbols()) {
+            Matcher match = family.pattern().matcher(example);
+            assertTrue(match.matches());
+            String variant = example.substring(0, match.start("symbol")) + symbol
+                + example.substring(match.end("symbol"));
+            assertTrue(family.pattern().matcher(variant).matches(), variant);
+            assertEquals(1, new CaseSignatures(variant).matches().size(), variant);
+            assertEquals(Optional.of(variant), new CaseSignatures(variant).candidates().getFirst().canonical());
         }
     }
 }

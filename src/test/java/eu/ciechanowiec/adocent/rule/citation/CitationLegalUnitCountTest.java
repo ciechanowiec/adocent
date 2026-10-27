@@ -6,12 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -62,11 +64,13 @@ class CitationLegalUnitCountTest {
             "art. 21^1^a-21^16^b", "art. 21¹-21¹⁶", "art. 210-211", "art. 210 i 211",
             "art. 210, 211 i 212", "art. 210 and 211", "art. 210, 211, and 212", "ust. 2 i 2a",
             "pkt 2, 4 oraz 7", "art. 21a-21c", "art. 21 § 2 ust. 3 pkt 4 zd. 5",
-            "art.\u00A021^2^", "art.\u202F21^2^", "art. 21\n-\n23", "art.\n21^2^",
+            "art.[U+00A0]21^2^", "art.[U+202F]21^2^", "art. 21\n-\n23", "art.\n21^2^",
             "§ 1^1^-1^3^", "§ 1 i 3", "§ 1, 2 oraz 3", "§ 1 ust. 2 pkt 3"
         }
     )
-    void excludesSuperscriptsLetterSuffixesRangesListsAndNestedUnits(String reference) {
+    void excludesSuperscriptsLetterSuffixesRangesListsAndNestedUnits(
+        @ConvertWith(CodePointText.class) String reference
+    ) {
         String claim = text(
             this.claimLanguage, "The provisions in %s concern the board.",
             "Przepisy %s dotyczą zarządu."

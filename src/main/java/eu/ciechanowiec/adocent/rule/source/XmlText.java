@@ -219,10 +219,8 @@ record XmlText(String written) {
         if ("r".equals(name)) {
             return OfficeRun.text(read);
         }
-        if (RUN.equals(name)) {
-            return read.getElementText();
-        }
-        return BREAK.contains(name) ? SPACE : NONE;
+        String ordinary = BREAK.contains(name) ? SPACE : NONE;
+        return RUN.equals(name) ? read.getElementText() : ordinary;
     }
 
     private XMLStreamReader opened() throws IOException {

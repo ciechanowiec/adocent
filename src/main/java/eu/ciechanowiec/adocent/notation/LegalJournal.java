@@ -19,8 +19,7 @@ public final class LegalJournal {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern(
         "d MMMM uuuu", Locale.forLanguageTag("pl")
-    )
-        .withResolverStyle(ResolverStyle.STRICT);
+    ).withResolverStyle(ResolverStyle.STRICT);
 
     private final JsonNode definition;
 

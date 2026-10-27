@@ -251,19 +251,21 @@ class QuoteLocatedActTest {
 
     private List<QuoteCheck> checks(Path root, String path, Citation citation) {
         String locator = citation.locator().isEmpty() ? "" : ", " + citation.locator();
-        SourceReading reading = new SourceWorkspace(root, this.language).reading("""
-            = Notes
+        SourceReading reading = new SourceWorkspace(root, this.language).reading(
+            """
+                = Notes
 
-            A provision applies.footnote:[<<act>>%s: "+%s+".]
+                A provision applies.footnote:[<<act>>%s: "+%s+".]
 
-            [[sources]]
-            == Sources
+                [[sources]]
+                == Sources
 
-            . [[act,Act]]_Act_
-            [horizontal.source-fields]
-            Type:: %s
-            Archived as:: `%s`
-            """.formatted(locator, citation.quote(), citation.type(), path));
+                . [[act,Act]]_Act_
+                [horizontal.source-fields]
+                Type:: %s
+                Archived as:: `%s`
+                """.formatted(locator, citation.quote(), citation.type(), path)
+        );
         return new QuoteEvidence(reading).checks();
     }
 

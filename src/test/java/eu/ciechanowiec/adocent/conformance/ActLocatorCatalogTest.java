@@ -27,15 +27,17 @@ import tools.jackson.databind.node.ObjectNode;
  */
 class ActLocatorCatalogTest {
 
+    private static final String ACT_LOCATORS = "actLocators";
+
     @Test
     void declaresExactlyTheImplementedActFormatsAndSourceTypes() {
         JsonNode formats = new CatalogSample("source-formats").parsed();
         assertEquals(
             List.of("portable-document", "word", "markup"), formats.get("formats").valueStream()
-                .filter(format -> !format.get("actLocators").isEmpty()).map(format -> format.get("id").asString())
+                .filter(format -> !format.get(ACT_LOCATORS).isEmpty()).map(format -> format.get("id").asString())
                 .toList()
         );
-        List<String> declared = formats.get("actLocators").get("sourceTypes").valueStream().map(JsonNode::asString)
+        List<String> declared = formats.get(ACT_LOCATORS).get("sourceTypes").valueStream().map(JsonNode::asString)
             .toList();
         assertEquals(List.of("source.type.polishAct", "source.type.euAct"), declared);
         Set<String> types = Arrays.stream(SourceType.values()).map(SourceType::id).collect(Collectors.toSet());
@@ -44,7 +46,7 @@ class ActLocatorCatalogTest {
 
     @Test
     void givesEveryStatutoryUnitAStableKeywordInBothLanguages() {
-        JsonNode keywords = new CatalogSample("source-formats").parsed().get("actLocators").get("keywords");
+        JsonNode keywords = new CatalogSample("source-formats").parsed().get(ACT_LOCATORS).get("keywords");
         assertEquals(
             PolishLegalNotation.units().stream().map(LegalUnit::keyword).collect(Collectors.toSet()),
             Set.copyOf(keywords.propertyNames())
@@ -52,9 +54,13 @@ class ActLocatorCatalogTest {
         for (String keyword : keywords.propertyNames()) {
             LocatorWord identity = Arrays.stream(LocatorWord.values())
                 .filter(word -> word.id().equals(keywords.get(keyword).asString())).findFirst().orElseThrow();
-            for (Language language : Language.values()) {
-                assertEquals(keyword, WordingCatalog.carried().text(identity, language));
-            }
+            assertKeywordLanguages(keyword, identity);
+        }
+    }
+
+    private static void assertKeywordLanguages(String keyword, LocatorWord identity) {
+        for (Language language : Language.values()) {
+            assertEquals(keyword, WordingCatalog.carried().text(identity, language));
         }
     }
 
@@ -62,19 +68,19 @@ class ActLocatorCatalogTest {
     void declaresParagraphLocatorsForEverySupportedActArchive() {
         JsonNode catalog = new CatalogSample("source-formats").parsed();
         List<JsonNode> supported = catalog.get("formats").valueStream()
-            .filter(format -> !format.get("actLocators").isEmpty()).toList();
+            .filter(format -> !format.get(ACT_LOCATORS).isEmpty()).toList();
         for (JsonNode format : supported) {
-            List<String> forms = format.get("actLocators").valueStream().map(JsonNode::asString).toList();
+            List<String> forms = format.get(ACT_LOCATORS).valueStream().map(JsonNode::asString).toList();
             assertTrue(forms.containsAll(List.of("§ N", "§ N ust. N pkt N", "§ N-N", "§ N i N")));
         }
-        assertTrue(catalog.get("actLocators").get("outerUnit").asString().contains("explicit statutory heading"));
+        assertTrue(catalog.get(ACT_LOCATORS).get("outerUnit").asString().contains("explicit statutory heading"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"sourceTypes", "keywords", "grammar", "headings", "limitations", "outerUnit"})
     void refusesAnIncompleteActLocatorContract(String property) {
         ObjectNode catalog = (ObjectNode) new CatalogSample("source-formats").parsed();
-        ((ObjectNode) catalog.get("actLocators")).remove(property);
+        ((ObjectNode) catalog.get(ACT_LOCATORS)).remove(property);
         assertThrows(FailedRunException.class, () -> new CatalogSample("source-formats").parsed(catalog.toString()));
     }
 }

@@ -52,19 +52,26 @@ public final class LegalOrdinal {
      * @return the ordinal word, or the number when the vocabulary has no word for it
      */
     public static String word(int number) {
-        if (number > 0 && number < TEN) {
-            return ONES.get(number - 1);
+        if (number > 0 && number < TWENTY) {
+            return underTwenty(number);
         }
-        if (number >= TEN && number < TWENTY) {
-            return STANDALONE.get(number - TEN);
-        }
+        return larger(number);
+    }
+
+    private static String underTwenty(int number) {
+        return number < TEN ? ONES.get(number - 1) : STANDALONE.get(number - TEN);
+    }
+
+    private static String larger(int number) {
         if (number == HUNDRED) {
             return STANDALONE.getLast();
         }
-        return number >= TWENTY && number < HUNDRED
-            ? TENS.get(number / TEN - FIRST_TENS)
-                + (number % TEN == 0 ? "" : " " + ONES.get(number % TEN - 1))
-            : Integer.toString(number);
+        return number >= TWENTY && number < HUNDRED ? compound(number) : Integer.toString(number);
+    }
+
+    private static String compound(int number) {
+        String last = number % TEN == 0 ? "" : " " + ONES.get(number % TEN - 1);
+        return TENS.get(number / TEN - FIRST_TENS) + last;
     }
 
     private static List<String> words(String group) {

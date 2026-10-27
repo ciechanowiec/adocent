@@ -12,6 +12,10 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class PdfLineTest {
 
+    private static final int WORD_BOTTOM = 15;
+
+    private static final int WORD_RIGHT = 12;
+
     private static final PdfWord BASELINE = new PdfWord("21", new PdfWord.Box(0, 10, 10, 20));
 
     @ParameterizedTest
@@ -28,7 +32,7 @@ class PdfLineTest {
 
     @Test
     void doesNotTreatUppercaseWordsAsInsertedUnitDesignations() {
-        PdfWord word = new PdfWord("NOTE", new PdfWord.Box(10, 8, 12, 15));
+        PdfWord word = new PdfWord("NOTE", new PdfWord.Box(10, 8, WORD_RIGHT, WORD_BOTTOM));
         assertEquals("21NOTE", new PdfLine(List.of(BASELINE, word)).text());
     }
 }

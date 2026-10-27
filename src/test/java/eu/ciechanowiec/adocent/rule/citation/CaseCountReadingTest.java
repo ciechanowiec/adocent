@@ -7,7 +7,9 @@ import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-/** Case numbers label proceedings and never supply quantity evidence in either language. */
+/**
+ * Case numbers label proceedings and never supply quantity evidence in either language.
+ */
 class CaseCountReadingTest {
 
     @ParameterizedTest

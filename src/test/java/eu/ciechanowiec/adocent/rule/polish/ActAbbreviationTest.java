@@ -4,12 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ActAbbreviationTest {
@@ -42,7 +44,8 @@ class ActAbbreviationTest {
             "Rozporządzenie Ministra Finansów z 2 maja 2020 r. w sprawie kontroli (r.s.k.) określa procedurę.",
             "Rozporządzenie w sprawie kontroli (r.s.k.) określa procedurę. Przepis § 1 ust. 2 r.s.k. określa wyjątek.",
             "Uchwała Rady Ministrów nr 12 z 2 maja 2020 r. w sprawie kontroli (u.s.k.) określa procedurę.",
-            "Dyrektywa Parlamentu Europejskiego i Rady (UE) 2017/1132 z 14 czerwca 2017 r. w sprawie spółek (d.s.s.) określa zasady.",
+            "Dyrektywa Parlamentu Europejskiego i Rady (UE) 2017/1132 z 14 czerwca 2017 r. "
+                + "w sprawie spółek (d.s.s.) określa zasady.",
             "Kodeks spółek\nhandlowych (k.s.h.) reguluje spółki.",
             "_Kodeks spółek handlowych_ (k.s.h.) reguluje spółki.",
             "Kodeks cywilny (k.c.).\n\n== Umowy\n\nPrzepis art. 5 k.c. określa wyjątek."
@@ -70,9 +73,11 @@ class ActAbbreviationTest {
     @ParameterizedTest
     @ValueSource(
         strings = {"(dalej: u.f.r.)", "(dalej jako: u.f.r.)", "(dalej \"u.f.r.\")",
-            "(dalej \u201eu.f.r.\u201d)", ", zwana dalej u.f.r.,", ", zwaną dalej u.f.r.,"}
+            "(dalej [U+201E]u.f.r.[U+201D])", ", zwana dalej u.f.r.,", ", zwaną dalej u.f.r.,"}
     )
-    void requiresDirectParenthesesInsteadOfDalej(String introduction, @TempDir Path root) {
+    void requiresDirectParenthesesInsteadOfDalej(
+        @ConvertWith(CodePointText.class) String introduction, @TempDir Path root
+    ) {
         List<Finding> found = findings(root, "Ustawa o fundacji rodzinnej " + introduction + " reguluje fundacje.");
         assertEquals(1, found.size(), found.toString());
         assertTrue(found.getFirst().message().contains("Write '(u.f.r.)'"));

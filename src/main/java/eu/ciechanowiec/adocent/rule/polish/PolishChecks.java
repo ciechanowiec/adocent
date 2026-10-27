@@ -4,6 +4,7 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Every rule of the Polish group.
@@ -36,7 +37,7 @@ public record PolishChecks(Vocabulary vocabulary, boolean expandInEachSection) {
      * @return the rules, each ready to read a document
      */
     public List<BuiltInCheck> all() {
-        return List.of(
+        List<BuiltInCheck> prose = List.of(
             new HeadingSentenceCase(this.vocabulary()),
             new InterrogativeHeadings(),
             new BadWords(),
@@ -44,19 +45,11 @@ public record PolishChecks(Vocabulary vocabulary, boolean expandInEachSection) {
             new ConsistentSpelling(this.vocabulary()),
             new SubjectVerbAgreement(),
             new OpeningPhraseComma(),
-            new OrdinalPeriod(),
-            new LegalUnitReference(),
-            new ActAbbreviation(this.expandInEachSection()),
-            new ActTypeCase(),
-            new CaseCitation(),
-            new CompanyFormAbbreviation(),
-            new LegalLatin(this.vocabulary()),
-            new DefinitionForm(),
-            new PromulgationReference(),
-            new MarginalNumber(),
-            new CurrencyCode(),
-            new DateLeadIn()
+            new OrdinalPeriod()
         );
+        return Stream.concat(
+            prose.stream(), new LegalChecks(this.vocabulary(), this.expandInEachSection()).all().stream()
+        ).toList();
     }
 
     /**

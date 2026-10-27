@@ -2,11 +2,8 @@ package eu.ciechanowiec.adocent.document;
 
 import eu.ciechanowiec.adocent.document.QuotationWording.QuotedReading;
 import eu.ciechanowiec.adocent.facts.BibliographyEntry;
-import eu.ciechanowiec.adocent.facts.CommonField;
 import eu.ciechanowiec.adocent.facts.DocumentSource;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.facts.LegalField;
-import eu.ciechanowiec.adocent.facts.LegalType;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceRecord;
@@ -96,10 +93,10 @@ public record AuthorWording(
     public AuthorWording(ParsedDocument parsed) {
         this(
             parsed.wording().orElse(parsed.document().source()),
-            Optional.of(exclusions(parsed)),
+            Optional.of(AuthoredEvidence.exclusions(parsed)),
             new QuotationWording(parsed.document().source(), parsed.document().markup().bibliography())
                 .withBlocks(parsed.document().source()).evidence(),
-            titles(parsed.document().markup().bibliography())
+            AuthoredEvidence.titles(parsed.document().markup().bibliography())
         );
     }
 
@@ -115,40 +112,10 @@ public record AuthorWording(
      */
     public AuthorWording(DocumentSource source, List<SourceRecord> records, List<BibliographyEntry> bibliography) {
         this(
-            source, Optional.of(metadata(records)),
+            source, Optional.of(AuthoredEvidence.metadata(records)),
             new QuotationWording(source, bibliography).evidence(),
-            titles(bibliography)
+            AuthoredEvidence.titles(bibliography)
         );
-    }
-
-    private static Set<String> titles(Collection<BibliographyEntry> bibliography) {
-        return bibliography.stream()
-            .flatMap(
-                entry -> Stream.concat(
-                    Stream.of(entry.fields().getOrDefault(CommonField.TITLE, "")),
-                    entry.type().filter(type -> type == LegalType.EU_RULING).stream()
-                        .map(_ -> entry.fields().getOrDefault(LegalField.CASE_NAME, ""))
-                )
-            )
-            .filter(title -> !title.isBlank()).collect(Collectors.toUnmodifiableSet());
-    }
-
-    private static Set<Integer> exclusions(ParsedDocument parsed) {
-        return parsed.wording().isPresent()
-            ? new AuthorWording(
-                parsed.document().source(), parsed.facts().sourceRecords(), parsed.document().markup().bibliography()
-            ).excluded()
-            : metadata(parsed.facts().sourceRecords());
-    }
-
-    private static Set<Integer> metadata(Collection<SourceRecord> records) {
-        return records.stream()
-            .flatMap(
-                sourceRecord -> Stream.concat(
-                    Stream.of(sourceRecord.position()), sourceRecord.fields().stream()
-                        .flatMap(fields -> fields.metadataLines().stream())
-                )
-            ).collect(Collectors.toUnmodifiableSet());
     }
 
     /**

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +14,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -27,9 +29,13 @@ class DateLeadInTest {
             "z dnia 3 lutego 2026 r.|z 3 lutego 2026 r.", "od dnia 1 stycznia 2026 r.|od 1 stycznia 2026 r.",
             "do dnia 31 grudnia 2026 r.|do 31 grudnia 2026 r.", "Z dnia 3 czerwca 2020 r.|Z 3 czerwca 2020 r.",
             "Od dnia 3 czerwca 2020 roku|Od 3 czerwca 2020 roku", "Do dnia 3 marca|Do 3 marca",
-            "OD DNIA 3 marca|Od 3 marca", "z dnia 3\u00a0czerwca\u00a02020\u00a0r.|z 3\u00a0czerwca\u00a02020\u00a0r."}
+            "OD DNIA 3 marca|Od 3 marca",
+            "z dnia 3[U+00A0]czerwca[U+00A0]2020[U+00A0]r.|z 3[U+00A0]czerwca[U+00A0]2020[U+00A0]r."}
     )
-    void removesOnlyTheRedundantLeadIn(String written, String expected, @TempDir Path root) {
+    void removesOnlyTheRedundantLeadIn(
+        @ConvertWith(CodePointText.class) String written, @ConvertWith(CodePointText.class) String expected,
+        @TempDir Path root
+    ) {
         List<Finding> found = findings(root, written);
         assertEquals(1, found.size(), written);
         assertEquals(Optional.of(expected), found.getFirst().replacement());
@@ -83,10 +89,12 @@ class DateLeadInTest {
             "z dnia\n\n3 czerwca", "* z dnia\n* 3 czerwca", "|===\n|z dnia |3 czerwca\n|===",
             "z dnia footnote:[3 czerwca]", "z footnote:[dnia 3 czerwca]",
             "z dnia `3 czerwca 2020 r.`", "`z dnia 3 czerwca 2020 r.`", "\"z dnia 3 czerwca\"",
-            "'z dnia 3 czerwca'", "\u201ez dnia 3 czerwca\u201d", "[quote]\n____\nz dnia 3 czerwca\n____",
+            "'z dnia 3 czerwca'", "[U+201E]z dnia 3 czerwca[U+201D]", "[quote]\n____\nz dnia 3 czerwca\n____",
             "[source,text]\n----\nz dnia 3 czerwca\n----", "[.lang-en]\nz dnia 3 czerwca"}
     )
-    void keepsMissingDatesProtectedWordingAndIndependentOwnersSeparate(String body, @TempDir Path root) {
+    void keepsMissingDatesProtectedWordingAndIndependentOwnersSeparate(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         assertEquals(List.of(), findings(root, body), body);
     }
 

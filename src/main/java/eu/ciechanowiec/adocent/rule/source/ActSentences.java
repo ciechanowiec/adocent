@@ -45,5 +45,4 @@ record ActSentences(String text) {
         }
         return List.copyOf(found);
     }
-
 }

@@ -174,7 +174,6 @@ class LegalSourceRecordTest {
         return Stream.of(
             new TypeSchema(reading.repository()), new FieldSchema(reading.repository()),
             new StatusRequired(reading.repository()), new SourceWording()
-        )
-            .flatMap(check -> check.findings(reading.parsed()).stream()).toList();
+        ).flatMap(check -> check.findings(reading.parsed()).stream()).toList();
     }
 }

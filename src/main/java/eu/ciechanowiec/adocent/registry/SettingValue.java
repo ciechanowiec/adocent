@@ -3,8 +3,10 @@ package eu.ciechanowiec.adocent.registry;
 import eu.ciechanowiec.adocent.host.FailedRunException;
 import tools.jackson.databind.JsonNode;
 
-/** A declared setting value whose flag and numeric meanings cannot be interchanged. */
-public sealed interface SettingValue {
+/**
+ * A declared setting value whose flag and numeric meanings cannot be interchanged.
+ */
+public sealed interface SettingValue permits SettingValue.Numeric, SettingValue.Flag {
 
     /**
      * Reads one setting without coercing strings, numbers or flags.
@@ -12,6 +14,7 @@ public sealed interface SettingValue {
      * @param type  the catalog's declared JSON type
      * @param value the value to read
      * @return the typed value
+     * @throws FailedRunException when the supplied value does not have the declared type
      */
     static SettingValue read(String type, JsonNode value) {
         if ("integer".equals(type) && value.isIntegralNumber() && value.canConvertToInt() && value.asInt() > 0) {

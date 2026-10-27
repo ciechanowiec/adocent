@@ -66,10 +66,8 @@ final class DefinitionInflections {
         if (word.equals(word.toLowerCase(Locale.ROOT))) {
             return "lower";
         }
-        if (word.equals(word.toUpperCase(Locale.ROOT))) {
-            return "upper";
-        }
-        return word.substring(1).equals(word.substring(1).toLowerCase(Locale.ROOT)) ? "capital" : word;
+        String mixed = word.substring(1).equals(word.substring(1).toLowerCase(Locale.ROOT)) ? "capital" : word;
+        return word.equals(word.toUpperCase(Locale.ROOT)) ? "upper" : mixed;
     }
 
     private static List<AnalyzedToken> nominal(String word) {

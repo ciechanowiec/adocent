@@ -15,21 +15,23 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ActTypeCaseTest {
 
     @ParameterizedTest
-    @CsvSource(delimiter = '|', textBlock = """
-        Wymóg wynika z Umowy międzynarodowej z 2 maja 2020 r.|umowy
-        Wymóg określono Rozporządzeniem z mocą ustawy z 2 maja 2020 r.|rozporządzeniem
-        Wymóg ustalono Ustawami o podatkach.|ustawami
-        Wymóg wynika z Ustawy o fundacji rodzinnej.|ustawy
-        Fundacje reguluje Ustawa o fundacji rodzinnej.|ustawa
-        Wymóg wynika z Rozporządzenia Ministra Finansów.|rozporządzenia
-        Wymóg określa Dyrektywa Parlamentu Europejskiego i Rady.|dyrektywa
-        Wymóg określa Decyzja Rady Ministrów.|decyzja
-        Wymóg wynika z kodeksu spółek handlowych.|Kodeksu
-        Wymóg wynika z konstytucji Rzeczypospolitej Polskiej.|Konstytucji
-        Wymóg wynika z ordynacji podatkowej.|Ordynacji
-        Wymóg wynika z prawa upadłościowego (p.u.).|Prawa
-        Wymóg wynika z traktatu o funkcjonowaniu Unii Europejskiej.|Traktatu
-        """)
+    @CsvSource(
+        delimiter = '|', textBlock = """
+            Wymóg wynika z Umowy międzynarodowej z 2 maja 2020 r.|umowy
+            Wymóg określono Rozporządzeniem z mocą ustawy z 2 maja 2020 r.|rozporządzeniem
+            Wymóg ustalono Ustawami o podatkach.|ustawami
+            Wymóg wynika z Ustawy o fundacji rodzinnej.|ustawy
+            Fundacje reguluje Ustawa o fundacji rodzinnej.|ustawa
+            Wymóg wynika z Rozporządzenia Ministra Finansów.|rozporządzenia
+            Wymóg określa Dyrektywa Parlamentu Europejskiego i Rady.|dyrektywa
+            Wymóg określa Decyzja Rady Ministrów.|decyzja
+            Wymóg wynika z kodeksu spółek handlowych.|Kodeksu
+            Wymóg wynika z konstytucji Rzeczypospolitej Polskiej.|Konstytucji
+            Wymóg wynika z ordynacji podatkowej.|Ordynacji
+            Wymóg wynika z prawa upadłościowego (p.u.).|Prawa
+            Wymóg wynika z traktatu o funkcjonowaniu Unii Europejskiej.|Traktatu
+            """
+    )
     void preservesInflectionWhileRepairingOnlyTheHeadCase(String body, String replacement, @TempDir Path root) {
         List<Finding> found = new PolishText(root).checked(new ActTypeCase(), body);
         assertEquals(1, found.size(), found.toString());

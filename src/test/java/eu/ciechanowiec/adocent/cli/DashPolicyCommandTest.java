@@ -49,18 +49,7 @@ class DashPolicyCommandTest {
     void restoresOrdinaryConfigurationAndPreservesSharedEngineState(String language, @TempDir Path root) {
         CommandRun run = prepared(root, language);
         JsonNode initial = assertLint(run, language);
-        configured(run, OFF);
-        JsonNode restored = assertLint(run, language);
-        List<JsonNode> rules = assertRules(run);
-        List<JsonNode> found = findings(restored, upstream(language));
-        assertEquals(1, found.size(), restored.toString());
-        assertEquals(3, found.getFirst().get("line").asInt());
-        String token = "pl".equals(language) ? "--" : "120-160";
-        assertEquals(prose(language).indexOf(token) + 1, found.getFirst().get("column").asInt());
-        assertTrue(identifiers(rules).contains(upstream(language)));
-        assertFalse(identifiers(rules).contains(DASHES));
-        assertEquals(initial.get("rules"), restored.get("rules"));
-        assertCount(language, restored, rules);
+        assertRestoredPolicy(run, language, initial);
         configured(run, OFF + "  " + upstream(language) + ": off\n");
         assertEquals(List.of(), findings(assertLint(run, language), upstream(language)));
         assertFalse(identifiers(assertRules(run)).contains(upstream(language)));
@@ -183,5 +172,20 @@ class DashPolicyCommandTest {
 
     private static List<JsonNode> findings(JsonNode answer, String rule) {
         return answer.get("findings").valueStream().filter(row -> rule.equals(row.get("rule").asString())).toList();
+    }
+
+    private static void assertRestoredPolicy(CommandRun run, String language, JsonNode initial) {
+        configured(run, OFF);
+        JsonNode restored = assertLint(run, language);
+        List<JsonNode> found = findings(restored, upstream(language));
+        assertEquals(1, found.size(), restored.toString());
+        assertEquals(3, found.getFirst().get("line").asInt());
+        String token = "pl".equals(language) ? "--" : "120-160";
+        assertEquals(prose(language).indexOf(token) + 1, found.getFirst().get("column").asInt());
+        List<JsonNode> rules = assertRules(run);
+        assertTrue(identifiers(rules).contains(upstream(language)));
+        assertFalse(identifiers(rules).contains(DASHES));
+        assertEquals(initial.get("rules"), restored.get("rules"));
+        assertCount(language, restored, rules);
     }
 }

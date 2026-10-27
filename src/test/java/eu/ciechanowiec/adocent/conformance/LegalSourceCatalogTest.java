@@ -20,6 +20,7 @@ import eu.ciechanowiec.adocent.wording.WordingCatalog;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -42,7 +43,7 @@ class LegalSourceCatalogTest {
         }
         Set<String> fields = new CatalogSample("source-records").parsed().get("types").valueStream()
             .filter(entry -> type.id().equals(entry.get("id").asString())).flatMap(
-                entry -> java.util.stream.Stream.concat(
+                entry -> Stream.concat(
                     entry.get("required").valueStream(), entry.get("optional").valueStream()
                 )
             ).map(field -> field.get("key").asString()).collect(Collectors.toSet());
@@ -89,16 +90,24 @@ class LegalSourceCatalogTest {
             );
             assertTrue(LegalSourceCatalog.values("act-character").contains(requirement.value()));
         }
-        for (String shape : List.of("act-character", "act-standing", "finality")) {
-            for (LegalValue value : LegalSourceCatalog.values(shape)) {
-                assertFalse(WordingCatalog.carried().text(value, Language.ENGLISH).isBlank());
-                assertFalse(WordingCatalog.carried().text(value, Language.POLISH).isBlank());
-            }
-        }
+        assertControlledLabels();
         assertTrue(
             LegalSourceCatalog.forms().stream().flatMap(form -> form.characters().stream())
                 .allMatch(LegalSourceCatalog.values("act-character")::contains)
         );
+    }
+
+    private static void assertControlledLabels() {
+        for (String shape : List.of("act-character", "act-standing", "finality")) {
+            assertValueLabels(shape);
+        }
+    }
+
+    private static void assertValueLabels(String shape) {
+        for (LegalValue value : LegalSourceCatalog.values(shape)) {
+            assertFalse(WordingCatalog.carried().text(value, Language.ENGLISH).isBlank());
+            assertFalse(WordingCatalog.carried().text(value, Language.POLISH).isBlank());
+        }
     }
 
     @Test

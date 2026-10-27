@@ -39,7 +39,7 @@ public record AuthoredSourceFields(ParsedDocument parsed) {
      * @return field fragments in their owning document language
      */
     public List<SourceFragment> located() {
-        return this.records().stream().flatMap(record -> record.fields().stream())
+        return this.records().stream().flatMap(sourceRecord -> sourceRecord.fields().stream())
             .flatMap(fields -> fields.values().stream()).filter(field -> !field.positions().isEmpty())
             .map(
                 field -> new SourceFragment(
@@ -57,9 +57,9 @@ public record AuthoredSourceFields(ParsedDocument parsed) {
      */
     public List<SourceField> unlocated() {
         return this.records().stream().flatMap(
-            record -> record.fields().stream().map(SourceFields::values).flatMap(List::stream)
+            sourceRecord -> sourceRecord.fields().stream().map(SourceFields::values).flatMap(List::stream)
                 .filter(field -> field.positions().isEmpty())
-                .map(field -> new SourceField(field.key(), field.value(), this.source().at(record.position())))
+                .map(field -> new SourceField(field.key(), field.value(), this.source().at(sourceRecord.position())))
         ).toList();
     }
 
@@ -68,10 +68,10 @@ public record AuthoredSourceFields(ParsedDocument parsed) {
      * hidden from the ordinary-line pass even when a continuation mark obscured its native cursor.
      * Matching the retained value lines only protects that run. It establishes no diagnostic span.
      */
-    private IntStream uncertainLines(SourceRecord record) {
-        return record.fields().stream()
+    private IntStream uncertainLines(SourceRecord sourceRecord) {
+        return sourceRecord.fields().stream()
             .filter(fields -> fields.values().stream().anyMatch(field -> field.positions().isEmpty()))
-            .flatMapToInt(fields -> this.uncertainLines(record.position(), fields));
+            .flatMapToInt(fields -> this.uncertainLines(sourceRecord.position(), fields));
     }
 
     private IntStream uncertainLines(int position, SourceFields fields) {
@@ -87,14 +87,15 @@ public record AuthoredSourceFields(ParsedDocument parsed) {
 
     private static boolean continuation(SourceLine line, Set<String> values) {
         String text = line.text().strip();
-        return EntryBlock.continuing(line) || text.equals("+") || text.startsWith("//")
-            || !new WrittenLine(line).written() || values.contains(text);
+        boolean syntax = EntryBlock.continuing(line) || "+".equals(text) || text.startsWith("//");
+        boolean value = !new WrittenLine(line).written() || values.contains(text);
+        return syntax || value;
     }
 
     private List<SourceRecord> records() {
         Set<Integer> quoted = new QuotationLines(this.source()).lines();
         return this.parsed().facts().sourceRecords().stream().filter(_ -> this.primary())
-            .filter(record -> !quoted.contains(record.position())).toList();
+            .filter(sourceRecord -> !quoted.contains(sourceRecord.position())).toList();
     }
 
     private boolean primary() {

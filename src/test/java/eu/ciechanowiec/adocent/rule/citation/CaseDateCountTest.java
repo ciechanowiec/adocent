@@ -5,15 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedClass;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Named legal dates keep Unicode spaces without becoming numeric support for a claim. */
+/**
+ * Named legal dates keep Unicode spaces without becoming numeric support for a claim.
+ */
 @ParameterizedClass
 @MethodSource("eu.ciechanowiec.adocent.rule.citation.CitationPair#languages")
 class CaseDateCountTest {
@@ -31,8 +35,8 @@ class CaseDateCountTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"\u00a0", "\u202f", "\u2009"})
-    void excludesDateAndSignatureDigitsInClaimsAndQuotes(String space) {
+    @ValueSource(strings = {"[U+00A0]", "[U+202F]", "[U+2009]"})
+    void excludesDateAndSignatureDigitsInClaimsAndQuotes(@ConvertWith(CodePointText.class) String space) {
         String claim = "7" + space + "marca" + space + "2019 r. (III CZP 74/18)";
         String quote = "7" + space + "March" + space + "2019 (C-106/16)";
         assertEquals(List.of(), new CountReading(claim, this.claimLanguage, false).matches());
@@ -44,8 +48,8 @@ class CaseDateCountTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"\u00a0", "\u202f", "\u2009"})
-    void refusesDateDigitsAsEvidenceForRealQuantities(String space) {
+    @ValueSource(strings = {"[U+00A0]", "[U+202F]", "[U+2009]"})
+    void refusesDateDigitsAsEvidenceForRealQuantities(@ConvertWith(CodePointText.class) String space) {
         for (String quantity : List.of("7", "2019")) {
             String claim = text(this.claimLanguage, "There are %s members.", "Występuje %s wspólników.")
                 .formatted(quantity);
@@ -56,8 +60,8 @@ class CaseDateCountTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"\u00a0", "\u202f", "\u2009"})
-    void retainsRealQuantitiesBeforeAndAfterTheDateAndSignature(String space) {
+    @ValueSource(strings = {"[U+00A0]", "[U+202F]", "[U+2009]"})
+    void retainsRealQuantitiesBeforeAndAfterTheDateAndSignature(@ConvertWith(CodePointText.class) String space) {
         String date = date(space, this.claimLanguage) + " (III CZP 74/18)";
         String quote = text(this.quoteLanguage, "The court ruled.", "Sąd orzekł.");
         for (
@@ -79,8 +83,8 @@ class CaseDateCountTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {" ", "\u00a0", "\u202f", "\u2009"})
-    void preservesARealSentenceEndingAtTheYearMarker(String space) {
+    @ValueSource(strings = {" ", "[U+00A0]", "[U+202F]", "[U+2009]"})
+    void preservesARealSentenceEndingAtTheYearMarker(@ConvertWith(CodePointText.class) String space) {
         String claim = text(
             this.claimLanguage,
             "The first company had 5 members on 7 March 2019.",

@@ -13,7 +13,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Full titles with many linking words preserve acronym semantics without enumerating their subsets. */
+/**
+ * Full titles with many linking words preserve acronym semantics without enumerating their subsets.
+ */
 @ParameterizedClass
 @EnumSource(Language.class)
 class AcronymLetterBoundsTest {

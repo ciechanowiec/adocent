@@ -29,9 +29,14 @@ record ActQuoteLocation(QuoteLocation location) {
     private Optional<String> limitation(Optional<LegalLocator> locator, ReadText reading) {
         if (locator.isEmpty()) {
             return Optional.of(
-                "write a complete statutory unit locator beginning with the act's outer unit, without an act abbreviation"
+                "write a complete statutory unit locator beginning with the act's outer unit, "
+                    + "without an act abbreviation"
             );
         }
+        return this.readable(reading);
+    }
+
+    private Optional<String> readable(ReadText reading) {
         if (!ActLocatorPolicy.supported(this.location().file())) {
             return Optional.of("unit locations require a PDF text layer, DOCX body or HTML text");
         }

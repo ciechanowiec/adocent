@@ -41,7 +41,7 @@ class QuoteLocatedActCommandTest {
         Path included = root.resolve(INCLUDED);
         String original = Files.readString(included);
         SourceNotation notation = new SourceNotation(language.label());
-        String form = outer.equals("art.") ? "ustawa" : "rozporzadzenie";
+        String form = "art.".equals(outer) ? "ustawa" : "rozporzadzenie";
         String fields = "Type:: Polish legal act\nKind:: " + word("source.form.polishAct." + form, language)
             + "\nIssuing body:: Sejm\nStatus:: " + word("source.actStanding.inForce", language)
             + "\nPromulgated in:: Dz. U. z 2024 r. poz. 18\nLaw as of:: 2026";
@@ -86,7 +86,7 @@ class QuoteLocatedActCommandTest {
 
     @SneakyThrows
     private static String archived(Path root, String original, Language language, String outer) {
-        String heading = outer.equals("art.") ? "Art." : outer;
+        String heading = "art.".equals(outer) ? "Art." : outer;
         byte[] bytes = new ActArchive(List.of(List.of(heading + " 1. " + GATE, heading + " 2. The road is closed.")))
             .bytes("html");
         Files.write(root.resolve(ARCHIVE), bytes);

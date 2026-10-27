@@ -62,9 +62,9 @@ record LanguageReading(ParagraphLanguages languages, Language language) {
             .forEach(paragraph -> write(paragraph, source, lines, true));
         selected.forEach(paragraph -> write(paragraph, source, lines, false));
         this.languages().parsed().facts().sourceRecords().forEach(
-            record -> {
-                String text = source.at(record.position()).text();
-                lines.get(record.position() - 1).replace(0, text.length(), text);
+            sourceRecord -> {
+                String text = source.at(sourceRecord.position()).text();
+                lines.get(sourceRecord.position() - 1).replace(0, text.length(), text);
             }
         );
         return rendered(source, lines);

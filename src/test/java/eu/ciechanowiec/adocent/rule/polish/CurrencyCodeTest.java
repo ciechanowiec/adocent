@@ -3,6 +3,7 @@ package eu.ciechanowiec.adocent.rule.polish;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,13 +13,16 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class CurrencyCodeTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"5000 PLN", "5000\u00a0PLN", "PLN", "(PLN)", "*PLN*", "_PLN_", "PLN,", "PLN/zł"})
-    void replacesStandaloneCodesWithoutRequiringAnAmount(String text, @TempDir Path root) {
+    @ValueSource(strings = {"5000 PLN", "5000[U+00A0]PLN", "PLN", "(PLN)", "*PLN*", "_PLN_", "PLN,", "PLN/zł"})
+    void replacesStandaloneCodesWithoutRequiringAnAmount(
+        @ConvertWith(CodePointText.class) String text, @TempDir Path root
+    ) {
         List<Finding> found = findings(root, "Waluta: " + text + ".");
         assertEquals(1, found.size());
         assertEquals(Optional.of("zł"), found.getFirst().replacement());
@@ -40,20 +44,24 @@ class CurrencyCodeTest {
     @ParameterizedTest
     @ValueSource(
         strings = {"5000 zł", "USD", "EUR", "pln", "Pln", "PLNX", "XPLN", "PLN1", "1PLN", "PLN_", "_PLN",
-            "PLN\u0301", "a\u0301PLN", "`currency: PLN`", "https://example.org/PLN", "link:PLN.adoc[Raport]",
-            "\"PLN\"", "'PLN'", "\u201ePLN\u201d", "\"`PLN`\"", "[quote]\n____\nPLN\n____",
+            "PLN[U+0301]", "a[U+0301]PLN", "`currency: PLN`", "https://example.org/PLN", "link:PLN.adoc[Raport]",
+            "\"PLN\"", "'PLN'", "[U+201E]PLN[U+201D]", "\"`PLN`\"", "[quote]\n____\nPLN\n____",
             "[source,yaml]\n----\ncurrency: PLN\n----", "// PLN", ":currency: PLN", "[.lang-en]\nPLN",
             "Tekst.footnote:[<<raport>>, strona 1: \"+5000 PLN+\".]"}
     )
-    void preservesQuotedEvidenceTechnicalSyntaxAndTokenBoundaries(String text, @TempDir Path root) {
+    void preservesQuotedEvidenceTechnicalSyntaxAndTokenBoundaries(
+        @ConvertWith(CodePointText.class) String text, @TempDir Path root
+    ) {
         assertEquals(List.of(), findings(root, text), text);
     }
 
     @ParameterizedTest
     @ValueSource(
-        strings = {"|===\n|PLN |5000 PLN\n|===", "[cols=\"a,a\"]\n|===\n|PLN\n\n* PLN\n\nPLN"
-            + "\n|PLN\n|===", "[format=csv]\n|===\nWaluta,Kwota\nPLN,5000 PLN\n|===",
-            "[format=dsv]\n|===\nPLN:5000 PLN\n|==="}
+        strings = {
+            "|===\n|PLN |5000 PLN\n|===", "[cols=\"a,a\"]\n|===\n|PLN\n\n* PLN\n\nPLN"
+                + "\n|PLN\n|===", "[format=csv]\n|===\nWaluta,Kwota\nPLN,5000 PLN\n|===",
+            "[format=dsv]\n|===\nPLN:5000 PLN\n|==="
+        }
     )
     void acceptsNativeCellsIncludingNestedContentAndAlternateSeparators(String table, @TempDir Path root) {
         assertEquals(List.of(), findings(root, table), table);
@@ -76,7 +84,7 @@ class CurrencyCodeTest {
     @ParameterizedTest
     @ValueSource(strings = {"Tytuł", "Autorzy", "Redaktor", "Tom", "Nie zarchiwizowano", "Opis"})
     void checksEveryAuthoredFieldIncludingTheExactTitle(String field, @TempDir Path root) {
-        List<Finding> found = findings(root, record(field + ":: PLN"));
+        List<Finding> found = findings(root, sourceRecord(field + ":: PLN"));
         assertEquals(1, found.size(), found.toString());
         assertEquals(field.length() + ":: ".length() + 1, found.getFirst().span().startColumn());
     }
@@ -87,19 +95,19 @@ class CurrencyCodeTest {
             "Tytuł:: \"Kwota\nPLN\"", "Tytuł:: \"`Kwota\nPLN`\"", "Tytuł:: `currency:\nPLN`"}
     )
     void preservesQuotedAndTechnicalFieldValuesAcrossWrappedLines(String field, @TempDir Path root) {
-        assertEquals(List.of(), findings(root, record(field)), field);
+        assertEquals(List.of(), findings(root, sourceRecord(field)), field);
     }
 
     @Test
     void readsAnExactTitleMentionWithoutTreatingItAsAQuotation(@TempDir Path root) {
-        List<Finding> found = findings(root, "Czytaj _Raport PLN_.\n\n" + record("Tytuł:: Raport PLN"));
+        List<Finding> found = findings(root, "Czytaj _Raport PLN_.\n\n" + sourceRecord("Tytuł:: Raport PLN"));
         assertEquals(2, found.size());
     }
 
     @Test
     void reportsAnUnlocatedNativeFieldAtItsOwnerWithoutInventingAnEdit(@TempDir Path root) {
         List<Finding> found = findings(
-            root, record("Tytuł:: PLN\nifdef::backend-html5[]\nOpis:: opis\nendif::[]\nAutorzy:: Jan Nowak")
+            root, sourceRecord("Tytuł:: PLN\nifdef::backend-html5[]\nOpis:: opis\nendif::[]\nAutorzy:: Jan Nowak")
         );
         assertEquals(1, found.size(), found.toString());
         assertEquals(6, found.getFirst().span().startLine());
@@ -110,7 +118,7 @@ class CurrencyCodeTest {
     @Test
     void keepsProseAfterAnUnlocatedWrappedFieldIndependent(@TempDir Path root) {
         List<Finding> found = findings(
-            root, record(
+            root, sourceRecord(
                 "Tytuł:: Raport\nPLN\n// Field annotation\nifdef::backend-html5[]\nOpis:: opis\nendif::[]"
                     + "\nAutorzy:: Jan Nowak"
             ) + "\n\nPLN"
@@ -143,7 +151,7 @@ class CurrencyCodeTest {
     void preservesUnlocatedQuotedTechnicalAndUnsubstitutedFieldValues(String value, @TempDir Path root) {
         assertEquals(
             List.of(), findings(
-                root, ":currency: PLN\n\n" + record(
+                root, ":currency: PLN\n\n" + sourceRecord(
                     "Tytuł:: " + value + "\nifdef::backend-html5[]\nOpis:: opis\nendif::[]\nAutorzy:: Jan Nowak"
                 )
             ), value
@@ -152,7 +160,7 @@ class CurrencyCodeTest {
 
     @Test
     void preservesAQuotedSourceRecord(@TempDir Path root) {
-        assertEquals(List.of(), findings(root, "[quote]\n____\n" + record("Tytuł:: PLN") + "\n____"));
+        assertEquals(List.of(), findings(root, "[quote]\n____\n" + sourceRecord("Tytuł:: PLN") + "\n____"));
     }
 
     @Test
@@ -160,7 +168,7 @@ class CurrencyCodeTest {
     void retainsIncludedWrappedFieldAndNoteCoordinates(@TempDir Path root) {
         Files.writeString(root.resolve("fields.adoc"), "Tytuł:: Raport\nPLN\n");
         Files.writeString(root.resolve("note.adoc"), "Uwaga.footnote:[Waluta:\nPLN.]\n");
-        List<Finding> found = findings(root, "include::note.adoc[]\n\n" + record("include::fields.adoc[]"));
+        List<Finding> found = findings(root, "include::note.adoc[]\n\n" + sourceRecord("include::fields.adoc[]"));
         assertEquals(2, found.size(), found.toString());
         assertEquals(
             List.of(Path.of("fields.adoc"), Path.of("note.adoc")),
@@ -182,7 +190,7 @@ class CurrencyCodeTest {
         assertEquals(6, found.getFirst().span().startColumn());
     }
 
-    private static String record(String field) {
+    private static String sourceRecord(String field) {
         return "[bibliography]\n== Źródła\n\n. [[raport,Raport]]_Raport_\n+\n[horizontal.source-fields]\n" + field;
     }
 

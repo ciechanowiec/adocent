@@ -9,7 +9,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Public act abbreviation and title-case examples retain their exact diagnostics and suppression behavior. */
+/**
+ * Public act abbreviation and title-case examples retain their exact diagnostics and suppression behavior.
+ */
 class ActNotationFixtureTest {
 
     @ParameterizedTest
@@ -26,9 +28,7 @@ class ActNotationFixtureTest {
             .filter(
                 fixture -> List.of(
                     "ActAbbreviation", "ActTypeCase", "CaseCitation", "CompanyFormAbbreviation", "LegalLatin"
-                )
-                    .contains(fixture.ruleName())
-            )
-            .toList();
+                ).contains(fixture.ruleName())
+            ).toList();
     }
 }

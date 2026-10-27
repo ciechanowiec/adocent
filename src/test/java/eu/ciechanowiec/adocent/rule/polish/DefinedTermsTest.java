@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.document.DocumentParse;
 import eu.ciechanowiec.adocent.facts.Language;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.host.ProjectRepository;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
@@ -17,6 +18,7 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class DefinedTermsTest {
@@ -39,12 +41,14 @@ class DefinedTermsTest {
     @ValueSource(
         strings = {"(Spółka)", "ABC. (Spółka)", "ABC\n\n(Spółka)", "* ABC\n* (Spółka)",
             "|===\n|ABC |(Spółka)\n|===", "ABC `(Spółka)`", "`ABC (Spółka)`",
-            "\"ABC (Spółka)\"", "\u201eABC (Spółka)\u201d", "ABC (dalej: Spółka)",
+            "\"ABC (Spółka)\"", "[U+201E]ABC (Spółka)[U+201D]", "ABC (dalej: Spółka)",
             "ABC (art. 5)", "ABC (zob. niżej)", "ABC footnote:[(Spółka)]",
             "[quote]\n____\nABC (Spółka)\n____", "[source,text]\n----\nABC (Spółka)\n----",
             "ABC `opis` (Spółka)", "ABC \"opis\" (Spółka)", "ABC (SPÓŁKA)"}
     )
-    void excludesOtherParenthesesAndProtectedOrSeparateOwners(String body, @TempDir Path root) {
+    void excludesOtherParenthesesAndProtectedOrSeparateOwners(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         assertEquals(List.of(), DefinedTerms.of(parsed(root, body)).names(), body);
     }
 

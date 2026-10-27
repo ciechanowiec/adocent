@@ -80,11 +80,13 @@ record AcronymLetters(List<String> words, List<String> parts, Set<String> linkin
 
     private static boolean inside(String word, String letters) {
         String lowered = word.toLowerCase(Locale.ROOT);
-        return IntStream.range(0, letters.length()).reduce(0, (position, index) -> {
-            String letter = letters.substring(index, index + 1).toLowerCase(Locale.ROOT);
-            int found = position < 0 ? -1 : lowered.indexOf(letter, position);
-            return !VOWELS.contains(letter) && found >= 0 ? found + 1 : -1;
-        }) >= 0;
+        return IntStream.range(0, letters.length()).reduce(
+            0, (position, index) -> {
+                String letter = letters.substring(index, index + 1).toLowerCase(Locale.ROOT);
+                int found = position < 0 ? -1 : lowered.indexOf(letter, position);
+                return !VOWELS.contains(letter) && found >= 0 ? found + 1 : -1;
+            }
+        ) >= 0;
     }
 
     private record Frontier(int word, Set<Position> positions) {

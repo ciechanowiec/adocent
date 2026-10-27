@@ -11,17 +11,17 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 final class LegalDesignation {
 
-    private static final String RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
-
-    private static final Pattern UNICODE = Pattern.compile("[" + RAISED + "]+");
-
-    private static final Pattern INSERTION = Pattern.compile("(?<=[0-9])(?:\\(([0-9]+)\\)|\\.([0-9]+))");
+    static final String RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
     static final String ATOM = "(?:[0-9]+(?:\\^[0-9]+\\^|[" + RAISED + "]+|\\([0-9]+\\)|\\.[0-9]+)?"
         + "[a-z]?|" + PolishLegalNotation.ordinalPattern() + "|[a-z]{1,2})\\)?(?![\\p{L}\\p{N}_^])";
 
     static final String CONTINUATION = "(?:\\s*-\\s*|\\s*,\\s*|\\s+"
         + PolishLegalNotation.alternatives(PolishLegalNotation.listJoins()) + "\\s+)";
+
+    private static final Pattern UNICODE = Pattern.compile("[" + RAISED + "]+");
+
+    private static final Pattern INSERTION = Pattern.compile("(?<=[0-9])(?:\\(([0-9]+)\\)|\\.([0-9]+))");
 
     private static final Pattern ATOMS = Pattern.compile(ATOM);
 

@@ -14,7 +14,9 @@ import java.util.regex.Pattern;
  */
 public record CompanyForm(String abbreviation, String form, String basis, List<String> rejected) {
 
-    /** Preserves the catalog as an immutable value. */
+    /**
+     * Preserves the catalog as an immutable value.
+     */
     public CompanyForm {
         rejected = List.copyOf(rejected);
     }

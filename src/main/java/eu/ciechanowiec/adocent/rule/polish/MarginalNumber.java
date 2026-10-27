@@ -13,7 +13,9 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/** Polish publication citations identify the consulted page instead of a marginal number. */
+/**
+ * Polish publication citations identify the consulted page instead of a marginal number.
+ */
 record MarginalNumber() implements BuiltInCheck {
 
     private static final Pattern LOCATOR = Pattern.compile(

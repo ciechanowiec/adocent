@@ -109,15 +109,17 @@ record Acronyms(Vocabulary vocabulary, boolean expandInEachSection) implements B
             return Stream.empty();
         }
         return expansions.stream().filter(expansion -> earlier(expansion, expansions).isPresent())
-            .map(expansion -> {
-                SourceSpan here = occurrences.span(expansion.offset());
-                SourceSpan there = occurrences.span(earlier(expansion, expansions).orElseThrow().first());
-                return new Finding(
-                    here, "'%s' was already expanded %s; use the acronym alone".formatted(
-                        expansion.term(), place(there, here)
-                    ), Optional.empty()
-                );
-            }).distinct();
+            .map(
+                expansion -> {
+                    SourceSpan here = occurrences.span(expansion.offset());
+                    SourceSpan there = occurrences.span(earlier(expansion, expansions).orElseThrow().first());
+                    return new Finding(
+                        here, "'%s' was already expanded %s; use the acronym alone".formatted(
+                            expansion.term(), place(there, here)
+                        ), Optional.empty()
+                    );
+                }
+            ).distinct();
     }
 
     private static Optional<AcronymExpansion> earlier(AcronymExpansion here, List<AcronymExpansion> expansions) {

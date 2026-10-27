@@ -19,6 +19,12 @@ import tools.jackson.databind.json.JsonMapper;
 
 class DateLeadInCommandTest {
 
+    private static final int DESCRIPTION_LINE = 18;
+
+    private static final int TITLE_LINE = 17;
+
+    private static final String JSON = "--json";
+
     private static final String RULE = "Polish.DateLeadIn";
 
     private static final String PHRASE = "z dnia 3 czerwca 2020 r.";
@@ -34,14 +40,14 @@ class DateLeadInCommandTest {
                 + ". [[akt,Ustawa]]_Ustawa_\n+\n[horizontal.source-fields]\nTytuł:: Ustawa " + PHRASE
                 + "\nOpis:: " + PHRASE + "\n"
         );
-        JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
+        JsonNode answer = assertSchema(run.perform("lint", document, JSON), "lint-output");
         List<JsonNode> found = matching(answer, RULE);
         assertEquals(
-            language == Language.POLISH ? List.of(3, 9, 17, 18) : List.of(9), found.stream()
+            language == Language.POLISH ? List.of(3, 9, TITLE_LINE, DESCRIPTION_LINE) : List.of(9), found.stream()
                 .map(finding -> finding.get("line").asInt()).toList(), found.toString()
         );
         assertTrue(found.stream().allMatch(finding -> finding.get("severity").asString().equals("error")));
-        JsonNode rules = assertSchema(run.perform("rules", "--json"), "rules-output");
+        JsonNode rules = assertSchema(run.perform("rules", JSON), "rules-output");
         JsonNode rule = rules.valueStream().filter(item -> item.get("id").asString().equals(RULE))
             .findFirst().orElseThrow();
         assertTrue(rule.get("applicable").get("pl").asBoolean());
@@ -59,7 +65,7 @@ class DateLeadInCommandTest {
                 + "[horizontal.source-fields]\nTitle:: Report " + PHRASE + "\nOpis:: " + PHRASE
                 + "\nEditor:: `" + PHRASE + "`\nDescription:: \"" + PHRASE + "\"\n"
         );
-        JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
+        JsonNode answer = assertSchema(run.perform("lint", document, JSON), "lint-output");
         List<JsonNode> fields = matching(answer, RULE).stream()
             .filter(finding -> finding.get("path").asString().equals("fields.adoc")).toList();
         assertEquals(language == Language.POLISH ? 2 : 0, fields.size(), fields.toString());
@@ -75,7 +81,7 @@ class DateLeadInCommandTest {
             document, "= Notes\n\n[.lang-en]#" + PHRASE + "# i [.lang-pl]#" + PHRASE + "#.\n\n"
                 + "|===\n|" + PHRASE + " footnote:[" + PHRASE + "]\n|===\n"
         );
-        JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
+        JsonNode answer = assertSchema(run.perform("lint", document, JSON), "lint-output");
         assertEquals(language == Language.POLISH ? 4 : 0, matching(answer, RULE).size());
     }
 
@@ -85,7 +91,7 @@ class DateLeadInCommandTest {
         CommandRun run = LintCommandTest.prepared(root);
         String document = "notes." + language.label() + ".adoc";
         run.document(document, "= Notes\n\nDokument z dnia 3.06.2020 r.\n");
-        JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
+        JsonNode answer = assertSchema(run.perform("lint", document, JSON), "lint-output");
         assertEquals(language == Language.POLISH ? 1 : 0, matching(answer, RULE).size());
         assertEquals(1, matching(answer, "Convention.DateFormat").size());
     }
@@ -96,11 +102,11 @@ class DateLeadInCommandTest {
         run.document(".adocent/vocabulary.txt", "Ustawa " + PHRASE + "\n");
         run.document("notes.pl.adoc", "= Dokument\n\nUstawa " + PHRASE + " (Ustawa) obowiązuje.\n");
         assertEquals(
-            1, matching(assertSchema(run.perform("lint", "notes.pl.adoc", "--json"), "lint-output"), RULE).size()
+            1, matching(assertSchema(run.perform("lint", "notes.pl.adoc", JSON), "lint-output"), RULE).size()
         );
         run.configured("rules:\n  Polish.DateLeadIn: off\n" + CommandRun.FRAGMENT_RULES);
         assertEquals(
-            List.of(), matching(assertSchema(run.perform("lint", "notes.pl.adoc", "--json"), "lint-output"), RULE)
+            List.of(), matching(assertSchema(run.perform("lint", "notes.pl.adoc", JSON), "lint-output"), RULE)
         );
     }
 

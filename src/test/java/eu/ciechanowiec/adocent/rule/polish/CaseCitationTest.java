@@ -4,15 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
+import eu.ciechanowiec.adocent.host.CodePointText;
 import eu.ciechanowiec.adocent.rule.PolishText;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.converter.ConvertWith;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** The Polish convention owns signature defects without changing source evidence. */
+/**
+ * The Polish convention owns signature defects without changing source evidence.
+ */
 class CaseCitationTest {
 
     @ParameterizedTest
@@ -30,12 +34,14 @@ class CaseCitationTest {
             "Sąd w wyroku z 7.03.2019 r. (III CZP 74/18) przyjął wykładnię.",
             "Sąd w uchwale z 7 marca 2019 r.\n(III CZP 74/18) przyjął wykładnię.",
             "Sąd w uchwale z 7 marca 2019 r. (III\nCZP 74/18) przyjął wykładnię.",
-            "Sąd w uchwale z 7\u00a0marca 2019 r. (III CZP 74/18) przyjął wykładnię.",
+            "Sąd w uchwale z 7[U+00A0]marca 2019 r. (III CZP 74/18) przyjął wykładnię.",
             "Przykład `III czp 74` zachowuje zapis.",
             "Opis nie zawiera sygnatury."
         }
     )
-    void acceptsCompleteCitationsAndLeavesNumericDatesToTheirRule(String body, @TempDir Path root) {
+    void acceptsCompleteCitationsAndLeavesNumericDatesToTheirRule(
+        @ConvertWith(CodePointText.class) String body, @TempDir Path root
+    ) {
         assertEquals(List.of(), new PolishText(root).checked(new CaseCitation(), body), body);
     }
 

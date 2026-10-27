@@ -28,6 +28,8 @@ import org.junit.jupiter.params.provider.EnumSource;
  */
 class RenderedDashesTest {
 
+    private static final String SPACED_DASH = " -- ";
+
     private static final Vocabulary EMPTY = new Vocabulary(Set.of());
 
     private static final List<String> CONTEXTS = List.of(
@@ -85,29 +87,29 @@ class RenderedDashesTest {
     @EnumSource(Language.class)
     void keepsTheSourceConventionWhenProseOverridesNormalReplacements(Language language, @TempDir Path root) {
         for (String substitutions : List.of("specialcharacters", "-replacements")) {
-            String source = "[subs=\"" + substitutions + "\"]\n" + prose(language, " -- ");
+            String source = "[subs=\"" + substitutions + "\"]\n" + prose(language, SPACED_DASH);
             assertFalse(rendered(source).contains("&#8212;"));
             assertEquals(1, checked(root, language, source, EMPTY).size());
-            assertEquals(List.of(), checked(root, language, "`" + prose(language, " -- ") + "`", EMPTY));
+            assertEquals(List.of(), checked(root, language, "`" + prose(language, SPACED_DASH) + "`", EMPTY));
         }
     }
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void reportsSpacedDoubleHyphensInEveryAuthoredContext(Language language, @TempDir Path root) {
-        String prose = prose(language, " -- ");
+        String prose = prose(language, SPACED_DASH);
         for (String context : CONTEXTS) {
             String body = context.formatted(prose);
             List<Finding> findings = checked(root, language, body, EMPTY);
             assertEquals(1, findings.size(), body);
             Finding found = findings.getFirst();
-            int offset = body.startsWith("--\n") ? body.indexOf(" -- ") + 1 : body.indexOf("--");
+            int offset = body.startsWith("--\n") ? body.indexOf(SPACED_DASH) + 1 : body.indexOf("--");
             String before = body.substring(0, offset);
             assertEquals(before.chars().filter(character -> character == '\n').count() + 3, found.span().startLine());
             assertEquals(before.length() - before.lastIndexOf('\n'), found.span().startColumn());
             assertEquals(found.span().startColumn() + 1, found.span().endColumn());
             assertEquals(Optional.of("-"), found.replacement());
-            assertEquals(List.of(), checked(root, language, body.replace(" -- ", " - "), EMPTY), body);
+            assertEquals(List.of(), checked(root, language, body.replace(SPACED_DASH, " - "), EMPTY), body);
         }
     }
 
@@ -145,20 +147,13 @@ class RenderedDashesTest {
         for (String delimiter : List.of(" - ", " --- ", "---", "\t--\t", " --\t", "\t-- ", " \\-- ", "\\--")) {
             assertEquals(List.of(), checked(root, language, prose(language, delimiter), EMPTY), delimiter);
         }
-        for (
-            String body : List.of(
-                "Use --help here.", "Use `--` here.", "word-- word.", "word --word.",
-                "Text *--* text.", "Text`literal`-- text.", "r.--Kodeks", "--\nText.\n--", "----\nText -- text.\n----"
-            )
-        ) {
-            assertEquals(List.of(), checked(root, language, body, EMPTY), body);
-        }
+        assertLiteralForms(root, language);
     }
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void retainsCodeQuotesAndExactTitlesButChecksUnprovedInlineQuotes(Language language, @TempDir Path root) {
-        String prose = prose(language, " -- ");
+        String prose = prose(language, SPACED_DASH);
         for (
             String context : List.of(
                 "`%s`", "+%s+", "[.lang-la]#%s#",
@@ -177,8 +172,8 @@ class RenderedDashesTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void preservesDeclaredNamesWithoutHidingLaterDashes(Language language, @TempDir Path root) {
-        String name = prose(language, " -- ");
-        String body = name + " -- " + name;
+        String name = prose(language, SPACED_DASH);
+        String body = name + SPACED_DASH + name;
         List<Finding> found = checked(root, language, body, new Vocabulary(Set.of(name)));
         assertEquals(1, found.size());
         assertEquals(name.length() + 2, found.getFirst().span().startColumn());
@@ -187,7 +182,7 @@ class RenderedDashesTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void readsLocatedAndUnlocatedSourceDescriptions(Language language, @TempDir Path root) {
-        String prose = prose(language, " -- ");
+        String prose = prose(language, SPACED_DASH);
         for (
             String field : List.of(
                 "Status:: " + prose, "Status::\n" + prose,
@@ -207,7 +202,7 @@ class RenderedDashesTest {
     @EnumSource(Language.class)
     @SneakyThrows
     void preservesIncludedFileCoordinatesAndEveryOccurrence(Language language, @TempDir Path root) {
-        String body = prose(language, " -- ") + " -- " + joined(language);
+        String body = prose(language, SPACED_DASH) + SPACED_DASH + joined(language);
         Files.writeString(root.resolve("part.adoc"), body + "\n");
         List<Finding> found = checked(root, language, "include::part.adoc[]", EMPTY);
         assertEquals(3, found.size());
@@ -240,5 +235,16 @@ class RenderedDashesTest {
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument document = new DocumentParse(repository, repository.required(input), language).parsed();
         return new NoDashes(names).findings(document);
+    }
+
+    private static void assertLiteralForms(Path root, Language language) {
+        for (
+            String body : List.of(
+                "Use --help here.", "Use `--` here.", "word-- word.", "word --word.",
+                "Text *--* text.", "Text`literal`-- text.", "r.--Kodeks", "--\nText.\n--", "----\nText -- text.\n----"
+            )
+        ) {
+            assertEquals(List.of(), checked(root, language, body, EMPTY), body);
+        }
     }
 }

@@ -46,8 +46,7 @@ record ActOccurrences(ParsedDocument parsed) {
             .flatMap(
                 pattern -> Pattern.compile("(?Ui)" + pattern.replace("{short}", SHORT))
                     .matcher(wording.text()).results()
-            )
-            .flatMap(match -> this.introduction(wording, match, false).stream());
+            ).flatMap(match -> this.introduction(wording, match, false).stream());
         return Stream.concat(direct, rejected);
     }
 
@@ -58,8 +57,7 @@ record ActOccurrences(ParsedDocument parsed) {
             .filter(
                 _ -> LegalSourceCatalog.euActNumber().matcher(wording.text()).results()
                     .noneMatch(number -> number.start() <= token.start() && token.end() <= number.end())
-            )
-            .map(
+            ).map(
                 head -> new ActOccurrence(
                     wording, token, Optional.of(
                         new ActIntroduction(
@@ -101,8 +99,7 @@ record ActOccurrences(ParsedDocument parsed) {
                 "(?U)(?<![\\p{L}\\p{N}_.])" + Pattern.quote(form) + "(?![\\p{L}\\p{N}_.])",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
             ).matcher(text).results()
-        )
-            .map(match -> new ActToken(match.group(), match.start(), match.end()));
+        ).map(match -> new ActToken(match.group(), match.start(), match.end()));
     }
 
     private static boolean candidate(ActToken token) {
