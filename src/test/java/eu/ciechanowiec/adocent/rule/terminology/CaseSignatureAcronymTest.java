@@ -22,7 +22,7 @@ class CaseSignatureAcronymTest {
     @EnumSource(Language.class)
     void protectsOnlyCompleteSignaturesAndKeepsUnrelatedCapitals(Language language, @TempDir Path root) {
         String text = "III CZP 74/18; IV CSKP 45/21; II FSK 789/19; I ACa 456/20; "
-            + "WA.XIII NS-REJ.KRS/061137/25/001; C-12/25 PPU; XQZ.";
+            + "WA.XIII NS-REJ.KRS/061137/25/001; C-12/25 PPU; T-646/16 P-RENV-RX; T-646/16 P RENV-RX; XQZ.";
         Acronyms check = new Acronyms(new Vocabulary(Set.of()));
         List<Finding> found = language == Language.POLISH ? new PolishText(root).checked(check, text)
             : new EnglishText(root).checked(check, text);

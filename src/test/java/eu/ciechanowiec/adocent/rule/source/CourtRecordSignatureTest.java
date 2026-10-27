@@ -79,7 +79,9 @@ class CourtRecordSignatureTest {
     void keepsEuPrefixesBoundToTheirCourtsAndRejectsUnknownSuffixes(Language language, @TempDir Path root) {
         for (
             String pair : List.of(
-                "Court of Justice|C-12/25 PPU", "General Court|T-12/25 RENV", "Civil Service Tribunal|F-16/05"
+                "Court of Justice|C-12/25 PPU", "General Court|T-12/25 RENV",
+                "General Court|T-646/16 P-RENV-RX", "General Court|T-646/16 P RENV-RX",
+                "Civil Service Tribunal|F-16/05"
             )
         ) {
             String[] parts = pair.split("\\|", -1);

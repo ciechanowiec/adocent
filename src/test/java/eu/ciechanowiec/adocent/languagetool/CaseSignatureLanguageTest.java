@@ -27,7 +27,7 @@ class CaseSignatureLanguageTest {
             String signature : List.of(
                 "III CZP 74/18", "IV CSKP 45/21", "I NSNc 12/21", "II FSK 789/19", "I ACa 456/20",
                 "III SA/Wa 1234/21", "WA.XIII NS-REJ.KRS/061137/25/001", "BI.XII Ns-Rej. KRS 777/03/108",
-                "KIO 123/25", "C-106/16", "T-12/25 RENV"
+                "KIO 123/25", "C-106/16", "T-12/25 RENV", "T-646/16 P-RENV-RX", "T-646/16 P RENV-RX"
             )
         ) {
             String line = language == Language.POLISH ? "Sąd rozpoznał sprawę (%s)."

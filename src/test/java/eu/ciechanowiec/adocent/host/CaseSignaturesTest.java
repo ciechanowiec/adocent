@@ -31,7 +31,8 @@ class CaseSignaturesTest {
             "SK 12/20", "Kpt 12/20", "KIO 123/25", "KIO/W 47/26", "KIO/KD 1/26", "KIO/KU 4/26", "C-106/16",
             "C-12/25 PPU",
             "T-12/25 RENV", "F-16/05", "C-629/21 P(R)", "C-542/18 RX-II",
-            "T-646/16 P RENV-RX", "F-142/11 RENV", "T-12/25 Int II", "Ts 244/11", "Tw 12/25", "S 4/15",
+            "T-646/16 P RENV-RX", "T-646/16 P-RENV-RX", "F-142/11 RENV", "T-12/25 Int II",
+            "Ts 244/11", "Tw 12/25", "S 4/15",
             "BI.XII Ns-Rej. KRS 777/03/108", "WA.XIII NS-REJ.KRS/061137/25/001",
             "BI.XII.Ns-Rej. KRS 777/03/108/REGON", "WA.XI Ns-Rej. Za 12/25/001", "VII Ns-Rej. Pr 12/25"
         }
@@ -51,6 +52,7 @@ class CaseSignaturesTest {
         III sa/WA 1234/21|III SA/Wa 1234/21
         kpt 1/25|Kpt 1/25
         c-12/25 ppu|C-12/25 PPU
+        t-646/16 p-renv-rx|T-646/16 P-RENV-RX
         wa.xiii ns-rej.krs/061137/25/001|WA.XIII NS-REJ.KRS/061137/25/001
         WA.XIII NS-REJ.KRS 12345/21/123|WA.XIII NS-REJ.KRS/12345/21/123
         """)

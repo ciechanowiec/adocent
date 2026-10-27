@@ -2205,7 +2205,8 @@
         "REV",
         "TO",
         "P",
-        "P RENV-RX"
+        "P RENV-RX",
+        "P-RENV-RX"
       ],
       "legalOrder": "eu",
       "basis": {
@@ -2227,6 +2228,12 @@
           "url": "https://infocuria.curia.europa.eu/tabs/redirect/juris/liste.jsf?language=RO&num=T-646%2F16",
           "provisions": "Case T-646/16 P RENV-RX",
           "kind": "official-court-list"
+        },
+        {
+          "title": "General Court, judgment of 13 October 2021, Simpson v Council",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?toc=OJ%3AC%3A2021%3A490%3ATOC&uri=uriserv%3AOJ.C_.2021.490.01.0026.01.ENG",
+          "provisions": "The heading and operative part retain the hyphenated identifier T-646/16 P-RENV-RX",
+          "kind": "official-decision"
         }
       ]
     },
