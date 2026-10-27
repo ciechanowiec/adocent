@@ -5,12 +5,49 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /** Both localized record languages enforce the issuing court's actual family. */
 class CourtRecordSignatureTest {
+
+    @ParameterizedTest
+    @EnumSource(Language.class)
+    void keepsKnownCourtValidationDespiteIssuerCaseAndWhitespace(Language language, @TempDir Path root) {
+        for (
+            String pair : List.of(
+                "Sąd Najwyższy|III CZP 74/18", "Supreme Court of Poland|III CZP 74/18",
+                "Sąd Okręgowy w Warszawie|I C 12/25", "District Court in Warsaw|I C 12/25",
+                "Naczelny Sąd Administracyjny|II FSK 12/25",
+                "Wojewódzki Sąd Administracyjny w Warszawie|II SA/Wa 12/25",
+                "Trybunał Konstytucyjny|Kpt 12/25", "Krajowa Izba Odwoławcza|KIO 123/25",
+                "General Court|T-12/25 RENV"
+            )
+        ) {
+            String[] parts = pair.split("\\|", -1);
+            boolean european = parts[0].equals("General Court");
+            for (
+                String issuer : List.of(
+                    parts[0].toUpperCase(Locale.ROOT), parts[0].toLowerCase(Locale.ROOT),
+                    parts[0].replace(" ", "  "), parts[0].replace(" ", "\u00a0"),
+                    parts[0].replace(" ", "\u202f")
+                )
+            ) {
+                String fields = fields(
+                    european ? "European Union court ruling" : "Polish ruling or determination",
+                    european ? "euRuling" : "polishRuling", issuer, parts[1]
+                );
+                SourceReading valid = new LegalTestRecord(root, language).reading(fields);
+                assertEquals(List.of(), new FieldSchema(valid.repository()).findings(valid.parsed()), issuer);
+                SourceReading invalid = new LegalTestRecord(root, language).reading(
+                    fields.replace(parts[1], "unknown-number")
+                );
+                assertEquals(1, new FieldSchema(invalid.repository()).findings(invalid.parsed()).size(), issuer);
+            }
+        }
+    }
 
     @ParameterizedTest
     @EnumSource(Language.class)

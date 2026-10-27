@@ -206,18 +206,20 @@
     },
     "eli": {
       "expected": "a Polish ELI identifier DU/YYYY/N or MP/YYYY/N",
-      "description": "Copy the identifier from the source. The syntax check does not verify the identified document.",
+      "description": "Copy the identifier from the source. Historical Monitor Polski identifiers can combine a three-digit issue with a four-digit position, preserving leading zeros, as the Sejm API documents at https://api.sejm.gov.pl/eli_pl.html. The syntax check does not verify the identified document.",
       "examples": {
         "en": [
           "DU/2024/18",
-          "MP/2023/100"
+          "MP/2023/100",
+          "MP/1946/0490096"
         ],
         "pl": [
           "DU/2024/18",
-          "MP/2023/100"
+          "MP/2023/100",
+          "MP/1946/0490096"
         ]
       },
-      "pattern": "(?:DU|MP)/[1-9][0-9]{3}/[1-9][0-9]*"
+      "pattern": "(?:(?:DU|MP)/[1-9][0-9]{3}/[1-9][0-9]*|MP/[1-9][0-9]{3}/(?!000)[0-9]{3}(?!0000)[0-9]{4})"
     },
     "celex": {
       "expected": "a CELEX document identifier",

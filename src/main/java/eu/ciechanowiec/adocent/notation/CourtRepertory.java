@@ -12,6 +12,8 @@ import tools.jackson.databind.JsonNode;
  */
 public final class CourtRepertory {
 
+    private static final Pattern SPACES = Pattern.compile("(?U)\\s+");
+
     private final JsonNode definition;
 
     CourtRepertory(JsonNode definition) {
@@ -52,7 +54,10 @@ public final class CourtRepertory {
      * @return whether this family describes it
      */
     public boolean covers(CharSequence issuer) {
-        return Pattern.compile(this.definition.get("issuerPattern").asString()).matcher(issuer).matches();
+        String name = SPACES.matcher(issuer).replaceAll(" ").strip();
+        return Pattern.compile(
+            this.definition.get("issuerPattern").asString(), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+        ).matcher(name).matches();
     }
 
     /**
