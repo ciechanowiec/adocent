@@ -71,45 +71,48 @@ final class CitationTree extends Treeprocessor {
 
     @Override
     public Document process(Document document) {
-        this.rewriteDocument(document);
+        this.rewriteDocument(document, false);
         return document;
     }
 
-    private void rewriteDocument(Document document) {
+    private void rewriteDocument(Document document, boolean quoted) {
         document.setAttribute("adocent-expand-footnotes", Boolean.toString(this.expand), true);
-        this.rewrite(document);
+        this.rewrite(document, quoted);
     }
 
-    private void rewrite(StructuralNode node) {
+    private void rewrite(StructuralNode node, boolean withinQuote) {
+        boolean quoted = withinQuote || "quote".equals(node.getContext()) || "verse".equals(node.getContext());
         if (node instanceof Block block && PROSE.contains(node.getContext())) {
-            block.setSource(this.prepared(block.getSource()));
+            block.setSource(this.prepared(block.getSource(), quoted));
         } else {
-            this.rewriteItem(node);
+            this.rewriteItem(node, quoted);
         }
-        node.getBlocks().forEach(this::rewrite);
-        this.additional(node).forEach(this::rewrite);
+        node.getBlocks().forEach(child -> this.rewrite(child, quoted));
+        this.additional(node, quoted).forEach(child -> this.rewrite(child, quoted));
     }
 
-    private void rewriteItem(StructuralNode node) {
+    private void rewriteItem(StructuralNode node, boolean quoted) {
         if (node instanceof ListItem item) {
-            item.setSource(this.prepared(item.getSource()));
+            item.setSource(this.prepared(item.getSource(), quoted));
         }
     }
 
-    private Stream<StructuralNode> additional(StructuralNode node) {
+    private Stream<StructuralNode> additional(StructuralNode node, boolean quoted) {
         if (node instanceof Table table) {
             return Stream.of(table.getHeader(), table.getBody(), table.getFooter())
-                .flatMap(Collection::stream).flatMap(row -> row.getCells().stream()).map(this::cell);
+                .flatMap(Collection::stream).flatMap(row -> row.getCells().stream()).map(
+                    cell -> this.cell(cell, quoted)
+                );
         }
         return node instanceof DescriptionList list
             ? list.getItems().stream().flatMap(CitationTree::description) : Stream.empty();
     }
 
-    private StructuralNode cell(Cell cell) {
+    private StructuralNode cell(Cell cell, boolean quoted) {
         if (ASCIIDOC.equals(cell.getStyle())) {
-            Optional.ofNullable(cell.getInnerDocument()).ifPresent(this::rewriteDocument);
+            Optional.ofNullable(cell.getInnerDocument()).ifPresent(document -> this.rewriteDocument(document, quoted));
         } else if (!LITERAL.equals(cell.getStyle())) {
-            cell.setSource(this.prepared(cell.getSource()));
+            cell.setSource(this.prepared(cell.getSource(), quoted));
         }
         return cell;
     }
@@ -118,11 +121,11 @@ final class CitationTree extends Treeprocessor {
         return Stream.concat(entry.getTerms().stream(), Optional.ofNullable(entry.getDescription()).stream());
     }
 
-    private String prepared(String raw) {
+    private String prepared(String raw, boolean quoted) {
         StringBuilder built = new StringBuilder(raw);
         FootnoteMarkup.in(raw).stream().sorted(Comparator.comparingInt(FootnoteOccurrence::start).reversed())
             .forEach(occurrence -> this.replace(built, raw, occurrence));
-        return built.toString();
+        return quoted ? new ProtectedQuotations(built.toString()).prepared() : built.toString();
     }
 
     private void replace(StringBuilder built, String raw, FootnoteOccurrence occurrence) {

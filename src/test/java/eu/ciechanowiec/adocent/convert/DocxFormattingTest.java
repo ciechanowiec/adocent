@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import eu.ciechanowiec.adocent.config.FootnotePlacement;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,6 +15,8 @@ import java.util.regex.Pattern;
 import lombok.SneakyThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * What the formatting of a DOCX makes of a rendering Pandoc wrote.
@@ -111,6 +114,36 @@ class DocxFormattingTest {
         assertFalse(displayed.contains("<w:sz w:val=\"15\" />"), displayed);
         // The record, the ordinary table, and the box the displayed block of code stands in.
         assertEquals(3, elements(document, "tbl").size());
+    }
+
+    @ParameterizedTest
+    @EnumSource(FootnotePlacement.class)
+    void retainsSuperscriptsAndLiteralQuotationContentWhenFinishingNotes(
+        FootnotePlacement placement, @TempDir Path root
+    ) {
+        Path target = ConvertWorkspace.at(root).carried(RENDERED).value();
+        DocxArchive original = DocxArchive.read(target);
+        String quote = """
+            <w:p><w:r><w:t xml:space="preserve">Legal note art. 21</w:t></w:r>
+            <w:r><w:rPr><w:vertAlign w:val="superscript" /></w:rPr><w:t>2</w:t></w:r>
+            <w:r><w:t xml:space="preserve">; art. 212; _literal_ `code` &amp; x^2^.</w:t></w:r></w:p>
+            """;
+        String note = "<w:footnote w:id=\"300\">" + quote + "</w:footnote>";
+        original.with(
+            "word/footnotes.xml", original.text("word/footnotes.xml").replace("</w:footnotes>", note + "</w:footnotes>")
+        )
+            .writtenTo(target);
+        new DocxFormatting(target).applied();
+        new WordNotes(placement).applied(target);
+        String kind = placement == FootnotePlacement.FLOATING ? "footnote" : "endnote";
+        String finished = containing(DocxArchive.read(target).text("word/" + kind + "s.xml"), kind, "Legal note");
+        assertTrue(text(finished).endsWith(text(quote)), finished);
+        assertEquals(
+            List.of("2"), elements(finished, "r").stream()
+                .filter(run -> run.contains("w:val=\"superscript\""))
+                .map(DocxFormattingTest::text).toList()
+        );
+        assertFalse(containing(finished, "r", "212").contains("superscript"), finished);
     }
 
     private static void assertBodySize(String document, String styles) {

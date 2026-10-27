@@ -2580,7 +2580,7 @@ The first delivery provides half the hall's seating capacity.footnote:capacity[I
 
 . [[footnote-reuse]]The empty-bracket form re-cites an earlier footnote under the same number, so a paragraph derived from one source repeats its citation per sentence without repeating the text. The prefix `Inferred from:` distinguishes the xref:#origin-test[claim classes]: with it the footnote cites the premises of an xref:#inferred-claim[inference], without it the footnote backs a xref:#reported-claim[reported claim].
 
-. The xref:#quote[quote] is enclosed in quotation marks, with a plus sign immediately inside each quotation mark. The quotation marks remain visible, and the quote uses the body font. The plus signs prevent AsciiDoc substitutions from changing the quoted wording.
+. The xref:#quote[quote] is enclosed in quotation marks, with a plus sign immediately inside each quotation mark. The quotation marks remain visible, and the quote uses the body font. The plus signs prevent AsciiDoc substitutions from changing the quoted wording. When `adocent` exports a quote, recognized legal-unit superscripts retain their position, for example `+art. 21^2^+`. Other quoted markup stays literal.
 
 . The xref:#quote[quote] retains the source's wording even when that wording doesn't follow the document's language rules.
 

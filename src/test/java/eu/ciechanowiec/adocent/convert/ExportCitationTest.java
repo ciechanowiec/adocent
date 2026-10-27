@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.document.AsciidoctorEngine;
+import eu.ciechanowiec.adocent.document.CharacterReferences;
 import eu.ciechanowiec.adocent.facts.ParsedDocument;
 import eu.ciechanowiec.adocent.host.SafePath;
 import eu.ciechanowiec.adocent.rule.citation.CitationReading;
@@ -60,14 +61,16 @@ class ExportCitationTest {
         workspace.written("claim.adoc", CLAIM);
         SafePath input = workspace.written(SOURCE);
         ParsedDocument document = workspace.parsed(input);
-        String wordSource = new DocbookText(
-            new SourceDocument(input), new CitationTree(new CitationReading(document), true)
-        ).rendered();
+        String wordSource = characters(
+            new DocbookText(
+                new SourceDocument(input), new CitationTree(new CitationReading(document), true)
+            ).rendered()
+        );
         assertEquals(
             2, Pattern.compile("C:" + Pattern.quote("\\notes ends [here].")).matcher(wordSource).results().count(),
             wordSource
         );
-        assertTrue(wordSource.contains("open; &lt;&lt;record.v1&gt;&gt; and C:\\notes ends [here]."), wordSource);
+        assertTrue(wordSource.contains("open; <<record.v1>> and C:\\notes ends [here]."), wordSource);
         assertTrue(wordSource.contains("outside\\]"), wordSource);
         assertTrue(wordSource.contains("<link linkend=\"record.v1\">Gate Record</link>"), wordSource);
         assertEquals(SOURCE, Files.readString(input.value()));
@@ -84,10 +87,12 @@ class ExportCitationTest {
         SourceDocument source = new SourceDocument(input);
         Path target = root.resolve("notes.html");
         new HtmlConversion(source, new CitationTree(new CitationReading(document))).into(target);
-        String html = Files.readString(target);
-        String docbook = new DocbookText(source, new CitationTree(new CitationReading(document), true)).rendered();
+        String html = characters(Files.readString(target));
+        String docbook = characters(
+            new DocbookText(source, new CitationTree(new CitationReading(document), true)).rendered()
+        );
         for (String rendered : List.of(html, docbook)) {
-            assertTrue(rendered.contains("open; &lt;&lt;record.v1&gt;&gt; and C:\\notes ends [here]."), rendered);
+            assertTrue(rendered.contains("open; <<record.v1>> and C:\\notes ends [here]."), rendered);
             assertTrue(rendered.contains("The token is \\]."), rendered);
             assertFalse(rendered.contains("[here\\]"), rendered);
         }
@@ -119,8 +124,8 @@ class ExportCitationTest {
             input.value().toFile(), Options.builder().safe(SafeMode.UNSAFE)
                 .standalone(true).baseDir(root.toFile()).toFile(nativeOutput.toFile()).build()
         );
-        String html = Files.readString(repaired);
-        String nativeHtml = Files.readString(nativeOutput);
+        String html = characters(Files.readString(repaired));
+        String nativeHtml = characters(Files.readString(nativeOutput));
         Pattern identity = Pattern.compile("Identity: [^<]+\\.");
         assertEquals(
             identity.matcher(nativeHtml).results().map(MatchResult::group).toList(),
@@ -148,12 +153,14 @@ class ExportCitationTest {
         Path output = root.resolve("contexts.html");
         new HtmlConversion(new SourceDocument(input), new CitationTree(new CitationReading(workspace.parsed(input))))
             .into(output);
-        String html = Files.readString(output);
-        String docbook = new DocbookText(
-            new SourceDocument(input),
-            new CitationTree(new CitationReading(workspace.parsed(input)), true)
-        ).rendered();
-        String literal = "A literal cell." + note.replace("<", "&lt;").replace(">", "&gt;");
+        String html = characters(Files.readString(output));
+        String docbook = characters(
+            new DocbookText(
+                new SourceDocument(input),
+                new CitationTree(new CitationReading(workspace.parsed(input)), true)
+            ).rendered()
+        );
+        String literal = "A literal cell." + note;
         assertTrue(docbook.contains(literal), docbook);
         assertEquals(4, Pattern.compile("The label is \\[open]\\.").matcher(docbook).results().count(), docbook);
         assertEquals(4, Pattern.compile("The label is \\[open]\\.").matcher(html).results().count(), html);
@@ -161,5 +168,9 @@ class ExportCitationTest {
         assertTrue(html.contains("A displayed citation.footnote:"), html);
         assertTrue(html.contains(literal), html);
         assertEquals(contexts, Files.readString(root.resolve("claim.adoc")));
+    }
+
+    private static String characters(String rendered) {
+        return new CharacterReferences(rendered).resolved();
     }
 }

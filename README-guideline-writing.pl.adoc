@@ -2612,7 +2612,7 @@ Pierwsza dostawa zapewnia połowę miejsc siedzących sali.footnote:pojemnosc[Wn
 
 . [[ponowne-uzycie-przypisu]]Postać z pustymi nawiasami ponownie przywołuje wcześniejszy przypis pod tym samym numerem, więc akapit zaczerpnięty z jednego źródła powtarza odsyłacz przy każdym zdaniu bez powtarzania treści. Prefiks `Wniosek na podstawie:` rozróżnia xref:#test-pochodzenia[klasy twierdzeń]: z nim przypis wskazuje przesłanki xref:#twierdzenie-wywnioskowane[wniosku], a bez niego uzasadnia xref:#twierdzenie-przytoczone[twierdzenie przytoczone].
 
-. xref:#cytat[Cytat] ujmuje się w cudzysłów, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus wyłączają podstawienia AsciiDoc w cytowanym tekście.
+. xref:#cytat[Cytat] ujmuje się w cudzysłów, ze znakiem plus bezpośrednio wewnątrz każdego cudzysłowu. Cudzysłowy pozostają widoczne, a cytat używa czcionki treści głównej. Znaki plus wyłączają podstawienia AsciiDoc w cytowanym tekście. Podczas eksportu przez `adocent` indeks górny w rozpoznanym oznaczeniu jednostki aktu zachowuje położenie, na przykład `+art. 21^2^+`. Pozostałe znaczniki wewnątrz cytatu pozostają dosłowne.
 
 . xref:#cytat[Cytat] zachowuje brzmienie źródła, nawet gdy nie spełnia ono reguł językowych dokumentu.
 

@@ -7,8 +7,8 @@ import java.util.Comparator;
 /**
  * A citation body prepared for export without changing its author's source.
  *
- * <p>Only recognized quotation spans consume the closing-bracket escape. The paired plus protection
- * remains in place, so native passthrough handling shields the bracket before footnote substitution.
+ * <p>Only recognized quotation spans consume the closing-bracket escape. Literal quotation
+ * preparation shields every other character while rendering recognized legal-unit superscripts.
  *
  * @param body      the original citation body
  * @param bodyStart its offset in the source being prepared
@@ -41,7 +41,7 @@ record CitationText(String body, int bodyStart, LabeledReferences labels) {
     private static String displayed(CitedItem item) {
         return item.quote().map(
             quote -> item.written().substring(0, item.quoteOffset().orElseThrow() - item.offset())
-                + "\"+" + quote.replace("\\]", "]") + "+\""
+                + "\"" + new LiteralQuotation(quote.replace("\\]", "]")).prepared() + "\""
         ).orElse(item.written());
     }
 }
