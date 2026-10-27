@@ -2,7 +2,7 @@
   {
     "path": "applicable.en.adoc",
     "rule": "Source.TypeSchema",
-    "message": "The entry states the type \"Blueprint\", which the closed type catalog does not carry: Contract, Legal source, Official record, Financial record, Standard, Correspondence, Email, Minutes, Ticket, Repository, Report, Specification, Publication, Web page, Other, Presentation, Workbook, System output, Image, Recording",
+    "message": "The entry states the type \"Blueprint\", which the closed type catalog does not carry: Contract, Legal source, Official record, Financial record, Standard, Correspondence, Email, Minutes, Ticket, Repository, Report, Specification, Publication, Web page, Other, Presentation, Workbook, System output, Image, Recording, Polish legal act, Polish ruling or determination, Polish authority position, Polish legislative material, European Union legal act, European Union court ruling",
     "line": 23,
     "column": 1,
     "severity": "error"

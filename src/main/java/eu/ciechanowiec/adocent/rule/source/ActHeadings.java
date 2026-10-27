@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -23,7 +24,7 @@ import java.util.stream.Stream;
  */
 record ActHeadings(String text) {
 
-    private static final Pattern LINES = Pattern.compile("(?m)^[\\h]*(?=\\S)");
+    private static final Pattern LINES = Pattern.compile("(?m)^\\h*(?=\\S)");
 
     private static final Pattern NUMBERED = Pattern.compile(
         "(?<number>[0-9]+[a-z]?)(?<end>[.)])(?=\\h|$)\\h*", Pattern.MULTILINE
@@ -38,7 +39,7 @@ record ActHeadings(String text) {
     private static final Pattern PARENTHESIZED = Pattern.compile("\\([0-9]+\\)(?=\\h|$)", Pattern.MULTILINE);
 
     Optional<LegalUnit> outer() {
-        List<Integer> starts = LINES.matcher(this.text()).results().map(match -> match.end()).toList();
+        List<Integer> starts = LINES.matcher(this.text()).results().map(MatchResult::end).toList();
         List<Heading> headings = starts.stream().flatMap(start -> this.beginnings(start).stream()).toList();
         int broadest = Stream.concat(
             headings.stream().map(heading -> heading.label().unit().order()),
@@ -85,16 +86,18 @@ record ActHeadings(String text) {
     private void opened(Heading found, List<ActUnit> open, List<ActUnit> completed, LegalUnit outer) {
         ActLabel label = found.label();
         close(open, completed, label.unit().order(), found.start());
-        boolean opens = label.unit().equals(outer) && found.explicit();
-        boolean nested = label.unit().order() > outer.order() && !open.isEmpty();
-        if (opens || nested) {
-            ActLabel counted = label.unit().keyword().equals("tiret") && label.designation().isEmpty()
-                ? dash(open, completed) : label;
+        if (found.opens(outer, !open.isEmpty())) {
+            ActLabel counted = counted(label, open, completed);
             List<ActLabel> path = Stream.concat(
                 open.isEmpty() ? Stream.empty() : open.getLast().path().stream(), Stream.of(counted)
             ).toList();
             open.add(new ActUnit(path, found.start(), this.text().length(), found.end()));
         }
+    }
+
+    private static ActLabel counted(ActLabel label, List<ActUnit> open, List<ActUnit> completed) {
+        return "tiret".equals(label.unit().keyword()) && label.designation().isEmpty()
+            ? dash(open, completed) : label;
     }
 
     private Optional<Heading> at(int offset) {
@@ -137,7 +140,7 @@ record ActHeadings(String text) {
         if (number.lookingAt()) {
             return Optional.of(
                 new Heading(
-                    ActLabel.of(number.group("end").equals(".") ? "ust." : "pkt", number.group("number")),
+                    ActLabel.of(".".equals(number.group("end")) ? "ust." : "pkt", number.group("number")),
                     offset, number.end(), false
                 )
             );
@@ -160,7 +163,7 @@ record ActHeadings(String text) {
         List<ActLabel> parent = open.getLast().path();
         long earlier = completed.stream().filter(unit -> unit.path().size() == parent.size() + 1)
             .filter(unit -> unit.path().subList(0, parent.size()).equals(parent))
-            .filter(unit -> unit.path().getLast().unit().keyword().equals("tiret")).count();
+            .filter(unit -> "tiret".equals(unit.path().getLast().unit().keyword())).count();
         return ActLabel.of("tiret", LegalOrdinal.word(Math.toIntExact(earlier + 1)));
     }
 
@@ -172,5 +175,11 @@ record ActHeadings(String text) {
     }
 
     private record Heading(ActLabel label, int start, int end, boolean explicit) {
+
+        boolean opens(LegalUnit outer, boolean nested) {
+            boolean root = this.label().unit().equals(outer) && this.explicit();
+            boolean child = this.label().unit().order() > outer.order() && nested;
+            return root || child;
+        }
     }
 }

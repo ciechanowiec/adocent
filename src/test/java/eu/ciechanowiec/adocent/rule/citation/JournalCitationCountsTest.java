@@ -48,12 +48,7 @@ class JournalCitationCountsTest {
     @Test
     void acceptsJournalAddressesWithoutInventingQuantityClaims() {
         for (String journal : JOURNALS) {
-            ParsedDocument parsed = this.pair().cited(
-                text(this.claimLanguage, "The reference is " + journal + PERIOD, "Publikacja to " + journal + PERIOD),
-                text(this.quoteLanguage, "The act concerns the board.", "Akt dotyczy zarządu.")
-            );
-            assertEquals(List.of(), new InferencePrefix().findings(parsed), journal);
-            assertEquals(List.of(), new Overreach().findings(parsed), journal);
+            this.assertAddressWithoutQuantity(journal);
         }
     }
 
@@ -74,14 +69,7 @@ class JournalCitationCountsTest {
     @Test
     void refusesJournalDigitsAsEvidenceAndPreservesTheQuotedCharacters() {
         for (String journal : JOURNALS) {
-            String quote = text(
-                this.quoteLanguage, "The reference is " + journal + PERIOD, "Publikacja to " + journal + PERIOD
-            );
-            ParsedDocument parsed = this.pair().cited(
-                text(this.claimLanguage, "There are 2024 members.", "Występuje 2024 wspólników."), quote
-            );
-            assertEquals(1, new InferencePrefix().findings(parsed).size(), journal);
-            assertTrue(parsed.document().source().text().contains("\"+" + quote + "+\""));
+            this.assertJournalDigits(journal);
         }
         this.assertEuDigits();
     }
@@ -144,5 +132,25 @@ class JournalCitationCountsTest {
                 "Publikacje to " + JOURNALS.get(OLD_EU) + " i " + JOURNALS.get(NEW_EU) + PERIOD
             );
         }
+    }
+
+    private void assertAddressWithoutQuantity(String journal) {
+        ParsedDocument parsed = this.pair().cited(
+            text(this.claimLanguage, "The reference is " + journal + PERIOD, "Publikacja to " + journal + PERIOD),
+            text(this.quoteLanguage, "The act concerns the board.", "Akt dotyczy zarządu.")
+        );
+        assertEquals(List.of(), new InferencePrefix().findings(parsed), journal);
+        assertEquals(List.of(), new Overreach().findings(parsed), journal);
+    }
+
+    private void assertJournalDigits(String journal) {
+        String quote = text(
+            this.quoteLanguage, "The reference is " + journal + PERIOD, "Publikacja to " + journal + PERIOD
+        );
+        ParsedDocument parsed = this.pair().cited(
+            text(this.claimLanguage, "There are 2024 members.", "Występuje 2024 wspólników."), quote
+        );
+        assertEquals(1, new InferencePrefix().findings(parsed).size(), journal);
+        assertTrue(parsed.document().source().text().contains("\"+" + quote + "+\""));
     }
 }

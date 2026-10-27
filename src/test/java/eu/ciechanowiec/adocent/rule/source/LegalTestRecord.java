@@ -17,6 +17,8 @@ import java.util.stream.Collectors;
  */
 record LegalTestRecord(Path root, Language language) {
 
+    private static final String WORDING_PREFIX = "@";
+
     private static final String SEPARATOR = ":: ";
 
     SourceReading reading(String fields) {
@@ -37,7 +39,7 @@ record LegalTestRecord(Path root, Language language) {
     }
 
     private String value(SourceFieldName key, String value) {
-        if (value.startsWith("@")) {
+        if (value.startsWith(WORDING_PREFIX)) {
             return WordingCatalog.carried().text(new LegalValue(value.substring(1)), this.language());
         }
         return key == CommonField.TYPE

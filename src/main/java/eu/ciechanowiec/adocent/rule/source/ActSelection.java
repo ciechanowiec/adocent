@@ -39,8 +39,7 @@ record ActSelection(List<ActUnit> units, Optional<String> problem) {
         List<String> separators = separators(requested);
         for (int index = 0; index < positions.size(); index++) {
             int first = positions.get(index);
-            int last = index < separators.size() && WHITESPACE.matcher(separators.get(index)).replaceAll("").equals("-")
-                ? positions.get(index + 1) : first;
+            int last = last(positions, separators, index);
             ActSelection range = range(candidates, requested, first, last);
             if (range.problem().isPresent()) {
                 return range;
@@ -48,6 +47,12 @@ record ActSelection(List<ActUnit> units, Optional<String> problem) {
             selected.addAll(range.units());
         }
         return new ActSelection(selected.stream().distinct().toList(), Optional.empty());
+    }
+
+    private static int last(List<Integer> positions, List<String> separators, int index) {
+        boolean ranged = index < separators.size()
+            && "-".equals(WHITESPACE.matcher(separators.get(index)).replaceAll(""));
+        return positions.get(ranged ? index + 1 : index);
     }
 
     private static ActSelection range(List<ActUnit> candidates, LegalUnitSpan requested, int first, int last) {

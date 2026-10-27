@@ -16,12 +16,12 @@ class PdfLineTest {
 
     private static final int WORD_RIGHT = 12;
 
-    private static final PdfWord BASELINE = new PdfWord("21", new PdfWord.Box(0, 10, 10, 20));
+    private static final PdfWord BASELINE = new PdfWord("21", new PdfBounds(0, 10, 10, 20));
 
     @ParameterizedTest
     @CsvSource({"10,14,19,212", "10,8,15,21^2^", "10,5,15,212", "15,8,15,21 ^2^"})
     void requiresBothReducedHeightAndRaisedBaseline(double left, double top, double bottom, String expected) {
-        PdfWord digit = new PdfWord("2", new PdfWord.Box(left, top, left + 1, bottom));
+        PdfWord digit = new PdfWord("2", new PdfBounds(left, top, left + 1, bottom));
         assertEquals(expected, new PdfLine(List.of(BASELINE, digit)).text());
     }
 
@@ -32,7 +32,7 @@ class PdfLineTest {
 
     @Test
     void doesNotTreatUppercaseWordsAsInsertedUnitDesignations() {
-        PdfWord word = new PdfWord("NOTE", new PdfWord.Box(10, 8, WORD_RIGHT, WORD_BOTTOM));
+        PdfWord word = new PdfWord("NOTE", new PdfBounds(10, 8, WORD_RIGHT, WORD_BOTTOM));
         assertEquals("21NOTE", new PdfLine(List.of(BASELINE, word)).text());
     }
 }

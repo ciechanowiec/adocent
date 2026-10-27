@@ -20,8 +20,8 @@ record ProtectedQuotations(String text) {
         "`+[^`]*`+|(?<![\\\\+])\\+\\+\\+.*?\\+\\+\\+"
             + "|(?<![\\\\+])\\+\\+(?!\\+)(?<double>.*?)\\+\\+(?!\\+)"
             + "|(?<![\\w;:\\\\])\\+(?<single>\\S(?:.*?\\S)?)\\+(?!\\w)"
-            + "|(?<!\\\\)pass:(?:s|specialchars)\\[(?<macro>(?:\\\\.|[^\\]\\\\])*)]"
-            + "|pass:[a-z,-]*\\[(?:\\\\.|[^\\]\\\\])*]",
+            + "|(?<!\\\\)pass:(?:s|specialchars)\\[(?<macro>(?:\\\\.|[^]\\\\])*)]"
+            + "|pass:[a-z,-]*\\[(?:\\\\.|[^]\\\\])*]",
         Pattern.DOTALL | Pattern.UNICODE_CHARACTER_CLASS
     );
 

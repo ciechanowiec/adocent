@@ -40,19 +40,20 @@ class LegalSourceShapesTest {
             "CASE_SIGNATURE|C-106/16 PPU|C-106/16 ppu"
         }
     )
-    void acceptsCanonicalShapesAndRejectsNearMisses(FieldShape shape, String valid, String invalid) {
+    void acceptsCanonicalShapesAndRejectsNearMisses(String shape, String valid, String invalid) {
+        FieldShape declared = FieldShape.valueOf(shape);
         for (Language language : Language.values()) {
-            assertTrue(shape.fits(valid, language), valid);
-            assertFalse(shape.fits(invalid, language), invalid);
+            assertTrue(declared.fits(valid, language), valid);
+            assertFalse(declared.fits(invalid, language), invalid);
         }
     }
 
     @ParameterizedTest
     @EnumSource(Language.class)
     void rejectsBlankListsAndTrailingSeparators(Language language) {
-        assertFalse(FieldShape.PROMULGATION_LIST.fits("", language));
-        assertFalse(FieldShape.PROMULGATION_LIST.fits(";Dz. U. z 2024 r. poz. 18", language));
-        assertFalse(FieldShape.PROMULGATION_LIST.fits("Dz. U. z 2024 r. poz. 18; ", language));
-        assertTrue(FieldShape.PROMULGATION_LIST.fits("Dz. U. z 2024 r. poz. 18", language));
+        assertFalse(LegalFieldShape.PROMULGATION_LIST.fits("", language));
+        assertFalse(LegalFieldShape.PROMULGATION_LIST.fits(";Dz. U. z 2024 r. poz. 18", language));
+        assertFalse(LegalFieldShape.PROMULGATION_LIST.fits("Dz. U. z 2024 r. poz. 18; ", language));
+        assertTrue(LegalFieldShape.PROMULGATION_LIST.fits("Dz. U. z 2024 r. poz. 18", language));
     }
 }

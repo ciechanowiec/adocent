@@ -39,10 +39,14 @@ final class DefinitionSyntax {
         List<String> words = Pattern.compile("\\p{L}[\\p{L}\\p{M}-]*").matcher(name).results()
             .map(MatchResult::group).toList();
         String first = words.getFirst();
-        if (!DefinitionInflections.sameCase(first, first) && !DefinitionInflections.alreadyNominative(first)) {
+        if (DefinitionInflections.differsInCase(first, first) && !DefinitionInflections.alreadyNominative(first)) {
             return Optional.empty();
         }
         return canonicalWords(words);
+    }
+
+    private static Optional<String> corrected(String word, boolean complement) {
+        return complement ? Optional.of(word) : DefinitionInflections.nominative(word);
     }
 
     private static Optional<String> canonicalWords(List<String> words) {
@@ -50,8 +54,8 @@ final class DefinitionSyntax {
         List<String> canonical = new ArrayList<>();
         boolean complement = false;
         for (String word : words) {
-            complement = complement || !DefinitionInflections.sameCase(first, word);
-            Optional<String> corrected = complement ? Optional.of(word) : DefinitionInflections.nominative(word);
+            complement = complement || DefinitionInflections.differsInCase(first, word);
+            Optional<String> corrected = corrected(word, complement);
             if (corrected.isEmpty()) {
                 return Optional.empty();
             }

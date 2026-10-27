@@ -78,8 +78,7 @@ class RenderedDashesTest {
     ) {
         for (Language language : Language.values()) {
             String source = (language == Language.POLISH ? polish : english).replace("\\n", "\n").replace("\\t", "\t");
-            assertEquals(dash, rendered(source).contains("&#8212;"), source);
-            assertEquals(dash ? 1 : 0, checked(root, language, source, EMPTY).size(), source);
+            assertRenderedBoundary(root, language, source, dash);
         }
     }
 
@@ -183,6 +182,7 @@ class RenderedDashesTest {
     @EnumSource(Language.class)
     void readsLocatedAndUnlocatedSourceDescriptions(Language language, @TempDir Path root) {
         String prose = prose(language, SPACED_DASH);
+        Vocabulary vocabulary = new Vocabulary(Set.of(prose));
         for (
             String field : List.of(
                 "Status:: " + prose, "Status::\n" + prose,
@@ -192,7 +192,7 @@ class RenderedDashesTest {
             assertEquals(1, checked(root, language, SOURCES.replace("Status:: final", field), EMPTY).size(), field);
             assertEquals(
                 List.of(), checked(
-                    root, language, SOURCES.replace("Status:: final", field), new Vocabulary(Set.of(prose))
+                    root, language, SOURCES.replace("Status:: final", field), vocabulary
                 )
             );
         }
@@ -246,5 +246,10 @@ class RenderedDashesTest {
         ) {
             assertEquals(List.of(), checked(root, language, body, EMPTY), body);
         }
+    }
+
+    private static void assertRenderedBoundary(Path root, Language language, String source, boolean dash) {
+        assertEquals(dash, rendered(source).contains("&#8212;"), source);
+        assertEquals(dash ? 1 : 0, checked(root, language, source, EMPTY).size(), source);
     }
 }

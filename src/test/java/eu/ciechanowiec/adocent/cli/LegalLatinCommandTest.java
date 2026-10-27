@@ -51,9 +51,9 @@ class LegalLatinCommandTest {
                 EXPRESSIONS_LINE, EXPRESSIONS_LINE
             ), lines(found)
         );
-        assertTrue(found.stream().allMatch(finding -> finding.get("severity").asString().equals("error")));
+        assertTrue(found.stream().allMatch(finding -> "error".equals(finding.get("severity").asString())));
         JsonNode rules = assertSchema(run.perform("rules", "--json"), "rules-output");
-        JsonNode rule = rules.valueStream().filter(item -> item.get("id").asString().equals(RULE))
+        JsonNode rule = rules.valueStream().filter(item -> RULE.equals(item.get("id").asString()))
             .findFirst().orElseThrow();
         assertTrue(rule.get("applicable").get("pl").asBoolean());
         assertFalse(rule.get("applicable").get("en").asBoolean());
@@ -101,7 +101,7 @@ class LegalLatinCommandTest {
     }
 
     private static List<JsonNode> matching(JsonNode answer) {
-        return answer.get("findings").valueStream().filter(finding -> finding.get("rule").asString().equals(RULE))
+        return answer.get("findings").valueStream().filter(finding -> RULE.equals(finding.get("rule").asString()))
             .toList();
     }
 

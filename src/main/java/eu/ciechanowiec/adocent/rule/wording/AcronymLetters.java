@@ -70,10 +70,7 @@ record AcronymLetters(List<String> words, List<String> parts, Set<String> linkin
 
     /* Every supplied fragment starts at its word's first letter, then permits interior consonants. */
     private static boolean supplies(String word, String letters) {
-        if (letters.length() > word.length()) {
-            return false;
-        }
-        return IntStream.rangeClosed(1, Math.min(word.length(), letters.length()))
+        return letters.length() <= word.length() && IntStream.rangeClosed(1, letters.length())
             .filter(run -> word.regionMatches(true, 0, letters, 0, run))
             .anyMatch(run -> inside(word.substring(run), letters.substring(run)));
     }
@@ -81,12 +78,14 @@ record AcronymLetters(List<String> words, List<String> parts, Set<String> linkin
     private static boolean inside(String word, String letters) {
         String lowered = word.toLowerCase(Locale.ROOT);
         return IntStream.range(0, letters.length()).reduce(
-            0, (position, index) -> {
-                String letter = letters.substring(index, index + 1).toLowerCase(Locale.ROOT);
-                int found = position < 0 ? -1 : lowered.indexOf(letter, position);
-                return !VOWELS.contains(letter) && found >= 0 ? found + 1 : -1;
-            }
+            0, (position, index) -> advanced(lowered, letters.substring(index, index + 1), position)
         ) >= 0;
+    }
+
+    private static int advanced(String word, String letter, int position) {
+        String lowered = letter.toLowerCase(Locale.ROOT);
+        int found = position < 0 ? -1 : word.indexOf(lowered, position);
+        return !VOWELS.contains(lowered) && found >= 0 ? found + 1 : -1;
     }
 
     private record Frontier(int word, Set<Position> positions) {

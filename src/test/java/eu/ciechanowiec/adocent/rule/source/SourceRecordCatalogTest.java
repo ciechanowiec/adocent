@@ -9,9 +9,10 @@ import eu.ciechanowiec.adocent.host.CarriedJson;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.JsonNode;
 
 class SourceRecordCatalogTest {
@@ -23,8 +24,12 @@ class SourceRecordCatalogTest {
         assertEquals(declared.size(), declared.stream().distinct().count());
     }
 
+    private static Stream<FieldShape> fieldShapes() {
+        return FieldShape.values().stream();
+    }
+
     @ParameterizedTest
-    @EnumSource(FieldShape.class)
+    @MethodSource("fieldShapes")
     void acceptsTheFieldShapeExamplesPublishedInTheManual(FieldShape shape) {
         JsonNode shapes = new CarriedJson("source-records").parsed().get("shapes");
         JsonNode examples = shapes.get(shape.name().toLowerCase(Locale.ROOT).replace('_', '-')).get("examples");

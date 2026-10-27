@@ -28,15 +28,7 @@ class PublicationFieldsTest {
     void acceptsOptionalEditorAndVolumeWithTheirLocalizedLabels(Language language, @TempDir Path root) {
         WordingCatalog wording = WordingCatalog.carried();
         for (String volume : List.of("t. 1", "t. 17A", "t. 99Z")) {
-            String fields = field(PublicationField.EDITOR, "Jan Nowak", language)
-                + field(PublicationField.VOLUME, volume, language);
-            SourceReading reading = reading(root, language, fields);
-            assertEquals(List.of(), findings(reading));
-            assertEquals("Jan Nowak", reading.entries().getFirst().fields().get(PublicationField.EDITOR));
-            assertEquals(volume, reading.entries().getFirst().fields().get(PublicationField.VOLUME));
-            assertEquals(
-                List.of(), new LanguageToolCheck(reading.parsed(), new Vocabulary(Set.of())).raised()
-            );
+            assertPublicationVolume(root, language, volume);
         }
         assertEquals(List.of(), findings(reading(root, language, "")));
         assertEquals("Editor", wording.text(PublicationField.EDITOR, Language.ENGLISH));
@@ -86,8 +78,7 @@ class PublicationFieldsTest {
     @EnumSource(Language.class)
     void keepsOrdinaryMisspellingsBesideVolumeNotation(Language language, @TempDir Path root) {
         String unknown = language == Language.POLISH ? "zzzniewyraz" : "zzznonword";
-        String line = language == Language.POLISH ? "Opis: t. 17A oraz " + unknown + "."
-            : "Text: t. 17A and " + unknown + ".";
+        String line = (language == Language.POLISH ? "Opis: t. 17A oraz " : "Text: t. 17A and ") + unknown + ".";
         SourceReading reading = new SourceWorkspace(root, language).reading("= Document\n\n" + line + "\n");
         List<LanguageToolFinding> found = new LanguageToolCheck(
             reading.parsed(), new Vocabulary(Set.of())
@@ -152,5 +143,17 @@ class PublicationFieldsTest {
     private static List<Finding> findings(SourceReading reading) {
         return Stream.of(new TypeSchema(reading.repository()), new FieldSchema(reading.repository()))
             .flatMap(check -> check.findings(reading.parsed()).stream()).toList();
+    }
+
+    private static void assertPublicationVolume(Path root, Language language, String volume) {
+        String fields = field(PublicationField.EDITOR, "Jan Nowak", language)
+            + field(PublicationField.VOLUME, volume, language);
+        SourceReading reading = reading(root, language, fields);
+        assertEquals(List.of(), findings(reading));
+        assertEquals("Jan Nowak", reading.entries().getFirst().fields().get(PublicationField.EDITOR));
+        assertEquals(volume, reading.entries().getFirst().fields().get(PublicationField.VOLUME));
+        assertEquals(
+            List.of(), new LanguageToolCheck(reading.parsed(), new Vocabulary(Set.of())).raised()
+        );
     }
 }

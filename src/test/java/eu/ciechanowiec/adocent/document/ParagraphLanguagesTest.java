@@ -98,12 +98,7 @@ class ParagraphLanguagesTest {
         List<ParsedDocument> readings = new ParagraphLanguages(original).readings();
         assertEquals(2, readings.size());
         for (ParsedDocument reading : readings) {
-            assertEquals(language, reading.sourceLanguage());
-            assertEquals(1, new BibliographyItems(reading).declared().size());
-            assertFalse(new AuthorWording(reading).text().contains("MetadataOnlyWord"));
-            assertEquals(
-                language == reading.document().language() ? 1 : 0, new AuthoredSourceFields(reading).located().size()
-            );
+            this.assertMetadataReading(reading, language);
         }
     }
 
@@ -192,5 +187,14 @@ class ParagraphLanguagesTest {
         Files.writeString(file, "= Test\n\n" + body);
         ProjectRepository repository = new ProjectRepository(this.root);
         return new DocumentParse(repository, repository.required(file), Language.POLISH).parsed();
+    }
+
+    private void assertMetadataReading(ParsedDocument reading, Language language) {
+        assertEquals(language, reading.sourceLanguage());
+        assertEquals(1, new BibliographyItems(reading).declared().size());
+        assertFalse(new AuthorWording(reading).text().contains("MetadataOnlyWord"));
+        assertEquals(
+            language == reading.document().language() ? 1 : 0, new AuthoredSourceFields(reading).located().size()
+        );
     }
 }

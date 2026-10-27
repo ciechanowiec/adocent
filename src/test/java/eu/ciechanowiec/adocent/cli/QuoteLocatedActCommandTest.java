@@ -65,7 +65,7 @@ class QuoteLocatedActCommandTest {
         Files.writeString(included, control.replace(outer + " 1", "page 1"));
         assertTrue(
             LintCommandTest.findings(QuoteLocatedCommandTest.lint(run, language.label()).output()).valueStream()
-                .anyMatch(found -> found.get("rule").asString().equals("Source.QuoteLocated"))
+                .anyMatch(found -> "Source.QuoteLocated".equals(found.get("rule").asString()))
         );
         Files.writeString(included, control);
         assertClean(QuoteLocatedCommandTest.lint(run, language.label()));

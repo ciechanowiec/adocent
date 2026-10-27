@@ -12,7 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ContainerNode;
 import tools.jackson.databind.node.ObjectNode;
 
 class CompanyFormCatalogTest {
@@ -31,7 +31,7 @@ class CompanyFormCatalogTest {
             PolishLegalNotation.companyForms().stream().map(CompanyForm::basis).toList()
         );
         assertTrue(
-            PolishLegalNotation.companyForms().stream().allMatch(form -> !form.rejected().contains(form.abbreviation()))
+            PolishLegalNotation.companyForms().stream().noneMatch(form -> form.rejected().contains(form.abbreviation()))
         );
     }
 
@@ -41,16 +41,16 @@ class CompanyFormCatalogTest {
         ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         ((ObjectNode) catalog.get("companyForms").get(0)).remove(field);
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").validate(catalog.toString())
         );
     }
 
     @Test
     void refusesAnEmptyRejectionList() {
         ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
-        ((ArrayNode) catalog.get("companyForms").get(0).get("rejected")).removeAll();
+        ((ContainerNode<?>) catalog.get("companyForms").get(0).get("rejected")).removeAll();
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").validate(catalog.toString())
         );
     }
 }

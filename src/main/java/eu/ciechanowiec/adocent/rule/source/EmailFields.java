@@ -90,7 +90,7 @@ record EmailFields(ProjectRepository repository) implements BuiltInCheck {
         Language language = reading.document().language();
         return Optional.ofNullable(entry.fields().get(SENDER))
             .map(String::strip)
-            .filter(value -> FieldShape.MAILBOX.fits(value, language))
+            .filter(value -> BasicFieldShape.MAILBOX.fits(value, language))
             .flatMap(
                 value -> Mailbox.written(value)
                     .flatMap(recorded -> message.sender().filter(from -> !recorded.agrees(from)))
@@ -109,7 +109,7 @@ record EmailFields(ProjectRepository repository) implements BuiltInCheck {
         Language language = reading.document().language();
         return Optional.ofNullable(entry.fields().get(SENT))
             .map(String::strip)
-            .filter(value -> FieldShape.MOMENT.fits(value, language))
+            .filter(value -> BasicFieldShape.MOMENT.fits(value, language))
             .flatMap(
                 value -> timed(value)
                     .filter(recorded -> !recorded.instants().isEmpty())

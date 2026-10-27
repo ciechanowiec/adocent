@@ -81,12 +81,16 @@ final class SuperscriptText {
         if (Character.isWhitespace(character) || Character.isSpaceChar(character)) {
             text.appendCodePoint(character);
         } else {
-            int digit = RAISED.indexOf(character);
-            int literal = digit >= 0 ? '0' + digit : character;
-            text.appendCodePoint(RAISED_CHARACTER);
-            HexFormat.of().toHexDigits(literal).chars().forEach(
-                hexadecimal -> text.appendCodePoint(ENCODED + Character.digit(hexadecimal, RADIX))
-            );
+            encodedCharacter(text, character);
         }
+    }
+
+    private static void encodedCharacter(StringBuilder text, int character) {
+        int digit = RAISED.indexOf(character);
+        int literal = digit >= 0 ? '0' + digit : character;
+        text.appendCodePoint(RAISED_CHARACTER);
+        HexFormat.of().toHexDigits(literal).chars().forEach(
+            hexadecimal -> text.appendCodePoint(ENCODED + Character.digit(hexadecimal, RADIX))
+        );
     }
 }

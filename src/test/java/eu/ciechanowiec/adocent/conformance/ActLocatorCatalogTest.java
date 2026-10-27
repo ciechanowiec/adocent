@@ -81,6 +81,6 @@ class ActLocatorCatalogTest {
     void refusesAnIncompleteActLocatorContract(String property) {
         ObjectNode catalog = (ObjectNode) new CatalogSample("source-formats").parsed();
         ((ObjectNode) catalog.get(ACT_LOCATORS)).remove(property);
-        assertThrows(FailedRunException.class, () -> new CatalogSample("source-formats").parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample("source-formats").validate(catalog.toString()));
     }
 }

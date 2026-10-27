@@ -141,13 +141,17 @@ class LegalQuotationExportTest {
         assertEquals(LegalQuotationFixture.RAISED, raised(html, "sup"));
         assertEquals(LegalQuotationFixture.RAISED, raised(docbook, "superscript"));
         for (String rendered : List.of(html, docbook)) {
-            assertTrue(new CharacterReferences(rendered).resolved().contains(LegalQuotationFixture.LITERALS), rendered);
-            assertFalse(rendered.contains("<script>"), rendered);
-            assertFalse(rendered.contains("SHOULD-NOT-EXPAND"), rendered);
-            assertTrue(rendered.contains("art. 212."), rendered);
-            assertFalse(rendered.contains("21^2^"), rendered);
+            this.assertLiteralQuotation(rendered);
         }
         assertTrue(html.contains("href=\"#record\""), html);
         assertTrue(docbook.contains("linkend=\"record\""), docbook);
+    }
+
+    private void assertLiteralQuotation(String rendered) {
+        assertTrue(new CharacterReferences(rendered).resolved().contains(LegalQuotationFixture.LITERALS), rendered);
+        assertFalse(rendered.contains("<script>"), rendered);
+        assertFalse(rendered.contains("SHOULD-NOT-EXPAND"), rendered);
+        assertTrue(rendered.contains("art. 212."), rendered);
+        assertFalse(rendered.contains("21^2^"), rendered);
     }
 }

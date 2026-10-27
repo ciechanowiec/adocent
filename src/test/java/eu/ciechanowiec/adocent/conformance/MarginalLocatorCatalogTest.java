@@ -26,7 +26,7 @@ class MarginalLocatorCatalogTest {
         ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.set("rejectedLocators", JsonMapper.shared().readTree(entries));
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").validate(catalog.toString())
         );
     }
 
@@ -35,7 +35,7 @@ class MarginalLocatorCatalogTest {
         ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.remove("rejectedLocators");
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").validate(catalog.toString())
         );
     }
 }

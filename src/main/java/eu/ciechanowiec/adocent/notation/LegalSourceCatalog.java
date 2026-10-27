@@ -51,7 +51,7 @@ public final class LegalSourceCatalog {
      * @return the repertory grammars
      */
     public static List<CourtRepertory> repertories() {
-        return REPERTORIES;
+        return List.copyOf(REPERTORIES);
     }
 
     /**

@@ -1,13 +1,12 @@
 package eu.ciechanowiec.adocent.cli;
 
+import static eu.ciechanowiec.adocent.cli.CommandJson.assertPolishRule;
+import static eu.ciechanowiec.adocent.cli.CommandJson.assertSchema;
+import static eu.ciechanowiec.adocent.cli.CommandJson.matching;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.networknt.schema.SchemaRegistry;
-import com.networknt.schema.SpecificationVersion;
 import eu.ciechanowiec.adocent.facts.Language;
-import eu.ciechanowiec.adocent.host.CarriedResource;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -15,7 +14,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 class DateLeadInCommandTest {
 
@@ -46,12 +44,8 @@ class DateLeadInCommandTest {
             language == Language.POLISH ? List.of(3, 9, TITLE_LINE, DESCRIPTION_LINE) : List.of(9), found.stream()
                 .map(finding -> finding.get("line").asInt()).toList(), found.toString()
         );
-        assertTrue(found.stream().allMatch(finding -> finding.get("severity").asString().equals("error")));
-        JsonNode rules = assertSchema(run.perform("rules", JSON), "rules-output");
-        JsonNode rule = rules.valueStream().filter(item -> item.get("id").asString().equals(RULE))
-            .findFirst().orElseThrow();
-        assertTrue(rule.get("applicable").get("pl").asBoolean());
-        assertFalse(rule.get("applicable").get("en").asBoolean());
+        assertTrue(found.stream().allMatch(finding -> "error".equals(finding.get("severity").asString())));
+        assertPolishRule(run, RULE);
     }
 
     @ParameterizedTest
@@ -67,7 +61,7 @@ class DateLeadInCommandTest {
         );
         JsonNode answer = assertSchema(run.perform("lint", document, JSON), "lint-output");
         List<JsonNode> fields = matching(answer, RULE).stream()
-            .filter(finding -> finding.get("path").asString().equals("fields.adoc")).toList();
+            .filter(finding -> "fields.adoc".equals(finding.get("path").asString())).toList();
         assertEquals(language == Language.POLISH ? 2 : 0, fields.size(), fields.toString());
         assertEquals(language == Language.POLISH ? 3 : 1, matching(answer, RULE).size());
     }
@@ -108,20 +102,5 @@ class DateLeadInCommandTest {
         assertEquals(
             List.of(), matching(assertSchema(run.perform("lint", "notes.pl.adoc", JSON), "lint-output"), RULE)
         );
-    }
-
-    private static List<JsonNode> matching(JsonNode answer, String rule) {
-        return answer.get("findings").valueStream().filter(finding -> finding.get("rule").asString().equals(rule))
-            .toList();
-    }
-
-    private static JsonNode assertSchema(Outcome outcome, String schema) {
-        assertFalse(outcome.silentOnStandardOutput(), outcome.toString());
-        JsonNode answer = JsonMapper.shared().readTree(outcome.output());
-        assertEquals(
-            List.of(), SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
-                .getSchema(new CarriedResource("/reference/" + schema + ".schema.json").text()).validate(answer)
-        );
-        return answer;
     }
 }

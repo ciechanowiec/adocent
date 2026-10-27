@@ -27,17 +27,17 @@ record EntrySchema(BibliographyEntry entry) {
     /**
      * The field every entry carries, whatever its type or class.
      */
-    static final SchemaField TITLE = new SchemaField(CommonField.TITLE, FieldShape.TEXT);
+    static final SchemaField TITLE = new SchemaField(CommonField.TITLE, BasicFieldShape.TEXT);
 
     /**
      * The field the type of an entry is stated in.
      */
-    static final SchemaField TYPE = new SchemaField(CommonField.TYPE, FieldShape.TEXT);
+    static final SchemaField TYPE = new SchemaField(CommonField.TYPE, BasicFieldShape.TEXT);
 
     /**
      * The field the standing of an artifact is stated in.
      */
-    static final SchemaField STATUS = new SchemaField(CommonField.STATUS, FieldShape.STANDING);
+    static final SchemaField STATUS = new SchemaField(CommonField.STATUS, BasicFieldShape.STANDING);
 
     /**
      * Gives the one class the fields of the entry put it in.

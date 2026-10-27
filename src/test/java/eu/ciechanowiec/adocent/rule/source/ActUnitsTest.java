@@ -17,6 +17,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  */
 class ActUnitsTest {
 
+    private static final String ARTICLE_PARAGRAPH = "art. 1 § 1";
+
     private static final String ACT = """
         Front matter refers to Art. 99. It opens no article.
         Art. 21^2^. § 1. The board represents the company.
@@ -100,7 +102,7 @@ class ActUnitsTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"art. 1", "art. 1 § 1", "art. 1-2", "art. 1 i 2"})
+    @ValueSource(strings = {"art. 1", ARTICLE_PARAGRAPH, "art. 1-2", "art. 1 i 2"})
     void refusesDuplicateArticlesEvenWhenOnlyOneOccurrenceContainsTheQuote(String locator) {
         String text = "Art. 1. § 1. Quoted amendment.\nArt. 1. § 1. Actual provision.\nArt. 2. End.";
         assertTrue(fault(text, locator, "Actual provision.").orElseThrow().contains("ambiguous"));
@@ -168,8 +170,8 @@ class ActUnitsTest {
     @ValueSource(strings = {"Art. 2.. Neighbor", "§2. Neighbor"})
     void stopsThePreviousScopeAtAnUnresolvedHeading(String heading) {
         String text = "Art. 1. § 1. First provision.\n" + heading + " carries a different provision.";
-        assertEquals(Optional.empty(), fault(text, "art. 1 § 1", "First provision."));
-        assertTrue(fault(text, "art. 1 § 1", "carries a different provision.").isPresent());
+        assertEquals(Optional.empty(), fault(text, ARTICLE_PARAGRAPH, "First provision."));
+        assertTrue(fault(text, ARTICLE_PARAGRAPH, "carries a different provision.").isPresent());
     }
 
     @ParameterizedTest
@@ -177,22 +179,39 @@ class ActUnitsTest {
     void preservesEnclosingUnitsWhenOnlyASubunitHeadingIsUncertain(String heading) {
         String text = "Art. 1. § 1. ust. 1. First.\n" + heading + " carries another subunit.";
         assertTrue(fault(text, "art. 1 § 1 ust. 1", "carries another subunit.").isPresent());
-        assertEquals(Optional.empty(), fault(text, "art. 1 § 1", "carries another subunit."));
+        assertEquals(Optional.empty(), fault(text, ARTICLE_PARAGRAPH, "carries another subunit."));
     }
 
     @Test
     void keepsWrappedArticleAndParagraphReferencesInsideTheCurrentProvision() {
-        String text = "Art. 1. § 1. This rule refers to\nart. 210 and other rules; the text of\n"
-            + "§ 2 does not apply here. The current provision continues.\n§ 2. A new provision.";
-        assertEquals(Optional.empty(), fault(text, "art. 1 § 1", "§ 2 does not apply here."));
-        assertEquals(Optional.empty(), fault(text, "art. 1 § 1", "The current provision continues."));
-        assertTrue(fault(text, "art. 1 § 1", "A new provision.").isPresent());
+        String text = """
+            Art. 1. § 1. This rule refers to
+            art. 210 and other rules; the text of
+            § 2 does not apply here. The current provision continues.
+            § 2. A new provision.\
+            """;
+        assertEquals(Optional.empty(), fault(text, ARTICLE_PARAGRAPH, "§ 2 does not apply here."));
+        assertEquals(Optional.empty(), fault(text, ARTICLE_PARAGRAPH, "The current provision continues."));
+        assertTrue(fault(text, ARTICLE_PARAGRAPH, "A new provision.").isPresent());
     }
 
     @Test
     void readsBareMarkersOnTheirOwnLinesAndAdjacentSuperscriptRuns() {
-        String text = "Art. 300^9^^7^. 1.\n1)\nFirst point.\na)\nFirst letter.\nb)\nSecond letter.\n"
-            + "2)\nSecond point.\n-\nFirst dash.\n-\nSecond dash.";
+        String text = """
+            Art. 300^9^^7^. 1.
+            1)
+            First point.
+            a)
+            First letter.
+            b)
+            Second letter.
+            2)
+            Second point.
+            -
+            First dash.
+            -
+            Second dash.\
+            """;
         assertEquals(Optional.empty(), fault(text, "art. 300^97^ ust. 1 pkt 1 lit. b", "Second letter."));
         assertEquals(Optional.empty(), fault(text, "art. 300^97^ ust. 1 pkt 2 tiret drugie", "Second dash."));
         assertTrue(fault(text, "art. 300^97^ ust. 1 pkt 1", "Second point.").isPresent());

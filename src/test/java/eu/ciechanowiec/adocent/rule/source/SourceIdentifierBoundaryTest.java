@@ -23,8 +23,7 @@ class SourceIdentifierBoundaryTest {
                 "MP/2000/0220469", "MP/2000/0230469", "DU/2024/18", "MP/2023/100"
             )
         ) {
-            SourceReading reading = sourceRecord(root, language, identifier);
-            assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()), identifier);
+            assertHistoricalIdentifier(root, language, identifier);
         }
     }
 
@@ -38,12 +37,21 @@ class SourceIdentifierBoundaryTest {
                 "MP/0194/0270045", "MP/1946/0270045/1", "mp/1946/0270045"
             )
         ) {
-            SourceReading reading = sourceRecord(root, language, identifier);
-            assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size(), identifier);
+            assertInvalidIdentifier(root, language, identifier);
         }
     }
 
     private static SourceReading sourceRecord(Path root, Language language, String identifier) {
         return new LegalTestRecord(root, language).reading("Type:: Polish legal act\nELI:: " + identifier + "\n");
+    }
+
+    private static void assertHistoricalIdentifier(Path root, Language language, String identifier) {
+        SourceReading reading = sourceRecord(root, language, identifier);
+        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()), identifier);
+    }
+
+    private static void assertInvalidIdentifier(Path root, Language language, String identifier) {
+        SourceReading reading = sourceRecord(root, language, identifier);
+        assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size(), identifier);
     }
 }

@@ -19,19 +19,25 @@ record PdfLine(List<PdfWord> words) {
      * @return the line with superscript characters marked
      */
     String text() {
+        return this.words().isEmpty() ? "" : SuperscriptText.marked(this.joined());
+    }
+
+    private String joined() {
         StringBuilder text = new StringBuilder();
-        if (!this.words().isEmpty()) {
-            PdfWord baseline = this.words().getFirst();
-            PdfWord previous = baseline;
-            text.append(baseline.text());
-            for (PdfWord word : this.words().subList(1, this.words().size())) {
-                boolean raised = word.raised(baseline);
-                String separator = word.attached(previous) ? "" : " ";
-                text.append(separator).append(raised ? "^" + word.text() + "^" : word.text());
-                baseline = raised ? baseline : word;
-                previous = word;
-            }
+        PdfWord baseline = this.words().getFirst();
+        PdfWord previous = baseline;
+        text.append(baseline.text());
+        for (PdfWord word : this.words().subList(1, this.words().size())) {
+            boolean raised = word.raised(baseline);
+            text.append(appended(word, previous, raised));
+            baseline = raised ? baseline : word;
+            previous = word;
         }
-        return SuperscriptText.marked(text.toString());
+        return text.toString();
+    }
+
+    private static String appended(PdfWord word, PdfWord previous, boolean raised) {
+        String separator = word.attached(previous) ? "" : " ";
+        return separator + (raised ? "^" + word.text() + "^" : word.text());
     }
 }

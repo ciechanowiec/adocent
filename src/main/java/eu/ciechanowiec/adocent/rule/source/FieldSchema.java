@@ -84,7 +84,7 @@ record FieldSchema(ProjectRepository repository) implements BuiltInCheck {
         if (WordingCatalog.carried().find(List.of(MarkerWording.UNKNOWN), field.value()).isPresent()) {
             return stated(field, required);
         }
-        boolean blank = !FieldShape.TEXT.fits(field.value(), language);
+        boolean blank = !BasicFieldShape.TEXT.fits(field.value(), language);
         String message = blank
             ? "The \"%s\" field must not be blank".formatted(field.key())
             : "The \"%s\" value \"%s\" is not %s".formatted(field.key(), field.value(), shape.expected(language));

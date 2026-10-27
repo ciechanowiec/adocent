@@ -7,12 +7,9 @@ import eu.ciechanowiec.adocent.facts.RuleId;
 import eu.ciechanowiec.adocent.facts.SourceLine;
 import eu.ciechanowiec.adocent.facts.SourceSpan;
 import eu.ciechanowiec.adocent.rule.BuiltInCheck;
-import eu.ciechanowiec.adocent.rule.polish.DefinedTerms;
 import eu.ciechanowiec.adocent.rule.wording.NamedWording;
 import eu.ciechanowiec.adocent.rule.wording.WordedLine;
-import eu.ciechanowiec.adocent.rule.wording.Wording;
 import eu.ciechanowiec.adocent.vocabulary.Vocabulary;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -50,8 +47,6 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
 
     private static final String CELL = "|";
 
-    private static final Pattern EXAMPLE_DELIMITER = Pattern.compile("^={4,}$");
-
     /*
      * A Polish name the dictionary doesn't know is inflected by an ending written straight after it,
      * as in "SiteGroundu". These are the endings such a form adds to the name.
@@ -67,7 +62,7 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
     public List<Finding> findings(ParsedDocument parsed) {
         Language language = parsed.document().language();
         TermReading reading = new TermReading(language);
-        List<WordedLine> lines = lines(parsed);
+        List<WordedLine> lines = new TermLines(parsed).all();
         List<TermRun> runs = runs(parsed, lines, reading);
         List<TermRun> based = language == Language.POLISH ? based(runs) : runs;
         List<List<TermSpan>> spans = based.stream().map(TermRun::spans).toList();
@@ -101,23 +96,9 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
         );
     }
 
-    private static List<WordedLine> lines(ParsedDocument parsed) {
-        Set<String> examples = examples(parsed.document().source().lines());
-        DefinedTerms defined = DefinedTerms.of(parsed);
-        return new Wording(parsed).lines().stream()
-            .filter(line -> !examples.contains(place(line.masked())))
-            .map(
-                line -> new WordedLine(
-                    new SourceLine(
-                        line.masked().path(), line.masked().number(), defined.masked(line.wording())
-                    )
-                )
-            ).toList();
-    }
-
     private static List<TermRun> runs(ParsedDocument parsed, List<WordedLine> lines, TermReading reading) {
         Map<String, String> written = parsed.document().source().lines().stream()
-            .collect(Collectors.toMap(TermForm::place, SourceLine::text, (first, _) -> first));
+            .collect(Collectors.toMap(TermLines::place, SourceLine::text, (first, _) -> first));
         return IntStream.range(0, lines.size())
             .boxed()
             .flatMap(index -> runs(lines, index, written, reading).stream())
@@ -128,7 +109,9 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
         List<WordedLine> lines, int index, Map<String, String> written, TermReading reading
     ) {
         SourceLine line = lines.get(index).masked();
-        TermLine terms = new TermLine(line.text(), written.getOrDefault(place(line), ""), dictated(lines, index));
+        TermLine terms = new TermLine(
+            line.text(), written.getOrDefault(TermLines.place(line), ""), dictated(lines, index)
+        );
         return terms.runs(reading).stream().map(words -> new TermRun(line, words)).toList();
     }
 
@@ -165,40 +148,8 @@ record TermForm(Vocabulary vocabulary) implements BuiltInCheck {
         return runs.stream().map(run -> run.comparedAs(bases)).toList();
     }
 
-    /*
-     * An example block displays sample text, and a sample is written in the terms of what it
-     * illustrates rather than in the terms of the document around it, as when a bad example shows the
-     * form a good example corrects.
-     */
-    private static Set<String> examples(List<SourceLine> source) {
-        Set<String> inside = new HashSet<>();
-        String open = "";
-        for (SourceLine line : source) {
-            open = visited(line, open, inside);
-        }
-        return inside;
-    }
-
-    private static String visited(SourceLine line, String open, Set<String> inside) {
-        boolean delimits = EXAMPLE_DELIMITER.matcher(line.text()).matches();
-        if (!delimits && !open.isEmpty()) {
-            inside.add(place(line));
-        }
-        return delimits ? toggled(open, line.text()) : open;
-    }
-
-    private static String toggled(String open, String delimiter) {
-        boolean closes = open.equals(delimiter);
-        String opened = open.isEmpty() ? delimiter : open;
-        return closes ? "" : opened;
-    }
-
     private static boolean inflects(String form, String base) {
         boolean longer = form.length() > base.length() && form.startsWith(base);
         return longer && ENDINGS.contains(form.substring(base.length()));
-    }
-
-    private static String place(SourceLine line) {
-        return line.path() + ":" + line.number();
     }
 }

@@ -41,8 +41,8 @@ class CompanyAcronymPeriodsTest {
         Language language, String body, int expected, @TempDir Path root
     ) {
         assertEquals(
-            expected, language == Language.ENGLISH ? new EnglishText(root).checked(new AcronymPeriods(), body).size()
-                : new PolishText(root).checked(new AcronymPeriods(), body).size(), body
+            expected, (language == Language.ENGLISH ? new EnglishText(root).checked(new AcronymPeriods(), body)
+                : new PolishText(root).checked(new AcronymPeriods(), body)).size(), body
         );
     }
 }

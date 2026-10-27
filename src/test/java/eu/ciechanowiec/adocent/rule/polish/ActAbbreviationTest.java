@@ -1,6 +1,7 @@
 package eu.ciechanowiec.adocent.rule.polish;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import eu.ciechanowiec.adocent.facts.Finding;
@@ -67,7 +68,7 @@ class ActAbbreviationTest {
         List<Finding> found = findings(root, body);
         assertEquals(1, found.size(), found.toString());
         assertTrue(found.getFirst().message().contains("Write 'k.s.h.'"), found.toString());
-        assertTrue(!found.getFirst().message().contains("Kodeks"));
+        assertFalse(found.getFirst().message().contains("Kodeks"));
     }
 
     @ParameterizedTest
@@ -125,7 +126,7 @@ class ActAbbreviationTest {
         assertEquals(1, found.size());
         assertTrue(found.getFirst().message().contains("directly after the act's full title"));
         assertTrue(found.getFirst().replacement().isEmpty());
-        assertTrue(!found.getFirst().message().contains("Rozporządzenie"));
+        assertFalse(found.getFirst().message().contains("Rozporządzenie"));
     }
 
     @Test

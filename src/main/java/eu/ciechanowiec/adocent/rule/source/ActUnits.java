@@ -48,7 +48,7 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
     }
 
     private Optional<String> misplaced(LegalLocator locator, String quote, String written, String path) {
-        List<String> places = this.places(quote, locator.units().getLast().unit().keyword().equals("zd."));
+        List<String> places = this.places(quote, "zd.".equals(locator.units().getLast().unit().keyword()));
         return Optional.of(
             "The quote is not in %s of \"%s\", %s".formatted(
                 written, path, places.isEmpty() ? "and no established unit carries it whole"
@@ -70,17 +70,22 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
             List.of(new ActUnit(List.of(), 0, this.text().length(), 0)), Optional.empty()
         );
         for (LegalUnitSpan requested : locator.units()) {
-            List<ActSelection> children = selection.units().stream()
-                .map(parent -> ActSelection.of(this.children(parent, requested), requested)).toList();
-            Optional<String> problem = children.stream().flatMap(child -> child.problem().stream()).findFirst();
-            if (problem.isPresent()) {
-                return new ActSelection(List.of(), problem);
+            selection = this.selectedChildren(selection, requested);
+            if (selection.problem().isPresent()) {
+                return selection;
             }
-            selection = new ActSelection(
-                children.stream().flatMap(child -> child.units().stream()).distinct().toList(), Optional.empty()
-            );
         }
         return selection;
+    }
+
+    private ActSelection selectedChildren(ActSelection selection, LegalUnitSpan requested) {
+        List<ActSelection> children = selection.units().stream()
+            .map(parent -> ActSelection.of(this.children(parent, requested), requested)).toList();
+        Optional<String> problem = children.stream().flatMap(child -> child.problem().stream()).findFirst();
+        return new ActSelection(
+            problem.isPresent() ? List.of()
+                : children.stream().flatMap(child -> child.units().stream()).distinct().toList(), problem
+        );
     }
 
     private Optional<String> outerProblem(LegalLocator locator) {
@@ -98,7 +103,7 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
     private List<ActUnit> children(ActUnit parent, LegalUnitSpan requested) {
         List<ActUnit> descendants = this.units().stream().filter(unit -> unit.inside(parent)).toList();
         List<ActUnit> named = descendants.stream().filter(unit -> unit.order() == requested.unit().order()).toList();
-        return named.isEmpty() && descendants.isEmpty() && requested.unit().keyword().equals("zd.")
+        return named.isEmpty() && descendants.isEmpty() && "zd.".equals(requested.unit().keyword())
             ? new ActSentences(this.text()).within(parent) : named;
     }
 
@@ -107,9 +112,7 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
         int start = -1;
         int end = -1;
         for (ActUnit unit : sorted) {
-            if (unit.start() != end) {
-                start = unit.start();
-            }
+            start = continuedStart(unit, start, end);
             end = unit.end();
             if (this.carries(start, end, quote)) {
                 return true;
@@ -122,11 +125,15 @@ record ActUnits(String text, List<ActUnit> units, Optional<LegalUnit> outer) {
         return SourceLines.of(this.text().substring(start, end)).collapsed().contains(quote);
     }
 
+    private static int continuedStart(ActUnit unit, int start, int end) {
+        return unit.start() == end ? start : unit.start();
+    }
+
     private List<String> places(String quote, boolean sentences) {
         List<ActUnit> candidates = new ArrayList<>(this.units());
         if (sentences) {
             this.units().stream().filter(parent -> this.units().stream().noneMatch(child -> child.inside(parent)))
-                .filter(parent -> !parent.path().getLast().unit().keyword().equals("zd."))
+                .filter(parent -> !"zd.".equals(parent.path().getLast().unit().keyword()))
                 .forEach(parent -> candidates.addAll(new ActSentences(this.text()).within(parent)));
         }
         List<ActUnit> carrying = candidates.stream()

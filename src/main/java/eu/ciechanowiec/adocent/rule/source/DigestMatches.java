@@ -47,7 +47,7 @@ record DigestMatches(ProjectEvidence evidence) implements BuiltInCheck {
 
     private static Optional<Finding> mismatch(SourceReading reading, BibliographyEntry entry) {
         return Optional.ofNullable(entry.fields().get(DIGEST))
-            .filter(value -> FieldShape.DIGEST.fits(value, reading.document().language()))
+            .filter(value -> BasicFieldShape.DIGEST.fits(value, reading.document().language()))
             .map(value -> value.substring(DELIMITERS, value.length() - DELIMITERS))
             .flatMap(
                 recorded -> reading.file(entry)

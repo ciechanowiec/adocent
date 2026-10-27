@@ -12,11 +12,13 @@ import java.util.stream.Collectors;
  */
 public record ActArchive(List<List<String>> pages) {
 
+    private static final String PDF = "pdf";
+
     /**
      * Keeps fixture input independent of subsequent list changes.
      */
     public ActArchive {
-        pages = pages.stream().map(List::copyOf).toList();
+        pages = List.copyOf(pages.stream().map(List::copyOf).toList());
     }
 
     /**
@@ -27,28 +29,32 @@ public record ActArchive(List<List<String>> pages) {
      */
     public byte[] bytes(String suffix) {
         List<String> lines = this.pages().stream().flatMap(List::stream).toList();
-        return switch (suffix) {
-            case "pdf" -> new PagedPdf(
-                this.pages().stream().map(
-                    page -> page.stream().map(ActArchive::pdf).toList()
-                ).toList(), false
+        if (PDF.equals(suffix)) {
+            return new PagedPdf(
+                this.pages().stream().map(page -> page.stream().map(ActArchive::pdf).toList()).toList(), false
             ).bytes();
-            case "docx" -> new HeadedDocument(
-                lines.stream().map(
-                    line -> Map.entry(
-                        "p", escaped(line).replaceAll(
-                            "\\^([^\\^]+)\\^",
-                            "</w:t></w:r><w:r><w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr><w:t>$1"
-                                + "</w:t></w:r><w:r><w:t>"
-                        )
+        }
+        return "docx".equals(suffix) ? word(lines) : html(lines);
+    }
+
+    private static byte[] word(List<String> lines) {
+        return new HeadedDocument(
+            lines.stream().map(
+                line -> Map.entry(
+                    "p", escaped(line).replaceAll(
+                        "\\^([^\\^]+)\\^",
+                        "</w:t></w:r><w:r><w:rPr><w:vertAlign w:val=\"superscript\"/></w:rPr><w:t>$1"
+                            + "</w:t></w:r><w:r><w:t>"
                     )
-                ).toList()
-            ).word();
-            case null, default -> lines.stream().map(
-                line -> "<p>" + escaped(line)
-                    .replaceAll("\\^([^\\^]+)\\^", "<sup>$1</sup>") + "</p>"
-            ).collect(Collectors.joining()).getBytes(StandardCharsets.UTF_8);
-        };
+                )
+            ).toList()
+        ).word();
+    }
+
+    private static byte[] html(List<String> lines) {
+        return lines.stream().map(
+            line -> "<p>" + escaped(line).replaceAll("\\^([^\\^]+)\\^", "<sup>$1</sup>") + "</p>"
+        ).collect(Collectors.joining()).getBytes(StandardCharsets.UTF_8);
     }
 
     private static String escaped(String text) {

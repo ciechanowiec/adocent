@@ -22,11 +22,7 @@ class CaseCountReadingTest {
                 "WA.XIII NS-REJ.KRS/061137/25/001", "BI.XII Ns-Rej. KRS 777/03/108"
             )
         ) {
-            assertEquals(List.of(), new CountReading(signature, language, false).matches(), signature);
-            List<CountMatch> found = new CountReading("210 (" + signature + ") 211", language, false).matches();
-            assertEquals(2, found.size(), signature);
-            assertEquals("count:210", found.getFirst().signal().name());
-            assertEquals("count:211", found.getLast().signal().name());
+            assertSignatureQuantities(signature, language);
         }
     }
 
@@ -48,5 +44,13 @@ class CaseCountReadingTest {
         List<CountMatch> found = new CountReading("(III CZP 74/18) " + quantity, language, false).matches();
         assertEquals(1, found.size());
         assertEquals("count:210", found.getFirst().signal().name());
+    }
+
+    private static void assertSignatureQuantities(String signature, Language language) {
+        assertEquals(List.of(), new CountReading(signature, language, false).matches(), signature);
+        List<CountMatch> found = new CountReading("210 (" + signature + ") 211", language, false).matches();
+        assertEquals(2, found.size(), signature);
+        assertEquals("count:210", found.getFirst().signal().name());
+        assertEquals("count:211", found.getLast().signal().name());
     }
 }

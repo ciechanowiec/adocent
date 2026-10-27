@@ -3,6 +3,8 @@ package eu.ciechanowiec.adocent.notation;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
@@ -13,6 +15,12 @@ import tools.jackson.databind.JsonNode;
 public final class CourtRepertory {
 
     private static final Pattern SPACES = Pattern.compile("(?U)\\s+");
+
+    private static final Map<String, String> VOCABULARIES = Map.of(
+        "symbol", "symbols", "seat", "seats", "suffix", "suffixes"
+    );
+
+    private static final List<String> UPPERCASE_PARTS = List.of("division", "sequence", "courtcode");
 
     private final JsonNode definition;
 
@@ -96,14 +104,15 @@ public final class CourtRepertory {
     }
 
     private String part(String key, String written) {
-        return switch (key) {
-            case "symbol" -> official(this.symbols(), written);
-            case "seat" -> official(this.words("seats"), written);
-            case "suffix" -> official(this.words("suffixes"), written);
-            case "division", "sequence", "courtcode" -> written.toUpperCase(Locale.ROOT);
-            case "join" -> "/";
-            case null, default -> written;
-        };
+        return Optional.ofNullable(VOCABULARIES.get(key))
+            .map(field -> official(this.words(field), written)).orElseGet(() -> uncatalogued(key, written));
+    }
+
+    private static String uncatalogued(String key, String written) {
+        if (UPPERCASE_PARTS.contains(key)) {
+            return written.toUpperCase(Locale.ROOT);
+        }
+        return "join".equals(key) ? "/" : written;
     }
 
     private static String official(List<String> values, String written) {

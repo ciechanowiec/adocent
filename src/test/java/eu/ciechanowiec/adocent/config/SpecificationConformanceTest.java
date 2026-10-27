@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import eu.ciechanowiec.adocent.host.CarriedResource;
 import eu.ciechanowiec.adocent.host.JarVersion;
 import eu.ciechanowiec.adocent.languagetool.LanguageToolCategories;
+import eu.ciechanowiec.adocent.registry.BuiltInRule;
 import eu.ciechanowiec.adocent.registry.EffectiveRegistry;
 import eu.ciechanowiec.adocent.registry.RuleCatalog;
 import java.nio.file.Files;
@@ -45,16 +46,18 @@ class SpecificationConformanceTest {
             new CarriedResource("/reference/adocent.schema.json").text()
         ).get("$defs");
         JsonNode mapping = definitions.get("ruleMapping").get("properties");
-        new RuleCatalog().rules().forEach(
-            rule -> rule.setting().ifPresent(
-                setting -> {
-                    String reference = mapping.get(rule.id().toString()).get("$ref").asString();
-                    JsonNode entry = definitions.get(reference.substring(reference.lastIndexOf('/') + 1));
-                    JsonNode property = entry.get("anyOf").get(1).get("properties").get(setting.name());
-                    JsonNode type = property.has("$ref") ? definitions.get("positiveInteger") : property;
-                    assertEquals(setting.type(), type.get("type").asString(), rule.id().toString());
-                }
-            )
+        new RuleCatalog().rules().forEach(rule -> assertSetting(definitions, mapping, rule));
+    }
+
+    private static void assertSetting(JsonNode definitions, JsonNode mapping, BuiltInRule rule) {
+        rule.setting().ifPresent(
+            setting -> {
+                String reference = mapping.get(rule.id().toString()).get("$ref").asString();
+                JsonNode entry = definitions.get(reference.substring(reference.lastIndexOf('/') + 1));
+                JsonNode property = entry.get("anyOf").get(1).get("properties").get(setting.name());
+                JsonNode type = property.has("$ref") ? definitions.get("positiveInteger") : property;
+                assertEquals(setting.type(), type.get("type").asString(), rule.id().toString());
+            }
         );
     }
 

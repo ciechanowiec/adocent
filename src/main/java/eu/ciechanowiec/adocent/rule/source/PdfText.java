@@ -17,6 +17,12 @@ import javax.xml.stream.XMLStreamReader;
  */
 record PdfText(Path file) {
 
+    private static final String WORD = "word";
+
+    private static final String LINE = "line";
+
+    private static final String PAGE = "page";
+
     /**
      * Reads the text layer without flattening superscripts into ordinary digits.
      *
@@ -47,7 +53,7 @@ record PdfText(Path file) {
     private static void event(
         XMLStreamReader read, int event, List<PdfWord> line, StringBuilder text
     ) throws XMLStreamException {
-        if (event == XMLStreamConstants.START_ELEMENT && "word".equals(read.getLocalName())) {
+        if (event == XMLStreamConstants.START_ELEMENT && WORD.equals(read.getLocalName())) {
             line.add(PdfWord.of(read));
         } else if (event == XMLStreamConstants.END_ELEMENT) {
             ended(read.getLocalName(), line, text);
@@ -55,10 +61,10 @@ record PdfText(Path file) {
     }
 
     private static void ended(String name, List<PdfWord> line, StringBuilder text) {
-        if ("line".equals(name)) {
+        if (LINE.equals(name)) {
             text.append(new PdfLine(line).text()).append('\n');
             line.clear();
-        } else if ("page".equals(name)) {
+        } else if (PAGE.equals(name)) {
             text.append('\f');
         }
     }

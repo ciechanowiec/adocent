@@ -45,8 +45,11 @@ class ActAbbreviationBoundaryTest {
 
     @Test
     void doesNotBorrowAnIntroductionFromACitation(@TempDir Path root) {
-        String body = "Tekst.footnote:[<<akt>>, strona 1: \"+Kodeks cywilny (k.c.)+\".]"
-            + "\n\nPrzepis art. 5 k.c. określa wyjątek.";
+        String body = """
+            Tekst.footnote:[<<akt>>, strona 1: "+Kodeks cywilny (k.c.)+".]
+
+            Przepis art. 5 k.c. określa wyjątek.\
+            """;
         assertEquals(1, findings(root, body).size());
     }
 
@@ -54,8 +57,11 @@ class ActAbbreviationBoundaryTest {
     void ordinaryNotesCanIntroduceAnActButRemainSeparateOwners(@TempDir Path root) {
         assertEquals(
             List.of(), findings(
-                root, "Uwaga.footnote:[Kodeks cywilny (k.c.) określa wyjątek.]"
-                    + "\n\nPrzepis art. 5 k.c. określa wyjątek."
+                root, """
+                    Uwaga.footnote:[Kodeks cywilny (k.c.) określa wyjątek.]
+
+                    Przepis art. 5 k.c. określa wyjątek.\
+                    """
             )
         );
         assertEquals(1, findings(root, "Kodeks cywilny.footnote:[(k.c.) określa wyjątek.]").size());

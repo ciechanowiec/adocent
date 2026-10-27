@@ -51,11 +51,7 @@ class CaseDateCountTest {
     @ValueSource(strings = {"[U+00A0]", "[U+202F]", "[U+2009]"})
     void refusesDateDigitsAsEvidenceForRealQuantities(@ConvertWith(CodePointText.class) String space) {
         for (String quantity : List.of("7", "2019")) {
-            String claim = text(this.claimLanguage, "There are %s members.", "Występuje %s wspólników.")
-                .formatted(quantity);
-            String quote = text(this.quoteLanguage, "The ruling of ", "Orzeczenie z ")
-                + date(space, this.quoteLanguage) + " (III CZP 74/18).";
-            assertEquals(1, new InferencePrefix().findings(this.pair().cited(claim, quote)).size(), quote);
+            this.assertDateDigits(space, quantity);
         }
     }
 
@@ -78,7 +74,7 @@ class CaseDateCountTest {
                     + text(this.claimLanguage, "according to the note.", "według notatki.")
             )
         ) {
-            assertEquals(1, new InferencePrefix().findings(this.pair().cited(claim, quote)).size(), claim);
+            this.assertMissingQuantity(claim, quote);
         }
     }
 
@@ -101,5 +97,17 @@ class CaseDateCountTest {
 
     private CitationPair pair() {
         return new CitationPair(this.root, "Evidence", this.claimLanguage, this.quoteLanguage);
+    }
+
+    private void assertDateDigits(String space, String quantity) {
+        String claim = text(this.claimLanguage, "There are %s members.", "Występuje %s wspólników.")
+            .formatted(quantity);
+        String quote = text(this.quoteLanguage, "The ruling of ", "Orzeczenie z ")
+            + date(space, this.quoteLanguage) + " (III CZP 74/18).";
+        assertEquals(1, new InferencePrefix().findings(this.pair().cited(claim, quote)).size(), quote);
+    }
+
+    private void assertMissingQuantity(String claim, String quote) {
+        assertEquals(1, new InferencePrefix().findings(this.pair().cited(claim, quote)).size(), claim);
     }
 }

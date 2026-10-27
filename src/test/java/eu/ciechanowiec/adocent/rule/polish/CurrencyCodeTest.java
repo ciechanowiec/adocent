@@ -58,8 +58,17 @@ class CurrencyCodeTest {
     @ParameterizedTest
     @ValueSource(
         strings = {
-            "|===\n|PLN |5000 PLN\n|===", "[cols=\"a,a\"]\n|===\n|PLN\n\n* PLN\n\nPLN"
-                + "\n|PLN\n|===", "[format=csv]\n|===\nWaluta,Kwota\nPLN,5000 PLN\n|===",
+            "|===\n|PLN |5000 PLN\n|===", """
+                [cols="a,a"]
+                |===
+                |PLN
+
+                * PLN
+
+                PLN
+                |PLN
+                |===\
+                """, "[format=csv]\n|===\nWaluta,Kwota\nPLN,5000 PLN\n|===",
             "[format=dsv]\n|===\nPLN:5000 PLN\n|==="
         }
     )
@@ -119,8 +128,15 @@ class CurrencyCodeTest {
     void keepsProseAfterAnUnlocatedWrappedFieldIndependent(@TempDir Path root) {
         List<Finding> found = findings(
             root, sourceRecord(
-                "Tytuł:: Raport\nPLN\n// Field annotation\nifdef::backend-html5[]\nOpis:: opis\nendif::[]"
-                    + "\nAutorzy:: Jan Nowak"
+                """
+                    Tytuł:: Raport
+                    PLN
+                    // Field annotation
+                    ifdef::backend-html5[]
+                    Opis:: opis
+                    endif::[]
+                    Autorzy:: Jan Nowak\
+                    """
             ) + "\n\nPLN"
         );
         assertEquals(2, found.size(), found.toString());

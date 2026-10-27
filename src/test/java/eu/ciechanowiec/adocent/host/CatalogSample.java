@@ -22,9 +22,8 @@ public record CatalogSample(String name) {
      * Reads an altered sample through the same validation as the packaged catalog.
      *
      * @param text the candidate catalog text
-     * @return the validated catalog
      */
-    public JsonNode parsed(String text) {
-        return new CarriedJson(this.name()).parsed(text);
+    public void validate(String text) {
+        new CarriedJson(this.name()).parsed(text);
     }
 }

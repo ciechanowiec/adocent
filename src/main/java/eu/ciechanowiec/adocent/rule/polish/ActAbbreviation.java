@@ -43,14 +43,14 @@ record ActAbbreviation(boolean expandInEachSection) implements BuiltInCheck {
 
     private Optional<Finding> introduction(ActOccurrence use, Optional<ActOccurrence> earlier, boolean introduced) {
         if (use.introduced()) {
-            return !this.expandInEachSection() ? earlier.map(
+            return this.expandInEachSection() ? Optional.empty() : earlier.map(
                 first -> new Finding(
                     use.span(),
                     "'%s' was already introduced %s; use the abbreviation alone".formatted(
                         use.token().canonical(), place(first.titleSpan(), use.span())
                     ), Optional.empty()
                 )
-            ) : Optional.empty();
+            );
         }
         return introduced ? Optional.empty() : Optional.of(
             new Finding(

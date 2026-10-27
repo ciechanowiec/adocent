@@ -7,6 +7,7 @@ import eu.ciechanowiec.adocent.facts.Finding;
 import eu.ciechanowiec.adocent.facts.Language;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -84,10 +85,6 @@ class RulingReferenceWordingTest {
     }
 
     private static String polishType(String type) {
-        return switch (type) {
-            case "Publication" -> "Publikacja";
-            case "Legal source" -> "Źródło prawa";
-            case null, default -> "Raport";
-        };
+        return Map.of("Publication", "Publikacja", "Legal source", "Źródło prawa").getOrDefault(type, "Raport");
     }
 }

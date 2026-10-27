@@ -97,7 +97,7 @@ public record EffectiveConfiguration(
     }
 
     private static boolean switchedOn(JsonNode entry) {
-        return !(entry.isString() && OFF.equals(entry.asString()));
+        return !OFF.equals(entry.asString());
     }
 
     /**

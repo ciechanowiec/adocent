@@ -37,7 +37,7 @@ class DefinitionFormCommandTest {
         assertEquals("on".equals(act) ? 2 : 0, matching(answer, "Polish.ActAbbreviation").size());
         assertTrue(
             matching(answer, "Polish.ActAbbreviation").stream()
-                .allMatch(finding -> !finding.get("message").asString().contains("Kodeks"))
+                .noneMatch(finding -> finding.get("message").asString().contains("Kodeks"))
         );
     }
 

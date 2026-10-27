@@ -21,21 +21,7 @@ class JournalSentenceSpacingTest {
         String journal = "Dz.Urz. UE L 169\nz 30 czerwca 2017 r., s. 46";
         SentenceSpacing check = new SentenceSpacing(new Vocabulary(Set.of()));
         for (Language language : Language.values()) {
-            assertEquals(
-                0, language == Language.ENGLISH
-                    ? new EnglishText(root).checked(check, journal).size()
-                    : new PolishText(root).checked(check, journal).size()
-            );
-            assertEquals(
-                1, language == Language.ENGLISH
-                    ? new EnglishText(root).checked(check, journal + ". End.Next").size()
-                    : new PolishText(root).checked(check, journal + ". Koniec.Następne").size()
-            );
-            assertEquals(
-                1, language == Language.ENGLISH
-                    ? new EnglishText(root).checked(check, journal.replace("\n", "\n\n")).size()
-                    : new PolishText(root).checked(check, journal.replace("\n", "\n\n")).size()
-            );
+            assertWrappedJournal(root, language, journal, check);
         }
     }
 
@@ -73,11 +59,33 @@ class JournalSentenceSpacingTest {
     )
     void confinesTheJournalExceptionToRecognizedAddressSpans(String text, int expected, @TempDir Path root) {
         for (Language language : Language.values()) {
-            SentenceSpacing check = new SentenceSpacing(new Vocabulary(Set.of()));
-            assertEquals(
-                expected, language == Language.ENGLISH ? new EnglishText(root).checked(check, text).size()
-                    : new PolishText(root).checked(check, text).size(), language + ": " + text
-            );
+            assertJournalSpacing(root, language, text, expected);
         }
+    }
+
+    private static void assertWrappedJournal(Path root, Language language, String journal, SentenceSpacing check) {
+        assertEquals(
+            0, (language == Language.ENGLISH
+                ? new EnglishText(root).checked(check, journal)
+                : new PolishText(root).checked(check, journal)).size()
+        );
+        assertEquals(
+            1, (language == Language.ENGLISH
+                ? new EnglishText(root).checked(check, journal + ". End.Next")
+                : new PolishText(root).checked(check, journal + ". Koniec.Następne")).size()
+        );
+        assertEquals(
+            1, (language == Language.ENGLISH
+                ? new EnglishText(root).checked(check, journal.replace("\n", "\n\n"))
+                : new PolishText(root).checked(check, journal.replace("\n", "\n\n"))).size()
+        );
+    }
+
+    private static void assertJournalSpacing(Path root, Language language, String text, int expected) {
+        SentenceSpacing check = new SentenceSpacing(new Vocabulary(Set.of()));
+        assertEquals(
+            expected, (language == Language.ENGLISH ? new EnglishText(root).checked(check, text)
+                : new PolishText(root).checked(check, text)).size(), language + ": " + text
+        );
     }
 }

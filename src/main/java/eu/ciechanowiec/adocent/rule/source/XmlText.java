@@ -41,6 +41,8 @@ record XmlText(String written) {
 
     private static final String RUN = "t";
 
+    private static final String OFFICE_RUN = "r";
+
     private static final Set<String> BREAK = Set.of("br", "tab", "cr");
 
     private static final String NONE = "";
@@ -216,7 +218,7 @@ record XmlText(String written) {
     }
 
     private static String run(XMLStreamReader read, String name) throws XMLStreamException {
-        if ("r".equals(name)) {
+        if (OFFICE_RUN.equals(name)) {
             return OfficeRun.text(read);
         }
         String ordinary = BREAK.contains(name) ? SPACE : NONE;

@@ -64,7 +64,7 @@ class LanguageToolPolicyTest {
     void requiresTheConditionalPolicySection() {
         ObjectNode catalog = (ObjectNode) new CatalogSample(CATALOG).parsed();
         catalog.remove(CONDITIONAL);
-        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).validate(catalog.toString()));
     }
 
     @ParameterizedTest
@@ -72,7 +72,7 @@ class LanguageToolPolicyTest {
     void requiresTheConditionIdentitiesAndExplanation(String field) {
         ObjectNode catalog = (ObjectNode) new CatalogSample(CATALOG).parsed();
         ((ObjectNode) catalog.get(CONDITIONAL).get(0)).remove(field);
-        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).validate(catalog.toString()));
     }
 
     @ParameterizedTest
@@ -87,6 +87,6 @@ class LanguageToolPolicyTest {
     void refusesMalformedOrExtensibleCompatibilityDefinitions(String entries) {
         ObjectNode catalog = (ObjectNode) new CatalogSample(CATALOG).parsed();
         catalog.set(CONDITIONAL, JsonMapper.shared().readTree(entries));
-        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).validate(catalog.toString()));
     }
 }

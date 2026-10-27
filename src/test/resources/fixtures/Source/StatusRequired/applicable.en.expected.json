@@ -2,7 +2,7 @@
   {
     "path": "applicable.en.adoc",
     "rule": "Source.StatusRequired",
-    "message": "The Contract entry states no \"Status\" field, where its standing - draft or final - decides what it can support",
+    "message": "The Contract entry states no \"Status\" field, where its standing - draft or final, with an elaboration allowed after it - decides what it can support",
     "line": 18,
     "column": 1,
     "severity": "error"

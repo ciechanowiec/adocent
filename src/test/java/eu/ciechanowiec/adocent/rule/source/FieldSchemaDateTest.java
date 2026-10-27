@@ -53,19 +53,19 @@ class FieldSchemaDateTest {
     @ParameterizedTest
     @ValueSource(strings = {"31 August 2028", "1 January 2028", "29 February 2028"})
     void acceptsFullDates(String value) {
-        assertTrue(FieldShape.PARTIAL_DATE.fits(value, Language.ENGLISH));
+        assertTrue(BasicFieldShape.PARTIAL_DATE.fits(value, Language.ENGLISH));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"2028", "August 2028", "31 August 2028"})
     void acceptsOnlyTheAvailablePrecision(String value) {
-        assertTrue(FieldShape.PARTIAL_DATE.fits(value, Language.ENGLISH));
+        assertTrue(BasicFieldShape.PARTIAL_DATE.fits(value, Language.ENGLISH));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"2028-08-31", "August 31, 2028", "01 August 2028", "31st August 2028", "31 Aug 2028"})
     void rejectsOldOrNonconformingDates(String value) {
-        assertFalse(FieldShape.PARTIAL_DATE.fits(value, Language.ENGLISH));
+        assertFalse(BasicFieldShape.PARTIAL_DATE.fits(value, Language.ENGLISH));
     }
 
     @ParameterizedTest
@@ -74,19 +74,19 @@ class FieldSchemaDateTest {
             "31 August 2028 17:00 Europe/Warsaw"}
     )
     void preservesTimePrecisionAndZones(String value) {
-        assertTrue(FieldShape.MOMENT.fits(value, Language.ENGLISH));
+        assertTrue(BasicFieldShape.MOMENT.fits(value, Language.ENGLISH));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"31 sierpnia 2028", "31 sierpnia 2028 r.", "31 sierpnia 2028 roku"})
     void acceptsPolishDateFields(String value) {
-        assertTrue(FieldShape.PARTIAL_DATE.fits(value, Language.POLISH));
+        assertTrue(BasicFieldShape.PARTIAL_DATE.fits(value, Language.POLISH));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"sierpień 2028", "sierpniu 2028", "2028", "31 sierpnia 2028"})
     void acceptsPolishPartialDateFields(String value) {
-        assertTrue(FieldShape.PARTIAL_DATE.fits(value, Language.POLISH));
+        assertTrue(BasicFieldShape.PARTIAL_DATE.fits(value, Language.POLISH));
     }
 
     @ParameterizedTest
@@ -95,16 +95,16 @@ class FieldSchemaDateTest {
             "31 sierpnia 2028 17:00 Europe/Warsaw"}
     )
     void acceptsPolishDateAndTimeFields(String value) {
-        assertTrue(FieldShape.MOMENT.fits(value, Language.POLISH));
+        assertTrue(BasicFieldShape.MOMENT.fits(value, Language.POLISH));
     }
 
     @Test
     void rejectsIsoAndEnglishFormsInPolishFields() {
-        assertFalse(FieldShape.PARTIAL_DATE.fits("2028-08-31", Language.POLISH));
-        assertFalse(FieldShape.PARTIAL_DATE.fits("2028-08", Language.POLISH));
-        assertFalse(FieldShape.MOMENT.fits("2028-08-31T17:00:25Z", Language.POLISH));
-        assertFalse(FieldShape.PARTIAL_DATE.fits("31 August 2028", Language.POLISH));
-        assertFalse(FieldShape.PARTIAL_DATE.fits("31 sierpień 2028", Language.POLISH));
+        assertFalse(BasicFieldShape.PARTIAL_DATE.fits("2028-08-31", Language.POLISH));
+        assertFalse(BasicFieldShape.PARTIAL_DATE.fits("2028-08", Language.POLISH));
+        assertFalse(BasicFieldShape.MOMENT.fits("2028-08-31T17:00:25Z", Language.POLISH));
+        assertFalse(BasicFieldShape.PARTIAL_DATE.fits("31 August 2028", Language.POLISH));
+        assertFalse(BasicFieldShape.PARTIAL_DATE.fits("31 sierpień 2028", Language.POLISH));
     }
 
     @Test

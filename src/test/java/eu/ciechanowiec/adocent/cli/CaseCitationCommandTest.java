@@ -32,7 +32,7 @@ class CaseCitationCommandTest {
         JsonNode answer = assertSchema(malformed, "lint-output");
         assertTrue(
             answer.get("findings").valueStream().anyMatch(
-                finding -> finding.get("rule").asString().equals("Polish.CaseCitation")
+                finding -> "Polish.CaseCitation".equals(finding.get("rule").asString())
             )
         );
         run.document(document, "= Dokument\n\nSąd rozpoznał sprawę z 7 marca 2019 r. (III CZP 74/18).\n");
@@ -44,7 +44,7 @@ class CaseCitationCommandTest {
             )
         );
         JsonNode rules = assertSchema(run.perform("rules", "--json"), "rules-output");
-        JsonNode rule = rules.valueStream().filter(item -> item.get("id").asString().equals("Polish.CaseCitation"))
+        JsonNode rule = rules.valueStream().filter(item -> "Polish.CaseCitation".equals(item.get("id").asString()))
             .findFirst().orElseThrow();
         assertTrue(rule.get("applicable").get("pl").asBoolean());
         assertFalse(rule.get("applicable").get("en").asBoolean());
@@ -60,7 +60,7 @@ class CaseCitationCommandTest {
         JsonNode answer = assertSchema(run.perform("lint", document, "--json"), "lint-output");
         assertTrue(
             answer.get("findings").valueStream().anyMatch(
-                finding -> finding.get("rule").asString().equals("Source.FieldSchema")
+                finding -> "Source.FieldSchema".equals(finding.get("rule").asString())
                     && finding.get("message").asString().contains("source record")
             )
         );

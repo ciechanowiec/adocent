@@ -47,7 +47,7 @@ record DefinitionForm() implements BuiltInCheck {
         return new Finding(
             wording.span(match.start(), match.end()),
             replacement.map(
-                form -> "Write '%s' directly after the full name, without introductory wording".formatted(form)
+                "Write '%s' directly after the full name, without introductory wording"::formatted
             ).orElse("Put the short name in its nominative form in parentheses directly after the full name"),
             replacement
         );

@@ -53,8 +53,7 @@ class AcronymLetterBoundsTest {
     @Test
     void keepsHyphenatedPartsSeparateWhileSkippingInteriorLinks() {
         String name = this.name(LONG_INTERIOR);
-        String text = this.language == Language.ENGLISH ? name + " work group (BA-WG)"
-            : name + " grupa robocza (BA-GR)";
+        String text = name + (this.language == Language.ENGLISH ? " work group (BA-WG)" : " grupa robocza (BA-GR)");
         String acronym = this.language == Language.ENGLISH ? "BA-WG" : "BA-GR";
         assertEquals(Set.of(acronym), AcronymExpansions.in(text));
         assertEquals(Set.of(), AcronymExpansions.in(text.replace(acronym, "BW-AG")));

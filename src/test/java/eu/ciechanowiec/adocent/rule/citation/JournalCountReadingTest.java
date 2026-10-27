@@ -25,14 +25,7 @@ class JournalCountReadingTest {
                 "Dz. U.\nz 2024 r. poz. 18", CodePointText.decoded("Dz.[U+00A0]U. z 2024 r. poz. 18")
             )
         ) {
-            assertEquals(List.of(), new CountReading(address, language, false).matches(), address);
-            String text = "3 (" + address + ") 4";
-            List<SignalMatch> matches = new CountReading(text, language, false).matches().stream()
-                .map(CountMatch::signal).toList();
-            assertEquals(
-                List.of(new SignalMatch("count:3", 0, 1), new SignalMatch("count:4", text.length() - 1, 1)), matches,
-                address
-            );
+            assertAddressQuantities(address, language);
         }
     }
 
@@ -47,5 +40,16 @@ class JournalCountReadingTest {
         assertEquals(1, new CountReading("Dz. U. z 2024", language, false).matches().size());
         assertEquals(2, new CountReading("L 169 46", language, false).matches().size());
         assertEquals(1, new CountReading("Collected 2024 samples", language, false).matches().size());
+    }
+
+    private static void assertAddressQuantities(String address, Language language) {
+        assertEquals(List.of(), new CountReading(address, language, false).matches(), address);
+        String text = "3 (" + address + ") 4";
+        List<SignalMatch> matches = new CountReading(text, language, false).matches().stream()
+            .map(CountMatch::signal).toList();
+        assertEquals(
+            List.of(new SignalMatch("count:3", 0, 1), new SignalMatch("count:4", text.length() - 1, 1)), matches,
+            address
+        );
     }
 }

@@ -51,7 +51,7 @@ record TypeSchema(ProjectRepository repository) implements BuiltInCheck {
                 )
             );
         }
-        return FieldShape.TEXT.fits(entry.fields().get(key), reading.document().language())
+        return BasicFieldShape.TEXT.fits(entry.fields().get(key), reading.document().language())
             ? Stream.empty()
             : Stream.of(reading.found(entry, key, "The \"%s\" field must not be blank".formatted(reading.label(key))));
     }

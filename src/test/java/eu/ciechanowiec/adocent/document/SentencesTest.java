@@ -64,10 +64,7 @@ class SentencesTest {
     void keepsAUnitLabelWithItsDesignationAndTheNextSentenceSeparate(
         Language language, String first, String second, @TempDir Path workspace
     ) {
-        String written = first + " " + second;
-        DocumentSource source = new Fixtures(workspace).sources(written);
-        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language);
-        assertEquals(List.of(first, second), found.stream().map(Sentence::text).toList());
+        List<Sentence> found = SentencePair.assertSplit(language, first, second, workspace);
         assertEquals(first.length() + 2, found.getLast().span().startColumn());
     }
 
@@ -76,14 +73,11 @@ class SentencesTest {
     void splitsAtUnicodeWordBoundariesWithOriginalColumns(
         Language language, String first, String second, @TempDir Path workspace
     ) {
-        String written = first + " " + second;
-        DocumentSource source = new Fixtures(workspace).sources(written);
-        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language);
-        assertEquals(List.of(first, second), found.stream().map(Sentence::text).toList());
+        List<Sentence> found = SentencePair.assertSplit(language, first, second, workspace);
         assertEquals(1, found.getFirst().span().startColumn());
         assertEquals(first.length(), found.getFirst().span().endColumn());
         assertEquals(first.length() + 2, found.getLast().span().startColumn());
-        assertEquals(written.length(), found.getLast().span().endColumn());
+        assertEquals(first.length() + 1 + second.length(), found.getLast().span().endColumn());
     }
 
     @ParameterizedTest
@@ -115,10 +109,7 @@ class SentencesTest {
     void endsNoSentenceInsideAReferenceOrAtAnEmphasizedAbbreviation(
         Language language, String first, String second, @TempDir Path workspace
     ) {
-        String written = first + " " + second;
-        DocumentSource source = new Fixtures(workspace).sources(written);
-        List<Sentence> found = sentencesOf(new SourceFragment(source, 1, 1, 1, written.length()), language);
-        assertEquals(List.of(first, second), found.stream().map(Sentence::text).toList());
+        List<Sentence> found = SentencePair.assertSplit(language, first, second, workspace);
         assertEquals(first.length(), found.getFirst().span().endColumn());
         assertEquals(first.length() + 2, found.getLast().span().startColumn());
     }

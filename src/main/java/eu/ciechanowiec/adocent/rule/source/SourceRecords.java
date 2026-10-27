@@ -19,6 +19,10 @@ final class SourceRecords {
 
     private static final JsonNode CATALOG = new CarriedJson("source-records").parsed();
 
+    static String expected(String shape) {
+        return CATALOG.get("shapes").get(shape).get("expected").asString();
+    }
+
     static List<SourceTypes> types() {
         return CATALOG.get("types").valueStream().map(SourceRecords::type).toList();
     }

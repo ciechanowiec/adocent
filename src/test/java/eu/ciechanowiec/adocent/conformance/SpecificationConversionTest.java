@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
 import lombok.SneakyThrows;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -22,8 +24,14 @@ class SpecificationConversionTest {
 
     private static final String FORMAT = "--to";
 
+    /*
+     * The complete manual includes the shipped catalogs and spans hundreds of pages. This test
+     * establishes successful export rather than rendering speed, so it shares the bounded allowance
+     * of the whole-document lint checks.
+     */
     @ParameterizedTest
     @ValueSource(strings = {"html", "pdf"})
+    @Timeout(value = 3, unit = TimeUnit.MINUTES)
     @SneakyThrows
     void producesTheRequestedOutputBesideTheSpecification(String format, @TempDir Path workspace) {
         SpecificationRun run = SpecificationRun.over(workspace);

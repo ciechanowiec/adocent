@@ -81,14 +81,22 @@ final class CitationTree extends Treeprocessor {
     }
 
     private void rewrite(StructuralNode node, boolean withinQuote) {
-        boolean quoted = withinQuote || "quote".equals(node.getContext()) || "verse".equals(node.getContext());
+        boolean quoted = quoted(node, withinQuote);
+        this.rewriteSource(node, quoted);
+        node.getBlocks().forEach(child -> this.rewrite(child, quoted));
+        this.additional(node, quoted).forEach(child -> this.rewrite(child, quoted));
+    }
+
+    private void rewriteSource(StructuralNode node, boolean quoted) {
         if (node instanceof Block block && PROSE.contains(node.getContext())) {
             block.setSource(this.prepared(block.getSource(), quoted));
         } else {
             this.rewriteItem(node, quoted);
         }
-        node.getBlocks().forEach(child -> this.rewrite(child, quoted));
-        this.additional(node, quoted).forEach(child -> this.rewrite(child, quoted));
+    }
+
+    private static boolean quoted(StructuralNode node, boolean withinQuote) {
+        return withinQuote || "quote".equals(node.getContext()) || "verse".equals(node.getContext());
     }
 
     private void rewriteItem(StructuralNode node, boolean quoted) {

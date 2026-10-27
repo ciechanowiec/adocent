@@ -75,11 +75,7 @@ class CaseCitationCountsTest {
     @Test
     void refusesMalformedRomanSignatureDigitsAsQuantityEvidence() {
         for (String quantity : List.of("74", "18")) {
-            ParsedDocument parsed = this.cited(
-                "There are " + quantity + " members.", "Występuje " + quantity + " wspólników.",
-                "The case IIV CZP 74/18 concerns the board.", "Sprawa IIV CZP 74/18 dotyczy zarządu."
-            );
-            assertEquals(1, new InferencePrefix().findings(parsed).size(), quantity);
+            this.assertRejectedCaseDigits(quantity);
         }
     }
 
@@ -87,5 +83,13 @@ class CaseCitationCountsTest {
         return new CitationPair(this.root, "Evidence", this.claimLanguage, this.quoteLanguage).cited(
             text(this.claimLanguage, englishClaim, polishClaim), text(this.quoteLanguage, englishQuote, polishQuote)
         );
+    }
+
+    private void assertRejectedCaseDigits(String quantity) {
+        ParsedDocument parsed = this.cited(
+            "There are " + quantity + " members.", "Występuje " + quantity + " wspólników.",
+            "The case IIV CZP 74/18 concerns the board.", "Sprawa IIV CZP 74/18 dotyczy zarządu."
+        );
+        assertEquals(1, new InferencePrefix().findings(parsed).size(), quantity);
     }
 }

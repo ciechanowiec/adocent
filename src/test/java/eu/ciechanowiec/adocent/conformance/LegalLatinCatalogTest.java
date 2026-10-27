@@ -107,7 +107,7 @@ class LegalLatinCatalogTest {
 
     private static void assertInvalid(JsonNode catalog) {
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").validate(catalog.toString())
         );
     }
 }

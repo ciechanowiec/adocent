@@ -27,6 +27,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 @EnumSource(Language.class)
 class QuoteSuperscriptTest {
 
+    private static final String PDF = "pdf";
+
+    private static final String DOCX = "docx";
+
     private static final String CONTENT = "Art. 21^1^. Art. 21^2^. Raised provision. Art. 212. Ordinary provision. "
         + "§ 1^1^. word^9^ next. Art. 300^16^. Art. 61^a^.";
 
@@ -104,15 +108,19 @@ class QuoteSuperscriptTest {
     private static Path archive(Path root, String suffix) {
         Path file = root.resolve(".adocent/resources/sources/act." + suffix);
         Files.createDirectories(file.getParent());
-        switch (suffix) {
-            case "pdf" -> Files.write(file, RaisedPdf.bytes());
-            case "html" -> Files.writeString(
-                file, "<p>" + CONTENT.replaceAll("\\^([^\\^]+)\\^", "<sup>$1</sup>") + "</p>"
-            );
-            case "docx" -> word(file);
-            case null, default -> Files.writeString(file, CONTENT);
+        if (PDF.equals(suffix)) {
+            Files.write(file, RaisedPdf.bytes());
+        } else if (DOCX.equals(suffix)) {
+            word(file);
+        } else {
+            Files.writeString(file, plain(suffix));
         }
         return file;
+    }
+
+    private static String plain(String suffix) {
+        return "html".equals(suffix)
+            ? "<p>" + CONTENT.replaceAll("\\^([^\\^]+)\\^", "<sup>$1</sup>") + "</p>" : CONTENT;
     }
 
     @SneakyThrows

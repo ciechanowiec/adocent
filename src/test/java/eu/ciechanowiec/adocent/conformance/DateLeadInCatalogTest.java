@@ -51,7 +51,7 @@ class DateLeadInCatalogTest {
         ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.set("dateLeadIns", JsonMapper.shared().readTree(entries));
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").validate(catalog.toString())
         );
     }
 
@@ -60,7 +60,7 @@ class DateLeadInCatalogTest {
         ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.remove("dateLeadIns");
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").validate(catalog.toString())
         );
     }
 }

@@ -32,13 +32,7 @@ class CaseSignatureLanguageTest {
                 "KIO 123/25", "C-106/16", "T-12/25 RENV", "T-646/16 P-RENV-RX", "T-646/16 P RENV-RX"
             )
         ) {
-            String line = language == Language.POLISH ? "Sąd rozpoznał sprawę (%s)."
-                : "The court decided the case (%s).";
-            List<LanguageToolFinding> found = findings(root, language, line.formatted(signature));
-            assertFalse(found.stream().anyMatch(CaseSignatureLanguageTest::spelling), signature + found);
-            String typo = language == Language.POLISH ? " To towarry." : " These are godds.";
-            List<LanguageToolFinding> neighboring = findings(root, language, line.formatted(signature) + typo);
-            assertTrue(neighboring.stream().anyMatch(CaseSignatureLanguageTest::spelling), signature + neighboring);
+            assertSignatureSpelling(root, language, signature);
         }
     }
 
@@ -57,14 +51,7 @@ class CaseSignatureLanguageTest {
     @ParameterizedTest
     @EnumSource(Language.class)
     void recognizesOnlyExactItalicizedEuCaseNamesFromRecords(Language language, @TempDir Path root) {
-        String sentence = language == Language.POLISH ? "Sprawa _Polbudd_ dotyczy umowy."
-            : "The case _Polbudd_ concerns a contract.";
-        String sourceRecord = language == Language.POLISH
-            ? "Tytuł:: Orzeczenie\nTyp:: Orzeczenie sądu Unii Europejskiej\n"
-                + "Nazwa sprawy:: Polbudd\nNie zarchiwizowano:: papier"
-            : "Title:: Judgment\nType:: European Union court ruling\nCase name:: Polbudd\nNot archived:: paper";
-        String text = sentence + "\n\n[bibliography]\n== " + (language == Language.POLISH ? "Źródła" : "Sources")
-            + "\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\n" + sourceRecord;
+        String text = namedCase(language);
         assertFalse(findings(root, language, text).stream().anyMatch(CaseSignatureLanguageTest::spelling));
         assertTrue(
             findings(root, language, text.replace("_Polbudd_", "Polbudd")).stream()
@@ -84,9 +71,24 @@ class CaseSignatureLanguageTest {
         assertTrue(findings(root, language, text).stream().anyMatch(CaseSignatureLanguageTest::spelling));
     }
 
+    private static String namedCase(Language language) {
+        String sentence = language == Language.POLISH ? "Sprawa _Polbudd_ dotyczy umowy."
+            : "The case _Polbudd_ concerns a contract.";
+        String sourceRecord = language == Language.POLISH
+            ? """
+                Tytuł:: Orzeczenie
+                Typ:: Orzeczenie sądu Unii Europejskiej
+                Nazwa sprawy:: Polbudd
+                Nie zarchiwizowano:: papier\
+                """
+            : "Title:: Judgment\nType:: European Union court ruling\nCase name:: Polbudd\nNot archived:: paper";
+        return sentence + "\n\n[bibliography]\n== " + (language == Language.POLISH ? "Źródła" : "Sources")
+            + "\n\n. [[record,Record]]_Record_\n[horizontal.source-fields]\n" + sourceRecord;
+    }
+
     private static boolean spelling(LanguageToolFinding finding) {
         return finding.rule().name().startsWith("MORFOLOGIK")
-            || finding.rule().name().equals("NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER");
+            || "NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER".equals(finding.rule().name());
     }
 
     @SneakyThrows
@@ -96,5 +98,15 @@ class CaseSignatureLanguageTest {
         ProjectRepository repository = new ProjectRepository(root);
         ParsedDocument parsed = new DocumentParse(repository, repository.required(file), language).parsed();
         return new LanguageToolCheck(parsed, new Vocabulary(Set.of())).raised();
+    }
+
+    private static void assertSignatureSpelling(Path root, Language language, String signature) {
+        String line = language == Language.POLISH ? "Sąd rozpoznał sprawę (%s)."
+            : "The court decided the case (%s).";
+        List<LanguageToolFinding> found = findings(root, language, line.formatted(signature));
+        assertFalse(found.stream().anyMatch(CaseSignatureLanguageTest::spelling), signature + found);
+        String typo = language == Language.POLISH ? " To towarry." : " These are godds.";
+        List<LanguageToolFinding> neighboring = findings(root, language, line.formatted(signature) + typo);
+        assertTrue(neighboring.stream().anyMatch(CaseSignatureLanguageTest::spelling), signature + neighboring);
     }
 }

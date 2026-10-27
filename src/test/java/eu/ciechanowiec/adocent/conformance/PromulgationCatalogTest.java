@@ -84,7 +84,7 @@ class PromulgationCatalogTest {
         ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         ((ObjectNode) catalog.get("promulgationPhrases").get(0)).remove(field);
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").validate(catalog.toString())
         );
     }
 
@@ -99,7 +99,7 @@ class PromulgationCatalogTest {
         ObjectNode catalog = (ObjectNode) new CatalogSample("polish-legal-notation").parsed();
         catalog.set("promulgationPhrases", JsonMapper.shared().readTree(entries));
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").parsed(catalog.toString())
+            FailedRunException.class, () -> new CatalogSample("polish-legal-notation").validate(catalog.toString())
         );
     }
 
@@ -110,6 +110,6 @@ class PromulgationCatalogTest {
         ObjectNode journal = (ObjectNode) catalog.get("journals").valueStream()
             .filter(entry -> "OJEU".equals(entry.get("id").asString())).findFirst().orElseThrow();
         journal.set("additionalForms", JsonMapper.shared().readTree(entries));
-        assertThrows(FailedRunException.class, () -> new CatalogSample("source-records").parsed(catalog.toString()));
+        assertThrows(FailedRunException.class, () -> new CatalogSample("source-records").validate(catalog.toString()));
     }
 }

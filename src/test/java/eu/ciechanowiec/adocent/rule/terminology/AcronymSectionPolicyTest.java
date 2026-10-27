@@ -72,8 +72,17 @@ class AcronymSectionPolicyTest {
     void trueAcceptsTheExpansionInEachSectionAndKeepsSubsectionsTogether() {
         assertEquals(
             List.of(), this.findings(
-                "gross national income (GNI).\n\n== Growth\n\n"
-                    + "gross national income (GNI).\n\n=== Details\n\nGNI rises.", true
+                """
+                    gross national income (GNI).
+
+                    == Growth
+
+                    gross national income (GNI).
+
+                    === Details
+
+                    GNI rises.\
+                    """, true
             )
         );
     }

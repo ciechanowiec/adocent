@@ -154,13 +154,17 @@ class CaseSignaturesTest {
         assertTrue(family.pattern().matcher(example).matches(), family.id() + ": " + example);
         assertFalse(definition.get("basis").get("kind").asString().isBlank());
         for (String symbol : family.symbols()) {
-            Matcher match = family.pattern().matcher(example);
-            assertTrue(match.matches());
-            String variant = example.substring(0, match.start("symbol")) + symbol
-                + example.substring(match.end("symbol"));
-            assertTrue(family.pattern().matcher(variant).matches(), variant);
-            assertEquals(1, new CaseSignatures(variant).matches().size(), variant);
-            assertEquals(Optional.of(variant), new CaseSignatures(variant).candidates().getFirst().canonical());
+            assertSymbol(family, example, symbol);
         }
+    }
+
+    private static void assertSymbol(CourtRepertory family, String example, String symbol) {
+        Matcher match = family.pattern().matcher(example);
+        assertTrue(match.matches());
+        String variant = example.substring(0, match.start("symbol")) + symbol
+            + example.substring(match.end("symbol"));
+        assertTrue(family.pattern().matcher(variant).matches(), variant);
+        assertEquals(1, new CaseSignatures(variant).matches().size(), variant);
+        assertEquals(Optional.of(variant), new CaseSignatures(variant).candidates().getFirst().canonical());
     }
 }

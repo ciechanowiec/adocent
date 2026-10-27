@@ -6,6 +6,7 @@ import eu.ciechanowiec.adocent.notation.LegalUnitSpan;
 import eu.ciechanowiec.adocent.notation.PolishLegalNotation;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -80,6 +81,6 @@ record ReferencedAct(LegalReferenceWording wording, List<LegalUnitSpan> units) {
         return PolishLegalNotation.rejectedPhrases().stream().flatMap(
             phrase -> Pattern.compile("(?U)\\G\\s+" + phrase.pattern())
                 .matcher(this.wording().text()).region(end, this.wording().text().length()).results()
-        ).mapToInt(match -> match.end()).max().orElse(end);
+        ).mapToInt(MatchResult::end).max().orElse(end);
     }
 }

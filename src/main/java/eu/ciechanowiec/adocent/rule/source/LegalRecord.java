@@ -42,11 +42,18 @@ record LegalRecord(BibliographyEntry entry) {
     }
 
     List<LegalValue> values(FieldShape shape) {
+        return shape instanceof LegalFieldShape legal ? this.values(legal) : List.of();
+    }
+
+    private List<LegalValue> values(LegalFieldShape shape) {
         return switch (shape) {
             case LEGAL_FORM -> this.forms().stream().map(LegalForm::value).toList();
-            case ACT_CHARACTER -> this.form().map(LegalForm::characters).filter(values -> !values.isEmpty())
-                .orElseGet(() -> LegalSourceCatalog.values(shape.identifier()));
-            case ACT_STANDING, FINALITY -> LegalSourceCatalog.values(shape.identifier());
+            case ACT_CHARACTER -> this.form().map(LegalForm::characters).filter(
+                values -> !values.isEmpty()
+            ).orElseGet(() -> LegalSourceCatalog.values(shape.identifier()));
+            case ACT_STANDING, FINALITY -> LegalSourceCatalog.values(
+                shape.identifier()
+            );
             default -> List.of();
         };
     }
@@ -56,7 +63,7 @@ record LegalRecord(BibliographyEntry entry) {
         if (!values.isEmpty()) {
             return WordingCatalog.carried().find(values, value.toString()).isPresent();
         }
-        return shape == FieldShape.CASE_SIGNATURE ? this.signature(value) : shape.fits(value, language);
+        return shape == LegalFieldShape.CASE_SIGNATURE ? this.signature(value) : shape.fits(value, language);
     }
 
     private boolean signature(CharSequence value) {
@@ -66,7 +73,7 @@ record LegalRecord(BibliographyEntry entry) {
             .filter(repertory -> repertory.legalOrder().equals(european ? "eu" : "polish"))
             .filter(repertory -> repertory.covers(issuer)).toList();
         return families.isEmpty()
-            ? !european && FieldShape.TEXT.fits(value, Language.POLISH)
+            ? !european && BasicFieldShape.TEXT.fits(value, Language.POLISH)
             : families.stream().anyMatch(repertory -> repertory.pattern().matcher(value).matches());
     }
 

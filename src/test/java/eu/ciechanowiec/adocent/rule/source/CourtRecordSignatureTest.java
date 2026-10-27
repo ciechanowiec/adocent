@@ -33,8 +33,7 @@ class CourtRecordSignatureTest {
         }
     }
 
-    private static void assertIssuerForms(Path root, Language language, String[] parts) {
-        boolean european = parts[0].equals("General Court");
+    private static void assertIssuerForms(Path root, Language language, String... parts) {
         for (
             String issuer : List.of(
                 parts[0].toUpperCase(Locale.ROOT), parts[0].toLowerCase(Locale.ROOT),
@@ -42,16 +41,7 @@ class CourtRecordSignatureTest {
                 parts[0].replace(" ", CodePointText.decoded("[U+202F]"))
             )
         ) {
-            String fields = fields(
-                european ? "European Union court ruling" : "Polish ruling or determination",
-                european ? "euRuling" : "polishRuling", issuer, parts[1]
-            );
-            SourceReading valid = new LegalTestRecord(root, language).reading(fields);
-            assertEquals(List.of(), new FieldSchema(valid.repository()).findings(valid.parsed()), issuer);
-            SourceReading invalid = new LegalTestRecord(root, language).reading(
-                fields.replace(parts[1], "unknown-number")
-            );
-            assertEquals(1, new FieldSchema(invalid.repository()).findings(invalid.parsed()).size(), issuer);
+            assertIssuerVariant(root, language, issuer, parts);
         }
     }
 
@@ -71,12 +61,7 @@ class CourtRecordSignatureTest {
                 "Sąd Rejonowy w Warszawie|WA.XIII NS-REJ.KRS/061137/25/001"
             )
         ) {
-            String[] parts = pair.split("\\|", -1);
-            String fields = fields("Polish ruling or determination", "polishRuling", parts[0], parts[1]);
-            SourceReading reading = new LegalTestRecord(root, language).reading(fields);
-            assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()), pair);
-            SourceReading wrong = new LegalTestRecord(root, language).reading(fields.replace(parts[1], "C-106/16"));
-            assertEquals(1, new FieldSchema(wrong.repository()).findings(wrong.parsed()).size(), pair);
+            assertCourtNumber(root, language, pair);
         }
     }
 
@@ -90,14 +75,7 @@ class CourtRecordSignatureTest {
                 "Civil Service Tribunal|F-16/05"
             )
         ) {
-            String[] parts = pair.split("\\|", -1);
-            String fields = fields("European Union court ruling", "euRuling", parts[0], parts[1]);
-            SourceReading reading = new LegalTestRecord(root, language).reading(fields);
-            assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()), pair);
-            SourceReading wrong = new LegalTestRecord(root, language).reading(
-                fields.replace(parts[1], parts[1] + " UNKNOWN")
-            );
-            assertEquals(1, new FieldSchema(wrong.repository()).findings(wrong.parsed()).size(), pair);
+            assertEuropeanNumber(root, language, pair);
         }
     }
 
@@ -105,11 +83,7 @@ class CourtRecordSignatureTest {
     @EnumSource(Language.class)
     void rejectsACaseFoldedSymbolFromADifferentIssuingCourt(Language language, @TempDir Path root) {
         for (String pair : List.of("Sąd Najwyższy|III Cz 1/20", "Sąd Rejonowy w Warszawie|III CZ 1/20")) {
-            String[] parts = pair.split("\\|", -1);
-            SourceReading reading = new LegalTestRecord(root, language).reading(
-                fields("Polish ruling or determination", "polishRuling", parts[0], parts[1])
-            );
-            assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size(), pair);
+            assertCaseFoldedSymbol(root, language, pair);
         }
     }
 
@@ -122,20 +96,66 @@ class CourtRecordSignatureTest {
                 "Sąd Rejonowy w Warszawie|WA.IIII NS-REJ.KRS/12/25/001", "General Court|T-12/25 Int IIV"
             )
         ) {
-            String[] parts = pair.split("\\|", -1);
-            boolean european = parts[0].equals("General Court");
-            SourceReading reading = new LegalTestRecord(root, language).reading(
-                fields(
-                    european ? "European Union court ruling" : "Polish ruling or determination",
-                    european ? "euRuling" : "polishRuling", parts[0], parts[1]
-                )
-            );
-            assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size(), pair);
+            assertMalformedDivision(root, language, pair);
         }
     }
 
     private static String fields(String type, String form, String issuer, String signature) {
         return "Type:: " + type + "\nKind:: @source.form." + form + ".wyrok\nIssuing body:: " + issuer
             + "\nDate:: 2026\nCase number:: " + signature + "\n";
+    }
+
+    private static void assertIssuerVariant(Path root, Language language, String issuer, String... parts) {
+        boolean european = "General Court".equals(parts[0]);
+        String fields = fields(
+            european ? "European Union court ruling" : "Polish ruling or determination",
+            european ? "euRuling" : "polishRuling", issuer, parts[1]
+        );
+        SourceReading valid = new LegalTestRecord(root, language).reading(fields);
+        assertEquals(List.of(), new FieldSchema(valid.repository()).findings(valid.parsed()), issuer);
+        SourceReading invalid = new LegalTestRecord(root, language).reading(
+            fields.replace(parts[1], "unknown-number")
+        );
+        assertEquals(1, new FieldSchema(invalid.repository()).findings(invalid.parsed()).size(), issuer);
+    }
+
+    private static void assertCourtNumber(Path root, Language language, String pair) {
+        String[] parts = pair.split("\\|", -1);
+        String fields = fields("Polish ruling or determination", "polishRuling", parts[0], parts[1]);
+        SourceReading reading = new LegalTestRecord(root, language).reading(fields);
+        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()), pair);
+        SourceReading wrong = new LegalTestRecord(root, language).reading(fields.replace(parts[1], "C-106/16"));
+        assertEquals(1, new FieldSchema(wrong.repository()).findings(wrong.parsed()).size(), pair);
+    }
+
+    private static void assertEuropeanNumber(Path root, Language language, String pair) {
+        String[] parts = pair.split("\\|", -1);
+        String fields = fields("European Union court ruling", "euRuling", parts[0], parts[1]);
+        SourceReading reading = new LegalTestRecord(root, language).reading(fields);
+        assertEquals(List.of(), new FieldSchema(reading.repository()).findings(reading.parsed()), pair);
+        SourceReading wrong = new LegalTestRecord(root, language).reading(
+            fields.replace(parts[1], parts[1] + " UNKNOWN")
+        );
+        assertEquals(1, new FieldSchema(wrong.repository()).findings(wrong.parsed()).size(), pair);
+    }
+
+    private static void assertCaseFoldedSymbol(Path root, Language language, String pair) {
+        String[] parts = pair.split("\\|", -1);
+        SourceReading reading = new LegalTestRecord(root, language).reading(
+            fields("Polish ruling or determination", "polishRuling", parts[0], parts[1])
+        );
+        assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size(), pair);
+    }
+
+    private static void assertMalformedDivision(Path root, Language language, String pair) {
+        String[] parts = pair.split("\\|", -1);
+        boolean european = "General Court".equals(parts[0]);
+        SourceReading reading = new LegalTestRecord(root, language).reading(
+            fields(
+                european ? "European Union court ruling" : "Polish ruling or determination",
+                european ? "euRuling" : "polishRuling", parts[0], parts[1]
+            )
+        );
+        assertEquals(1, new FieldSchema(reading.repository()).findings(reading.parsed()).size(), pair);
     }
 }

@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
  */
 record JournalCorrection(MatchResult match) {
 
+    private static final String SERIES = "series";
+
     private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([a-z]+)}");
 
     private static final DateTimeFormatter NUMERIC_DATE = DateTimeFormatter.ofPattern("d.M.uuuu")
@@ -45,7 +47,7 @@ record JournalCorrection(MatchResult match) {
 
     private static String normalized(String name, String value) {
         String normalized = value.replaceAll("(?U)\\s+", " ");
-        if ("series".equals(name)) {
+        if (SERIES.equals(name)) {
             return normalized.toUpperCase(Locale.ROOT);
         }
         return "date".equals(name) ? date(normalized) : normalized;

@@ -24,6 +24,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 @EnumSource(Language.class)
 class QuoteLocatedActTest {
 
+    private static final String PDF = "pdf";
+
+    private static final String DOCX = "docx";
+
+    private static final String HTML = "html";
+
     private static final String POLISH = "Polish legal act";
 
     private static final String EUROPEAN = "European Union legal act";
@@ -49,35 +55,16 @@ class QuoteLocatedActTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"pdf", "docx", "html", "htm", "xhtml"})
+    @ValueSource(strings = {PDF, DOCX, HTML, "htm", "xhtml"})
     void checksTheSameActUnitsInEachSupportedFormat(String suffix, @TempDir Path root) {
         String path = archive(root, suffix, ACT.bytes(suffix));
         for (String type : List.of(POLISH, EUROPEAN)) {
-            assertEquals(List.of(), this.faults(root, path, new Citation(type, "art. 21^2^ § 1", FIRST)));
-            assertEquals(
-                List.of(), this.faults(
-                    root, path, new Citation(type, "art. 21^2^", FIRST + " Continued on another page.")
-                )
-            );
-            assertEquals(List.of(), this.faults(root, path, new Citation(type, "art. 21^2^-212 § 2", FIRST)));
-            assertEquals(
-                List.of(
-                    "The quote is not in art. 21^2^ § 2 of \"" + path
-                        + "\", but in art. 21^2^ § 1 and art. 212 § 2"
-                ),
-                this.faults(root, path, new Citation(type, "art. 21^2^ § 2", FIRST))
-            );
-            assertEquals(1, this.faults(root, path, new Citation(type, "art. 212 § 1", FIRST)).size());
-            assertEquals(
-                1, this.faults(
-                    root, path, new Citation(type, "art. 21^2^ § 1", "Continued on another page. § 2. " + SECOND)
-                ).size()
-            );
+            this.assertArticleType(root, path, type);
         }
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"pdf", "docx", "html", "htm", "xhtml"})
+    @ValueSource(strings = {PDF, DOCX, HTML, "htm", "xhtml"})
     void verifiesParagraphRootsWithoutTreatingTheirSubunitsAsRoots(String suffix, @TempDir Path root) {
         ActArchive regulation = new ActArchive(
             List.of(
@@ -87,32 +74,12 @@ class QuoteLocatedActTest {
         );
         String path = archive(root, suffix, regulation.bytes(suffix));
         for (String type : List.of(POLISH, EUROPEAN)) {
-            assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1", FIRST)));
-            assertEquals(
-                List.of(), this.faults(
-                    root, path, new Citation(
-                        type, "§ 1 ust. 1 pkt 1",
-                        "The first point. The same point continues."
-                    )
-                )
-            );
-            assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1-2", SECOND)));
-            assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1 i 2", FIRST)));
-            assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1^1^", SECOND)));
-            assertTrue(
-                this.faults(root, path, new Citation(type, "§ 11", SECOND)).getFirst().contains("but in § 1^1^")
-            );
-            assertTrue(
-                this.faults(root, path, new Citation(type, "ust. 1", FIRST)).getFirst().contains("begin with '§'")
-            );
-            assertTrue(
-                this.faults(root, path, new Citation(type, "art. 1", FIRST)).getFirst().contains("begin with '§'")
-            );
+            this.assertParagraphType(root, path, type);
         }
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"pdf", "docx", "html"})
+    @ValueSource(strings = {PDF, DOCX, HTML})
     void distinguishesArticleBasedSourcesFromAmbiguousMixedRoots(String suffix, @TempDir Path root) {
         String articlePath = archive(root, suffix, ACT.bytes(suffix));
         assertTrue(
@@ -128,15 +95,12 @@ class QuoteLocatedActTest {
         );
         String mixedPath = archive(root, suffix, mixed.bytes(suffix));
         for (String locator : List.of("§ 1", "art. 1", "§ 2")) {
-            assertTrue(
-                this.faults(root, mixedPath, new Citation(POLISH, locator, FIRST)).getFirst()
-                    .contains("unambiguous explicit outer")
-            );
+            this.assertMixedRoot(root, mixedPath, locator);
         }
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"pdf", "docx", "html"})
+    @ValueSource(strings = {PDF, DOCX, HTML})
     void rejectsDuplicateParagraphRootsInEveryArchiveFormat(String suffix, @TempDir Path root) {
         ActArchive duplicate = new ActArchive(List.of(List.of("§ 1. Old wording.", "§ 1. " + FIRST)));
         String path = archive(root, suffix, duplicate.bytes(suffix));
@@ -149,14 +113,14 @@ class QuoteLocatedActTest {
             "art. 21^2^ § 1 k.s.h.", "§ 1 art. 21^2^", "art. 21^2^ § 1 § 2"}
     )
     void reportsMissingMalformedAndNonUnitLocators(String locator, @TempDir Path root) {
-        String path = archive(root, "html", ACT.bytes("html"));
+        String path = archive(root, HTML, ACT.bytes(HTML));
         List<String> found = this.faults(root, path, new Citation(POLISH, locator, FIRST));
         assertEquals(1, found.size());
         assertTrue(found.getFirst().contains("write a complete statutory unit locator"));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"pdf", "docx", "html"})
+    @ValueSource(strings = {PDF, DOCX, HTML})
     void reportsDuplicateArticleHeadingsAndMissingSourceStructure(String suffix, @TempDir Path root) {
         ActArchive ambiguous = new ActArchive(
             List.of(
@@ -177,7 +141,7 @@ class QuoteLocatedActTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"pdf", "docx", "html"})
+    @ValueSource(strings = {PDF, DOCX, HTML})
     void readsSeparateMarkerLinesAndAdjacentNativeSuperscriptRuns(String suffix, @TempDir Path root) {
         ActArchive archive = new ActArchive(
             List.of(
@@ -194,7 +158,7 @@ class QuoteLocatedActTest {
     @Test
     void keepsDocxNotesOutsideTheBodyOfTheLastArticle(@TempDir Path root) {
         HeadedDocument document = new HeadedDocument(List.of(Map.entry("p", "Art. 1. Body wording.")), FIRST);
-        String path = archive(root, "docx", document.word());
+        String path = archive(root, DOCX, document.word());
         assertTrue(
             this.faults(root, path, new Citation(POLISH, "art. 1", FIRST)).getFirst().contains("no established unit")
         );
@@ -207,7 +171,7 @@ class QuoteLocatedActTest {
             this.faults(root, path, new Citation(POLISH, "art. 1", FIRST)).getFirst().contains("unit locations require")
         );
         assertEquals(List.of(), this.faults(root, path, new Citation("Report", "line 1", FIRST)));
-        String pdf = archive(root, "pdf", ACT.bytes("pdf"));
+        String pdf = archive(root, PDF, ACT.bytes(PDF));
         assertEquals(List.of(), this.faults(root, pdf, new Citation("Report", "page 1", FIRST)));
         assertEquals(List.of(), this.faults(root, pdf, new Citation("Legal source", "page 1", FIRST)));
     }
@@ -234,7 +198,7 @@ class QuoteLocatedActTest {
 
     @Test
     void preservesMissingQuoteOutcomesAndTheLocatorSourceSpan(@TempDir Path root) {
-        String path = archive(root, "html", ACT.bytes("html"));
+        String path = archive(root, HTML, ACT.bytes(HTML));
         List<QuoteCheck> missing = this.checks(root, path, new Citation(POLISH, "art. 212", "Absent wording."));
         assertEquals(List.of(QuoteOutcome.MISSING), missing.stream().map(QuoteCheck::outcome).toList());
         assertEquals(Optional.empty(), missing.getFirst().fault());
@@ -271,6 +235,60 @@ class QuoteLocatedActTest {
 
     private static String archive(Path root, String suffix, byte[] bytes) {
         return QuoteLocatedPdfTest.archived(root, "act." + suffix, bytes);
+    }
+
+    private void assertArticleType(Path root, String path, String type) {
+        assertEquals(List.of(), this.faults(root, path, new Citation(type, "art. 21^2^ § 1", FIRST)));
+        assertEquals(
+            List.of(), this.faults(
+                root, path, new Citation(type, "art. 21^2^", FIRST + " Continued on another page.")
+            )
+        );
+        assertEquals(List.of(), this.faults(root, path, new Citation(type, "art. 21^2^-212 § 2", FIRST)));
+        assertEquals(
+            List.of(
+                "The quote is not in art. 21^2^ § 2 of \"" + path
+                    + "\", but in art. 21^2^ § 1 and art. 212 § 2"
+            ),
+            this.faults(root, path, new Citation(type, "art. 21^2^ § 2", FIRST))
+        );
+        assertEquals(1, this.faults(root, path, new Citation(type, "art. 212 § 1", FIRST)).size());
+        assertEquals(
+            1, this.faults(
+                root, path, new Citation(type, "art. 21^2^ § 1", "Continued on another page. § 2. " + SECOND)
+            ).size()
+        );
+    }
+
+    private void assertParagraphType(Path root, String path, String type) {
+        assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1", FIRST)));
+        assertEquals(
+            List.of(), this.faults(
+                root, path, new Citation(
+                    type, "§ 1 ust. 1 pkt 1",
+                    "The first point. The same point continues."
+                )
+            )
+        );
+        assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1-2", SECOND)));
+        assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1 i 2", FIRST)));
+        assertEquals(List.of(), this.faults(root, path, new Citation(type, "§ 1^1^", SECOND)));
+        assertTrue(
+            this.faults(root, path, new Citation(type, "§ 11", SECOND)).getFirst().contains("but in § 1^1^")
+        );
+        assertTrue(
+            this.faults(root, path, new Citation(type, "ust. 1", FIRST)).getFirst().contains("begin with '§'")
+        );
+        assertTrue(
+            this.faults(root, path, new Citation(type, "art. 1", FIRST)).getFirst().contains("begin with '§'")
+        );
+    }
+
+    private void assertMixedRoot(Path root, String mixedPath, String locator) {
+        assertTrue(
+            this.faults(root, mixedPath, new Citation(POLISH, locator, FIRST)).getFirst()
+                .contains("unambiguous explicit outer")
+        );
     }
 
     private record Citation(String type, String locator, String quote) {

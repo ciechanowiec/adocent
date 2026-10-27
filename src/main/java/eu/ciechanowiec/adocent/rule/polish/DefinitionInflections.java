@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
 import org.languagetool.AnalyzedToken;
 import org.languagetool.Languages;
+import org.languagetool.synthesis.Synthesizer;
 
 /**
  * Dictionary-backed nominatives retain a defined name's grammatical number and gender.
@@ -20,11 +21,15 @@ import org.languagetool.Languages;
 @UtilityClass
 final class DefinitionInflections {
 
+    private static final String CAPITAL = "capital";
+
+    private static final String LOWER = "lower";
+
     private static final Pattern CASE = Pattern.compile(":((?:nom|gen|dat|acc|inst|loc|voc)(?:\\.[a-z]+)*):");
 
-    static boolean sameCase(String first, String word) {
+    static boolean differsInCase(String first, String word) {
         List<String> initial = cases(first);
-        return initial.size() == 1 && cases(word).contains(initial.getFirst());
+        return initial.size() != 1 || !cases(word).contains(initial.getFirst());
     }
 
     static boolean alreadyNominative(String word) {
@@ -39,7 +44,7 @@ final class DefinitionInflections {
     }
 
     static Optional<String> nominative(String word) {
-        if (!casing(word).equals("capital") && !casing(word).equals("lower")) {
+        if (!CAPITAL.equals(casing(word)) && !LOWER.equals(casing(word))) {
             return Optional.of(word);
         }
         List<AnalyzedToken> readings = nominal(word);
@@ -64,9 +69,9 @@ final class DefinitionInflections {
 
     static String casing(String word) {
         if (word.equals(word.toLowerCase(Locale.ROOT))) {
-            return "lower";
+            return LOWER;
         }
-        String mixed = word.substring(1).equals(word.substring(1).toLowerCase(Locale.ROOT)) ? "capital" : word;
+        String mixed = word.substring(1).equals(word.substring(1).toLowerCase(Locale.ROOT)) ? CAPITAL : word;
         return word.equals(word.toUpperCase(Locale.ROOT)) ? "upper" : mixed;
     }
 
@@ -83,8 +88,10 @@ final class DefinitionInflections {
         String grammaticalCase = CASE.matcher(original).results().map(match -> match.group(1))
             .findFirst().orElseThrow();
         tag = tag.replace(Pattern.quote(grammaticalCase), "(?:[a-z]{1,}\\.)*nom(?:\\.[a-z]{1,})*");
+        Synthesizer synthesizer = Optional.ofNullable(Languages.getLanguageForShortCode("pl").getSynthesizer())
+            .orElseThrow(() -> new FailedRunException("The Polish dictionary supplies no inflection synthesizer"));
         try {
-            return Arrays.asList(Languages.getLanguageForShortCode("pl").getSynthesizer().synthesize(token, tag, true));
+            return Arrays.asList(synthesizer.synthesize(token, tag, true));
         } catch (IOException exception) {
             throw new FailedRunException("Cannot read the nominative form of a defined name", exception);
         }

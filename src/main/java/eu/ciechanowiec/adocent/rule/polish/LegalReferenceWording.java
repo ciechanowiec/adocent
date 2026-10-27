@@ -38,8 +38,8 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
         text = separated(FormattingMarks.unemphasized(original), FormattingMarks.unemphasized(text));
     }
 
-    LegalReferenceWording(SourceFragment source, String text, int offset) {
-        this(source, text, offset, false);
+    LegalReferenceWording(SourceFragment source, String text) {
+        this(source, text, 0, false);
     }
 
     /**
@@ -126,13 +126,13 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
         ).collect(Collectors.toUnmodifiableSet());
         Stream<LegalReferenceWording> paragraphs = bodies.stream().filter(body -> !metadata.contains(body.position()))
             .map(
-                body -> new LegalReferenceWording(fragment(original, body), fragment(masked, body).raw(), 0)
+                body -> new LegalReferenceWording(fragment(original, body), fragment(masked, body).raw())
             );
         Stream<LegalReferenceWording> lines = IntStream.rangeClosed(1, masked.count())
             .filter(line -> !covered.contains(line)).mapToObj(
                 line -> new LegalReferenceWording(
                     new SourceFragment(original, line, 1, 1, original.at(line).text().length()),
-                    masked.at(line).text(), 0
+                    masked.at(line).text()
                 )
             );
         return Stream.concat(paragraphs, lines);
@@ -151,7 +151,7 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
         return Stream.of(
             owners(parsed, author.maskedAcrossInlineLanguages(parsed.document().language()), fields),
             fields.stream().map(
-                field -> new LegalReferenceWording(field, author.inlineAcrossLanguages(field.raw()), 0)
+                field -> new LegalReferenceWording(field, author.inlineAcrossLanguages(field.raw()))
             ),
             notes(parsed, note -> author.inlineAcrossLanguages(note.body()))
         ).flatMap(Function.identity()).toList();

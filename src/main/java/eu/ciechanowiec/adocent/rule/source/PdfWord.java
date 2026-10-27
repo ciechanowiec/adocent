@@ -10,7 +10,7 @@ import javax.xml.stream.XMLStreamReader;
  * @param text the characters of the word
  * @param box  its rectangle, measured downward from the top of the page
  */
-record PdfWord(String text, Box box) {
+record PdfWord(String text, PdfBounds box) {
 
     private static final Pattern SUPERSCRIPT = Pattern.compile("[0-9\\p{Ll}]+");
 
@@ -28,7 +28,7 @@ record PdfWord(String text, Box box) {
      * @throws XMLStreamException when its text cannot be read
      */
     static PdfWord of(XMLStreamReader read) throws XMLStreamException {
-        Box bounds = new Box(
+        PdfBounds bounds = new PdfBounds(
             coordinate(read, "xMin"), coordinate(read, "yMin"),
             coordinate(read, "xMax"), coordinate(read, "yMax")
         );
@@ -60,20 +60,5 @@ record PdfWord(String text, Box box) {
     private static double coordinate(XMLStreamReader read, String name) {
         return new MarkupCursor(read).attribute(name).map(Double::parseDouble)
             .orElseThrow(() -> new IllegalArgumentException("A PDF word has no coordinate: " + name));
-    }
-
-    /**
-     * The edges of a word in page coordinates.
-     *
-     * @param left   the left edge
-     * @param top    the top edge
-     * @param right  the right edge
-     * @param bottom the bottom edge
-     */
-    record Box(double left, double top, double right, double bottom) {
-
-        double height() {
-            return this.bottom() - this.top();
-        }
     }
 }

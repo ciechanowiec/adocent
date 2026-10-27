@@ -69,7 +69,7 @@ class LegalNotationCatalogTest {
         catalog.remove(section);
         assertThrows(
             FailedRunException.class,
-            () -> new CatalogSample(CATALOG).parsed(catalog.toString())
+            () -> new CatalogSample(CATALOG).validate(catalog.toString())
         );
     }
 
@@ -81,7 +81,7 @@ class LegalNotationCatalogTest {
         ((ObjectNode) catalog.get("introductions")).remove("definedTermPattern");
         assertThrows(
             FailedRunException.class,
-            () -> new CatalogSample(CATALOG).parsed(catalog.toString())
+            () -> new CatalogSample(CATALOG).validate(catalog.toString())
         );
     }
 
@@ -104,6 +104,6 @@ class LegalNotationCatalogTest {
         }
     )
     void refusesMalformedLegalNotationData(String text) {
-        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).parsed(text));
+        assertThrows(FailedRunException.class, () -> new CatalogSample(CATALOG).validate(text));
     }
 }

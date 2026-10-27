@@ -1,6 +1,5 @@
 package eu.ciechanowiec.adocent.rule.source;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,14 +21,7 @@ import java.util.stream.IntStream;
  */
 public record PagedPdf(List<List<String>> pages, boolean labelled) {
 
-    private static final String FREE = "0000000000 65535 f \n";
-
     private static final int FIRST_PAGE = 4;
-
-    /*
-     * The room the written document takes, given at the start rather than grown into.
-     */
-    private static final int ROOM = 4096;
 
     /**
      * Copies the pages so that the document stays the one it was described as.
@@ -49,16 +41,7 @@ public record PagedPdf(List<List<String>> pages, boolean labelled) {
      * @return the bytes of the document
      */
     public byte[] bytes() {
-        List<String> objects = this.objects();
-        StringBuilder built = new StringBuilder(ROOM).append("%PDF-1.4\n");
-        List<String> entries = new ArrayList<>(List.of(FREE));
-        for (int index = 0; index < objects.size(); index++) {
-            entries.add("%010d 00000 n ".formatted(built.length()) + '\n');
-            built.append(index + 1).append(" 0 obj\n").append(objects.get(index)).append("\nendobj\n");
-        }
-        String closing = "xref\n0 " + entries.size() + "\n" + String.join("", entries) + "trailer\n<< /Size "
-            + entries.size() + " /Root 1 0 R >>\nstartxref\n" + built.length() + "\n%%EOF\n";
-        return built.append(closing).toString().getBytes(StandardCharsets.US_ASCII);
+        return new PdfObjects(this.objects()).bytes();
     }
 
     /*

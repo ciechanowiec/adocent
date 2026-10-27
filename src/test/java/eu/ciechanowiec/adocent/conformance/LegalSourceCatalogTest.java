@@ -48,7 +48,7 @@ class LegalSourceCatalogTest {
                 )
             ).map(field -> field.get("key").asString()).collect(Collectors.toSet());
         assertTrue(forms.stream().allMatch(form -> fields.containsAll(form.extraRequired())));
-        assertTrue(forms.stream().allMatch(form -> !form.lemma().isBlank()));
+        assertTrue(forms.stream().noneMatch(form -> form.lemma().isBlank()));
         assertTrue(forms.stream().allMatch(form -> Set.of("common", "proper").contains(form.letterCase())));
     }
 
@@ -121,7 +121,7 @@ class LegalSourceCatalogTest {
             definitions.valueStream().allMatch(entry -> entry.get("basis").get("url").asString().startsWith("https://"))
         );
         assertTrue(
-            definitions.valueStream().allMatch(entry -> !entry.get("basis").get("provisions").asString().isBlank())
+            definitions.valueStream().noneMatch(entry -> entry.get("basis").get("provisions").asString().isBlank())
         );
     }
 
@@ -129,12 +129,12 @@ class LegalSourceCatalogTest {
     void rejectsUndeclaredFormPropertiesAndFieldShapes() {
         String source = new CarriedResource("/reference/source-records.json").text();
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("source-records").parsed(
+            FailedRunException.class, () -> new CatalogSample("source-records").validate(
                 source.replace("\"lemma\": \"ustawa\"", "\"lemma\": \"ustawa\", \"configurable\": true")
             )
         );
         assertThrows(
-            FailedRunException.class, () -> new CatalogSample("source-records").parsed(
+            FailedRunException.class, () -> new CatalogSample("source-records").validate(
                 source.replace("\"shape\": \"act-standing\"", "\"shape\": \"draft-act\"")
             )
         );

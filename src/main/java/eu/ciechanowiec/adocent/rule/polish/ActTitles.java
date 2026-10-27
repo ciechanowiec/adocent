@@ -33,7 +33,7 @@ record ActTitles(String text) {
 
     List<ActHeadSpan> heads() {
         List<MatchResult> words = WORD.matcher(this.text()).results().toList();
-        List<ActHead> heads = ActHead.all();
+        List<ActHead> heads = cataloguedHeads();
         return IntStream.range(0, words.size()).boxed().flatMap(
             at -> heads.stream()
                 .filter(head -> head.matches(words, at))
@@ -83,9 +83,10 @@ record ActTitles(String text) {
 
     private boolean named(String tail, boolean introduction) {
         Matcher next = Pattern.compile("(?U)^\\s+(\\p{L}+)(?:\\s+(\\p{L}+))?").matcher(tail);
-        if (!next.find()) {
-            return false;
-        }
+        return next.find() && named(next, introduction);
+    }
+
+    private static boolean named(Matcher next, boolean introduction) {
         String word = next.group(1);
         WordReadings readings = new WordReadings(Language.POLISH);
         boolean preposition = readings.of(word).stream().anyMatch(reading -> WordReadings.tagged(reading, "prep:"));
@@ -125,5 +126,13 @@ record ActTitles(String text) {
 
     private static String unnumbered(String tail) {
         return NUMBER.matcher(tail).replaceAll(" ");
+    }
+
+    private static List<ActHead> cataloguedHeads() {
+        Stream<ActHead> forms = LegalSourceCatalog.forms().stream()
+            .filter(form -> List.of("source.type.polishAct", "source.type.euAct").contains(form.type()))
+            .map(form -> new ActHead(form.lemma(), "proper".equals(form.letterCase())));
+        return Stream.concat(forms, LegalSourceCatalog.titleHeads().stream().map(head -> new ActHead(head, true)))
+            .distinct().toList();
     }
 }

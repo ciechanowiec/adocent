@@ -72,12 +72,7 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         String masked = new ReferenceCode(FootnoteMarkup.blanked(raw)).masked();
         boolean[] referenced = ReferenceNaming.interior(masked);
         boolean[] named = TechnicalToken.interior(masked);
-        List<LegalUnitSpan> units = this.language() == Language.POLISH
-            ? new LegalReferenceGrammar(masked).units() : List.of();
-        List<MatchResult> references = Stream.of(
-            units.stream().map(LegalUnitSpan::match), new CaseSignatures(masked).matches().stream(),
-            new JournalReferences(masked).matches()
-        ).flatMap(matches -> matches).toList();
+        List<MatchResult> references = this.references(masked);
         String segmented = opened(masked);
         List<Sentence> found = new ArrayList<>();
         int start = 0;
@@ -85,16 +80,22 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
         for (String piece : SentenceBoundaries.in(segmented, this.language())) {
             cursor += piece.length();
             int end = FootnoteMarkup.attachedEnd(raw, cursor);
-            if (
-                end > start && outside(raw, referenced, end) && outside(raw, named, end) && outsideReferences(
-                    references, end
-                )
-            ) {
+            boolean unprotected = outside(raw, referenced, named, end);
+            if (end > start && unprotected && outsideReferences(references, end)) {
                 this.sentence(raw, start, end).ifPresent(found::add);
                 start = end;
             }
         }
         return List.copyOf(found);
+    }
+
+    private List<MatchResult> references(String masked) {
+        List<LegalUnitSpan> units = this.language() == Language.POLISH
+            ? new LegalReferenceGrammar(masked).units() : List.of();
+        return Stream.of(
+            units.stream().map(LegalUnitSpan::match), new CaseSignatures(masked).matches().stream(),
+            new JournalReferences(masked).matches()
+        ).flatMap(matches -> matches).toList();
     }
 
     /*
@@ -144,6 +145,10 @@ record Sentences(SourceFragment fragment, AttributeText attributes, Language lan
 
     private static boolean outside(CharSequence raw, boolean[] referenced, int end) {
         return end >= raw.length() || !referenced[end];
+    }
+
+    private static boolean outside(CharSequence raw, boolean[] referenced, boolean[] named, int end) {
+        return outside(raw, referenced, end) && outside(raw, named, end);
     }
 
     private Optional<Sentence> sentence(String raw, int start, int end) {

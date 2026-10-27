@@ -123,7 +123,8 @@ public final class SourceDateFields {
             .filter(field -> field.name().filter(EXACT::contains).isEmpty())
             .filter(
                 field -> field.name().map(shapes::get).filter(
-                    shape -> shape == FieldShape.TEXT || shape == FieldShape.STANDING || shape == FieldShape.DURATION
+                    shape -> shape == BasicFieldShape.TEXT || shape == BasicFieldShape.STANDING || shape
+                        == BasicFieldShape.DURATION
                 ).isPresent()
             ).toList();
     }

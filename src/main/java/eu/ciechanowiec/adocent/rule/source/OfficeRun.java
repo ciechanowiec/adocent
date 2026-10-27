@@ -38,8 +38,12 @@ final class OfficeRun {
             }
             event = cursor.next();
         }
-        String text = String.join("", run.pieces);
-        return run.superscript.get() && !text.isEmpty() ? "^" + text + "^" : text;
+        return run.marked();
+    }
+
+    private String marked() {
+        String text = String.join("", this.pieces);
+        return this.superscript.get() && !text.isEmpty() ? "^" + text + "^" : text;
     }
 
     private void opened(XMLStreamReader read, MarkupCursor cursor) throws XMLStreamException {
