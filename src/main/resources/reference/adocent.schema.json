@@ -580,7 +580,8 @@
         "Polish.DefinitionForm",
         "Polish.PromulgationReference",
         "Polish.MarginalNumber",
-        "Polish.CurrencyCode"
+        "Polish.CurrencyCode",
+        "Polish.DateLeadIn"
       ]
     },
     "entryExpandInEachSection": {

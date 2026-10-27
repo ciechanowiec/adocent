@@ -2138,5 +2138,16 @@
     "rationale": "Write zł instead of standalone PLN in Polish prose, headings, list items, captions, ordinary notes and source-record fields, including Title. Native table cells, quotations and code retain PLN. Project vocabulary and defined terms do not waive this rule.",
     "reference": "README.adoc#polish-legal-writing",
     "failingExample": "Kapitał wynosi 5000 PLN."
+  },
+  {
+    "id": "Polish.DateLeadIn",
+    "group": "Polish",
+    "name": "DateLeadIn",
+    "languages": "pl",
+    "severity": "error",
+    "summary": "Redundant dnia between a preposition and a written date",
+    "rationale": "Use z, od or do before a named-month or numeric date. Preserve the date itself. Check every authored context, including source-record titles, table cells, ordinary notes and citation locators. Quotations and technical syntax retain their wording; vocabulary, exact titles, defined terms and inline language marks do not waive this rule.",
+    "reference": "README.adoc#polish-legal-writing",
+    "failingExample": "Ustawa z dnia 15 września 2000 r."
   }
 ]

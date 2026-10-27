@@ -64,11 +64,26 @@ record LegalReferenceWording(SourceFragment source, String text, int offset, boo
      * @return independent locator wording and original coordinates
      */
     static Stream<LegalReferenceWording> locators(ParsedDocument parsed) {
-        AuthorWording author = new AuthorWording(parsed);
+        return locators(parsed, new AuthorWording(parsed)::inline);
+    }
+
+    /**
+     * Opens exact names and inline language marks for an explicitly inclusive citation check.
+     *
+     * @param parsed the document whose citation locators remain independent owners
+     * @return authored locator wording with technical syntax and quotations protected
+     */
+    static Stream<LegalReferenceWording> authoredLocators(ParsedDocument parsed) {
+        return locators(parsed, new AuthoredSourceFields(parsed).author()::inlineAcrossLanguages);
+    }
+
+    private static Stream<LegalReferenceWording> locators(
+        ParsedDocument parsed, Function<String, String> inline
+    ) {
         return new CitationReading(parsed).citations().stream().flatMap(
             note -> note.items().stream().filter(item -> item.locator().isPresent()).map(
                 item -> new LegalReferenceWording(
-                    note.source(), author.inline(item.locator().orElseThrow()), item.locatorOffset().orElseThrow(), true
+                    note.source(), inline.apply(item.locator().orElseThrow()), item.locatorOffset().orElseThrow(), true
                 )
             )
         );

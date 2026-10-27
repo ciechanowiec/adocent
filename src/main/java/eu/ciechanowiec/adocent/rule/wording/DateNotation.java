@@ -78,6 +78,10 @@ public final class DateNotation {
 
     private static final String GIVEN_YEAR = "\\d{2,4}";
 
+    private static final String NUMERIC_DAY = "\\d{4}-\\d{2}-\\d{2}"
+        + "|\\d{1,2}[./-]\\d{1,2}[./-]\\d{4}|\\d{4}[./]\\d{1,2}[./]\\d{1,2}"
+        + "|\\d{1,2}/\\d{1,2}/\\d{2}";
+
     private static final Pattern ENGLISH_CANDIDATE = candidate(RECOGNIZED_MONTH);
 
     private static final Pattern POLISH_CANDIDATE = candidate(ANY_MONTH);
@@ -86,14 +90,23 @@ public final class DateNotation {
     private static Pattern candidate(String partialMonth) {
         return Pattern.compile(
             "(?iuU)(?<![\\p{Alnum}/.-])(?<!\\p{Alnum}_)(?:"
-                + "\\d{4}-\\d{2}-\\d{2}|\\d{4}-(?:0[1-9]|1[0-2])"
-                + "|\\d{1,2}[./-]\\d{1,2}[./-]\\d{4}|\\d{4}[./]\\d{1,2}[./]\\d{1,2}"
-                + "|\\d{1,2}/\\d{1,2}/\\d{2}"
+                + NUMERIC_DAY + "|\\d{4}-(?:0[1-9]|1[0-2])"
                 + "|" + GIVEN_DAY + GAP + "(?:" + DAY_MONTH + ")\\.?,?" + GAP + GIVEN_YEAR
                 + "|(?:" + partialMonth + ")\\.?" + GAP + GIVEN_DAY + ",?" + GAP + GIVEN_YEAR
                 + "|(?:" + partialMonth + ")\\.?" + GAP + GIVEN_YEAR
                 + ")(?!_\\p{Alnum})(?:(?!\\p{Alnum}|\\.[A-Za-z]|[/-])|(?=T\\d{2}:))"
         );
+    }
+
+    /**
+     * Recognizes a written day and month, with an optional year, or an existing numeric date form.
+     *
+     * @return a Polish date pattern that preserves notation rather than correcting its date
+     */
+    public static String polishDayPattern() {
+        return "(?:" + NUMERIC_DAY + "|" + GIVEN_DAY + "\\s+(?:" + POLISH_DAY_MONTH + ")"
+            + "(?:\\s+" + GIVEN_YEAR + "(?![\\p{L}\\p{M}\\p{N}_:])|(?=\\s+\\d{1,2}:)|(?!\\s+\\d)))"
+            + "(?:\\s+(?:r\\.|roku))?(?:(?![\\p{L}\\p{M}\\p{N}_/-]|\\.[A-Za-z])|(?=T\\d{2}:))";
     }
 
     /**

@@ -655,5 +655,19 @@
     "Nb.",
     "nb.",
     "nb"
+  ],
+  "dateLeadIns": [
+    {
+      "form": "z dnia",
+      "canonical": "z"
+    },
+    {
+      "form": "od dnia",
+      "canonical": "od"
+    },
+    {
+      "form": "do dnia",
+      "canonical": "do"
+    }
   ]
 }

@@ -1,0 +1,26 @@
+[
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Polish.DateLeadIn",
+    "message": "Napisz 'z 3 czerwca' zamiast 'z dnia 3 czerwca'.",
+    "line": 4,
+    "column": 2,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Polish.DateLeadIn",
+    "message": "Napisz 'do 3 czerwca' zamiast 'do dnia 3 czerwca'.",
+    "line": 7,
+    "column": 17,
+    "severity": "error"
+  },
+  {
+    "path": "applicable.pl.adoc",
+    "rule": "Polish.DateLeadIn",
+    "message": "Napisz 'z 3 czerwca 2020 r.' zamiast 'z dnia 3 czerwca 2020 r.'.",
+    "line": 15,
+    "column": 16,
+    "severity": "error"
+  }
+]

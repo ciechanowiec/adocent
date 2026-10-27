@@ -54,7 +54,8 @@ public record PolishChecks(Vocabulary vocabulary, boolean expandInEachSection) {
             new DefinitionForm(),
             new PromulgationReference(),
             new MarginalNumber(),
-            new CurrencyCode()
+            new CurrencyCode(),
+            new DateLeadIn()
         );
     }
 

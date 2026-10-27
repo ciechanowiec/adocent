@@ -187,6 +187,17 @@ public final class PolishLegalNotation {
     }
 
     /**
+     * Gives redundant Polish lead-ins and the short preposition that replaces each one.
+     *
+     * @return the closed date introduction vocabulary
+     */
+    public static List<DateLeadInForm> dateLeadIns() {
+        return CATALOG.get("dateLeadIns").valueStream().map(
+            entry -> new DateLeadInForm(entry.get("form").asString(), entry.get("canonical").asString())
+        ).toList();
+    }
+
+    /**
      * Quotes literal catalog entries for use in a matching pattern.
      *
      * @param words the literal alternatives

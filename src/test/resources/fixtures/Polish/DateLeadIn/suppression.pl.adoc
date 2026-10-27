@@ -1,0 +1,4 @@
+= Dokument
+
+// adocent-disable-next-line Polish.DateLeadIn
+Ustawa z dnia 15 września 2000 r.

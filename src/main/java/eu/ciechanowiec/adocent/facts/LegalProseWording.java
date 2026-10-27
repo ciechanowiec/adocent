@@ -27,7 +27,13 @@ public enum LegalProseWording implements FixedWording {
     JOURNAL_FORM("legal.prose.journalForm"),
 
     /** A marginal number does not establish a page locator. */
-    MARGINAL_NUMBER("legal.prose.marginalNumber");
+    MARGINAL_NUMBER("legal.prose.marginalNumber"),
+
+    /** A written date already identifies the day. */
+    DATE_LEAD_IN("legal.prose.dateLeadIn"),
+
+    /** An uncertain source location retains the authored field label. */
+    DATE_LEAD_IN_FIELD("legal.prose.dateLeadInField");
 
     private final String id;
 

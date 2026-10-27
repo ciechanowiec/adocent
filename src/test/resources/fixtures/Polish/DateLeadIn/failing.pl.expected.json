@@ -1,0 +1,26 @@
+[
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.DateLeadIn",
+    "message": "Napisz 'z 15 września 2000 r.' zamiast 'z dnia 15 września 2000 r.'.",
+    "line": 3,
+    "column": 8,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.DateLeadIn",
+    "message": "Napisz 'Od 1 stycznia 2026 r.' zamiast 'Od dnia 1 stycznia 2026 r.'.",
+    "line": 5,
+    "column": 1,
+    "severity": "error"
+  },
+  {
+    "path": "failing.pl.adoc",
+    "rule": "Polish.DateLeadIn",
+    "message": "Napisz 'Do 3.06.2020 r.' zamiast 'Do dnia 3.06.2020 r.'.",
+    "line": 7,
+    "column": 1,
+    "severity": "error"
+  }
+]

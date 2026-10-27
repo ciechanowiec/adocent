@@ -177,5 +177,10 @@
     "rule": "Polish.CurrencyCode",
     "counterparts": [],
     "reason": "Polish prose uses zł while native table cells may use PLN. English permits PLN or złoty; choosing between them requires a separate English convention. The familiar-acronym corpus accepts PLN in both languages."
+  },
+  {
+    "rule": "Polish.DateLeadIn",
+    "counterparts": [],
+    "reason": "The Polish phrases z dnia, od dnia and do dnia add a redundant word for day before a date. English has no equivalent phrase: of 15 September 2000 already omits the word for day."
   }
 ]

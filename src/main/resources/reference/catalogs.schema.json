@@ -1023,6 +1023,31 @@
             "minLength": 1,
             "pattern": "^\\S(?:.*\\S)?$"
           }
+        },
+        "dateLeadIns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "form": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\S(?:.*\\S)?$"
+              },
+              "canonical": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\S(?:.*\\S)?$"
+              }
+            },
+            "required": [
+              "form",
+              "canonical"
+            ]
+          }
         }
       },
       "required": [
@@ -1035,7 +1060,8 @@
         "introductions",
         "replacements",
         "promulgationPhrases",
-        "rejectedLocators"
+        "rejectedLocators",
+        "dateLeadIns"
       ]
     },
     "source-records": {

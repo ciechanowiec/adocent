@@ -1,0 +1,16 @@
+= Dokument
+
+Ustawa z 15 września 2000 r.
+
+Od 1 stycznia 2026 r. do 31 grudnia 2026 r.
+
+W ciągu dnia. Z dnia na dzień.
+
+"z dnia 3 czerwca 2020 r."
+
+`z dnia 3 czerwca 2020 r.`
+
+[quote]
+____
+z dnia 3 czerwca 2020 r.
+____

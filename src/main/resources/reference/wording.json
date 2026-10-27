@@ -852,6 +852,14 @@
     "legal.prose.marginalNumber": {
       "en": "Cite the consulted page as 'strona N' instead of a marginal number; establish the page from the source.",
       "pl": "Zamiast numeru brzegowego podaj stronę jako 'strona N'; ustal jej numer w źródle."
+    },
+    "legal.prose.dateLeadIn": {
+      "en": "Write '%s' instead of '%s'.",
+      "pl": "Napisz '%s' zamiast '%s'."
+    },
+    "legal.prose.dateLeadInField": {
+      "en": "Field '%s': %s",
+      "pl": "Pole '%s': %s"
     }
   }
 }

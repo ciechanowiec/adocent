@@ -1,0 +1,15 @@
+= Dokument
+
+|===
+|z dnia 3 czerwca
+|===
+
+Uwaga.footnote:[do dnia 3 czerwca]
+
+[bibliography]
+== Źródła
+
+. [[akt,Ustawa]]_Ustawa_
++
+[horizontal.source-fields]
+Tytuł:: Ustawa z dnia 3 czerwca 2020 r.
