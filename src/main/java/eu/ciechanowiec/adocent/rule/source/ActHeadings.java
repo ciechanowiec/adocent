@@ -34,7 +34,7 @@ record ActHeadings(String text) {
         "\\(?(?<letter>[a-z])\\)(?=\\h|$)\\h*", Pattern.MULTILINE
     );
 
-    private static final Pattern DASH = Pattern.compile("-(?=\\h|$)\\h*", Pattern.MULTILINE);
+    private static final Pattern DASH = Pattern.compile("\\p{Pd}(?=\\h|$)\\h*", Pattern.MULTILINE);
 
     private static final Pattern PARENTHESIZED = Pattern.compile("\\([0-9]+\\)(?=\\h|$)", Pattern.MULTILINE);
 

@@ -191,7 +191,7 @@
       "Article N or Artykuł N on a separate line",
       "Explicit unit labels followed by a designation and a period or closing parenthesis",
       "N. for ust., N) for pkt and x) or (x) for lit.",
-      "A dash at a line or paragraph start for tiret, counted within its parent"
+      "Unicode dash punctuation at a line or paragraph start for tiret, including ASCII hyphens and typographic dashes, counted within its parent"
     ],
     "limitations": [
       "A quotation must be wholly inside the selected contiguous scope. Outer scopes continue across PDF pages. Repeated outer or subordinate headings make an affected locator ambiguous, including headings quoted in front matter.",
